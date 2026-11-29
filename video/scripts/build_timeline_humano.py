@@ -66,7 +66,7 @@ def leitura(txt):
 
 
 def main():
-    cams, estados, ovs, hud, audio, caps, musica = [], [], [], [], [], [], []
+    cams, estados, ovs, hud, audio, caps, musica, marcos = [], [], [], [], [], [], [], []
     erros, memes = [], Counter()
     t = 0
     ultima_cam = None
@@ -80,6 +80,7 @@ def main():
     ini_pensa = None
     for c in ROTEIRO['cenas']:
         ini_cena = t
+        marcos.append({'ini': t, 'id': c['id'], 'cap': c.get('cap'), 'titulo': c.get('titulo')})
         if c['id'] in MUSICA:
             musica.append({'ini': t, 'id': MUSICA[c['id']]})
         fel = c.get('felipe')
@@ -219,7 +220,7 @@ def main():
         print(f'faltam gerar {B.falta} caracteres; duração estimada {t / FPS / 60:.1f} min')
     else:
         (PUB / 'humano' / 'timeline.json').write_text(json.dumps({'fps': FPS, 'dur': t, 'cams': cams, 'estados': estados, 'ovs': ovs, 'hud': hud}, ensure_ascii=False))
-        (PUB / 'humano' / 'audio.json').write_text(json.dumps({'dur': t, 'fps': FPS, 'clips': audio, 'caps': caps, 'musica': musica}, ensure_ascii=False))
+        (PUB / 'humano' / 'audio.json').write_text(json.dumps({'dur': t, 'fps': FPS, 'clips': audio, 'caps': caps, 'musica': musica, 'marcos': marcos}, ensure_ascii=False))
         print(f'timeline: {t / FPS / 60:.2f} min, {len(ovs)} sobreposições, {len(cams)} câmeras, {sum(memes.values())} memes; gerados {B.gasto} caracteres')
     for e in erros:
         print('ERRO', e)
