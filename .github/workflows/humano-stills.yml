@@ -1,0 +1,52 @@
+name: Humano stills de teste
+on:
+  push:
+    branches: ["claude/wizardly-bell-35bp85"]
+    paths:
+      - "video/remotion/public/humano/stills.json"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            /video/remotion/public/humano/
+            /video/remotion/public/fonts/
+            /video/remotion/public/bb/manual.json
+            /video/remotion/public/ilha/mapa.json
+            /video/remotion/public/overcooked/chefs/chefs.json
+            /video/remotion/public/overcooked/pecas/pecas.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependências
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Stills
+        working-directory: video/remotion
+        run: |
+          mkdir -p ../../saida
+          npx remotion bundle src/index.ts --out-dir=/tmp/bundle > /dev/null
+          node -e "
+          const l=require('./public/humano/stills.json');
+          for (const s of l) console.log([s.id, s.comp, JSON.stringify(s.props||{})].join('\t'))" | while IFS=$'\t' read -r id comp props; do
+            npx remotion still /tmp/bundle "$comp" "../../saida/$id.png" --gl=swangle --props="$props" --timeout=120000 2>&1 | tail -2
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: saida/
