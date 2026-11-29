@@ -1,6 +1,6 @@
 [
   {"id": "geral", "comp": "TesteMesa", "props": {"cam": "geral", "falando": 3}},
   {"id": "close1", "comp": "TesteMesa", "props": {"cam": "close:1", "falando": 1}},
-  {"id": "close6", "comp": "TesteMesa", "props": {"cam": "close:6", "gestos": {"6": "pensar"}}},
+  {"id": "meio6", "comp": "TesteMesa", "props": {"cam": "meio:6", "gestos": {"6": "pensar"}}},
   {"id": "ombro4", "comp": "TesteMesa", "props": {"cam": "ombro:4", "falando": 8}}
 ]

@@ -46,11 +46,19 @@ function clonarBoneco(base: THREE.Group, n: number): Boneco {
   raiz.traverse((c: any) => {
     if (!c.isMesh) return;
     c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false;
-    if (c.material?.name === 'visor') {
-      visor = (c.material as THREE.MeshStandardMaterial).clone(); c.material = visor;
-      c.scale.multiply(new THREE.Vector3(1.13, 1, 1.13));  // o visor estava dentro do crânio
-    }
+    if (c.material?.name === 'visor') c.visible = false;  // o visor do GLB ficou dentro do capuz fechado
   });
+  // visor novo: faixa curva brilhante na frente do capuz (frente do boneco = -Z), presa na cabeça
+  visor = new THREE.MeshStandardMaterial({color: corDe(n), emissive: corDe(n), emissiveIntensity: 2, roughness: 0.3, side: THREE.DoubleSide});
+  const cabN = raiz.getObjectByName('cabeca')!;
+  const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.236, 0.07, 32, 1, true, Math.PI - 0.95, 1.9), visor);
+  faixa.position.set(0, 0.19, 0.035); faixa.scale.set(1, 1, 1.07); cabN.add(faixa);
+  // dois "olhos" mais claros dentro da faixa
+  const olhoMat = new THREE.MeshBasicMaterial({color: '#ffffff', toneMapped: false});
+  for (const sx of [-1, 1]) {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), olhoMat);
+    o.scale.set(1.4, 0.7, 0.4); o.position.set(sx * 0.075, 0.19, 0.035 - 0.247); cabN.add(o);
+  }
   visor!.color.set(corDe(n)); visor!.emissive.set(corDe(n));
   const o = (nome: string) => raiz.getObjectByName(nome)!;
   const b = {raiz, cab: o('cabeca'), L: o('braco_L'), R: o('braco_R'), tronco: o('tronco'), visor: visor!};
@@ -131,7 +139,7 @@ const Ambiente: React.FC<{t: number; falando: number | null; tensao: number}> = 
     <>
       <ambientLight intensity={0.9 - tensao * 0.4} color="#b8c6ff" />
       <hemisphereLight args={['#9fb8ff', '#1a1020', 1.1 - tensao * 0.5]} />
-      <spotLight position={[0, 5.2, 0]} angle={0.85} penumbra={0.6} intensity={420 - tensao * 180} decay={2} distance={16} castShadow shadow-mapSize={[1024, 1024]} color="#e6edff" />
+      <spotLight position={[0, 5.2, 0]} angle={0.85} penumbra={0.6} intensity={420 - tensao * 180} decay={2} distance={16} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} color="#e6edff" />
       {falando ? <spotLight position={[foco.x * 0.2, 4.4, foco.z * 0.2]} target-position={[foco.x, foco.y - 0.3, foco.z]} angle={0.3} penumbra={0.5} intensity={260} decay={2} distance={10} color={corDe(falando)} /> : null}
       <pointLight position={[0, 1.6, 0]} intensity={30 + sen(t / 25) * 6} decay={2} distance={6} color="#7dd3fc" />
       {tensao > 0 ? <pointLight position={[0, 3, 0]} intensity={tensao * 18} distance={12} color="#ef4444" /> : null}
