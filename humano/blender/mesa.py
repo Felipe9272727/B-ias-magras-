@@ -239,8 +239,8 @@ acabar(vz, MB['visor'], 'visor'); pai(vz, cab)
 # braços: pivô no ombro, pendurados e um pouco à frente (mãos perto da mesa)
 for lado, sx in (('L', 1), ('R', -1)):
     bpy.ops.object.empty_add(location=(sx * 0.21, 0, 0.60)); om = ativo(); om.name = f'braco_{lado}'; pai(om, tr)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.055, depth=0.42, location=(sx * 0.23, 0.10, 0.44),
-                                        rotation=(math.radians(-55), 0, 0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.055, depth=0.42, location=(sx * 0.23, 0.145, 0.46),
+                                        rotation=(math.radians(46), 0, 0))  # do ombro (y 0, z 0.60) até a mão (y 0.29, z 0.32)
     b = ativo(); bevel(b, 0.03); acabar(b, MB['roupa'], f'manga_{lado}'); pai(b, om)
     pai(esfera(f'mao_{lado}', (sx * 0.23, 0.29, 0.32), 0.06, MB['luva'], None), om)
 Bn.append(raiz)
