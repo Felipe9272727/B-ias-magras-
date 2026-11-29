@@ -34,6 +34,7 @@ function prepararSala(g: THREE.Group) {
     if (/placa_txt/.test(c.name)) c.visible = false;  // número vira sprite (o texto 3D ficava ilegível)
     if (/parede/.test(c.name) && c.material) { c.material = c.material.clone(); c.material.side = THREE.DoubleSide; }
     if (/^luz_\d+/.test(c.name) && c.material) c.material = c.material.clone();
+    if (/feltro/.test(c.name) && c.material) { c.material = c.material.clone(); c.material.polygonOffset = true; c.material.polygonOffsetFactor = -2; c.position.y += 0.004; c.receiveShadow = false; }
   });
   return g;
 }
@@ -120,18 +121,19 @@ const Ambiente: React.FC<{t: number; falando: number | null; tensao: number}> = 
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.25;
+    scene.environmentIntensity = 0.8;
     scene.background = new THREE.Color('#05070d');
     scene.fog = new THREE.Fog('#05070d', 7, 16);
-    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15;
+    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.35;
   }, [gl, scene]);
   const foco = falando ? cabeca(falando) : CENTRO;
   return (
     <>
-      <ambientLight intensity={0.25 - tensao * 0.12} color="#9fb4ff" />
-      <spotLight position={[0, 5.2, 0]} angle={0.75} penumbra={0.6} intensity={60 - tensao * 25} distance={14} castShadow shadow-mapSize={[1024, 1024]} color="#dfe8ff" />
-      {falando ? <spotLight position={[foco.x * 0.3, 4.2, foco.z * 0.3]} target-position={[foco.x, foco.y, foco.z]} angle={0.28} penumbra={0.5} intensity={45} distance={9} color={corDe(falando)} /> : null}
-      <pointLight position={[0, 1.4, 0]} intensity={4 + sen(t / 25) * 1} distance={4} color="#38bdf8" />
+      <ambientLight intensity={0.9 - tensao * 0.4} color="#b8c6ff" />
+      <hemisphereLight args={['#9fb8ff', '#1a1020', 1.1 - tensao * 0.5]} />
+      <spotLight position={[0, 5.2, 0]} angle={0.85} penumbra={0.6} intensity={420 - tensao * 180} decay={2} distance={16} castShadow shadow-mapSize={[1024, 1024]} color="#e6edff" />
+      {falando ? <spotLight position={[foco.x * 0.2, 4.4, foco.z * 0.2]} target-position={[foco.x, foco.y - 0.3, foco.z]} angle={0.3} penumbra={0.5} intensity={260} decay={2} distance={10} color={corDe(falando)} /> : null}
+      <pointLight position={[0, 1.6, 0]} intensity={30 + sen(t / 25) * 6} decay={2} distance={6} color="#7dd3fc" />
       {tensao > 0 ? <pointLight position={[0, 3, 0]} intensity={tensao * 18} distance={12} color="#ef4444" /> : null}
     </>
   );

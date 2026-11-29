@@ -1,7 +1,6 @@
 [
   {"id": "geral", "comp": "TesteMesa", "props": {"cam": "geral", "falando": 3}},
-  {"id": "close4", "comp": "TesteMesa", "props": {"cam": "close:4", "falando": 4, "gestos": {"4": "pensar"}}},
-  {"id": "ombro4", "comp": "TesteMesa", "props": {"cam": "ombro:4", "falando": 8}},
-  {"id": "votos", "comp": "TesteMesa", "props": {"cam": "cima", "votos": {"1": 4, "2": 4, "3": 9, "5": 4, "6": 4, "7": 9, "8": 4, "9": 7, "10": 4}, "kVotos": 1, "humano": 4, "gestos": {"4": "derrota"}}},
-  {"id": "meio2", "comp": "TesteMesa", "props": {"cam": "meio:2", "falando": 2}}
+  {"id": "close1", "comp": "TesteMesa", "props": {"cam": "close:1", "falando": 1}},
+  {"id": "close6", "comp": "TesteMesa", "props": {"cam": "close:6", "gestos": {"6": "pensar"}}},
+  {"id": "ombro4", "comp": "TesteMesa", "props": {"cam": "ombro:4", "falando": 8}}
 ]
