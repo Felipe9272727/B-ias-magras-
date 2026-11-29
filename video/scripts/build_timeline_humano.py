@@ -29,6 +29,8 @@ B.PRON.update({'Haiku': 'Raicu', 'Opus': 'Ópus', 'Sonnet': 'Sónet', 'HY4': 'Ag
 SFX = {'whoosh': 'whoosh', 'ding': 'correct-ding', 'erro': 'wrong-buzzer', 'tambor': 'drumroll', 'boom': 'impact-epic', 'vitoria': 'tada',
        'vitória': 'tada', 'risada': 'crowd-laugh', 'pop': 'pop', 'carimbo': 'pop', 'suspense': 'riser', 'glitch': 'glitch', 'triste': 'sad-trombone',
        'gasp': 'gasp', 'click': 'mouse-click', 'digitando': 'typing', 'coracao': 'heartbeat', 'scratch': 'record-scratch', 'aplauso': 'crowd-applause'}
+MUSICA = {'abertura_voto': 'hitman', 'regras': 'monkeys-spinning-monkeys', 'p2_regra': 'sneaky-snitch', 'p3_regra': 'spy-glass',
+          'p5_regra': 'local-forecast-elevator', 'p4_regra': 'investigations', 'p4_voto_minimax': 'anabasis-i', 'p4_vitoria': 'run-amok'}
 CATALOGO = {g['id']: g for g in json.loads((PUB / 'gifs' / 'catalog.json').read_text())}
 
 
@@ -64,7 +66,7 @@ def leitura(txt):
 
 
 def main():
-    cams, estados, ovs, hud, audio, caps = [], [], [], [], [], []
+    cams, estados, ovs, hud, audio, caps, musica = [], [], [], [], [], [], []
     erros, memes = [], Counter()
     t = 0
     ultima_cam = None
@@ -75,8 +77,11 @@ def main():
         if nome != ultima_cam:
             cams.append({'ini': ini, 'nome': nome}); ultima_cam = nome
 
+    ini_pensa = None
     for c in ROTEIRO['cenas']:
         ini_cena = t
+        if c['id'] in MUSICA:
+            musica.append({'ini': t, 'id': MUSICA[c['id']]})
         fel = c.get('felipe')
         base_cam = c.get('cam', 'geral')
         gest_cena = {int(k): v for k, v in (c.get('gestos') or {}).items()}
@@ -116,14 +121,20 @@ def main():
             if 'narr' in it:
                 src, d = tts(it['narr'], NARRADOR)
                 audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d)
-                cam(t, base_cam); estado(t, t + n + seg(0.25)); t += n + seg(0.25)
+                cam(t, base_cam); estado(t, t + n + seg(0.12)); t += n + seg(0.12)
             elif 'ia' in it:
                 nome, num, tipo = it['ia'], int(it['n']), it.get('tipo', 'fala')
                 if nome not in VOZES:
                     erros.append(f"{c['id']}: IA sem voz: {nome}")
                 eco = tipo == 'pensamento'
-                src, d = tts(it['texto'], VOZES.get(nome, NARRADOR), eco=eco)
-                audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.5)
+                falar = it.get('voz', it['texto'])
+                if not re.sub(r'[.\s…]', '', falar):  # "..." = silêncio (a piada)
+                    n = seg(1.3)
+                else:
+                    src, d = tts(falar, VOZES.get(nome, NARRADOR), eco=eco)
+                    audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.3)
+                    if 'voz' in it and re.search(r'[\u3000-\u9fff]', it['texto']):
+                        audio.append({'src': sfx('glitch'), 'ini': t + int(n * 0.3), 'vol': 0.5})
                 ov({'tipo': 'balao', 'ini': t, 'dur': n, 'n': num, 'ia': nome, 'texto': it['texto'], 'sub': tipo})
                 alterna[num] += 1
                 cam(t, (f'close:{num}' if alterna[num] % 2 else f'meio:{num}') if tipo != 'pensamento' else f'meio:{num}')
@@ -134,19 +145,28 @@ def main():
                 t += n + seg(0.15)
             elif 'felipe_pensa' in it:
                 src, d = tts(it['felipe_pensa'], NARRADOR, eco=True)
-                audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.4)
-                ov({'tipo': 'pensa', 'ini': t, 'dur': n, 'texto': it['felipe_pensa'], 'n': fel})
+                audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.25)
+                ov({'tipo': 'pensa', 'ini': t, 'dur': n, 'texto': it['felipe_pensa'], 'n': fel}); ini_pensa = (t, t + n)
                 cam(t, f'ombro:{fel}' if fel else base_cam)
                 estado(t, t + n, gestos={fel: 'pensar'} if fel else {}); t += n + seg(0.15)
             elif 'felipe_digita' in it:
                 pub = it.get('publicado') or it['felipe_digita']
-                src, d = tts(pub, NARRADOR)
-                n = max(seg(d) + seg(1.6), seg(0.9 + 0.3 * len(it['felipe_digita'].split()) + 0.2 * len(pub.split())))
-                audio.append({'src': sfx('digitando'), 'ini': t, 'vol': 0.5})
-                audio.append({'src': src, 'ini': t + seg(1.2), 'vol': 1})
-                ov({'tipo': 'digita', 'ini': t, 'dur': n, 'n': fel, 'antes': it['felipe_digita'], 'depois': pub})
-                cam(t, f'close:{fel}' if fel else base_cam)
-                estado(t, t + n, falando=fel); t += n + seg(0.15)
+                leit = seg(min(6.5, max(2.8, 0.8 + 0.22 * len(it['felipe_digita'].split()) + 0.16 * len(pub.split()))))
+                a = t
+                if ini_pensa and ini_pensa[1] + seg(0.2) >= t:  # digita enquanto o pensamento toca
+                    a = ini_pensa[0] + seg(0.6)
+                if it.get('ler'):
+                    src, d = tts(pub, NARRADOR)
+                    audio.append({'src': src, 'ini': t + seg(0.8), 'vol': 1}); leit = max(leit, t - a + seg(d) + seg(1.4))
+                fim_d = max(a + leit, t + seg(1.0))
+                audio.append({'src': sfx('digitando'), 'ini': a, 'vol': 0.45})
+                if it['felipe_digita'].strip() != pub.strip():
+                    audio.append({'src': sfx('ding'), 'ini': a + int(leit * 0.35), 'vol': 0.6})
+                ov({'tipo': 'digita', 'ini': a, 'dur': fim_d - a, 'n': fel, 'antes': it['felipe_digita'], 'depois': pub, 'icone': it.get('icone')})
+                if fim_d > t:
+                    cam(t, f'close:{fel}' if fel else base_cam)
+                    estado(t, fim_d, falando=fel); t = fim_d + seg(0.15)
+                ini_pensa = None
             elif 'selo' in it:
                 d = seg(leitura(it['selo'])); a = max(t, fim_selo)
                 dur_selo_cena = dur_selo_cena or d
@@ -160,7 +180,7 @@ def main():
                 ov({'tipo': 'meme', 'ini': t, 'dur': dur_selo_cena or seg(2.2), 'src': g['file_gif'], 'w': g['width'], 'h': g['height'], 'id': g['id']})
             elif 'numero' in it:
                 ov({'tipo': 'numero', 'ini': t, 'dur': seg(2.4), 'texto': it['numero'], 'legenda': it.get('legenda', ''), 'cor': it.get('cor')})
-                audio.append({'src': sfx('boom'), 'ini': t, 'vol': 0.7}); t += seg(1.4)
+                audio.append({'src': sfx('boom'), 'ini': t, 'vol': 0.7}); t += seg(0.8)
             elif 'sfx' in it:
                 audio.append({'src': sfx(it['sfx']), 'ini': t, 'vol': 0.8})
             elif 'votos' in it:
@@ -169,7 +189,7 @@ def main():
                 cont = Counter(votos_atuais.values())
                 if it.get('humano'):
                     humano_atual = int(it['humano'])
-                d = seg(4.0)
+                d = seg(3.0)
                 ov({'tipo': 'placar', 'ini': t, 'dur': d + seg(2), 'contagem': {str(k): v for k, v in cont.items()}, 'humano': humano_atual, 'revela': bool(it.get('humano'))})
                 audio.append({'src': sfx('tambor'), 'ini': t, 'vol': 0.6})
                 if humano_atual:
@@ -179,7 +199,7 @@ def main():
                 n = seg(float(it['pausa'])); estado(t, t + n); t += n
             else:
                 erros.append(f"{c['id']}: item desconhecido {list(it)}")
-        fim = max(t, fim_ov) + seg(0.3)
+        fim = max(t, fim_ov) + seg(0.1)
         if fim > t:
             estado(t, fim)
         if c.get('pergunta'):
@@ -199,7 +219,7 @@ def main():
         print(f'faltam gerar {B.falta} caracteres; duração estimada {t / FPS / 60:.1f} min')
     else:
         (PUB / 'humano' / 'timeline.json').write_text(json.dumps({'fps': FPS, 'dur': t, 'cams': cams, 'estados': estados, 'ovs': ovs, 'hud': hud}, ensure_ascii=False))
-        (PUB / 'humano' / 'audio.json').write_text(json.dumps({'dur': t, 'fps': FPS, 'clips': audio, 'caps': caps}, ensure_ascii=False))
+        (PUB / 'humano' / 'audio.json').write_text(json.dumps({'dur': t, 'fps': FPS, 'clips': audio, 'caps': caps, 'musica': musica}, ensure_ascii=False))
         print(f'timeline: {t / FPS / 60:.2f} min, {len(ovs)} sobreposições, {len(cams)} câmeras, {sum(memes.values())} memes; gerados {B.gasto} caracteres')
     for e in erros:
         print('ERRO', e)

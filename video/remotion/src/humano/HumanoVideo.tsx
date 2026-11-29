@@ -10,7 +10,7 @@ export type Ov = {tipo: string; ini: number; dur: number; [k: string]: any};
 export type Estado = {ini: number; fim: number; falando?: number | null; olhar?: number | null; gestos?: Record<number, string>; votos?: Record<number, number>; kIni?: number; kDur?: number; humano?: number | null; tensao?: number; apagados?: number[]};
 export type Timeline = {fps: number; dur: number; cams: {ini: number; nome: string}[]; estados: Estado[]; ovs: Ov[]; hud: {ini: number; fim: number; felipe: number; partida: string; rodada?: string}[]};
 
-const F = 'Poppins, sans-serif';
+const F = 'Poppins, "Noto Sans CJK SC", "Noto Sans CJK JP", sans-serif';
 const MONO = '"JetBrains Mono", monospace';
 const BG = 'rgba(8,12,24,0.92)';
 
@@ -106,11 +106,22 @@ const Digita: React.FC<{o: Ov; f: number}> = ({o, f}) => {
       </div>
       <div style={{flex: 1, background: '#0f172af2', border: '5px solid #22c55e', borderRadius: 24, padding: '20px 30px', opacity: k, transform: `scale(${0.9 + k * 0.1})`}}>
         <div style={{fontFamily: F, fontWeight: 900, fontSize: 30, color: '#22c55e', letterSpacing: 2, marginBottom: 8}}>O QUE APARECEU NA MESA</div>
-        <div style={{fontFamily: F, fontWeight: 600, fontSize: 38, color: '#dcfce7', lineHeight: 1.3}}>{o.depois}</div>
+        <div style={{fontFamily: F, fontWeight: 600, fontSize: 38, color: '#dcfce7', lineHeight: 1.3, display: 'flex', alignItems: 'center', gap: 16}}>{o.depois}{o.icone === 'carinha_lingua' ? <CarinhaLingua /> : null}</div>
       </div>
     </div>
   );
 };
+
+// "Fui pego" no log tem um emoji de língua de fora: aqui é desenhado em SVG (regra do canal: nada de emoji no vídeo)
+const CarinhaLingua: React.FC = () => (
+  <svg width="64" height="64" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="29" fill="#fbbf24" stroke="#b45309" strokeWidth="3" />
+    <path d="M17 24 l8 4 l-8 4" stroke="#422006" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="44" cy="27" r="4.5" fill="#422006" />
+    <path d="M18 40 Q32 48 46 40" stroke="#422006" strokeWidth="4" fill="none" strokeLinecap="round" />
+    <path d="M30 43 Q30 56 37 56 Q44 56 43 43 Z" fill="#f43f5e" stroke="#9f1239" strokeWidth="2" />
+  </svg>
+);
 
 const Pergunta: React.FC<{o: Ov; f: number}> = ({o, f}) => {
   const a = interpolate(f, [0, 10], [0, 1], {extrapolateRight: 'clamp'});

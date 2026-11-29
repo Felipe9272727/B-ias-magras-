@@ -43,14 +43,12 @@ def main():
     wav = OUT / 'vozes.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'pcm_s16le', str(wav)], input=vozes.tobytes(), check=True)
     # trilha: segmentos por capítulo
-    caps = A.get('caps') or [{'ini': 0}]
-    if caps[0]['ini'] > 0:
-        caps = [{'ini': 0}] + caps
+    caps = A.get('musica') or [{'ini': 0, 'id': 'investigations'}]
     usados = []
     musica = np.zeros(total, dtype=np.float32)
     for k, cp in enumerate(caps):
         a = cp['ini'] / FPS; b = caps[k + 1]['ini'] / FPS if k + 1 < len(caps) else DUR
-        mid = TRILHA[k % len(TRILHA)]
+        mid = cp['id']
         m = MUS.get(mid, {}); arq = PUB / 'music' / f'{mid}.mp3'
         if not arq.exists():
             print('sem música', mid); continue

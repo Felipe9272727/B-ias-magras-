@@ -1,6 +1,1 @@
-[
-  {"id": "cima", "comp": "TesteMesa", "props": {"cam": "cima", "falando": 3}},
-  {"id": "close1", "comp": "TesteMesa", "props": {"cam": "close:1", "falando": 1, "gestos": {"1": "comemorar"}}},
-  {"id": "meio6", "comp": "TesteMesa", "props": {"cam": "meio:6", "falando": 3, "gestos": {"6": "pensar"}}},
-  {"id": "geral", "comp": "TesteMesa", "props": {"cam": "geral", "falando": 8, "gestos": {"4": "derrota"}}}
-]
+[{"id": "balao", "comp": "HumanoVideo", "frame": 2579, "props": {}}, {"id": "pensa", "comp": "HumanoVideo", "frame": 2174, "props": {}}, {"id": "digita", "comp": "HumanoVideo", "frame": 2192, "props": {}}, {"id": "placar", "comp": "HumanoVideo", "frame": 179, "props": {}}, {"id": "regra", "comp": "HumanoVideo", "frame": 1863, "props": {}}, {"id": "meme", "comp": "HumanoVideo", "frame": 583, "props": {}}]
