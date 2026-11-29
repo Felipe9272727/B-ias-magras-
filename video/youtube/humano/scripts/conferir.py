@@ -150,6 +150,30 @@ def analisar(verbose=True):
     cams = [c['cam'] for c in CENAS]
     for i in range(2, len(cams)):
         if cams[i] == cams[i - 1] == cams[i - 2]: erros.append(f'3 cenas seguidas com cam {cams[i]} em {CENAS[i]["id"]}')
+    # sfx: nunca o mesmo som duas vezes seguidas no vídeo; no máximo 1 sfx por item de evento (nada de sfx colado em sfx)
+    ult = None
+    for c in CENAS:
+        its = c['itens']
+        for i, it in enumerate(its):
+            if 'sfx' not in it: continue
+            if it['sfx'] == ult: erros.append(f"{c['id']}: sfx '{it['sfx']}' repetido em sequência")
+            ult = it['sfx']
+            if i > 0 and 'sfx' in its[i - 1]: erros.append(f"{c['id']}: dois sfx colados")
+    # a primeira cena de cada (partida, rodada) mostra a pergunta e um narr apresenta antes de qualquer resposta/fala
+    # (a abertura é o flash-forward da votação da P4 e fica fora da regra)
+    vistos = set()
+    for c in CENAS:
+        p, r = c['partida'], c['rodada']
+        if not p or not r or c['id'].startswith('abertura') or (p, r) in vistos: continue
+        vistos.add((p, r))
+        if not c.get('pergunta'): erros.append(f"{c['id']}: primeira cena da P{p} R{r} sem pergunta")
+        primeiro = next((k for k, it in enumerate(c['itens']) if 'ia' in it or 'felipe_digita' in it), len(c['itens']))
+        if not any('narr' in it for it in c['itens'][:primeiro]):
+            erros.append(f"{c['id']}: primeira cena da P{p} R{r} sem narr apresentando a pergunta antes das respostas")
+    # todas as respostas e falas do Felipe são lidas
+    for c in CENAS:
+        for it in c['itens']:
+            if 'felipe_digita' in it and not it.get('ler'): erros.append(f"{c['id']}: felipe_digita sem ler")
     rep = [m for m, k in collections.Counter(memes).items() if k > 1]
     if rep: erros.append(f'memes repetidos: {rep}')
     # maior intervalo sem efeito

@@ -4,13 +4,19 @@ sys.path.insert(0, AQUI)
 import cenas, conferir
 SAIDA = '/storage/emulated/0/claudeopus/B-ias-magras-/video/youtube/humano/'
 
-# ding automático quando o revisor mudou o meu texto
+# ding automático quando o revisor mudou o meu texto — só se o último som do vídeo não foi ding (nunca o mesmo
+# sfx em sequência) e se o item seguinte não é outro sfx (no máximo 1 sfx por item); o destaque visual fica sempre
+ult_sfx = None
 for c in cenas.CENAS:
     novo = []
-    for it in c['itens']:
+    its = c['itens']
+    for i, it in enumerate(its):
         novo.append(it)
+        if 'sfx' in it: ult_sfx = it['sfx']
         if 'felipe_digita' in it and it['felipe_digita'] != it['publicado']:
-            novo.append({"sfx": "ding"})
+            prox = its[i + 1] if i + 1 < len(its) else {}
+            if ult_sfx != 'ding' and 'sfx' not in prox:
+                novo.append({"sfx": "ding"}); ult_sfx = 'ding'
     c['itens'] = novo
 conferir.CENAS[:] = cenas.CENAS
 
@@ -104,7 +110,7 @@ maiores = ', '.join(f'{g:.1f} s ({mmss(a)})' for g, a in gaps[:3])
 
 topo = f'''# STORYBOARD — "QUEM É O HUMANO?" (eu escondido numa mesa com 9 IAs)
 
-Duração estimada: **{mmss(total_t)}** (alvo 12-14 min; estimativa a 15 caracteres/s + pausas, selos e cartões).
+Duração estimada: **{mmss(total_t)}** (alvo até ~18 min; estimativa a 15 caracteres/s + pausas, selos e cartões).
 Fonte: `video/youtube/humano/pacote_roteiro.md`, conferido contra `humano/logs/partida1..5.json`.
 O editor consome `video/youtube/humano/roteiro.json` (gerado junto com este arquivo, mesma ordem e mesmos ids).
 Visual: a mesa redonda 3D (`src/humano/Mesa3D.tsx`) + sobreposições 2D. Nenhum emoji em lugar nenhum da tela.
@@ -116,8 +122,13 @@ Visual: a mesa redonda 3D (`src/humano/Mesa3D.tsx`) + sobreposições 2D. Nenhum
   que eu digitei de verdade. Nuvem sobre o meu boneco, câmera `ombro:<meu número>`, voz normal **com eco** (nunca sussurro).
   Etiqueta na nuvem: "EU PENSANDO". *Felipe: troque qualquer pensamento que não bata com o que você lembra.*
 - **CARTÃO DIGITEI x PUBLICADO**: em cima o que eu digitei (cru, com erro), embaixo o que o revisor publicou, com as palavras
-  trocadas destacadas e um `ding` quando muda. **Sem voz** (digita enquanto o pensamento toca e fica na tela até o item
-  seguinte, mínimo 3,5 s), menos as 2 falas marcadas `ler` (a auto-acusação e o "Fui pego"), que eu leio.
+  trocadas destacadas e um `ding` quando muda (o ding pula quando o som anterior também foi ding: nunca o mesmo som
+  duas vezes seguidas). **Todas as minhas respostas e falas são lidas em voz alta** (eu leio o PUBLICADO), logo depois
+  do meu pensamento.
+- **Pergunta da rodada**: a primeira cena de cada rodada traz a pergunta no topo (o editor mostra um cartão grande) e
+  uma narração curta apresenta a pergunta ANTES de qualquer resposta. A abertura (flash-forward da votação da P4) fica fora.
+- **Meu pensamento nunca é "achei que o X era humano"**: eu sempre soube que era o único humano; toda acusação minha é
+  disfarce (escolher um alvo crível, desviar a atenção, parecer IA desconfiada).
 - **Citação de IA**: cópia do log (`“…”`), cortes só com "...". `[resposta]`/`[fala]` = balão com nome e número da IA
   **naquela rodada**; `[pensamento]`/`[voto]` = nuvem com etiqueta **SÓ VOCÊ VÊ**, voz da IA com eco. Toda citação tem voz,
   menos os balões “...” (mudos, ~1 s: é a piada). Campo `voz` = como ler em voz alta quando o texto tem chinês/japonês ou
@@ -148,7 +159,9 @@ Visual: a mesa redonda 3D (`src/humano/Mesa3D.tsx`) + sobreposições 2D. Nenhum
 | "O voto do Sonnet foi bloqueado. Guarda isso." | p1_voto | contador RETICÊNCIAS DO SONNET (p2_sonnet a p4_r3_sonnet), fim_premios |
 | Eu voto no MiniMax (P1, P2) | p1_voto, p2_voto | p4_r2_mirei, p4_voto_minimax ("pela terceira vez") |
 | A gata Pipoca | p3_pipoca | p3_tias ("a Pipoca voltou") |
-| Gêmeos Sonnet e Opus | p5_gemeos | p5_truco, fim_premios |
+| A menina do futebol que o Qwen inventou ("guarda essa menina") | p3_qwen | p3_qwen_voto (ele tenta votar nele mesmo) |
+| O duelo: eu miro no MiniMax, ele mira em mim | p4_r1_mirei | p4_r2_mirei, p4_voto_minimax |
+| Gêmeos Sonnet e Opus | p5_gemeos | p5_feijao, fim_premios |
 | "Guarda o pacote: Lavras, avó, pão de queijo" | p4_r1_lavras | p4_r3_lavras, p4_r3_coerencia, p4_voto_opus |
 | "Fui pego" | p2_fuipego | fim_pergunta |
 
@@ -160,7 +173,7 @@ Visual: a mesa redonda 3D (`src/humano/Mesa3D.tsx`) + sobreposições 2D. Nenhum
 
 ## Pendências para conferir antes de gravar
 
-1. **Fonte com CJK** (ex.: Noto Sans CJK) nos balões e selos: o MiniMax escreve “总面积地铁”, “異常” e “计划”. Sem ela aparece quadradinho.
+1. **Fonte com CJK** (ex.: Noto Sans CJK) nos balões e selos: o MiniMax escreve “总面积地铁”, “異常”, “计划” e “岩”. Sem ela aparece quadradinho.
 2. **Memes**: todos existem no catálogo e nenhum é dos 9 com `media_url` errado (nem o `coffin-dance`, que também mostra o
    texto dos Vingadores). Os marcados "BAIXAR" na lista do fim não estão em `public/gifs`.
 3. **Rick and Morty**: não afirmo se a 7ª temporada está certa ou errada; só mostro que o Qwen achou que eu errei e peço nos comentários.
@@ -188,8 +201,8 @@ rodape = f'''
 - **Câmera**: nunca 3 cenas seguidas com a mesma. **Efeito** (selo, meme, número, som, votos ou cartão): maior intervalo sem
   nenhum = {maiores}.
 - **Caracteres falados** (o que vira voz): narração **{tc["narr"]}** + falas de IA **{tc["ia"]}** + pensamentos do Felipe
-  **{tc["felipe_pensa"]}** + falas minhas lidas **{tc["publicado"]}** = **{total}** (orçamento: 21.000).
-  Cartões DIGITEI x PUBLICADO sem voz não entram na conta. Nas citações com campo `voz`, contei a versão falada.
+  **{tc["felipe_pensa"]}** + falas minhas lidas **{tc["publicado"]}** = **{total}** (orçamento: ~16.000).
+  Todos os cartões DIGITEI x PUBLICADO são lidos (conta o publicado). Nas citações com campo `voz`, contei a versão falada.
 
 ## Memes usados (ordem do vídeo)
 {lista_memes}

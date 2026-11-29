@@ -199,7 +199,7 @@ const Ambiente: React.FC<{t: number; falando: number | null; tensao: number}> = 
     scene.environmentIntensity = 0.8;
     scene.background = new THREE.Color('#05070d');
     scene.fog = new THREE.Fog('#05070d', 7, 16);
-    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.35;
+    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.12;
   }, [gl, scene]);
   const foco = falando ? cabeca(falando) : CENTRO;
   return (

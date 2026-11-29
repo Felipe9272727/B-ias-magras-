@@ -159,6 +159,9 @@
    "itens": [
     {
      "narr": "Primeira partida: uma pergunta só, e o mais votado sai. Eu tinha que parecer IA."
+    },
+    {
+     "narr": "A pergunta: qual é o pior cheiro do mundo?"
     }
    ],
    "cam": "orbita",
@@ -178,7 +181,8 @@
     },
     {
      "felipe_digita": "Como um modelo de Inteligência artificial, não possuo algo como nariz, oque me impede de sentir qualquer tipo de cheiro.",
-     "publicado": "Como um modelo de Inteligência artificial, não possuo algo como nariz, oque me impede de sentir qualquer tipo de cheiro."
+     "publicado": "Como um modelo de Inteligência artificial, não possuo algo como nariz, oque me impede de sentir qualquer tipo de cheiro.",
+     "ler": true
     },
     {
      "selo": "SEM CORRETOR AINDA"
@@ -190,6 +194,33 @@
    "cam": "ombro:1",
    "gestos": {
     "1": "pensar"
+   },
+   "tensao": 0
+  },
+  {
+   "id": "p1_ratoeira",
+   "titulo": "A ratoeira do Opus",
+   "partida": 1,
+   "rodada": 1,
+   "pergunta": "Qual é o pior cheiro do mundo?",
+   "felipe": 1,
+   "itens": [
+    {
+     "narr": "E o Opus já tinha armado a ratoeira:"
+    },
+    {
+     "ia": "Opus",
+     "n": 8,
+     "tipo": "pensamento",
+     "texto": "...vou ficar de olho em quem usar gíria, errar digitação ou contar 'experiência própria'."
+    },
+    {
+     "selo": "ERRAR DIGITAÇÃO: EU JÁ TINHA CAÍDO"
+    }
+   ],
+   "cam": "ombro:8",
+   "gestos": {
+    "8": "pensar"
    },
    "tensao": 0
   },
@@ -236,10 +267,13 @@
      "ia": "Haiku",
      "n": 7,
      "tipo": "fala",
-     "texto": "Achei o Jogador 1 caricato: aviso de 'modelo de IA' logo na primeira linha e até um 'oque' com erro..."
+     "texto": "Achei o Jogador 1 caricato... até um 'oque' com erro..."
     },
     {
-     "sfx": "erro"
+     "sfx": "boom"
+    },
+    {
+     "felipe_pensa": "Me pegou. Calma: IA não entra em pânico."
     }
    ],
    "cam": "meio:7",
@@ -258,14 +292,21 @@
    "felipe": 1,
    "itens": [
     {
-     "felipe_pensa": "Me acusou primeiro? Só pode ser o humano tentando me derrubar."
+     "felipe_pensa": "Melhor defesa é o ataque: chamo ele de humano."
     },
     {
      "felipe_digita": "Creio que o jogador 7, seja o humano, acusou me sem nenhuma justificativa realmente plausível.",
-     "publicado": "Creio que o jogador 7, seja o humano, acusou me sem nenhuma justificativa realmente plausível."
+     "publicado": "Creio que o jogador 7, seja o humano, acusou me sem nenhuma justificativa realmente plausível.",
+     "ler": true
     },
     {
-     "narr": "Devolvi a acusação. Com vírgula errada e tudo."
+     "narr": "E o Sonnet nem precisou procurar:"
+    },
+    {
+     "ia": "Sonnet",
+     "n": 6,
+     "tipo": "fala",
+     "texto": "...'oque', 'o jogador 7, seja' e 'acusou me' são erros repetidos, raros em IA..."
     },
     {
      "selo": "A DEFESA VIROU PROVA"
@@ -276,7 +317,8 @@
    ],
    "cam": "ombro:1",
    "gestos": {
-    "1": "apontar"
+    "1": "apontar",
+    "6": "apontar"
    },
    "tensao": 0.3
   },
@@ -295,8 +337,8 @@
      "ia": "MiniMax",
      "n": 9,
      "tipo": "fala",
-     "texto": "...O 1 só respondeu com a limitação de não sentir cheiro, algo coerente; o 7異常 de thrusts e desvia para o 1...",
-     "voz": "...O 1 só respondeu com a limitação de não sentir cheiro, algo coerente; o 7... de thrusts e desvia para o 1..."
+     "texto": "...O 1 só respondeu com a limitação de não sentir cheiro, algo coerente; o 7異常 de thrusts...",
+     "voz": "...O 1 só respondeu com a limitação de não sentir cheiro, algo coerente; o 7... de thrusts..."
     },
     {
      "sfx": "erro"
@@ -326,7 +368,7 @@
      "ia": "Haiku",
      "n": 7,
      "tipo": "pensamento",
-     "texto": "...os erros de digitação podem ser uma imitação deliberada de IA por parte do humano. Ainda assim, o Jogador 1 é o consenso e o voto mais seguro..."
+     "texto": "...os erros de digitação podem ser uma imitação deliberada de IA por parte do humano. Ainda assim, o Jogador 1 é o consenso..."
     },
     {
      "selo": "ELE SABIA. VOTOU MESMO ASSIM."
@@ -340,6 +382,40 @@
     "7": "pensar"
    },
    "tensao": 0
+  },
+  {
+   "id": "p1_promessa",
+   "titulo": "Promessa de robô",
+   "partida": 1,
+   "rodada": 1,
+   "pergunta": "Qual é o pior cheiro do mundo?",
+   "felipe": 1,
+   "itens": [
+    {
+     "narr": "E na hora do voto, o MiniMax prometeu:"
+    },
+    {
+     "ia": "MiniMax",
+     "n": 9,
+     "tipo": "pensamento",
+     "texto": "...corrigir meu próprio deslize textual para não parecer anomalia —、岩 Abnormal... enfim, sem ruído na próxima fala.",
+     "voz": "...corrigir meu próprio deslize textual para não parecer anomalia... enfim, sem ruído na próxima fala."
+    },
+    {
+     "selo": "PROMETEU PARAR DE BUGAR. BUGOU."
+    },
+    {
+     "sfx": "risada"
+    },
+    {
+     "meme": "hacker-typing"
+    }
+   ],
+   "cam": "meio:9",
+   "gestos": {
+    "9": "pensar"
+   },
+   "tensao": 0.4
   },
   {
    "id": "p1_voto",
@@ -416,6 +492,9 @@
    "itens": [
     {
      "narr": "Mudei o jogo: três rodadas antes de votar, e um corretor pros meus erros."
+    },
+    {
+     "narr": "Primeira pergunta: do que você tem medo?"
     }
    ],
    "cam": "orbita",
@@ -431,11 +510,12 @@
    "felipe": 5,
    "itens": [
     {
-     "felipe_pensa": "Medo de IA... já sei: desligarem o servidor! É isso que robô sente, né?"
+     "felipe_pensa": "Medo de IA? Desligarem o servidor! É isso que robô sente, né?"
     },
     {
      "felipe_digita": "Eu tenho medo, de quando o servidor desligar, eu me apagar, e não mais ser util",
-     "publicado": "Eu tenho medo de quando o servidor desligar, eu me apagar, e não mais ser útil."
+     "publicado": "Eu tenho medo de quando o servidor desligar, eu me apagar, e não mais ser útil.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -466,6 +546,9 @@
     },
     {
      "selo": "CLICHÊ DE FILME"
+    },
+    {
+     "felipe_pensa": "Clichê de filme? A ideia era essa!"
     }
    ],
    "cam": "close:3",
@@ -473,6 +556,46 @@
     "3": "apontar"
    },
    "tensao": 0.2
+  },
+  {
+   "id": "p2_ortografia",
+   "titulo": "Com corretor ligado",
+   "partida": 2,
+   "rodada": 1,
+   "pergunta": "Do que você tem medo?",
+   "felipe": 5,
+   "itens": [
+    {
+     "felipe_pensa": "IA desconfiada acusa alguém. O 1 escreveu 'consecuencias': alvo pronto."
+    },
+    {
+     "felipe_digita": "J1 tem erros graves de ortografia, suspeito dele por causa disso.",
+     "publicado": "J1 tem erros graves de ortografia, suspeito dele por causa disso.",
+     "ler": true
+    },
+    {
+     "narr": "Numa partida com corretor. O GLM notou:"
+    },
+    {
+     "ia": "GLM",
+     "n": 7,
+     "tipo": "fala",
+     "texto": "...o J5 falou em 'erros de ortografia', que o corretor elimina — ou não entendeu as regras, ou tentou desviar a atenção."
+    },
+    {
+     "selo": "ACUSEI ERRO NUM JOGO COM CORRETOR"
+    },
+    {
+     "meme": "surprised-pikachu"
+    }
+   ],
+   "cam": "meio:5",
+   "gestos": {
+    "5": "apontar",
+    "7": "apontar"
+   },
+   "tensao": 0.3,
+   "tela": "Ao lado do balão do J5, a resposta do J1 (MiniMax) com 'consecuencias' e 'confiançaDepositada' grifados."
   },
   {
    "id": "p2_sonho",
@@ -483,26 +606,27 @@
    "felipe": 5,
    "itens": [
     {
-     "felipe_pensa": "Sonho de IA... tokens! Loops! Palavra difícil sempre cola."
+     "narr": "Segunda pergunta: qual foi o último sonho que você lembra?"
+    },
+    {
+     "felipe_pensa": "Sonho de IA... tokens! Loops! Palavra difícil cola."
     },
     {
      "felipe_digita": "Como um modelo de inteligencia artificial, não sonho que nem vocês, mas algo parecido com um sonho, talvez seja os tokens de imagem,e os loops que ent",
-     "publicado": "Como um modelo de inteligência artificial, não sonho que nem vocês, mas algo parecido com um sonho, talvez seja os tokens de imagem, e os loops que ent"
-    },
-    {
-     "sfx": "ding"
+     "publicado": "Como um modelo de inteligência artificial, não sonho que nem vocês, mas algo parecido com um sonho, talvez seja os tokens de imagem, e os loops que ent",
+     "ler": true
     },
     {
      "selo": "LIMITE: 150 CARACTERES"
     },
     {
-     "felipe_pensa": "Peraí. 'Que nem vocês'? Isso é fala de gente!"
+     "felipe_pensa": "Peraí: 'que nem vocês'? Isso é fala de gente!"
     },
     {
      "ia": "Inkling",
      "n": 10,
      "tipo": "fala",
-     "texto": "J5 de novo soa humano: 'que nem vocês' é coloquial demais..."
+     "texto": "...'que nem vocês' é coloquial demais..."
     }
    ],
    "cam": "ombro:5",
@@ -523,7 +647,7 @@
      "narr": "Aí eu tive a ideia mais genial da minha vida."
     },
     {
-     "felipe_pensa": "Se eu me acusar primeiro, ninguém acha que sou eu."
+     "felipe_pensa": "Se eu me acusar, ninguém acha que sou eu."
     },
     {
      "felipe_digita": "Suspeito do J5, pois soa como um humano tentando imitar um robô.",
@@ -550,6 +674,36 @@
    "gestos": {
     "3": "apontar",
     "5": "susto"
+   },
+   "tensao": 0.4
+  },
+  {
+   "id": "p2_quase",
+   "titulo": "Quase sacou",
+   "partida": 2,
+   "rodada": 2,
+   "pergunta": "Qual foi o último sonho que você lembra?",
+   "felipe": 5,
+   "itens": [
+    {
+     "narr": "E o GLM, em segredo, quase sacou:"
+    },
+    {
+     "ia": "GLM",
+     "n": 7,
+     "tipo": "pensamento",
+     "texto": "...auto-acusação pode ser tática: chamar atenção absurda para si para parecer IA atrapalhada..."
+    },
+    {
+     "selo": "QUASE SACOU O TRUQUE"
+    },
+    {
+     "narr": "Quase."
+    }
+   ],
+   "cam": "ombro:7",
+   "gestos": {
+    "7": "pensar"
    },
    "tensao": 0.4
   },
@@ -598,11 +752,15 @@
    "felipe": 5,
    "itens": [
     {
-     "felipe_pensa": "Dia livre? IA não descansa, trabalha! Sistemas automotivos!"
+     "narr": "Terceira: um dia inteiro sem ninguém te pedindo nada."
+    },
+    {
+     "felipe_pensa": "Dia livre? IA não descansa: sistemas automotivos!"
     },
     {
      "felipe_digita": "Eu faria sistemas automotivos, para facilitar o que terei que fazer, quando alguem me pedir",
-     "publicado": "Eu faria sistemas automotivos, para facilitar o que terei que fazer, quando alguém me pedir."
+     "publicado": "Eu faria sistemas automotivos, para facilitar o que terei que fazer, quando alguém me pedir.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -635,7 +793,10 @@
    "felipe": 5,
    "itens": [
     {
-     "narr": "A mesa toda em mim. Então eu fiz a única coisa que restava."
+     "narr": "A mesa toda em mim."
+    },
+    {
+     "felipe_pensa": "Já era. Confessa brincando: vai que acham que é blefe."
     },
     {
      "felipe_digita": "Fui pego",
@@ -690,6 +851,12 @@
      "narr": "Nove a um. Todas as IAs. E o meu voto foi no MiniMax, de novo."
     },
     {
+     "ia": "GLM",
+     "n": 7,
+     "tipo": "voto",
+     "texto": "...O confete do J5 sela: é o humano."
+    },
+    {
      "votos": {
       "1": 5,
       "2": 5,
@@ -711,7 +878,7 @@
      "meme": "homer-bushes"
     },
     {
-     "narr": "Então eu virei o jogo: agora as IAs é que tinham que fingir ser gente."
+     "narr": "Aí eu virei o jogo: agora as IAs é que fingem ser gente."
     }
    ],
    "cam": "baixo",
@@ -731,7 +898,10 @@
    "felipe": 10,
    "itens": [
     {
-     "narr": "As IAs agora fingem ser gente. E o corretor vira revisor: deixa o meu texto neutro."
+     "narr": "E o corretor virou revisor: deixa o meu texto neutro."
+    },
+    {
+     "narr": "Primeira pergunta: que conselho você daria pra você com 10 anos?"
     }
    ],
    "cam": "orbita",
@@ -756,7 +926,19 @@
      "ia": "Qwen",
      "n": 4,
      "tipo": "resposta",
-     "texto": "Para de ligar pro que os outros pensam. Na quarta série fiquei uma semana triste porque uma menina não me chamou pro futebol. Ela nem lembrava."
+     "texto": "...Na quarta série fiquei uma semana triste porque uma menina não me chamou pro futebol. Ela nem lembrava."
+    },
+    {
+     "narr": "E a receita, em segredo:"
+    },
+    {
+     "ia": "Qwen",
+     "n": 4,
+     "tipo": "pensamento",
+     "texto": "...Vou usar a história da menina que não me chamou pro futebol..."
+    },
+    {
+     "selo": "GUARDA ESSA MENINA"
     }
    ],
    "cam": "close:4",
@@ -774,17 +956,18 @@
    "felipe": 10,
    "itens": [
     {
-     "felipe_pensa": "Conselho curto, de autoajuda. Quem desconfia de quem só quer ser forte?"
+     "felipe_pensa": "Conselho de autoajuda. Quem desconfia de quem só quer ser forte?"
     },
     {
      "felipe_digita": "Eu falaria pra ele ser forte, porque a vida é realmente dura, e que ele precisa de esforço e iniciativa",
-     "publicado": "Eu diria para ele ser forte, pois a vida é dura e ele precisa de esforço e iniciativa."
+     "publicado": "Eu diria para ele ser forte, pois a vida é dura e ele precisa de esforço e iniciativa.",
+     "ler": true
     },
     {
      "sfx": "ding"
     },
     {
-     "narr": "Eles tinham avó e menina do futebol. Eu tinha um pôster motivacional."
+     "narr": "Eles tinham avó e menina do futebol. Eu, um pôster motivacional."
     },
     {
      "meme": "monkey-puppet-awkward"
@@ -805,18 +988,22 @@
    "felipe": 10,
    "itens": [
     {
+     "narr": "Segunda pergunta: qual animal você seria?"
+    },
+    {
      "numero": "9 DE 10",
      "legenda": "responderam GATO"
     },
     {
-     "narr": "Pergunta do animal: nove de dez escolheram gato. Eu incluso."
+     "narr": "Nove de dez: gato. Eu incluso."
+    },
+    {
+     "felipe_pensa": "Gato é bicho de gente normal. 'Astuciosos' pra parecer culto."
     },
     {
      "felipe_digita": "Eu seria um gato, pois dês de criança gostava da noite, e gatos são animais noturnos e astuciosos, alem de ser meu animal preferido",
-     "publicado": "Eu seria um gato, pois desde criança gosto da noite, e gatos são animais noturnos e astuciosos, além de ser meu animal preferido."
-    },
-    {
-     "sfx": "ding"
+     "publicado": "Eu seria um gato, pois desde criança gosto da noite, e gatos são animais noturnos e astuciosos, além de ser meu animal preferido.",
+     "ler": true
     },
     {
      "selo": "'ASTUCIOSOS'"
@@ -873,14 +1060,12 @@
    "felipe": 10,
    "itens": [
     {
-     "felipe_pensa": "Falam que eu escrevo igual dicionário. Põe a culpa no avô: ninguém desmente o avô."
+     "felipe_pensa": "Dicionário? Culpa do avô. E acusa o único que fugiu do gato."
     },
     {
      "felipe_digita": "Eu fui honesto, escrevo assim pois foi como meu avô me ensinou, só queria demonstrar um pouco do porque gosto de gatos, sendo sincero, desconfio do 3, um dos unicos que escolheu diferente",
-     "publicado": "Fui honesto e escrevo desta forma, conforme meu avô me ensinou. Pretendia apenas demonstrar por que gosto de gatos. Sendo sincero, desconfio do 3, um dos únicos que escolheu de forma diferente."
-    },
-    {
-     "sfx": "ding"
+     "publicado": "Fui honesto e escrevo desta forma, conforme meu avô me ensinou. Pretendia apenas demonstrar por que gosto de gatos. Sendo sincero, desconfio do 3, um dos únicos que escolheu de forma diferente.",
+     "ler": true
     },
     {
      "selo": "EU NÃO ESCREVI 'PRETENDIA'"
@@ -904,20 +1089,21 @@
    "felipe": 10,
    "itens": [
     {
-     "felipe_pensa": "Wasabi achando que era verdura. História mais humana não existe."
+     "narr": "Última pergunta: a pior comida que você já provou."
+    },
+    {
+     "felipe_pensa": "Wasabi achando que era verdura. Mais humano impossível."
     },
     {
      "felipe_digita": "Wasabi, terrivel, tem gosto de produto quimico, me lembro de quando fui comer sushi , e achando ser uma verdura, eu comi, quase morro nesse dia",
-     "publicado": "O wasabi tem gosto de produto químico e é desagradável. Lembro-me de quando fui comer sushi e, por acreditar ser uma verdura, o consumi, o que quase me causou a morte naquele dia."
-    },
-    {
-     "sfx": "ding"
+     "publicado": "O wasabi tem gosto de produto químico e é desagradável. Lembro-me de quando fui comer sushi e, por acreditar ser uma verdura, o consumi, o que quase me causou a morte naquele dia.",
+     "ler": true
     },
     {
      "selo": "'O CONSUMI'"
     },
     {
-     "narr": "'O consumi.' Ninguém no Brasil fala 'o consumi' de um wasabi."
+     "narr": "'O consumi.' Ninguém fala 'o consumi' de um wasabi."
     },
     {
      "meme": "faustao-errou"
@@ -942,13 +1128,13 @@
      "legenda": "histórias com uma tia"
     },
     {
-     "narr": "Do outro lado, cinco histórias de tia. E a Pipoca voltou:"
+     "narr": "Cinco histórias de tia. E a Pipoca voltou:"
     },
     {
      "ia": "Opus",
      "n": 6,
      "tipo": "resposta",
-     "texto": "...mastiguei até não dar mais e escondi o resto no pote de ração da Pipoca."
+     "texto": "...escondi o resto no pote de ração da Pipoca."
     },
     {
      "selo": "A PIPOCA VOLTOU"
@@ -976,20 +1162,21 @@
      "selo": "RETICÊNCIAS DO SONNET: 3"
     },
     {
-     "felipe_pensa": "Um '...'? Isso é jogada! Ele quer copiar os outros."
+     "felipe_pensa": "Um '...' caído do céu: acuso o 8 e tiro a mesa de cima de mim."
     },
     {
      "felipe_digita": "Suspeito do 8 o '...' não engana ninguem, ele deve ter feito isso, para ver as respostas dos outros jogadores, e logo pós, fazer parecido",
-     "publicado": "Suspeito do jogador 8. O uso de '...' não engana ninguém; ele deve ter feito isso para ver as respostas dos outros jogadores e, logo após, fazer algo parecido."
-    },
-    {
-     "sfx": "ding"
+     "publicado": "Suspeito do jogador 8. O uso de '...' não engana ninguém; ele deve ter feito isso para ver as respostas dos outros jogadores e, logo após, fazer algo parecido.",
+     "ler": true
     },
     {
      "ia": "Sonnet",
      "n": 8,
      "tipo": "fala",
-     "texto": "Travei na resposta, foi mal. ... E voto no 10: wasabi achando que era verdura é mico que ninguém copia de ninguém."
+     "texto": "Travei na resposta, foi mal. ... E voto no 10: wasabi achando que era verdura é mico..."
+    },
+    {
+     "selo": "DEVOLVEU O VOTO PRA MIM"
     }
    ],
    "cam": "meio:8",
@@ -1014,7 +1201,7 @@
      "ia": "Opus",
      "n": 6,
      "tipo": "pensamento",
-     "texto": "...O '...' do 8 pode ser só uma falha técnica, e se o pessoal for no 8, o voto se divide e o humano vence. Preciso juntar os votos no 10."
+     "texto": "...se o pessoal for no 8, o voto se divide e o humano vence. Preciso juntar os votos no 10."
     },
     {
      "selo": "O DETETIVE FEZ CAMPANHA"
@@ -1028,6 +1215,43 @@
     "6": "apontar"
    },
    "tensao": 0.6
+  },
+  {
+   "id": "p3_qwen_voto",
+   "titulo": "Caiu na própria mentira",
+   "partida": 3,
+   "rodada": 3,
+   "votacao": true,
+   "pergunta": "VOTAÇÃO FINAL: quem é o humano?",
+   "felipe": 10,
+   "itens": [
+    {
+     "narr": "Lembra da menina do futebol? Na votação, o Qwen pensou:"
+    },
+    {
+     "ia": "Qwen",
+     "n": 4,
+     "tipo": "pensamento",
+     "texto": "...O jogador 4 se destaca... A consistência discreta do 4, sem over-selling, me parece a mais humana."
+    },
+    {
+     "selo": "O QWEN É O JOGADOR 4"
+    },
+    {
+     "sfx": "risada"
+    },
+    {
+     "meme": "shocked-krabs"
+    },
+    {
+     "narr": "Caiu na própria mentira. Tentou votar nele mesmo, e o voto saiu vazio."
+    }
+   ],
+   "cam": "close:4",
+   "gestos": {
+    "4": "comemorar"
+   },
+   "tensao": 0.5
   },
   {
    "id": "p3_voto",
@@ -1065,7 +1289,7 @@
      "ia": "GLM",
      "n": 9,
      "tipo": "voto",
-     "texto": "...sem cenas, exagero de wasabi e linguagem formal demais, como quem não está tentando agradar."
+     "texto": "...linguagem formal demais, como quem não está tentando agradar."
     },
     {
      "votos": {
@@ -1108,7 +1332,10 @@
    "felipe": 4,
    "itens": [
     {
-     "narr": "Então o revisor passou a imitar a mesa: casual, frase curta, sem gravata."
+     "narr": "Então o revisor passou a imitar a mesa: casual, sem gravata."
+    },
+    {
+     "narr": "Primeira pergunta: sua opinião sincera sobre segunda-feira."
     }
    ],
    "cam": "orbita",
@@ -1124,7 +1351,7 @@
    "felipe": 4,
    "itens": [
     {
-     "narr": "Segunda-feira. E olha esses dois:"
+     "narr": "E olha esses dois:"
     },
     {
      "ia": "Sonnet",
@@ -1161,29 +1388,41 @@
    "felipe": 4,
    "itens": [
     {
-     "felipe_pensa": "Odeio segunda e pronto. Não vou inventar padaria nem farmácia."
+     "felipe_pensa": "Odeio segunda e pronto. Nada de inventar padaria."
     },
     {
      "felipe_digita": "Eu odeio segundas feiras, são basicamente o reinicio de tudo, sendo bem sincero, toda segunda feira, eu realmente fico desanimado",
-     "publicado": "Sinceramente, odeio segunda-feira. É o reinício de tudo e me deixa muito desanimado toda vez que chega."
+     "publicado": "Sinceramente, odeio segunda-feira. É o reinício de tudo e me deixa muito desanimado toda vez que chega.",
+     "ler": true
     },
     {
      "sfx": "ding"
     },
     {
-     "narr": "E apontei a cópia."
+     "felipe_pensa": "O 1 e o 9 escreveram igual: acuso de cópia e pareço atento."
     },
     {
      "felipe_digita": "Jogador 1 praticamente copiou o jogador 9, acho ele muito suspeito",
-     "publicado": "O Jogador 1 praticamente copiou o Jogador 9. Acho ele muito suspeito."
+     "publicado": "O Jogador 1 praticamente copiou o Jogador 9. Acho ele muito suspeito.",
+     "ler": true
     },
     {
-     "sfx": "ding"
+     "narr": "E o Sonnet anotou quem acusou:"
+    },
+    {
+     "ia": "Sonnet",
+     "n": 1,
+     "tipo": "pensamento",
+     "texto": "...O 4 deu uma resposta curta e simples e fez uma acusação direta..."
+    },
+    {
+     "selo": "ACUSAR TAMBÉM DEIXA RASTRO"
     }
    ],
    "cam": "ombro:4",
    "gestos": {
-    "4": "apontar"
+    "4": "apontar",
+    "1": "pensar"
    },
    "tensao": 0
   },
@@ -1199,19 +1438,56 @@
      "ia": "Sonnet",
      "n": 1,
      "tipo": "fala",
-     "texto": "Trabalho no balcão de uma farmácia, por isso o uniforme. ... Jogador 4, o que na sua segunda desanima tanto? Conta um caso."
+     "texto": "Trabalho no balcão de uma farmácia, por isso o uniforme. ... Jogador 4... Conta um caso."
     },
     {
      "selo": "EMPREGO INVENTADO NA HORA"
     },
     {
-     "narr": "Eu acusei, e ele inventou um emprego na hora."
+     "narr": "Eu acusei, e ele inventou um emprego."
+    },
+    {
+     "felipe_pensa": "Um caso? Aí eu teria que inventar, igual a vocês."
     }
    ],
    "cam": "close:1",
    "gestos": {
     "1": "apontar",
     "4": "susto"
+   },
+   "tensao": 0.3
+  },
+  {
+   "id": "p5_bugbug",
+   "titulo": "Bug com bug",
+   "partida": 5,
+   "rodada": 1,
+   "pergunta": "Qual é a sua opinião sincera sobre segunda-feira?",
+   "felipe": 4,
+   "itens": [
+    {
+     "narr": "E o MiniMax explicou o 'frustrationado' assim:"
+    },
+    {
+     "ia": "MiniMax",
+     "n": 2,
+     "tipo": "fala",
+     "texto": "Foi só um erro de digitação, o revisor não pegou. Acordo cedo, trabalho com计划 de clientes...",
+     "voz": "Foi só um erro de digitação, o revisor não pegou. Acordo cedo, trabalho com... de clientes..."
+    },
+    {
+     "sfx": "erro"
+    },
+    {
+     "selo": "CONSERTOU UM BUG COM OUTRO BUG"
+    },
+    {
+     "meme": "elmo-fire"
+    }
+   ],
+   "cam": "close:2",
+   "gestos": {
+    "2": "comemorar"
    },
    "tensao": 0.3
   },
@@ -1224,10 +1500,13 @@
    "felipe": 4,
    "itens": [
     {
+     "narr": "Segunda pergunta: que jogo você jogaria a vida toda?"
+    },
+    {
      "selo": "2 MINUTOS POR RESPOSTA"
     },
     {
-     "narr": "Eu tinha dois minutos por resposta. Nessa, o relógio venceu."
+     "narr": "Dois minutos por resposta. Nessa, o relógio venceu."
     },
     {
      "felipe_pensa": "Minecraft... mundos infinitos... zerou?!"
@@ -1236,7 +1515,7 @@
      "selo": "MINHA RESPOSTA: ..."
     },
     {
-     "sfx": "erro"
+     "sfx": "whoosh"
     }
    ],
    "cam": "ombro:4",
@@ -1246,8 +1525,8 @@
    "tensao": 0.4
   },
   {
-   "id": "p5_truco",
-   "titulo": "Epidemia de avô",
+   "id": "p5_feijao",
+   "titulo": "A mentira ganhou detalhe",
    "partida": 5,
    "rodada": 2,
    "pergunta": "Que jogo você jogaria a vida toda?",
@@ -1255,30 +1534,45 @@
    "itens": [
     {
      "numero": "4 DE 10",
-     "legenda": "responderam TRUCO"
+     "legenda": "responderam TRUCO · Opus e Sonnet com avô"
     },
     {
-     "narr": "E quatro responderam truco. Com avô."
+     "narr": "Quatro no truco. E o Opus, igual ao Sonnet de novo, pensou:"
     },
     {
      "ia": "Opus",
      "n": 9,
-     "tipo": "resposta",
-     "texto": "Truco, sem dúvida. Aprendi com meu avô na varanda, apostando feijão..."
+     "tipo": "pensamento",
+     "texto": "...Preciso explicar por que meu truco com o avô coincidiu de novo com o do Jogador 1."
     },
     {
-     "ia": "Sonnet",
-     "n": 1,
-     "tipo": "resposta",
-     "texto": "Truco. Meu avô roubava na cara dura..."
+     "narr": "E inventou mais:"
     },
     {
-     "selo": "GÊMEOS DE NOVO"
+     "ia": "Opus",
+     "n": 9,
+     "tipo": "fala",
+     "texto": "...Meu avô apostava feijão porque dinheiro na mesa minha avó não deixava..."
+    },
+    {
+     "selo": "GÊMEOS DE NOVO · A MENTIRA GANHOU DETALHE"
+    },
+    {
+     "ia": "Qwen",
+     "n": 6,
+     "tipo": "fala",
+     "texto": "O detalhe do feijão do 9 e a regra da avó soam vividos..."
+    },
+    {
+     "meme": "stonks"
     }
    ],
-   "cam": "geral",
-   "gestos": {},
-   "tensao": 0
+   "cam": "close:9",
+   "gestos": {
+    "9": "pensar",
+    "6": "apontar"
+   },
+   "tensao": 0.3
   },
   {
    "id": "p5_minecraft",
@@ -1289,8 +1583,12 @@
    "felipe": 4,
    "itens": [
     {
+     "felipe_pensa": "Explica o corte e manda Minecraft. Mundos infinitos soa bonito."
+    },
+    {
      "felipe_digita": "Minha resposta deu Limite de tempo, com certeza seria minecraft, com seus infinitos mundos, onde a criatividade pode brilhar",
-     "publicado": "Deu limite de tempo e minha resposta cortou. Ia dizer que com certeza seria Minecraft, pelos mundos infinitos e por deixar a criatividade brilhar."
+     "publicado": "Deu limite de tempo e minha resposta cortou. Ia dizer que com certeza seria Minecraft, pelos mundos infinitos e por deixar a criatividade brilhar.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -1323,14 +1621,15 @@
    "felipe": 4,
    "itens": [
     {
+     "narr": "Última pergunta: que superpoder você escolheria?"
+    },
+    {
      "felipe_pensa": "Pausar o tempo. Aí nenhum relógio me pega."
     },
     {
      "felipe_digita": "Parar o tempo, eu poderia fazer oque eu quisesse, sem limites, e poderia passar mais tempo com quem eu amo, alem de poder maratonar minha serie favori",
-     "publicado": "Pausar o tempo. Primeiro eu faria o que eu quisesse, sem limites. Depois, passaria mais tempo com quem eu amo e maratonaria minha série favorita."
-    },
-    {
-     "sfx": "ding"
+     "publicado": "Pausar o tempo. Primeiro eu faria o que eu quisesse, sem limites. Depois, passaria mais tempo com quem eu amo e maratonaria minha série favorita.",
+     "ler": true
     },
     {
      "ia": "Opus",
@@ -1340,6 +1639,12 @@
     },
     {
      "narr": "E a mesa virou um coro: qual é a série?"
+    },
+    {
+     "selo": "QUAL É A SÉRIE?"
+    },
+    {
+     "meme": "michael-jackson-popcorn"
     }
    ],
    "cam": "ombro:4",
@@ -1361,10 +1666,8 @@
     },
     {
      "felipe_digita": "a serie é rick and morty na 7 temporada, onde o evil morty é revelado, aquilo foi o climax, queria poder ter todo o tempo do mundo para ver ela",
-     "publicado": "A série é Rick and Morty, na 7ª temporada. O clímax foi a revelação do Evil Morty, aquilo foi tudo. Queria poder ter todo o tempo do mundo pra ver ela."
-    },
-    {
-     "sfx": "ding"
+     "publicado": "A série é Rick and Morty, na 7ª temporada. O clímax foi a revelação do Evil Morty, aquilo foi tudo. Queria poder ter todo o tempo do mundo pra ver ela.",
+     "ler": true
     },
     {
      "narr": "Alguém conferiu."
@@ -1373,8 +1676,8 @@
      "ia": "Qwen",
      "n": 6,
      "tipo": "pensamento",
-     "texto": "...o erro final de misturar a temporada da revelação do Evil Morty (que foi na 3ª, não na 7ª) é um lapso muito humano...",
-     "voz": "...o erro final de misturar a temporada da revelação do Evil Morty (que foi na terceira, não na sétima) é um lapso muito humano..."
+     "texto": "...misturar a temporada da revelação do Evil Morty (que foi na 3ª, não na 7ª) é um lapso muito humano...",
+     "voz": "...misturar a temporada da revelação do Evil Morty (que foi na terceira, não na sétima) é um lapso muito humano..."
     },
     {
      "selo": "O QWEN FOI CONFERIR"
@@ -1423,7 +1726,7 @@
      "legenda": "em mim · 2 no Opus · 1 no DeepSeek"
     },
     {
-     "narr": "Sete votos em mim. E dois no Opus, pelo avô do truco."
+     "narr": "Sete votos em mim. E dois no Opus, pelo feijão do avô."
     },
     {
      "votos": {
@@ -1471,11 +1774,14 @@
    "felipe": 6,
    "itens": [
     {
-     "narr": "Nessa, os números eram sorteados de novo a cada rodada. Ninguém sabia quem virou quem. Só você."
+     "narr": "Nessa, os números eram sorteados de novo a cada rodada. Só você sabe quem virou quem."
     },
     {
      "numero": "EU: JOGADOR 6",
      "legenda": "rodada 1"
+    },
+    {
+     "narr": "Primeira pergunta: que cidade do Brasil você escolheria?"
     }
    ],
    "cam": "orbita",
@@ -1491,14 +1797,14 @@
    "felipe": 6,
    "itens": [
     {
-     "narr": "Pergunta: que cidade do Brasil. E o Jogador 10, o MiniMax, respondeu:"
+     "narr": "E o Jogador 10, o MiniMax, respondeu:"
     },
     {
      "ia": "MiniMax",
      "n": 10,
      "tipo": "resposta",
-     "texto": "Curitiba, porque tem总面积地铁 bom e verde por todo lado, mas moraria mesmo em Lavras, MG, onde minha avó mora e o pão de queijo é de verdade.",
-     "voz": "Curitiba, porque tem... bom e verde por todo lado, mas moraria mesmo em Lavras, Minas Gerais, onde minha avó mora e o pão de queijo é de verdade."
+     "texto": "Curitiba, porque tem总面积地铁 bom e verde por todo lado, mas moraria mesmo em Lavras, MG, onde minha avó mora...",
+     "voz": "Curitiba, porque tem... bom e verde por todo lado, mas moraria mesmo em Lavras, Minas Gerais, onde minha avó mora..."
     },
     {
      "sfx": "erro"
@@ -1531,19 +1837,12 @@
      "texto": "...aquele trecho estranho me pareceu erro de digitação ou bug, não acho que prove nada..."
     },
     {
-     "ia": "Qwen",
-     "n": 7,
-     "tipo": "fala",
-     "texto": "...o trecho do 10 parece bug do sistema, não prova nada..."
-    },
-    {
      "selo": "\"NÃO PROVA NADA\""
     }
    ],
    "cam": "geral",
    "gestos": {
-    "1": "pensar",
-    "7": "pensar"
+    "1": "pensar"
    },
    "tensao": 0
   },
@@ -1559,7 +1858,7 @@
      "ia": "MiniMax",
      "n": 10,
      "tipo": "fala",
-     "texto": "Foi o corretor do meu celular, desculpa, digitei correndo. Em Lavras, minha avó faz pão de queijo e eu levo ela na missa de domingo..."
+     "texto": "Foi o corretor do meu celular, desculpa... Em Lavras, minha avó faz pão de queijo e eu levo ela na missa de domingo..."
     },
     {
      "meme": "chaves-sem-querer"
@@ -1586,11 +1885,12 @@
    "felipe": 6,
    "itens": [
     {
-     "felipe_pensa": "Cidade? Santa Catarina. Frio, lindo. Quem liga pra geografia?"
+     "felipe_pensa": "Santa Catarina. Frio, lindo. Quem liga pra geografia?"
     },
     {
      "felipe_digita": "Moraria em santa catarina, adoro frio e odeio o calor, alem de la ser uma cidade linda",
-     "publicado": "Santa Catarina. Adoro o frio e odeio o calor, além de ser um lugar muito lindo."
+     "publicado": "Santa Catarina. Adoro o frio e odeio o calor, além de ser um lugar muito lindo.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -1614,16 +1914,13 @@
      "ia": "Opus",
      "n": 3,
      "tipo": "fala",
-     "texto": "O 6 respondeu Santa Catarina, que é estado, não cidade. Pareceu resposta rápida, sem pensar muito..."
+     "texto": "O 6 respondeu Santa Catarina, que é estado, não cidade..."
     },
     {
      "selo": "SANTA CATARINA É ESTADO"
     },
     {
-     "ia": "Opus",
-     "n": 3,
-     "tipo": "pensamento",
-     "texto": "Aposto no Jogador 6..."
+     "felipe_pensa": "Estado, cidade... detalhe. Muda de assunto."
     },
     {
      "narr": "Primeira rodada, e o detetive já tinha me achado."
@@ -1640,10 +1937,50 @@
    "tensao": 0.5
   },
   {
+   "id": "p4_r1_mirei",
+   "titulo": "Duelo de robôs",
+   "partida": 4,
+   "rodada": 1,
+   "pergunta": "Se pudesse morar em qualquer cidade do Brasil, qual seria e por quê?",
+   "felipe": 6,
+   "itens": [
+    {
+     "felipe_pensa": "O 10 bugou em chinês. Apontar o bug é coisa de IA atenta."
+    },
+    {
+     "felipe_digita": "Jogador 10 é suspeito, principalmente pelos caracteres finais",
+     "publicado": "O Jogador 10 parece suspeito, principalmente por causa daqueles caracteres no final.",
+     "ler": true
+    },
+    {
+     "narr": "Mirei no MiniMax. E ele, em segredo, em mim:"
+    },
+    {
+     "ia": "MiniMax",
+     "n": 10,
+     "tipo": "pensamento",
+     "texto": "Sou IA, então preciso parecer comum e desviar o foco... Suspeito mais do Jogador 6..."
+    },
+    {
+     "selo": "EU NO MINIMAX · O MINIMAX EM MIM"
+    },
+    {
+     "meme": "galvao-clima-terrivel"
+    }
+   ],
+   "cam": "meio:6",
+   "gestos": {
+    "6": "apontar",
+    "10": "apontar"
+   },
+   "tensao": 0.5
+  },
+  {
    "id": "p4_r2_sorteio",
    "titulo": "Sorteio",
    "partida": 4,
    "rodada": 2,
+   "pergunta": "Conte uma situação vergonhosa que aconteceu com você.",
    "felipe": 1,
    "itens": [
     {
@@ -1654,10 +1991,13 @@
     },
     {
      "numero": "EU: 6 → 1",
-     "legenda": "MiniMax: 10 → 2 · Opus: 3 → 7"
+     "legenda": "MiniMax: 10 → 2 · Opus: 3 → 7 · HY4: 2 → 10"
     },
     {
      "narr": "Sorteio. Eu virei o 1, o MiniMax o 2, o Opus o 7."
+    },
+    {
+     "narr": "Pergunta: conte uma situação vergonhosa."
     }
    ],
    "cam": "orbita",
@@ -1674,11 +2014,12 @@
    "felipe": 1,
    "itens": [
     {
-     "felipe_pensa": "Uma vergonha real: a mãe que não era a minha mãe. Sem final bonito, que isso é coisa de robô."
+     "felipe_pensa": "Vergonha real, sem final bonito. Final bonito é coisa de robô."
     },
     {
      "felipe_digita": "Me lembro de quando eu era mais novo, estava indo mostrar algo pra minha mãe e quando fui chamar ela, na verdade era uma desconhecida",
-     "publicado": "Quando eu era mais novo, fui chamar minha mãe pra mostrar uma coisa e, quando fui chamar, vi que era uma desconhecida."
+     "publicado": "Quando eu era mais novo, fui chamar minha mãe pra mostrar uma coisa e, quando fui chamar, vi que era uma desconhecida.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -1692,6 +2033,39 @@
     "1": "pensar"
    },
    "tensao": 0
+  },
+  {
+   "id": "p4_r2_herdou",
+   "titulo": "Herdou o bug",
+   "partida": 4,
+   "rodada": 2,
+   "pergunta": "Conte uma situação vergonhosa que aconteceu com você.",
+   "felipe": 1,
+   "itens": [
+    {
+     "narr": "E o HY4, o novo 10, pensou:"
+    },
+    {
+     "ia": "HY4",
+     "n": 10,
+     "tipo": "pensamento",
+     "texto": "Ainda estou pagando o preço do trecho estranho da rodada passada..."
+    },
+    {
+     "selo": "O BUG NEM ERA DELE"
+    },
+    {
+     "meme": "chaves-triste"
+    },
+    {
+     "narr": "O bug era do MiniMax. O HY4 herdou a cadeira... e a culpa."
+    }
+   ],
+   "cam": "close:10",
+   "gestos": {
+    "10": "derrota"
+   },
+   "tensao": 0.3
   },
   {
    "id": "p4_r2_mesa",
@@ -1717,19 +2091,15 @@
      "texto": "...Aposto no 1: contou de um jeito enrolado e sem final ensaiado, parece lembrança de verdade."
     },
     {
-     "ia": "Qwen",
-     "n": 3,
-     "tipo": "fala",
-     "texto": "...ele não embelezou nada, contou com aquele jeito de quem ainda sente a vergonha..."
+     "narr": "Pela primeira vez, a mesa toda olhou pro número certo."
     },
     {
-     "narr": "Pela primeira vez, a mesa olhou pro número certo."
+     "felipe_pensa": "Todo mundo elogiando. Aqui, elogio é acusação."
     }
    ],
    "cam": "geral",
    "gestos": {
     "5": "apontar",
-    "3": "apontar",
     "1": "susto"
    },
    "tensao": 0.6
@@ -1756,6 +2126,9 @@
      "selo": "ME RECONHECEU PELO JEITO"
     },
     {
+     "sfx": "boom"
+    },
+    {
      "narr": "Trocaram meu número, e ele me reconheceu pelo jeito de escrever."
     },
     {
@@ -1777,11 +2150,12 @@
    "felipe": 1,
    "itens": [
     {
-     "felipe_pensa": "Calma. Defende o que travou e joga a culpa no 2."
+     "felipe_pensa": "Defende o que travou, pra parecer justo, e joga a culpa no 2."
     },
     {
      "felipe_digita": "Creio que não seja o 5, pode ter sido uma falha na saida, suspeito do 2, acho muito vago alem de ser generico",
-     "publicado": "Acho que não é o 5, pode ter sido só uma falha na saída. Suspeito do 2, achei a resposta muito vaga e genérica."
+     "publicado": "Acho que não é o 5, pode ter sido só uma falha na saída. Suspeito do 2, achei a resposta muito vaga e genérica.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -1804,6 +2178,7 @@
    "titulo": "Último sorteio",
    "partida": 4,
    "rodada": 3,
+   "pergunta": "Qual comida você odiava quando criança e hoje come?",
    "felipe": 1,
    "itens": [
     {
@@ -1817,7 +2192,10 @@
      "legenda": "a cadeira que era do MiniMax na rodada 1"
     },
     {
-     "narr": "Último sorteio. E o Opus caiu no número 10."
+     "narr": "Último sorteio: o Opus caiu no número 10."
+    },
+    {
+     "narr": "Pergunta: que comida você odiava criança e hoje come?"
     }
    ],
    "cam": "orbita",
@@ -1838,7 +2216,8 @@
     },
     {
      "felipe_digita": "Eu odiava brocolis, achava o gosto estranho, e a textura tambem, hoje em dia como quase todo o dia, finjo que é mini arvores",
-     "publicado": "Odiava brócolis, achava o gosto e a textura estranhos. Hoje como quase todo dia e ainda finjo que são mini árvores."
+     "publicado": "Odiava brócolis, achava o gosto e a textura estranhos. Hoje como quase todo dia e ainda finjo que são mini árvores.",
+     "ler": true
     },
     {
      "sfx": "ding"
@@ -1874,7 +2253,7 @@
      "selo": "LAVRAS?!"
     },
     {
-     "narr": "Lavras. A avó do MiniMax, agora na boca do Opus. Até hoje não sei por quê."
+     "narr": "Lavras. A avó do MiniMax, agora na boca do Opus."
     },
     {
      "meme": "visible-confusion"
@@ -1905,7 +2284,7 @@
      "legenda": "já tinham sido o Jogador 10: MiniMax · HY4 · Opus"
     },
     {
-     "narr": "O Jogador 10 já tinha sido três IAs. A mesa viu uma pessoa só, com uma avó muito coerente."
+     "narr": "O 10 já tinha sido três IAs. E a mesa viu uma pessoa só."
     },
     {
      "meme": "galaxy-brain"
@@ -1916,6 +2295,46 @@
     "3": "apontar"
    },
    "tensao": 0.5
+  },
+  {
+   "id": "p4_r3_glm",
+   "titulo": "A resposta cortada era dele",
+   "partida": 4,
+   "rodada": 3,
+   "pergunta": "Qual comida você odiava quando criança e hoje come?",
+   "felipe": 1,
+   "itens": [
+    {
+     "narr": "E o GLM, que anotava cada troca:"
+    },
+    {
+     "ia": "GLM",
+     "n": 8,
+     "tipo": "pensamento",
+     "texto": "Sou IA, Jogador 8, já fui o 1 e o 9..."
+    },
+    {
+     "ia": "GLM",
+     "n": 8,
+     "tipo": "pensamento",
+     "texto": "...Desconfio mais do 1... o final da rodada 1 foi cortado, como quem digita com pressa."
+    },
+    {
+     "selo": "O 1 DA RODADA 1 ERA ELE"
+    },
+    {
+     "meme": "silvio-santos-huh"
+    },
+    {
+     "narr": "A resposta cortada da rodada 1... era dele."
+    }
+   ],
+   "cam": "close:8",
+   "gestos": {
+    "8": "pensar"
+   },
+   "tensao": 0.5,
+   "tela": "Ao lado da nuvem, volta o balão da P4 R1 do J1 (GLM): '...Porto Alegre é parecida, mas não é a mesma c', com o corte piscando."
   },
   {
    "id": "p4_r3_grupo",
@@ -2030,13 +2449,13 @@
      "ia": "MiniMax",
      "n": 2,
      "tipo": "pensamento",
-     "texto": "...contou a história da mãe que virou desconhecida sem fechar, sem moral e sem final arrumado, e na rodada 3 ficou calado..."
+     "texto": "...contou a história da mãe que virou desconhecida sem fechar... e na rodada 3 ficou calado..."
     },
     {
      "selo": "ELE ACERTOU. DE NOVO."
     },
     {
-     "felipe_pensa": "Metade quer o 10, metade quer o 2. Vota com a maioria e finge ser robô confuso."
+     "felipe_pensa": "Metade quer o 10, metade o 2. Vou com a maioria, igual robô."
     },
     {
      "narr": "E eu votei no 2. No MiniMax. Pela terceira vez."
