@@ -49,7 +49,7 @@ function clonarBoneco(base: THREE.Group, n: number): Boneco {
     if (c.material?.name === 'visor') c.visible = false;  // o visor do GLB ficou dentro do capuz fechado
   });
   // visor novo: faixa curva brilhante na frente do capuz (frente do boneco = -Z), presa na cabeça
-  visor = new THREE.MeshStandardMaterial({color: corDe(n), emissive: corDe(n), emissiveIntensity: 2, roughness: 0.3, side: THREE.DoubleSide});
+  visor = new THREE.MeshStandardMaterial({color: corDe(n), emissive: corDe(n), emissiveIntensity: 1, roughness: 0.3, side: THREE.DoubleSide});
   const cabN = raiz.getObjectByName('cabeca')!;
   const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.236, 0.07, 32, 1, true, Math.PI - 0.95, 1.9), visor);
   faixa.position.set(0, 0.19, 0.035); faixa.scale.set(1, 1, 1.07); cabN.add(faixa);
@@ -92,11 +92,9 @@ function pose(b: Boneco, n: number, t: number, falando: number | null, olhar: nu
   let yaw = sen(t / 70 + fase) * 0.12, pitch = sen(t / 45 + fase) * 0.03, roll = 0;
   const alvo = vota ?? olhar;
   if (alvo && alvo !== n) {
-    const eu = posLugar(n), ele = posLugar(alvo);
-    const frente = CENTRO.clone().setY(0).sub(eu).normalize();
-    const para = ele.clone().sub(eu).normalize();
-    const a = Math.atan2(frente.x * para.z - frente.z * para.x, frente.dot(para));
-    yaw = THREE.MathUtils.clamp(-a, -1.0, 1.0) + sen(t / 60 + fase) * 0.04;
+    // direção do alvo no espaço do boneco (frente = -Z): yaw tal que R_y(yaw)·(0,0,-1) aponte para ele
+    const para = posLugar(alvo).sub(posLugar(n)).applyAxisAngle(new THREE.Vector3(0, 1, 0), -(ang(n) + Math.PI / 2));
+    yaw = THREE.MathUtils.clamp(Math.atan2(-para.x, -para.z), -1.1, 1.1) + sen(t / 60 + fase) * 0.04;
   }
   let aL = 0, aR = 0;  // giro dos braços (para a frente/cima)
   if (falando === n) {
@@ -108,11 +106,11 @@ function pose(b: Boneco, n: number, t: number, falando: number | null, olhar: nu
   if (gesto === 'comemorar') { pitch = -0.3; aL = 2.6 + sen(t / 3) * 0.2; aR = 2.6 + sen(t / 3 + 1) * 0.2; }
   if (gesto === 'derrota') { pitch = 0.45; aL = -0.1; aR = -0.1; }
   if (gesto === 'apontar' && vota) aR = 1.5;
-  b.cab.quaternion.copy(b.cab.userData.rest).multiply(_q.setFromEuler(_e.set(pitch, yaw, roll, 'YXZ')));
-  b.L.quaternion.copy(b.L.userData.rest).multiply(_q.setFromEuler(_e.set(-aL, 0, 0)));
-  b.R.quaternion.copy(b.R.userData.rest).multiply(_q.setFromEuler(_e.set(-aR, gesto === 'apontar' && vota ? yaw * 0.7 : 0, 0)));
+  b.cab.quaternion.copy(b.cab.userData.rest).multiply(_q.setFromEuler(_e.set(-pitch, yaw, roll, 'YXZ')));
+  b.L.quaternion.copy(b.L.userData.rest).multiply(_q.setFromEuler(_e.set(aL, 0, 0)));
+  b.R.quaternion.copy(b.R.userData.rest).multiply(_q.setFromEuler(_e.set(aR, gesto === 'apontar' && vota ? yaw * 0.7 : 0, 0)));
   // visor: brilha mais quando fala
-  b.visor.emissiveIntensity = falando === n ? 5 + sen(t / 2.2) * 2.5 : 1.6;
+  b.visor.emissiveIntensity = falando === n ? 1.8 + sen(t / 2.2) * 0.8 : 0.7;
 }
 
 const Camera: React.FC<{c: Cam}> = ({c}) => {
@@ -137,8 +135,8 @@ const Ambiente: React.FC<{t: number; falando: number | null; tensao: number}> = 
   const foco = falando ? cabeca(falando) : CENTRO;
   return (
     <>
-      <ambientLight intensity={0.9 - tensao * 0.4} color="#b8c6ff" />
-      <hemisphereLight args={['#9fb8ff', '#1a1020', 1.1 - tensao * 0.5]} />
+      <ambientLight intensity={0.5 - tensao * 0.25} color="#b8c6ff" />
+      <hemisphereLight args={['#9fb8ff', '#1a1020', 0.6 - tensao * 0.3]} />
       <spotLight position={[0, 5.2, 0]} angle={0.85} penumbra={0.6} intensity={420 - tensao * 180} decay={2} distance={16} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} color="#e6edff" />
       {falando ? <spotLight position={[foco.x * 0.2, 4.4, foco.z * 0.2]} target-position={[foco.x, foco.y - 0.3, foco.z]} angle={0.3} penumbra={0.5} intensity={260} decay={2} distance={10} color={corDe(falando)} /> : null}
       <pointLight position={[0, 1.6, 0]} intensity={30 + sen(t / 25) * 6} decay={2} distance={6} color="#7dd3fc" />

@@ -1,6 +1,6 @@
 [
-  {"id": "geral", "comp": "TesteMesa", "props": {"cam": "geral", "falando": 3}},
-  {"id": "close1", "comp": "TesteMesa", "props": {"cam": "close:1", "falando": 1}},
-  {"id": "meio6", "comp": "TesteMesa", "props": {"cam": "meio:6", "gestos": {"6": "pensar"}}},
-  {"id": "ombro4", "comp": "TesteMesa", "props": {"cam": "ombro:4", "falando": 8}}
+  {"id": "cima", "comp": "TesteMesa", "props": {"cam": "cima", "falando": 3}},
+  {"id": "close1", "comp": "TesteMesa", "props": {"cam": "close:1", "falando": 1, "gestos": {"1": "comemorar"}}},
+  {"id": "meio6", "comp": "TesteMesa", "props": {"cam": "meio:6", "falando": 3, "gestos": {"6": "pensar"}}},
+  {"id": "geral", "comp": "TesteMesa", "props": {"cam": "geral", "falando": 8, "gestos": {"4": "derrota"}}}
 ]
