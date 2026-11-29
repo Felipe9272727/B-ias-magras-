@@ -2,9 +2,11 @@
 # Quem é o Humano?: baixa as 16 partes do Actions, junta, Lanczos 1080p + cor do canal, áudio montado fora -> gofile
 # Uso: bash video/scripts/humano_final.sh <run_id>
 set -e
-RUN=$1; R=Felipe9272727/B-ias-magras-
+# Uso: bash video/scripts/humano_final.sh <run_id> [<run_id> ...]  (baixa todos os artefatos parte_* de cada execução)
+R=Felipe9272727/B-ias-magras-
 D=humano/render; mkdir -p $D/partes; rm -f $D/partes/*.mp4
-for p in $(seq 0 15); do gh run download $RUN -R $R -n parte-$p -D $D/partes; done
+for RUN in "$@"; do gh run download $RUN -R $R -D $D/dl_$RUN && find $D/dl_$RUN -name 'parte_*.mp4' -exec mv {} $D/partes/ \; ; rm -rf $D/dl_$RUN; done
+ls $D/partes
 ls $D/partes/parte_*.mp4 | sort | sed "s#^#file '$PWD/#;s#\$#'#" > $D/lista.txt
 ffmpeg -v error -y -f concat -safe 0 -i $D/lista.txt -c copy $D/mudo_540.mp4
 ffmpeg -v error -stats -y -i $D/mudo_540.mp4 -i $D/audio_final.m4a -map 0:v -map 1:a \

@@ -144,7 +144,7 @@ def main():
         for it in c['itens']:
             if 'narr' in it:
                 src, d = tts(it['narr'], NARRADOR)
-                audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d)
+                audio.append({'src': src, 'ini': t, 'vol': 1, 'txt': 'NARRADOR: ' + it['narr']}); n = seg(d)
                 cam(t, base_cam); estado(t, t + n + seg(0.12)); t += n + seg(0.12)
             elif 'ia' in it:
                 nome, num, tipo = it['ia'], int(it['n']), it.get('tipo', 'fala')
@@ -158,7 +158,7 @@ def main():
                     audio.append({'src': sfx('erro'), 'ini': t + seg(0.3), 'vol': 0.5})
                 else:
                     src, d = tts(falar, VOZES.get(nome, NARRADOR), eco=eco)
-                    audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.3)
+                    audio.append({'src': src, 'ini': t, 'vol': 1, 'txt': f'{nome} (J{num}, {tipo}): ' + it['texto']}); n = seg(d) + seg(0.3)
                     if 'voz' in it and re.search(r'[\u3000-\u9fff]', it['texto']):
                         audio.append({'src': sfx('glitch'), 'ini': t + int(n * 0.3), 'vol': 0.5})
                 ov({'tipo': 'balao', 'ini': t, 'dur': n, 'n': num, 'ia': nome, 'texto': it['texto'], 'sub': tipo, 'mudo': mudo})
@@ -171,7 +171,7 @@ def main():
                 t += n + seg(0.15)
             elif 'felipe_pensa' in it:
                 src, d = tts(it['felipe_pensa'], NARRADOR, eco=True)
-                audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.25)
+                audio.append({'src': src, 'ini': t, 'vol': 1, 'txt': 'FELIPE PENSANDO: ' + it['felipe_pensa']}); n = seg(d) + seg(0.25)
                 ov({'tipo': 'pensa', 'ini': t, 'dur': n, 'texto': it['felipe_pensa'], 'n': fel}); ini_pensa = (t, t + n)
                 cam(t, f'ombro:{fel}' if fel else base_cam)
                 estado(t, t + n, gestos={fel: 'pensar'} if fel else {}); t += n + seg(0.15)
@@ -183,7 +183,7 @@ def main():
                     a = ini_pensa[0] + seg(0.6)
                 if True:  # o Felipe pediu: todas as respostas e falas dele lidas em voz alta
                     src, d = tts(pub, NARRADOR)
-                    audio.append({'src': src, 'ini': t + seg(0.8), 'vol': 1}); leit = max(leit, t - a + seg(d) + seg(1.4))
+                    audio.append({'src': src, 'ini': t + seg(0.8), 'vol': 1, 'txt': f'FELIPE RESPONDE (J{fel}): ' + pub}); leit = max(leit, t - a + seg(d) + seg(1.4))
                 fim_d = max(a + leit, t + seg(1.0))
                 audio.append({'src': sfx('digitando'), 'ini': a, 'vol': 0.45})
                 if it['felipe_digita'].strip() != pub.strip():

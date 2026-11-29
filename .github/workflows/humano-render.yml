@@ -8,15 +8,32 @@ on:
 permissions:
   contents: read
 jobs:
-  render:
-    name: Parte ${{ matrix.p }}
+  plano:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/public/humano/render_pedido.json
+            /video/remotion/public/humano/timeline.json
+      - id: m
+        run: |
+          node -e "
+          const p=require('./video/remotion/public/humano/render_pedido.json'), D=require('./video/remotion/public/humano/timeline.json').dur;
+          let f=p.faixas; if(!f){f=[];for(let i=0;i<16;i++)f.push(['parte_'+String(i).padStart(2,'0'),Math.floor(D*i/16),Math.floor(D*(i+1)/16)-1]);}
+          console.log('m='+JSON.stringify({include:f.map(([id,a,b])=>({id,a,b}))}))" >> $GITHUB_OUTPUT
+  render:
+    needs: plano
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       max-parallel: 20
-      matrix:
-        p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      matrix: ${{ fromJSON(needs.plano.outputs.m) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,13 +67,11 @@ jobs:
         working-directory: video/remotion
         run: |
           mkdir -p public/gifs && cp public/humano/gifs/*.gif public/gifs/ 2>/dev/null || true
-          N=16; P=${{ matrix.p }}
-          D=$(node -e "console.log(require('./public/humano/timeline.json').dur)")
-          A=$(( D * P / N )); B=$(( D * (P + 1) / N - 1 ))
-          echo "quadros $A-$B de $D"
-          npx remotion render src/index.ts HumanoVideo ../../parte_$(printf %02d $P).mp4 --frames=$A-$B --scale=0.5 --muted --gl=swangle --concurrency=4 --timeout=180000 --crf=16 2>&1 | grep -v "Rendered\|Encoded" | tail -20
+          A=${{ matrix.a }}; B=${{ matrix.b }}
+          echo "quadros $A-$B"
+          npx remotion render src/index.ts HumanoVideo ../../${{ matrix.id }}.mp4 --frames=$A-$B --scale=0.5 --muted --gl=swangle --concurrency=4 --timeout=180000 --crf=16 2>&1 | grep -v "Rendered\|Encoded" | tail -20
       - uses: actions/upload-artifact@v4
         with:
-          name: parte-${{ matrix.p }}
-          path: parte_*.mp4
+          name: ${{ matrix.id }}
+          path: ${{ matrix.id }}.mp4
           retention-days: 5
