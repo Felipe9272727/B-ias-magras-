@@ -39,6 +39,11 @@ function camera(tl: Timeline, f: number): Cam {
   return c;
 }
 
+const camOmbro = (tl: Timeline, f: number) => {
+  const c = ultimo(tl.cams, f);
+  return c && c.nome.startsWith('ombro:') ? +c.nome.split(':')[1] : null;
+};
+
 // ---------------------------------------------------------------- sobreposições
 const entra = (f: number, dur: number, fps: number) => {
   const a = spring({frame: f, fps, config: {damping: 14, stiffness: 160}});
@@ -209,7 +214,6 @@ const Placar: React.FC<{o: Ov; f: number}> = ({o, f}) => {
 
 const Hud: React.FC<{h: Timeline['hud'][0]}> = ({h}) => (
   <div style={{position: 'absolute', right: 40, top: 110, display: 'flex', gap: 12, alignItems: 'center'}}>
-    {h.rodada ? <div style={{background: BG, borderRadius: 14, padding: '8px 18px', fontFamily: F, fontWeight: 800, fontSize: 26, color: '#cbd5e1'}}>{h.partida} · {h.rodada}</div> : null}
     {h.felipe ? <div style={{background: '#ef4444', borderRadius: 14, padding: '8px 18px', fontFamily: F, fontWeight: 900, fontSize: 28, color: '#fff'}}>EU SOU O J{h.felipe}</div> : null}
   </div>
 );
@@ -230,7 +234,7 @@ export const HumanoVideo: React.FC<{tl?: Timeline; ini?: number}> = ({tl, ini}) 
   const esc = width / 1920;
   return (
     <AbsoluteFill style={{background: '#05070d'}}>
-      <Mesa3D width={width} height={height} t={f} camera={camera(tl, f)} falando={e.falando ?? null} olhar={e.olhar} gestos={e.gestos} votos={e.votos} kVotos={kVotos} humano={e.humano} tensao={e.tensao} apagados={e.apagados} />
+      <Mesa3D width={width} height={height} t={f} camera={camera(tl, f)} falando={e.falando ?? null} olhar={e.olhar} gestos={e.gestos} votos={e.votos} kVotos={kVotos} humano={e.humano} tensao={e.tensao} apagados={e.apagados} semRotuloDe={camOmbro(tl, f)} />
       <MesaPersistente />
       <AbsoluteFill style={{width: 1920, height: 1080, transform: `scale(${esc})`, transformOrigin: 'top left'}}>
         {hud ? <Hud h={hud} /> : null}

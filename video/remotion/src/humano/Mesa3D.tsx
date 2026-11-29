@@ -189,6 +189,7 @@ export type Mesa3DProps = {
   apagados?: number[];                // lugares vazios (P1: eliminados)
   tensao?: number;                    // 0..1 luz vermelha
   semRotulos?: boolean;
+  semRotuloDe?: number | null;       // esconde o número de um jogador (câmera por cima do ombro dele)
 };
 
 const Mesa3DReal: React.FC<Mesa3DProps> = (pr) => {
@@ -234,7 +235,7 @@ const Mesa3DReal: React.FC<Mesa3DProps> = (pr) => {
           {g.b.map((b, i) => <primitive key={i} object={b.raiz} />)}
           {pr.semRotulos ? null : g.b.map((_, i) => {
             const n = i + 1;
-            if ((pr.apagados ?? []).includes(n)) return null;
+            if ((pr.apagados ?? []).includes(n) || pr.semRotuloDe === n) return null;
             const p = cabeca(n).add(new THREE.Vector3(0, 0.42, 0));
             const s = falando === n ? 0.5 : 0.36;
             return <sprite key={'r' + n} position={[p.x, p.y, p.z]} scale={[s, s / 2, 1]} material={rotulo(n, pr.humano === n)} renderOrder={10} />;
