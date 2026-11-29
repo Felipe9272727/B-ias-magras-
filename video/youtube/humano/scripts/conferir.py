@@ -1,5 +1,5 @@
 import json, re, sys, collections
-sys.path.insert(0, '/data/data/com.termux/files/usr/tmp/claude-10326/-storage-emulated-0-claudeopus-B-ias-magras-/b169f063-5929-4ede-9787-ede12dadfb22/scratchpad')
+sys.path.insert(0, '/storage/emulated/0/claudeopus/B-ias-magras-/video/youtube/humano/scripts')
 from cenas import CENAS
 RAIZ = '/storage/emulated/0/claudeopus/B-ias-magras-/'
 L = {i: json.load(open(f'{RAIZ}humano/logs/partida{i}.json')) for i in range(1, 6)}

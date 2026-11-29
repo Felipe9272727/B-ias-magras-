@@ -3,12 +3,12 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Gif} from '@remotion/gif';
-import {Mesa3D, MesaPersistente, camPadrao, misturarCam, corDe, Cam} from './Mesa3D';
+import {Mesa3D, MesaPersistente, camPadrao, misturarCam, corDe, Cam, SKINS} from './Mesa3D';
 import {fontsReady} from '../fonts';
 
 export type Ov = {tipo: string; ini: number; dur: number; [k: string]: any};
 export type Estado = {ini: number; fim: number; falando?: number | null; olhar?: number | null; gestos?: Record<number, string>; votos?: Record<number, number>; kIni?: number; kDur?: number; humano?: number | null; tensao?: number; apagados?: number[]};
-export type Timeline = {fps: number; dur: number; cams: {ini: number; nome: string}[]; estados: Estado[]; ovs: Ov[]; hud: {ini: number; fim: number; felipe: number; partida: string; rodada?: string}[]};
+export type Timeline = {fps: number; dur: number; cams: {ini: number; nome: string}[]; estados: Estado[]; ovs: Ov[]; hud: {ini: number; fim: number; felipe: number; partida: string; rodada?: string}[]; elencos?: {ini: number; fim: number; mapa: Record<number, string>}[]};
 
 const F = 'Poppins, "Noto Sans CJK SC", "Noto Sans CJK JP", sans-serif';
 const MONO = '"JetBrains Mono", monospace';
@@ -58,7 +58,7 @@ const digitado = (texto: string, f: number, dur: number) => {
 const Balao: React.FC<{o: Ov; f: number}> = ({o, f}) => {
   const {fps} = useVideoConfig();
   const {a, s} = entra(f, o.dur, fps);
-  const cor = corDe(o.n);
+  const cor = SKINS[o.ia]?.visor ?? corDe(o.n);
   const pens = o.sub === 'pensamento';
   const rot = {resposta: 'RESPOSTA', fala: 'FALA NA MESA', pensamento: 'PENSAMENTO SECRETO', voto: 'VOTO SECRETO'}[o.sub as string] ?? '';
   return (
@@ -69,7 +69,7 @@ const Balao: React.FC<{o: Ov; f: number}> = ({o, f}) => {
           <div style={{fontFamily: F, fontWeight: 800, fontSize: 40, color: '#fff'}}>{o.ia}</div>
           <div style={{fontFamily: F, fontWeight: 800, fontSize: 28, color: pens ? '#d8b4fe' : '#94a3b8', marginLeft: 'auto', letterSpacing: 2}}>{rot}{pens ? ' · SÓ VOCÊ VÊ' : ''}</div>
         </div>
-        <div style={{fontFamily: F, fontWeight: 600, fontSize: 46, lineHeight: 1.3, color: pens ? '#f3e8ff' : '#f1f5f9', fontStyle: pens ? 'italic' : 'normal'}}>{digitado(o.texto, f, o.dur)}</div>
+        <div style={{fontFamily: F, fontWeight: 600, fontSize: 46, lineHeight: 1.3, color: pens ? '#f3e8ff' : '#f1f5f9', fontStyle: pens ? 'italic' : 'normal'}}>{digitado(o.texto, f, o.dur)}{o.mudo ? <span style={{color: '#94a3b8', fontSize: 34, marginLeft: 20}}>(silêncio)</span> : null}</div>
       </div>
     </div>
   );
@@ -218,7 +218,20 @@ const Hud: React.FC<{h: Timeline['hud'][0]}> = ({h}) => (
   </div>
 );
 
-const COMP: Record<string, React.FC<{o: Ov; f: number}>> = {balao: Balao, pensa: Pensa, digita: Digita, pergunta: Pergunta, selo: Selo, meme: Meme, numero: Numero, regra: Cartao, cap: Cartao, placar: Placar};
+const PCard: React.FC<{o: Ov; f: number}> = ({o, f}) => {
+  const {fps} = useVideoConfig();
+  const {a, s} = entra(f, o.dur, fps);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: s}}>
+      <div style={{transform: `scale(${0.7 + a * 0.3})`, background: BG, border: '6px solid #fbbf24', borderRadius: 30, padding: '30px 60px', maxWidth: 1500, textAlign: 'center', boxShadow: '0 0 80px #fbbf2455'}}>
+        <div style={{fontFamily: F, fontWeight: 900, fontSize: 34, letterSpacing: 5, color: '#fbbf24'}}>{o.rotulo}</div>
+        <div style={{fontFamily: F, fontWeight: 900, fontSize: 70, color: '#fff', lineHeight: 1.15, marginTop: 10}}>{o.texto}</div>
+      </div>
+    </div>
+  );
+};
+
+const COMP: Record<string, React.FC<{o: Ov; f: number}>> = {pcard: PCard, balao: Balao, pensa: Pensa, digita: Digita, pergunta: Pergunta, selo: Selo, meme: Meme, numero: Numero, regra: Cartao, cap: Cartao, placar: Placar};
 
 export const HumanoVideo: React.FC<{tl?: Timeline; ini?: number}> = ({tl, ini}) => {
   const f0 = useCurrentFrame();
@@ -230,11 +243,12 @@ export const HumanoVideo: React.FC<{tl?: Timeline; ini?: number}> = ({tl, ini}) 
   const e = tl.estados.find((x) => x.ini <= f && f < x.fim) ?? ({} as Estado);
   const kVotos = e.votos ? interpolate(f, [e.kIni ?? e.ini, (e.kIni ?? e.ini) + (e.kDur ?? 60)], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
   const hud = tl.hud.find((x) => x.ini <= f && f < x.fim);
+  const elenco = tl.elencos?.find((x) => x.ini <= f && f < x.fim)?.mapa;
   // escala: o layout é pensado em 1920x1080
   const esc = width / 1920;
   return (
     <AbsoluteFill style={{background: '#05070d'}}>
-      <Mesa3D width={width} height={height} t={f} camera={camera(tl, f)} falando={e.falando ?? null} olhar={e.olhar} gestos={e.gestos} votos={e.votos} kVotos={kVotos} humano={e.humano} tensao={e.tensao} apagados={e.apagados} semRotuloDe={camOmbro(tl, f)} />
+      <Mesa3D width={width} height={height} t={f} camera={camera(tl, f)} falando={e.falando ?? null} olhar={e.olhar} gestos={e.gestos} votos={e.votos} kVotos={kVotos} humano={e.humano} tensao={e.tensao} apagados={e.apagados} semRotuloDe={camOmbro(tl, f)} elenco={elenco} />
       <MesaPersistente />
       <AbsoluteFill style={{width: 1920, height: 1080, transform: `scale(${esc})`, transformOrigin: 'top left'}}>
         {hud ? <Hud h={hud} /> : null}

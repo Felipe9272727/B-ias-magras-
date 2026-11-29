@@ -31,6 +31,20 @@ SFX = {'whoosh': 'whoosh', 'ding': 'correct-ding', 'erro': 'wrong-buzzer', 'tamb
        'gasp': 'gasp', 'click': 'mouse-click', 'digitando': 'typing', 'coracao': 'heartbeat', 'scratch': 'record-scratch', 'aplauso': 'crowd-applause'}
 MUSICA = {'abertura_voto': 'hitman', 'regras': 'monkeys-spinning-monkeys', 'p2_regra': 'sneaky-snitch', 'p3_regra': 'spy-glass',
           'p5_regra': 'local-forecast-elevator', 'p4_regra': 'investigations', 'p4_voto_minimax': 'anabasis-i', 'p4_vitoria': 'run-amok'}
+LOGS = {p: json.loads((ROOT.parent / 'humano' / 'logs' / f'partida{p}.json').read_text()) for p in range(1, 6)}
+
+
+def elenco(partida, rodada):
+    """cadeira -> IA naquela rodada (P4 trocava os números a cada rodada); partida 0 (abertura/fim) = P4, rodada 3"""
+    if not partida:
+        partida, rodada = 4, 3
+    L = LOGS[partida]
+    r = L['rodadas'][max(0, min(len(L['rodadas']), rodada or 1) - 1)]
+    if r.get('mapa'):
+        return {int(k): v for k, v in r['mapa'].items()}
+    return {j['n']: j['nome'] for j in L['jogadores']}
+
+
 CATALOGO = {g['id']: g for g in json.loads((PUB / 'gifs' / 'catalog.json').read_text())}
 
 
@@ -66,7 +80,8 @@ def leitura(txt):
 
 
 def main():
-    cams, estados, ovs, hud, audio, caps, musica, marcos = [], [], [], [], [], [], [], []
+    cams, estados, ovs, hud, audio, caps, musica, marcos, elencos = [], [], [], [], [], [], [], [], []
+    ultima_rodada = None
     erros, memes = [], Counter()
     t = 0
     ultima_cam = None
@@ -112,6 +127,14 @@ def main():
             caps.append({'ini': t, 'partida': c.get('partida'), 'cap': c['cap']})
             audio.append({'src': sfx('whoosh'), 'ini': t, 'vol': 0.8})
             cam(t, 'orbita'); estado(t, t + d); t += d
+        chave_r = (c.get('partida'), c.get('rodada'))
+        if c.get('pergunta') and c.get('rodada') and not c.get('votacao') and chave_r != ultima_rodada:
+            d = seg(max(3.4, leitura(c['pergunta']) + 1.0))
+            ov({'tipo': 'pcard', 'ini': t, 'dur': d, 'texto': c['pergunta'], 'rotulo': f"PARTIDA {c['partida']} · RODADA {c['rodada']} DE 3"})
+            audio.append({'src': sfx('whoosh'), 'ini': t, 'vol': 0.6})
+            cam(t, 'orbita'); estado(t, t + seg(1.6)); t += seg(1.6)
+        if c.get('rodada'):
+            ultima_rodada = chave_r
         if c.get('regra'):
             d = seg(max(3.5, leitura(c['regra']) + 1.2))
             ov({'tipo': 'regra', 'ini': t, 'dur': d, 'texto': c['regra']})
@@ -129,14 +152,16 @@ def main():
                     erros.append(f"{c['id']}: IA sem voz: {nome}")
                 eco = tipo == 'pensamento'
                 falar = it.get('voz', it['texto'])
-                if not re.sub(r'[.\s…]', '', falar):  # "..." = silêncio (a piada)
-                    n = seg(1.3)
+                mudo = not re.sub(r'[.\s…]', '', falar)
+                if mudo:  # "..." = silêncio (a piada): som de travada + "(silêncio)" na tela
+                    n = seg(1.6)
+                    audio.append({'src': sfx('erro'), 'ini': t + seg(0.3), 'vol': 0.5})
                 else:
                     src, d = tts(falar, VOZES.get(nome, NARRADOR), eco=eco)
                     audio.append({'src': src, 'ini': t, 'vol': 1}); n = seg(d) + seg(0.3)
                     if 'voz' in it and re.search(r'[\u3000-\u9fff]', it['texto']):
                         audio.append({'src': sfx('glitch'), 'ini': t + int(n * 0.3), 'vol': 0.5})
-                ov({'tipo': 'balao', 'ini': t, 'dur': n, 'n': num, 'ia': nome, 'texto': it['texto'], 'sub': tipo})
+                ov({'tipo': 'balao', 'ini': t, 'dur': n, 'n': num, 'ia': nome, 'texto': it['texto'], 'sub': tipo, 'mudo': mudo})
                 alterna[num] += 1
                 cam(t, (f'close:{num}' if alterna[num] % 2 else f'meio:{num}') if tipo != 'pensamento' else f'meio:{num}')
                 if tipo == 'pensamento':
@@ -156,7 +181,7 @@ def main():
                 a = t
                 if ini_pensa and ini_pensa[1] + seg(0.2) >= t:  # digita enquanto o pensamento toca
                     a = ini_pensa[0] + seg(0.6)
-                if it.get('ler'):
+                if True:  # o Felipe pediu: todas as respostas e falas dele lidas em voz alta
                     src, d = tts(pub, NARRADOR)
                     audio.append({'src': src, 'ini': t + seg(0.8), 'vol': 1}); leit = max(leit, t - a + seg(d) + seg(1.4))
                 fim_d = max(a + leit, t + seg(1.0))
@@ -206,12 +231,25 @@ def main():
         if c.get('pergunta'):
             rot = f"PARTIDA {c['partida']}" + (f" · RODADA {c['rodada']}" if c.get('rodada') else '')
             ovs.append({'tipo': 'pergunta', 'ini': ini_cena, 'dur': fim - ini_cena, 'texto': c['pergunta'], 'rotulo': rot})
+        elencos.append({'ini': ini_cena, 'fim': fim, 'mapa': elenco(c.get('partida'), c.get('rodada'))})
         if fel:
             hud.append({'ini': ini_cena, 'fim': fim, 'felipe': fel, 'partida': f"PARTIDA {c['partida']}" if c.get('partida') else '',
                         'rodada': f"RODADA {c['rodada']}/3" if c.get('rodada') else ''})
         t = fim
 
     erros += [f'meme repetido: {m} ({n}x)' for m, n in memes.items() if n > 1]
+    # efeitos sonoros: nunca o mesmo efeito em cima dele mesmo (2,5 s) nem dois efeitos colados (0,6 s)
+    vozes_ = [x for x in audio if not (x.get('src') or '').startswith('sfx/')]
+    fx = sorted([x for x in audio if (x.get('src') or '').startswith('sfx/')], key=lambda x: x['ini'])
+    ficou, ult_src = [], {}
+    for x in fx:
+        if x['ini'] - ult_src.get(x['src'], -10**9) < seg(2.5):
+            continue
+        if ficou and x['ini'] - ficou[-1]['ini'] < seg(0.6) and x['src'] != 'sfx/typing.mp3':
+            continue
+        ficou.append(x); ult_src[x['src']] = x['ini']
+    print(f'efeitos: {len(fx)} -> {len(ficou)} (sem sobreposição)')
+    audio = vozes_ + ficou
     for o in ovs:  # nada pode passar do fim do vídeo
         o['dur'] = min(o['dur'], t - o['ini'])
     estados.sort(key=lambda e: e['ini'])
@@ -219,7 +257,7 @@ def main():
     if CONTAR:
         print(f'faltam gerar {B.falta} caracteres; duração estimada {t / FPS / 60:.1f} min')
     else:
-        (PUB / 'humano' / 'timeline.json').write_text(json.dumps({'fps': FPS, 'dur': t, 'cams': cams, 'estados': estados, 'ovs': ovs, 'hud': hud}, ensure_ascii=False))
+        (PUB / 'humano' / 'timeline.json').write_text(json.dumps({'fps': FPS, 'dur': t, 'cams': cams, 'estados': estados, 'ovs': ovs, 'hud': hud, 'elencos': elencos}, ensure_ascii=False))
         (PUB / 'humano' / 'audio.json').write_text(json.dumps({'dur': t, 'fps': FPS, 'clips': audio, 'caps': caps, 'musica': musica, 'marcos': marcos}, ensure_ascii=False))
         print(f'timeline: {t / FPS / 60:.2f} min, {len(ovs)} sobreposições, {len(cams)} câmeras, {sum(memes.values())} memes; gerados {B.gasto} caracteres')
     for e in erros:

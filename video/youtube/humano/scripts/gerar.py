@@ -1,5 +1,5 @@
 import json, sys, collections, copy
-AQUI = '/data/data/com.termux/files/usr/tmp/claude-10326/-storage-emulated-0-claudeopus-B-ias-magras-/b169f063-5929-4ede-9787-ede12dadfb22/scratchpad'
+AQUI = '/storage/emulated/0/claudeopus/B-ias-magras-/video/youtube/humano/scripts'
 sys.path.insert(0, AQUI)
 import cenas, conferir
 SAIDA = '/storage/emulated/0/claudeopus/B-ias-magras-/video/youtube/humano/'
