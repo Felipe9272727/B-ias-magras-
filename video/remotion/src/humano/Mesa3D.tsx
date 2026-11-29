@@ -49,7 +49,7 @@ function clonarBoneco(base: THREE.Group, n: number): Boneco {
     if (c.material?.name === 'visor') c.visible = false;  // o visor do GLB ficou dentro do capuz fechado
   });
   // visor novo: faixa curva brilhante na frente do capuz (frente do boneco = -Z), presa na cabeça
-  visor = new THREE.MeshStandardMaterial({color: corDe(n), emissive: corDe(n), emissiveIntensity: 1, roughness: 0.3, side: THREE.DoubleSide});
+  visor = new THREE.MeshStandardMaterial({color: new THREE.Color(corDe(n)).multiplyScalar(0.3), emissive: corDe(n), emissiveIntensity: 1, roughness: 0.3, side: THREE.DoubleSide});
   const cabN = raiz.getObjectByName('cabeca')!;
   const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.236, 0.236, 0.07, 32, 1, true, Math.PI - 0.95, 1.9), visor);
   faixa.position.set(0, 0.19, 0.035); faixa.scale.set(1, 1, 1.07); cabN.add(faixa);

@@ -27,6 +27,7 @@ import {TesteCena} from './bombanana/TesteCena';
 import {Teste3D} from './bombanana/Teste3D';
 import {Teste3Dv2} from './bombanana/Teste3Dv2';
 import {TesteMesa} from './humano/TesteMesa';
+import {HumanoVideo, calcHumano} from './humano/HumanoVideo';
 import {VideoBB, calcVideoBB} from './bombanana/Episodio';
 import {VideoBB3D, calcVideoBB3D} from './bombanana/Episodio3D';
 import {Main} from './Main';
@@ -304,6 +305,7 @@ export const RemotionRoot: React.FC = () => {
     <Still id="TesteBB" component={TesteBB} width={1920} height={1080} />
       <Composition id="VideoBB3D" component={VideoBB3D as any} width={1920} height={1080} fps={30} durationInFrames={300} defaultProps={{tl: null, arquivo: 'bb/timeline3d.json'}} calculateMetadata={calcVideoBB3D as any} />
       <Composition id="VideoBB" component={VideoBB as any} width={1920} height={1080} fps={30} durationInFrames={300} defaultProps={{tl: null, arquivo: 'bb/timeline.json'}} calculateMetadata={calcVideoBB as any} />
+      <Composition id="HumanoVideo" component={HumanoVideo as any} width={1920} height={1080} fps={30} durationInFrames={300} calculateMetadata={calcHumano as any} defaultProps={{}} />
       <Still id="TesteMesa" component={TesteMesa as any} width={960} height={540} defaultProps={{cam: 'geral', falando: 3}} />
       <Still id="Teste3Dv2" component={Teste3Dv2 as any} width={960} height={540} defaultProps={{cam: 'jogo', gc: 'mexer', gs: 'falar', gm: 'dedos:3', lugar: 'van'}} />
       <Still id="Teste3D" component={Teste3D as any} width={1920} height={1080} defaultProps={{cam: 'geral'}} />
