@@ -1,0 +1,67 @@
+name: AU Humano render (16 partes + final)
+on:
+  push:
+    branches: ["au-humano-render"]
+permissions:
+  contents: read
+jobs:
+  render:
+    name: Parte ${{ matrix.p }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        p: ["00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 fonts-noto-cjk > /dev/null
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+          for k in 1 2 3 4; do python3 ../scripts/au_humano_baixar_assets.py --gifs && exit 0; sleep $((k*10)); done; exit 1
+      - name: Renderiza
+        working-directory: video/remotion
+        run: |
+          set -eo pipefail
+          mkdir -p out
+          TOT=$(python3 -c "import json;print(sum(c['dur'] for c in json.load(open('public/timeline_au_humano.json'))['cenas']))")
+          I=$((10#${{ matrix.p }})); CH=$(( (TOT+15)/16 )); A=$((I*CH)); B=$((A+CH-1)); [ $B -ge $TOT ] && B=$((TOT-1))
+          echo "quadros $A-$B de $TOT"
+          npx remotion render src/index.ts AUHumanoVideo out/au_humano_p${{ matrix.p }}.mkv --codec=h264-mkv --frames=$A-$B --scale=0.5 --muted --concurrency=4 --timeout=240000 --crf=16 --log=error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parte-${{ matrix.p }}
+          path: video/remotion/out/au_humano_p*.mkv
+          retention-days: 7
+  final:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parte-*
+          merge-multiple: true
+          path: video/remotion/out
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
+      - run: bash video/scripts/au_humano_juntar_partes.sh 16
+      - name: Folhas de quadros para revisao
+        working-directory: video/remotion/out
+        run: |
+          mkdir -p rev
+          ffmpeg -v error -y -i among_us_humano_vs_ias_1080p.mp4 -vf "fps=1/5,scale=480:-1,tile=4x5" -q:v 5 rev/f%02d.jpg
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,nb_frames -of csv among_us_humano_vs_ias_1080p.mp4 | tee rev/info.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: revisao, path: video/remotion/out/rev, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: final-1080p, path: video/remotion/out/among_us_humano_vs_ias_1080p.mp4, retention-days: 14}
