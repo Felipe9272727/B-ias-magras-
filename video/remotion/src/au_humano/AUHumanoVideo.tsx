@@ -77,6 +77,7 @@ type Cena = {
   tagCam?: string | null;
   foco?: string | null;
   hud?: boolean;
+  semFeed?: boolean;
   papeis?: boolean;
   over: Over[];
   audio: {src: string; at: number; vol?: number}[];
@@ -273,7 +274,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
           {tagCamAtiva ? <TagCam texto={tagCamAtiva} abaixoEspectador={!humanoStatus.vivo} /> : null}
           {tq.sab ? <AlertaSabotagem sab={tq.sab} f={f} /> : null}
           <Vivos t={tq} />
-          <Feed eventos={log.eventos} T={T} segredo={c.segredo} esconder={temMemeDireitaAgora} />
+          <Feed eventos={log.eventos} T={T} segredo={c.segredo} esconder={temMemeDireitaAgora || Boolean(c.semFeed)} />
         </>
       ) : null}
 
@@ -304,7 +305,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
           const temNumS = c.over.some((x) => x.tipo === 'numero' && sobrepoe(o, x));
           return (
             <Sequence key={i} from={o.at} durationInFrames={o.dur}>
-              <SeqSelo texto={o.texto} cor={o.cor} memeLado={memeLadoPara(o)} baixo={temNumS} sobreVotos={ehVotos} temBalao={temBalaoS} topo={ehReuniao ? 690 : v?.tipo === 'placar' ? 190 : undefined} />
+              <SeqSelo texto={o.texto} cor={o.cor} memeLado={memeLadoPara(o)} baixo={temNumS} sobreVotos={ehVotos} temBalao={temBalaoS} topo={ehReuniao ? 690 : v?.tipo === 'placar' ? 190 : v?.tipo === 'elenco' ? 925 : v?.tipo === 'ejecao' ? 110 : undefined} />
             </Sequence>
           );
         }
@@ -328,7 +329,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
           const temBalaoN = falasOver.some((x) => sobrepoe(o, x));
           return (
             <Sequence key={i} from={o.at} durationInFrames={o.dur}>
-              <NumeroHumano texto={o.texto} sub={o.sub} dur={o.dur} sobreVotos={ehVotos} memeLado={memeLadoPara(o)} temBalao={temBalaoN} />
+              <NumeroHumano texto={o.texto} sub={o.sub} dur={o.dur} sobreVotos={ehVotos} memeLado={memeLadoPara(o)} temBalao={temBalaoN} topo={v?.tipo === 'ejecao' ? 40 : undefined} />
             </Sequence>
           );
         }

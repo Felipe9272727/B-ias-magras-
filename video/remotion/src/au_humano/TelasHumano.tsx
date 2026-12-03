@@ -486,7 +486,7 @@ export const Elenco: React.FC<{
 };
 
 // ---------- placar ----------
-export type LinhaPlacar = {rotulo: string; valor: string; cor?: string; quem?: string};
+export type LinhaPlacar = {rotulo: string; valor: string; cor?: string; quem?: string; em?: number};
 export const Placar: React.FC<{titulo: string; linhas: LinhaPlacar[]; f: number; dur: number; memeAt?: number}> = ({titulo, linhas, f, dur, memeAt}) => {
   // Encolhe a tabela para baixo e para a esquerda quando entra o meme, para nada cobrir os premios
   const enc = memeAt === undefined ? 1 : interpolate(f, [memeAt - 14, memeAt], [1, 0.74], cl);
@@ -500,9 +500,13 @@ export const Placar: React.FC<{titulo: string; linhas: LinhaPlacar[]; f: number;
       </div>
       <div style={{position: 'absolute', left: 110, right: 110, top: 160, bottom: 36, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14, transformOrigin: memeAt !== undefined ? '0% 100%' : '50% 50%', transform: `scale(${(1 + 0.03 * (f / Math.max(1, dur))) * enc})`}}>
         {linhas.map((l, i) => {
-          const e = spring({frame: f - 10 - i * passo, fps, config: {damping: 13, stiffness: 160}});
+          // com `em`, o premio entra quando o narrador fala dele e fica em destaque ate o proximo
+          const ini = l.em ?? 10 + i * passo;
+          const prox = linhas[i + 1]?.em;
+          const e = spring({frame: f - ini, fps, config: {damping: 13, stiffness: 160}});
+          const dest = l.em === undefined ? 0 : interpolate(f, [ini, ini + 10, (prox ?? ini + 60) - 4, (prox ?? ini + 60) + 8], [0, 1, 1, 0], cl);
           return (
-            <div key={l.rotulo} style={{...PAINEL, display: 'flex', alignItems: 'center', gap: 22, padding: '10px 26px', opacity: Math.min(1, e * 1.5), transform: `translateX(${(1 - e) * (i % 2 ? 700 : -700)}px)`}}>
+            <div key={l.rotulo} style={{...PAINEL, ...(dest > 0 ? {border: `6px solid ${l.cor ?? '#ffd84d'}`, boxShadow: `0 0 ${(30 + 14 * Math.sin(f / 7)) * dest}px ${l.cor ?? '#ffd84d'}`} : {}), display: 'flex', alignItems: 'center', gap: 22, padding: '10px 26px', opacity: Math.min(1, e * 1.5), transform: `translateX(${(1 - e) * (i % 2 ? 700 : -700)}px) scale(${1 + 0.035 * dest})`}}>
               {l.quem ? <Crewmate4 cor={l.quem} size={78} t={f} /> : null}
               <span style={{width: 440, flex: 'none', fontFamily: FONTE, fontWeight: 900, fontSize: 34, lineHeight: 1.1, color: '#fff'}}>{l.rotulo}</span>
               <span style={{flex: 1, textAlign: 'right', fontFamily: FONTE, fontWeight: 900, fontSize: l.valor.length > 40 ? 34 : 42, lineHeight: 1.15, color: l.cor ?? '#ffd84d', ...CONTORNO(5)}}>

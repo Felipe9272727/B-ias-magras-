@@ -430,7 +430,8 @@ export const NumeroHumano: React.FC<{
   sobreVotos?: boolean;
   memeLado?: 'left' | 'right' | null;
   temBalao?: boolean;
-}> = ({texto, sub, dur, sobreVotos, memeLado = null, temBalao = false}) => {
+  topo?: number;
+}> = ({texto, sub, dur, sobreVotos, memeLado = null, temBalao = false, topo}) => {
   const f = useCurrentFrame();
   const e = interpolate(f, [0, 7], [2.2, 1], cl);
   const o = interpolate(f, [0, 4, dur - 8, dur], [0, 1, 1, 0], cl);
@@ -445,7 +446,7 @@ export const NumeroHumano: React.FC<{
     );
   }
   return (
-    <div style={{position: 'absolute', top: temBalao ? 156 : 196, left: memeLado === 'left' ? 500 : 40, right: memeLado === 'right' ? 500 : 40, textAlign: 'center', opacity: o, pointerEvents: 'none'}}>
+    <div style={{position: 'absolute', top: topo ?? (temBalao ? 156 : 196), left: memeLado === 'left' ? 500 : 40, right: memeLado === 'right' ? 500 : 40, textAlign: 'center', opacity: o, pointerEvents: 'none'}}>
       <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: memeLado ? 132 : 158, lineHeight: 1, color: '#ffd400', transform: `scale(${e})`, WebkitTextStroke: '16px #000', paintOrder: 'stroke fill'}}>{texto}</div>
       {sub ? <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: memeLado ? 38 : 44, color: '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', marginTop: 6}}>{sub}</div> : null}
     </div>
