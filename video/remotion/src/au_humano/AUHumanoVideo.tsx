@@ -294,7 +294,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
           const temNumS = c.over.some((x) => x.tipo === 'numero' && sobrepoe(o, x));
           return (
             <Sequence key={i} from={o.at} durationInFrames={o.dur}>
-              <SeqSelo texto={o.texto} cor={o.cor} memeLado={memeLadoPara(o)} baixo={temNumS} sobreVotos={ehVotos} temBalao={temBalaoS} />
+              <SeqSelo texto={o.texto} cor={o.cor} memeLado={memeLadoPara(o)} baixo={temNumS} sobreVotos={ehVotos} temBalao={temBalaoS} topo={ehReuniao ? 690 : v?.tipo === 'placar' ? 30 : undefined} />
             </Sequence>
           );
         }
@@ -405,8 +405,9 @@ const SeqSelo: React.FC<{
   baixo?: boolean;
   sobreVotos?: boolean;
   temBalao?: boolean;
-}> = ({texto, cor, memeLado, baixo, sobreVotos, temBalao}) => (
-  <Selo texto={texto} cor={cor} memeLado={memeLado} baixo={baixo} sobreVotos={sobreVotos} temBalao={temBalao} f={useCurrentFrame()} />
+  topo?: number;
+}> = ({texto, cor, memeLado, baixo, sobreVotos, temBalao, topo}) => (
+  <Selo texto={texto} cor={cor} memeLado={memeLado} baixo={baixo} sobreVotos={sobreVotos} temBalao={temBalao} topo={topo} f={useCurrentFrame()} />
 );
 
 const SeqCap: React.FC<{titulo: string; sub?: string; dur: number}> = ({titulo, sub, dur}) => (

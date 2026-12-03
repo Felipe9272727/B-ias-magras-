@@ -395,7 +395,8 @@ export const Selo: React.FC<{
   baixo?: boolean;
   sobreVotos?: boolean;
   temBalao?: boolean;
-}> = ({texto, cor = '#e8701a', f, memeLado = null, baixo, sobreVotos, temBalao}) => {
+  topo?: number;
+}> = ({texto, cor = '#e8701a', f, memeLado = null, baixo, sobreVotos, temBalao, topo}) => {
   const e = interpolate(f, [0, 6], [2.2, 1], cl);
   const sheen = interpolate(f, [5, 22], [-35, 135], cl);
   const fs = texto.length > 34 ? 40 : texto.length > 22 ? 50 : 62;
@@ -411,7 +412,7 @@ export const Selo: React.FC<{
       </div>
     );
   }
-  const topPos = baixo ? 516 : temBalao ? 148 : 226;
+  const topPos = topo !== undefined ? topo : baixo ? 516 : temBalao ? 148 : 226;
   return (
     <div style={{position: 'absolute', left: memeLado === 'left' ? 504 : 36, right: memeLado === 'right' ? 504 : 36, top: topPos, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
       <div style={{position: 'relative', overflow: 'hidden', fontFamily: FONTE, fontWeight: 900, fontSize: comMeme ? Math.min(fs, 50) : fs, color: '#fff', background: `linear-gradient(180deg, ${cor}, ${cor}dd)`, border: '7px solid #fff', maxWidth: comMeme ? 1240 : 1520, textAlign: 'center', borderRadius: 18, padding: '6px 38px', transform: `rotate(-3.6deg) scale(${e})`, opacity: interpolate(f, [0, 3], [0, 1], cl), boxShadow: `0 14px 0 #0009, 0 0 38px ${cor}66`, ...CONTORNO(3)}}>
