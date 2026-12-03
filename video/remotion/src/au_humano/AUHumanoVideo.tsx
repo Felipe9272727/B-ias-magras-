@@ -33,6 +33,7 @@ import {
   type TipoTransicao,
 } from './HudHumano';
 import {
+  CloseFala,
   Ejecao,
   Elenco,
   Encerramento,
@@ -146,6 +147,9 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
   const tqFala = v && 'indice' in v ? log.tiques[Math.max(0, Math.min(log.tiques.length - 1, log.reunioes[Math.max(0, Math.min(log.reunioes.length - 1, v.indice))].tique - 2))] : tq;
   const estadoDe = (cor: string) => tqFala.estados.find((e) => e.cor === cor);
   const falando = falasOver.filter((o) => f >= o.at && f < o.at + o.dur).map((o) => o.cor);
+  // Close: ultima fala/pensamento ativo (minimo 90 quadros) numa cena de reuniao
+  const closeI = v?.tipo === 'reuniao' ? falasOver.reduce((m, o, i) => (o.dur >= 90 && f >= o.at && f < o.at + o.dur ? i : m), -1) : -1;
+  const close = closeI >= 0 ? falasOver[closeI] : null;
   const ehVotos = v?.tipo === 'votos';
   const ehReuniao = v?.tipo === 'reuniao';
   const ehEncerramento = v?.tipo === 'encerramento';
@@ -216,7 +220,8 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
             segredo={c.segredo}
           />
         ) : null}
-        {v?.tipo === 'reuniao' ? <Mesa log={log} idx={v.indice} f={f} dur={c.dur} fase="discussao" falando={falando} segredo={c.segredo} /> : null}
+        {v?.tipo === 'reuniao' && close ? <CloseFala log={log} idx={v.indice} f={f} cor={close.cor} inicio={close.at} dur={close.dur} pensa={close.tipo === 'pensa'} lado={closeI} segredo={c.segredo} /> : null}
+        {v?.tipo === 'reuniao' && !close ? <Mesa log={log} idx={v.indice} f={f} dur={c.dur} fase="discussao" falando={falando} segredo={c.segredo} /> : null}
         {v?.tipo === 'votos' ? (
           <Mesa
             log={log}
@@ -234,7 +239,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
         {v?.tipo === 'ejecao' ? <Ejecao log={log} idx={v.indice} f={f} dur={c.dur} /> : null}
         {v?.tipo === 'papeis' ? <Papeis lista={v.lista} titulo={v.titulo} f={f} dur={c.dur} /> : null}
         {v?.tipo === 'elenco' ? <Elenco log={elenco} f={f} dur={c.dur} titulo={v.titulo} destaques={v.destaques} nota={v.nota} /> : null}
-        {v?.tipo === 'placar' ? <Placar titulo={v.titulo} linhas={v.linhas} f={f} dur={c.dur} /> : null}
+        {v?.tipo === 'placar' ? <Placar titulo={v.titulo} linhas={v.linhas} f={f} dur={c.dur} memeAt={memesOver[0]?.at} /> : null}
         {v?.tipo === 'encerramento' ? (
           <Encerramento
             titulo={v.titulo}
@@ -294,7 +299,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
           const temNumS = c.over.some((x) => x.tipo === 'numero' && sobrepoe(o, x));
           return (
             <Sequence key={i} from={o.at} durationInFrames={o.dur}>
-              <SeqSelo texto={o.texto} cor={o.cor} memeLado={memeLadoPara(o)} baixo={temNumS} sobreVotos={ehVotos} temBalao={temBalaoS} topo={ehReuniao ? 690 : v?.tipo === 'placar' ? 30 : undefined} />
+              <SeqSelo texto={o.texto} cor={o.cor} memeLado={memeLadoPara(o)} baixo={temNumS} sobreVotos={ehVotos} temBalao={temBalaoS} topo={ehReuniao ? 690 : v?.tipo === 'placar' ? 190 : undefined} />
             </Sequence>
           );
         }

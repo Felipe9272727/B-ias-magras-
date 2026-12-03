@@ -75,6 +75,43 @@ const naReuniao = (log: Log, idx: number) => {
   });
 };
 
+// ---------- close de quem fala na reuniao (alterna com a Mesa para a tela nao ficar parada) ----------
+export const CloseFala: React.FC<{log: Log; idx: number; f: number; cor: string; inicio: number; dur: number; pensa?: boolean; lado: number; segredo?: boolean}> = ({log, idx, f, cor, inicio, dur, pensa, lado, segredo}) => {
+  const {fps} = useVideoConfig();
+  const g = Math.max(0, f - inicio);
+  const js = naReuniao(log, idx);
+  const j = js.find((x) => x.cor === cor);
+  if (!j) return null;
+  const e = spring({frame: g, fps, config: {damping: 15, stiffness: 150}});
+  const k = interpolate(g, [0, Math.max(1, dur)], [0, 1], cl);
+  const esq = lado % 2 === 0;
+  const tom = corDe(cor);
+  const pulo = pensa ? Math.sin(g / 22) * 5 : Math.abs(Math.sin(g / 5)) * -9;
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <Estrelas f={f} vel={pensa ? 0.8 : 2.4} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse at ${esq ? 30 : 70}% 42%, ${pensa ? '#7c3aed' : tom}88, transparent 62%)`}} />
+      <AbsoluteFill style={{transform: `scale(${1 + 0.07 * k})`, transformOrigin: `${esq ? 30 : 70}% 40%`}}>
+        <div style={{position: 'absolute', top: 150, height: 540, width: 620, left: esq ? 220 : 1080, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `translate(${(1 - e) * (esq ? -500 : 500)}px, ${pulo}px)`}}>
+          <Crewmate4 cor={cor} size={430} t={f} virado={!esq} />
+        </div>
+        <div style={{position: 'absolute', top: 250, width: 820, left: esq ? 900 : 200, display: 'flex', flexDirection: 'column', alignItems: esq ? 'flex-start' : 'flex-end', gap: 16, opacity: Math.min(1, e), transform: `translateX(${(1 - e) * (esq ? 300 : -300)}px)`}}>
+          <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 128, lineHeight: 1, color: j.time === 'impostor' && !segredo ? '#ff5a4a' : '#fff', ...CONTORNO(12)}}>{cor}</span>
+          <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 44, lineHeight: 1.1, color: '#dbeafe', ...CONTORNO(6)}}>{j.ehHumano ? 'Felipe · Humano' : j.modelo}</span>
+          {segredo ? null : <Chip papel={j.papel} time={j.time} fs={34} />}
+        </div>
+      </AbsoluteFill>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 24, display: 'flex', justifyContent: 'center', gap: 12}}>
+        {js.filter((x) => x.vivo).map((x) => (
+          <div key={x.cor} style={{opacity: x.cor === cor ? 1 : 0.6, transform: `scale(${x.cor === cor ? 1.15 : 1})`}}>
+            <Cabeca cor={x.cor} s={70} borda={x.cor === cor ? '#ffd84d' : '#000'} />
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 // ---------- mesa de reuniao (5x2 para 10 jogadores, nomes grandes e legiveis) ----------
 export const Mesa: React.FC<{
   log: Log;
@@ -450,7 +487,9 @@ export const Elenco: React.FC<{
 
 // ---------- placar ----------
 export type LinhaPlacar = {rotulo: string; valor: string; cor?: string; quem?: string};
-export const Placar: React.FC<{titulo: string; linhas: LinhaPlacar[]; f: number; dur: number}> = ({titulo, linhas, f, dur}) => {
+export const Placar: React.FC<{titulo: string; linhas: LinhaPlacar[]; f: number; dur: number; memeAt?: number}> = ({titulo, linhas, f, dur, memeAt}) => {
+  // Encolhe a tabela para baixo e para a esquerda quando entra o meme, para nada cobrir os premios
+  const enc = memeAt === undefined ? 1 : interpolate(f, [memeAt - 14, memeAt], [1, 0.74], cl);
   const {fps} = useVideoConfig();
   const passo = Math.max(16, Math.min(70, (dur - 40) / Math.max(1, linhas.length)));
   return (
@@ -459,7 +498,7 @@ export const Placar: React.FC<{titulo: string; linhas: LinhaPlacar[]; f: number;
       <div style={{position: 'absolute', left: 0, right: 0, top: 36, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 66, color: '#ffd84d', ...CONTORNO(8), letterSpacing: 2}}>
         {titulo}
       </div>
-      <div style={{position: 'absolute', left: 110, right: 110, top: 160, bottom: 36, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14, transform: `scale(${1 + 0.03 * (f / Math.max(1, dur))})`}}>
+      <div style={{position: 'absolute', left: 110, right: 110, top: 160, bottom: 36, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14, transformOrigin: memeAt !== undefined ? '0% 100%' : '50% 50%', transform: `scale(${(1 + 0.03 * (f / Math.max(1, dur))) * enc})`}}>
         {linhas.map((l, i) => {
           const e = spring({frame: f - 10 - i * passo, fps, config: {damping: 13, stiffness: 160}});
           return (
