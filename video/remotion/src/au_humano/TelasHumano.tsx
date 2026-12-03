@@ -534,7 +534,7 @@ export const Encerramento: React.FC<{
   f,
   comMeme,
   esquerda = {cor: 'Roxo', nome: 'ROXO', sub: 'Felipe · Humano', papel: 'Humano', time: 'neutro', frase: 'Entrou na nave achando que ia enganar as máquinas'},
-  direita = {cor: 'Vermelho', nome: 'AS 9 IAs', sub: 'Modelos em jogo', papel: 'The Skeld', time: 'impostor', frase: 'Desconfiaram, votaram e viraram o jogo em 5 partidas'},
+  direita = {cor: 'Vermelho', nome: 'AS 9 IAs', sub: 'Modelos em jogo', frase: 'Desconfiaram, votaram e viraram o jogo em 5 partidas'},
   rodape = 'QUER VER O HUMANO DE VOLTA NA NAVE? COMENTA AÍ!',
 }) => {
   const {fps} = useVideoConfig();

@@ -149,7 +149,12 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
   const falando = falasOver.filter((o) => f >= o.at && f < o.at + o.dur).map((o) => o.cor);
   // Close: ultima fala/pensamento ativo (minimo 90 quadros) numa cena de reuniao
   const closeI = v?.tipo === 'reuniao' ? falasOver.reduce((m, o, i) => (o.dur >= 90 && f >= o.at && f < o.at + o.dur ? i : m), -1) : -1;
-  const close = closeI >= 0 ? falasOver[closeI] : null;
+  const closeO = closeI >= 0 ? falasOver[closeI] : null;
+  // Fala longa: close -> mesa (reacao) -> close do outro lado, para nenhuma tela ficar parada
+  const closeK = closeO ? (f - closeO.at) / closeO.dur : 0;
+  const closeFase = !closeO || closeO.dur < 200 || closeK < 0.5 ? 0 : closeO.dur >= 330 && closeK >= 0.76 ? 2 : 1;
+  const close = closeFase === 1 ? null : closeO;
+  const closeIni = closeO ? closeO.at + (closeFase === 2 ? Math.round(closeO.dur * 0.76) : 0) : 0;
   const ehVotos = v?.tipo === 'votos';
   const ehReuniao = v?.tipo === 'reuniao';
   const ehEncerramento = v?.tipo === 'encerramento';
@@ -220,7 +225,7 @@ const CenaView: React.FC<{c: Cena; log: Log; elenco: Log}> = ({c, log, elenco}) 
             segredo={c.segredo}
           />
         ) : null}
-        {v?.tipo === 'reuniao' && close ? <CloseFala log={log} idx={v.indice} f={f} cor={close.cor} inicio={close.at} dur={close.dur} pensa={close.tipo === 'pensa'} lado={closeI} segredo={c.segredo} /> : null}
+        {v?.tipo === 'reuniao' && close ? <CloseFala log={log} idx={v.indice} f={f} cor={close.cor} inicio={closeIni} dur={close.dur} pensa={close.tipo === 'pensa'} lado={closeI + (closeFase === 2 ? 1 : 0)} segredo={c.segredo} /> : null}
         {v?.tipo === 'reuniao' && !close ? <Mesa log={log} idx={v.indice} f={f} dur={c.dur} fase="discussao" falando={falando} segredo={c.segredo} /> : null}
         {v?.tipo === 'votos' ? (
           <Mesa

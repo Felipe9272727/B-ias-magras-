@@ -64,6 +64,7 @@ export type Reuniao = {
 };
 
 export type Log = {
+  inicio?: Record<string, [number, number]>; // tique 0: todos no Refeitorio (so na partida 5)
   partida: number;
   humano?: string | {cor: string; nome?: string; papel?: string; time?: string};
   jogadores: Jogador[];
@@ -129,10 +130,12 @@ function plano(log: Log, n: number): Plano[] {
   const B = estadosEm(log, nn);
   p = B.map((b, i) => {
     const a = A[i] ?? b;
-    const pa = lugarEm(log, nn <= 1 ? 1 : nn - 1, i);
+    const ini0 = nn <= 1 ? log.inicio?.[b.cor] : undefined;
+    const duto0 = NAVE.salas.Refeitorio.duto;
+    const pa = ini0 ? pontoV5('Refeitorio', b.salto && duto0 ? duto0 : {x: ini0[0], y: ini0[1]}) : lugarEm(log, nn <= 1 ? 1 : nn - 1, i);
     const pb = lugarEm(log, nn, i);
     const longe = Math.hypot(pb.x - pa.x, pb.y - pa.y) > 2;
-    const pts = !longe ? [pa, pb] : b.salto || !a.vivo ? [pa, pb] : a.sala !== b.sala ? caminho(pa, pb) : [pa, pb];
+    const pts = !longe ? [pa, pb] : b.salto || !a.vivo ? [pa, pb] : (ini0 ? 'Refeitorio' : a.sala) !== b.sala ? caminho(pa, pb) : [pa, pb];
     const len = pts.slice(1).reduce((s, q, j) => s + Math.hypot(q.x - pts[j].x, q.y - pts[j].y), 0);
     return {a, b, pts, len};
   });
@@ -140,6 +143,7 @@ function plano(log: Log, n: number): Plano[] {
   return p;
 }
 
+const INICIO_DUTO = 272;
 const VEL = 15; // px do mundo por quadro (~450 px/s)
 
 function janela(log: Log, R: Relogio, n: number, i: number) {
@@ -148,7 +152,8 @@ function janela(log: Log, R: Relogio, n: number, i: number) {
   const D = Math.max(1, fe - fs);
   if (pl.len < 2) return {pl, fs, fe, D, ws: fs, wd: 0};
   const atraso = Math.min(0.3 * D, 10 + hash(pl.b.cor, 1) * 14);
-  const ws = fs + atraso;
+  // Abertura da partida 5: Roxo desce primeiro, depois o Ciano pula no duto na frente do Verde e do Preto
+  const ws = n <= 1 && log.inicio ? fs + (pl.b.salto ? INICIO_DUTO : pl.b.cor === corHumano(log) ? 150 : INICIO_DUTO + 22) : fs + atraso;
   const wd = pl.b.salto ? Math.max(1, Math.min(18, (fe - ws) * 0.94)) : Math.max(1, Math.min(pl.len / VEL, (fe - ws) * 0.94));
   return {pl, fs, fe, D, ws, wd};
 }
@@ -425,7 +430,7 @@ const chaveFx = (e: Evento) => (e.tipo === 'poder' ? String(e.poder) : e.tipo);
 
 const Fx: React.FC<{log: Log; R: Relogio; f: number; ps: Pos[]; segredo?: boolean}> = ({log, R, f, ps, segredo}) => {
   const n = Math.max(1, Math.ceil(R.T(f)));
-  const fs = R.fDe(n - 1), D = Math.max(1, R.fDe(n) - fs);
+  const fs = n <= 1 && log.inicio ? INICIO_DUTO : R.fDe(n - 1), D = Math.max(1, R.fDe(n) - fs);
   const temMorte = log.eventos.some((e) => e.tique === n && e.tipo === 'morte');
   const L = clamp(0.7 * D, 10, temMorte ? 56 : 40);
   const vida = (f - fs - Math.min(0.06 * D, 3)) / L;
