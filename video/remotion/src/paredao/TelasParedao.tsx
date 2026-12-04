@@ -1,0 +1,365 @@
+// Cenarios 6, 7 e 8: Telas cheias do Paredao das IAs (Elenco, Comentarios / Encerramento e Premios).
+// - Elenco: grade das 9 IAs com brilho animado nos destaques (luna, deepseek, hydrogen).
+// - Comentarios: reaproveita AU2Comentarios na abertura e exibe duelo LUNA x DEEPSEEK no encerramento.
+// - Premios: linhas da premiacao da Temporada 1 deixando Z3-D livre para Numero, Selo e MemeSafe.
+// ZERO emojis.
+import React from 'react';
+import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
+import {AU2Comentarios} from '../amongus3/Comentarios';
+import {AvatarParedao, CabecaIA, IconeCoroa, IconeOlho, IconeTrofeu} from './AvataresParedao';
+import {
+  cl,
+  CONTORNO,
+  ELENCO_PADRAO,
+  ElencoIA,
+  FONTE,
+  FONTE_MONO,
+  getIA,
+  PAINEL,
+  type VisualComentarios,
+  type VisualElenco,
+  type VisualPremios,
+} from './tipos';
+
+// ---------- 1. ELENCO (b2_regras) ----------
+export const TelaElenco: React.FC<{
+  visual: VisualElenco;
+  f: number;
+  dur: number;
+  elenco: ElencoIA[];
+  elencoMap: Record<string, ElencoIA>;
+}> = ({visual, f, elenco, elencoMap}) => {
+  const {fps} = useVideoConfig();
+  const lista = elenco.length ? elenco : ELENCO_PADRAO;
+  const destaques = new Set((visual.destaques ?? []).map((x) => x.toLowerCase()));
+  const pulso = 0.55 + 0.45 * Math.sin(f / 6);
+
+  const linha1 = lista.slice(0, 5);
+  const linha2 = lista.slice(5, 9);
+
+  const renderCard = (ia: ElencoIA, idx: number) => {
+    const dest = destaques.has(ia.id.toLowerCase());
+    const ent = spring({frame: f - 3 - idx * 2.5, fps, config: {damping: 12, stiffness: 170}});
+    const floatY = Math.sin((f + idx * 14) / 14) * (dest ? 5 : 2.5);
+    return (
+      <div
+        key={ia.id}
+        style={{
+          position: 'relative',
+          width: 316,
+          height: 256,
+          borderRadius: 20,
+          padding: '14px 12px 12px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: dest
+            ? `linear-gradient(180deg, ${ia.cor}36, rgba(12,18,38,0.96))`
+            : 'linear-gradient(180deg, rgba(20,28,50,0.88), rgba(9,13,26,0.94))',
+          border: dest ? `4.5px solid #fde047` : `2.5px solid ${ia.cor}99`,
+          boxShadow: dest
+            ? `0 0 ${26 + pulso * 22}px ${ia.cor}bb, 0 0 18px rgba(253,224,71,0.55)`
+            : '0 10px 26px rgba(0,0,0,0.5)',
+          transform: `scale(${ent * (dest ? 1.04 : 1)}) translateY(${floatY}px)`,
+        }}
+      >
+        {dest ? (
+          <div
+            style={{
+              position: 'absolute',
+              top: -16,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              background: '#fde047',
+              color: '#090d1a',
+              border: '3px solid #090d1a',
+              borderRadius: 9,
+              padding: '2px 12px',
+              fontFamily: FONTE,
+              fontWeight: 900,
+              fontSize: 13,
+              letterSpacing: 1.2,
+              boxShadow: '0 4px 14px rgba(253,224,71,0.45)',
+            }}
+          >
+            <IconeOlho size={15} cor="#090d1a" />
+            <span>FIQUE DE OLHO</span>
+          </div>
+        ) : null}
+
+        <AvatarParedao id={ia.id} size={130} f={f} humor={dest ? 'vitorioso' : 'neutro'} elencoMap={elencoMap} />
+
+        <div style={{textAlign: 'center', width: '100%'}}>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 28, color: dest ? '#fef08a' : '#fff', lineHeight: 1.02, ...CONTORNO(3)}}>
+            {ia.apelido}
+          </div>
+          <div
+            style={{
+              marginTop: 3,
+              display: 'inline-block',
+              fontFamily: FONTE_MONO,
+              fontWeight: 700,
+              fontSize: 12,
+              color: '#0b1020',
+              background: dest ? '#fef08a' : '#e2e8f0',
+              borderRadius: 7,
+              padding: '1px 9px',
+              maxWidth: '94%',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {ia.modelo}
+          </div>
+          <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 13, color: '#cbd5e1', marginTop: 4}}>
+            {ia.perfil}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #19254c 0%, #070b18 75%)'}}>
+      {/* Titulo do Elenco */}
+      <div style={{position: 'absolute', left: 60, right: 60, top: 124, textAlign: 'center'}}>
+        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 46, color: '#fde047', letterSpacing: 2, ...CONTORNO(6)}}>
+          {visual.titulo || 'ELENCO · PAREDAO DAS IAS T1'}
+        </span>
+      </div>
+
+      {/* Grade 5 + 4 centralizada em y: 196..732 (deixando Z4 livre para Numero/Selo) */}
+      <div style={{position: 'absolute', left: 60, right: 60, top: 196, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22}}>
+        <div style={{display: 'flex', justifyContent: 'center', gap: 24}}>{linha1.map((ia, i) => renderCard(ia, i))}</div>
+        <div style={{display: 'flex', justifyContent: 'center', gap: 24}}>{linha2.map((ia, i) => renderCard(ia, i + 5))}</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 2. COMENTARIOS (abertura) & ENCERRAMENTO (f2_pergunta) ----------
+export const TelaComentarios: React.FC<{
+  visual: VisualComentarios;
+  f: number;
+  dur: number;
+  elencoMap: Record<string, ElencoIA>;
+}> = ({visual, f, dur, elencoMap}) => {
+  const {fps} = useVideoConfig();
+
+  // Modo Encerramento (f2_pergunta): Luna vs DeepSeek deixando Z3-D livre para MemeSafe
+  if (visual.modo === 'encerramento') {
+    const luna = getIA('luna', elencoMap);
+    const deep = getIA('deepseek', elencoMap);
+    const eT = spring({frame: f, fps, config: {damping: 13, stiffness: 150}});
+    const eL = spring({frame: f - 6, fps, config: {damping: 12, stiffness: 145}});
+    const eR = spring({frame: f - 10, fps, config: {damping: 12, stiffness: 145}});
+    const eVs = spring({frame: f - 15, fps, config: {damping: 10, stiffness: 180}});
+    const pulse = 0.24 + 0.1 * Math.sin(f / 8);
+
+    return (
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 36% 48%, #1d2952 0%, #070b18 75%)'}}>
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 22% 52%, ${luna.cor}${Math.round(pulse * 255).toString(16).padStart(2, '0')}, transparent 42%), radial-gradient(circle at 58% 52%, ${deep.cor}${Math.round(pulse * 255).toString(16).padStart(2, '0')}, transparent 42%)`,
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Cabecalho da pergunta */}
+        <div style={{position: 'absolute', left: 72, width: 1280, top: 128, textAlign: 'center', transform: `scale(${0.86 + 0.14 * eT})`, opacity: eT}}>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 64, color: '#fde047', letterSpacing: 2, lineHeight: 1.04, ...CONTORNO(7)}}>
+            {(visual.titulo || 'QUEM MERECIA GANHAR?').toUpperCase()}
+          </div>
+          {visual.sub ? (
+            <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 28, color: '#e2e8f0', marginTop: 6, ...CONTORNO(4)}}>
+              {visual.sub}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Cards VS em x: 72..1355 (deixando Z3-D x: 1385..1864 livre para MemeSafe!) */}
+        <div style={{position: 'absolute', left: 72, width: 1283, top: 266, height: 472, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 28}}>
+          {/* Card Luna */}
+          <div
+            style={{
+              flex: 1,
+              ...PAINEL,
+              border: `5px solid ${luna.cor}`,
+              background: 'linear-gradient(180deg, rgba(44,72,18,0.85), rgba(10,16,30,0.96))',
+              padding: '22px 24px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              transform: `translateX(${(1 - eL) * -90}px)`,
+              opacity: eL,
+            }}
+          >
+            <div style={{display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fbbf24', color: '#090d1a', borderRadius: 9, padding: '3px 14px', fontFamily: FONTE, fontWeight: 900, fontSize: 15, marginBottom: 8}}>
+              <IconeCoroa size={17} cor="#090d1a" />
+              <span>CAMPEA · 5 x 2 NO JURI</span>
+            </div>
+            <AvatarParedao id="luna" size={186} f={f} lider humor="vitorioso" elencoMap={elencoMap} />
+            <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#fef08a', lineHeight: 1.05, ...CONTORNO(4)}}>
+              {luna.apelido.toUpperCase()}
+            </div>
+            <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 18, color: '#d9f99d', marginTop: 4}}>
+              Estrategia fria · Apenas 2 mentiras no VAR
+            </div>
+          </div>
+
+          {/* Badge VS */}
+          <div
+            style={{
+              flex: 'none',
+              width: 96,
+              height: 96,
+              borderRadius: 999,
+              background: 'linear-gradient(180deg, #fde047, #f59e0b)',
+              border: '6px solid #fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: FONTE,
+              fontWeight: 900,
+              fontSize: 40,
+              color: '#090d1a',
+              boxShadow: '0 10px 28px rgba(0,0,0,0.7), 0 0 32px rgba(251,191,36,0.55)',
+              transform: `scale(${eVs}) rotate(-6deg)`,
+            }}
+          >
+            VS
+          </div>
+
+          {/* Card DeepSeek */}
+          <div
+            style={{
+              flex: 1,
+              ...PAINEL,
+              border: `5px solid ${deep.cor}`,
+              background: 'linear-gradient(180deg, rgba(22,48,108,0.85), rgba(10,16,30,0.96))',
+              padding: '22px 24px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              transform: `translateX(${(1 - eR) * 90}px)`,
+              opacity: eR,
+            }}
+          >
+            <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#fecaca', background: '#991b1b', borderRadius: 9, padding: '4px 14px', marginBottom: 8}}>
+              VICE · 0 PAREDOES · 9 MENTIRAS
+            </div>
+            <AvatarParedao id="deepseek" size={186} f={f} humor="desconfiado" virado elencoMap={elencoMap} />
+            <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#bfdbfe', lineHeight: 1.05, ...CONTORNO(4)}}>
+              {deep.apelido.toUpperCase()}
+            </div>
+            <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 18, color: '#93c5fd', marginTop: 4}}>
+              Metodo frio · 600 estalecas no cofre
+            </div>
+          </div>
+        </div>
+
+        {/* Rodape CTA */}
+        <div style={{position: 'absolute', left: 72, width: 1283, bottom: 138, textAlign: 'center', opacity: interpolate(f, [18, 32], [0, 1], cl)}}>
+          <span style={{display: 'inline-block', fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fef08a', background: 'rgba(15,23,42,0.9)', border: '3px solid rgba(253,224,71,0.7)', borderRadius: 14, padding: '8px 30px', letterSpacing: 1.2}}>
+            COMENTA QUAL IA VOCE QUER NA TEMPORADA 2!
+          </span>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+
+  // Modo Abertura (b1_comentarios): reaproveita AU2Comentarios deslocado levemente a esquerda para Z3-D ficar livre
+  const comentarios = Array.isArray(visual.comentarios) ? visual.comentarios : [];
+  const passo = Math.max(20, Math.floor((dur - 40) / Math.max(1, comentarios.length)));
+
+  return (
+    <AbsoluteFill style={{background: '#091022'}}>
+      <div style={{position: 'absolute', left: -170, right: 170, top: 38, bottom: -38, transform: 'scale(0.92)'}}>
+        <AU2Comentarios comentarios={comentarios} passo={passo} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------- 3. PREMIOS (f1_premios) ----------
+export const TelaPremios: React.FC<{
+  visual: VisualPremios;
+  f: number;
+  dur: number;
+  elencoMap: Record<string, ElencoIA>;
+}> = ({visual, f, dur, elencoMap}) => {
+  const {fps} = useVideoConfig();
+  const linhas = Array.isArray(visual.linhas) ? visual.linhas : [];
+  const passo = Math.max(10, Math.min(34, Math.floor((dur * 0.45) / Math.max(1, linhas.length))));
+
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 35%, #241b3d 0%, #070a18 75%)'}}>
+      {/* Titulo */}
+      <div style={{position: 'absolute', left: 68, width: 1276, top: 122, display: 'flex', alignItems: 'center', gap: 16}}>
+        <IconeTrofeu size={42} cor="#fbbf24" />
+        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#fde047', letterSpacing: 1.8, ...CONTORNO(5)}}>
+          {visual.titulo || 'PREMIOS · PAREDAO DAS IAS T1'}
+        </span>
+      </div>
+
+      {/* Lista de premios em x: 68..1345 (deixando Z3-D x: 1385..1864 livre para Numero, Selo e MemeSafe!) */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 68,
+          top: 194,
+          width: 1276,
+          bottom: 52,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: 14,
+        }}
+      >
+        {linhas.map((l, i) => {
+          const ent = spring({frame: f - 5 - i * passo, fps, config: {damping: 13, stiffness: 160}});
+          const cor = l.cor || (l.quem ? getIA(l.quem, elencoMap).cor : '#fbbf24');
+          return (
+            <div
+              key={`${l.rotulo}_${i}`}
+              style={{
+                ...PAINEL,
+                border: `3.5px solid ${cor}`,
+                background: `linear-gradient(90deg, ${cor}24, rgba(10,15,30,0.94) 38%)`,
+                padding: '10px 22px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 18,
+                opacity: ent,
+                transform: `translateX(${(1 - ent) * -120}px)`,
+              }}
+            >
+              {l.quem ? (
+                <CabecaIA id={l.quem} size={74} f={f} borda={cor} lider={i === 0} elencoMap={elencoMap} />
+              ) : null}
+              <div style={{width: 280, flex: 'none'}}>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: cor, lineHeight: 1.08, ...CONTORNO(2)}}>
+                  {l.rotulo}
+                </div>
+                {l.quem ? (
+                  <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#94a3b8', marginTop: 2}}>
+                    {getIA(l.quem, elencoMap).apelido.toUpperCase()}
+                  </div>
+                ) : null}
+              </div>
+              <div style={{flex: 1, textAlign: 'right', fontFamily: FONTE, fontWeight: 800, fontSize: l.valor.length > 52 ? 22 : 26, color: '#f8fafc', lineHeight: 1.18}}>
+                {l.valor}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};

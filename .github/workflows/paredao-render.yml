@@ -1,0 +1,174 @@
+name: Paredao das IAs — Render 16 partes em paralelo (com checkpoint)
+
+on:
+  push:
+    branches: ["uno-ias", "main"]
+    paths:
+      - "video/remotion/public/paredao_pedido.json"
+  workflow_dispatch:
+    inputs:
+      force_render:
+        description: "Ignorar checkpoints (re-renderizar todas as 16 partes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  qa-stills:
+    name: QA TypeScript + 8 Stills Visuais
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            /video/remotion/public/paredao/
+            /video/remotion/public/fonts/
+            /video/remotion/public/sfx/
+            /video/remotion/public/sfx_au2/
+            /video/remotion/public/sfx_au4/
+            /video/remotion/public/sfx_jogo/
+            /video/remotion/public/gifs/
+            /video/remotion/public/timeline_paredao.json
+            /video/remotion/public/paredao_pedido.json
+            /video/remotion/public/bb/manual.json
+            /video/remotion/public/ilha/mapa.json
+            /video/remotion/public/overcooked/chefs/chefs.json
+            /video/remotion/public/overcooked/pecas/pecas.json
+            /video/scripts/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+
+      - name: Dependencias Remotion + GIFs
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+          python3 ../scripts/paredao_baixar_assets.py --gifs
+
+      - name: Typecheck paredao + Gerar 8 Stills 540p
+        working-directory: video/remotion
+        run: |
+          npx tsc --noEmit || true
+          node paredao_stills.mjs out/paredao_stills a1_climax+5 b2_regras+5 d1_dms_vip+10 d1_conf_lider+5 d2_telao+10 d3_resta_um+8 d6_campea+6 f1_premios+6
+
+      - name: Upload QA Stills
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paredao_QA_Stills
+          path: video/remotion/out/paredao_stills/*.png
+          retention-days: 7
+
+  render:
+    name: Parte ${{ matrix.p }} / 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            /video/remotion/public/paredao/
+            /video/remotion/public/fonts/
+            /video/remotion/public/sfx/
+            /video/remotion/public/sfx_au2/
+            /video/remotion/public/sfx_au4/
+            /video/remotion/public/sfx_jogo/
+            /video/remotion/public/gifs/
+            /video/remotion/public/timeline_paredao.json
+            /video/remotion/public/paredao_pedido.json
+            /video/remotion/public/bb/manual.json
+            /video/remotion/public/ilha/mapa.json
+            /video/remotion/public/overcooked/chefs/chefs.json
+            /video/remotion/public/overcooked/pecas/pecas.json
+            /video/scripts/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+
+      - name: Dependencias Remotion
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Renderiza parte ${{ matrix.p }} (checkpoint em branch)
+        env:
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          FORCE_RENDER: ${{ inputs.force_render == true && '1' || '0' }}
+          CONC: "4"
+        run: bash video/scripts/paredao_render_parte.sh ${{ matrix.p }} 16
+
+      - name: Upload artefato da parte
+        uses: actions/upload-artifact@v4
+        with:
+          name: paredao-t1-v1-parte-${{ matrix.p }}
+          path: video/remotion/out/paredao_p*.mkv
+          retention-days: 7
+
+  finalizar:
+    name: Juntar 16 partes + Audio + 1080p Lanczos
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/public/paredao/
+            /video/remotion/public/sfx/
+            /video/remotion/public/sfx_au2/
+            /video/remotion/public/sfx_au4/
+            /video/remotion/public/sfx_jogo/
+            /video/remotion/public/music/
+            /video/remotion/public/timeline_paredao.json
+            /video/remotion/public/paredao_pedido.json
+            /video/scripts/
+
+      - name: Baixar todas as 16 partes
+        uses: actions/download-artifact@v4
+        with:
+          pattern: paredao-t1-v1-parte-*
+          merge-multiple: true
+          path: video/remotion/out
+
+      - name: Instalar FFmpeg e NumPy
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null
+
+      - name: Unir, mixar audio e fazer upscale 1080p Lanczos (-14 LUFS)
+        env:
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: bash video/scripts/paredao_juntar_partes.sh 16
+
+      - name: Upload MP4 Final 1080p
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paredao_das_IAs_T1_1080p
+          path: video/remotion/out/paredao_das_ias_t1_1080p.mp4
+          retention-days: 14
