@@ -5573,6 +5573,36 @@
           "src": "sfx/pop.mp3",
           "at": 581,
           "vol": 0.45
+        },
+        {
+          "src": "sfx/impact-epic.mp3",
+          "at": 5,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 93,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 181,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 269,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 357,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 445,
+          "vol": 0.35
         }
       ]
     },

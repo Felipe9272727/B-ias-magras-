@@ -173,7 +173,7 @@ export const Casa2D: React.FC<{
           boxShadow: '0 24px 64px rgba(0,0,0,0.65)',
           // Camera aproxima do comodo ativo (zoom lento + leve balanco) para a acao ocupar a tela
           transformOrigin: `${activeRoom.x + activeRoom.w / 2}px ${activeRoom.y + activeRoom.h / 2}px`,
-          transform: `scale(${(1 + (grafoVivo ? 0.2 : 0.05) * spring({frame: f - 4, fps, config: {damping: 30, stiffness: 40}})).toFixed(4)}) translate(${(Math.sin(f / 50) * 6).toFixed(2)}px, ${(Math.cos(f / 63) * 4).toFixed(2)}px)`,
+          transform: `scale(${(1 + (grafoVivo ? 0.38 : 0.05) * spring({frame: f - 4, fps, config: {damping: 30, stiffness: 40}})).toFixed(4)}) translate(${(Math.sin(f / 50) * 6).toFixed(2)}px, ${(Math.cos(f / 63) * 4).toFixed(2)}px)`,
         }}
       >
         {COMODOS.map((room) => {

@@ -123,6 +123,12 @@ const CenaParedaoView: React.FC<{
     }
   }
 
+  // Reacao: soco curto de camera quando alguem comeca a falar
+  for (const o of over) {
+    const d = f - o.at;
+    if (o.tipo === 'fala' && d >= 0 && d < 9) soco = Math.max(soco, 0.022 * (1 - d / 9));
+  }
+
   // Deriva lenta continua (+9% zoom + passeio) obrigatoria em TODAS as cenas
   const deriva = derivaCena(f, dur, idx);
 
