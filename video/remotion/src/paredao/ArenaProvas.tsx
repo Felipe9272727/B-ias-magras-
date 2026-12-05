@@ -85,8 +85,7 @@ const ArenaProvaView: React.FC<{
   const fCont = dCont >= 0 ? (dCont % 16) / 16 : 0;
   const naPausa = f >= tRevela(1 < n ? 1 : 0) + 8 && f < tVencedor && n > 1;
   const dV = f - tVencedor;
-  const faixa = dV >= 0 && dV < 58 ? spring({frame: dV, fps, config: {damping: 11, stiffness: 160}}) * interpolate(dV, [46, 58], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
-  const socoPainel = dV >= 0 && dV < 14 ? 0.035 * (1 - dV / 14) : 0;
+    const socoPainel = dV >= 0 && dV < 14 ? 0.035 * (1 - dV / 14) : 0;
   const tremor = dV >= 0 && dV < 12 ? (12 - dV) * 0.9 : 0;
 
   return (
@@ -125,11 +124,8 @@ const ArenaProvaView: React.FC<{
       ) : null}
       {/* Faixa da vencedora + flash */}
       {dV >= 0 && dV < 10 ? <div style={{position: 'absolute', inset: -40, background: '#fff', opacity: 0.75 * (1 - dV / 10), zIndex: 21, pointerEvents: 'none', borderRadius: 24}} /> : null}
-      {venceObj && faixa > 0.01 ? (
-        <div style={{position: 'absolute', left: -40, right: -40, top: -96, height: 130, zIndex: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, background: 'linear-gradient(90deg, rgba(255,201,60,0) 0%, #ffc93c 12%, #ffe08a 50%, #ffc93c 88%, rgba(255,201,60,0) 100%)', transform: `scaleY(${faixa}) rotate(-3deg)`, opacity: Math.min(1, faixa * 1.5), boxShadow: '0 0 60px rgba(255,201,60,0.8)'}}>
-          <CabecaIA id={vencedor} size={104} f={f} lider elencoMap={elencoMap} />
-          <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 86, color: '#1a0b00', letterSpacing: 2}}>{venceObj.apelido.toUpperCase()} VENCE!</span>
-        </div>
+      {venceObj && dV >= 0 && dV < 112 ? (
+        <CartaoVencedora id={venceObj.id} apelido={venceObj.apelido} cor={venceObj.cor} dV={dV} f={f} fps={fps} elencoMap={elencoMap} />
       ) : null}
       {/* Cabecalho da Prova */}
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid rgba(255,255,255,0.12)', paddingBottom: 10}}>
@@ -607,6 +603,53 @@ const ArenaTelaoView: React.FC<{
         })}
       </div>
     </>
+  );
+};
+
+// Cartao da vencedora no espaco livre a direita da tabela: raios girando, robo grande, confete.
+const CONFETE = Array.from({length: 34}).map((_, i) => {
+  const r = (n: number) => {
+    const x = Math.sin(i * 91.7 + n * 47.3) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  return {x: r(1) * 500, v: 4 + r(2) * 6, atraso: r(3) * 20, gira: r(4) * 20 - 10, cor: ['#ffc93c', '#ff5fa2', '#7dd3fc', '#4ade80', '#fff'][i % 5], w: 8 + r(5) * 8};
+});
+const CartaoVencedora: React.FC<{id: string; apelido: string; cor: string; dV: number; f: number; fps: number; elencoMap: Record<string, ElencoIA>}> = ({id, apelido, cor, dV, f, fps, elencoMap}) => {
+  const ent = spring({frame: dV, fps, config: {damping: 10, stiffness: 140}});
+  const sai = interpolate(dV, [96, 111], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 1296,
+        top: -8,
+        width: 500,
+        height: 610,
+        zIndex: 22,
+        opacity: Math.min(1, ent * 1.4) * sai,
+        transform: `translateX(${(1 - ent) * 260}px) scale(${0.6 + 0.4 * ent})`,
+        borderRadius: 28,
+        overflow: 'hidden',
+        background: 'radial-gradient(ellipse at 50% 40%, #6b2a8f 0%, #2a0d45 60%, #14061f 100%)',
+        border: '5px solid #ffc93c',
+        boxShadow: '0 0 70px rgba(255,201,60,0.75)',
+      }}
+    >
+      <div style={{position: 'absolute', left: -250, top: -200, width: 1000, height: 1000, background: 'repeating-conic-gradient(from 0deg, rgba(255,201,60,0.28) 0deg 10deg, transparent 10deg 20deg)', transform: `rotate(${f * 0.8}deg)`, transformOrigin: '50% 50%'}} />
+      {CONFETE.map((c, i) => {
+        const t = dV - c.atraso;
+        if (t < 0) return null;
+        return <div key={i} style={{position: 'absolute', left: c.x, top: -20 + t * c.v, width: c.w, height: c.w * 0.5, background: c.cor, transform: `rotate(${t * c.gira}deg)`, borderRadius: 2}} />;
+      })}
+      <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6}}>
+        <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 30, letterSpacing: 6, color: '#1a0b00', background: '#ffc93c', borderRadius: 10, padding: '2px 20px'}}>VENCEU A PROVA</div>
+        <div style={{filter: `drop-shadow(0 0 30px ${cor})`, transform: `translateY(${Math.sin(dV / 5) * -6}px)`}}>
+          <AvatarParedao id={id} size={260} f={f} lider humor="vitorioso" elencoMap={elencoMap} />
+        </div>
+        <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: apelido.length > 7 ? 64 : 80, color: '#fff', lineHeight: 1, ...CONTORNO(6), textShadow: `0 0 30px ${cor}`}}>{apelido.toUpperCase()}</div>
+        <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 58, color: '#ffc93c', lineHeight: 1, ...CONTORNO(5)}}>VENCE!</div>
+      </div>
+    </div>
   );
 };
 

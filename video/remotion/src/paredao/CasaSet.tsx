@@ -52,9 +52,8 @@ const Cenario: React.FC<{id: string; accent: string; f: number}> = ({id, accent,
           {/* Cortinas douradas e cama king */}
           <path d="M 0 0 L 150 0 Q 120 250 170 470 L 0 470 Z" fill="#7a2d6b" />
           <path d={`M ${W} 0 L ${W - 150} 0 Q ${W - 120} 250 ${W - 170} 470 L ${W} 470 Z`} fill="#7a2d6b" />
-          <rect x={430} y={250} width={414} height={170} rx={26} fill="#5b2170" stroke={accent} strokeWidth={4} />
-          <rect x={460} y={222} width={150} height={60} rx={18} fill="#fef3c7" opacity={0.7} />
-          <rect x={664} y={222} width={150} height={60} rx={18} fill="#fef3c7" opacity={0.7} />
+          <path d="M 440 330 L 440 200 Q 637 140 834 200 L 834 330 Z" fill="#5b2170" stroke={accent} strokeWidth={4} />
+          <rect x={400} y={320} width={474} height={70} rx={20} fill="#7a2d8f" />
           <path d="M 560 120 L 714 120 L 690 160 L 584 160 Z" fill={accent} opacity={0.7} />
         </g>
       ) : id === 'Jardim' ? (
@@ -114,14 +113,21 @@ export const CasaSet: React.FC<{
   const modoDivisao = !visual.foco?.length && (vip.length > 0 || xepa.length > 0);
 
   // Quem fica em cena e onde
-  const pos: Record<string, {x: number; size: number; grupo?: 'vip' | 'xepa'}> = {};
+  const pos: Record<string, {x: number; y: number; size: number; grupo?: 'vip' | 'xepa'}> = {};
   if (modoDivisao) {
     const meia = (lista: string[], x0: number, x1: number, grupo: 'vip' | 'xepa') => {
-      const k = Math.max(1, lista.length);
-      const size = Math.min(170, ((x1 - x0) / k) * 0.86);
-      lista.forEach((id, i) => {
-        pos[id] = {x: x0 + ((i + 0.5) / k) * (x1 - x0), size, grupo};
-      });
+      // Ate 3: uma fila. Mais: fila de tras (mais alta e menor) e fila da frente, intercaladas
+      const tras = lista.length > 3 ? lista.filter((_, i) => i % 2 === 1) : [];
+      const frente = lista.length > 3 ? lista.filter((_, i) => i % 2 === 0) : lista;
+      const fila = (ids2: string[], y: number, esc: number, desloc: number) => {
+        const k = Math.max(1, ids2.length);
+        const size = Math.min(185, ((x1 - x0) / k) * 0.8) * esc;
+        ids2.forEach((id, i) => {
+          pos[id] = {x: x0 + ((i + 0.5 + desloc) / (k + (desloc ? 0.5 : 0))) * (x1 - x0), y, size, grupo};
+        });
+      };
+      fila(tras, PISO - 118, 0.86, 0.5);
+      fila(frente, PISO + 30, 1, 0);
     };
     meia(vip, 40, 500, 'vip');
     meia(xepa, 560, 1234, 'xepa');
@@ -137,7 +143,7 @@ export const CasaSet: React.FC<{
     const size = k <= 2 ? 250 : k === 3 ? 215 : k === 4 ? 180 : 150;
     const margem = k <= 2 ? 300 : 170;
     lista.forEach((id, i) => {
-      pos[id] = {x: k === 1 ? W / 2 : margem + (i / (k - 1)) * (W - 2 * margem), size};
+      pos[id] = {x: k === 1 ? W / 2 : margem + (i / (k - 1)) * (W - 2 * margem), y: PISO, size};
     });
   }
   const ids = Object.keys(pos);
@@ -341,13 +347,13 @@ export const CasaSet: React.FC<{
               style={{
                 position: 'absolute',
                 left: p.x,
-                top: PISO,
+                top: p.y,
                 transform: `translate(-50%, -100%) translateY(${(-pulo).toFixed(1)}px) scale(${((0.6 + 0.4 * ent) * (foco ? 1.1 : 1)).toFixed(4)})`,
                 transformOrigin: '50% 100%',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                zIndex: foco ? 6 : 4,
+                zIndex: foco ? 9 : p.y > PISO ? 5 : 4,
                 opacity: ent,
                 filter: outroFoco ? 'brightness(0.62) saturate(0.8)' : undefined,
               }}
