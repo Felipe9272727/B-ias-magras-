@@ -6,7 +6,7 @@
 // ZERO emojis.
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
-import {AvatarParedao, IconeCheck, IconeCoroa, IconeMicrofone, IconeTrofeu, IconeX} from './AvataresParedao';
+import {AvatarParedao, CabecaIA, IconeCheck, IconeCoroa, IconeMicrofone, IconeTrofeu, IconeX} from './AvataresParedao';
 import {cl, CONTORNO, ElencoIA, FONTE, FONTE_MONO, getIA, PAINEL, type VisualPalco} from './tipos';
 
 const rnd = (i: number) => {
@@ -31,8 +31,38 @@ export const PalcoParedao: React.FC<{
   const placar = visual.placar ?? {};
   const pulso = 0.55 + 0.45 * Math.sin(f / 6);
 
-  // Momento dramatico de revelar eliminacao no palco (~55% da cena)
-  const mostraElim = f >= Math.min(dur * 0.52, 130);
+  // Momento dramatico de revelar eliminacao: no numero do placar (revela_at) ou ~55% da cena
+  const votosP = Array.isArray(visual.votos) ? visual.votos : [];
+  const revelaAt = typeof visual.revela_at === 'number' ? visual.revela_at : Math.min(dur * 0.52, 130);
+  const mostraElim = f >= revelaAt;
+  const desdeRevela = f - revelaAt;
+  const suspense = !mostraElim && revelaAt - f < 75;
+  const chegaramPara = (id: string) => votosP.filter((v) => v.para === id && f >= v.at);
+  const popVoto = (id: string) => {
+    const ts = chegaramPara(id).map((v) => v.at);
+    if (!ts.length) return 1;
+    const d = f - Math.max(...ts);
+    return d < 12 ? 1 + 0.4 * (1 - d / 12) : 1;
+  };
+  const FileiraVotos: React.FC<{id: string; size: number}> = ({id, size}) => {
+    const lista = chegaramPara(id);
+    if (!votosP.length) return null;
+    return (
+      <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 5, minHeight: size + 4}}>
+        {lista.map((v, k) => {
+          const sp = spring({frame: f - v.at, fps, config: {damping: 11, stiffness: 180}});
+          return (
+            <div key={`${v.de}_${k}`} style={{transform: `translateY(${(1 - sp) * -90}px) scale(${0.3 + 0.7 * sp})`, opacity: Math.min(1, sp * 1.5)}}>
+              <CabecaIA id={v.de} size={size} f={f + k * 5} humor="desconfiado" elencoMap={elencoMap} />
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+  // Carimbo X caindo + tremor na revelacao
+  const carimbo = mostraElim ? spring({frame: desdeRevela, fps, config: {damping: 9, stiffness: 220}}) : 0;
+  const tremorRev = mostraElim && desdeRevela < 14 ? Math.sin(f * 2.7) * 9 * (1 - desdeRevela / 14) : 0;
 
   // ---------- MODO COROACAO (d6_campea) ----------
   if (sub === 'coroacao') {
@@ -226,6 +256,7 @@ export const PalcoParedao: React.FC<{
                       {ia.apelido}
                     </div>
                     <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 16, color: '#cbd5e1'}}>{ia.modelo}</div>
+                    <FileiraVotos id={id} size={38} />
                   </div>
                 </div>
               );
@@ -251,7 +282,7 @@ export const PalcoParedao: React.FC<{
                     alignItems: 'center',
                     gap: 16,
                     opacity: ent,
-                    transform: `scale(${fala ? 1.04 : 1})`,
+                    transform: `translateX(${tremorRev}px) scale(${fala ? 1.04 : 1})`,
                   }}
                 >
                   <AvatarParedao id={id} size={122} f={f} falando={fala} eliminado={mostraElim} humor={mostraElim ? 'eliminado' : 'traido'} elencoMap={elencoMap} />
@@ -264,6 +295,7 @@ export const PalcoParedao: React.FC<{
                       {ia.apelido}
                     </div>
                     <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 15, color: '#cbd5e1'}}>{ia.modelo}</div>
+                    <FileiraVotos id={id} size={34} />
                   </div>
                 </div>
               );
@@ -322,8 +354,9 @@ export const PalcoParedao: React.FC<{
             const cai = !ehDiscurso && mostraElim && eliminadas.includes(id);
             const salva = !ehDiscurso && mostraElim && !eliminadas.includes(id);
             const fala = falandoIa === id;
-            const votos = placar[id];
+            const votos = votosP.length ? chegaramPara(id).reduce((acc, v) => acc + (v.peso ?? 1), 0) : placar[id];
             const ent = spring({frame: f - i * 6, fps, config: {damping: 13, stiffness: 150}});
+            const focoSuspense = suspense && Math.floor(f / 9) % emparedadas.length === i;
 
             return (
               <div
@@ -332,7 +365,8 @@ export const PalcoParedao: React.FC<{
                   flex: 1,
                   maxWidth: emparedadas.length === 2 ? 440 : 340,
                   ...PAINEL,
-                  border: `4.5px solid ${cai ? '#ef4444' : salva ? '#4ade80' : fala ? '#fde047' : ia.cor}`,
+                  border: `4.5px solid ${cai ? '#ef4444' : salva ? '#4ade80' : fala || focoSuspense ? '#fde047' : ia.cor}`,
+                  position: 'relative',
                   background: cai
                     ? 'linear-gradient(180deg, rgba(105,18,24,0.88), rgba(14,8,14,0.97))'
                     : salva
@@ -343,8 +377,10 @@ export const PalcoParedao: React.FC<{
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  transform: `scale(${(0.84 + 0.16 * ent) * (fala ? 1.04 : 1)})`,
-                  boxShadow: cai
+                  transform: `translateX(${cai ? tremorRev : 0}px) scale(${(0.84 + 0.16 * ent) * (fala || focoSuspense ? 1.04 : 1)})`,
+                  boxShadow: focoSuspense
+                    ? '0 0 46px rgba(253,224,71,0.75)'
+                    : cai
                     ? `0 0 ${24 + pulso * 14}px rgba(239,68,68,0.55)`
                     : fala
                       ? `0 0 32px ${ia.cor}88`
@@ -357,7 +393,7 @@ export const PalcoParedao: React.FC<{
                     {ehDiscurso ? `FINALISTA #${i + 1}` : `TOTEM #${i + 1}`}
                   </span>
                   {typeof votos === 'number' ? (
-                    <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: cai ? '#fecaca' : '#fde047', background: 'rgba(2,6,23,0.8)', border: `2px solid ${cai ? '#ef4444' : '#fbbf24'}`, borderRadius: 10, padding: '2px 12px'}}>
+                    <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: cai ? '#fecaca' : '#fde047', background: 'rgba(2,6,23,0.8)', border: `2px solid ${cai ? '#ef4444' : '#fbbf24'}`, borderRadius: 10, padding: '2px 12px', transform: `scale(${popVoto(id)})`}}>
                       {votos} {votos === 1 ? 'VOTO' : 'VOTOS'}
                     </span>
                   ) : null}
@@ -366,13 +402,22 @@ export const PalcoParedao: React.FC<{
                 {/* Avatar */}
                 <AvatarParedao
                   id={id}
-                  size={emparedadas.length >= 3 ? 185 : 225}
+                  size={votosP.length ? (emparedadas.length >= 3 ? 150 : 185) : emparedadas.length >= 3 ? 185 : 225}
                   f={f}
                   falando={fala}
                   eliminado={cai}
                   humor={cai ? 'eliminado' : salva ? 'vitorioso' : fala ? 'falando' : 'desconfiado'}
                   elencoMap={elencoMap}
                 />
+
+                {votosP.length ? <FileiraVotos id={id} size={emparedadas.length >= 3 ? 36 : 42} /> : null}
+
+                {/* Carimbo X gigante caindo sobre a eliminada */}
+                {cai && carimbo > 0 ? (
+                  <div style={{position: 'absolute', left: '50%', top: '42%', transform: `translate(-50%, -50%) scale(${3.2 - 2.2 * carimbo}) rotate(${-14 + 4 * carimbo}deg)`, opacity: Math.min(1, carimbo * 1.4) * 0.92, pointerEvents: 'none'}}>
+                    <IconeX size={200} cor="#ef4444" />
+                  </div>
+                ) : null}
 
                 {/* Nome + Selo de destino */}
                 <div style={{textAlign: 'center', width: '100%'}}>

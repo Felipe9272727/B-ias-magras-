@@ -194,8 +194,12 @@ export type VisualArena = {
   dados?: DadosArenaProva | DadosArenaRestaUm | DadosArenaTelaoSincerao | DadosArenaTelaoVAR | Record<string, unknown>;
 };
 
+export type VotoAnimado = {de: string; para: string; at: number; peso?: number; marca?: string};
+
 export type VisualPalco = {
   tipo: 'palco';
+  votos?: VotoAnimado[];
+  revela_at?: number;
   subtipo?: 'paredao' | 'eliminacao' | 'dupla' | 'semifinal' | 'coroacao' | string;
   emparedadas?: string[];
   eliminada?: string | string[] | null;
@@ -208,6 +212,7 @@ export type VisualPalco = {
 
 export type VisualJuri = {
   tipo: 'juri';
+  votos?: {jurada: string; voto: string; at: number}[];
   jurada?: string | null;
   finalista?: string | null;
   placar_final?: Record<string, number>;
@@ -266,7 +271,8 @@ export type OverParedao =
   | {tipo: 'selo'; at: number; dur: number; texto: string; cor?: string}
   | {tipo: 'meme'; at: number; dur: number; id: string; pos?: string; info?: MemeParedaoInfo | null}
   | {tipo: 'numero'; at: number; dur: number; texto: string; sub?: string | null}
-  | {tipo: 'marco'; at: number; dur: number; titulo: string; sub?: string | null};
+  | {tipo: 'marco'; at: number; dur: number; titulo: string; sub?: string | null}
+  | {tipo: 'votos'; at: number; dur: number; titulo: string; sub?: string | null; votos: VotoAnimado[]};
 
 export type AudioParedao = {
   src: string;

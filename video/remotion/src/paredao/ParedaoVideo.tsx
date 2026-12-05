@@ -34,6 +34,7 @@ import {
 } from './HudParedao';
 import {JuriVAR} from './JuriVAR';
 import {PalcoParedao} from './PalcoParedao';
+import {QuadroVotos} from './QuadroVotos';
 import {TelaComentarios, TelaElenco, TelaPremios} from './TelasParedao';
 import {
   type CenaParedao,
@@ -61,6 +62,41 @@ export const calcParedao: CalculateMetadataFunction<ParedaoProps> = async () => 
 };
 
 type FalaPensaOver = Extract<OverParedao, {tipo: 'fala' | 'pensa'}>;
+
+// Abertura de dia em tela cheia (~1,4 s) com cortina diagonal saindo
+const DUR_INTRO_DIA = 44;
+const IntroDia: React.FC<{dia: number; titulo: string}> = ({dia, titulo}) => {
+  const f = useCurrentFrame();
+  if (f >= DUR_INTRO_DIA) return null;
+  const ent = interpolate(f, [0, 9], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const sai = interpolate(f, [30, DUR_INTRO_DIA], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const corte = sai * 140;
+  const sub = (titulo.includes(':') ? titulo.split(':').slice(1).join(':') : titulo).trim().toUpperCase();
+  return (
+    <AbsoluteFill
+      style={{
+        zIndex: 70,
+        background: 'linear-gradient(135deg, #1a1033 0%, #0a0f24 55%, #2a1a05 100%)',
+        clipPath: `polygon(${corte}% 0, 100% 0, 100% 100%, ${corte - 40}% 100%)`,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'column',
+      }}
+    >
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0.18}}>
+        {Array.from({length: 14}).map((_, i) => (
+          <rect key={i} x={-400 + i * 180 + f * 6} y={-200} width={60} height={1600} fill="#fbbf24" transform="rotate(25 960 540)" />
+        ))}
+      </svg>
+      <div style={{fontFamily: "'Poppins', sans-serif", fontWeight: 900, fontSize: 230, color: '#fde047', lineHeight: 0.9, letterSpacing: 6, transform: `scale(${1.6 - 0.6 * ent})`, opacity: ent, WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textShadow: '0 0 60px rgba(251,191,36,0.6)'}}>
+        {dia >= 6 ? 'A FINAL' : `DIA ${dia}`}
+      </div>
+      <div style={{marginTop: 18, fontFamily: "'Poppins', sans-serif", fontWeight: 900, fontSize: 52, color: '#fff', letterSpacing: 2, opacity: interpolate(f, [6, 14], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}), transform: `translateY(${(1 - ent) * 40}px)`, WebkitTextStroke: '6px #000', paintOrder: 'stroke fill'}}>
+        {sub}
+      </div>
+    </AbsoluteFill>
+  );
+};
 
 const CenaParedaoView: React.FC<{
   c: CenaParedao;
@@ -191,10 +227,10 @@ const CenaParedaoView: React.FC<{
       {/* Z1: HUD Superior */}
       <HudTopo dia={c.dia ?? 1} visual={v} cap={c.cap} f={f} />
 
-      {/* Cartao breve de Capitulo quando c.cap existe */}
+      {/* Abertura de dia em tela cheia quando c.cap existe (titulo-historia do dia) */}
       {c.cap ? (
-        <Sequence from={0} durationInFrames={Math.min(dur, 84)}>
-          <CartaoCapitulo titulo={c.cap} sub={c.dia ? `DIA ${c.dia}` : undefined} dur={Math.min(dur, 84)} />
+        <Sequence from={0} durationInFrames={Math.min(dur, DUR_INTRO_DIA)}>
+          <IntroDia dia={c.dia ?? 1} titulo={c.cap} />
         </Sequence>
       ) : null}
 
@@ -275,6 +311,18 @@ const CenaParedaoView: React.FC<{
           return (
             <Sequence key={`ov_${i}`} from={o.at} durationInFrames={o.dur}>
               <NumeroParedao texto={o.texto || ''} sub={o.sub} dur={o.dur} box={zonas.numeroBox} />
+            </Sequence>
+          );
+        }
+
+        if (o.tipo === 'votos') {
+          const boxV =
+            v?.tipo === 'confessionario'
+              ? {left: 580, top: 132, width: 1284, height: 604}
+              : {left: 300, top: 132, width: 1320, height: 604};
+          return (
+            <Sequence key={`ov_${i}`} from={o.at} durationInFrames={o.dur}>
+              <QuadroVotos titulo={o.titulo || ''} sub={o.sub} votos={Array.isArray(o.votos) ? o.votos : []} dur={o.dur} box={boxV} elencoMap={elencoMap} />
             </Sequence>
           );
         }

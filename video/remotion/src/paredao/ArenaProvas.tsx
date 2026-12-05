@@ -64,9 +64,17 @@ const ArenaProvaView: React.FC<{
     return b[1] - a[1];
   });
 
-  const maxVal = Math.max(1, ...entries.map(([, v]) => Math.abs(v)));
+  const maxVal = Math.max(1, ...entries.map(([, v]) => Math.abs(v)), alvo ?? 0);
   const venceObj = vencedor ? getIA(vencedor, elencoMap) : null;
-  const revelaVencedor = f >= Math.min(40, dur * 0.25);
+  // Revelacao uma a uma, do pior para o melhor: a vencedora aparece por ultimo
+  const n = entries.length;
+  const inicioRev = 46;
+  const passoRev = Math.max(12, Math.min(48, Math.floor((dur * 0.42) / Math.max(1, n))));
+  const tRevela = (idx: number) => inicioRev + (n - 1 - idx) * passoRev;
+  const tVencedor = tRevela(0);
+  const revelaVencedor = f >= tVencedor;
+  const flashVence = revelaVencedor && f - tVencedor < 16 ? 1 - (f - tVencedor) / 16 : 0;
+  const alvoPct = alvo !== null ? (Math.abs(alvo) / maxVal) * 100 : null;
   const compacto = entries.length >= 8;
 
   return (
@@ -96,12 +104,12 @@ const ArenaProvaView: React.FC<{
         </div>
         <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
           {alvo !== null ? (
-            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 18, color: '#07111f', background: '#38bdf8', borderRadius: 9, padding: '4px 12px'}}>
+            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 18, color: '#07111f', background: '#38bdf8', borderRadius: 9, padding: '4px 12px', transform: `scale(${1 + 0.06 * Math.sin(f / 5)})`, boxShadow: '0 0 14px #38bdf8'}}>
               ALVO: {alvo}
             </span>
           ) : null}
           {venceObj && revelaVencedor ? (
-            <span style={{display: 'inline-flex', alignItems: 'center', gap: 7, fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: '#07111f', background: '#fbbf24', borderRadius: 9, padding: '4px 13px'}}>
+            <span style={{display: 'inline-flex', alignItems: 'center', gap: 7, fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: '#07111f', background: '#fbbf24', borderRadius: 9, padding: '4px 13px', transform: `scale(${1 + 0.5 * flashVence})`}}>
               <IconeCoroa size={18} cor="#1e1b08" />
               <span>LIDER: {venceObj.apelido.toUpperCase()}</span>
             </span>
@@ -116,8 +124,13 @@ const ArenaProvaView: React.FC<{
           const ehVencedor = iaId === vencedor;
           const colidiu = ehUnico && (freq[String(val)] ?? 0) > 1;
           const fala = falandoIa === iaId;
-          const ent = spring({frame: f - 4 - idx * 3, fps, config: {damping: 14, stiffness: 150}});
-          const barPct = Math.max(8, (Math.abs(val) / maxVal) * 100) * ent;
+          const ent = spring({frame: f - 2 - idx * 3, fps, config: {damping: 14, stiffness: 150}});
+          const dRev = f - tRevela(idx);
+          const revelado = dRev >= 0;
+          const cresce = revelado ? spring({frame: dRev, fps, config: {damping: 16, stiffness: 110}}) : 0;
+          const barPct = Math.max(4, (Math.abs(val) / maxVal) * 100) * cresce;
+          const valorMostrado = Number.isInteger(val) ? Math.round(val * Math.min(1, cresce)) : (val * Math.min(1, cresce)).toFixed(1);
+          const popRev = revelado && dRev < 10 ? 1 + 0.05 * (1 - dRev / 10) : 1;
           return (
             <div
               key={iaId}
@@ -133,8 +146,9 @@ const ArenaProvaView: React.FC<{
                 border: `2.5px solid ${fala ? '#fff' : ehVencedor ? '#fbbf24' : colidiu ? '#ef4444' : 'rgba(255,255,255,0.12)'}`,
                 borderRadius: 13,
                 padding: compacto ? '5px 14px' : '9px 16px',
-                transform: `translateX(${(1 - ent) * -60}px) scale(${fala ? 1.02 : 1})`,
-                opacity: ent,
+                transform: `translateX(${(1 - ent) * -60}px) scale(${(fala ? 1.02 : 1) * popRev})`,
+                opacity: ent * (revelado ? 1 : 0.55),
+                boxShadow: ehVencedor && flashVence > 0 ? `0 0 ${50 * flashVence}px rgba(253,224,71,0.9)` : undefined,
               }}
             >
               <CabecaIA id={iaId} size={compacto ? 40 : 50} f={f} lider={ehVencedor} elencoMap={elencoMap} />
@@ -154,6 +168,7 @@ const ArenaProvaView: React.FC<{
                     width: `${barPct}%`,
                     height: '100%',
                     borderRadius: 6,
+                    boxShadow: revelado && dRev < 20 ? '0 0 16px rgba(255,255,255,0.6)' : undefined,
                     background: ehVencedor
                       ? 'linear-gradient(90deg, #f59e0b, #fde047)'
                       : colidiu
@@ -161,19 +176,22 @@ const ArenaProvaView: React.FC<{
                         : `linear-gradient(90deg, ${ia.cor}bb, ${ia.cor})`,
                   }}
                 />
+                {alvoPct !== null ? (
+                  <div style={{position: 'absolute', left: `${alvoPct}%`, top: -2, bottom: -2, width: 4, marginLeft: -2, background: '#38bdf8', boxShadow: `0 0 ${6 + 6 * Math.abs(Math.sin(f / 6))}px #38bdf8`}} />
+                ) : null}
               </div>
 
               {/* Status / Valor */}
               <div style={{width: 165, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8}}>
-                {colidiu ? (
+                {colidiu && revelado ? (
                   <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 12, color: '#fecaca', background: '#991b1b', borderRadius: 6, padding: '2px 7px'}}>
                     ANULADO
                   </span>
-                ) : ehVencedor ? (
+                ) : ehVencedor && revelado ? (
                   <IconeCoroa size={20} cor="#fbbf24" />
                 ) : null}
-                <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: compacto ? 24 : 30, color: ehVencedor ? '#fde047' : '#fff'}}>
-                  {val}
+                <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: compacto ? 24 : 30, color: ehVencedor && revelado ? '#fde047' : '#fff'}}>
+                  {revelado ? valorMostrado : '?'}
                 </span>
               </div>
             </div>
@@ -442,10 +460,15 @@ const ArenaTelaoView: React.FC<{
             const contraste = String(dados.contraste || '');
             const chars = Math.floor(interpolate(f, [6, Math.min(dur * 0.45, 70)], [0, textoTelao.length], cl));
             const entContraste = spring({frame: f - 18, fps, config: {damping: 13, stiffness: 150}});
+            const fimDigitar = Math.min(dur * 0.45, 70);
+            const carimboT = spring({frame: f - fimDigitar - 20, fps, config: {damping: 9, stiffness: 210}});
+            const glitch = f < 14 ? Math.sin(f * 7.3) * 18 * (1 - f / 14) : 0;
+            const varreFase = ((f - fimDigitar) % 120) / 120;
+            const tremeAlvo = f - 18 >= 0 && f - 18 < 14 ? Math.sin(f * 2.9) * 8 * (1 - (f - 18) / 14) : 0;
             return (
               <div style={{position: 'relative', flex: 1, display: 'flex', gap: 20, paddingTop: 14, alignItems: 'stretch'}}>
                 {/* Lado esquerdo: DM Secreta Exposta */}
-                <div style={{flex: 1.35, background: 'rgba(15,23,42,0.9)', border: `3px solid ${autor.cor}`, borderRadius: 18, padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}}>
+                <div style={{position: 'relative', flex: 1.35, background: 'rgba(15,23,42,0.9)', border: `3px solid ${autor.cor}`, borderRadius: 18, padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transform: `translateX(${glitch}px)`, boxShadow: glitch ? `${-glitch}px 0 0 rgba(239,68,68,0.6), ${glitch}px 0 0 rgba(56,189,248,0.6)` : undefined}}>
                   <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
                     <CabecaIA id={autor.id} size={58} f={f} elencoMap={elencoMap} />
                     <div>
@@ -457,9 +480,17 @@ const ArenaTelaoView: React.FC<{
                       </div>
                     </div>
                   </div>
-                  <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 25, color: '#f8fafc', lineHeight: 1.34, margin: '14px 0', background: 'rgba(2,6,23,0.7)', borderRadius: 14, padding: '16px 18px', borderLeft: `5px solid ${autor.cor}`}}>
+                  <div style={{position: 'relative', overflow: 'hidden', fontFamily: FONTE, fontWeight: 700, fontSize: 25, color: '#f8fafc', lineHeight: 1.34, margin: '14px 0', background: 'rgba(2,6,23,0.7)', borderRadius: 14, padding: '16px 18px', borderLeft: `5px solid ${autor.cor}`}}>
                     &ldquo;{textoTelao.slice(0, chars)}&rdquo;
+                    {f > fimDigitar ? (
+                      <div style={{position: 'absolute', top: 0, bottom: 0, left: `${varreFase * 130 - 30}%`, width: '22%', background: 'linear-gradient(90deg, rgba(253,224,71,0), rgba(253,224,71,0.22), rgba(253,224,71,0))', pointerEvents: 'none'}} />
+                    ) : null}
                   </div>
+                  {carimboT > 0.01 ? (
+                    <div style={{position: 'absolute', right: 26, top: 70, transform: `scale(${2.6 - 1.6 * carimboT}) rotate(-12deg)`, opacity: Math.min(1, carimboT * 1.4), border: '6px solid #ef4444', borderRadius: 12, padding: '4px 18px', fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#ef4444', background: 'rgba(15,5,8,0.82)', letterSpacing: 2}}>
+                      VAZOU NO TELAO
+                    </div>
+                  ) : null}
                   <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
                     <CabecaIA id={vitima.id} size={36} f={f} elencoMap={elencoMap} />
                     <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 15, color: '#94a3b8'}}>
@@ -481,7 +512,7 @@ const ArenaTelaoView: React.FC<{
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     textAlign: 'center',
-                    transform: `scale(${0.86 + 0.14 * entContraste})`,
+                    transform: `translateX(${tremeAlvo}px) scale(${0.86 + 0.14 * entContraste})`,
                     opacity: entContraste,
                     boxShadow: `0 0 ${20 + pulso * 16}px rgba(239,68,68,0.45)`,
                   }}

@@ -266,7 +266,7 @@ export const TelaComentarios: React.FC<{
 
         {/* Rodape CTA */}
         <div style={{position: 'absolute', left: 72, width: 1283, bottom: 138, textAlign: 'center', opacity: interpolate(f, [18, 32], [0, 1], cl)}}>
-          <span style={{display: 'inline-block', fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fef08a', background: 'rgba(15,23,42,0.9)', border: '3px solid rgba(253,224,71,0.7)', borderRadius: 14, padding: '8px 30px', letterSpacing: 1.2}}>
+          <span style={{display: 'inline-block', fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fef08a', background: 'rgba(15,23,42,0.9)', border: '3px solid rgba(253,224,71,0.7)', borderRadius: 14, padding: '8px 30px', letterSpacing: 1.2, transform: `scale(${1 + 0.07 * Math.max(0, Math.sin(f / 5))})`, boxShadow: `0 0 ${12 + 18 * Math.abs(Math.sin(f / 5))}px rgba(253,224,71,0.55)`}}>
             COMENTA QUAL IA VOCE QUER NA TEMPORADA 2!
           </span>
         </div>
@@ -296,7 +296,9 @@ export const TelaPremios: React.FC<{
 }> = ({visual, f, dur, elencoMap}) => {
   const {fps} = useVideoConfig();
   const linhas = Array.isArray(visual.linhas) ? visual.linhas : [];
-  const passo = Math.max(10, Math.min(34, Math.floor((dur * 0.45) / Math.max(1, linhas.length))));
+  // Um premio por vez, espalhados pela narracao; o mais recente fica em destaque
+  const passo = Math.max(10, Math.min(110, Math.floor((dur * 0.78) / Math.max(1, linhas.length))));
+  const atual = Math.max(0, Math.min(linhas.length - 1, Math.floor((f - 5) / passo)));
 
   return (
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 35%, #241b3d 0%, #070a18 75%)'}}>
@@ -323,8 +325,10 @@ export const TelaPremios: React.FC<{
         }}
       >
         {linhas.map((l, i) => {
-          const ent = spring({frame: f - 5 - i * passo, fps, config: {damping: 13, stiffness: 160}});
+          const ent = spring({frame: f - 5 - i * passo, fps, config: {damping: 11, stiffness: 170}});
           const cor = l.cor || (l.quem ? getIA(l.quem, elencoMap).cor : '#fbbf24');
+          const foco = i === atual && f >= 5 + i * passo;
+          const pulsoP = 0.5 + 0.5 * Math.sin(f / 6);
           return (
             <div
               key={`${l.rotulo}_${i}`}
@@ -336,12 +340,13 @@ export const TelaPremios: React.FC<{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 18,
-                opacity: ent,
-                transform: `translateX(${(1 - ent) * -120}px)`,
+                opacity: ent * (foco ? 1 : 0.62),
+                transform: `translateX(${(1 - ent) * -120}px) scale(${foco ? 1.03 : 0.97})`,
+                boxShadow: foco ? `0 0 ${22 + 18 * pulsoP}px ${cor}aa` : undefined,
               }}
             >
               {l.quem ? (
-                <CabecaIA id={l.quem} size={74} f={f} borda={cor} lider={i === 0} elencoMap={elencoMap} />
+                <CabecaIA id={l.quem} size={foco ? 84 : 66} f={f} borda={cor} lider={i === 0} elencoMap={elencoMap} />
               ) : null}
               <div style={{width: 280, flex: 'none'}}>
                 <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: cor, lineHeight: 1.08, ...CONTORNO(2)}}>

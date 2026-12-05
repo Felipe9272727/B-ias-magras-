@@ -7,9 +7,15 @@
 // - Z4 Balao baixo (LIVRE): y: 745..1015
 // ZERO emojis.
 import React from 'react';
-import {AbsoluteFill, spring, useVideoConfig} from 'remotion';
+import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
 import {AvatarParedao, CabecaIA, IconeBalanca, IconeVAR} from './AvataresParedao';
-import {CONTORNO, ElencoIA, FONTE, FONTE_MONO, getIA, JURADAS_ORDEM, PAINEL, type VisualJuri} from './tipos';
+import {cl, CONTORNO, ElencoIA, FONTE, FONTE_MONO, getIA, JURADAS_ORDEM, PAINEL, type VisualJuri} from './tipos';
+
+const VOO = 22;
+// Centro aproximado de cada assento da bancada e das finalistas (coordenadas 1920x1080)
+const assentoX = (i: number) => 183 + i * (211.7 + 12) + 106;
+const ASSENTO_Y = 262;
+const ALVO_VOTO: Record<string, {x: number; y: number}> = {luna: {x: 563, y: 540}, deepseek: {x: 1357, y: 540}};
 
 export const JuriVAR: React.FC<{
   visual: VisualJuri;
@@ -29,8 +35,20 @@ export const JuriVAR: React.FC<{
       : visual.finalista || null;
 
   const placar = visual.placar_final ?? {};
-  const ptsLuna = typeof placar.luna === 'number' ? placar.luna : 0;
-  const ptsDeep = typeof placar.deepseek === 'number' ? placar.deepseek : 0;
+  const votos = Array.isArray(visual.votos) ? visual.votos : [];
+  const chegados = votos.filter((v) => f >= v.at + VOO);
+  const ptsLuna = votos.length ? chegados.filter((v) => v.voto === 'luna').length : typeof placar.luna === 'number' ? placar.luna : 0;
+  const ptsDeep = votos.length ? chegados.filter((v) => v.voto === 'deepseek').length : typeof placar.deepseek === 'number' ? placar.deepseek : 0;
+  const popDe = (quem: string) => {
+    const ts = chegados.filter((v) => v.voto === quem).map((v) => v.at + VOO);
+    if (!ts.length) return 1;
+    const d = f - Math.max(...ts);
+    return d < 14 ? 1 + 0.45 * (1 - d / 14) : 1;
+  };
+  const popLuna = popDe('luna');
+  const popDeep = popDe('deepseek');
+  const votoDe = (id: string) => chegados.find((v) => v.jurada === id)?.voto ?? null;
+  const balanco = Math.sin(f / 40) * 36 * interpolate(f, [0, 30], [0.3, 1], cl);
   const varAtivo = Boolean(visual.var_ativo);
   const pulso = 0.55 + 0.45 * Math.sin(f / 6);
 
@@ -41,8 +59,8 @@ export const JuriVAR: React.FC<{
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 30%, #1c1638 0%, #090b18 65%, #04060f 100%)'}}>
       {/* Colunas de luz de tribunal/estudio */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0.25, pointerEvents: 'none'}}>
-        <polygon points="480,0 680,0 780,760 360,760" fill={luna.cor} opacity={finalistaFoco === 'luna' ? 0.34 : 0.14} />
-        <polygon points="1240,0 1440,0 1560,760 1140,760" fill={deepseek.cor} opacity={finalistaFoco === 'deepseek' ? 0.34 : 0.14} />
+        <polygon points={`480,0 680,0 ${780 + balanco},760 ${360 + balanco},760`} fill={luna.cor} opacity={finalistaFoco === 'luna' ? 0.34 : 0.14} />
+        <polygon points={`1240,0 1440,0 ${1560 - balanco},760 ${1140 - balanco},760`} fill={deepseek.cor} opacity={finalistaFoco === 'deepseek' ? 0.34 : 0.14} />
       </svg>
 
       {/* BANCADA DAS 7 JURADAS ELIMINADAS — y: 122..354 */}
@@ -118,9 +136,15 @@ export const JuriVAR: React.FC<{
                 <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 16, color: ativa ? '#fef08a' : '#fff', lineHeight: 1.05}}>
                   {ia.apelido}
                 </span>
-                <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 10, color: '#94a3b8'}}>
-                  JURADA #{i + 1}
-                </span>
+                {votoDe(id) ? (
+                  <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 12, color: '#0b1020', background: votoDe(id) === 'luna' ? luna.cor : deepseek.cor, borderRadius: 6, padding: '0 7px', letterSpacing: 0.6}}>
+                    VOTOU {votoDe(id) === 'luna' ? 'LUNA' : 'DEEPSEEK'}
+                  </span>
+                ) : (
+                  <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 10, color: '#94a3b8'}}>
+                    JURADA #{i + 1}
+                  </span>
+                )}
               </div>
             );
           })}
@@ -199,14 +223,14 @@ export const JuriVAR: React.FC<{
 
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18}}>
             <div>
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: luna.cor, lineHeight: 0.92, ...CONTORNO(6)}}>
+              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: luna.cor, lineHeight: 0.92, transform: `scale(${popLuna})`, ...CONTORNO(6)}}>
                 {ptsLuna}
               </div>
               <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#bef264', marginTop: 4}}>LUNA</div>
             </div>
             <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#64748b'}}>x</span>
             <div>
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: deepseek.cor, lineHeight: 0.92, ...CONTORNO(6)}}>
+              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: deepseek.cor, lineHeight: 0.92, transform: `scale(${popDeep})`, ...CONTORNO(6)}}>
                 {ptsDeep}
               </div>
               <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#93c5fd', marginTop: 4}}>DEEPSEEK</div>
@@ -270,6 +294,42 @@ export const JuriVAR: React.FC<{
           );
         })()}
       </div>
+      {/* Votos voando do assento da jurada ate a finalista */}
+      {votos.map((v, k) => {
+        const d = f - v.at;
+        if (d < 0 || d > VOO + 10) return null;
+        const i = JURADAS_ORDEM.indexOf(v.jurada);
+        const alvo = ALVO_VOTO[v.voto];
+        if (i < 0 || !alvo) return null;
+        const t = Math.min(1, d / VOO);
+        const e = t * t * (3 - 2 * t);
+        const x0 = assentoX(i);
+        const x = x0 + (alvo.x - x0) * e;
+        const y = ASSENTO_Y + (alvo.y - ASSENTO_Y) * e - Math.sin(Math.PI * e) * 130;
+        const corV = v.voto === 'luna' ? luna.cor : deepseek.cor;
+        const flash = d > VOO ? 1 - (d - VOO) / 10 : 0;
+        return (
+          <React.Fragment key={`voo_${k}`}>
+            <div style={{position: 'absolute', left: x - 44, top: y - 44, width: 88, height: 88, borderRadius: 44, background: corV, border: '4px solid #fff', boxShadow: `0 0 30px ${corV}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${1.25 - 0.35 * e}) rotate(${e * 360}deg)`, opacity: d > VOO ? flash : 1, zIndex: 20}}>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#0b1020'}}>VOTO</span>
+            </div>
+            {flash > 0 ? (
+              <div style={{position: 'absolute', left: alvo.x - 210, top: alvo.y - 210, width: 420, height: 420, borderRadius: 210, border: `8px solid ${corV}`, transform: `scale(${1.4 - 0.6 * flash})`, opacity: flash, zIndex: 19}} />
+            ) : null}
+          </React.Fragment>
+        );
+      })}
+
+      {/* Varredura vermelha do VAR */}
+      {varAtivo ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: ((f * 9) % 1240) - 80, height: 80, background: 'linear-gradient(180deg, rgba(239,68,68,0), rgba(239,68,68,0.16), rgba(239,68,68,0))', pointerEvents: 'none'}} />
+      ) : null}
+      {varAtivo ? (
+        <div style={{position: 'absolute', left: 40, top: 128, display: 'flex', alignItems: 'center', gap: 8, opacity: Math.floor(f / 15) % 2 === 0 ? 1 : 0.25}}>
+          <div style={{width: 18, height: 18, borderRadius: 9, background: '#ef4444', boxShadow: '0 0 12px #ef4444'}} />
+          <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 18, color: '#fecaca'}}>REC</span>
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };

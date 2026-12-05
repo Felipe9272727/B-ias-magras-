@@ -46,6 +46,14 @@ export function resolverSafeZones(
   if (visualTipo === 'casa') {
     // Safe Zone inferior direita: x: 1355..1864, y: 485..730 (width 509, height 245)
     const temTexto = Boolean(temSelo || temNumero);
+    if (temMeme && temSelo && temNumero) {
+      return {
+        numeroBox: {left: 1355, top: 478, width: 509, height: 84},
+        seloBox: {left: 1355, top: 568, width: 509, height: 66},
+        memeBox: {left: 1365, top: 640, width: 489, height: 100},
+        memeLado: 'right',
+      };
+    }
     if (temMeme && temTexto) {
       return {
         seloBox: {left: 1355, top: 484, width: 509, height: 78},
@@ -65,6 +73,14 @@ export function resolverSafeZones(
   if (visualTipo === 'confessionario') {
     // Safe Zone SEMPRE esquerda (Z3-E): x: 56..540, y: 145..560
     const temTexto = Boolean(temSelo || temNumero);
+    if (temMeme && temSelo && temNumero) {
+      return {
+        numeroBox: {left: 56, top: 140, width: 484, height: 120},
+        seloBox: {left: 56, top: 268, width: 484, height: 96},
+        memeBox: {left: 56, top: 372, width: 484, height: 360},
+        memeLado: 'left',
+      };
+    }
     if (temMeme && temTexto) {
       return {
         seloBox: {left: 56, top: 145, width: 484, height: 118},
@@ -742,7 +758,7 @@ export const CartaoCapitulo: React.FC<{titulo: string; sub?: string | null; dur:
         position: 'absolute',
         left: 0,
         right: 0,
-        top: 108,
+        top: 770,
         display: 'flex',
         justifyContent: 'center',
         pointerEvents: 'none',
