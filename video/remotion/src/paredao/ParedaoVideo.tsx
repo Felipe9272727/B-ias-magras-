@@ -202,6 +202,7 @@ const CenaParedaoView: React.FC<{
             dur={dur}
             falandoIa={falandoIa}
             pensandoIa={pensandoIa}
+            turnos={falasPensa.map((o) => ({ia: o.ia, at: o.at, dur: o.dur, tipo: o.tipo}))}
             elencoMap={elencoMap}
           />
         ) : v?.tipo === 'confessionario' ? (

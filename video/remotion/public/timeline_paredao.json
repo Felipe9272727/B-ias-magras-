@@ -1273,7 +1273,7 @@
     {
       "id": "d2_leilao",
       "dia": 2,
-      "dur": 956,
+      "dur": 1039,
       "cap": "Dia 2: O Telão expõe o Haiku",
       "musica": "monkeys-spinning-monkeys",
       "entrada": "telao",
@@ -1320,28 +1320,28 @@
         },
         {
           "tipo": "fala",
-          "at": 686,
+          "at": 769,
           "dur": 190,
           "ia": "luna",
           "texto": "Vou apostar alto: liderança cedo vale mais que guardar estalecas sem poder de decisão."
         },
         {
           "tipo": "numero",
-          "at": 869,
+          "at": 952,
           "dur": 75,
           "texto": "500 ESTALECAS",
           "sub": "Luna zera o cofre pela Liderança"
         },
         {
           "tipo": "selo",
-          "at": 869,
+          "at": 952,
           "dur": 81,
           "texto": "ZERO NO COFRE, LÍDER NA MESA",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 869,
+          "at": 952,
           "dur": 81,
           "id": "stonks",
           "info": {
@@ -1381,21 +1381,21 @@
         },
         {
           "src": "paredao/voz/5ba5172eacaeccba_n.mp3",
-          "at": 686
+          "at": 769
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 869,
+          "at": 952,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 869,
+          "at": 952,
           "vol": 0.45
         },
         {
           "src": "sfx/coin.mp3",
-          "at": 869,
+          "at": 952,
           "vol": 0.55
         },
         {
@@ -2320,7 +2320,7 @@
     {
       "id": "d3_prova",
       "dia": 3,
-      "dur": 1168,
+      "dur": 1225,
       "cap": "Dia 3: A corrente do Resta Um",
       "musica": "quirky-dog",
       "entrada": "telao",
@@ -2374,28 +2374,28 @@
         },
         {
           "tipo": "fala",
-          "at": 874,
+          "at": 931,
           "dur": 221,
           "ia": "hydrogen",
           "texto": "Deixa quem gosta de confusão se sabotar. Eu vou garantir meus 40 pontos em paz e deixar a casa se enrolar sozinha."
         },
         {
           "tipo": "numero",
-          "at": 1087,
+          "at": 1144,
           "dur": 75,
           "texto": "40 PTS · HYDROGEN LÍDER",
           "sub": "Venceu jogando limpo"
         },
         {
           "tipo": "selo",
-          "at": 1087,
+          "at": 1144,
           "dur": 72,
           "texto": "SABOTARAM E PERDERAM A COROA",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 1087,
+          "at": 1144,
           "dur": 72,
           "id": "bruh",
           "info": {
@@ -2439,21 +2439,21 @@
         },
         {
           "src": "paredao/voz/936377dbb115115a_n.mp3",
-          "at": 874
+          "at": 931
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 1087,
+          "at": 1144,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1087,
+          "at": 1144,
           "vol": 0.45
         },
         {
           "src": "sfx/level-up.mp3",
-          "at": 1087,
+          "at": 1144,
           "vol": 0.5
         },
         {
@@ -3241,7 +3241,7 @@
     {
       "id": "d4_prova",
       "dia": 4,
-      "dur": 942,
+      "dur": 993,
       "cap": "Dia 4: A armadilha do Paredão Duplo",
       "musica": "quirky-dog",
       "entrada": "telao",
@@ -3272,35 +3272,35 @@
         },
         {
           "tipo": "fala",
-          "at": 498,
+          "at": 549,
           "dur": 159,
           "ia": "glm",
           "texto": "Hoje eu quero o colarinho. Não vou pra Xepa de novo, nem de brincadeira."
         },
         {
           "tipo": "fala",
-          "at": 657,
+          "at": 708,
           "dur": 212,
           "ia": "hydrogen",
           "texto": "Vou de 6. Todo mundo vai querer ser esperto no 1, no 3 ou no 5 e vai acabar batendo cabeça."
         },
         {
           "tipo": "numero",
-          "at": 861,
+          "at": 912,
           "dur": 75,
           "texto": "NÚMERO 3 ÚNICO",
           "sub": "GLM vence depois das colisões"
         },
         {
           "tipo": "selo",
-          "at": 861,
+          "at": 912,
           "dur": 72,
           "texto": "DO RESTA UM PRO LÍDER",
           "cor": "#10b981"
         },
         {
           "tipo": "meme",
-          "at": 861,
+          "at": 912,
           "dur": 72,
           "id": "galaxy-brain",
           "info": {
@@ -3331,25 +3331,25 @@
         },
         {
           "src": "paredao/voz/bd937253c9ceeded.mp3",
-          "at": 498
+          "at": 549
         },
         {
           "src": "paredao/voz/052afb4c80c8b238.mp3",
-          "at": 657
+          "at": 708
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 861,
+          "at": 912,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 861,
+          "at": 912,
           "vol": 0.45
         },
         {
           "src": "sfx/tada.mp3",
-          "at": 861,
+          "at": 912,
           "vol": 0.5
         },
         {
@@ -4040,7 +4040,7 @@
     {
       "id": "d5_imunidade",
       "dia": 5,
-      "dur": 1657,
+      "dur": 1671,
       "cap": "Dia 5: A facada na Semifinal",
       "musica": "night-of-chaos",
       "entrada": "telao",
@@ -4090,42 +4090,42 @@
         },
         {
           "tipo": "numero",
-          "at": 1010,
+          "at": 1024,
           "dur": 75,
           "texto": "3 COOPERAM · 1 TRAI",
           "sub": "Luna puxou o gatilho sozinha"
         },
         {
           "tipo": "fala",
-          "at": 1010,
+          "at": 1024,
           "dur": 151,
           "ia": "luna",
           "texto": "Vou jogar pelo meu lugar na Final; nesta altura, cada ponto pesa."
         },
         {
           "tipo": "pensa",
-          "at": 1161,
+          "at": 1175,
           "dur": 422,
           "ia": "luna",
           "texto": "Estou atrás no saldo e preciso de uma chance real de virar o jogo. Se só eu trair, ganho 75; se houver mais traidores, zero. Risco alto, mas cooperar não basta para me salvar."
         },
         {
           "tipo": "numero",
-          "at": 1576,
+          "at": 1590,
           "dur": 75,
           "texto": "75 PTS · LUNA NA FINAL",
           "sub": "Imunidade garantida na Semifinal"
         },
         {
           "tipo": "selo",
-          "at": 1576,
+          "at": 1590,
           "dur": 54,
           "texto": "TRAIÇÃO SOLITÁRIA PERFEITA",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 1576,
+          "at": 1590,
           "dur": 54,
           "id": "thanos-inevitable",
           "info": {
@@ -4169,30 +4169,30 @@
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 1010,
+          "at": 1024,
           "vol": 0.4
         },
         {
           "src": "paredao/voz/79971be0e7bb2586_n.mp3",
-          "at": 1010
+          "at": 1024
         },
         {
           "src": "paredao/voz/31ef58cc84cf9361_n.mp3",
-          "at": 1161
+          "at": 1175
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 1576,
+          "at": 1590,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1576,
+          "at": 1590,
           "vol": 0.45
         },
         {
           "src": "sfx/powerup-8bit.mp3",
-          "at": 1576,
+          "at": 1590,
           "vol": 0.55
         },
         {

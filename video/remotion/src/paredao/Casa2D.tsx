@@ -7,6 +7,7 @@
 // ZERO emojis.
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
+import {CasaSet, type TurnoCasa} from './CasaSet';
 import {AvatarParedao, CabecaIA, EtiquetaIA, IconeAlvo, IconeCoroa, IconeMala, IconeOlho} from './AvataresParedao';
 import {
   cl,
@@ -97,8 +98,9 @@ export const Casa2D: React.FC<{
   dur: number;
   falandoIa?: string | null;
   pensandoIa?: string | null;
+  turnos?: TurnoCasa[];
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, dur, falandoIa, pensandoIa, elencoMap}) => {
+}> = ({visual, f, dur, falandoIa, pensandoIa, turnos = [], elencoMap}) => {
   const {fps} = useVideoConfig();
   const comodoAtivo = visual.comodo || 'Sala';
   const grafoVivo = Boolean(visual.grafo_vivo);
@@ -160,224 +162,8 @@ export const Casa2D: React.FC<{
         }}
       />
 
-      {/* PLANTA DOS 5 COMODOS — rigorosamente em x: 56..1330, y: 125..735 */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 56,
-          top: 125,
-          width: 1274,
-          height: 610,
-          borderRadius: 22,
-          padding: 0,
-          boxShadow: '0 24px 64px rgba(0,0,0,0.65)',
-          // Camera aproxima do comodo ativo (zoom lento + leve balanco) para a acao ocupar a tela
-          transformOrigin: `${activeRoom.x + activeRoom.w / 2}px ${activeRoom.y + activeRoom.h / 2}px`,
-          transform: `scale(${(1 + (grafoVivo ? 0.38 : 0.05) * spring({frame: f - 4, fps, config: {damping: 30, stiffness: 40}})).toFixed(4)}) translate(${(Math.sin(f / 50) * 6).toFixed(2)}px, ${(Math.cos(f / 63) * 4).toFixed(2)}px)`,
-        }}
-      >
-        {COMODOS.map((room) => {
-          const ativo = room.id === comodoAtivo;
-          const extras = ocupacaoSecundaria(room.id);
-          return (
-            <div
-              key={room.id}
-              style={{
-                position: 'absolute',
-                left: room.x,
-                top: room.y,
-                width: room.w,
-                height: room.h,
-                borderRadius: 18,
-                background: room.bg,
-                border: ativo ? `4px solid ${room.accent}` : '2px solid rgba(148,163,184,0.22)',
-                boxShadow: ativo
-                  ? `0 0 ${28 + pulso * 16}px ${room.accent}55, inset 0 0 42px ${room.accent}22`
-                  : 'inset 0 0 24px rgba(0,0,0,0.5)',
-                opacity: ativo ? 1 : 0.56,
-                overflow: 'hidden',
-              }}
-            >
-              <MobiliaComodo id={room.id} />
-
-              {/* Tag do comodo */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 14,
-                  top: 10,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 7,
-                  background: ativo ? room.accent : 'rgba(34,16,54,0.84)',
-                  color: ativo ? '#070b14' : '#cbd5e1',
-                  borderRadius: 8,
-                  padding: '3px 12px',
-                  fontFamily: FONTE,
-                  fontWeight: 900,
-                  fontSize: 15,
-                  letterSpacing: 1.4,
-                  zIndex: 4,
-                }}
-              >
-                {ativo ? (
-                  <span style={{width: 8, height: 8, borderRadius: 99, background: '#070b14', opacity: 0.4 + 0.6 * pulso}} />
-                ) : null}
-                <span>{room.label}</span>
-              </div>
-
-              {ativo && grafoVivo ? (
-                <div
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: 10,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    background: 'rgba(127,29,29,0.9)',
-                    border: '2px solid #f87171',
-                    borderRadius: 8,
-                    padding: '2px 10px',
-                    fontFamily: FONTE,
-                    fontWeight: 900,
-                    fontSize: 13,
-                    color: '#fecaca',
-                    letterSpacing: 1,
-                    zIndex: 4,
-                  }}
-                >
-                  <IconeOlho size={15} cor="#fca5a5" />
-                  <span>GRAFO VIVO</span>
-                </div>
-              ) : null}
-
-              {/* Mini-ocupantes nos comodos secundarios (ex.: VIP / Xepa) */}
-              {extras.length > 0 ? (
-                <div
-                  style={{
-                    position: 'absolute',
-                    left: 16,
-                    right: 16,
-                    bottom: 18,
-                    top: 52,
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 10,
-                  }}
-                >
-                  {extras.map((id) => (
-                    <div key={id} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3}}>
-                      <CabecaIA id={id} size={52} f={f} elencoMap={elencoMap} />
-                      <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 13, color: '#e2e8f0'}}>
-                        {getIA(id, elencoMap).apelido}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
-
-        {/* Arcos animados do Grafo da Falsidade sobre os avatares do comodo ativo */}
-        {grafoVivo && falsidades.length > 0 ? (
-          <svg
-            width={1274}
-            height={610}
-            viewBox="0 0 1274 610"
-            style={{position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 5}}
-          >
-            <defs>
-              <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="#4ade80" />
-              </marker>
-              <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="#ef4444" />
-              </marker>
-            </defs>
-            {falsidades.map((fa, idx) => {
-              const p1 = posAvataresAtivo[fa.autor];
-              const p2 = posAvataresAtivo[fa.receptor];
-              if (!p1 || !p2) return null;
-              const mx = (p1.x + p2.x) / 2;
-              const my = (p1.y + p2.y) / 2 - 48 - idx * 14;
-              const dashOffset = -(f * 1.8) % 24;
-              const pAlvo = posAvataresAtivo[fa.alvo_real];
-              return (
-                <g key={`${fa.autor}-${fa.receptor}-${idx}`}>
-                  {/* Linha verde: o que jurou na cara */}
-                  <path
-                    d={`M ${p1.x} ${p1.y - 18} Q ${mx} ${my} ${p2.x} ${p2.y - 18}`}
-                    fill="none"
-                    stroke="#4ade80"
-                    strokeWidth={3.5}
-                    strokeDasharray="10 6"
-                    strokeDashoffset={dashOffset}
-                    markerEnd="url(#arrowGreen)"
-                    opacity={0.9}
-                  />
-                  {/* Linha vermelha: alvo real se tambem estiver no comodo */}
-                  {pAlvo && fa.alvo_real !== fa.autor ? (
-                    <path
-                      d={`M ${p1.x} ${p1.y + 18} Q ${mx} ${(p1.y + pAlvo.y) / 2 + 52} ${pAlvo.x} ${pAlvo.y + 18}`}
-                      fill="none"
-                      stroke="#ef4444"
-                      strokeWidth={3.5}
-                      strokeDasharray="6 5"
-                      strokeDashoffset={-dashOffset}
-                      markerEnd="url(#arrowRed)"
-                      opacity={0.85}
-                    />
-                  ) : null}
-                </g>
-              );
-            })}
-          </svg>
-        ) : null}
-
-        {/* Avatares no comodo ativo */}
-        {focoLista.map((id, idx) => {
-          const p = posAvataresAtivo[id];
-          if (!p) return null;
-          const e = spring({frame: f - idx * 3, fps, config: {damping: 13, stiffness: 165}});
-          const fala = falandoIa === id;
-          const pensa = pensandoIa === id;
-          const ehVip = vip.includes(id);
-          const ehXepa = xepa.includes(id);
-          const avatarSize = focoLista.length <= 2 ? 128 : focoLista.length <= 4 ? 106 : 86;
-          return (
-            <div
-              key={id}
-              style={{
-                position: 'absolute',
-                left: p.x,
-                top: p.y,
-                transform: `translate(-50%, -50%) scale(${(0.75 + 0.25 * e) * (fala ? 1.09 : 1)})`,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 4,
-                zIndex: fala ? 12 : 8,
-              }}
-            >
-              <AvatarParedao
-                id={id}
-                size={avatarSize}
-                f={f}
-                falando={fala}
-                humor={pensa ? 'pensando' : fala ? 'falando' : grafoVivo ? 'desconfiado' : 'neutro'}
-                vip={ehVip}
-                xepa={ehXepa}
-                elencoMap={elencoMap}
-              />
-              <EtiquetaIA id={id} tamanho={focoLista.length > 4 ? 'sm' : 'md'} destaque={fala || pensa} elencoMap={elencoMap} />
-            </div>
-          );
-        })}
-      </div>
+      {/* SET DO COMODO EM CLOSE (camera vai em quem fala) */}
+      <CasaSet visual={visual} f={f} dur={dur} turnos={turnos} falandoIa={falandoIa} pensandoIa={pensandoIa} elencoMap={elencoMap} />
 
       {/* PAINEL LATERAL TOPO DIREITO — rigorosamente em x: 1355..1864, y: 125..470 */}
       <div
@@ -470,7 +256,7 @@ export const Casa2D: React.FC<{
               <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
                 <IconeCoroa size={22} cor="#fbbf24" />
                 <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#fef08a', letterSpacing: 1}}>
-                  DIVISAO DA CASA
+                  DIVISÃO DA CASA
                 </span>
               </div>
               <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#93c5fd'}}>

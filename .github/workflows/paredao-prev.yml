@@ -1,0 +1,37 @@
+name: Paredao previa (quadros soltos)
+on:
+  push:
+    branches: ["paredao-prev"]
+permissions:
+  contents: read
+jobs:
+  quadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 fonts-noto-cjk > /dev/null
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+          python3 ../scripts/paredao_baixar_assets.py --gifs
+          mkdir -p out/leve && for d in paredao gifs fonts sfx sfx_au2 sfx_au4 sfx_jogo timeline_paredao.json; do [ -e public/$d ] && cp -al public/$d out/leve/; done
+      - name: Quadros
+        working-directory: video/remotion
+        run: |
+          set -eo pipefail
+          npx tsc --noEmit -p . 2>&1 | grep -i "src/paredao" && exit 1 || true
+          npx remotion bundle src/index.ts --out-dir=out/bundle --public-dir=out/leve --log=error
+          mkdir -p out/prev
+          for N in $(cat prev_quadros.txt); do
+            npx remotion still out/bundle ParedaoVideo out/prev/q$N.jpg --frame=$N --scale=0.5 --image-format=jpeg --jpeg-quality=85 --log=error
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: previa, path: video/remotion/out/prev, retention-days: 3}
