@@ -32,11 +32,11 @@ type RoomDef = {
 };
 
 const COMODOS: RoomDef[] = [
-  {id: 'Quarto VIP', label: 'QUARTO VIP', x: 0, y: 0, w: 420, h: 296, accent: '#fbbf24', bg: 'linear-gradient(155deg, #2b1d3f, #151029)'},
-  {id: 'Sala', label: 'SALA PRINCIPAL', x: 432, y: 0, w: 444, h: 296, accent: '#38bdf8', bg: 'linear-gradient(155deg, #162442, #0d152a)'},
+  {id: 'Quarto VIP', label: 'QUARTO VIP', x: 0, y: 0, w: 420, h: 296, accent: '#fbbf24', bg: 'linear-gradient(155deg, #3d1f52, #1c0c2c)'},
+  {id: 'Sala', label: 'SALA PRINCIPAL', x: 432, y: 0, w: 444, h: 296, accent: '#38bdf8', bg: 'linear-gradient(155deg, #2e1a4f, #170b2c)'},
   {id: 'Confessionario', label: 'CONFESSIONÁRIO', x: 888, y: 0, w: 386, h: 296, accent: '#ef4444', bg: 'linear-gradient(155deg, #3b1320, #1a0910)'},
-  {id: 'Xepa', label: 'COZINHA · XEPA', x: 0, y: 310, w: 628, h: 300, accent: '#94a3b8', bg: 'linear-gradient(155deg, #1d2633, #10161f)'},
-  {id: 'Jardim', label: 'JARDIM EXTERNO', x: 642, y: 310, w: 632, h: 300, accent: '#22c55e', bg: 'linear-gradient(155deg, #0e2e24, #071914)'},
+  {id: 'Xepa', label: 'COZINHA · XEPA', x: 0, y: 310, w: 628, h: 300, accent: '#94a3b8', bg: 'linear-gradient(155deg, #33213a, #1a0f22)'},
+  {id: 'Jardim', label: 'JARDIM EXTERNO', x: 642, y: 310, w: 632, h: 300, accent: '#22c55e', bg: 'linear-gradient(155deg, #173528, #0b1a16)'},
 ];
 
 // Decoracao arquitetonica leve em SVG para cada comodo

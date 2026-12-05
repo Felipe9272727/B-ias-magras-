@@ -85,7 +85,7 @@ const ArenaProvaView: React.FC<{
   const fCont = dCont >= 0 ? (dCont % 16) / 16 : 0;
   const naPausa = f >= tRevela(1 < n ? 1 : 0) + 8 && f < tVencedor && n > 1;
   const dV = f - tVencedor;
-  const faixa = dV >= 0 && dV < 75 ? spring({frame: dV, fps, config: {damping: 11, stiffness: 160}}) * interpolate(dV, [60, 75], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
+  const faixa = dV >= 0 && dV < 58 ? spring({frame: dV, fps, config: {damping: 11, stiffness: 160}}) * interpolate(dV, [46, 58], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
   const socoPainel = dV >= 0 && dV < 14 ? 0.035 * (1 - dV / 14) : 0;
   const tremor = dV >= 0 && dV < 12 ? (12 - dV) * 0.9 : 0;
 
@@ -98,7 +98,7 @@ const ArenaProvaView: React.FC<{
         width: 1270,
         height: 594,
         ...PAINEL,
-        border: '3.5px solid rgba(56,189,248,0.55)',
+        border: '3.5px solid rgba(255,201,60,0.7)',
         padding: '18px 24px',
         boxSizing: 'border-box',
         display: 'flex',
@@ -126,7 +126,7 @@ const ArenaProvaView: React.FC<{
       {/* Faixa da vencedora + flash */}
       {dV >= 0 && dV < 10 ? <div style={{position: 'absolute', inset: -40, background: '#fff', opacity: 0.75 * (1 - dV / 10), zIndex: 21, pointerEvents: 'none', borderRadius: 24}} /> : null}
       {venceObj && faixa > 0.01 ? (
-        <div style={{position: 'absolute', left: -40, right: -40, top: '50%', marginTop: -70, height: 140, zIndex: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, background: 'linear-gradient(90deg, rgba(255,201,60,0) 0%, #ffc93c 12%, #ffe08a 50%, #ffc93c 88%, rgba(255,201,60,0) 100%)', transform: `scaleY(${faixa}) rotate(-3deg)`, opacity: Math.min(1, faixa * 1.5), boxShadow: '0 0 60px rgba(255,201,60,0.8)'}}>
+        <div style={{position: 'absolute', left: -40, right: -40, top: -96, height: 130, zIndex: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, background: 'linear-gradient(90deg, rgba(255,201,60,0) 0%, #ffc93c 12%, #ffe08a 50%, #ffc93c 88%, rgba(255,201,60,0) 100%)', transform: `scaleY(${faixa}) rotate(-3deg)`, opacity: Math.min(1, faixa * 1.5), boxShadow: '0 0 60px rgba(255,201,60,0.8)'}}>
           <CabecaIA id={vencedor} size={104} f={f} lider elencoMap={elencoMap} />
           <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 86, color: '#1a0b00', letterSpacing: 2}}>{venceObj.apelido.toUpperCase()} VENCE!</span>
         </div>

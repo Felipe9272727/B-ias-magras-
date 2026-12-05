@@ -6,8 +6,8 @@ import {AbsoluteFill} from 'remotion';
 type Tema = {base: string; centro: string; luz: string; luz2: string; piso: string};
 
 export const TEMAS_TV: Record<string, Tema> = {
-  casa: {base: '#12071f', centro: '#3a1a5e', luz: '#ff9a4d', luz2: '#c084fc', piso: '#ff8a3d'},
-  arena: {base: '#04121f', centro: '#0f4a6e', luz: '#ffd166', luz2: '#38e1ff', piso: '#ffc93c'},
+  casa: {base: '#160720', centro: '#4a1d5c', luz: '#ff9a4d', luz2: '#ffcf70', piso: '#ff8a3d'},
+  arena: {base: '#10051f', centro: '#4b1670', luz: '#ffd166', luz2: '#ff5fa2', piso: '#ffc93c'},
   palco: {base: '#1a030b', centro: '#6e0f2c', luz: '#ffd166', luz2: '#ff4d6d', piso: '#ffc93c'},
   juri: {base: '#070b1f', centro: '#26307a', luz: '#7dd3fc', luz2: '#c084fc', piso: '#3dd6ff'},
   confessionario: {base: '#1a040c', centro: '#5c1230', luz: '#ff6b6b', luz2: '#ffb3c1', piso: '#ff2d55'},
