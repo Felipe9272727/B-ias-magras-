@@ -279,7 +279,7 @@ export const TelaComentarios: React.FC<{
   const passo = Math.max(20, Math.floor((dur - 40) / Math.max(1, comentarios.length)));
 
   return (
-    <AbsoluteFill style={{background: '#091022'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       <div style={{position: 'absolute', left: -170, right: 170, top: 38, bottom: -38, transform: 'scale(0.92)'}}>
         <AU2Comentarios comentarios={comentarios} passo={passo} />
       </div>
