@@ -27,6 +27,8 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 fonts-noto-cjk > /dev/null
           npm ci --no-audit --no-fund
           npx remotion browser ensure > /dev/null
+          python3 ../scripts/paredao_baixar_assets.py --gifs
+          mkdir -p out/leve && for d in paredao gifs fonts sfx sfx_au2 sfx_au4 sfx_jogo timeline_paredao.json; do [ -e public/$d ] && cp -al public/$d out/leve/; done
       - name: Renderiza
         working-directory: video/remotion
         run: |
@@ -36,7 +38,7 @@ jobs:
           TOT=$(python3 -c "import json;print(sum(c['dur'] for c in json.load(open('public/timeline_paredao.json'))['cenas']))")
           I=$((10#${{ matrix.p }})); CH=$(( (TOT+15)/16 )); A=$((I*CH)); B=$((A+CH-1)); [ $B -ge $TOT ] && B=$((TOT-1))
           echo "quadros $A-$B de $TOT"
-          npx remotion render src/index.ts ParedaoVideo out/paredao_p${{ matrix.p }}.mkv --codec=h264-mkv --frames=$A-$B --scale=0.5 --muted --concurrency=4 --timeout=240000 --crf=16 --log=error
+          npx remotion render src/index.ts ParedaoVideo out/paredao_p${{ matrix.p }}.mkv --codec=h264-mkv --frames=$A-$B --scale=0.5 --muted --concurrency=4 --timeout=240000 --crf=16 --log=error --public-dir=out/leve
       - uses: actions/upload-artifact@v4
         with:
           name: parte-${{ matrix.p }}
