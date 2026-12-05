@@ -155,7 +155,7 @@ const ArenaProvaView: React.FC<{
       </div>
 
       {/* Placar / Barras competitivas */}
-      <div style={{display: 'flex', flexDirection: 'column', gap: compacto ? 7 : 12, flex: 1, justifyContent: 'center'}}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: compacto ? 5 : 12, flex: 1, justifyContent: 'center', minHeight: 0}}>
         {entries.map(([iaId, val], idx) => {
           const ia = getIA(iaId, elencoMap);
           const ehVencedor = iaId === vencedor;
@@ -182,13 +182,13 @@ const ArenaProvaView: React.FC<{
                     : 'rgba(34,16,54,0.72)',
                 border: `2.5px solid ${fala ? '#fff' : ehVencedor ? '#fbbf24' : colidiu ? '#ef4444' : 'rgba(255,255,255,0.12)'}`,
                 borderRadius: 13,
-                padding: compacto ? '5px 14px' : '9px 16px',
+                padding: compacto ? '2px 14px' : '9px 16px',
                 transform: `translateX(${(1 - ent) * -60}px) scale(${(fala ? 1.02 : 1) * popRev})`,
                 opacity: ent * (revelado ? 1 : 0.55),
                 boxShadow: ehVencedor && flashVence > 0 ? `0 0 ${50 * flashVence}px rgba(253,224,71,0.9)` : undefined,
               }}
             >
-              <CabecaIA id={iaId} size={compacto ? 40 : 50} f={f} lider={ehVencedor} elencoMap={elencoMap} />
+              <CabecaIA id={iaId} size={compacto ? 36 : 50} f={f} lider={ehVencedor} elencoMap={elencoMap} />
               <div style={{width: 155, flex: 'none'}}>
                 <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: compacto ? 19 : 23, color: '#fff', lineHeight: 1.05}}>
                   {ia.apelido}
