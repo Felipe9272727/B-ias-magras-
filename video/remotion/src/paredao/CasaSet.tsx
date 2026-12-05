@@ -8,7 +8,7 @@ import {cl, ElencoIA, FONTE, getIA, normalizarFalsidades, type VisualCasa} from 
 
 export type TurnoCasa = {ia: string; at: number; dur: number; tipo: 'fala' | 'pensa'};
 
-const W = 1274;
+const W = 1230;
 const H = 610;
 const PISO = 500; // linha dos pes
 
@@ -154,7 +154,7 @@ export const CasaSet: React.FC<{
   const ABERTO: Plano = {x: W / 2, z: 1};
   const planoDe = (ia: string | null): Plano => {
     if (!ia || !pos[ia]) return ABERTO;
-    return {x: pos[ia].x, z: modoDivisao ? 1.22 : ids.length <= 2 ? 1.12 : 1.18};
+    return {x: pos[ia].x, z: modoDivisao ? 1.14 : ids.length <= 2 ? 1.09 : 1.08};
   };
   let alvo: string | null = null;
   let inicio = 0;
@@ -192,7 +192,7 @@ export const CasaSet: React.FC<{
     <div
       style={{
         position: 'absolute',
-        left: 56,
+        left: 100,
         top: 125,
         width: W,
         height: H,

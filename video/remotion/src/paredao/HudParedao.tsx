@@ -356,7 +356,7 @@ export const BalaoParedao: React.FC<{
           ...PAINEL,
           border: `5px ${ehPensa ? 'dashed' : 'solid'} ${borda}`,
           background: ehPensa
-            ? 'linear-gradient(180deg, rgba(44,20,76,0.95), rgba(17,9,36,0.97))'
+            ? 'linear-gradient(180deg, #3a1766, #1a0a33)'
             : 'linear-gradient(180deg, rgba(16,26,50,0.95), rgba(7,12,26,0.97))',
           padding: '14px 24px 16px',
           boxShadow: ehPensa
@@ -405,10 +405,10 @@ export const BalaoParedao: React.FC<{
         <div
           style={{
             fontFamily: FONTE,
-            fontWeight: ehPensa ? 600 : 700,
+            fontWeight: 700,
             fontStyle: ehPensa ? 'italic' : undefined,
             fontSize: fs,
-            color: ehPensa ? '#f3e8ff' : '#ffffff',
+            color: '#ffffff',
             lineHeight: 1.24,
           }}
         >

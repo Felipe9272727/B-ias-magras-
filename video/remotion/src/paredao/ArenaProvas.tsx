@@ -621,9 +621,9 @@ const CartaoVencedora: React.FC<{id: string; apelido: string; cor: string; dV: n
     <div
       style={{
         position: 'absolute',
-        left: 1296,
+        left: 1268,
         top: -8,
-        width: 500,
+        width: 450,
         height: 610,
         zIndex: 22,
         opacity: Math.min(1, ent * 1.4) * sai,

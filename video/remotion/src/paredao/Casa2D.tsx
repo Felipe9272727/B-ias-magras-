@@ -172,7 +172,8 @@ export const Casa2D: React.FC<{
           left: 1355,
           top: 125,
           width: 509,
-          height: 345,
+          height: grafoVivo ? undefined : 345,
+          maxHeight: 345,
           ...PAINEL,
           border: `3.5px solid ${grafoVivo ? '#ef4444' : '#fbbf24'}`,
           padding: '14px 18px',
@@ -202,7 +203,7 @@ export const Casa2D: React.FC<{
               <span style={{color: '#f87171'}}>--- ALVO REAL SECRETO</span>
             </div>
 
-            <div style={{display: 'flex', flexDirection: 'column', gap: 9, flex: 1, justifyContent: 'center'}}>
+            <div style={{display: 'flex', flexDirection: 'column', gap: 9, justifyContent: 'center'}}>
               {falsidades.slice(0, 3).map((fa, i) => {
                 const ent = spring({frame: f - 6 - i * 8, fps, config: {damping: 14, stiffness: 150}});
                 const autor = getIA(fa.autor, elencoMap);
