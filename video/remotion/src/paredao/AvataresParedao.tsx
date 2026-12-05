@@ -521,7 +521,7 @@ export const EtiquetaIA: React.FC<{
         display: 'inline-flex',
         flexDirection: 'column',
         alignItems: 'center',
-        background: destaque ? `linear-gradient(180deg, ${ia.cor}, #0f172a)` : 'rgba(9,14,30,0.92)',
+        background: destaque ? `linear-gradient(180deg, ${ia.cor}, #0f172a)` : 'rgba(24,10,40,0.92)',
         border: `2.5px solid ${ia.cor}`,
         borderRadius: 10,
         padding: tamanho === 'sm' ? '2px 9px' : '4px 14px',

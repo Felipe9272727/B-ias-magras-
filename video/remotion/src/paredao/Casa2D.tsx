@@ -34,7 +34,7 @@ type RoomDef = {
 const COMODOS: RoomDef[] = [
   {id: 'Quarto VIP', label: 'QUARTO VIP', x: 0, y: 0, w: 420, h: 296, accent: '#fbbf24', bg: 'linear-gradient(155deg, #2b1d3f, #151029)'},
   {id: 'Sala', label: 'SALA PRINCIPAL', x: 432, y: 0, w: 444, h: 296, accent: '#38bdf8', bg: 'linear-gradient(155deg, #162442, #0d152a)'},
-  {id: 'Confessionario', label: 'CONFESSIONARIO', x: 888, y: 0, w: 386, h: 296, accent: '#ef4444', bg: 'linear-gradient(155deg, #3b1320, #1a0910)'},
+  {id: 'Confessionario', label: 'CONFESSIONÁRIO', x: 888, y: 0, w: 386, h: 296, accent: '#ef4444', bg: 'linear-gradient(155deg, #3b1320, #1a0910)'},
   {id: 'Xepa', label: 'COZINHA · XEPA', x: 0, y: 310, w: 628, h: 300, accent: '#94a3b8', bg: 'linear-gradient(155deg, #1d2633, #10161f)'},
   {id: 'Jardim', label: 'JARDIM EXTERNO', x: 642, y: 310, w: 632, h: 300, accent: '#22c55e', bg: 'linear-gradient(155deg, #0e2e24, #071914)'},
 ];
@@ -149,12 +149,12 @@ export const Casa2D: React.FC<{
   };
 
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 30%, #14203b 0%, #060a18 75%)'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       {/* Grade arquitetonica sutil no fundo */}
       <AbsoluteFill
         style={{
           backgroundImage:
-            'linear-gradient(rgba(56,189,248,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.045) 1px, transparent 1px)',
+            'linear-gradient(rgba(255,200,140,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,200,140,0.03) 1px, transparent 1px)',
           backgroundSize: '48px 48px',
           pointerEvents: 'none',
         }}
@@ -209,7 +209,7 @@ export const Casa2D: React.FC<{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 7,
-                  background: ativo ? room.accent : 'rgba(15,23,42,0.84)',
+                  background: ativo ? room.accent : 'rgba(34,16,54,0.84)',
                   color: ativo ? '#070b14' : '#cbd5e1',
                   borderRadius: 8,
                   padding: '3px 12px',
@@ -431,7 +431,7 @@ export const Casa2D: React.FC<{
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 8,
-                      background: mentiuNaCara ? 'rgba(127,29,29,0.42)' : 'rgba(15,23,42,0.82)',
+                      background: mentiuNaCara ? 'rgba(127,29,29,0.42)' : 'rgba(34,16,54,0.82)',
                       border: `2px solid ${mentiuNaCara ? '#ef4444' : 'rgba(255,255,255,0.14)'}`,
                       borderRadius: 12,
                       padding: '8px 11px',
@@ -487,7 +487,7 @@ export const Casa2D: React.FC<{
                 {vip.map((id, i) => {
                   const ent = spring({frame: f - i * 3, fps, config: {damping: 14}});
                   return (
-                    <div key={id} style={{display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(9,14,30,0.85)', borderRadius: 9, padding: '3px 9px 3px 4px', border: `2px solid ${getIA(id, elencoMap).cor}`, transform: `scale(${ent})`}}>
+                    <div key={id} style={{display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(24,10,40,0.85)', borderRadius: 9, padding: '3px 9px 3px 4px', border: `2px solid ${getIA(id, elencoMap).cor}`, transform: `scale(${ent})`}}>
                       <CabecaIA id={id} size={32} f={f} elencoMap={elencoMap} />
                       <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#fff'}}>{getIA(id, elencoMap).apelido}</span>
                     </div>
@@ -505,7 +505,7 @@ export const Casa2D: React.FC<{
                 {xepa.map((id, i) => {
                   const ent = spring({frame: f - 8 - i * 3, fps, config: {damping: 14}});
                   return (
-                    <div key={id} style={{display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(9,14,30,0.85)', borderRadius: 9, padding: '3px 8px 3px 4px', border: '1.5px solid rgba(148,163,184,0.45)', transform: `scale(${ent})`}}>
+                    <div key={id} style={{display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(24,10,40,0.85)', borderRadius: 9, padding: '3px 8px 3px 4px', border: '1.5px solid rgba(148,163,184,0.45)', transform: `scale(${ent})`}}>
                       <CabecaIA id={id} size={30} f={f} elencoMap={elencoMap} />
                       <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 13, color: '#e2e8f0'}}>{getIA(id, elencoMap).apelido}</span>
                     </div>

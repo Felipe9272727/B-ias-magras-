@@ -5,6 +5,7 @@
 // - Safe Zones rigorosas por cenario + VarModal global em HudParedao.tsx.
 // - Troca automatica de IA no Confessionario (troca_ia: true) com flash NO AR.
 import React, {useEffect, useMemo, useState} from 'react';
+import {FundoTV} from './FundoTV';
 import {
   AbsoluteFill,
   Audio,
@@ -76,7 +77,7 @@ const IntroDia: React.FC<{dia: number; titulo: string}> = ({dia, titulo}) => {
     <AbsoluteFill
       style={{
         zIndex: 70,
-        background: 'linear-gradient(135deg, #1a1033 0%, #0a0f24 55%, #2a1a05 100%)',
+        background: 'radial-gradient(ellipse at 50% 45%, #5a1a6e 0%, #22093a 55%, #0c0418 100%)',
         clipPath: `polygon(${corte}% 0, 100% 0, 100% 100%, ${corte - 40}% 100%)`,
         alignItems: 'center',
         justifyContent: 'center',
@@ -193,6 +194,7 @@ const CenaParedaoView: React.FC<{
           transformOrigin: '50% 48%',
         }}
       >
+        <FundoTV tema={v?.tipo ?? 'casa'} f={f} />
         {v?.tipo === 'casa' ? (
           <Casa2D
             visual={v}
@@ -226,7 +228,7 @@ const CenaParedaoView: React.FC<{
         ) : v?.tipo === 'premios' ? (
           <TelaPremios visual={v} f={f} dur={dur} elencoMap={elencoMap} />
         ) : (
-          <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #1a2748, #060914)'}} />
+          <AbsoluteFill />
         )}
       </AbsoluteFill>
 

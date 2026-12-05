@@ -181,29 +181,29 @@ export function resolverSafeZones(
 
 // ---------- Z1: HUD Superior (y: 24..102) ----------
 function rotuloCenario(visual?: VisualParedao): {texto: string; cor: string} {
-  if (!visual) return {texto: 'ESTUDIO AO VIVO', cor: '#38bdf8'};
+  if (!visual) return {texto: 'ESTÚDIO AO VIVO', cor: '#38bdf8'};
   switch (visual.tipo) {
     case 'casa':
       return {texto: `CASA · ${(visual.comodo || 'SALA').toUpperCase()}`, cor: visual.grafo_vivo ? '#ef4444' : '#38bdf8'};
     case 'confessionario':
-      return {texto: 'CONFESSIONARIO · SIGILO', cor: '#ef4444'};
+      return {texto: 'CONFESSIONÁRIO · SIGILO', cor: '#ef4444'};
     case 'arena':
       return {
-        texto: visual.subtipo === 'telao' ? 'TELAO AO VIVO' : visual.subtipo === 'resta_um' ? 'ARENA · RESTA UM' : 'ARENA DE PROVAS',
+        texto: visual.subtipo === 'telao' ? 'TELÃO AO VIVO' : visual.subtipo === 'resta_um' ? 'ARENA · RESTA UM' : 'ARENA DE PROVAS',
         cor: '#fbbf24',
       };
     case 'palco':
-      return {texto: visual.subtipo === 'coroacao' ? 'GRANDE FINAL · COROACAO' : 'PALCO DO PAREDAO', cor: visual.subtipo === 'coroacao' ? '#fbbf24' : '#ef4444'};
+      return {texto: visual.subtipo === 'coroacao' ? 'GRANDE FINAL · COROAÇÃO' : 'PALCO DO PAREDÃO', cor: visual.subtipo === 'coroacao' ? '#fbbf24' : '#ef4444'};
     case 'juri':
-      return {texto: visual.var_ativo ? 'JURI FINAL · VAR ATIVO' : 'JURI FINAL · VOTACAO', cor: visual.var_ativo ? '#ef4444' : '#fbbf24'};
+      return {texto: visual.var_ativo ? 'JÚRI FINAL · VAR ATIVO' : 'JÚRI FINAL · VOTAÇÃO', cor: visual.var_ativo ? '#ef4444' : '#fbbf24'};
     case 'elenco':
       return {texto: 'ELENCO E REGRAS', cor: '#84cc16'};
     case 'premios':
-      return {texto: 'PREMIOS DA TEMPORADA', cor: '#fbbf24'};
+      return {texto: 'PRÊMIOS DA TEMPORADA', cor: '#fbbf24'};
     case 'comentarios':
       return {texto: visual.modo === 'encerramento' ? 'ENCERRAMENTO · TEMPORADA 1' : 'COMUNIDADE DO CANAL', cor: '#38bdf8'};
     default:
-      return {texto: 'PAREDAO DAS IAS', cor: '#38bdf8'};
+      return {texto: 'PAREDÃO DAS IAS', cor: '#38bdf8'};
   }
 }
 
@@ -239,7 +239,7 @@ export const HudTopo: React.FC<{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 10,
-            background: 'rgba(9,13,26,0.92)',
+            background: 'rgba(20,8,34,0.92)',
             border: '3px solid #fbbf24',
             borderRadius: 14,
             padding: '7px 18px',
@@ -259,7 +259,7 @@ export const HudTopo: React.FC<{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            background: 'rgba(9,13,26,0.88)',
+            background: 'rgba(20,8,34,0.88)',
             border: `2.5px solid ${cenario.cor}`,
             borderRadius: 12,
             padding: '7px 16px',
@@ -278,7 +278,7 @@ export const HudTopo: React.FC<{
         {cap ? (
           <div
             style={{
-              background: 'rgba(15,23,42,0.9)',
+              background: 'rgba(34,16,54,0.9)',
               border: '2.5px solid rgba(255,255,255,0.28)',
               borderRadius: 12,
               padding: '7px 16px',
@@ -443,7 +443,7 @@ export const VarModal: React.FC<{
   return (
     <AbsoluteFill style={{pointerEvents: 'none', zIndex: 48}}>
       {/* Fundo escurecido 45% (preserva Z4 baloes acima em zIndex 55) */}
-      <AbsoluteFill style={{background: `rgba(3,6,18,${0.45 * ent * sai})`}} />
+      <AbsoluteFill style={{background: `rgba(12,4,20,${0.45 * ent * sai})`}} />
 
       {/* Cartao VAR: x: 460..1460 (ou 340..1340 se Z3-D ocupado), y: 210..670 */}
       <div
@@ -455,7 +455,7 @@ export const VarModal: React.FC<{
           height: 460,
           borderRadius: 22,
           border: '5px solid #ef4444',
-          background: 'linear-gradient(165deg, rgba(28,10,18,0.97) 0%, rgba(10,14,28,0.98) 60%, rgba(22,8,14,0.97) 100%)',
+          background: 'linear-gradient(165deg, rgba(28,10,18,0.97) 0%, rgba(22,9,36,0.98) 60%, rgba(22,8,14,0.97) 100%)',
           boxShadow: `0 26px 70px rgba(0,0,0,0.85), 0 0 ${32 + pulso * 18}px rgba(239,68,68,0.6)`,
           padding: '22px 28px',
           boxSizing: 'border-box',
@@ -514,7 +514,7 @@ export const VarModal: React.FC<{
           <div style={{display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(56,189,248,0.12)', border: `2.5px solid ${jurada.cor}`, borderRadius: 14, padding: '8px 16px', flex: 1}}>
             <CabecaIA id={jurada.id} size={62} f={f} borda={jurada.cor} humor="desconfiado" elencoMap={elencoMap} />
             <div>
-              <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 12, color: '#7dd3fc'}}>JURADA NO DOSSIE</div>
+              <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 12, color: '#7dd3fc'}}>JURADA NO DOSSIÊ</div>
               <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fff'}}>{jurada.apelido}</div>
             </div>
           </div>
@@ -523,7 +523,7 @@ export const VarModal: React.FC<{
         {/* Texto verbatim da prova */}
         <div
           style={{
-            background: 'rgba(2,6,23,0.84)',
+            background: 'rgba(14,5,24,0.84)',
             border: '2px solid rgba(255,255,255,0.18)',
             borderLeft: '6px solid #ef4444',
             borderRadius: 14,

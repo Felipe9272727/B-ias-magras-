@@ -74,7 +74,7 @@ export const PalcoParedao: React.FC<{
     const confettiCores = ['#fbbf24', '#84cc16', '#38bdf8', '#f472b6', '#ffffff'];
 
     return (
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 42%, #2c240a 0%, #101226 55%, #050712 100%)'}}>
+      <AbsoluteFill style={{background: 'transparent'}}>
         {/* Raios dourados girando atras do podio */}
         <svg
           width={1920}
@@ -134,7 +134,7 @@ export const PalcoParedao: React.FC<{
             justifyContent: 'space-between',
           }}
         >
-          <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: 'rgba(15,23,42,0.9)', border: '4px solid #fbbf24', borderRadius: 16, padding: '8px 28px', boxShadow: '0 0 36px rgba(251,191,36,0.45)'}}>
+          <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: 'rgba(34,16,54,0.9)', border: '4px solid #fbbf24', borderRadius: 16, padding: '8px 28px', boxShadow: '0 0 36px rgba(251,191,36,0.45)'}}>
             <IconeTrofeu size={34} cor="#fbbf24" />
             <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fef08a', letterSpacing: 2, ...CONTORNO(4)}}>
               GRANDE CAMPEA · TEMPORADA 1
@@ -150,7 +150,7 @@ export const PalcoParedao: React.FC<{
                 width: 470,
                 ...PAINEL,
                 border: `5px solid #fbbf24`,
-                background: 'linear-gradient(180deg, rgba(64,52,14,0.88), rgba(12,16,32,0.96))',
+                background: 'linear-gradient(180deg, rgba(64,52,14,0.88), rgba(24,10,38,0.96))',
                 padding: '20px 24px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -176,7 +176,7 @@ export const PalcoParedao: React.FC<{
                 width: 340,
                 ...PAINEL,
                 border: '3.5px solid #94a3b8',
-                background: 'linear-gradient(180deg, rgba(30,41,59,0.88), rgba(10,14,28,0.95))',
+                background: 'linear-gradient(180deg, rgba(52,26,80,0.88), rgba(22,9,36,0.95))',
                 padding: '16px 20px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -205,7 +205,7 @@ export const PalcoParedao: React.FC<{
     const fora = eliminadas.length ? eliminadas : ['inkling', 'hydrogen'];
 
     return (
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #1e1438 0%, #090b1a 75%)'}}>
+      <AbsoluteFill style={{background: 'transparent'}}>
         <div
           style={{
             position: 'absolute',
@@ -238,7 +238,7 @@ export const PalcoParedao: React.FC<{
                     flex: 1,
                     ...PAINEL,
                     border: `4px solid ${fala ? '#fff' : '#4ade80'}`,
-                    background: 'linear-gradient(180deg, rgba(16,44,32,0.85), rgba(10,16,30,0.96))',
+                    background: 'linear-gradient(180deg, rgba(16,44,32,0.85), rgba(22,10,36,0.96))',
                     padding: '14px 18px',
                     display: 'flex',
                     alignItems: 'center',
@@ -276,7 +276,7 @@ export const PalcoParedao: React.FC<{
                     flex: 1,
                     ...PAINEL,
                     border: `3.5px solid ${mostraElim ? '#ef4444' : ia.cor}`,
-                    background: mostraElim ? 'linear-gradient(180deg, rgba(72,16,22,0.82), rgba(14,10,18,0.95))' : 'rgba(15,23,42,0.86)',
+                    background: mostraElim ? 'linear-gradient(180deg, rgba(72,16,22,0.82), rgba(14,10,18,0.95))' : 'rgba(34,16,54,0.86)',
                     padding: '14px 18px',
                     display: 'flex',
                     alignItems: 'center',
@@ -315,11 +315,11 @@ export const PalcoParedao: React.FC<{
   const tituloPalco = ehDiscurso
     ? 'DISCURSOS FINAIS · TOP 2'
     : ehDupla
-      ? 'PAREDAO DUPLO · 2 ELIMINACOES'
-      : 'PALCO DO PAREDAO · ELIMINACAO';
+      ? 'PAREDÃO DUPLO · 2 ELIMINAÇÕES'
+      : 'PALCO DO PAREDÃO · ELIMINAÇÃO';
 
   return (
-    <AbsoluteFill style={{background: ehDiscurso ? 'radial-gradient(ellipse at 50% 35%, #172554 0%, #060918 75%)' : 'radial-gradient(ellipse at 50% 35%, #3b0d1e 0%, #0a0814 75%)'}}>
+    <AbsoluteFill style={{background: ehDiscurso ? 'rgba(20,30,90,0.25)' : 'transparent'}}>
       {/* Holofotes dramaticos do palco */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.34}}>
         <polygon points="560,0 760,0 920,760 440,760" fill={ehDiscurso ? '#38bdf8' : '#ef4444'} opacity={0.28} />
@@ -370,8 +370,8 @@ export const PalcoParedao: React.FC<{
                   background: cai
                     ? 'linear-gradient(180deg, rgba(105,18,24,0.88), rgba(14,8,14,0.97))'
                     : salva
-                      ? 'linear-gradient(180deg, rgba(16,52,32,0.85), rgba(10,16,30,0.96))'
-                      : 'linear-gradient(180deg, rgba(22,30,56,0.92), rgba(9,13,26,0.96))',
+                      ? 'linear-gradient(180deg, rgba(16,52,32,0.85), rgba(22,10,36,0.96))'
+                      : 'linear-gradient(180deg, rgba(46,20,72,0.92), rgba(20,8,34,0.96))',
                   padding: '18px 18px 20px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -393,7 +393,7 @@ export const PalcoParedao: React.FC<{
                     {ehDiscurso ? `FINALISTA #${i + 1}` : `TOTEM #${i + 1}`}
                   </span>
                   {typeof votos === 'number' ? (
-                    <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: cai ? '#fecaca' : '#fde047', background: 'rgba(2,6,23,0.8)', border: `2px solid ${cai ? '#ef4444' : '#fbbf24'}`, borderRadius: 10, padding: '2px 12px', transform: `scale(${popVoto(id)})`}}>
+                    <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: cai ? '#fecaca' : '#fde047', background: 'rgba(14,5,24,0.8)', border: `2px solid ${cai ? '#ef4444' : '#fbbf24'}`, borderRadius: 10, padding: '2px 12px', transform: `scale(${popVoto(id)})`}}>
                       {votos} {votos === 1 ? 'VOTO' : 'VOTOS'}
                     </span>
                   ) : null}

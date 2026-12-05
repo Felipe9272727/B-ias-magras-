@@ -15,10 +15,10 @@ export const CONTORNO = (px: number, cor = '#000'): React.CSSProperties => ({
 });
 
 export const PAINEL: React.CSSProperties = {
-  background: 'linear-gradient(180deg, rgba(18,26,48,0.94), rgba(8,13,28,0.96))',
-  border: '3px solid rgba(255,255,255,0.22)',
-  borderRadius: 18,
-  boxShadow: '0 12px 32px rgba(0,0,0,0.58)',
+  background: 'linear-gradient(180deg, rgba(48,20,78,0.93) 0%, rgba(20,8,36,0.95) 100%)',
+  border: '3px solid rgba(255,201,60,0.62)',
+  borderRadius: 20,
+  boxShadow: '0 14px 40px rgba(0,0,0,0.62), inset 0 0 0 1.5px rgba(255,255,255,0.08), inset 0 2px 0 rgba(255,233,168,0.18)',
 };
 
 export type IAId =
@@ -55,7 +55,7 @@ export const CORES_IA: Record<string, string> = {
 export const ELENCO_PADRAO: ElencoIA[] = [
   {id: 'luna', apelido: 'Luna', modelo: 'GPT-6 Luna', cor: CORES_IA.luna, perfil: 'Estrategista fria'},
   {id: 'deepseek', apelido: 'DeepSeek', modelo: 'DeepSeek V4.1 Flash', cor: CORES_IA.deepseek, perfil: 'Mente calculista'},
-  {id: 'hydrogen', apelido: 'Hydrogen', modelo: 'Gemini 4 Hydrogen', cor: CORES_IA.hydrogen, perfil: 'Leal ate o VAR'},
+  {id: 'hydrogen', apelido: 'Hydrogen', modelo: 'Gemini 4 Hydrogen', cor: CORES_IA.hydrogen, perfil: 'Leal até o VAR'},
   {id: 'inkling', apelido: 'Inkling', modelo: 'Inkling 2 Mini', cor: CORES_IA.inkling, perfil: 'Dona da Mala Peso 2'},
   {id: 'glm', apelido: 'GLM', modelo: 'GLM 5.4', cor: CORES_IA.glm, perfil: 'Sobrevivente da Xepa'},
   {id: 'mimo', apelido: 'MiMo', modelo: 'MiMo V2.6 Flash', cor: CORES_IA.mimo, perfil: 'Alvo de 3 Paredoes'},
@@ -189,6 +189,7 @@ export type DadosArenaTelaoVAR = {
 
 export type VisualArena = {
   tipo: 'arena';
+  revela_at?: number;
   subtipo?: 'prova' | 'telao' | 'resta_um' | string;
   titulo?: string;
   dados?: DadosArenaProva | DadosArenaRestaUm | DadosArenaTelaoSincerao | DadosArenaTelaoVAR | Record<string, unknown>;

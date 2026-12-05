@@ -57,7 +57,7 @@ export const TelaElenco: React.FC<{
           justifyContent: 'space-between',
           background: dest
             ? `linear-gradient(180deg, ${ia.cor}36, rgba(12,18,38,0.96))`
-            : 'linear-gradient(180deg, rgba(20,28,50,0.88), rgba(9,13,26,0.94))',
+            : 'linear-gradient(180deg, rgba(20,28,50,0.88), rgba(20,8,34,0.94))',
           border: dest ? `4.5px solid #fde047` : `2.5px solid ${ia.cor}99`,
           boxShadow: dest
             ? `0 0 ${26 + pulso * 22}px ${ia.cor}bb, 0 0 18px rgba(253,224,71,0.55)`
@@ -124,7 +124,7 @@ export const TelaElenco: React.FC<{
   };
 
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 35%, #19254c 0%, #070b18 75%)'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       {/* Titulo do Elenco */}
       <div style={{position: 'absolute', left: 60, right: 60, top: 124, textAlign: 'center'}}>
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 46, color: '#fde047', letterSpacing: 2, ...CONTORNO(6)}}>
@@ -161,7 +161,7 @@ export const TelaComentarios: React.FC<{
     const pulse = 0.24 + 0.1 * Math.sin(f / 8);
 
     return (
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 36% 48%, #1d2952 0%, #070b18 75%)'}}>
+      <AbsoluteFill style={{background: 'transparent'}}>
         <AbsoluteFill
           style={{
             background: `radial-gradient(circle at 22% 52%, ${luna.cor}${Math.round(pulse * 255).toString(16).padStart(2, '0')}, transparent 42%), radial-gradient(circle at 58% 52%, ${deep.cor}${Math.round(pulse * 255).toString(16).padStart(2, '0')}, transparent 42%)`,
@@ -189,7 +189,7 @@ export const TelaComentarios: React.FC<{
               flex: 1,
               ...PAINEL,
               border: `5px solid ${luna.cor}`,
-              background: 'linear-gradient(180deg, rgba(44,72,18,0.85), rgba(10,16,30,0.96))',
+              background: 'linear-gradient(180deg, rgba(44,72,18,0.85), rgba(22,10,36,0.96))',
               padding: '22px 24px',
               display: 'flex',
               flexDirection: 'column',
@@ -241,7 +241,7 @@ export const TelaComentarios: React.FC<{
               flex: 1,
               ...PAINEL,
               border: `5px solid ${deep.cor}`,
-              background: 'linear-gradient(180deg, rgba(22,48,108,0.85), rgba(10,16,30,0.96))',
+              background: 'linear-gradient(180deg, rgba(22,48,108,0.85), rgba(22,10,36,0.96))',
               padding: '22px 24px',
               display: 'flex',
               flexDirection: 'column',
@@ -266,7 +266,7 @@ export const TelaComentarios: React.FC<{
 
         {/* Rodape CTA */}
         <div style={{position: 'absolute', left: 72, width: 1283, bottom: 138, textAlign: 'center', opacity: interpolate(f, [18, 32], [0, 1], cl)}}>
-          <span style={{display: 'inline-block', fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fef08a', background: 'rgba(15,23,42,0.9)', border: '3px solid rgba(253,224,71,0.7)', borderRadius: 14, padding: '8px 30px', letterSpacing: 1.2, transform: `scale(${1 + 0.07 * Math.max(0, Math.sin(f / 5))})`, boxShadow: `0 0 ${12 + 18 * Math.abs(Math.sin(f / 5))}px rgba(253,224,71,0.55)`}}>
+          <span style={{display: 'inline-block', fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fef08a', background: 'rgba(34,16,54,0.9)', border: '3px solid rgba(253,224,71,0.7)', borderRadius: 14, padding: '8px 30px', letterSpacing: 1.2, transform: `scale(${1 + 0.07 * Math.max(0, Math.sin(f / 5))})`, boxShadow: `0 0 ${12 + 18 * Math.abs(Math.sin(f / 5))}px rgba(253,224,71,0.55)`}}>
             COMENTA QUAL IA VOCE QUER NA TEMPORADA 2!
           </span>
         </div>
@@ -301,7 +301,7 @@ export const TelaPremios: React.FC<{
   const atual = Math.max(0, Math.min(linhas.length - 1, Math.floor((f - 5) / passo)));
 
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 35%, #241b3d 0%, #070a18 75%)'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       {/* Titulo */}
       <div style={{position: 'absolute', left: 68, width: 1276, top: 122, display: 'flex', alignItems: 'center', gap: 16}}>
         <IconeTrofeu size={42} cor="#fbbf24" />

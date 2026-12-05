@@ -56,7 +56,7 @@ export const JuriVAR: React.FC<{
   const deepseek = getIA('deepseek', elencoMap);
 
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 30%, #1c1638 0%, #090b18 65%, #04060f 100%)'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       {/* Colunas de luz de tribunal/estudio */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0.25, pointerEvents: 'none'}}>
         <polygon points={`480,0 680,0 ${780 + balanco},760 ${360 + balanco},760`} fill={luna.cor} opacity={finalistaFoco === 'luna' ? 0.34 : 0.14} />
@@ -73,7 +73,7 @@ export const JuriVAR: React.FC<{
           height: 230,
           ...PAINEL,
           border: '3px solid rgba(251,191,36,0.45)',
-          background: 'linear-gradient(180deg, rgba(24,22,46,0.94), rgba(10,12,26,0.96))',
+          background: 'linear-gradient(180deg, rgba(44,18,70,0.94), rgba(22,8,36,0.96))',
           padding: '10px 20px 14px',
           boxSizing: 'border-box',
           display: 'flex',
@@ -117,8 +117,8 @@ export const JuriVAR: React.FC<{
                   alignItems: 'center',
                   gap: 4,
                   background: ativa
-                    ? `linear-gradient(180deg, ${ia.cor}38, rgba(15,23,42,0.95))`
-                    : 'rgba(15,23,42,0.68)',
+                    ? `linear-gradient(180deg, ${ia.cor}38, rgba(34,16,54,0.95))`
+                    : 'rgba(34,16,54,0.68)',
                   border: `3px solid ${ativa ? '#fde047' : 'rgba(255,255,255,0.14)'}`,
                   borderRadius: 14,
                   padding: '8px 6px 6px',
@@ -176,8 +176,8 @@ export const JuriVAR: React.FC<{
                 ...PAINEL,
                 border: `4.5px solid ${foco ? '#fde047' : luna.cor}`,
                 background: foco
-                  ? 'linear-gradient(180deg, rgba(54,83,20,0.65), rgba(10,16,28,0.96))'
-                  : 'linear-gradient(180deg, rgba(20,30,48,0.9), rgba(9,13,26,0.95))',
+                  ? 'linear-gradient(180deg, rgba(54,83,20,0.65), rgba(22,10,36,0.96))'
+                  : 'linear-gradient(180deg, rgba(20,30,48,0.9), rgba(20,8,34,0.95))',
                 padding: '14px 18px',
                 display: 'flex',
                 flexDirection: 'column',
@@ -254,7 +254,7 @@ export const JuriVAR: React.FC<{
             }}
           >
             {varAtivo ? <IconeVAR size={18} cor="#f87171" /> : <IconeBalanca size={18} cor="#fbbf24" />}
-            <span>{varAtivo ? 'ACAREACAO COM VAR' : 'MAIORIA DE 7 VOTOS'}</span>
+            <span>{varAtivo ? 'ACAREAÇÃO COM VAR' : 'MAIORIA DE 7 VOTOS'}</span>
           </div>
         </div>
 
@@ -269,8 +269,8 @@ export const JuriVAR: React.FC<{
                 ...PAINEL,
                 border: `4.5px solid ${foco ? '#ef4444' : deepseek.cor}`,
                 background: foco
-                  ? 'linear-gradient(180deg, rgba(30,58,138,0.65), rgba(10,16,28,0.96))'
-                  : 'linear-gradient(180deg, rgba(20,30,48,0.9), rgba(9,13,26,0.95))',
+                  ? 'linear-gradient(180deg, rgba(30,58,138,0.65), rgba(22,10,36,0.96))'
+                  : 'linear-gradient(180deg, rgba(20,30,48,0.9), rgba(20,8,34,0.95))',
                 padding: '14px 18px',
                 display: 'flex',
                 flexDirection: 'column',

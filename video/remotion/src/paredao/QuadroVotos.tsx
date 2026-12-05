@@ -78,7 +78,7 @@ export const QuadroVotos: React.FC<{
                 alignItems: 'center',
                 gap: 16,
                 height: alturaLinha,
-                background: lider ? 'linear-gradient(90deg, rgba(220,38,38,0.32), rgba(15,23,42,0.82))' : 'rgba(15,23,42,0.78)',
+                background: lider ? 'linear-gradient(90deg, rgba(220,38,38,0.32), rgba(34,16,54,0.82))' : 'rgba(34,16,54,0.78)',
                 border: `3px solid ${lider ? '#ef4444' : 'rgba(255,255,255,0.14)'}`,
                 borderRadius: 14,
                 padding: '0 16px',

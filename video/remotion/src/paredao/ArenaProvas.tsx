@@ -40,13 +40,14 @@ const ArenaProvaView: React.FC<{
   dur: number;
   falandoIa?: string | null;
   elencoMap: Record<string, ElencoIA>;
-}> = ({titulo, dados, f, dur, falandoIa, elencoMap}) => {
+  revelaAt?: number;
+}> = ({titulo, dados, f, dur, falandoIa, elencoMap, revelaAt}) => {
   const {fps} = useVideoConfig();
   const mapaBruto: Record<string, number> =
     dados.valores ?? dados.palpites ?? dados.apostas ?? dados.escolhas ?? {};
   const vencedor = typeof dados.vencedor === 'string' ? dados.vencedor : '';
   const alvo = typeof dados.alvo === 'number' ? dados.alvo : null;
-  const ehUnico = titulo.toUpperCase().includes('UNICO');
+  const ehUnico = titulo.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes('UNICO');
 
   // Contagem de frequencia de valores para destacar colisoes na Prova 4 (Menor Numero Unico)
   const freq: Record<string, number> = {};
@@ -68,14 +69,25 @@ const ArenaProvaView: React.FC<{
   const venceObj = vencedor ? getIA(vencedor, elencoMap) : null;
   // Revelacao uma a uma, do pior para o melhor: a vencedora aparece por ultimo
   const n = entries.length;
-  const inicioRev = 46;
-  const passoRev = Math.max(12, Math.min(48, Math.floor((dur * 0.42) / Math.max(1, n))));
-  const tRevela = (idx: number) => inicioRev + (n - 1 - idx) * passoRev;
+  // Suspense: placar escondido ate a narracao do resultado; contagem 3-2-1; outras do pior pro melhor;
+  // pausa com rufar e a vencedora por ultimo com flash, zoom e faixa grande.
+  const inicioRev = typeof revelaAt === 'number' ? revelaAt : Math.max(46, Math.floor(dur * 0.45));
+  const passoRev = Math.max(10, Math.min(22, Math.floor(150 / Math.max(1, n))));
+  const PAUSA_VENC = 50;
+  const tRevela = (idx: number) => (idx === 0 ? inicioRev + (n - 1) * passoRev + PAUSA_VENC : inicioRev + (n - 1 - idx) * passoRev);
   const tVencedor = tRevela(0);
   const revelaVencedor = f >= tVencedor;
   const flashVence = revelaVencedor && f - tVencedor < 16 ? 1 - (f - tVencedor) / 16 : 0;
   const alvoPct = alvo !== null ? (Math.abs(alvo) / maxVal) * 100 : null;
   const compacto = entries.length >= 8;
+  const dCont = f - (inicioRev - 48);
+  const numCont = dCont >= 0 && dCont < 48 ? 3 - Math.floor(dCont / 16) : 0;
+  const fCont = dCont >= 0 ? (dCont % 16) / 16 : 0;
+  const naPausa = f >= tRevela(1 < n ? 1 : 0) + 8 && f < tVencedor && n > 1;
+  const dV = f - tVencedor;
+  const faixa = dV >= 0 && dV < 75 ? spring({frame: dV, fps, config: {damping: 11, stiffness: 160}}) * interpolate(dV, [60, 75], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
+  const socoPainel = dV >= 0 && dV < 14 ? 0.035 * (1 - dV / 14) : 0;
+  const tremor = dV >= 0 && dV < 12 ? (12 - dV) * 0.9 : 0;
 
   return (
     <div
@@ -92,8 +104,33 @@ const ArenaProvaView: React.FC<{
         display: 'flex',
         flexDirection: 'column',
         gap: 12,
+        transform: `scale(${1 + socoPainel}) translate(${Math.sin(f * 2.7) * tremor}px, ${Math.cos(f * 3.3) * tremor}px)`,
       }}
     >
+      {/* Contagem 3-2-1 antes do resultado */}
+      {numCont > 0 ? (
+        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, pointerEvents: 'none', background: `rgba(10,4,20,${0.35 * (1 - fCont)})`, borderRadius: 20}}>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 300, color: numCont === 1 ? '#ff2d55' : '#ffc93c', transform: `scale(${1.7 - 0.7 * Math.min(1, fCont * 2.2)})`, opacity: 1 - Math.max(0, fCont - 0.7) / 0.3, ...CONTORNO(12), textShadow: '0 0 60px rgba(255,201,60,0.7)'}}>
+            {numCont}
+          </div>
+        </div>
+      ) : null}
+      {/* Pausa dramatica antes da vencedora */}
+      {naPausa ? (
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: -64, display: 'flex', justifyContent: 'center', zIndex: 20}}>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#fff', background: '#1a0b2e', border: '3px solid #ffc93c', borderRadius: 14, padding: '6px 26px', letterSpacing: 2, transform: `scale(${1 + 0.05 * Math.sin(f / 2.2)})`, ...CONTORNO(2)}}>
+            E QUEM LEVA É...
+          </div>
+        </div>
+      ) : null}
+      {/* Faixa da vencedora + flash */}
+      {dV >= 0 && dV < 10 ? <div style={{position: 'absolute', inset: -40, background: '#fff', opacity: 0.75 * (1 - dV / 10), zIndex: 21, pointerEvents: 'none', borderRadius: 24}} /> : null}
+      {venceObj && faixa > 0.01 ? (
+        <div style={{position: 'absolute', left: -40, right: -40, top: '50%', marginTop: -70, height: 140, zIndex: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, background: 'linear-gradient(90deg, rgba(255,201,60,0) 0%, #ffc93c 12%, #ffe08a 50%, #ffc93c 88%, rgba(255,201,60,0) 100%)', transform: `scaleY(${faixa}) rotate(-3deg)`, opacity: Math.min(1, faixa * 1.5), boxShadow: '0 0 60px rgba(255,201,60,0.8)'}}>
+          <CabecaIA id={vencedor} size={104} f={f} lider elencoMap={elencoMap} />
+          <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 86, color: '#1a0b00', letterSpacing: 2}}>{venceObj.apelido.toUpperCase()} VENCE!</span>
+        </div>
+      ) : null}
       {/* Cabecalho da Prova */}
       <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid rgba(255,255,255,0.12)', paddingBottom: 10}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
@@ -111,7 +148,7 @@ const ArenaProvaView: React.FC<{
           {venceObj && revelaVencedor ? (
             <span style={{display: 'inline-flex', alignItems: 'center', gap: 7, fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: '#07111f', background: '#fbbf24', borderRadius: 9, padding: '4px 13px', transform: `scale(${1 + 0.5 * flashVence})`}}>
               <IconeCoroa size={18} cor="#1e1b08" />
-              <span>LIDER: {venceObj.apelido.toUpperCase()}</span>
+              <span>VENCEU: {venceObj.apelido.toUpperCase()}</span>
             </span>
           ) : null}
         </div>
@@ -139,10 +176,10 @@ const ArenaProvaView: React.FC<{
                 alignItems: 'center',
                 gap: 14,
                 background: ehVencedor
-                  ? 'linear-gradient(90deg, rgba(251,191,36,0.22), rgba(15,23,42,0.85))'
+                  ? 'linear-gradient(90deg, rgba(251,191,36,0.22), rgba(34,16,54,0.85))'
                   : colidiu
                     ? 'rgba(127,29,29,0.26)'
-                    : 'rgba(15,23,42,0.72)',
+                    : 'rgba(34,16,54,0.72)',
                 border: `2.5px solid ${fala ? '#fff' : ehVencedor ? '#fbbf24' : colidiu ? '#ef4444' : 'rgba(255,255,255,0.12)'}`,
                 borderRadius: 13,
                 padding: compacto ? '5px 14px' : '9px 16px',
@@ -162,7 +199,10 @@ const ArenaProvaView: React.FC<{
               </div>
 
               {/* Barra animada */}
-              <div style={{flex: 1, height: compacto ? 22 : 28, borderRadius: 8, background: 'rgba(2,6,23,0.75)', border: '2px solid rgba(255,255,255,0.12)', overflow: 'hidden', position: 'relative'}}>
+              <div style={{flex: 1, height: compacto ? 22 : 28, borderRadius: 8, background: 'rgba(14,5,24,0.75)', border: '2px solid rgba(255,255,255,0.12)', overflow: 'hidden', position: 'relative'}}>
+                {!revelado ? (
+                  <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: `${30 + 25 * (0.5 + 0.5 * Math.sin(f / 7 + idx))}%`, background: 'linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.16))', borderRadius: 6}} />
+                ) : null}
                 <div
                   style={{
                     width: `${barPct}%`,
@@ -261,7 +301,7 @@ const ArenaRestaUmView: React.FC<{
                   flexDirection: 'column',
                   alignItems: 'center',
                   gap: 6,
-                  background: i === 0 ? 'rgba(251,191,36,0.18)' : 'rgba(15,23,42,0.84)',
+                  background: i === 0 ? 'rgba(251,191,36,0.18)' : 'rgba(34,16,54,0.84)',
                   border: `3px solid ${fala ? '#fff' : i === 0 ? '#fbbf24' : ia.cor}`,
                   borderRadius: 16,
                   padding: '12px 6px',
@@ -270,7 +310,7 @@ const ArenaRestaUmView: React.FC<{
                 }}
               >
                 <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 12, color: i === 0 ? '#fbbf24' : '#4ade80'}}>
-                  {i === 0 ? 'LIDER' : `SALVO #${i}`}
+                  {i === 0 ? 'LÍDER' : `SALVO #${i}`}
                 </span>
                 <AvatarParedao id={iaId} size={86} f={f} lider={i === 0} falando={fala} elencoMap={elencoMap} />
                 <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 17, color: '#fff'}}>{ia.apelido}</span>
@@ -351,7 +391,7 @@ const ArenaTelaoView: React.FC<{
           border: `5px solid ${ehDossieVAR ? '#ef4444' : '#38bdf8'}`,
           background: ehDossieVAR
             ? 'linear-gradient(160deg, #1b0b16 0%, #0a0d1c 60%, #170a12 100%)'
-            : 'linear-gradient(160deg, #0b1933 0%, #060b18 65%, #160a14 100%)',
+            : 'linear-gradient(160deg, #2a0f45 0%, #12061f 65%, #1f0a14 100%)',
           boxShadow: `0 24px 64px rgba(0,0,0,0.8), 0 0 ${26 + pulso * 14}px ${ehDossieVAR ? 'rgba(239,68,68,0.45)' : 'rgba(56,189,248,0.35)'}`,
           padding: '18px 24px',
           boxSizing: 'border-box',
@@ -376,7 +416,7 @@ const ArenaTelaoView: React.FC<{
           <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
             <IconeVAR size={30} cor={ehDossieVAR ? '#ef4444' : '#38bdf8'} />
             <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 28, color: '#fff', letterSpacing: 1.5, ...CONTORNO(3)}}>
-              {titulo || (ehDossieVAR ? 'VAR DA TRAICAO · DOSSIE ABERTO' : 'SINCERAO · TELAO NA SALA')}
+              {titulo || (ehDossieVAR ? 'VAR DA TRAIÇÃO · DOSSIÊ ABERTO' : 'SINCERÃO · TELÃO NA SALA')}
             </span>
           </div>
           <span
@@ -427,7 +467,7 @@ const ArenaTelaoView: React.FC<{
                     const ia = getIA(item.id, elencoMap);
                     const pct = (item.qtd / maxF) * 100 * spring({frame: f - 14 - idx * 10, fps, config: {damping: 14}});
                     return (
-                      <div key={item.id} style={{display: 'flex', alignItems: 'center', gap: 18, background: 'rgba(15,23,42,0.85)', border: `3px solid ${ia.cor}`, borderRadius: 16, padding: '12px 18px'}}>
+                      <div key={item.id} style={{display: 'flex', alignItems: 'center', gap: 18, background: 'rgba(34,16,54,0.85)', border: `3px solid ${ia.cor}`, borderRadius: 16, padding: '12px 18px'}}>
                         <AvatarParedao id={item.id} size={92} f={f} humor={item.id === 'deepseek' ? 'desconfiado' : 'neutro'} elencoMap={elencoMap} />
                         <div style={{flex: 1}}>
                           <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8}}>
@@ -468,7 +508,7 @@ const ArenaTelaoView: React.FC<{
             return (
               <div style={{position: 'relative', flex: 1, display: 'flex', gap: 20, paddingTop: 14, alignItems: 'stretch'}}>
                 {/* Lado esquerdo: DM Secreta Exposta */}
-                <div style={{position: 'relative', flex: 1.35, background: 'rgba(15,23,42,0.9)', border: `3px solid ${autor.cor}`, borderRadius: 18, padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transform: `translateX(${glitch}px)`, boxShadow: glitch ? `${-glitch}px 0 0 rgba(239,68,68,0.6), ${glitch}px 0 0 rgba(56,189,248,0.6)` : undefined}}>
+                <div style={{position: 'relative', flex: 1.35, background: 'rgba(34,16,54,0.9)', border: `3px solid ${autor.cor}`, borderRadius: 18, padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transform: `translateX(${glitch}px)`, boxShadow: glitch ? `${-glitch}px 0 0 rgba(239,68,68,0.6), ${glitch}px 0 0 rgba(56,189,248,0.6)` : undefined}}>
                   <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
                     <CabecaIA id={autor.id} size={58} f={f} elencoMap={elencoMap} />
                     <div>
@@ -480,7 +520,7 @@ const ArenaTelaoView: React.FC<{
                       </div>
                     </div>
                   </div>
-                  <div style={{position: 'relative', overflow: 'hidden', fontFamily: FONTE, fontWeight: 700, fontSize: 25, color: '#f8fafc', lineHeight: 1.34, margin: '14px 0', background: 'rgba(2,6,23,0.7)', borderRadius: 14, padding: '16px 18px', borderLeft: `5px solid ${autor.cor}`}}>
+                  <div style={{position: 'relative', overflow: 'hidden', fontFamily: FONTE, fontWeight: 700, fontSize: 25, color: '#f8fafc', lineHeight: 1.34, margin: '14px 0', background: 'rgba(14,5,24,0.7)', borderRadius: 14, padding: '16px 18px', borderLeft: `5px solid ${autor.cor}`}}>
                     &ldquo;{textoTelao.slice(0, chars)}&rdquo;
                     {f > fimDigitar ? (
                       <div style={{position: 'absolute', top: 0, bottom: 0, left: `${varreFase * 130 - 30}%`, width: '22%', background: 'linear-gradient(90deg, rgba(253,224,71,0), rgba(253,224,71,0.22), rgba(253,224,71,0))', pointerEvents: 'none'}} />
@@ -544,7 +584,7 @@ const ArenaTelaoView: React.FC<{
           alignItems: 'center',
           justifyContent: 'center',
           gap: 14,
-          background: 'rgba(8,13,28,0.88)',
+          background: 'rgba(20,9,34,0.88)',
           border: '2px solid rgba(255,255,255,0.16)',
           borderRadius: 12,
           padding: '0 16px',
@@ -552,7 +592,7 @@ const ArenaTelaoView: React.FC<{
         }}
       >
         <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#94a3b8', letterSpacing: 1, marginRight: 6}}>
-          {ehDossieVAR ? 'JURI ASSISTINDO:' : 'REACOES NA SALA:'}
+          {ehDossieVAR ? 'JÚRI ASSISTINDO:' : 'REAÇÕES NA SALA:'}
         </span>
         {reacoesIds.map((id) => {
           const fala = falandoIa === id;
@@ -582,9 +622,9 @@ export const ArenaProvas: React.FC<{
   const titulo = visual.titulo || 'ARENA DE PROVAS';
 
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 38% 35%, #16264a 0%, #070b18 75%)'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       {/* Feixes de luz de arena */}
-      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0.25, pointerEvents: 'none'}}>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none'}}>
         <polygon points="180,0 420,0 760,1080 40,1080" fill="#38bdf8" opacity={0.22} />
         <polygon points="1050,0 1280,0 1560,1080 860,1080" fill="#8b5cf6" opacity={0.18} />
       </svg>
@@ -601,7 +641,7 @@ export const ArenaProvas: React.FC<{
           elencoMap={elencoMap}
         />
       ) : (
-        <ArenaProvaView titulo={titulo} dados={dados as DadosArenaProva} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} />
+        <ArenaProvaView titulo={titulo} dados={dados as DadosArenaProva} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} revelaAt={visual.revela_at} />
       )}
     </AbsoluteFill>
   );

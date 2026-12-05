@@ -12,9 +12,9 @@ import {AvatarParedao, CabecaIA, IconeAlvo, IconeCamera, IconeCoroa, IconeOlho} 
 import {cl, CONTORNO, ElencoIA, FONTE, FONTE_MONO, getIA, PAINEL, type VisualConfessionario} from './tipos';
 
 const ROTULO_VOTO: Record<string, {titulo: string; cor: string}> = {
-  LIDER: {titulo: 'INDICACAO DO LIDER', cor: '#fbbf24'},
+  LIDER: {titulo: 'INDICAÇÃO DO LÍDER', cor: '#fbbf24'},
   CASA: {titulo: 'VOTO DA CASA · SIGILO', cor: '#ef4444'},
-  DUPLO: {titulo: 'PAREDAO DUPLO · SIGILO', cor: '#f97316'},
+  DUPLO: {titulo: 'PAREDÃO DUPLO · SIGILO', cor: '#f97316'},
   SEMIFINAL: {titulo: 'VOTO DA SEMIFINAL', cor: '#38bdf8'},
 };
 
@@ -46,7 +46,7 @@ export const Confessionario25D: React.FC<{
   const estaPensando = pensandoIa === iaAtiva;
 
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 42%, #4a1020 0%, #1d0610 55%, #090308 100%)'}}>
+    <AbsoluteFill style={{background: 'transparent'}}>
       {/* Parede acolchoada capitone em SVG (2.5D confessionario) */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0.32, pointerEvents: 'none'}}>
         <defs>
@@ -165,7 +165,7 @@ export const Confessionario25D: React.FC<{
             display: 'inline-flex',
             alignItems: 'center',
             gap: 12,
-            background: 'rgba(9,13,26,0.94)',
+            background: 'rgba(20,8,34,0.94)',
             border: `3.5px solid ${iaObj.cor}`,
             borderRadius: 14,
             padding: '6px 22px',
@@ -251,7 +251,7 @@ export const Confessionario25D: React.FC<{
         {/* Fato Citado / Evento Concreto do Log */}
         <div
           style={{
-            background: 'rgba(15,23,42,0.84)',
+            background: 'rgba(34,16,54,0.84)',
             border: '2px solid rgba(255,255,255,0.14)',
             borderLeft: `5px solid ${metaVoto.cor}`,
             borderRadius: 12,
@@ -270,7 +270,7 @@ export const Confessionario25D: React.FC<{
               lineHeight: 1.28,
             }}
           >
-            {visual.evento_concreto || 'Decisao registrada em sigilo no Confessionario.'}
+            {visual.evento_concreto || 'Decisão registrada em sigilo no Confessionário.'}
           </div>
         </div>
       </div>
