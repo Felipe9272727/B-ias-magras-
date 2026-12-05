@@ -283,6 +283,27 @@ export const TelaComentarios: React.FC<{
       <div style={{position: 'absolute', left: -170, right: 170, top: 38, bottom: -38, transform: 'scale(0.92)'}}>
         <AU2Comentarios comentarios={comentarios} passo={passo} />
       </div>
+      {/* Coluna direita: o que cada pedido virou no video */}
+      <div style={{position: 'absolute', left: 1330, top: 150, width: 540, display: 'flex', flexDirection: 'column', gap: 18}}>
+        <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 54, color: '#ffc93c', lineHeight: 1, letterSpacing: 1, ...CONTORNO(4), transform: `scale(${spring({frame: f, fps, config: {damping: 12}})})`, transformOrigin: 'left center'}}>
+          VOCÊS PEDIRAM
+        </div>
+        {comentarios.map((c, i) => {
+          const sel = (c as {selo?: {texto?: string; cor?: string}}).selo;
+          const e = spring({frame: f - i * passo - 12, fps, config: {damping: 12, stiffness: 150}});
+          if (f < i * passo + 12) return null;
+          return (
+            <div key={i} style={{...PAINEL, padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 8, transform: `translateX(${(1 - e) * 120}px)`, opacity: e}}>
+              <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 24, color: '#e9d5ff'}}>{c.usuario}</span>
+              {sel?.texto ? (
+                <span style={{alignSelf: 'flex-start', fontFamily: FONTE, fontWeight: 900, fontSize: 28, color: '#fff', background: sel.cor || '#ef4444', borderRadius: 10, padding: '4px 16px', letterSpacing: 1}}>
+                  {sel.texto}
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
     </AbsoluteFill>
   );
 };
