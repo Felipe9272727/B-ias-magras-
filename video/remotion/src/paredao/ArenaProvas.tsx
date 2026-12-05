@@ -528,7 +528,7 @@ const ArenaTelaoView: React.FC<{
                   </div>
                   {carimboT > 0.01 ? (
                     <div style={{position: 'absolute', right: 26, top: 70, transform: `scale(${2.6 - 1.6 * carimboT}) rotate(-12deg)`, opacity: Math.min(1, carimboT * 1.4), border: '6px solid #ef4444', borderRadius: 12, padding: '4px 18px', fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#ef4444', background: 'rgba(15,5,8,0.82)', letterSpacing: 2}}>
-                      VAZOU NO TELAO
+                      VAZOU NO TELÃO
                     </div>
                   ) : null}
                   <div style={{display: 'flex', alignItems: 'center', gap: 10}}>

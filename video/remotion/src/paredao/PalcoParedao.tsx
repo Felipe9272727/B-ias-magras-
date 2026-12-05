@@ -137,7 +137,7 @@ export const PalcoParedao: React.FC<{
           <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: 'rgba(34,16,54,0.9)', border: '4px solid #fbbf24', borderRadius: 16, padding: '8px 28px', boxShadow: '0 0 36px rgba(251,191,36,0.45)'}}>
             <IconeTrofeu size={34} cor="#fbbf24" />
             <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fef08a', letterSpacing: 2, ...CONTORNO(4)}}>
-              GRANDE CAMPEA · TEMPORADA 1
+              GRANDE CAMPEÃ · TEMPORADA 1
             </span>
             <IconeTrofeu size={34} cor="#fbbf24" />
           </div>

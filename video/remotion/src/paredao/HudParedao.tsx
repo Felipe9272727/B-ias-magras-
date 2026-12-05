@@ -247,7 +247,7 @@ export const HudTopo: React.FC<{
           }}
         >
           <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#fef08a', letterSpacing: 1.5}}>
-            PAREDAO DAS IAS
+            PAREDÃO DAS IAS
           </span>
           <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 15, color: '#090d1a', background: '#fbbf24', borderRadius: 7, padding: '2px 9px'}}>
             {dia >= 6 ? 'FINAL · DIA 6' : `DIA ${Math.max(1, dia)}`}
@@ -473,7 +473,7 @@ export const VarModal: React.FC<{
             <IconeVAR size={34} cor="#ef4444" />
             <div>
               <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 28, color: '#fef2f2', letterSpacing: 1.8, lineHeight: 1}}>
-                VAR DA TRAICAO · PROVA DO LOG
+                VAR DA TRAIÇÃO · PROVA DO LOG
               </div>
               <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#fca5a5', letterSpacing: 1.2, marginTop: 3}}>
                 REGISTRO VERBATIM DA TEMPORADA 1
@@ -819,7 +819,7 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
         <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, opacity: e}}>
           <IconeAlerta size={84} cor="#fde047" />
           <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 108, color: '#fff', letterSpacing: 4, ...CONTORNO(12)}}>
-            PAREDAO!
+            PAREDÃO!
           </span>
         </div>
       </AbsoluteFill>
@@ -856,7 +856,7 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
         <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, opacity: e}}>
           <IconeCamera size={72} cor="#fecaca" />
           <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: '#fef08a', letterSpacing: 4, ...CONTORNO(10)}}>
-            CONFESSIONARIO
+            CONFESSIONÁRIO
           </span>
         </div>
       </AbsoluteFill>
@@ -880,7 +880,7 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
         <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, opacity: e}}>
           <IconeVAR size={76} cor="#38bdf8" />
           <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 86, color: '#e0f2fe', letterSpacing: 4, ...CONTORNO(10)}}>
-            NO TELAO
+            NO TELÃO
           </span>
         </div>
       </AbsoluteFill>

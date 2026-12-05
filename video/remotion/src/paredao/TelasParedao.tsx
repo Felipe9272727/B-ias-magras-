@@ -128,7 +128,7 @@ export const TelaElenco: React.FC<{
       {/* Titulo do Elenco */}
       <div style={{position: 'absolute', left: 60, right: 60, top: 124, textAlign: 'center'}}>
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 46, color: '#fde047', letterSpacing: 2, ...CONTORNO(6)}}>
-          {visual.titulo || 'ELENCO · PAREDAO DAS IAS T1'}
+          {visual.titulo || 'ELENCO · PAREDÃO DAS IAS T1'}
         </span>
       </div>
 
@@ -208,7 +208,7 @@ export const TelaComentarios: React.FC<{
               {luna.apelido.toUpperCase()}
             </div>
             <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 18, color: '#d9f99d', marginTop: 4}}>
-              Estrategia fria · Apenas 2 mentiras no VAR
+              Estratégia fria · Apenas 2 mentiras no VAR
             </div>
           </div>
 
@@ -267,7 +267,7 @@ export const TelaComentarios: React.FC<{
         {/* Rodape CTA */}
         <div style={{position: 'absolute', left: 72, width: 1283, bottom: 138, textAlign: 'center', opacity: interpolate(f, [18, 32], [0, 1], cl)}}>
           <span style={{display: 'inline-block', fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fef08a', background: 'rgba(34,16,54,0.9)', border: '3px solid rgba(253,224,71,0.7)', borderRadius: 14, padding: '8px 30px', letterSpacing: 1.2, transform: `scale(${1 + 0.07 * Math.max(0, Math.sin(f / 5))})`, boxShadow: `0 0 ${12 + 18 * Math.abs(Math.sin(f / 5))}px rgba(253,224,71,0.55)`}}>
-            COMENTA QUAL IA VOCE QUER NA TEMPORADA 2!
+            COMENTA QUAL IA VOCÊ QUER NA TEMPORADA 2!
           </span>
         </div>
       </AbsoluteFill>
@@ -306,7 +306,7 @@ export const TelaPremios: React.FC<{
       <div style={{position: 'absolute', left: 68, width: 1276, top: 122, display: 'flex', alignItems: 'center', gap: 16}}>
         <IconeTrofeu size={42} cor="#fbbf24" />
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#fde047', letterSpacing: 1.8, ...CONTORNO(5)}}>
-          {visual.titulo || 'PREMIOS · PAREDAO DAS IAS T1'}
+          {visual.titulo || 'PRÊMIOS · PAREDÃO DAS IAS T1'}
         </span>
       </div>
 

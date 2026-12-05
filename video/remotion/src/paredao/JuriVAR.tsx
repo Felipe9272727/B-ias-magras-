@@ -85,7 +85,7 @@ export const JuriVAR: React.FC<{
           <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
             <IconeBalanca size={22} cor="#fbbf24" />
             <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 19, color: '#fef08a', letterSpacing: 1.8}}>
-              BANCADA DO JURI · 7 ELIMINADAS DECIDEM A CAMPEA
+              BANCADA DO JÚRI · 7 ELIMINADAS DECIDEM A CAMPEÃ
             </span>
           </div>
           {varAtivo ? (
@@ -95,7 +95,7 @@ export const JuriVAR: React.FC<{
             </span>
           ) : (
             <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#93c5fd', background: 'rgba(56,189,248,0.16)', borderRadius: 8, padding: '2px 10px'}}>
-              VOTACAO ABERTA
+              VOTAÇÃO ABERTA
             </span>
           )}
         </div>
@@ -218,7 +218,7 @@ export const JuriVAR: React.FC<{
           }}
         >
           <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#94a3b8', letterSpacing: 2}}>
-            PLACAR DO JURI
+            PLACAR DO JÚRI
           </div>
 
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18}}>
