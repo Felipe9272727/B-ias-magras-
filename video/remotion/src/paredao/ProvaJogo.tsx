@@ -485,7 +485,7 @@ export const ProvaJogo: React.FC<{
               return (
                 <g key={id} opacity={0.85}>
                   <path d={`M ${xa} ${y} L ${xa + (xm - xa) * 0.33} ${y - 26} L ${xa + (xm - xa) * 0.66} ${y + 22} L ${xm} ${y}`} stroke="#ff2d55" strokeWidth={8} fill="none" strokeLinejoin="round" />
-                  {p >= 1 ? <text x={xb} y={pe + 60} fill="#ff2d55" fontFamily="Poppins" fontWeight={900} fontSize={34} textAnchor="middle" style={{paintOrder: 'stroke'}} stroke="#1a0b2e" strokeWidth={6}>TRAÍDA</text> : null}
+                  {p >= 1 ? <text x={xb} y={pe - size * 0.25} fill="#ff2d55" fontFamily="Poppins" fontWeight={900} fontSize={34} textAnchor="middle" style={{paintOrder: 'stroke'}} stroke="#1a0b2e" strokeWidth={6}>TRAÍDA</text> : null}
                 </g>
               );
             })}
@@ -513,7 +513,7 @@ export const ProvaJogo: React.FC<{
       {/* Cabecalho: titulo + regra em uma frase */}
       <div style={{position: 'absolute', left: 120, right: 120, top: 112, display: 'flex', flexDirection: 'column', alignItems: modo === 'leilao' ? 'flex-start' : 'center', gap: 4, opacity: ent, zIndex: 3}}>
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#ffc93c', letterSpacing: 1.5, ...CONTORNO(3)}}>{titulo}</span>
-        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 31, color: '#fff', opacity: dV >= 0 && dV < 112 ? 0 : 1, maxWidth: modo === 'leilao' ? 600 : 1180, ...({textWrap: 'balance'} as React.CSSProperties), background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
+        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 31, color: '#fff', opacity: dV >= 0 ? interpolate(dV, [0, 6], [1, 0], cl) : 1, maxWidth: modo === 'leilao' ? 600 : 1180, ...({textWrap: 'balance'} as React.CSSProperties), background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
       </div>
       <div style={{position: 'absolute', inset: 0, transformOrigin: `${camX}px ${pe - size * 0.9 - 40}px`, transform: `translateX(${(960 - camX) * 0.9 * (camZF - 1)}px) scale(${camZF})`}}>
         {/* Piso do palco */}
@@ -529,7 +529,7 @@ export const ProvaJogo: React.FC<{
       ) : null}
       {/* 3-2-1 */}
       {numCont > 0 ? (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 760, height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 96, height: 250, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, background: 'radial-gradient(ellipse at center, rgba(10,4,20,0.85), rgba(10,4,20,0) 60%)'}}>
           <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 230, color: numCont === 1 ? '#ff2d55' : '#ffc93c', transform: `scale(${1.7 - 0.7 * Math.min(1, fCont * 2.2)})`, opacity: 1 - Math.max(0, fCont - 0.7) / 0.3, ...CONTORNO(12), textShadow: '0 0 60px rgba(255,201,60,0.7)'}}>{numCont}</div>
         </div>
       ) : null}
