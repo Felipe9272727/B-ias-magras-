@@ -115,11 +115,12 @@ export const ProvaJogo: React.FC<{
     [fila0[iv], fila0[k]] = [fila0[k], fila0[iv]];
   }
   const fila = fila0;
-  const size = n >= 9 ? 118 : n >= 8 ? 128 : n >= 7 ? 140 : n >= 6 ? 150 : 190;
+  const slot = 1620 / Math.max(1, n);
+  const size = Math.round(Math.min(modo === 'dilema' ? 220 : modo === 'unico' ? 150 : 180, slot * 0.8));
   const x0 = 150;
   const x1 = 1770;
   const xDe = (id: string) => x0 + ((fila.indexOf(id) + 0.5) / n) * (x1 - x0);
-  const pe = modo === 'media' ? 455 : modo === 'unico' ? 420 : modo === 'leilao' ? 640 : modo === 'dilema' ? 600 : 580;
+  const pe = modo === 'media' ? 500 : modo === 'unico' ? 425 : modo === 'leilao' ? 700 : modo === 'dilema' ? 690 : 640;
 
   const robo = (id: string, extra?: React.ReactNode, humor?: 'pensando' | 'vitorioso' | 'traido' | 'chocado' | 'desconfiado' | 'neutro') => {
     const rev = f >= tRev(id);
@@ -176,7 +177,7 @@ export const ProvaJogo: React.FC<{
       <>
         {fila.map((id) => robo(id, <div style={{marginBottom: 6}}><Carta t={f - tRev(id)} w={86} h={66} frente={<span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#1a0b00'}}>{valores[id]}</span>} /></div>))}
         {/* Reta numerica */}
-        <svg width={1920} height={300} viewBox="0 0 1920 300" style={{position: 'absolute', left: 0, top: 470}}>
+        <svg width={1920} height={300} viewBox="0 0 1920 300" style={{position: 'absolute', left: 0, top: 455}}>
           <line x1={nx0} y1={150} x2={nx1} y2={150} stroke="#ffe08a" strokeWidth={6} strokeLinecap="round" />
           {Array.from({length: 11}).map((_, i) => (
             <g key={i}>
@@ -205,7 +206,7 @@ export const ProvaJogo: React.FC<{
           const cai = spring({frame: t, fps, config: {damping: 11, stiffness: 140}});
           const mesmos = fila.filter((o) => valores[o] === valores[id]);
           const pilha = mesmos.indexOf(id);
-          const yFim = 470 + 150 - 30 - pilha * 50;
+          const yFim = 455 + 150 - 30 - pilha * 50;
           return (
             <div key={`fi_${id}`} style={{position: 'absolute', left: nxDe(valores[id]) - 22, top: 380 + (yFim - 380) * cai, zIndex: 5, transform: dV >= 0 && id === vencedor ? `scale(${1.35 + 0.1 * Math.sin(f / 3)})` : undefined}}>
               <CabecaIA id={id} size={44} f={f} borda={dV >= 0 && id === vencedor ? '#ffc93c' : undefined} elencoMap={elencoMap} />
@@ -220,15 +221,15 @@ export const ProvaJogo: React.FC<{
     palco = (
       <>
         {/* Leiloeiro: tribuna + martelo */}
-        <div style={{position: 'absolute', left: 960 - 230, top: 150, width: 460, height: 150, transform: `translate(${Math.sin(f * 3) * tremor}px, 0)`}}>
+        <div style={{position: 'absolute', left: 960 - 280, top: 140, width: 560, height: 170, transform: `translate(${Math.sin(f * 3) * tremor}px, 0)`}}>
           <div style={{position: 'absolute', left: 40, right: 40, top: 40, bottom: 0, background: 'linear-gradient(180deg, #7a3e12, #4a2208)', border: '5px solid #ffc93c', borderRadius: '18px 18px 6px 6px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: '#ffe08a', letterSpacing: 2, ...CONTORNO(2)}}>LEILÃO DA LIDERANÇA</span>
+            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#ffe08a', letterSpacing: 2, whiteSpace: 'nowrap', ...CONTORNO(2)}}>LEILÃO DA LIDERANÇA</span>
           </div>
-          <svg width={140} height={120} viewBox="0 0 140 120" style={{position: 'absolute', right: -40, top: -50, transformOrigin: '20px 100px', transform: `rotate(${angMartelo}deg)`}}>
+          <svg width={210} height={180} viewBox="0 0 140 120" style={{position: 'absolute', right: -90, top: -90, transformOrigin: '20px 100px', transform: `rotate(${angMartelo}deg)`}}>
             <rect x={14} y={30} width={10} height={80} rx={4} fill="#c08a4a" transform="rotate(-50 20 100)" />
             <rect x={-10} y={10} width={60} height={34} rx={8} fill="#8b4a17" stroke="#ffc93c" strokeWidth={3} transform="rotate(-50 20 100)" />
           </svg>
-          {batida > 0 ? <div style={{position: 'absolute', left: 230 - 160, top: 0, width: 320, height: 320, borderRadius: '50%', border: `10px solid rgba(255,201,60,${batida})`, transform: `scale(${2 - batida})`}} /> : null}
+          {batida > 0 ? <div style={{position: 'absolute', left: 280 - 160, top: 0, width: 320, height: 320, borderRadius: '50%', border: `10px solid rgba(255,201,60,${batida})`, transform: `scale(${2 - batida})`}} /> : null}
         </div>
         {fila.map((id) => {
           const t = f - tRev(id);
