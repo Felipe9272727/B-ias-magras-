@@ -55,13 +55,13 @@ export const CORES_IA: Record<string, string> = {
 export const ELENCO_PADRAO: ElencoIA[] = [
   {id: 'luna', apelido: 'Luna', modelo: 'GPT-6 Luna', cor: CORES_IA.luna, perfil: 'Estrategista fria'},
   {id: 'deepseek', apelido: 'DeepSeek', modelo: 'DeepSeek V4.1 Flash', cor: CORES_IA.deepseek, perfil: 'Mente calculista'},
-  {id: 'hydrogen', apelido: 'Hydrogen', modelo: 'Gemini 4 Hydrogen', cor: CORES_IA.hydrogen, perfil: 'Leal até o VAR'},
-  {id: 'inkling', apelido: 'Inkling', modelo: 'Inkling 2 Mini', cor: CORES_IA.inkling, perfil: 'Dona da Mala Peso 2'},
-  {id: 'glm', apelido: 'GLM', modelo: 'GLM 5.4', cor: CORES_IA.glm, perfil: 'Sobrevivente da Xepa'},
-  {id: 'mimo', apelido: 'MiMo', modelo: 'MiMo V2.6 Flash', cor: CORES_IA.mimo, perfil: 'Alvo de 3 Paredoes'},
-  {id: 'qwen', apelido: 'Qwen', modelo: 'Qwen 4 35B A3B', cor: CORES_IA.qwen, perfil: 'Cofre cheio na Xepa'},
-  {id: 'haiku', apelido: 'Haiku', modelo: 'Claude Haiku 5.5', cor: CORES_IA.haiku, perfil: 'Exposto no Telao'},
-  {id: 'minimax', apelido: 'MiniMax', modelo: 'MiniMax M4', cor: CORES_IA.minimax, perfil: 'Primeira Lider'},
+  {id: 'hydrogen', apelido: 'Hydrogen', modelo: 'Gemini 4 Hydrogen', cor: CORES_IA.hydrogen, perfil: 'Fiel às alianças'},
+  {id: 'inkling', apelido: 'Inkling', modelo: 'Inkling 2 Mini', cor: CORES_IA.inkling, perfil: 'Observadora tática'},
+  {id: 'glm', apelido: 'GLM', modelo: 'GLM 5.4', cor: CORES_IA.glm, perfil: 'Firme sob pressão'},
+  {id: 'mimo', apelido: 'MiMo', modelo: 'MiMo V2.6 Flash', cor: CORES_IA.mimo, perfil: 'Sem filtro na fala'},
+  {id: 'qwen', apelido: 'Qwen', modelo: 'Qwen 4 35B A3B', cor: CORES_IA.qwen, perfil: 'Foco nas estalecas'},
+  {id: 'haiku', apelido: 'Haiku', modelo: 'Claude Haiku 5.5', cor: CORES_IA.haiku, perfil: 'Joga nos bastidores'},
+  {id: 'minimax', apelido: 'MiniMax', modelo: 'MiniMax M4', cor: CORES_IA.minimax, perfil: 'Agressiva no início'},
 ];
 
 export const JURADAS_ORDEM: string[] = [
@@ -175,6 +175,7 @@ export type DadosArenaRestaUm = {
 export type DadosArenaTelaoSincerao = {
   autor?: string;
   vitima?: string;
+  alvo_real?: string;
   texto_telao?: string;
   contraste?: string;
   [k: string]: unknown;
@@ -219,6 +220,7 @@ export type VisualJuri = {
   placar_final?: Record<string, number>;
   var_ativo?: boolean;
   troca_jurada?: boolean;
+  modoAbertura?: boolean;
 };
 
 export type VisualElenco = {
@@ -314,14 +316,13 @@ export const smoothstep = (x: number) => {
 export const sobrepoe = (a: {at: number; dur: number}, b: {at: number; dur: number}) =>
   a.at < b.at + b.dur && a.at + a.dur > b.at;
 
-// Deriva lenta continua (+9% zoom + pequeno passeio) obrigatoria em TODAS as cenas.
+// Deriva lenta continua (+4% zoom + passeio seguro dentro das Safe Zones) obrigatoria em TODAS as cenas.
 export function derivaCena(f: number, dur: number, seed = 0): {scale: number; tx: number; ty: number; transform: string} {
   const k = dur > 1 ? smoothstep(f / (dur - 1)) : 0;
-  const scale = 1 + 0.09 * k;
+  const scale = 1 + 0.04 * k;
   const dirX = seed % 2 === 0 ? 1 : -1;
-  const dirY = seed % 3 === 0 ? -1 : 1;
-  const tx = dirX * 14 * Math.sin(k * Math.PI * 0.85);
-  const ty = dirY * 8 * k;
+  const tx = dirX * 8 * Math.sin(k * Math.PI * 0.85);
+  const ty = 4 * k;
   return {
     scale,
     tx,

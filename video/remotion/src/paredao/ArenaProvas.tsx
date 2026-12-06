@@ -247,115 +247,240 @@ const ArenaRestaUmView: React.FC<{
   dur: number;
   falandoIa?: string | null;
   elencoMap: Record<string, ElencoIA>;
-}> = ({titulo, dados, f, dur, falandoIa, elencoMap}) => {
+  revelaAt?: number;
+  turnos?: TurnoCasa[];
+  temOverlayZ3D?: boolean;
+}> = ({titulo, dados, f, dur, falandoIa, elencoMap, revelaAt, turnos = [], temOverlayZ3D = false}) => {
   const {fps} = useVideoConfig();
   const ordem = Array.isArray(dados.ordem) ? dados.ordem : [];
   const sobra = typeof dados.sobra === 'string' ? dados.sobra : '';
   const sobraObj = sobra ? getIA(sobra, elencoMap) : null;
-  const passo = Math.max(8, Math.floor((dur * 0.48) / Math.max(1, ordem.length)));
+  const tUltima = turnos[0]?.at ?? Math.round(dur * 0.58);
+  const passo = Math.max(10, Math.floor(Math.min(tUltima - 4, dur * 0.56) / Math.max(1, ordem.length - 1)));
+  const tSobra = typeof revelaAt === 'number' ? revelaAt : Math.min(dur - 85, tUltima + 205);
+  const tSlot = (i: number) => (i === ordem.length - 1 ? tUltima : i * passo);
+  const revelaSobra = f >= tSobra;
+  const dSobra = f - tSobra;
+  const entSobra = revelaSobra ? spring({frame: dSobra, fps, config: {damping: 10, stiffness: 180}}) : 0;
+  const salvosCount = ordem.filter((_, i) => f >= tSlot(i)).length;
+  const faltamCount = Math.max(1, ordem.length + (sobraObj ? 1 : 0) - salvosCount);
+  const restantes = [...ordem.filter((_, i) => f < tSlot(i)), ...(sobraObj && !revelaSobra ? [sobraObj.id] : [])];
   const pulsoAlarme = 0.55 + 0.45 * Math.sin(f / 5);
 
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 80,
-        top: 138,
-        width: 1270,
-        height: 594,
-        ...PAINEL,
-        border: '3.5px solid #f59e0b',
-        padding: '18px 24px',
-        boxSizing: 'border-box',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-      }}
-    >
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid rgba(255,255,255,0.12)', paddingBottom: 10}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
-          <IconeAlerta size={28} cor="#fbbf24" />
-          <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: '#fef08a', letterSpacing: 1.4, ...CONTORNO(3)}}>
-            {titulo || 'DINAMICA · RESTA UM'}
+    <>
+      <div
+        style={{
+          position: 'absolute',
+          left: 64,
+          top: 138,
+          width: 1296,
+          height: 584,
+          ...PAINEL,
+          border: '3.5px solid #f59e0b',
+          padding: '18px 24px',
+          boxSizing: 'border-box',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid rgba(255,255,255,0.12)', paddingBottom: 10}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
+            <IconeAlerta size={28} cor="#fbbf24" />
+            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: '#fef08a', letterSpacing: 1.4, ...CONTORNO(3)}}>
+              {titulo || 'DINÂMICA · RESTA UM'}
+            </span>
+          </div>
+          <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 15, color: '#fde68a', background: 'rgba(245,158,11,0.18)', borderRadius: 8, padding: '4px 12px'}}>
+            CORRENTE DE SALVAMENTO
           </span>
         </div>
-        <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 15, color: '#fde68a', background: 'rgba(245,158,11,0.18)', borderRadius: 8, padding: '4px 12px'}}>
-          CORRENTE DE SALVAMENTO
-        </span>
-      </div>
 
-      {/* Corrente de salvos (ordem) */}
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 4px'}}>
-        {ordem.map((iaId, i) => {
-          const ia = getIA(iaId, elencoMap);
-          const ent = spring({frame: f - i * passo, fps, config: {damping: 13, stiffness: 160}});
-          const fala = falandoIa === iaId;
-          return (
-            <React.Fragment key={iaId}>
-              <div
-                style={{
-                  flex: 1,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 6,
-                  background: i === 0 ? 'rgba(251,191,36,0.18)' : 'rgba(34,16,54,0.84)',
-                  border: `3px solid ${fala ? '#fff' : i === 0 ? '#fbbf24' : ia.cor}`,
-                  borderRadius: 16,
-                  padding: '12px 6px',
-                  opacity: Math.max(0.28, ent),
-                  transform: `scale(${0.8 + 0.2 * ent})`,
-                }}
-              >
-                <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 12, color: i === 0 ? '#fbbf24' : '#4ade80'}}>
-                  {i === 0 ? 'LÍDER' : `SALVO #${i}`}
-                </span>
-                <AvatarParedao id={iaId} size={86} f={f} lider={i === 0} falando={fala} elencoMap={elencoMap} />
-                <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 17, color: '#fff'}}>{ia.apelido}</span>
-              </div>
-              {i < ordem.length - 1 ? (
-                <svg width={24} height={24} viewBox="0 0 24 24" style={{flex: 'none', opacity: ent}}>
-                  <path d="M3 12h16M13 6l6 6-6 6" stroke="#4ade80" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                </svg>
-              ) : null}
-            </React.Fragment>
-          );
-        })}
-      </div>
+        {/* Corrente de salvos (ordem; ultima vaga aguarda tUltima sem spoiler) */}
+        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '14px 4px'}}>
+          {ordem.map((iaId, i) => {
+            const ia = getIA(iaId, elencoMap);
+            const liberado = f >= tSlot(i);
+            const ent = liberado ? spring({frame: f - tSlot(i), fps, config: {damping: 13, stiffness: 160}}) : 0;
+            const fala = liberado && falandoIa === iaId;
+            return (
+              <React.Fragment key={iaId}>
+                <div
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 6,
+                    background: !liberado ? 'rgba(20,10,36,0.68)' : i === 0 ? 'rgba(251,191,36,0.18)' : 'rgba(34,16,54,0.84)',
+                    border: `3px ${liberado ? 'solid' : 'dashed'} ${!liberado ? 'rgba(255,255,255,0.22)' : fala ? '#fff' : i === 0 ? '#fbbf24' : ia.cor}`,
+                    borderRadius: 16,
+                    padding: '12px 6px',
+                    opacity: liberado ? Math.max(0.35, ent) : 0.72,
+                    transform: `scale(${liberado ? 0.84 + 0.16 * ent : 0.94})`,
+                  }}
+                >
+                  <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: !liberado ? '#fbbf24' : i === 0 ? '#fbbf24' : '#4ade80'}}>
+                    {!liberado ? 'ÚLTIMA VAGA' : i === 0 ? 'LÍDER' : `SALVO #${i}`}
+                  </span>
+                  {liberado ? (
+                    <>
+                      <AvatarParedao id={iaId} size={86} f={f} lider={i === 0} falando={fala} elencoMap={elencoMap} />
+                      <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 17, color: '#fff'}}>{ia.apelido}</span>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{width: 86, height: 86, borderRadius: '50%', background: 'rgba(255,255,255,0.06)', border: '2px dashed rgba(251,191,36,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#fbbf24'}}>
+                        ?
+                      </div>
+                      <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 16, color: '#cbd5e1'}}>EM ABERTO</span>
+                    </>
+                  )}
+                </div>
+                {i < ordem.length - 1 ? (
+                  <svg width={24} height={24} viewBox="0 0 24 24" style={{flex: 'none', opacity: liberado ? ent : 0.25}}>
+                    <path d="M3 12h16M13 6l6 6-6 6" stroke={liberado ? '#4ade80' : '#94a3b8'} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                  </svg>
+                ) : null}
+              </React.Fragment>
+            );
+          })}
+        </div>
 
-      {/* Quem sobrou direto pro Paredao */}
-      {sobraObj ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 20,
-            background: `linear-gradient(90deg, rgba(153,27,27,${0.55 + 0.2 * pulsoAlarme}), rgba(30,10,16,0.92))`,
-            border: `4px solid #ef4444`,
-            borderRadius: 18,
-            padding: '14px 26px',
-            boxShadow: `0 0 ${24 + pulsoAlarme * 20}px rgba(239,68,68,0.55)`,
-          }}
-        >
-          <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
-            <AvatarParedao id={sobraObj.id} size={108} f={f} humor="traido" elencoMap={elencoMap} />
-            <div>
-              <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: FONTE, fontWeight: 900, fontSize: 16, color: '#fecaca', letterSpacing: 1.6}}>
-                <IconeX size={20} cor="#f87171" />
-                <span>SOBROU NO RESTA UM</span>
+        {/* Cartao inferior: neutro em suspense ate tSobra, flash + revelacao em f >= tSobra */}
+        {sobraObj ? (
+          revelaSobra ? (
+            <div
+              style={{
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 20,
+                background: `linear-gradient(90deg, rgba(153,27,27,${0.55 + 0.2 * pulsoAlarme}), rgba(30,10,16,0.92))`,
+                border: '4px solid #ef4444',
+                borderRadius: 18,
+                padding: '14px 26px',
+                boxShadow: `0 0 ${24 + pulsoAlarme * 20}px rgba(239,68,68,0.55)`,
+                transform: `scale(${0.86 + 0.14 * entSobra})`,
+                overflow: 'hidden',
+              }}
+            >
+              {dSobra < 8 ? <div style={{position: 'absolute', inset: 0, background: '#ef4444', opacity: (1 - dSobra / 8) * 0.6, pointerEvents: 'none'}} /> : null}
+              <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
+                <AvatarParedao id={sobraObj.id} size={108} f={f} humor="traido" elencoMap={elencoMap} />
+                <div>
+                  <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, fontFamily: FONTE, fontWeight: 900, fontSize: 16, color: '#fecaca', letterSpacing: 1.6}}>
+                    <IconeX size={20} cor="#f87171" />
+                    <span>SOBROU NO RESTA UM</span>
+                  </div>
+                  <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#fff', lineHeight: 1.05, ...CONTORNO(4)}}>
+                    {sobraObj.apelido.toUpperCase()} NO PAREDÃO!
+                  </div>
+                </div>
               </div>
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#fff', lineHeight: 1.05, ...CONTORNO(4)}}>
-                {sobraObj.apelido.toUpperCase()} NO PAREDAO!
+              <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 20, color: '#fecaca', background: '#7f1d1d', border: '2px solid #fca5a5', borderRadius: 12, padding: '10px 18px', textAlign: 'center'}}>
+                EMPAREDADO<br />DIRETO
               </div>
             </div>
+          ) : (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 20,
+                background: 'linear-gradient(90deg, rgba(64,38,10,0.82), rgba(20,10,36,0.94))',
+                border: '3.5px solid #f59e0b',
+                borderRadius: 18,
+                padding: '18px 26px',
+                boxShadow: '0 0 24px rgba(245,158,11,0.3)',
+              }}
+            >
+              <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
+                <div style={{width: 78, height: 78, borderRadius: '50%', background: 'rgba(245,158,11,0.18)', border: '3px solid #fbbf24', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <IconeAlerta size={38} cor="#fbbf24" />
+                </div>
+                <div>
+                  <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 15, color: '#fde68a', letterSpacing: 1.3}}>
+                    {f < tUltima
+                      ? `FALTAM ${faltamCount} NA CORRENTE`
+                      : `ÚLTIMA ESCOLHA: ${(getIA(ordem[ordem.length - 1] || 'qwen', elencoMap).apelido).toUpperCase()} x ${sobraObj.apelido.toUpperCase()}`}
+                  </div>
+                  <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fff', lineHeight: 1.1, ...CONTORNO(3)}}>
+                    SOBROU NO RESTA UM = PAREDÃO DIRETO
+                  </div>
+                </div>
+              </div>
+              <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 18, color: '#fde68a', background: 'rgba(245,158,11,0.2)', border: '2px solid #fbbf24', borderRadius: 12, padding: '10px 18px'}}>
+                AGUARDANDO...
+              </div>
+            </div>
+          )
+        ) : null}
+      </div>
+
+      {/* Painel direito Z3-D enquanto !temOverlayZ3D */}
+      {!temOverlayZ3D ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: 1385,
+            top: 144,
+            width: 463,
+            height: 578,
+            ...PAINEL,
+            border: '3.5px solid rgba(251,191,36,0.72)',
+            padding: '18px 20px',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+          }}
+        >
+          <div style={{borderBottom: '2px solid rgba(255,255,255,0.14)', paddingBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#fde047', letterSpacing: 1.2}}>
+              AINDA SEM SALVAÇÃO
+            </span>
+            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 16, color: '#fff', background: 'rgba(245,158,11,0.25)', borderRadius: 8, padding: '2px 10px'}}>
+              {restantes.length}
+            </span>
           </div>
-          <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 20, color: '#fecaca', background: '#7f1d1d', border: '2px solid #fca5a5', borderRadius: 12, padding: '10px 18px', textAlign: 'center'}}>
-            EMPAREADO<br />DIRETO
+          <div style={{display: 'flex', flexDirection: 'column', gap: 10, flex: 1, justifyContent: 'center'}}>
+            {restantes.length ? (
+              restantes.map((id) => {
+                const ia = getIA(id, elencoMap);
+                return (
+                  <div
+                    key={id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 14,
+                      background: 'rgba(34,16,54,0.82)',
+                      border: `2.5px solid ${ia.cor}`,
+                      borderRadius: 14,
+                      padding: '8px 14px',
+                    }}
+                  >
+                    <CabecaIA id={id} size={54} f={f} borda={ia.cor} humor="desconfiado" elencoMap={elencoMap} />
+                    <div>
+                      <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#fff', lineHeight: 1.05}}>{ia.apelido}</div>
+                      <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#cbd5e1'}}>{ia.modelo}</div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div style={{textAlign: 'center', fontFamily: FONTE, fontWeight: 800, fontSize: 22, color: '#fca5a5'}}>
+                CORRENTE ENCERRADA
+              </div>
+            )}
           </div>
         </div>
       ) : null}
-    </div>
+    </>
   );
 };
 
@@ -377,14 +502,14 @@ const ArenaTelaoView: React.FC<{
 
   return (
     <>
-      {/* TELAO GIGANTE — rigorosamente em x: 220..1350, y: 135..685 */}
+      {/* TELAO GIGANTE — x: 180..1350, y: 146..666 */}
       <div
         style={{
           position: 'absolute',
-          left: 220,
-          top: 135,
-          width: 1130,
-          height: 550,
+          left: 180,
+          top: 146,
+          width: 1170,
+          height: 520,
           borderRadius: 22,
           border: `5px solid ${ehDossieVAR ? '#ef4444' : '#38bdf8'}`,
           background: ehDossieVAR
@@ -496,6 +621,12 @@ const ArenaTelaoView: React.FC<{
             const vitima = getIA(dados.vitima, elencoMap);
             const textoTelao = String(dados.texto_telao || '');
             const contraste = String(dados.contraste || '');
+            const contrasteNorm = contraste.toLowerCase();
+            const alvoRealFallback = Object.keys(elencoMap).find(
+              (k) => k !== autor.id && k !== vitima.id && contrasteNorm.includes(elencoMap[k].apelido.toLowerCase()),
+            );
+            const alvoRealId = typeof dados.alvo_real === 'string' && dados.alvo_real ? dados.alvo_real : alvoRealFallback || autor.id;
+            const alvoRealObj = getIA(alvoRealId, elencoMap);
             const chars = Math.floor(interpolate(f, [6, Math.min(dur * 0.45, 70)], [0, textoTelao.length], cl));
             const entContraste = spring({frame: f - 18, fps, config: {damping: 13, stiffness: 150}});
             const fimDigitar = Math.min(dur * 0.45, 70);
@@ -504,13 +635,13 @@ const ArenaTelaoView: React.FC<{
             const varreFase = ((f - fimDigitar) % 120) / 120;
             const tremeAlvo = f - 18 >= 0 && f - 18 < 14 ? Math.sin(f * 2.9) * 8 * (1 - (f - 18) / 14) : 0;
             return (
-              <div style={{position: 'relative', flex: 1, display: 'flex', gap: 20, paddingTop: 14, alignItems: 'stretch'}}>
+              <div style={{position: 'relative', flex: 1, display: 'flex', gap: 20, paddingTop: 12, alignItems: 'stretch'}}>
                 {/* Lado esquerdo: DM Secreta Exposta */}
-                <div style={{position: 'relative', flex: 1.35, background: 'rgba(34,16,54,0.9)', border: `3px solid ${autor.cor}`, borderRadius: 18, padding: '18px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transform: `translateX(${glitch}px)`, boxShadow: glitch ? `${-glitch}px 0 0 rgba(239,68,68,0.6), ${glitch}px 0 0 rgba(56,189,248,0.6)` : undefined}}>
+                <div style={{position: 'relative', flex: 1.35, background: 'rgba(34,16,54,0.9)', border: `3px solid ${autor.cor}`, borderRadius: 18, padding: '16px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', transform: `translateX(${glitch}px)`, boxShadow: glitch ? `${-glitch}px 0 0 rgba(239,68,68,0.6), ${glitch}px 0 0 rgba(56,189,248,0.6)` : undefined}}>
                   <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
-                    <CabecaIA id={autor.id} size={58} f={f} elencoMap={elencoMap} />
+                    <CabecaIA id={autor.id} size={56} f={f} elencoMap={elencoMap} />
                     <div>
-                      <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#7dd3fc', letterSpacing: 1}}>
+                      <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#7dd3fc', letterSpacing: 1}}>
                         DM SECRETA GRAVADA
                       </div>
                       <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: '#fff'}}>
@@ -518,20 +649,20 @@ const ArenaTelaoView: React.FC<{
                       </div>
                     </div>
                   </div>
-                  <div style={{position: 'relative', overflow: 'hidden', fontFamily: FONTE, fontWeight: 700, fontSize: 25, color: '#f8fafc', lineHeight: 1.34, margin: '14px 0', background: 'rgba(14,5,24,0.7)', borderRadius: 14, padding: '16px 18px', borderLeft: `5px solid ${autor.cor}`}}>
+                  <div style={{position: 'relative', overflow: 'hidden', fontFamily: FONTE, fontWeight: 700, fontSize: 24, color: '#f8fafc', lineHeight: 1.32, margin: '10px 0', background: 'rgba(14,5,24,0.7)', borderRadius: 14, padding: '14px 18px', borderLeft: `5px solid ${autor.cor}`}}>
                     &ldquo;{textoTelao.slice(0, chars)}&rdquo;
                     {f > fimDigitar ? (
                       <div style={{position: 'absolute', top: 0, bottom: 0, left: `${varreFase * 130 - 30}%`, width: '22%', background: 'linear-gradient(90deg, rgba(253,224,71,0), rgba(253,224,71,0.22), rgba(253,224,71,0))', pointerEvents: 'none'}} />
                     ) : null}
                   </div>
                   {carimboT > 0.01 ? (
-                    <div style={{position: 'absolute', right: 26, top: 70, transform: `scale(${2.6 - 1.6 * carimboT}) rotate(-12deg)`, opacity: Math.min(1, carimboT * 1.4), border: '6px solid #ef4444', borderRadius: 12, padding: '4px 18px', fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#ef4444', background: 'rgba(15,5,8,0.82)', letterSpacing: 2}}>
+                    <div style={{position: 'absolute', right: 16, top: 14, transform: `scale(${2.2 - 1.2 * carimboT}) rotate(-6deg)`, opacity: Math.min(1, carimboT * 1.4), border: '4px solid #ef4444', borderRadius: 10, padding: '3px 12px', fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: '#ef4444', background: 'rgba(15,5,8,0.9)', letterSpacing: 1.4}}>
                       VAZOU NO TELÃO
                     </div>
                   ) : null}
                   <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
                     <CabecaIA id={vitima.id} size={36} f={f} elencoMap={elencoMap} />
-                    <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 15, color: '#94a3b8'}}>
+                    <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 17, color: '#cbd5e1'}}>
                       Recebida por {vitima.apelido} em sigilo
                     </span>
                   </div>
@@ -540,11 +671,11 @@ const ArenaTelaoView: React.FC<{
                 {/* Lado direito: Card Vermelho ALVO REAL SECRETO */}
                 <div
                   style={{
-                    flex: 0.9,
+                    flex: 0.92,
                     background: 'linear-gradient(180deg, rgba(153,27,27,0.75), rgba(45,10,16,0.95))',
                     border: '4px solid #ef4444',
                     borderRadius: 18,
-                    padding: '18px 20px',
+                    padding: '14px 18px',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -555,12 +686,18 @@ const ArenaTelaoView: React.FC<{
                     boxShadow: `0 0 ${20 + pulso * 16}px rgba(239,68,68,0.45)`,
                   }}
                 >
-                  <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', borderRadius: 9, padding: '5px 14px', fontFamily: FONTE, fontWeight: 900, fontSize: 15, letterSpacing: 1.3}}>
+                  <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', borderRadius: 9, padding: '4px 14px', fontFamily: FONTE, fontWeight: 900, fontSize: 15, letterSpacing: 1.3}}>
                     <IconeAlvo size={18} cor="#fff" />
                     <span>ALVO REAL SECRETO</span>
                   </div>
-                  <AvatarParedao id={autor.id} size={142} f={f} humor="chocado" falando={falandoIa === autor.id} elencoMap={elencoMap} />
-                  <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 21, color: '#fef2f2', lineHeight: 1.25}}>
+                  <AvatarParedao id={alvoRealId} size={146} f={f} humor="traido" falando={falandoIa === alvoRealId} elencoMap={elencoMap} />
+                  <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(15,5,8,0.72)', border: '2px solid rgba(252,165,165,0.45)', borderRadius: 10, padding: '4px 12px'}}>
+                    <CabecaIA id={alvoRealId} size={32} f={f} borda="#ef4444" elencoMap={elencoMap} />
+                    <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#fecaca'}}>
+                      {autor.apelido.toUpperCase()} (DM) -&gt; ALVO: {alvoRealObj.apelido.toUpperCase()}
+                    </span>
+                  </div>
+                  <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 20, color: '#fef2f2', lineHeight: 1.22}}>
                     {contraste}
                   </div>
                 </div>
@@ -570,34 +707,34 @@ const ArenaTelaoView: React.FC<{
         )}
       </div>
 
-      {/* FAIXA DE REACOES NA BASE DO TELAO — y: 690..740 */}
+      {/* FAIXA DE REACOES NA BASE DO TELAO — y: 672..722 */}
       <div
         style={{
           position: 'absolute',
-          left: 220,
-          top: 692,
-          width: 1130,
-          height: 48,
+          left: 180,
+          top: 672,
+          width: 1170,
+          height: 50,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 14,
+          gap: 12,
           background: 'rgba(20,9,34,0.88)',
           border: '2px solid rgba(255,255,255,0.16)',
           borderRadius: 12,
-          padding: '0 16px',
+          padding: '0 14px',
           boxSizing: 'border-box',
         }}
       >
-        <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#94a3b8', letterSpacing: 1, marginRight: 6}}>
+        <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#cbd5e1', letterSpacing: 1, marginRight: 4}}>
           {ehDossieVAR ? 'JÚRI ASSISTINDO:' : 'REAÇÕES NA SALA:'}
         </span>
         {reacoesIds.map((id) => {
           const fala = falandoIa === id;
           return (
-            <div key={id} style={{display: 'inline-flex', alignItems: 'center', gap: 6, transform: `scale(${fala ? 1.12 : 1})`}}>
-              <CabecaIA id={id} size={34} f={f} borda={fala ? '#fde047' : undefined} humor={fala ? 'falando' : 'chocado'} elencoMap={elencoMap} />
-              <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 13, color: fala ? '#fde047' : '#e2e8f0'}}>
+            <div key={id} style={{display: 'inline-flex', alignItems: 'center', gap: 5, transform: `scale(${fala ? 1.12 : 1})`}}>
+              <CabecaIA id={id} size={38} f={f} borda={fala ? '#fde047' : undefined} humor={fala ? 'falando' : 'chocado'} elencoMap={elencoMap} />
+              <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 15, color: fala ? '#fde047' : '#e2e8f0'}}>
                 {getIA(id, elencoMap).apelido}
               </span>
             </div>
@@ -662,7 +799,8 @@ export const ArenaProvas: React.FC<{
   falandoIa?: string | null;
   elencoMap: Record<string, ElencoIA>;
   turnos?: TurnoCasa[];
-}> = ({visual, f, dur, falandoIa, elencoMap, turnos}) => {
+  temOverlayZ3D?: boolean;
+}> = ({visual, f, dur, falandoIa, elencoMap, turnos, temOverlayZ3D = false}) => {
   const sub = visual.subtipo || 'prova';
   const dados = (visual.dados && typeof visual.dados === 'object' ? visual.dados : {}) as Record<string, unknown>;
   const titulo = visual.titulo || 'ARENA DE PROVAS';
@@ -676,7 +814,17 @@ export const ArenaProvas: React.FC<{
       </svg>
 
       {sub === 'resta_um' ? (
-        <ArenaRestaUmView titulo={titulo} dados={dados as DadosArenaRestaUm} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} />
+        <ArenaRestaUmView
+          titulo={titulo}
+          dados={dados as DadosArenaRestaUm}
+          f={f}
+          dur={dur}
+          falandoIa={falandoIa}
+          elencoMap={elencoMap}
+          revelaAt={visual.revela_at}
+          turnos={turnos}
+          temOverlayZ3D={temOverlayZ3D}
+        />
       ) : sub === 'telao' ? (
         <ArenaTelaoView
           titulo={titulo}
@@ -687,7 +835,17 @@ export const ArenaProvas: React.FC<{
           elencoMap={elencoMap}
         />
       ) : (
-        <ProvaJogo titulo={titulo} dados={dados as never} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} revelaAt={visual.revela_at} turnos={turnos} />
+        <ProvaJogo
+          titulo={titulo}
+          dados={dados as never}
+          f={f}
+          dur={dur}
+          falandoIa={falandoIa}
+          elencoMap={elencoMap}
+          revelaAt={visual.revela_at}
+          turnos={turnos}
+          temOverlayZ3D={temOverlayZ3D}
+        />
       )}
     </AbsoluteFill>
   );

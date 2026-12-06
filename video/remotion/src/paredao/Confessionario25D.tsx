@@ -26,8 +26,22 @@ export const Confessionario25D: React.FC<{
   trocaIdade: number;
   falandoIa?: string | null;
   pensandoIa?: string | null;
+  temQuadroVotos?: boolean;
+  quadroFade?: number;
+  temOverlayZ3E?: boolean;
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, iaAtiva, trocaIdade, falandoIa, pensandoIa, elencoMap}) => {
+}> = ({
+  visual,
+  f,
+  iaAtiva,
+  trocaIdade,
+  falandoIa,
+  pensandoIa,
+  temQuadroVotos = false,
+  quadroFade = 1,
+  temOverlayZ3E = false,
+  elencoMap,
+}) => {
   const {fps} = useVideoConfig();
   const iaObj = getIA(iaAtiva, elencoMap);
   const trocouDaInicial = Boolean(visual.ia && iaAtiva !== visual.ia);
@@ -44,6 +58,8 @@ export const Confessionario25D: React.FC<{
 
   const estaFalando = falandoIa === iaAtiva;
   const estaPensando = pensandoIa === iaAtiva;
+  const opCentral = temQuadroVotos ? quadroFade : 1;
+  const scaleOrador = estaFalando || estaPensando ? 1.05 : 1;
 
   return (
     <AbsoluteFill style={{background: 'transparent'}}>
@@ -88,6 +104,7 @@ export const Confessionario25D: React.FC<{
           borderRadius: 12,
           padding: '5px 16px',
           boxShadow: `0 0 ${emFlashTroca ? 36 : 18}px rgba(239,68,68,0.7)`,
+          opacity: opCentral,
         }}
       >
         <span style={{width: 12, height: 12, borderRadius: 99, background: '#ff2e2e', opacity: emFlashTroca ? 1 : pulsoRec, boxShadow: '0 0 10px #ef4444'}} />
@@ -109,6 +126,7 @@ export const Confessionario25D: React.FC<{
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'flex-end',
+          opacity: opCentral,
         }}
       >
         {/* Poltrona 2.5D de veludo vermelho com detalhes dourados */}
@@ -137,12 +155,23 @@ export const Confessionario25D: React.FC<{
           <rect x={86} y={322} width={348} height={92} rx={24} fill="#b91c1c" stroke="#fbbf24" strokeWidth={4.5} />
         </svg>
 
-        {/* Avatar sentado na poltrona */}
+        {/* Rim-light radial + Avatar sentado na poltrona */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 130,
+            width: 340,
+            height: 340,
+            borderRadius: '50%',
+            background: `radial-gradient(circle, ${iaObj.cor}3a 0%, transparent 68%)`,
+            pointerEvents: 'none',
+          }}
+        />
         <div
           style={{
             position: 'relative',
             marginBottom: 88,
-            transform: `scale(${0.84 + 0.16 * popAvatar})`,
+            transform: `scale(${((0.84 + 0.16 * popAvatar) * scaleOrador).toFixed(4)})`,
             filter: `drop-shadow(0 18px 28px rgba(0,0,0,0.72))`,
           }}
         >
@@ -179,13 +208,13 @@ export const Confessionario25D: React.FC<{
         </div>
       </div>
 
-      {/* CARTAO VOTO / FATO CITADO — direita x: 1270..1864, y: 150..530 */}
+      {/* CARTAO VOTO / FATO CITADO — direita x: 1260..1836, y: 150..530 */}
       <div
         style={{
           position: 'absolute',
-          left: 1270,
+          left: 1260,
           top: 150,
-          width: 594,
+          width: 576,
           height: 380,
           ...PAINEL,
           border: `4px solid ${metaVoto.cor}`,
@@ -196,6 +225,7 @@ export const Confessionario25D: React.FC<{
           flexDirection: 'column',
           justifyContent: 'space-between',
           boxShadow: `0 18px 46px rgba(0,0,0,0.7), 0 0 28px ${metaVoto.cor}33`,
+          opacity: opCentral,
         }}
       >
         {/* Topo do Cartao */}
@@ -207,7 +237,7 @@ export const Confessionario25D: React.FC<{
             </span>
           </div>
           {visual.troca_ia ? (
-            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 12, color: '#fca5a5', background: 'rgba(239,68,68,0.18)', borderRadius: 6, padding: '3px 8px'}}>
+            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#fca5a5', background: 'rgba(239,68,68,0.18)', borderRadius: 6, padding: '3px 8px'}}>
               MULTI-CAM
             </span>
           ) : null}
@@ -218,7 +248,7 @@ export const Confessionario25D: React.FC<{
           <div style={{display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0}}>
             <CabecaIA id={iaAtiva} size={66} f={f} elencoMap={elencoMap} />
             <div style={{minWidth: 0}}>
-              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 13, color: '#94a3b8', letterSpacing: 1}}>NA POLTRONA</div>
+              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#94a3b8', letterSpacing: 1}}>NA POLTRONA</div>
               <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
                 {iaObj.apelido}
               </div>
@@ -233,7 +263,7 @@ export const Confessionario25D: React.FC<{
               <div style={{display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, background: 'rgba(239,68,68,0.14)', border: '2px solid rgba(239,68,68,0.55)', borderRadius: 14, padding: '6px 10px'}}>
                 <CabecaIA id={alvoObj.id} size={58} f={f} borda="#ef4444" elencoMap={elencoMap} />
                 <div style={{minWidth: 0}}>
-                  <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 12, color: '#fca5a5', letterSpacing: 1}}>ALVO</div>
+                  <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#fca5a5', letterSpacing: 1}}>ALVO</div>
                   <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
                     {alvoObj.apelido}
                   </div>
@@ -258,22 +288,97 @@ export const Confessionario25D: React.FC<{
             padding: '10px 14px',
           }}
         >
-          <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 12, color: '#94a3b8', letterSpacing: 1.2, marginBottom: 4}}>
+          <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#94a3b8', letterSpacing: 1.2, marginBottom: 4}}>
             FATO CITADO NO LOG
           </div>
           <div
             style={{
               fontFamily: FONTE,
               fontWeight: 700,
-              fontSize: (visual.evento_concreto?.length ?? 0) > 105 ? 16 : 19,
+              fontSize: 19,
               color: '#f1f5f9',
-              lineHeight: 1.28,
+              lineHeight: 1.24,
             }}
           >
             {visual.evento_concreto || 'Decisão registrada em sigilo no Confessionário.'}
           </div>
         </div>
       </div>
+
+      {/* Card lateral esquerdo "NO AR NA POLTRONA" quando QuadroVotos ocupa o centro e Z3-E esta livre */}
+      {temQuadroVotos && !temOverlayZ3E ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: 56,
+            top: 140,
+            width: 492,
+            height: 556,
+            ...PAINEL,
+            border: `4px solid ${iaObj.cor}`,
+            background: 'linear-gradient(180deg, rgba(24,10,36,0.95), rgba(10,6,20,0.97))',
+            padding: '20px 24px',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            boxShadow: `0 16px 40px rgba(0,0,0,0.75), 0 0 26px ${iaObj.cor}33`,
+          }}
+        >
+          <div style={{width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '2px solid rgba(255,255,255,0.14)', paddingBottom: 10}}>
+            <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+              <span style={{width: 11, height: 11, borderRadius: 99, background: '#ef4444', opacity: pulsoRec, boxShadow: '0 0 10px #ef4444'}} />
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: '#fecaca', letterSpacing: 1.5}}>
+                NO AR NA POLTRONA
+              </span>
+            </div>
+            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: metaVoto.cor}}>
+              {tipoVoto}
+            </span>
+          </div>
+
+          <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <div style={{position: 'absolute', width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle, ${iaObj.cor}44 0%, transparent 70%)`}} />
+            <AvatarParedao
+              id={iaAtiva}
+              size={190}
+              f={f}
+              falando={estaFalando}
+              lider={tipoVoto === 'LIDER'}
+              humor={estaPensando ? 'pensando' : estaFalando ? 'falando' : 'desconfiado'}
+              elencoMap={elencoMap}
+            />
+          </div>
+
+          <div style={{textAlign: 'center'}}>
+            <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fff', lineHeight: 1.05, ...CONTORNO(2)}}>
+              {iaObj.apelido}
+            </div>
+            <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 16, color: '#cbd5e1', marginTop: 4}}>
+              {iaObj.modelo}
+            </div>
+          </div>
+
+          <div style={{width: '100%', background: 'rgba(255,255,255,0.06)', border: `2px solid ${alvoObj ? '#ef4444' : 'rgba(192,132,252,0.5)'}`, borderRadius: 14, padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10}}>
+            {alvoObj ? (
+              <>
+                <CabecaIA id={alvoObj.id} size={42} f={f} borda="#ef4444" elencoMap={elencoMap} />
+                <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: '#fecaca'}}>
+                  ALVO: {alvoObj.apelido.toUpperCase()}
+                </span>
+              </>
+            ) : (
+              <>
+                <IconeOlho size={20} cor="#d8b4fe" />
+                <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 17, color: '#e9d5ff'}}>
+                  APURAÇÃO DO VOTO DA CASA
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {/* Flash curto (~0.25s) na troca de IA no Confessionario */}
       {flashOp > 0.01 ? (

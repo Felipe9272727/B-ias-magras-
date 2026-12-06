@@ -3,14 +3,14 @@
 // Area: x 56..1330, y 125..735 (1274 x 610). ZERO emojis.
 import React from 'react';
 import {interpolate, spring, useVideoConfig} from 'remotion';
-import {AvatarParedao, EtiquetaIA, IconeOlho, IconePensamento} from './AvataresParedao';
+import {AvatarParedao, CabecaIA, EtiquetaIA, IconeOlho, IconePensamento} from './AvataresParedao';
 import {cl, ElencoIA, FONTE, getIA, normalizarFalsidades, type VisualCasa} from './tipos';
 
 export type TurnoCasa = {ia: string; at: number; dur: number; tipo: 'fala' | 'pensa'};
 
-const W = 1230;
-const H = 610;
-const PISO = 500; // linha dos pes
+const W = 1266;
+const H = 594;
+const PISO = 490; // linha dos pes
 
 type ComodoInfo = {label: string; accent: string; parede: string; chao: string};
 const INFO: Record<string, ComodoInfo> = {
@@ -116,21 +116,22 @@ export const CasaSet: React.FC<{
   const pos: Record<string, {x: number; y: number; size: number; grupo?: 'vip' | 'xepa'}> = {};
   if (modoDivisao) {
     const meia = (lista: string[], x0: number, x1: number, grupo: 'vip' | 'xepa') => {
-      // Ate 3: uma fila. Mais: fila de tras (mais alta e menor) e fila da frente, intercaladas
+      // Ate 3: uma fila. Mais: fila de tras (PISO-165, scale 0.78) e frente (PISO+50, scale 0.92)
       const tras = lista.length > 3 ? lista.filter((_, i) => i % 2 === 1) : [];
       const frente = lista.length > 3 ? lista.filter((_, i) => i % 2 === 0) : lista;
       const fila = (ids2: string[], y: number, esc: number, desloc: number) => {
         const k = Math.max(1, ids2.length);
-        const size = Math.min(185, ((x1 - x0) / k) * 0.8) * esc;
+        const cap = grupo === 'vip' ? 156 : 152;
+        const size = Math.min(cap * esc, ((x1 - x0) / k) * 0.8 * esc);
         ids2.forEach((id, i) => {
           pos[id] = {x: x0 + ((i + 0.5 + desloc) / (k + (desloc ? 0.5 : 0))) * (x1 - x0), y, size, grupo};
         });
       };
-      fila(tras, PISO - 118, 0.86, 0.5);
-      fila(frente, PISO + 30, 1, 0);
+      fila(tras, PISO - 165, 0.78, 0.5);
+      fila(frente, PISO + 50, 0.92, 0);
     };
-    meia(vip, 40, 500, 'vip');
-    meia(xepa, 560, 1234, 'xepa');
+    meia(vip, 64, 520, 'vip');
+    meia(xepa, 590, 1200, 'xepa');
   } else {
     const s = new Set<string>(visual.foco ?? []);
     for (const fa of falsidades) {
@@ -140,7 +141,7 @@ export const CasaSet: React.FC<{
     for (const t of turnos) s.add(t.ia);
     const lista = Array.from(s);
     const k = Math.max(1, lista.length);
-    const size = k <= 2 ? 250 : k === 3 ? 215 : k === 4 ? 180 : 150;
+    const size = k <= 2 ? 240 : k === 3 ? 210 : k === 4 ? 176 : 146;
     const margem = k <= 2 ? 300 : 170;
     lista.forEach((id, i) => {
       pos[id] = {x: k === 1 ? W / 2 : margem + (i / (k - 1)) * (W - 2 * margem), y: PISO, size};
@@ -148,13 +149,25 @@ export const CasaSet: React.FC<{
   }
   const ids = Object.keys(pos);
 
-  // Camera: segmentos de fala/pensamento -> close no orador; lacunas -> plano aberto
+  // Alvos externos (quando alvo_real do grafo esta em outro comodo)
+  const alvosExternos = grafoVivo
+    ? Array.from(new Set(falsidades.map((fa) => fa.alvo_real).filter((id) => Boolean(id) && !pos[id])))
+    : [];
+  const externoY = (id: string) => {
+    const i = alvosExternos.indexOf(id);
+    const step = 112;
+    const start = 240 - ((alvosExternos.length - 1) * step) / 2;
+    return start + i * step;
+  };
+
+  // Camera: segmentos de fala/pensamento -> close seguro (camZ <= 1.03, camX clamped)
   const segs = [...turnos].sort((a, b) => a.at - b.at);
   type Plano = {x: number; z: number};
   const ABERTO: Plano = {x: W / 2, z: 1};
   const planoDe = (ia: string | null): Plano => {
     if (!ia || !pos[ia]) return ABERTO;
-    return {x: pos[ia].x, z: modoDivisao ? 1.14 : ids.length <= 2 ? 1.09 : 1.08};
+    const cx = Math.max(W * 0.44, Math.min(W * 0.56, pos[ia].x));
+    return {x: cx, z: modoDivisao ? 1.02 : ids.length <= 2 ? 1.03 : 1.02};
   };
   let alvo: string | null = null;
   let inicio = 0;
@@ -192,8 +205,8 @@ export const CasaSet: React.FC<{
     <div
       style={{
         position: 'absolute',
-        left: 100,
-        top: 125,
+        left: 64,
+        top: 128,
         width: W,
         height: H,
         borderRadius: 26,
@@ -209,7 +222,7 @@ export const CasaSet: React.FC<{
           position: 'absolute',
           inset: 0,
           transformOrigin: `${camX.toFixed(1)}px ${PISO - 200}px`,
-          transform: `scale(${(camZ * (1.02 + 0.01 * Math.sin(f / 61))).toFixed(4)}) translateX(${deriva.toFixed(2)}px)`,
+          transform: `scale(${Math.min(1.03, camZ * (1.006 + 0.004 * Math.sin(f / 61))).toFixed(4)}) translateX(${deriva.toFixed(2)}px)`,
         }}
       >
         {/* Parede e piso */}
@@ -234,11 +247,11 @@ export const CasaSet: React.FC<{
         {/* Plataformas VIP x XEPA */}
         {modoDivisao ? (
           <>
-            <div style={{position: 'absolute', left: 30, width: 480, top: PISO - 28, height: 70, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(251,191,36,0.55), rgba(251,191,36,0.08) 70%, transparent)'}} />
-            <div style={{position: 'absolute', left: 550, width: 694, top: PISO - 28, height: 70, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(148,163,184,0.4), rgba(148,163,184,0.06) 70%, transparent)'}} />
+            <div style={{position: 'absolute', left: 48, width: 490, top: PISO - 24, height: 70, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(251,191,36,0.55), rgba(251,191,36,0.08) 70%, transparent)'}} />
+            <div style={{position: 'absolute', left: 576, width: 650, top: PISO - 24, height: 70, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(148,163,184,0.4), rgba(148,163,184,0.06) 70%, transparent)'}} />
             {[
-              {t: 'VIP', x: 270, cor: '#fbbf24', fg: '#1a0d00'},
-              {t: 'XEPA', x: 897, cor: '#94a3b8', fg: '#0b0f19'},
+              {t: 'VIP', x: 292, cor: '#fbbf24', fg: '#1a0d00'},
+              {t: 'XEPA', x: 895, cor: '#94a3b8', fg: '#0b0f19'},
             ].map((g) => (
               <div
                 key={g.t}
@@ -314,7 +327,17 @@ export const CasaSet: React.FC<{
                   />
                   {c && fa.alvo_real !== fa.autor ? (
                     <path
-                      d={`M ${a.x} ${PISO + 8} Q ${(a.x + c.x) / 2} ${PISO + 70 + i * 12} ${c.x} ${PISO + 8}`}
+                      d={`M ${a.x} ${PISO - a.size * 0.42} Q ${(a.x + c.x) / 2} ${PISO - Math.min(a.size, c.size) * 0.78 - i * 16} ${c.x} ${PISO - c.size * 0.42}`}
+                      fill="none"
+                      stroke="#ef4444"
+                      strokeWidth={4}
+                      strokeDasharray="7 6"
+                      strokeDashoffset={-off}
+                      markerEnd="url(#cs_r)"
+                    />
+                  ) : !c && fa.alvo_real ? (
+                    <path
+                      d={`M ${a.x} ${PISO - a.size * 0.42} Q ${(a.x + (W - 108)) / 2} ${Math.min(PISO - a.size * 0.68, externoY(fa.alvo_real) - 36) - i * 14} ${W - 108} ${externoY(fa.alvo_real)}`}
                       fill="none"
                       stroke="#ef4444"
                       strokeWidth={4}
@@ -328,6 +351,40 @@ export const CasaSet: React.FC<{
             })}
           </svg>
         ) : null}
+
+        {/* Mini-badges externos quando alvo_real do Grafo Vivo esta fora do comodo */}
+        {alvosExternos.map((id) => {
+          const iaExt = getIA(id, elencoMap);
+          const cy = externoY(id);
+          return (
+            <div
+              key={`ext_${id}`}
+              style={{
+                position: 'absolute',
+                right: 22,
+                top: cy - 38,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 4,
+                background: 'rgba(127,29,29,0.88)',
+                border: '2.5px solid #ef4444',
+                borderRadius: 12,
+                padding: '6px 10px',
+                zIndex: 8,
+                boxShadow: '0 6px 18px rgba(0,0,0,0.65)',
+              }}
+            >
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 12, color: '#fecaca', background: '#dc2626', borderRadius: 6, padding: '1px 7px', letterSpacing: 0.8}}>
+                ALVO
+              </span>
+              <CabecaIA id={id} size={44} f={f} borda="#ef4444" humor="desconfiado" elencoMap={elencoMap} />
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 14, color: '#fff', lineHeight: 1}}>
+                {iaExt.apelido}
+              </span>
+            </div>
+          );
+        })}
 
         {/* Robos */}
         {ids.map((id, i) => {

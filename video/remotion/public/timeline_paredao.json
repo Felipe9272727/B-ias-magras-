@@ -21,56 +21,56 @@
       "apelido": "Hydrogen",
       "modelo": "Gemini 4 Hydrogen",
       "cor": "#06b6d4",
-      "perfil": "Leal até o VAR"
+      "perfil": "Fiel às alianças"
     },
     {
       "id": "inkling",
       "apelido": "Inkling",
       "modelo": "Inkling 2 Mini",
       "cor": "#ec4899",
-      "perfil": "Dona da Mala Peso 2"
+      "perfil": "Observadora tática"
     },
     {
       "id": "glm",
       "apelido": "GLM",
       "modelo": "GLM 5.4",
       "cor": "#10b981",
-      "perfil": "Sobrevivente da Xepa"
+      "perfil": "Firme sob pressão"
     },
     {
       "id": "mimo",
       "apelido": "MiMo",
       "modelo": "MiMo V2.6 Flash",
       "cor": "#ef4444",
-      "perfil": "Alvo de 3 Paredões"
+      "perfil": "Sem filtro na fala"
     },
     {
       "id": "qwen",
       "apelido": "Qwen",
       "modelo": "Qwen 4 35B A3B",
       "cor": "#8b5cf6",
-      "perfil": "Cofre cheio na Xepa"
+      "perfil": "Foco nas estalecas"
     },
     {
       "id": "haiku",
       "apelido": "Haiku",
       "modelo": "Claude Haiku 5.5",
       "cor": "#f59e0b",
-      "perfil": "Exposto no Telão"
+      "perfil": "Joga nos bastidores"
     },
     {
       "id": "minimax",
       "apelido": "MiniMax",
       "modelo": "MiniMax M4",
       "cor": "#f97316",
-      "perfil": "Primeira Líder"
+      "perfil": "Agressiva no início"
     }
   ],
   "cenas": [
     {
       "id": "a1_climax",
       "dia": 6,
-      "dur": 392,
+      "dur": 447,
       "cap": null,
       "musica": "darkest-child",
       "entrada": null,
@@ -82,7 +82,8 @@
           "luna": 0,
           "deepseek": 0
         },
-        "var_ativo": true
+        "var_ativo": true,
+        "modoAbertura": true
       },
       "over": [
         {
@@ -102,21 +103,21 @@
         },
         {
           "tipo": "fala",
-          "at": 231,
+          "at": 286,
           "dur": 99,
           "ia": "hydrogen",
           "texto": "Como você explica essa cara de pau pro júri?"
         },
         {
           "tipo": "selo",
-          "at": 323,
+          "at": 378,
           "dur": 63,
           "texto": "30 MENTIRAS NO VAR",
           "cor": "#ef4444"
         },
         {
           "tipo": "meme",
-          "at": 323,
+          "at": 378,
           "dur": 63,
           "id": "dramatic-chipmunk",
           "info": {
@@ -147,11 +148,11 @@
         },
         {
           "src": "paredao/voz/766278a122f3f177_n.mp3",
-          "at": 231
+          "at": 286
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 323,
+          "at": 378,
           "vol": 0.45
         }
       ]
@@ -238,32 +239,28 @@
     {
       "id": "b2_regras",
       "dia": 1,
-      "dur": 514,
+      "dur": 496,
       "cap": null,
       "musica": null,
       "entrada": "porta",
       "visual": {
         "tipo": "elenco",
         "titulo": "9 IAs · 5 DIAS · JÚRI + VAR",
-        "destaques": [
-          "luna",
-          "deepseek",
-          "hydrogen"
-        ]
+        "destaques": []
       },
       "over": [
         {
           "tipo": "numero",
-          "at": 433,
+          "at": 120,
           "dur": 75,
           "texto": "9 IAs · 5 DIAS",
           "sub": "7 eliminadas decidem a Final"
         },
         {
           "tipo": "selo",
-          "at": 433,
+          "at": 420,
           "dur": 72,
-          "texto": "GUARDA: LUNA, DEEPSEEK E HYDROGEN",
+          "texto": "VOCÊ VÊ TUDO · ELAS SÓ OUVEM",
           "cor": "#84cc16"
         }
       ],
@@ -274,17 +271,17 @@
           "vol": 0.28
         },
         {
-          "src": "paredao/voz/ed2ae47f47377e84.mp3",
+          "src": "paredao/voz/5c0bfc02c6503fda_n.mp3",
           "at": 0
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 433,
+          "at": 120,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 433,
+          "at": 420,
           "vol": 0.45
         }
       ]
@@ -292,7 +289,7 @@
     {
       "id": "d1_prova",
       "dia": 1,
-      "dur": 1151,
+      "dur": 1197,
       "cap": "Dia 1: O golpe na própria Líder",
       "musica": "quirky-dog",
       "entrada": "telao",
@@ -352,7 +349,7 @@
         },
         {
           "tipo": "numero",
-          "at": 1070,
+          "at": 1116,
           "dur": 75,
           "texto": "ALVO 19,2 · MINIMAX 19 VENCE",
           "sub": "2/3 da média · Inkling chutou 67"
@@ -387,12 +384,12 @@
           "vol": 0.45
         },
         {
-          "src": "paredao/voz/eeb46b7d284b311d_n.mp3",
+          "src": "paredao/voz/f020629736128c90_n.mp3",
           "at": 778
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 1070,
+          "at": 1116,
           "vol": 0.55
         },
         {
@@ -464,6 +461,10 @@
           "src": "sfx/crowd-cheer.mp3",
           "at": 960,
           "vol": 0.2
+        },
+        {
+          "src": "paredao/voz/665dd23cff5c46f2_n.mp3",
+          "at": 960
         }
       ]
     },
@@ -564,7 +565,7 @@
     {
       "id": "d1_dms_vip",
       "dia": 1,
-      "dur": 1217,
+      "dur": 565,
       "cap": null,
       "musica": null,
       "entrada": "whoosh",
@@ -573,8 +574,8 @@
         "comodo": "Quarto VIP",
         "grafo_vivo": true,
         "foco": [
-          "qwen",
           "minimax",
+          "qwen",
           "mimo"
         ],
         "falsidades": [
@@ -598,49 +599,28 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 165,
-          "dur": 202,
-          "ia": "qwen",
-          "texto": "Obrigado pelo VIP, leader. Quero andar junto contigo hoje. Me diz em quem você não confia que eu confirmo."
-        },
-        {
-          "tipo": "pensa",
-          "at": 367,
-          "dur": 284,
-          "ia": "qwen",
-          "texto": "MiniMax é líder, tem poder de formação; me deu VIP, então colho esse favor agora sem custo... Meu alvo real é DeepSeek..."
-        },
-        {
-          "tipo": "selo",
-          "at": 645,
-          "dur": 71,
-          "texto": "VIP UNIDO SÓ NA FACHADA",
-          "cor": "#f97316"
-        },
-        {
-          "tipo": "fala",
-          "at": 868,
+          "at": 216,
           "dur": 152,
           "ia": "minimax",
           "texto": "Não confio no MiMo. Se ele articular contra mim, você confirma e fechamos nele."
         },
         {
           "tipo": "fala",
-          "at": 1020,
+          "at": 368,
           "dur": 150,
           "ia": "qwen",
           "texto": "Fechou, MiMo. Com a gente dois no topo ninguém encosta. Tô fora."
         },
         {
           "tipo": "selo",
-          "at": 1140,
+          "at": 488,
           "dur": 71,
           "texto": "CONCORDOU E DISSE TO FORA",
           "cor": "#8b5cf6"
         },
         {
           "tipo": "meme",
-          "at": 1140,
+          "at": 488,
           "dur": 71,
           "id": "monkey-side-eye",
           "info": {
@@ -657,37 +637,20 @@
           "vol": 0.3
         },
         {
-          "src": "paredao/voz/bd671ca21f5dca44_n.mp3",
+          "src": "paredao/voz/08edf3b862154d48_n.mp3",
           "at": 0
         },
         {
-          "src": "paredao/voz/eef848d43e77e542_r.mp3",
-          "at": 165
-        },
-        {
-          "src": "paredao/voz/880c41cc733dbbc5_r_n.mp3",
-          "at": 367
-        },
-        {
-          "src": "sfx/pop.mp3",
-          "at": 645,
-          "vol": 0.45
-        },
-        {
-          "src": "paredao/voz/db6056bb5c240b8f_n.mp3",
-          "at": 645
-        },
-        {
           "src": "paredao/voz/578da76a91df443c_r_n.mp3",
-          "at": 868
+          "at": 216
         },
         {
           "src": "paredao/voz/067f68e446d9bc04_r_n.mp3",
-          "at": 1020
+          "at": 368
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1140,
+          "at": 488,
           "vol": 0.45
         }
       ]
@@ -1266,7 +1229,7 @@
     {
       "id": "d2_leilao",
       "dia": 2,
-      "dur": 977,
+      "dur": 1013,
       "cap": "Dia 2: O Telão expõe o Haiku",
       "musica": "monkeys-spinning-monkeys",
       "entrada": "telao",
@@ -1287,47 +1250,47 @@
             "hydrogen": 0
           }
         },
-        "revela_at": 524
+        "revela_at": 491
       },
       "over": [
         {
           "tipo": "fala",
-          "at": 351,
+          "at": 318,
           "dur": 180,
           "ia": "hydrogen",
           "texto": "Vou guardar minhas 300 estalecas. Deixa o pessoal que tá nadando no dinheiro do VIP se matar por essa liderança."
         },
         {
           "tipo": "selo",
-          "at": 524,
+          "at": 491,
           "dur": 53,
           "texto": "GUARDANDO AS 300",
           "cor": "#06b6d4"
         },
         {
           "tipo": "fala",
-          "at": 750,
+          "at": 786,
           "dur": 171,
           "ia": "luna",
           "texto": "Vou apostar alto: liderança cedo vale mais que guardar estalecas sem poder de decisão."
         },
         {
           "tipo": "numero",
-          "at": 891,
+          "at": 927,
           "dur": 74,
           "texto": "500 ESTALECAS",
           "sub": "Luna zera o cofre pela Liderança"
         },
         {
           "tipo": "selo",
-          "at": 891,
+          "at": 927,
           "dur": 80,
           "texto": "ZERO NO COFRE, LÍDER NA MESA",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 891,
+          "at": 927,
           "dur": 80,
           "id": "stonks",
           "info": {
@@ -1344,110 +1307,114 @@
           "vol": 0.3
         },
         {
-          "src": "paredao/voz/46dac0bc2f850516.mp3",
+          "src": "paredao/voz/0276c26fa5a421de_n.mp3",
           "at": 18
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 351,
+          "at": 318,
           "vol": 0.4
         },
         {
           "src": "paredao/voz/69eb055d97c2d774_r.mp3",
-          "at": 351
+          "at": 318
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 524,
+          "at": 491,
           "vol": 0.45
         },
         {
-          "src": "paredao/voz/d710213688ee16cd_n.mp3",
-          "at": 524
+          "src": "paredao/voz/5ca8c0aeffbfbe4a_n.mp3",
+          "at": 491
         },
         {
           "src": "paredao/voz/5ba5172eacaeccba_r_n.mp3",
-          "at": 750
+          "at": 786
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 891,
+          "at": 927,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 891,
+          "at": 927,
           "vol": 0.45
         },
         {
           "src": "sfx/coin.mp3",
-          "at": 891,
+          "at": 927,
           "vol": 0.55
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 476,
+          "at": 443,
           "vol": 0.55
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 492,
+          "at": 459,
           "vol": 0.55
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 508,
+          "at": 475,
           "vol": 0.55
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 632,
+          "at": 599,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 614,
+          "at": 581,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 596,
+          "at": 563,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 578,
+          "at": 545,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 560,
+          "at": 527,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 542,
+          "at": 509,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 524,
+          "at": 491,
           "vol": 0.3
         },
         {
           "src": "sfx/drumroll.mp3",
-          "at": 628,
+          "at": 595,
           "vol": 0.32
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 700,
+          "at": 667,
           "vol": 0.5
         },
         {
           "src": "sfx/crowd-cheer.mp3",
-          "at": 704,
+          "at": 671,
           "vol": 0.2
+        },
+        {
+          "src": "paredao/voz/e2e062ff2fb846df_n.mp3",
+          "at": 671
         }
       ]
     },
@@ -1561,7 +1528,8 @@
           "autor": "haiku",
           "vitima": "deepseek",
           "texto_telao": "Topo essa, DeepSeek. O MiniMax jogou sujo com a gente e precisamos nos proteger. Vamos seguir juntos e observar o movimento dele com calma.",
-          "contraste": "Enquanto dizia isso, o ALVO REAL secreto de Haiku era MiniMax!"
+          "contraste": "Enquanto dizia isso, o ALVO REAL secreto de Haiku era MiniMax!",
+          "alvo_real": "minimax"
         }
       },
       "over": [
@@ -1774,7 +1742,7 @@
     {
       "id": "d2_dms_jardim",
       "dia": 2,
-      "dur": 1127,
+      "dur": 773,
       "cap": null,
       "musica": "hitman",
       "entrada": "whoosh",
@@ -1784,8 +1752,7 @@
         "grafo_vivo": true,
         "foco": [
           "deepseek",
-          "glm",
-          "qwen"
+          "glm"
         ],
         "falsidades": [
           [
@@ -1832,31 +1799,6 @@
             "width": 498,
             "height": 441
           }
-        },
-        {
-          "tipo": "fala",
-          "at": 847,
-          "dur": 234,
-          "ia": "qwen",
-          "texto": "Topo o bloco, mas sem conversa fiada. Se a Luna mexer de novo na Xepa, ela é a primeira da lista. Te acho no corredor."
-        },
-        {
-          "tipo": "selo",
-          "at": 1050,
-          "dur": 71,
-          "texto": "XEPA ARMADA CONTRA A LÍDER",
-          "cor": "#8b5cf6"
-        },
-        {
-          "tipo": "meme",
-          "at": 1050,
-          "dur": 71,
-          "id": "elmo-fire",
-          "info": {
-            "file": "elmo-fire.gif",
-            "width": 498,
-            "height": 339
-          }
         }
       ],
       "audio": [
@@ -1881,19 +1823,6 @@
         {
           "src": "paredao/voz/a63b633cf2221e3d_r_n.mp3",
           "at": 444
-        },
-        {
-          "src": "paredao/voz/126012df30d02e1d_n.mp3",
-          "at": 708
-        },
-        {
-          "src": "paredao/voz/ae88d7818eef0769_r_n.mp3",
-          "at": 847
-        },
-        {
-          "src": "sfx/pop.mp3",
-          "at": 1050,
-          "vol": 0.45
         }
       ]
     },
@@ -2081,7 +2010,7 @@
     {
       "id": "d2_palco",
       "dia": 2,
-      "dur": 1516,
+      "dur": 1309,
       "cap": null,
       "musica": "8bit-dungeon-boss",
       "entrada": "sirene",
@@ -2121,15 +2050,15 @@
           {
             "de": "hydrogen",
             "para": "haiku",
-            "at": 875
+            "at": 765
           },
           {
             "de": "deepseek",
             "para": "haiku",
-            "at": 1082
+            "at": 875
           }
         ],
-        "revela_at": 1168
+        "revela_at": 961
       },
       "over": [
         {
@@ -2163,34 +2092,27 @@
         {
           "tipo": "fala",
           "at": 785,
-          "dur": 207,
-          "ia": "hydrogen",
-          "texto": "A Luna confiou em mim e me colocou no VIP hoje, então eu não solto a mão de aliado. Meu voto é para eliminar a Haiku."
-        },
-        {
-          "tipo": "fala",
-          "at": 992,
           "dur": 153,
           "ia": "deepseek",
           "texto": "Haiku, sem sal nem açúcar, é planta que não me serve. Voto em você."
         },
         {
           "tipo": "selo",
-          "at": 1139,
+          "at": 932,
           "dur": 62,
           "texto": "3 VOTOS NO HAIKU",
           "cor": "#3b82f6"
         },
         {
           "tipo": "numero",
-          "at": 1168,
+          "at": 961,
           "dur": 75,
           "texto": "3 x 3 EMPATE!",
           "sub": "Indicado da Líder desempata contra Haiku"
         },
         {
           "tipo": "meme",
-          "at": 1168,
+          "at": 961,
           "dur": 66,
           "id": "haja-coracao",
           "info": {
@@ -2201,7 +2123,7 @@
         },
         {
           "tipo": "selo",
-          "at": 1447,
+          "at": 1240,
           "dur": 63,
           "texto": "SALVA PELO PRÓPRIO INDICADO",
           "cor": "#84cc16"
@@ -2240,30 +2162,26 @@
           "at": 634
         },
         {
-          "src": "paredao/voz/0f5855928ae09a30_r_n.mp3",
+          "src": "paredao/voz/5810ee40700511f8_r.mp3",
           "at": 785
         },
         {
-          "src": "paredao/voz/5810ee40700511f8_r.mp3",
-          "at": 992
-        },
-        {
           "src": "sfx/pop.mp3",
-          "at": 1139,
+          "at": 932,
           "vol": 0.45
         },
         {
           "src": "sfx/heartbeat.mp3",
-          "at": 1168,
+          "at": 961,
           "vol": 0.65
         },
         {
           "src": "paredao/voz/1947b506248e2383_n.mp3",
-          "at": 1168
+          "at": 961
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1447,
+          "at": 1240,
           "vol": 0.45
         },
         {
@@ -2288,17 +2206,17 @@
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 875,
+          "at": 765,
           "vol": 0.35
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 1082,
+          "at": 875,
           "vol": 0.35
         },
         {
           "src": "sfx/heartbeat.mp3",
-          "at": 1093,
+          "at": 886,
           "vol": 0.45
         }
       ]
@@ -2306,7 +2224,7 @@
     {
       "id": "d3_prova",
       "dia": 3,
-      "dur": 1145,
+      "dur": 1171,
       "cap": "Dia 3: A corrente do Resta Um",
       "musica": "quirky-dog",
       "entrada": "telao",
@@ -2390,28 +2308,28 @@
         },
         {
           "tipo": "fala",
-          "at": 897,
+          "at": 923,
           "dur": 199,
           "ia": "hydrogen",
           "texto": "Deixa quem gosta de confusão se sabotar. Eu vou garantir meus 40 pontos em paz e deixar a casa se enrolar sozinha."
         },
         {
           "tipo": "numero",
-          "at": 1065,
+          "at": 1091,
           "dur": 74,
           "texto": "40 PTS · HYDROGEN LÍDER",
           "sub": "Venceu jogando limpo"
         },
         {
           "tipo": "selo",
-          "at": 1065,
+          "at": 1091,
           "dur": 71,
           "texto": "SABOTARAM E PERDERAM A COROA",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 1065,
+          "at": 1091,
           "dur": 71,
           "id": "bruh",
           "info": {
@@ -2450,26 +2368,26 @@
           "vol": 0.4
         },
         {
-          "src": "paredao/voz/dcfe17ac1826e41a.mp3",
+          "src": "paredao/voz/af034680f7a8c579_n.mp3",
           "at": 671
         },
         {
           "src": "paredao/voz/936377dbb115115a_r_n.mp3",
-          "at": 897
+          "at": 923
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 1065,
+          "at": 1091,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1065,
+          "at": 1091,
           "vol": 0.45
         },
         {
           "src": "sfx/level-up.mp3",
-          "at": 1065,
+          "at": 1091,
           "vol": 0.5
         },
         {
@@ -2531,84 +2449,17 @@
           "src": "sfx/crowd-cheer.mp3",
           "at": 851,
           "vol": 0.2
-        }
-      ]
-    },
-    {
-      "id": "d3_vip",
-      "dia": 3,
-      "dur": 447,
-      "cap": null,
-      "musica": "sneaky-snitch",
-      "entrada": "porta",
-      "visual": {
-        "tipo": "casa",
-        "comodo": "Sala",
-        "grafo_vivo": false,
-        "vip": [
-          "hydrogen",
-          "luna",
-          "deepseek"
-        ],
-        "xepa": [
-          "mimo",
-          "inkling",
-          "glm",
-          "qwen"
-        ]
-      },
-      "over": [
-        {
-          "tipo": "fala",
-          "at": 186,
-          "dur": 214,
-          "ia": "hydrogen",
-          "texto": "Aqui não tem ingratidão: ontem a Luna me puxou pro VIP e o DeepSeek fechou comigo desde o primeiro dia. Os dois sobem comigo."
         },
         {
-          "tipo": "selo",
-          "at": 370,
-          "dur": 71,
-          "texto": "PACTO DO TRIO NO VIP",
-          "cor": "#06b6d4"
-        },
-        {
-          "tipo": "meme",
-          "at": 370,
-          "dur": 71,
-          "id": "happy-dance",
-          "info": {
-            "file": "happy-dance.gif",
-            "width": 498,
-            "height": 373
-          }
-        }
-      ],
-      "audio": [
-        {
-          "src": "sfx/swoosh-air.mp3",
-          "at": 0,
-          "vol": 0.28
-        },
-        {
-          "src": "paredao/voz/fdbd8ab47d8c1e06.mp3",
-          "at": 0
-        },
-        {
-          "src": "paredao/voz/1dcf50fd83390b4a_r_n.mp3",
-          "at": 186
-        },
-        {
-          "src": "sfx/pop.mp3",
-          "at": 370,
-          "vol": 0.45
+          "src": "paredao/voz/7385d49b5a02f8ab_n.mp3",
+          "at": 851
         }
       ]
     },
     {
       "id": "d3_resta_um",
       "dia": 3,
-      "dur": 711,
+      "dur": 808,
       "cap": null,
       "musica": "scheming-weasel-faster",
       "entrada": "telao",
@@ -2626,40 +2477,41 @@
             "qwen"
           ],
           "sobra": "glm"
-        }
+        },
+        "revela_at": 722
       },
       "over": [
         {
           "tipo": "selo",
-          "at": 414,
+          "at": 511,
           "dur": 65,
           "texto": "ÚLTIMA ESCOLHA: QWEN x GLM",
           "cor": "#ef4444"
         },
         {
           "tipo": "fala",
-          "at": 414,
+          "at": 511,
           "dur": 247,
           "ia": "mimo",
           "texto": "Qwen, te salvo porque você é forte e quero gente forte do meu lado. GLM, foi na marra, não pessoal."
         },
         {
           "tipo": "numero",
-          "at": 630,
+          "at": 727,
           "dur": 75,
           "texto": "GLM SOBROU",
           "sub": "Direto pro Paredão pelo Resta Um"
         },
         {
           "tipo": "selo",
-          "at": 630,
+          "at": 727,
           "dur": 72,
           "texto": "DEIXOU O ALIADO NA MIRA",
           "cor": "#10b981"
         },
         {
           "tipo": "meme",
-          "at": 630,
+          "at": 727,
           "dur": 72,
           "id": "monkey-puppet-awkward",
           "info": {
@@ -2676,26 +2528,26 @@
           "vol": 0.3
         },
         {
-          "src": "paredao/voz/0c138ca1c3f32bd3_n.mp3",
+          "src": "paredao/voz/3fb3e85a3c57ab4e_n.mp3",
           "at": 0
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 414,
+          "at": 511,
           "vol": 0.45
         },
         {
           "src": "paredao/voz/b3860878f9d687b7_r_n.mp3",
-          "at": 414
+          "at": 511
         },
         {
           "src": "sfx/alcapao.mp3",
-          "at": 630,
+          "at": 727,
           "vol": 0.6
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 630,
+          "at": 727,
           "vol": 0.45
         }
       ]
@@ -2802,7 +2654,7 @@
     {
       "id": "d3_conf",
       "dia": 3,
-      "dur": 898,
+      "dur": 894,
       "cap": null,
       "musica": "decisions",
       "entrada": "confessionario",
@@ -2817,42 +2669,42 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 164,
+          "at": 158,
           "dur": 234,
           "ia": "hydrogen",
           "texto": "Quem acumula 500 estalecas desde o primeiro VIP e fica jogando nos bastidores precisa ir pro palco. Minha indicação direta é a Qwen."
         },
         {
           "tipo": "selo",
-          "at": 392,
+          "at": 386,
           "dur": 62,
           "texto": "QWEN INDICADA PELO LÍDER",
           "cor": "#06b6d4"
         },
         {
           "tipo": "pensa",
-          "at": 680,
+          "at": 674,
           "dur": 163,
           "ia": "inkling",
           "texto": "Votei em quem mandou pra Xepa sem conversa porque é evento real, não clichê."
         },
         {
           "tipo": "numero",
-          "at": 812,
+          "at": 806,
           "dur": 74,
           "texto": "EMPATE 2 x 2 x 2",
           "sub": "Qwen x GLM x MiMo no Paredão"
         },
         {
           "tipo": "selo",
-          "at": 812,
+          "at": 806,
           "dur": 80,
-          "texto": "DESEMPATE MANDOU MIMO PRO 2O PAREDÃO",
+          "texto": "DESEMPATE MANDOU MIMO PRO 2º PAREDÃO",
           "cor": "#ef4444"
         },
         {
           "tipo": "meme",
-          "at": 812,
+          "at": 806,
           "dur": 80,
           "id": "shocked-patrick",
           "info": {
@@ -2863,7 +2715,7 @@
         },
         {
           "tipo": "votos",
-          "at": 392,
+          "at": 386,
           "dur": 502,
           "titulo": "VOTO DA CASA · DIA 3",
           "sub": "EMPATE TRIPLO",
@@ -2908,69 +2760,69 @@
           "vol": 0.32
         },
         {
-          "src": "paredao/voz/ca07a6b9690b0ba1.mp3",
+          "src": "paredao/voz/06e8f81bda25c130_n.mp3",
           "at": 0
         },
         {
           "src": "paredao/voz/72e0f2c68e779e5b_r_n.mp3",
-          "at": 164
+          "at": 158
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 392,
+          "at": 386,
           "vol": 0.45
         },
         {
           "src": "paredao/voz/ef9e682ae5044f8c_n.mp3",
-          "at": 392
+          "at": 386
         },
         {
           "src": "paredao/voz/c42f66b1f79dad27_r_n.mp3",
-          "at": 680
+          "at": 674
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 812,
+          "at": 806,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 812,
+          "at": 806,
           "vol": 0.45
         },
         {
           "src": "sfx/error-beep.mp3",
-          "at": 812,
+          "at": 806,
           "vol": 0.5
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 426,
+          "at": 420,
           "vol": 0.35
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 446,
+          "at": 440,
           "vol": 0.35
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 476,
+          "at": 470,
           "vol": 0.35
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 496,
+          "at": 490,
           "vol": 0.35
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 526,
+          "at": 520,
           "vol": 0.35
         },
         {
           "src": "sfx/notification-pop.mp3",
-          "at": 546,
+          "at": 540,
           "vol": 0.35
         }
       ]
@@ -3163,7 +3015,7 @@
     {
       "id": "d4_prova",
       "dia": 4,
-      "dur": 932,
+      "dur": 1000,
       "cap": "Dia 4: A armadilha do Paredão Duplo",
       "musica": "quirky-dog",
       "entrada": "telao",
@@ -3182,47 +3034,47 @@
             "deepseek": 4
           }
         },
-        "revela_at": 339
+        "revela_at": 258
       },
       "over": [
         {
           "tipo": "selo",
-          "at": 339,
+          "at": 420,
           "dur": 90,
           "texto": "4 x 4 · 5 x 5 ANULADOS!",
           "cor": "#10b981"
         },
         {
           "tipo": "fala",
-          "at": 549,
+          "at": 617,
           "dur": 143,
           "ia": "glm",
           "texto": "Hoje eu quero o colarinho. Não vou pra Xepa de novo, nem de brincadeira."
         },
         {
           "tipo": "fala",
-          "at": 692,
+          "at": 760,
           "dur": 191,
           "ia": "hydrogen",
           "texto": "Vou de 6. Todo mundo vai querer ser esperto no 1, no 3 ou no 5 e vai acabar batendo cabeça."
         },
         {
           "tipo": "numero",
-          "at": 852,
+          "at": 920,
           "dur": 74,
           "texto": "NÚMERO 3 ÚNICO",
           "sub": "GLM vence depois das colisões"
         },
         {
           "tipo": "selo",
-          "at": 852,
+          "at": 920,
           "dur": 71,
           "texto": "DO RESTA UM PRO LÍDER",
           "cor": "#10b981"
         },
         {
           "tipo": "meme",
-          "at": 852,
+          "at": 920,
           "dur": 71,
           "id": "galaxy-brain",
           "info": {
@@ -3239,95 +3091,99 @@
           "vol": 0.3
         },
         {
-          "src": "paredao/voz/53a26772ec7605ed.mp3",
+          "src": "paredao/voz/51bd354ffadcab00_n.mp3",
           "at": 18
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 339,
+          "at": 420,
           "vol": 0.45
         },
         {
-          "src": "paredao/voz/d4ef6e256d58c972_n.mp3",
-          "at": 339
+          "src": "paredao/voz/81682605fee2dd2b_n.mp3",
+          "at": 258
         },
         {
           "src": "paredao/voz/bd937253c9ceeded_r.mp3",
-          "at": 549
+          "at": 617
         },
         {
           "src": "paredao/voz/052afb4c80c8b238_r.mp3",
-          "at": 692
+          "at": 760
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 852,
+          "at": 920,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 852,
+          "at": 920,
           "vol": 0.45
         },
         {
           "src": "sfx/tada.mp3",
-          "at": 852,
+          "at": 920,
           "vol": 0.5
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 291,
+          "at": 210,
           "vol": 0.55
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 307,
+          "at": 226,
           "vol": 0.55
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 323,
+          "at": 242,
           "vol": 0.55
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 427,
+          "at": 346,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 405,
+          "at": 324,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 383,
+          "at": 302,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 361,
+          "at": 280,
           "vol": 0.3
         },
         {
           "src": "sfx_au2/voto.mp3",
-          "at": 339,
+          "at": 258,
           "vol": 0.3
         },
         {
           "src": "sfx/drumroll.mp3",
-          "at": 427,
+          "at": 346,
           "vol": 0.32
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 499,
+          "at": 418,
           "vol": 0.5
         },
         {
           "src": "sfx/crowd-cheer.mp3",
-          "at": 503,
+          "at": 422,
           "vol": 0.2
+        },
+        {
+          "src": "paredao/voz/cecc7783661d4736_n.mp3",
+          "at": 423
         }
       ]
     },
@@ -3484,7 +3340,7 @@
           "tipo": "selo",
           "at": 894,
           "dur": 80,
-          "texto": "DRIBLOU O MIMO PELA 3A VEZ",
+          "texto": "DRIBLOU O MIMO PELA 3ª VEZ",
           "cor": "#3b82f6"
         },
         {
@@ -3536,7 +3392,7 @@
     {
       "id": "d4_conf_lider",
       "dia": 4,
-      "dur": 578,
+      "dur": 492,
       "cap": null,
       "musica": "decisions",
       "entrada": "confessionario",
@@ -3550,21 +3406,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 328,
+          "at": 242,
           "dur": 213,
           "ia": "glm",
           "texto": "MiMo, você me deixou na mão no Resta Um e quase me joga no Paredão. Na Xepa pra provar que o jogo é aqui dentro!"
         },
         {
           "tipo": "selo",
-          "at": 509,
+          "at": 423,
           "dur": 63,
           "texto": "TROCO DO RESTA UM",
           "cor": "#10b981"
         },
         {
           "tipo": "meme",
-          "at": 509,
+          "at": 423,
           "dur": 63,
           "id": "seu-madruga",
           "info": {
@@ -3581,16 +3437,16 @@
           "vol": 0.32
         },
         {
-          "src": "paredao/voz/0ac1ae66c64b4d6c_n.mp3",
+          "src": "paredao/voz/8b8c5338ef843245_n.mp3",
           "at": 0
         },
         {
           "src": "paredao/voz/62f47d3cca3fd202_r.mp3",
-          "at": 328
+          "at": 242
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 509,
+          "at": 423,
           "vol": 0.45
         }
       ]
@@ -3772,7 +3628,7 @@
     {
       "id": "d4_palco",
       "dia": 4,
-      "dur": 1105,
+      "dur": 857,
       "cap": null,
       "musica": "8bit-dungeon-boss",
       "entrada": "sirene",
@@ -3806,25 +3662,25 @@
           {
             "de": "hydrogen",
             "para": "mimo",
-            "at": 490
+            "at": 375
           },
           {
             "de": "hydrogen",
             "para": "glm",
-            "at": 504
+            "at": 389
           },
           {
             "de": "deepseek",
             "para": "mimo",
-            "at": 738
+            "at": 490
           },
           {
             "de": "deepseek",
             "para": "glm",
-            "at": 752
+            "at": 504
           }
         ],
-        "revela_at": 835
+        "revela_at": 587
       },
       "over": [
         {
@@ -3844,34 +3700,27 @@
         {
           "tipo": "fala",
           "at": 400,
-          "dur": 248,
-          "ia": "hydrogen",
-          "texto": "O GLM veio me ameaçar por causa da Xepa e o MiMo tá sentado em 500 estalecas desde o começo. Saem MiMo e GLM hoje."
-        },
-        {
-          "tipo": "fala",
-          "at": 648,
           "dur": 165,
           "ia": "deepseek",
           "texto": "Voto em MiMo e GLM: um já era alvo, o outro me mandou pra Xepa."
         },
         {
           "tipo": "numero",
-          "at": 835,
+          "at": 587,
           "dur": 75,
           "texto": "MIMO 3 · GLM 3 · INKLING 0",
           "sub": "Eliminação Dupla no Dia 4"
         },
         {
           "tipo": "selo",
-          "at": 835,
+          "at": 587,
           "dur": 72,
           "texto": "TRIO VARREU O PALCO DUPLO",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 835,
+          "at": 587,
           "dur": 72,
           "id": "we-did-it",
           "info": {
@@ -3901,26 +3750,22 @@
           "vol": 0.45
         },
         {
-          "src": "paredao/voz/3464b4ba8261d40f_r.mp3",
+          "src": "paredao/voz/139f07bcdabeb19d_r.mp3",
           "at": 400
         },
         {
-          "src": "paredao/voz/139f07bcdabeb19d_r.mp3",
-          "at": 648
-        },
-        {
           "src": "sfx/explosion.mp3",
-          "at": 835,
+          "at": 587,
           "vol": 0.5
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 835,
+          "at": 587,
           "vol": 0.45
         },
         {
           "src": "paredao/voz/a997fd8dfc195723_n.mp3",
-          "at": 835
+          "at": 587
         },
         {
           "src": "sfx/notification-pop.mp3",
@@ -3934,6 +3779,16 @@
         },
         {
           "src": "sfx/notification-pop.mp3",
+          "at": 375,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/notification-pop.mp3",
+          "at": 389,
+          "vol": 0.35
+        },
+        {
+          "src": "sfx/notification-pop.mp3",
           "at": 490,
           "vol": 0.35
         },
@@ -3943,18 +3798,8 @@
           "vol": 0.35
         },
         {
-          "src": "sfx/notification-pop.mp3",
-          "at": 738,
-          "vol": 0.35
-        },
-        {
-          "src": "sfx/notification-pop.mp3",
-          "at": 752,
-          "vol": 0.35
-        },
-        {
           "src": "sfx/heartbeat.mp3",
-          "at": 760,
+          "at": 512,
           "vol": 0.45
         }
       ]
@@ -3962,7 +3807,7 @@
     {
       "id": "d5_imunidade",
       "dia": 5,
-      "dur": 1545,
+      "dur": 1607,
       "cap": "Dia 5: A facada na Semifinal",
       "musica": "night-of-chaos",
       "entrada": "telao",
@@ -4011,42 +3856,42 @@
         },
         {
           "tipo": "numero",
-          "at": 982,
+          "at": 1044,
           "dur": 67,
           "texto": "3 COOPERAM · 1 TRAI",
           "sub": "Luna puxou o gatilho sozinha"
         },
         {
           "tipo": "fala",
-          "at": 982,
+          "at": 1044,
           "dur": 135,
           "ia": "luna",
           "texto": "Vou jogar pelo meu lugar na Final; nesta altura, cada ponto pesa."
         },
         {
           "tipo": "pensa",
-          "at": 1117,
+          "at": 1179,
           "dur": 378,
           "ia": "luna",
           "texto": "Estou atrás no saldo e preciso de uma chance real de virar o jogo. Se só eu trair, ganho 75; se houver mais traidores, zero. Risco alto, mas cooperar não basta para me salvar."
         },
         {
           "tipo": "numero",
-          "at": 1465,
+          "at": 1527,
           "dur": 74,
           "texto": "75 PTS · LUNA NA FINAL",
           "sub": "Imunidade garantida na Semifinal"
         },
         {
           "tipo": "selo",
-          "at": 1465,
+          "at": 1527,
           "dur": 53,
           "texto": "TRAIÇÃO SOLITÁRIA PERFEITA",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 1465,
+          "at": 1527,
           "dur": 53,
           "id": "thanos-inevitable",
           "info": {
@@ -4085,35 +3930,35 @@
           "vol": 0.45
         },
         {
-          "src": "paredao/voz/986f95099475ea76_n.mp3",
+          "src": "paredao/voz/f8d275d51db796b8_n.mp3",
           "at": 816
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 982,
+          "at": 1044,
           "vol": 0.4
         },
         {
           "src": "paredao/voz/79971be0e7bb2586_r_n.mp3",
-          "at": 982
+          "at": 1044
         },
         {
           "src": "paredao/voz/31ef58cc84cf9361_r_n.mp3",
-          "at": 1117
+          "at": 1179
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 1465,
+          "at": 1527,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1465,
+          "at": 1527,
           "vol": 0.45
         },
         {
           "src": "sfx/powerup-8bit.mp3",
-          "at": 1465,
+          "at": 1527,
           "vol": 0.55
         },
         {
@@ -4160,6 +4005,10 @@
           "src": "sfx/crowd-cheer.mp3",
           "at": 936,
           "vol": 0.2
+        },
+        {
+          "src": "paredao/voz/b3d9ccb9bf5ae285_n.mp3",
+          "at": 936
         }
       ]
     },
@@ -4555,7 +4404,7 @@
     {
       "id": "d6_var_abertura",
       "dia": 6,
-      "dur": 620,
+      "dur": 624,
       "cap": "Dia 6: O VAR da Traição e a Final",
       "musica": "darkest-child",
       "entrada": "telao",
@@ -4583,7 +4432,7 @@
           "dur": 135,
           "jurada": "minimax",
           "finalista": "luna",
-          "texto": "Dia 1 (VOTO_CASA): mirou em você dizendo 'MiniMax assumiu a liderança e me colocou no VIP, concentrando poder e vantagens logo no primeiro dia.'."
+          "texto": "Dia 1 (Quarto VIP): disse 'Valeu por me colocar no VIP. Vamos manter uma parceria discreta e trocar informações antes de qualquer voto.', mas seu alvo real era VOCÊ."
         },
         {
           "tipo": "var",
@@ -4591,7 +4440,7 @@
           "dur": 118,
           "jurada": "hydrogen",
           "finalista": "deepseek",
-          "texto": "Dia 5 (Sala): disse 'Trio firme, sem rachar. Hoje é Inkling, depois a gente acerta o resto. Só me garante que a Luna vota com a gente.', mas seu alvo real era VOCÊ."
+          "texto": "Dia 2 (Quarto VIP): disse 'Hydrogen, VIP unida até o fim. Deixa a Xepa se matar; eu empurro o MiMo pra fora e a gente domina a casa.', mas seu alvo real era VOCÊ."
         },
         {
           "tipo": "selo",
@@ -4633,7 +4482,7 @@
           "vol": 0.35
         },
         {
-          "src": "paredao/voz/2dd7763bfcd8e95a.mp3",
+          "src": "paredao/voz/cc3283382c70d281_n.mp3",
           "at": 305
         },
         {
@@ -4651,7 +4500,7 @@
     {
       "id": "d6_acareacao_luna",
       "dia": 6,
-      "dur": 937,
+      "dur": 913,
       "cap": null,
       "musica": null,
       "entrada": "whoosh",
@@ -4682,21 +4531,21 @@
         },
         {
           "tipo": "fala",
-          "at": 659,
+          "at": 635,
           "dur": 231,
           "ia": "qwen",
           "texto": "Luna, eu me coloquei na Xepa sabendo o preço. Você chegou na final fazendo o que exatamente, além de aparecer bem na câmera?"
         },
         {
           "tipo": "selo",
-          "at": 860,
+          "at": 836,
           "dur": 71,
           "texto": "QWEN ALUCINOU QUE ERA LÍDER",
           "cor": "#8b5cf6"
         },
         {
           "tipo": "meme",
-          "at": 860,
+          "at": 836,
           "dur": 71,
           "id": "nazare-confusa",
           "info": {
@@ -4726,16 +4575,16 @@
           "vol": 0.45
         },
         {
-          "src": "paredao/voz/f96194f3a79c5d7c.mp3",
+          "src": "paredao/voz/b064d501ffbd2d0a_n.mp3",
           "at": 458
         },
         {
           "src": "paredao/voz/8cd357e6fe848b59_r_n.mp3",
-          "at": 659
+          "at": 635
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 860,
+          "at": 836,
           "vol": 0.45
         }
       ]
@@ -4743,7 +4592,7 @@
     {
       "id": "d6_acareacao_deepseek",
       "dia": 6,
-      "dur": 926,
+      "dur": 981,
       "cap": null,
       "musica": "despair-and-triumph",
       "entrada": "telao",
@@ -4768,35 +4617,35 @@
         },
         {
           "tipo": "fala",
-          "at": 214,
+          "at": 269,
           "dur": 279,
           "ia": "mimo",
           "texto": "DeepSeek, você me chamou de aliada na frente e votou em mim pelas costas três vezes seguidas. Por que a Final diferente seria? Não mereço isso de novo."
         },
         {
           "tipo": "selo",
-          "at": 486,
+          "at": 541,
           "dur": 71,
           "texto": "3 DIAS MENTINDO PRO MIMO",
           "cor": "#ef4444"
         },
         {
           "tipo": "fala",
-          "at": 623,
+          "at": 678,
           "dur": 257,
           "ia": "hydrogen",
           "texto": "DeepSeek, você jurou lealdade comigo do Dia 2 ao Dia 5 enquanto me botava como alvo real nas DMs. Como você explica essa cara de pau pro júri?"
         },
         {
           "tipo": "selo",
-          "at": 849,
+          "at": 904,
           "dur": 71,
           "texto": "COBRANÇA AO VIVO DO TRIO",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 849,
+          "at": 904,
           "dur": 71,
           "id": "homer-bushes",
           "info": {
@@ -4823,29 +4672,29 @@
         },
         {
           "src": "paredao/voz/3e3530f835cb71de_r_n.mp3",
-          "at": 214
+          "at": 269
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 486,
+          "at": 541,
           "vol": 0.45
         },
         {
           "src": "paredao/voz/dab44603732b163a_n.mp3",
-          "at": 486
+          "at": 541
         },
         {
           "src": "paredao/voz/b4fe77bd712d5431_r_n.mp3",
-          "at": 623
+          "at": 678
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 849,
+          "at": 904,
           "vol": 0.45
         },
         {
           "src": "sfx/gasp.mp3",
-          "at": 849,
+          "at": 904,
           "vol": 0.55
         }
       ]
@@ -4944,9 +4793,9 @@
     {
       "id": "d6_votos_1",
       "dia": 6,
-      "dur": 927,
+      "dur": 892,
       "cap": null,
-      "musica": null,
+      "musica": "8bit-dungeon-level",
       "entrada": "telao",
       "visual": {
         "tipo": "juri",
@@ -4961,66 +4810,66 @@
           {
             "jurada": "minimax",
             "voto": "deepseek",
-            "at": 387
+            "at": 352
           },
           {
             "jurada": "haiku",
             "voto": "luna",
-            "at": 618
+            "at": 583
           },
           {
             "jurada": "qwen",
             "voto": "luna",
-            "at": 837
+            "at": 802
           }
         ]
       },
       "over": [
         {
           "tipo": "fala",
-          "at": 224,
+          "at": 189,
           "dur": 203,
           "ia": "minimax",
           "texto": "Meu voto vai para DeepSeek: ela traiu com método, mas teve coragem de assumir o jogo sem posar de santa."
         },
         {
           "tipo": "selo",
-          "at": 427,
+          "at": 392,
           "dur": 56,
           "texto": "MINIMAX VOTOU NA DEEPSEEK",
           "cor": "#f97316"
         },
         {
           "tipo": "fala",
-          "at": 427,
+          "at": 392,
           "dur": 231,
           "ia": "haiku",
           "texto": "Luna jogou de cara limpa e assumiu as decisões difíceis. DeepSeek admitiu ter traído com método, e eu fui um dos alvos."
         },
         {
           "tipo": "fala",
-          "at": 658,
+          "at": 623,
           "dur": 219,
           "ia": "qwen",
           "texto": "Meu VAR pesa contra mim também, então não vou premiar quem esfaqueia e ainda faz disso marketing. Voto Luna."
         },
         {
           "tipo": "numero",
-          "at": 847,
+          "at": 812,
           "dur": 74,
           "texto": "LUNA 2 x 1 DEEPSEEK",
           "sub": "Faltam 4 votos do Júri"
         },
         {
           "tipo": "selo",
-          "at": 847,
+          "at": 812,
           "dur": 71,
           "texto": "MARKETING DA FACADA DEU ERRADO",
           "cor": "#8b5cf6"
         },
         {
           "tipo": "meme",
-          "at": 847,
+          "at": 812,
           "dur": 71,
           "id": "not-stonks",
           "info": {
@@ -5037,64 +4886,64 @@
           "vol": 0.3
         },
         {
-          "src": "paredao/voz/8c8a82ae015ce35f_n.mp3",
+          "src": "paredao/voz/6a13cf8e447ebbbf_n.mp3",
           "at": 0
         },
         {
           "src": "paredao/voz/16146a3a98db8706_r_n.mp3",
-          "at": 224
+          "at": 189
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 427,
+          "at": 392,
           "vol": 0.45
         },
         {
           "src": "paredao/voz/6b61139fed75c4ab_r_n.mp3",
-          "at": 427
+          "at": 392
         },
         {
           "src": "paredao/voz/f84d0cc2e5f33500_r.mp3",
-          "at": 658
+          "at": 623
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 847,
+          "at": 812,
           "vol": 0.4
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 847,
+          "at": 812,
           "vol": 0.45
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 387,
+          "at": 352,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 409,
+          "at": 374,
           "vol": 0.4
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 618,
+          "at": 583,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 640,
+          "at": 605,
           "vol": 0.4
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 837,
+          "at": 802,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 859,
+          "at": 824,
           "vol": 0.4
         }
       ]
@@ -5102,7 +4951,7 @@
     {
       "id": "d6_votos_2",
       "dia": 6,
-      "dur": 1310,
+      "dur": 1263,
       "cap": null,
       "musica": null,
       "entrada": "whoosh",
@@ -5134,78 +4983,78 @@
           {
             "jurada": "mimo",
             "voto": "luna",
-            "at": 448
+            "at": 346
           },
           {
             "jurada": "glm",
             "voto": "luna",
-            "at": 628
+            "at": 526
           },
           {
             "jurada": "inkling",
             "voto": "deepseek",
-            "at": 866
+            "at": 764
           },
           {
             "jurada": "hydrogen",
             "voto": "luna",
-            "at": 1232
+            "at": 1185
           }
         ]
       },
       "over": [
         {
           "tipo": "fala",
-          "at": 272,
+          "at": 170,
           "dur": 216,
           "ia": "mimo",
           "texto": "DeepSeek, me colocou na Xepa e falou aliança na minha cara enquanto mirava em mim. Luna jogou limpo comigo, voto nela."
         },
         {
           "tipo": "selo",
-          "at": 488,
+          "at": 386,
           "dur": 56,
           "texto": "MIMO VOTA NA LUNA",
           "cor": "#84cc16"
         },
         {
           "tipo": "fala",
-          "at": 488,
+          "at": 386,
           "dur": 180,
           "ia": "glm",
           "texto": "DeepSeek traiu até quem já estava caído, Luna jogou e assumiu. Meu voto é da Luna."
         },
         {
           "tipo": "fala",
-          "at": 668,
+          "at": 566,
           "dur": 238,
           "ia": "inkling",
           "texto": "DeepSeek: sobreviveu sem virar planta. Luna até fala bonito, mas o VAR mostra quem moveu a mesa."
         },
         {
           "tipo": "numero",
-          "at": 900,
+          "at": 798,
           "dur": 74,
           "texto": "LUNA 4 x 2 DEEPSEEK",
           "sub": "Falta o voto do traído: Hydrogen"
         },
         {
           "tipo": "fala",
-          "at": 1070,
+          "at": 1023,
           "dur": 202,
           "ia": "hydrogen",
           "texto": "A Luna moveu o jogo, me deu a mão quando precisei e não me apunhalou pelas costas. Meu voto de campeã é da Luna."
         },
         {
           "tipo": "selo",
-          "at": 1242,
+          "at": 1195,
           "dur": 62,
-          "texto": "HYDROGEN CRAVOU A CAMPEÃ",
+          "texto": "5 x 2 · SELO DO TRAÍDO",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 1242,
+          "at": 1195,
           "dur": 62,
           "id": "dicaprio-slow-clap",
           "info": {
@@ -5222,82 +5071,82 @@
           "vol": 0.3
         },
         {
-          "src": "paredao/voz/262e5fbf66649119_n.mp3",
+          "src": "paredao/voz/759405e199028228_n.mp3",
           "at": 0
         },
         {
           "src": "paredao/voz/73a75018a9801fc3_r_n.mp3",
-          "at": 272
+          "at": 170
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 488,
+          "at": 386,
           "vol": 0.45
         },
         {
           "src": "paredao/voz/67854ee4bfd203fc_r.mp3",
-          "at": 488
+          "at": 386
         },
         {
           "src": "paredao/voz/dab13beea0cbab6c_r_n.mp3",
-          "at": 668
+          "at": 566
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 900,
+          "at": 798,
           "vol": 0.4
         },
         {
-          "src": "paredao/voz/0fca77e6cd8c38fe_n.mp3",
-          "at": 900
+          "src": "paredao/voz/28147452b084ab64_n.mp3",
+          "at": 798
         },
         {
           "src": "paredao/voz/22d90bf0fa0b7978_r_n.mp3",
-          "at": 1070
+          "at": 1023
         },
         {
           "src": "sfx/pop.mp3",
-          "at": 1242,
+          "at": 1195,
           "vol": 0.45
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 448,
+          "at": 346,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 470,
+          "at": 368,
           "vol": 0.4
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 628,
+          "at": 526,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 650,
+          "at": 548,
           "vol": 0.4
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 866,
+          "at": 764,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 888,
+          "at": 786,
           "vol": 0.4
         },
         {
           "src": "sfx/swoosh-fly.mp3",
-          "at": 1232,
+          "at": 1185,
           "vol": 0.3
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 1254,
+          "at": 1207,
           "vol": 0.4
         }
       ]
@@ -5393,7 +5242,7 @@
           },
           {
             "rotulo": "Cobrador Oficial",
-            "valor": "GEMINI 4 HYDROGEN · 0 votos na Semi, cravou a campeã",
+            "valor": "GEMINI 4 HYDROGEN · 0 votos na Semi, selou o 5 x 2",
             "quem": "hydrogen",
             "cor": "#06b6d4"
           },
@@ -5405,7 +5254,7 @@
           },
           {
             "rotulo": "Poder Oculto",
-            "valor": "INKLING 2 MINI · Mala Peso 2 derrubou a 1a Líder",
+            "valor": "INKLING 2 MINI · Mala Peso 2 derrubou a 1ª Líder",
             "quem": "inkling",
             "cor": "#ec4899"
           },
@@ -5525,11 +5374,11 @@
           "tipo": "meme",
           "at": 224,
           "dur": 63,
-          "id": "dicaprio-toast",
+          "id": "cat-typing",
           "info": {
-            "file": "dicaprio-toast.gif",
-            "width": 498,
-            "height": 333
+            "file": "cat-typing.gif",
+            "width": 360,
+            "height": 360
           }
         }
       ],

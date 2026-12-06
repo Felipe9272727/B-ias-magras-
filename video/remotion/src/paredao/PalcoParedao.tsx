@@ -120,26 +120,26 @@ export const PalcoParedao: React.FC<{
           })}
         </AbsoluteFill>
 
-        {/* Palco Central de Coroacao — x: 420..1500, y: 140..735 */}
+        {/* Palco Central de Coroacao — x: 420..1500, y: 128..720 */}
         <div
           style={{
             position: 'absolute',
             left: 420,
-            top: 140,
+            top: 128,
             width: 1080,
-            height: 595,
+            height: 592,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'space-between',
           }}
         >
-          <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: 'rgba(34,16,54,0.9)', border: '4px solid #fbbf24', borderRadius: 16, padding: '8px 28px', boxShadow: '0 0 36px rgba(251,191,36,0.45)'}}>
-            <IconeTrofeu size={34} cor="#fbbf24" />
-            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fef08a', letterSpacing: 2, ...CONTORNO(4)}}>
+          <div style={{display: 'inline-flex', alignItems: 'center', gap: 14, background: 'rgba(34,16,54,0.9)', border: '4px solid #fbbf24', borderRadius: 16, padding: '7px 28px', boxShadow: '0 0 36px rgba(251,191,36,0.45)'}}>
+            <IconeTrofeu size={32} cor="#fbbf24" />
+            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fef08a', letterSpacing: 2, ...CONTORNO(4)}}>
               GRANDE CAMPEÃ · TEMPORADA 1
             </span>
-            <IconeTrofeu size={34} cor="#fbbf24" />
+            <IconeTrofeu size={32} cor="#fbbf24" />
           </div>
 
           {/* Campea ao centro + Vice prata ao lado */}
@@ -151,7 +151,7 @@ export const PalcoParedao: React.FC<{
                 ...PAINEL,
                 border: `5px solid #fbbf24`,
                 background: 'linear-gradient(180deg, rgba(64,52,14,0.88), rgba(24,10,38,0.96))',
-                padding: '20px 24px',
+                padding: '16px 22px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -159,12 +159,12 @@ export const PalcoParedao: React.FC<{
                 boxShadow: `0 22px 54px rgba(0,0,0,0.7), 0 0 ${34 + pulso * 18}px rgba(251,191,36,0.55)`,
               }}
             >
-              <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fbbf24', color: '#0b1020', borderRadius: 10, padding: '3px 16px', fontFamily: FONTE, fontWeight: 900, fontSize: 18, letterSpacing: 1.5, marginBottom: 8}}>
+              <div style={{display: 'inline-flex', alignItems: 'center', gap: 8, background: '#fbbf24', color: '#0b1020', borderRadius: 10, padding: '3px 16px', fontFamily: FONTE, fontWeight: 900, fontSize: 18, letterSpacing: 1.5, marginBottom: 6}}>
                 <IconeCoroa size={20} cor="#0b1020" />
-                <span>1O LUGAR · {pCampea} VOTOS</span>
+                <span>1º LUGAR · {pCampea} VOTOS</span>
               </div>
-              <AvatarParedao id={campea.id} size={220} f={f} lider humor="vitorioso" elencoMap={elencoMap} />
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 46, color: '#fef08a', lineHeight: 1.05, ...CONTORNO(5)}}>
+              <AvatarParedao id={campea.id} size={200} f={f} lider humor="vitorioso" elencoMap={elencoMap} />
+              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#fef08a', lineHeight: 1.05, ...CONTORNO(5)}}>
                 {campea.apelido.toUpperCase()}
               </div>
               <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 20, color: '#e2e8f0'}}>{campea.modelo}</div>
@@ -177,7 +177,7 @@ export const PalcoParedao: React.FC<{
                 ...PAINEL,
                 border: '3.5px solid #94a3b8',
                 background: 'linear-gradient(180deg, rgba(52,26,80,0.88), rgba(22,9,36,0.95))',
-                padding: '16px 20px',
+                padding: '14px 20px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -185,24 +185,120 @@ export const PalcoParedao: React.FC<{
               }}
             >
               <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 16, color: '#cbd5e1', background: 'rgba(148,163,184,0.2)', borderRadius: 8, padding: '3px 12px', marginBottom: 6}}>
-                2O LUGAR · {pVice} VOTOS
+                2º LUGAR · {pVice} VOTOS
               </div>
-              <AvatarParedao id={vice.id} size={156} f={f} humor="desconfiado" elencoMap={elencoMap} />
+              <AvatarParedao id={vice.id} size={150} f={f} humor="desconfiado" elencoMap={elencoMap} />
               <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fff', lineHeight: 1.08, ...CONTORNO(3)}}>
                 {vice.apelido}
               </div>
               <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 16, color: '#94a3b8'}}>{vice.modelo}</div>
             </div>
           </div>
+
+          {/* Pilula de resumo da campanha entrando em f=120 */}
+          {(() => {
+            const pEnt = f >= 120 ? spring({frame: f - 120, fps, config: {damping: 13, stiffness: 150}}) : 0;
+            return (
+              <div
+                style={{
+                  ...PAINEL,
+                  border: '3px solid #fbbf24',
+                  background: 'rgba(20,8,34,0.94)',
+                  padding: '8px 26px',
+                  fontFamily: FONTE_MONO,
+                  fontWeight: 700,
+                  fontSize: 18,
+                  color: '#fef08a',
+                  letterSpacing: 1.4,
+                  opacity: pEnt,
+                  transform: `translateY(${(1 - pEnt) * 20}px) scale(${0.92 + 0.08 * pEnt})`,
+                }}
+              >
+                3 VIPs · 2 MENTIRAS NO VAR · 5x2 NO JÚRI
+              </div>
+            );
+          })()}
         </div>
       </AbsoluteFill>
     );
   }
 
-  // ---------- MODO SEMIFINAL (d5_palco) ----------
+  // ---------- MODO SEMIFINAL (d5_palco — grid 2x2 simetrico neutro ate revela_at) ----------
   if (sub === 'semifinal') {
     const top2 = Array.isArray(visual.top2) ? visual.top2 : ['luna', 'deepseek'];
     const fora = eliminadas.length ? eliminadas : ['inkling', 'hydrogen'];
+    const ordemGrid = ['luna', 'hydrogen', 'deepseek', 'inkling'];
+    const linhaCima = ordemGrid.slice(0, 2);
+    const linhaBaixo = ordemGrid.slice(2, 4);
+
+    const renderCardSemi = (id: string, idx: number) => {
+      const ia = getIA(id, elencoMap);
+      const fala = falandoIa === id;
+      const ent = spring({frame: f - idx * 5, fps, config: {damping: 13}});
+      const naFinalPos = top2.includes(id);
+      const eliminadaPos = fora.includes(id);
+      const ehImune = id === 'luna';
+      const votosN = chegaramPara(id).length;
+
+      const mostrarVerde = mostraElim ? naFinalPos : ehImune;
+      const mostrarVermelho = mostraElim && eliminadaPos;
+      const borda = fala ? '#fff' : mostrarVerde ? '#4ade80' : mostrarVermelho ? '#ef4444' : ia.cor;
+      const bg = mostrarVerde
+        ? 'linear-gradient(180deg, rgba(16,44,32,0.85), rgba(22,10,36,0.96))'
+        : mostrarVermelho
+          ? 'linear-gradient(180deg, rgba(72,16,22,0.82), rgba(14,10,18,0.95))'
+          : 'linear-gradient(180deg, rgba(40,18,64,0.88), rgba(20,8,34,0.95))';
+      const humorCard = mostrarVerde ? 'vitorioso' : mostrarVermelho ? 'eliminado' : 'desconfiado';
+
+      return (
+        <div
+          key={id}
+          style={{
+            flex: 1,
+            position: 'relative',
+            ...PAINEL,
+            border: `4px solid ${borda}`,
+            background: bg,
+            padding: '14px 18px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 16,
+            opacity: ent,
+            transform: `translateX(${mostrarVermelho ? tremorRev : 0}px) scale(${(0.88 + 0.12 * ent) * (fala ? 1.05 : 1)})`,
+            boxShadow: fala ? `0 0 28px ${ia.cor}88` : undefined,
+          }}
+        >
+          <div style={{position: 'relative', flex: 'none'}}>
+            <div style={{position: 'absolute', inset: -10, borderRadius: '50%', background: `radial-gradient(circle, ${ia.cor}3a 0%, transparent 70%)`, pointerEvents: 'none'}} />
+            <AvatarParedao id={id} size={126} f={f} falando={fala} eliminado={mostrarVermelho} humor={humorCard} elencoMap={elencoMap} />
+          </div>
+          <div style={{minWidth: 0, flex: 1}}>
+            <div style={{display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FONTE, fontWeight: 900, fontSize: 15, color: mostrarVerde ? '#4ade80' : mostrarVermelho ? '#fca5a5' : '#fde68a', letterSpacing: 1.2}}>
+              {mostrarVerde ? <IconeCheck size={18} cor="#4ade80" /> : mostrarVermelho ? <IconeX size={18} cor="#ef4444" /> : null}
+              <span>
+                {mostraElim
+                  ? naFinalPos
+                    ? 'NA GRANDE FINAL'
+                    : 'ELIMINADO NA SEMI'
+                  : ehImune
+                    ? 'IMUNE NA FINAL'
+                    : `${votosN} ${votosN === 1 ? 'VOTO' : 'VOTOS'} P/ SALVAR`}
+              </span>
+            </div>
+            <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fff', lineHeight: 1.05, ...CONTORNO(3)}}>
+              {ia.apelido}
+            </div>
+            <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 16, color: '#cbd5e1'}}>{ia.modelo}</div>
+            <FileiraVotos id={id} size={36} />
+          </div>
+          {mostrarVermelho && carimbo > 0 ? (
+            <div style={{position: 'absolute', right: 16, top: 14, transform: `scale(${2.2 - 1.2 * carimbo}) rotate(-10deg)`, opacity: Math.min(1, carimbo * 1.4), pointerEvents: 'none'}}>
+              <IconeX size={74} cor="#ef4444" />
+            </div>
+          ) : null}
+        </div>
+      );
+    };
 
     return (
       <AbsoluteFill style={{background: 'transparent'}}>
@@ -210,13 +306,13 @@ export const PalcoParedao: React.FC<{
           style={{
             position: 'absolute',
             left: 420,
-            top: 140,
+            top: 136,
             width: 1080,
-            height: 595,
+            height: 586,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            gap: 16,
+            gap: 14,
           }}
         >
           <div style={{textAlign: 'center'}}>
@@ -224,83 +320,8 @@ export const PalcoParedao: React.FC<{
               PALCO DA SEMIFINAL · VOTO PARA SALVAR
             </span>
           </div>
-
-          {/* Linha de cima: TOP 2 NA FINAL */}
-          <div style={{display: 'flex', gap: 24, justifyContent: 'center'}}>
-            {top2.map((id, i) => {
-              const ia = getIA(id, elencoMap);
-              const fala = falandoIa === id;
-              const ent = spring({frame: f - i * 6, fps, config: {damping: 13}});
-              return (
-                <div
-                  key={id}
-                  style={{
-                    flex: 1,
-                    ...PAINEL,
-                    border: `4px solid ${fala ? '#fff' : '#4ade80'}`,
-                    background: 'linear-gradient(180deg, rgba(16,44,32,0.85), rgba(22,10,36,0.96))',
-                    padding: '14px 18px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 16,
-                    transform: `scale(${(0.88 + 0.12 * ent) * (fala ? 1.04 : 1)})`,
-                  }}
-                >
-                  <AvatarParedao id={id} size={132} f={f} falando={fala} humor="vitorioso" elencoMap={elencoMap} />
-                  <div>
-                    <div style={{display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FONTE, fontWeight: 900, fontSize: 15, color: '#4ade80', letterSpacing: 1.2}}>
-                      <IconeCheck size={18} cor="#4ade80" />
-                      <span>NA GRANDE FINAL</span>
-                    </div>
-                    <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 36, color: '#fff', lineHeight: 1.05, ...CONTORNO(3)}}>
-                      {ia.apelido}
-                    </div>
-                    <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 16, color: '#cbd5e1'}}>{ia.modelo}</div>
-                    <FileiraVotos id={id} size={38} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Linha de baixo: Eliminadas na Semifinal */}
-          <div style={{display: 'flex', gap: 24, justifyContent: 'center'}}>
-            {fora.map((id, i) => {
-              const ia = getIA(id, elencoMap);
-              const fala = falandoIa === id;
-              const ent = spring({frame: f - 10 - i * 6, fps, config: {damping: 13}});
-              return (
-                <div
-                  key={id}
-                  style={{
-                    flex: 1,
-                    ...PAINEL,
-                    border: `3.5px solid ${mostraElim ? '#ef4444' : ia.cor}`,
-                    background: mostraElim ? 'linear-gradient(180deg, rgba(72,16,22,0.82), rgba(14,10,18,0.95))' : 'rgba(34,16,54,0.86)',
-                    padding: '14px 18px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 16,
-                    opacity: ent,
-                    transform: `translateX(${tremorRev}px) scale(${fala ? 1.04 : 1})`,
-                  }}
-                >
-                  <AvatarParedao id={id} size={122} f={f} falando={fala} eliminado={mostraElim} humor={mostraElim ? 'eliminado' : 'traido'} elencoMap={elencoMap} />
-                  <div>
-                    <div style={{display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: FONTE, fontWeight: 900, fontSize: 14, color: mostraElim ? '#fca5a5' : '#94a3b8', letterSpacing: 1.2}}>
-                      {mostraElim ? <IconeX size={18} cor="#ef4444" /> : null}
-                      <span>{mostraElim ? 'ELIMINADO NA SEMI' : 'EM RISCO'}</span>
-                    </div>
-                    <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fff', lineHeight: 1.05, ...CONTORNO(3)}}>
-                      {ia.apelido}
-                    </div>
-                    <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 15, color: '#cbd5e1'}}>{ia.modelo}</div>
-                    <FileiraVotos id={id} size={34} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <div style={{display: 'flex', gap: 24, justifyContent: 'center', flex: 1}}>{linhaCima.map((id, i) => renderCardSemi(id, i))}</div>
+          <div style={{display: 'flex', gap: 24, justifyContent: 'center', flex: 1}}>{linhaBaixo.map((id, i) => renderCardSemi(id, i + 2))}</div>
         </div>
       </AbsoluteFill>
     );
@@ -320,11 +341,16 @@ export const PalcoParedao: React.FC<{
 
   return (
     <AbsoluteFill style={{background: ehDiscurso ? 'rgba(20,30,90,0.25)' : 'transparent'}}>
-      {/* Holofotes dramaticos do palco */}
-      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.34}}>
-        <polygon points="560,0 760,0 920,760 440,760" fill={ehDiscurso ? '#38bdf8' : '#ef4444'} opacity={0.28} />
-        <polygon points="1160,0 1360,0 1480,760 1000,760" fill={ehDiscurso ? '#fbbf24' : '#f97316'} opacity={0.24} />
-      </svg>
+      {/* Holofotes dramaticos do palco com varredura pre-voto */}
+      {(() => {
+        const sweep = suspense ? Math.sin(f / 7) * 210 : Math.sin(f / 26) * 35;
+        return (
+          <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: suspense ? 0.44 : 0.34}}>
+            <polygon points={`${560 + sweep},0 ${760 + sweep},0 ${920 + sweep * 0.7},760 ${440 + sweep * 0.7},760`} fill={ehDiscurso ? '#38bdf8' : '#ef4444'} opacity={0.28} />
+            <polygon points={`${1160 - sweep},0 ${1360 - sweep},0 ${1480 - sweep * 0.7},760 ${1000 - sweep * 0.7},760`} fill={ehDiscurso ? '#fbbf24' : '#f97316'} opacity={0.24} />
+          </svg>
+        );
+      })()}
 
       {/* Totens Centrados — rigorosamente em x: 420..1500, y: 140..735 */}
       <div
@@ -377,7 +403,7 @@ export const PalcoParedao: React.FC<{
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  transform: `translateX(${cai ? tremorRev : 0}px) scale(${(0.84 + 0.16 * ent) * (fala || focoSuspense ? 1.04 : 1)})`,
+                  transform: `translateX(${cai ? tremorRev : 0}px) scale(${(0.84 + 0.16 * ent) * (fala ? 1.05 : focoSuspense ? 1.04 : 1)})`,
                   boxShadow: focoSuspense
                     ? '0 0 46px rgba(253,224,71,0.75)'
                     : cai
@@ -399,16 +425,19 @@ export const PalcoParedao: React.FC<{
                   ) : null}
                 </div>
 
-                {/* Avatar */}
-                <AvatarParedao
-                  id={id}
-                  size={votosP.length ? (emparedadas.length >= 3 ? 150 : 185) : emparedadas.length >= 3 ? 185 : 225}
-                  f={f}
-                  falando={fala}
-                  eliminado={cai}
-                  humor={cai ? 'eliminado' : salva ? 'vitorioso' : fala ? 'falando' : 'desconfiado'}
-                  elencoMap={elencoMap}
-                />
+                {/* Rim-light radial + Avatar */}
+                <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                  <div style={{position: 'absolute', width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle, ${ia.cor}38 0%, transparent 70%)`, pointerEvents: 'none'}} />
+                  <AvatarParedao
+                    id={id}
+                    size={votosP.length ? (emparedadas.length >= 3 ? 150 : 185) : emparedadas.length >= 3 ? 185 : 225}
+                    f={f}
+                    falando={fala}
+                    eliminado={cai}
+                    humor={cai ? 'eliminado' : salva ? 'vitorioso' : fala ? 'falando' : 'desconfiado'}
+                    elencoMap={elencoMap}
+                  />
+                </div>
 
                 {votosP.length ? <FileiraVotos id={id} size={emparedadas.length >= 3 ? 36 : 42} /> : null}
 

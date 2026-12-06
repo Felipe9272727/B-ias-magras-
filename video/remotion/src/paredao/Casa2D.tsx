@@ -165,22 +165,22 @@ export const Casa2D: React.FC<{
       {/* SET DO COMODO EM CLOSE (camera vai em quem fala) */}
       <CasaSet visual={visual} f={f} dur={dur} turnos={turnos} falandoIa={falandoIa} pensandoIa={pensandoIa} elencoMap={elencoMap} />
 
-      {/* PAINEL LATERAL TOPO DIREITO — rigorosamente em x: 1355..1864, y: 125..470 */}
+      {/* PAINEL LATERAL TOPO DIREITO — x: 1354..1848, y: 128..470 */}
       <div
         style={{
           position: 'absolute',
-          left: 1355,
-          top: 125,
-          width: 509,
-          height: grafoVivo ? undefined : 345,
-          maxHeight: 345,
+          left: 1354,
+          top: 128,
+          width: 494,
+          height: grafoVivo ? undefined : 342,
+          maxHeight: 342,
           ...PAINEL,
           border: `3.5px solid ${grafoVivo ? '#ef4444' : '#fbbf24'}`,
-          padding: '14px 18px',
+          padding: '12px 16px',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
-          gap: 10,
+          gap: 8,
           overflow: 'hidden',
         }}
       >
@@ -198,12 +198,12 @@ export const Casa2D: React.FC<{
               </span>
             </div>
 
-            <div style={{display: 'flex', gap: 14, fontFamily: FONTE, fontWeight: 800, fontSize: 12, letterSpacing: 0.8}}>
+            <div style={{display: 'flex', gap: 14, fontFamily: FONTE, fontWeight: 800, fontSize: 14, letterSpacing: 0.6}}>
               <span style={{color: '#4ade80'}}>--- DISSE NA CARA</span>
               <span style={{color: '#f87171'}}>--- ALVO REAL SECRETO</span>
             </div>
 
-            <div style={{display: 'flex', flexDirection: 'column', gap: 9, justifyContent: 'center'}}>
+            <div style={{display: 'flex', flexDirection: 'column', gap: 8, justifyContent: 'center'}}>
               {falsidades.slice(0, 3).map((fa, i) => {
                 const ent = spring({frame: f - 6 - i * 8, fps, config: {damping: 14, stiffness: 150}});
                 const autor = getIA(fa.autor, elencoMap);
@@ -221,7 +221,7 @@ export const Casa2D: React.FC<{
                       background: mentiuNaCara ? 'rgba(127,29,29,0.42)' : 'rgba(34,16,54,0.82)',
                       border: `2px solid ${mentiuNaCara ? '#ef4444' : 'rgba(255,255,255,0.14)'}`,
                       borderRadius: 12,
-                      padding: '8px 11px',
+                      padding: '7px 10px',
                       opacity: ent,
                       transform: `translateX(${(1 - ent) * 32}px)`,
                     }}
@@ -229,12 +229,12 @@ export const Casa2D: React.FC<{
                     <div style={{display: 'flex', alignItems: 'center', gap: 7, minWidth: 0}}>
                       <CabecaIA id={autor.id} size={40} f={f} elencoMap={elencoMap} />
                       <div style={{display: 'flex', flexDirection: 'column'}}>
-                        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 15, color: '#fff', lineHeight: 1.05}}>{autor.apelido}</span>
-                        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 11, color: '#4ade80'}}>p/ {rec.apelido}</span>
+                        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 17, color: '#fff', lineHeight: 1.05}}>{autor.apelido}</span>
+                        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#4ade80'}}>p/ {rec.apelido}</span>
                       </div>
                     </div>
 
-                    <svg width={26} height={18} viewBox="0 0 26 18" style={{flex: 'none'}}>
+                    <svg width={24} height={18} viewBox="0 0 26 18" style={{flex: 'none'}}>
                       <path d="M2 9h18M15 3l6 6-6 6" stroke="#f87171" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
                     </svg>
 
@@ -242,8 +242,8 @@ export const Casa2D: React.FC<{
                       <IconeAlvo size={16} cor="#f87171" />
                       <CabecaIA id={alvo.id} size={34} f={f} borda="#ef4444" elencoMap={elencoMap} />
                       <div style={{display: 'flex', flexDirection: 'column'}}>
-                        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 10, color: '#fca5a5', letterSpacing: 0.6}}>ALVO REAL</span>
-                        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 14, color: '#fff', lineHeight: 1.05}}>{alvo.apelido}</span>
+                        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 12, color: '#fca5a5', letterSpacing: 0.4}}>ALVO REAL</span>
+                        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 17, color: '#fff', lineHeight: 1.05}}>{alvo.apelido}</span>
                       </div>
                     </div>
                   </div>
@@ -313,13 +313,13 @@ export const Casa2D: React.FC<{
         )}
       </div>
 
-      {/* Barra sutil de progresso temporal na planta para reforcar ritmo vivo */}
+      {/* Barra sutil de progresso temporal alinhada a CasaSet (left: 64, width: 1266) */}
       <div
         style={{
           position: 'absolute',
-          left: 56,
-          top: 738,
-          width: 1274,
+          left: 64,
+          top: 726,
+          width: 1266,
           height: 3,
           borderRadius: 99,
           background: 'rgba(255,255,255,0.08)',

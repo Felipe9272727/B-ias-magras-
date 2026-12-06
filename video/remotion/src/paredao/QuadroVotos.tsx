@@ -121,7 +121,7 @@ export const QuadroVotos: React.FC<{
                         </span>
                       ) : null}
                       {v.marca ? (
-                        <span style={{position: 'absolute', left: '50%', bottom: -14, transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: FONTE, fontWeight: 900, fontSize: 13, color: '#fff', background: '#dc2626', border: '2px solid #fff', borderRadius: 7, padding: '0 6px'}}>
+                        <span style={{position: 'absolute', left: '50%', bottom: -18, transform: 'translateX(-50%)', whiteSpace: 'nowrap', fontFamily: FONTE, fontWeight: 900, fontSize: 15, color: '#fff', background: '#dc2626', border: '2px solid #fff', borderRadius: 7, padding: '2px 8px'}}>
                           {v.marca}
                         </span>
                       ) : null}

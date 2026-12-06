@@ -46,7 +46,7 @@ export const TelaElenco: React.FC<{
         key={ia.id}
         style={{
           position: 'relative',
-          width: 316,
+          width: 332,
           height: 256,
           borderRadius: 20,
           padding: '14px 12px 12px',
@@ -102,7 +102,7 @@ export const TelaElenco: React.FC<{
               display: 'inline-block',
               fontFamily: FONTE_MONO,
               fontWeight: 700,
-              fontSize: 12,
+              fontSize: 15,
               color: '#0b1020',
               background: dest ? '#fef08a' : '#e2e8f0',
               borderRadius: 7,
@@ -115,7 +115,7 @@ export const TelaElenco: React.FC<{
           >
             {ia.modelo}
           </div>
-          <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 13, color: '#cbd5e1', marginTop: 4}}>
+          <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 16, color: '#cbd5e1', marginTop: 4}}>
             {ia.perfil}
           </div>
         </div>
@@ -134,8 +134,8 @@ export const TelaElenco: React.FC<{
 
       {/* Grade 5 + 4 centralizada em y: 196..732 (deixando Z4 livre para Numero/Selo) */}
       <div style={{position: 'absolute', left: 60, right: 60, top: 196, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22}}>
-        <div style={{display: 'flex', justifyContent: 'center', gap: 24}}>{linha1.map((ia, i) => renderCard(ia, i))}</div>
-        <div style={{display: 'flex', justifyContent: 'center', gap: 24}}>{linha2.map((ia, i) => renderCard(ia, i + 5))}</div>
+        <div style={{display: 'flex', justifyContent: 'center', gap: 20}}>{linha1.map((ia, i) => renderCard(ia, i))}</div>
+        <div style={{display: 'flex', justifyContent: 'center', gap: 20}}>{linha2.map((ia, i) => renderCard(ia, i + 5))}</div>
       </div>
     </AbsoluteFill>
   );
@@ -201,7 +201,7 @@ export const TelaComentarios: React.FC<{
           >
             <div style={{display: 'inline-flex', alignItems: 'center', gap: 7, background: '#fbbf24', color: '#090d1a', borderRadius: 9, padding: '3px 14px', fontFamily: FONTE, fontWeight: 900, fontSize: 15, marginBottom: 8}}>
               <IconeCoroa size={17} cor="#090d1a" />
-              <span>CAMPEA · 5 x 2 NO JURI</span>
+              <span>CAMPEÃ · 5 x 2 NO JÚRI</span>
             </div>
             <AvatarParedao id="luna" size={186} f={f} lider humor="vitorioso" elencoMap={elencoMap} />
             <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#fef08a', lineHeight: 1.05, ...CONTORNO(4)}}>
@@ -252,14 +252,14 @@ export const TelaComentarios: React.FC<{
             }}
           >
             <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#fecaca', background: '#991b1b', borderRadius: 9, padding: '4px 14px', marginBottom: 8}}>
-              VICE · 0 PAREDOES · 9 MENTIRAS
+              VICE · 0 PAREDÕES · 9 MENTIRAS
             </div>
             <AvatarParedao id="deepseek" size={186} f={f} humor="desconfiado" virado elencoMap={elencoMap} />
             <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, color: '#bfdbfe', lineHeight: 1.05, ...CONTORNO(4)}}>
               {deep.apelido.toUpperCase()}
             </div>
             <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 18, color: '#93c5fd', marginTop: 4}}>
-              Metodo frio · 600 estalecas no cofre
+              Método frio · 600 estalecas no cofre
             </div>
           </div>
         </div>
@@ -281,11 +281,11 @@ export const TelaComentarios: React.FC<{
   return (
     <AbsoluteFill style={{background: 'transparent'}}>
       <div style={{position: 'absolute', left: -170, right: 170, top: 38, bottom: -38, transform: 'scale(0.92)'}}>
-        <AU2Comentarios comentarios={comentarios} passo={passo} />
+        <AU2Comentarios comentarios={comentarios} passo={passo} embutido />
       </div>
-      {/* Coluna direita: o que cada pedido virou no video */}
-      <div style={{position: 'absolute', left: 1330, top: 150, width: 540, display: 'flex', flexDirection: 'column', gap: 18}}>
-        <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 54, color: '#ffc93c', lineHeight: 1, letterSpacing: 1, ...CONTORNO(4), transform: `scale(${spring({frame: f, fps, config: {damping: 12}})})`, transformOrigin: 'left center'}}>
+      {/* Coluna direita compactada em top: 132..420 deixando 442..764 livre para selo/meme */}
+      <div style={{position: 'absolute', left: 1330, top: 132, width: 518, maxHeight: 288, display: 'flex', flexDirection: 'column', gap: 10}}>
+        <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#ffc93c', lineHeight: 1, letterSpacing: 1, ...CONTORNO(4), transform: `scale(${spring({frame: f, fps, config: {damping: 12}})})`, transformOrigin: 'left center'}}>
           VOCÊS PEDIRAM
         </div>
         {comentarios.map((c, i) => {
@@ -293,10 +293,10 @@ export const TelaComentarios: React.FC<{
           const e = spring({frame: f - i * passo - 12, fps, config: {damping: 12, stiffness: 150}});
           if (f < i * passo + 12) return null;
           return (
-            <div key={i} style={{...PAINEL, padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 8, transform: `translateX(${(1 - e) * 120}px)`, opacity: e}}>
-              <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 24, color: '#e9d5ff'}}>{c.usuario}</span>
+            <div key={i} style={{...PAINEL, padding: '8px 14px', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, transform: `translateX(${(1 - e) * 90}px)`, opacity: e}}>
+              <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 18, color: '#e9d5ff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{c.usuario}</span>
               {sel?.texto ? (
-                <span style={{alignSelf: 'flex-start', fontFamily: FONTE, fontWeight: 900, fontSize: 28, color: '#fff', background: sel.cor || '#ef4444', borderRadius: 10, padding: '4px 16px', letterSpacing: 1}}>
+                <span style={{flex: 'none', fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: '#fff', background: sel.cor || '#ef4444', borderRadius: 8, padding: '3px 10px', letterSpacing: 0.6}}>
                   {sel.texto}
                 </span>
               ) : null}
@@ -314,78 +314,128 @@ export const TelaPremios: React.FC<{
   f: number;
   dur: number;
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, dur, elencoMap}) => {
+  temOverlayZ3D?: boolean;
+}> = ({visual, f, dur, elencoMap, temOverlayZ3D = false}) => {
   const {fps} = useVideoConfig();
   const linhas = Array.isArray(visual.linhas) ? visual.linhas : [];
-  // Um premio por vez, espalhados pela narracao; o mais recente fica em destaque
-  const passo = Math.max(10, Math.min(110, Math.floor((dur * 0.78) / Math.max(1, linhas.length))));
-  const atual = Math.max(0, Math.min(linhas.length - 1, Math.floor((f - 5) / passo)));
+  // 6 slots pre-marcados desde f=0 com passo <= 62f; destaque lateral em Z3-D enquanto !temOverlayZ3D
+  const passo = Math.max(10, Math.min(62, Math.floor((dur * 0.72) / Math.max(1, linhas.length))));
+  const atual = Math.max(0, Math.min(linhas.length - 1, Math.floor(Math.max(0, f - 5) / passo)));
+  const linhaAtual = linhas[atual];
+  const corAtual = linhaAtual ? linhaAtual.cor || (linhaAtual.quem ? getIA(linhaAtual.quem, elencoMap).cor : '#fbbf24') : '#fbbf24';
+  const iaAtual = linhaAtual?.quem ? getIA(linhaAtual.quem, elencoMap) : null;
 
   return (
     <AbsoluteFill style={{background: 'transparent'}}>
       {/* Titulo */}
-      <div style={{position: 'absolute', left: 68, width: 1276, top: 122, display: 'flex', alignItems: 'center', gap: 16}}>
+      <div style={{position: 'absolute', left: 84, width: 1250, top: 122, display: 'flex', alignItems: 'center', gap: 16}}>
         <IconeTrofeu size={42} cor="#fbbf24" />
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#fde047', letterSpacing: 1.8, ...CONTORNO(5)}}>
           {visual.titulo || 'PRÊMIOS · PAREDÃO DAS IAS T1'}
         </span>
       </div>
 
-      {/* Lista de premios em x: 68..1345 (deixando Z3-D x: 1385..1864 livre para Numero, Selo e MemeSafe!) */}
+      {/* Lista de premios em x: 84..1334 (6 slots desde f=0) */}
       <div
         style={{
           position: 'absolute',
-          left: 68,
+          left: 84,
           top: 194,
-          width: 1276,
+          width: 1250,
           bottom: 52,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'center',
-          gap: 14,
+          justifyContent: 'flex-start',
+          gap: 12,
         }}
       >
         {linhas.map((l, i) => {
-          const ent = spring({frame: f - 5 - i * passo, fps, config: {damping: 11, stiffness: 170}});
+          const tSlot = 5 + i * passo;
+          const revelado = f >= tSlot;
+          const ent = revelado ? spring({frame: f - tSlot, fps, config: {damping: 11, stiffness: 170}}) : 0;
           const cor = l.cor || (l.quem ? getIA(l.quem, elencoMap).cor : '#fbbf24');
-          const foco = i === atual && f >= 5 + i * passo;
+          const foco = revelado && i === atual;
           const pulsoP = 0.5 + 0.5 * Math.sin(f / 6);
           return (
             <div
               key={`${l.rotulo}_${i}`}
               style={{
                 ...PAINEL,
-                border: `3.5px solid ${cor}`,
-                background: `linear-gradient(90deg, ${cor}24, rgba(10,15,30,0.94) 38%)`,
-                padding: '10px 22px',
+                border: `3.5px solid ${revelado ? cor : 'rgba(255,255,255,0.16)'}`,
+                background: revelado ? `linear-gradient(90deg, ${cor}24, rgba(10,15,30,0.94) 38%)` : 'rgba(14,10,28,0.55)',
+                padding: '9px 22px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 18,
-                opacity: ent * (foco ? 1 : 0.62),
-                transform: `translateX(${(1 - ent) * -120}px) scale(${foco ? 1.03 : 0.97})`,
+                opacity: !revelado ? 0.22 : foco ? 1 : 0.88,
+                transform: revelado ? `translateX(${(1 - ent) * -40}px) scale(${foco ? 1.02 : 0.99})` : 'scale(0.98)',
                 boxShadow: foco ? `0 0 ${22 + 18 * pulsoP}px ${cor}aa` : undefined,
               }}
             >
               {l.quem ? (
-                <CabecaIA id={l.quem} size={foco ? 84 : 66} f={f} borda={cor} lider={i === 0} elencoMap={elencoMap} />
+                <CabecaIA id={l.quem} size={foco ? 80 : 66} f={f} borda={revelado ? cor : '#475569'} lider={i === 0} elencoMap={elencoMap} />
               ) : null}
               <div style={{width: 280, flex: 'none'}}>
-                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: cor, lineHeight: 1.08, ...CONTORNO(2)}}>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 23, color: revelado ? cor : '#94a3b8', lineHeight: 1.08, ...CONTORNO(2)}}>
                   {l.rotulo}
                 </div>
                 {l.quem ? (
-                  <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#94a3b8', marginTop: 2}}>
-                    {getIA(l.quem, elencoMap).apelido.toUpperCase()}
+                  <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 15, color: '#e2e8f0', marginTop: 2}}>
+                    {revelado ? getIA(l.quem, elencoMap).apelido.toUpperCase() : 'EM SEGUIDA'}
                   </div>
                 ) : null}
               </div>
-              <div style={{flex: 1, textAlign: 'right', fontFamily: FONTE, fontWeight: 800, fontSize: l.valor.length > 52 ? 22 : 26, color: '#f8fafc', lineHeight: 1.18}}>
-                {l.valor}
+              <div style={{flex: 1, textAlign: 'right', fontFamily: FONTE, fontWeight: 800, fontSize: l.valor.length > 52 ? 22 : 25, color: revelado ? '#f8fafc' : '#64748b', lineHeight: 1.18}}>
+                {revelado ? l.valor : 'Prêmio desbloqueando na sequência...'}
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Card Destaque da Premiada Atual em Z3-D enquanto !temOverlayZ3D */}
+      {!temOverlayZ3D && linhaAtual ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: 1368,
+            top: 194,
+            width: 476,
+            height: 526,
+            ...PAINEL,
+            border: `4px solid ${corAtual}`,
+            background: `linear-gradient(180deg, ${corAtual}28, rgba(16,8,30,0.96))`,
+            padding: '22px 24px',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            textAlign: 'center',
+            boxShadow: `0 18px 46px rgba(0,0,0,0.75), 0 0 28px ${corAtual}44`,
+          }}
+        >
+          <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 15, color: '#090d1a', background: corAtual, borderRadius: 10, padding: '5px 16px', letterSpacing: 1.3}}>
+            {linhaAtual.rotulo.toUpperCase()}
+          </div>
+          {iaAtual ? (
+            <div style={{position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+              <div style={{position: 'absolute', width: 240, height: 240, borderRadius: '50%', background: `radial-gradient(circle, ${corAtual}44 0%, transparent 70%)`}} />
+              <AvatarParedao id={iaAtual.id} size={210} f={f} lider={atual === 0} humor="vitorioso" elencoMap={elencoMap} />
+            </div>
+          ) : null}
+          <div>
+            {iaAtual ? (
+              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fff', lineHeight: 1.05, ...CONTORNO(3)}}>
+                {iaAtual.apelido.toUpperCase()}
+              </div>
+            ) : null}
+            <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 20, color: '#f1f5f9', lineHeight: 1.26, marginTop: 8}}>
+              {linhaAtual.valor}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </AbsoluteFill>
   );
 };

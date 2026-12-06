@@ -63,7 +63,11 @@ const Item: React.FC<{c: Comentario; i: number; idade: number}> = ({c, i, idade}
 };
 
 // folha de comentários centralizada; cada comentário novo entra no topo, empurrando os anteriores pra baixo
-export const AU2Comentarios: React.FC<{comentarios: Comentario[]; passo?: number}> = ({comentarios, passo = 40}) => {
+export const AU2Comentarios: React.FC<{comentarios: Comentario[]; passo?: number; embutido?: boolean}> = ({
+  comentarios,
+  passo = 40,
+  embutido = false,
+}) => {
   const [h] = useState(() => delayRender('fontes'));
   useEffect(() => {
     fontsReady.then(() => continueRender(h));
@@ -75,8 +79,8 @@ export const AU2Comentarios: React.FC<{comentarios: Comentario[]; passo?: number
   const visiveis = comentarios.map((c, i) => ({c, i, d: f - i * passo})).filter((x) => x.d >= 0);
   const entrada = spring({frame: f, fps, config: {damping: 18, stiffness: 120}});
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #2a2f3d 0%, #0d0f15 80%)', alignItems: 'center'}}>
-      <div style={{position: 'relative', marginTop: 60 + (1 - entrada) * 900, width: 1100, height: 1020, background: '#fff', borderRadius: '34px 34px 0 0', overflow: 'hidden', boxShadow: '0 30px 80px #000c'}}>
+    <AbsoluteFill style={{background: embutido ? 'transparent' : 'radial-gradient(circle at 50% 40%, #2a2f3d 0%, #0d0f15 80%)', alignItems: 'center'}}>
+      <div style={{position: 'relative', marginTop: (embutido ? 96 : 60) + (1 - entrada) * 700, width: 1100, height: embutido ? 740 : 1020, background: '#fff', borderRadius: embutido ? 28 : '34px 34px 0 0', overflow: 'hidden', boxShadow: '0 30px 80px #000c'}}>
         <div style={{display: 'flex', justifyContent: 'center', paddingTop: 16}}><div style={{width: 80, height: 8, borderRadius: 4, background: '#ccc'}} /></div>
         <div style={{display: 'flex', alignItems: 'center', padding: '22px 34px 18px', fontFamily: ROBOTO, fontWeight: 700, fontSize: 44, color: '#0f0f0f'}}>
           Comentários

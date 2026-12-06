@@ -111,13 +111,13 @@ const CenaParedaoView: React.FC<{
   const v = c.visual;
   const dur = Math.max(1, c.dur || 1);
 
-  // Micro-impacto (soco/tremor) quando entra selo, meme, numero ou var
+  // Micro-impacto (soco <= 0.02 + tremor) quando entra selo, meme, numero ou var
   let soco = 0;
   let tremor = 0;
   for (const o of over) {
     const d = f - o.at;
     if (d >= 0 && d < 10 && (o.tipo === 'selo' || o.tipo === 'meme' || o.tipo === 'numero' || o.tipo === 'var')) {
-      soco = Math.max(soco, 0.032 * (1 - d / 10));
+      soco = Math.max(soco, 0.02 * (1 - d / 10));
     }
     if (d >= 0 && d < 12 && (o.tipo === 'numero' || o.tipo === 'var')) {
       tremor = Math.max(tremor, 7 * (1 - d / 12));
@@ -127,10 +127,10 @@ const CenaParedaoView: React.FC<{
   // Reacao: soco curto de camera quando alguem comeca a falar
   for (const o of over) {
     const d = f - o.at;
-    if (o.tipo === 'fala' && d >= 0 && d < 9) soco = Math.max(soco, 0.022 * (1 - d / 9));
+    if (o.tipo === 'fala' && d >= 0 && d < 9) soco = Math.max(soco, 0.016 * (1 - d / 9));
   }
 
-  // Deriva lenta continua (+9% zoom + passeio) obrigatoria em TODAS as cenas
+  // Deriva lenta continua (+4% zoom + passeio seguro) obrigatoria em TODAS as cenas
   const deriva = derivaCena(f, dur, idx);
 
   // Provas: overlays da revelacao (ate a saida do cartao da vencedora) vao para a faixa de baixo
@@ -184,7 +184,7 @@ const CenaParedaoView: React.FC<{
         : v.finalista ?? null
       : null;
 
-  // Detecta se Z3-D tem overlay ativo durante um VarModal (para evitar colisao com Z5)
+  // Detecta se Z3-D / Z3-E tem overlay ativo e se QuadroVotos esta aberto no Confessionario
   const temOverlayZ3DAgora = over.some(
     (o) =>
       (o.tipo === 'meme' || o.tipo === 'selo' || o.tipo === 'numero') &&
@@ -192,17 +192,29 @@ const CenaParedaoView: React.FC<{
       f < o.at + o.dur &&
       (v?.tipo === 'arena' || v?.tipo === 'casa' || v?.tipo === 'premios'),
   );
+  const temOverlayZ3EAgora = over.some(
+    (o) =>
+      (o.tipo === 'meme' || o.tipo === 'selo' || o.tipo === 'numero') &&
+      f >= o.at &&
+      f < o.at + o.dur &&
+      v?.tipo === 'confessionario',
+  );
+  const votosAtivo = over.find((o) => o.tipo === 'votos' && f >= o.at && f < o.at + o.dur) ?? null;
+  const temQuadroVotosAgora = Boolean(votosAtivo);
+  const quadroFade = votosAtivo
+    ? Math.max(0, Math.min(1, interpolate(f, [votosAtivo.at, votosAtivo.at + 8], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})))
+    : 1;
 
   // Flash sutil na entrada se nao houver transicao dedicada
   const flashEntrada = c.entrada ? 0 : interpolate(f, [0, 5], [0.35, 0], {extrapolateRight: 'clamp'});
 
   return (
     <AbsoluteFill style={{background: '#050814', overflow: 'hidden'}}>
-      {/* Camada do cenario com deriva continua (+9% zoom + passeio) + impacto */}
+      {/* Camada do cenario com deriva continua (+4% zoom + passeio) + impacto */}
       <AbsoluteFill
         style={{
           transform: `${tremor ? `translate(${(Math.sin(f * 2.6) * tremor).toFixed(2)}px, ${(Math.cos(f * 3.1) * tremor).toFixed(2)}px) ` : ''}${deriva.transform} scale(${(1 + soco).toFixed(4)})`,
-          transformOrigin: '50% 48%',
+          transformOrigin: '50% 42%',
         }}
       >
         <FundoTV tema={v?.tipo ?? 'casa'} f={f} />
@@ -225,20 +237,39 @@ const CenaParedaoView: React.FC<{
             trocaIdade={trocaIdade}
             falandoIa={falandoIa}
             pensandoIa={pensandoIa}
+            temQuadroVotos={temQuadroVotosAgora}
+            quadroFade={quadroFade}
+            temOverlayZ3E={temOverlayZ3EAgora}
             elencoMap={elencoMap}
           />
         ) : v?.tipo === 'arena' ? (
-          <ArenaProvas visual={v} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} turnos={falasPensa.map((o) => ({ia: o.ia, at: o.at, dur: o.dur, tipo: o.tipo}))} />
+          <ArenaProvas
+            visual={v}
+            f={f}
+            dur={dur}
+            falandoIa={falandoIa}
+            elencoMap={elencoMap}
+            turnos={falasPensa.map((o) => ({ia: o.ia, at: o.at, dur: o.dur, tipo: o.tipo}))}
+            temOverlayZ3D={temOverlayZ3DAgora}
+          />
         ) : v?.tipo === 'palco' ? (
           <PalcoParedao visual={v} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} />
         ) : v?.tipo === 'juri' ? (
-          <JuriVAR visual={v} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} />
+          <JuriVAR
+            visual={v}
+            f={f}
+            dur={dur}
+            falandoIa={falandoIa}
+            elencoMap={elencoMap}
+            turnos={falasPensa.map((o) => ({ia: o.ia, at: o.at, dur: o.dur, tipo: o.tipo}))}
+            modoAbertura={c.id === 'a1_climax' || Boolean(v.modoAbertura)}
+          />
         ) : v?.tipo === 'elenco' ? (
           <TelaElenco visual={v} f={f} dur={dur} elenco={elenco} elencoMap={elencoMap} />
         ) : v?.tipo === 'comentarios' ? (
           <TelaComentarios visual={v} f={f} dur={dur} elencoMap={elencoMap} />
         ) : v?.tipo === 'premios' ? (
-          <TelaPremios visual={v} f={f} dur={dur} elencoMap={elencoMap} />
+          <TelaPremios visual={v} f={f} dur={dur} elencoMap={elencoMap} temOverlayZ3D={temOverlayZ3DAgora} />
         ) : (
           <AbsoluteFill />
         )}
@@ -341,7 +372,7 @@ const CenaParedaoView: React.FC<{
         if (o.tipo === 'votos') {
           const boxV =
             v?.tipo === 'confessionario'
-              ? {left: 580, top: 132, width: 1284, height: 604}
+              ? {left: 596, top: 140, width: 1252, height: 584}
               : {left: 300, top: 132, width: 1320, height: 604};
           return (
             <Sequence key={`ov_${i}`} from={o.at} durationInFrames={o.dur}>

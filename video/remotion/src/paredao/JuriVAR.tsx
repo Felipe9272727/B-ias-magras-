@@ -8,14 +8,15 @@
 // ZERO emojis.
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
+import type {TurnoCasa} from './CasaSet';
 import {AvatarParedao, CabecaIA, IconeBalanca, IconeVAR} from './AvataresParedao';
 import {cl, CONTORNO, ElencoIA, FONTE, FONTE_MONO, getIA, JURADAS_ORDEM, PAINEL, type VisualJuri} from './tipos';
 
 const VOO = 22;
-// Centro aproximado de cada assento da bancada e das finalistas (coordenadas 1920x1080)
-const assentoX = (i: number) => 183 + i * (211.7 + 12) + 106;
+// Centro aproximado de cada assento da bancada e do placar central (coordenadas 1920x1080)
+const assentoX = (i: number) => 180 + i * 224.57 + 106.3;
 const ASSENTO_Y = 262;
-const ALVO_VOTO: Record<string, {x: number; y: number}> = {luna: {x: 563, y: 540}, deepseek: {x: 1357, y: 540}};
+const ALVO_VOTO: Record<string, {x: number; y: number}> = {luna: {x: 892, y: 530}, deepseek: {x: 1028, y: 530}};
 
 export const JuriVAR: React.FC<{
   visual: VisualJuri;
@@ -23,22 +24,39 @@ export const JuriVAR: React.FC<{
   dur: number;
   falandoIa?: string | null;
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, falandoIa, elencoMap}) => {
+  turnos?: TurnoCasa[];
+  modoAbertura?: boolean;
+}> = ({visual, f, falandoIa, elencoMap, turnos = [], modoAbertura = false}) => {
   const {fps} = useVideoConfig();
+  const ehAbertura = Boolean(visual.modoAbertura) || modoAbertura;
+  const placar = visual.placar_final ?? {};
+  const votos = Array.isArray(visual.votos) ? visual.votos : [];
+
+  const primeiroTurnoAt = turnos.length ? Math.min(...turnos.map((t) => t.at)) : null;
+  const ultimoTurnoJurada = [...turnos].filter((t) => t.at <= f && JURADAS_ORDEM.includes(t.ia)).pop() ?? null;
+  const votoPendenteJurada = ultimoTurnoJurada
+    ? votos.find((v) => v.jurada === ultimoTurnoJurada.ia && f < v.at + VOO)
+    : null;
   const juradaFoco =
     falandoIa && JURADAS_ORDEM.includes(falandoIa)
       ? falandoIa
-      : visual.jurada || null;
+      : primeiroTurnoAt !== null
+        ? f < primeiroTurnoAt
+          ? null
+          : votoPendenteJurada
+            ? votoPendenteJurada.jurada
+            : null
+        : visual.jurada || null;
   const finalistaFoco =
     falandoIa === 'luna' || falandoIa === 'deepseek'
       ? falandoIa
       : visual.finalista || null;
 
-  const placar = visual.placar_final ?? {};
-  const votos = Array.isArray(visual.votos) ? visual.votos : [];
   const chegados = votos.filter((v) => f >= v.at + VOO);
   const ptsLuna = votos.length ? chegados.filter((v) => v.voto === 'luna').length : typeof placar.luna === 'number' ? placar.luna : 0;
   const ptsDeep = votos.length ? chegados.filter((v) => v.voto === 'deepseek').length : typeof placar.deepseek === 'number' ? placar.deepseek : 0;
+  const maioriaLuna = !ehAbertura && ptsLuna >= 4;
+  const maioriaDeep = !ehAbertura && ptsDeep >= 4;
   const popDe = (quem: string) => {
     const ts = chegados.filter((v) => v.voto === quem).map((v) => v.at + VOO);
     if (!ts.length) return 1;
@@ -49,18 +67,37 @@ export const JuriVAR: React.FC<{
   const popDeep = popDe('deepseek');
   const votoDe = (id: string) => chegados.find((v) => v.jurada === id)?.voto ?? null;
   const balanco = Math.sin(f / 40) * 36 * interpolate(f, [0, 30], [0.3, 1], cl);
-  const varAtivo = Boolean(visual.var_ativo);
+  const varAtivo = Boolean(visual.var_ativo) || ehAbertura;
+  const climaForense = varAtivo && !ehAbertura;
   const pulso = 0.55 + 0.45 * Math.sin(f / 6);
 
   const luna = getIA('luna', elencoMap);
   const deepseek = getIA('deepseek', elencoMap);
+  const idxJuradaAtiva = juradaFoco ? JURADAS_ORDEM.indexOf(juradaFoco) : -1;
 
   return (
     <AbsoluteFill style={{background: 'transparent'}}>
+      {/* Vinheta climatica: forense vermelha na acareacao vs dourado na votacao */}
+      {climaForense ? (
+        <AbsoluteFill
+          style={{
+            background: 'radial-gradient(ellipse at 50% 50%, transparent 48%, rgba(153,27,27,0.22) 100%)',
+            pointerEvents: 'none',
+          }}
+        />
+      ) : !varAtivo ? (
+        <AbsoluteFill
+          style={{
+            background: 'radial-gradient(ellipse at 50% 25%, rgba(251,191,36,0.10) 0%, transparent 65%)',
+            pointerEvents: 'none',
+          }}
+        />
+      ) : null}
+
       {/* Colunas de luz de tribunal/estudio */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, opacity: 0.25, pointerEvents: 'none'}}>
-        <polygon points={`480,0 680,0 ${780 + balanco},760 ${360 + balanco},760`} fill={luna.cor} opacity={finalistaFoco === 'luna' ? 0.34 : 0.14} />
-        <polygon points={`1240,0 1440,0 ${1560 - balanco},760 ${1140 - balanco},760`} fill={deepseek.cor} opacity={finalistaFoco === 'deepseek' ? 0.34 : 0.14} />
+        <polygon points={`480,0 680,0 ${780 + balanco},760 ${360 + balanco},760`} fill={varAtivo ? luna.cor : '#fbbf24'} opacity={finalistaFoco === 'luna' ? 0.34 : 0.14} />
+        <polygon points={`1240,0 1440,0 ${1560 - balanco},760 ${1140 - balanco},760`} fill={varAtivo ? deepseek.cor : '#f59e0b'} opacity={finalistaFoco === 'deepseek' ? 0.34 : 0.14} />
       </svg>
 
       {/* BANCADA DAS 7 JURADAS ELIMINADAS — y: 122..354 */}
@@ -72,7 +109,7 @@ export const JuriVAR: React.FC<{
           width: 1600,
           height: 230,
           ...PAINEL,
-          border: '3px solid rgba(251,191,36,0.45)',
+          border: `3px solid ${climaForense ? 'rgba(239,68,68,0.65)' : 'rgba(251,191,36,0.55)'}`,
           background: 'linear-gradient(180deg, rgba(44,18,70,0.94), rgba(22,8,36,0.96))',
           padding: '10px 20px 14px',
           boxSizing: 'border-box',
@@ -85,16 +122,16 @@ export const JuriVAR: React.FC<{
           <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
             <IconeBalanca size={22} cor="#fbbf24" />
             <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 19, color: '#fef08a', letterSpacing: 1.8}}>
-              BANCADA DO JÚRI · 7 ELIMINADAS DECIDEM A CAMPEÃ
+              {ehAbertura ? 'TRIBUNAL FINAL · PROVA REAL DO VAR' : 'BANCADA DO JÚRI · 7 ELIMINADAS DECIDEM A CAMPEÃ'}
             </span>
           </div>
           {varAtivo ? (
-            <span style={{display: 'inline-flex', alignItems: 'center', gap: 7, fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#fecaca', background: 'rgba(220,38,38,0.26)', border: '2px solid #ef4444', borderRadius: 8, padding: '2px 10px'}}>
+            <span style={{display: 'inline-flex', alignItems: 'center', gap: 7, fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#fecaca', background: 'rgba(220,38,38,0.26)', border: '2px solid #ef4444', borderRadius: 8, padding: '2px 10px'}}>
               <IconeVAR size={16} cor="#f87171" />
               <span>VAR LIBERADO</span>
             </span>
           ) : (
-            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#93c5fd', background: 'rgba(56,189,248,0.16)', borderRadius: 8, padding: '2px 10px'}}>
+            <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#fde68a', background: 'rgba(251,191,36,0.18)', border: '1.5px solid #fbbf24', borderRadius: 8, padding: '2px 10px'}}>
               VOTAÇÃO ABERTA
             </span>
           )}
@@ -128,20 +165,20 @@ export const JuriVAR: React.FC<{
                 }}
               >
                 {fala ? (
-                  <div style={{position: 'absolute', top: -11, background: '#fde047', color: '#090d1a', fontFamily: FONTE, fontWeight: 900, fontSize: 10, letterSpacing: 1, borderRadius: 6, padding: '1px 7px'}}>
+                  <div style={{position: 'absolute', top: -13, background: '#fde047', color: '#090d1a', fontFamily: FONTE, fontWeight: 900, fontSize: 13, letterSpacing: 1, borderRadius: 6, padding: '1px 8px'}}>
                     NO AR
                   </div>
                 ) : null}
                 <CabecaIA id={id} size={ativa ? 74 : 64} f={f} borda={ativa ? '#fde047' : ia.cor} humor={fala ? 'falando' : 'desconfiado'} elencoMap={elencoMap} />
-                <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 16, color: ativa ? '#fef08a' : '#fff', lineHeight: 1.05}}>
+                <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: ativa ? '#fef08a' : '#fff', lineHeight: 1.05}}>
                   {ia.apelido}
                 </span>
                 {votoDe(id) ? (
-                  <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 12, color: '#0b1020', background: votoDe(id) === 'luna' ? luna.cor : deepseek.cor, borderRadius: 6, padding: '0 7px', letterSpacing: 0.6}}>
+                  <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 14, color: '#0b1020', background: votoDe(id) === 'luna' ? luna.cor : deepseek.cor, borderRadius: 6, padding: '0 7px', letterSpacing: 0.4}}>
                     VOTOU {votoDe(id) === 'luna' ? 'LUNA' : 'DEEPSEEK'}
                   </span>
                 ) : (
-                  <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 10, color: '#94a3b8'}}>
+                  <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#cbd5e1'}}>
                     JURADA #{i + 1}
                   </span>
                 )}
@@ -151,23 +188,51 @@ export const JuriVAR: React.FC<{
         </div>
       </div>
 
-      {/* AREA CENTRAL DAS FINALISTAS + PLACAR — rigorosamente em x: 360..1560, y: 378..735 */}
+      {/* Arco tracejado vermelho ligando jurada acusadora a finalista confrontada na acareacao */}
+      {climaForense && idxJuradaAtiva >= 0 && finalistaFoco ? (
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, zIndex: 12, pointerEvents: 'none'}}>
+          <defs>
+            <marker id="jv_r" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#ef4444" />
+            </marker>
+          </defs>
+          {(() => {
+            const xIni = assentoX(idxJuradaAtiva);
+            const xFim = finalistaFoco === 'luna' ? 570 : 1350;
+            const dArc = `M ${xIni} 352 Q ${(xIni + xFim) / 2} 364 ${xFim} 382`;
+            return (
+              <path
+                d={dArc}
+                fill="none"
+                stroke="#ef4444"
+                strokeWidth={5}
+                strokeDasharray="10 7"
+                strokeDashoffset={-(f * 1.6) % 34}
+                markerEnd="url(#jv_r)"
+              />
+            );
+          })()}
+        </svg>
+      ) : null}
+
+      {/* AREA CENTRAL DAS FINALISTAS + PLACAR — x: 390..1530, y: 378..734 (folga de 54px p/ Z3-E/D) */}
       <div
         style={{
           position: 'absolute',
-          left: 360,
+          left: 390,
           top: 378,
-          width: 1200,
+          width: 1140,
           height: 356,
           display: 'flex',
           alignItems: 'stretch',
           justifyContent: 'space-between',
-          gap: 24,
+          gap: 18,
         }}
       >
         {/* Finalista Esquerda: LUNA */}
         {(() => {
           const foco = finalistaFoco === 'luna';
+          const apagada = climaForense && finalistaFoco !== null && !foco;
           const fala = falandoIa === 'luna';
           return (
             <div
@@ -178,21 +243,23 @@ export const JuriVAR: React.FC<{
                 background: foco
                   ? 'linear-gradient(180deg, rgba(54,83,20,0.65), rgba(22,10,36,0.96))'
                   : 'linear-gradient(180deg, rgba(20,30,48,0.9), rgba(20,8,34,0.95))',
-                padding: '14px 18px',
+                padding: '14px 16px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 boxShadow: foco ? `0 0 ${26 + pulso * 14}px ${luna.cor}66` : '0 14px 32px rgba(0,0,0,0.55)',
                 transform: `scale(${foco ? 1.03 : 0.98})`,
+                opacity: apagada ? 0.56 : 1,
+                filter: apagada ? 'brightness(0.65)' : undefined,
               }}
             >
-              <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#bef264', letterSpacing: 1.4}}>
-                FINALISTA · 2 MENTIRAS NO VAR
+              <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 16, color: '#bef264', letterSpacing: 1}}>
+                {ehAbertura ? 'NO BANCO DOS RÉUS · VAR' : 'FINALISTA · 2 MENTIRAS NO VAR'}
               </span>
-              <AvatarParedao id="luna" size={186} f={f} falando={fala} humor={fala ? 'falando' : foco ? 'desconfiado' : 'neutro'} elencoMap={elencoMap} />
+              <AvatarParedao id="luna" size={182} f={f} falando={fala} humor={fala ? 'falando' : foco ? 'desconfiado' : 'neutro'} elencoMap={elencoMap} />
               <div style={{textAlign: 'center'}}>
-                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 36, color: '#fff', lineHeight: 1, ...CONTORNO(4)}}>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fff', lineHeight: 1, ...CONTORNO(4)}}>
                   {luna.apelido.toUpperCase()}
                 </div>
                 <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 15, color: '#cbd5e1'}}>{luna.modelo}</div>
@@ -201,7 +268,7 @@ export const JuriVAR: React.FC<{
           );
         })()}
 
-        {/* Placar Central + Status VAR */}
+        {/* Placar Central + Status VAR / Corrida ate 4 votos */}
         <div
           style={{
             width: 340,
@@ -209,7 +276,7 @@ export const JuriVAR: React.FC<{
             ...PAINEL,
             border: `3.5px solid ${varAtivo ? '#ef4444' : '#fbbf24'}`,
             background: 'linear-gradient(180deg, rgba(16,22,42,0.96), rgba(7,10,22,0.98))',
-            padding: '18px 20px',
+            padding: '14px 18px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -218,49 +285,88 @@ export const JuriVAR: React.FC<{
           }}
         >
           <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 14, color: '#94a3b8', letterSpacing: 2}}>
-            PLACAR DO JÚRI
+            {ehAbertura ? 'ARQUIVO CONFIDENCIAL' : 'PLACAR DO JÚRI'}
           </div>
 
-          <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18}}>
-            <div>
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: luna.cor, lineHeight: 0.92, transform: `scale(${popLuna})`, ...CONTORNO(6)}}>
-                {ptsLuna}
+          {ehAbertura ? (
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 38, color: '#fde047', lineHeight: 1.05, ...CONTORNO(4)}}>
+                VAR DA TRAIÇÃO
               </div>
-              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#bef264', marginTop: 4}}>LUNA</div>
-            </div>
-            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 44, color: '#64748b'}}>x</span>
-            <div>
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 82, color: deepseek.cor, lineHeight: 0.92, transform: `scale(${popDeep})`, ...CONTORNO(6)}}>
-                {ptsDeep}
+              <div style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 18, color: '#fecaca', background: 'rgba(220,38,38,0.28)', border: '2px solid #ef4444', borderRadius: 10, padding: '6px 16px'}}>
+                PROVA REAL DO LOG
               </div>
-              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#93c5fd', marginTop: 4}}>DEEPSEEK</div>
             </div>
-          </div>
+          ) : (
+            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18}}>
+              <div>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 78, color: luna.cor, lineHeight: 0.92, transform: `scale(${popLuna})`, ...CONTORNO(6)}}>
+                  {ptsLuna}
+                </div>
+                <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#bef264', marginTop: 4}}>LUNA</div>
+              </div>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#64748b'}}>x</span>
+              <div>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 78, color: deepseek.cor, lineHeight: 0.92, transform: `scale(${popDeep})`, ...CONTORNO(6)}}>
+                  {ptsDeep}
+                </div>
+                <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 14, color: '#93c5fd', marginTop: 4}}>DEEPSEEK</div>
+              </div>
+            </div>
+          )}
+
+          {/* Barra dupla CORRIDA ATE 4 VOTOS no modo votacao */}
+          {!varAtivo && !ehAbertura ? (
+            <div style={{width: '100%', display: 'flex', flexDirection: 'column', gap: 6}}>
+              <div style={{display: 'flex', justifyContent: 'space-between', fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#fde68a'}}>
+                <span>CORRIDA ATÉ 4 VOTOS</span>
+                <span>{Math.max(ptsLuna, ptsDeep)}/4</span>
+              </div>
+              <div style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+                <div style={{flex: 1, height: 12, borderRadius: 6, background: '#0f172a', border: '1.5px solid rgba(255,255,255,0.2)', overflow: 'hidden'}}>
+                  <div style={{width: `${Math.min(100, (ptsLuna / 4) * 100)}%`, height: '100%', background: luna.cor}} />
+                </div>
+                <div style={{flex: 1, height: 12, borderRadius: 6, background: '#0f172a', border: '1.5px solid rgba(255,255,255,0.2)', overflow: 'hidden'}}>
+                  <div style={{width: `${Math.min(100, (ptsDeep / 4) * 100)}%`, height: '100%', background: deepseek.cor}} />
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
-              background: varAtivo ? 'rgba(220,38,38,0.22)' : 'rgba(251,191,36,0.16)',
-              border: `2px solid ${varAtivo ? '#ef4444' : '#fbbf24'}`,
+              background: varAtivo ? 'rgba(220,38,38,0.22)' : maioriaLuna || maioriaDeep ? 'rgba(132,204,22,0.28)' : 'rgba(251,191,36,0.16)',
+              border: `2px solid ${varAtivo ? '#ef4444' : maioriaLuna || maioriaDeep ? '#84cc16' : '#fbbf24'}`,
               borderRadius: 10,
-              padding: '6px 14px',
+              padding: '5px 14px',
               fontFamily: FONTE,
               fontWeight: 900,
               fontSize: 14,
-              color: varAtivo ? '#fecaca' : '#fef08a',
+              color: varAtivo ? '#fecaca' : maioriaLuna || maioriaDeep ? '#ecfccb' : '#fef08a',
               letterSpacing: 1.1,
+              transform: maioriaLuna || maioriaDeep ? `scale(${1 + 0.04 * pulso})` : undefined,
             }}
           >
             {varAtivo ? <IconeVAR size={18} cor="#f87171" /> : <IconeBalanca size={18} cor="#fbbf24" />}
-            <span>{varAtivo ? 'ACAREAÇÃO COM VAR' : 'MAIORIA DE 7 VOTOS'}</span>
+            <span>
+              {ehAbertura
+                ? 'ACAREAÇÃO DA FINAL'
+                : varAtivo
+                  ? 'ACAREAÇÃO COM VAR'
+                  : maioriaLuna || maioriaDeep
+                    ? `MAIORIA ATINGIDA! ${Math.max(ptsLuna, ptsDeep)}/7`
+                    : 'MAIORIA DE 7 VOTOS'}
+            </span>
           </div>
         </div>
 
         {/* Finalista Direita: DEEPSEEK */}
         {(() => {
           const foco = finalistaFoco === 'deepseek';
+          const apagada = climaForense && finalistaFoco !== null && !foco;
           const fala = falandoIa === 'deepseek';
           return (
             <div
@@ -271,21 +377,23 @@ export const JuriVAR: React.FC<{
                 background: foco
                   ? 'linear-gradient(180deg, rgba(30,58,138,0.65), rgba(22,10,36,0.96))'
                   : 'linear-gradient(180deg, rgba(20,30,48,0.9), rgba(20,8,34,0.95))',
-                padding: '14px 18px',
+                padding: '14px 16px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 boxShadow: foco ? `0 0 ${26 + pulso * 14}px rgba(239,68,68,0.55)` : '0 14px 32px rgba(0,0,0,0.55)',
                 transform: `scale(${foco ? 1.03 : 0.98})`,
+                opacity: apagada ? 0.56 : 1,
+                filter: apagada ? 'brightness(0.65)' : undefined,
               }}
             >
-              <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 13, color: '#fca5a5', letterSpacing: 1.4}}>
-                FINALISTA · 9 MENTIRAS NO VAR
+              <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 16, color: '#fca5a5', letterSpacing: 1}}>
+                {ehAbertura ? 'ACAREAÇÃO DA FINAL' : 'FINALISTA · 9 MENTIRAS NO VAR'}
               </span>
-              <AvatarParedao id="deepseek" size={186} f={f} falando={fala} humor={fala ? 'falando' : foco ? 'chocado' : 'desconfiado'} virado elencoMap={elencoMap} />
+              <AvatarParedao id="deepseek" size={182} f={f} falando={fala} humor={fala ? 'falando' : foco ? 'chocado' : 'desconfiado'} virado elencoMap={elencoMap} />
               <div style={{textAlign: 'center'}}>
-                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 36, color: '#fff', lineHeight: 1, ...CONTORNO(4)}}>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#fff', lineHeight: 1, ...CONTORNO(4)}}>
                   {deepseek.apelido.toUpperCase()}
                 </div>
                 <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 15, color: '#cbd5e1'}}>{deepseek.modelo}</div>
@@ -294,7 +402,7 @@ export const JuriVAR: React.FC<{
           );
         })()}
       </div>
-      {/* Votos voando do assento da jurada ate a finalista */}
+      {/* Votos voando do assento da jurada ate o Placar Central */}
       {votos.map((v, k) => {
         const d = f - v.at;
         if (d < 0 || d > VOO + 10) return null;
@@ -314,7 +422,7 @@ export const JuriVAR: React.FC<{
               <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#0b1020'}}>VOTO</span>
             </div>
             {flash > 0 ? (
-              <div style={{position: 'absolute', left: alvo.x - 210, top: alvo.y - 210, width: 420, height: 420, borderRadius: 210, border: `8px solid ${corV}`, transform: `scale(${1.4 - 0.6 * flash})`, opacity: flash, zIndex: 19}} />
+              <div style={{position: 'absolute', left: alvo.x - 140, top: alvo.y - 140, width: 280, height: 280, borderRadius: 140, border: `8px solid ${corV}`, transform: `scale(${1.35 - 0.55 * flash})`, opacity: flash, zIndex: 19}} />
             ) : null}
           </React.Fragment>
         );
@@ -323,12 +431,6 @@ export const JuriVAR: React.FC<{
       {/* Varredura vermelha do VAR */}
       {varAtivo ? (
         <div style={{position: 'absolute', left: 0, right: 0, top: ((f * 9) % 1240) - 80, height: 80, background: 'linear-gradient(180deg, rgba(239,68,68,0), rgba(239,68,68,0.16), rgba(239,68,68,0))', pointerEvents: 'none'}} />
-      ) : null}
-      {varAtivo ? (
-        <div style={{position: 'absolute', left: 40, top: 128, display: 'flex', alignItems: 'center', gap: 8, opacity: Math.floor(f / 15) % 2 === 0 ? 1 : 0.25}}>
-          <div style={{width: 18, height: 18, borderRadius: 9, background: '#ef4444', boxShadow: '0 0 12px #ef4444'}} />
-          <span style={{fontFamily: FONTE_MONO, fontWeight: 700, fontSize: 18, color: '#fecaca'}}>REC</span>
-        </div>
       ) : null}
     </AbsoluteFill>
   );

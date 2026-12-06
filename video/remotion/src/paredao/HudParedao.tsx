@@ -12,6 +12,7 @@ import {
   IconeAlerta,
   IconeCamera,
   IconeMicrofone,
+  IconeOlho,
   IconePensamento,
   IconeVAR,
 } from './AvataresParedao';
@@ -72,36 +73,36 @@ export function resolverSafeZones(
   }
 
   if (visualTipo === 'confessionario') {
-    // Safe Zone SEMPRE esquerda (Z3-E): x: 56..540, y: 145..560
+    // Safe Zone SEMPRE esquerda (Z3-E): x: 56..548 (width 492)
     const temTexto = Boolean(temSelo || temNumero);
     if (temMeme && temSelo && temNumero) {
       return {
-        numeroBox: {left: 56, top: 140, width: 484, height: 120},
-        seloBox: {left: 56, top: 268, width: 484, height: 96},
-        memeBox: {left: 56, top: 372, width: 484, height: 360},
+        numeroBox: {left: 56, top: 126, width: 492, height: 124},
+        seloBox: {left: 56, top: 262, width: 492, height: 84},
+        memeBox: {left: 56, top: 358, width: 492, height: 294},
         memeLado: 'left',
       };
     }
     if (temMeme && temTexto) {
       return {
-        seloBox: {left: 56, top: 145, width: 484, height: 118},
-        numeroBox: {left: 56, top: 145, width: 484, height: 128},
-        memeBox: {left: 56, top: 274, width: 484, height: 286},
+        seloBox: {left: 56, top: 140, width: 492, height: 118},
+        numeroBox: {left: 56, top: 140, width: 492, height: 128},
+        memeBox: {left: 56, top: 274, width: 492, height: 286},
         memeLado: 'left',
       };
     }
     if (temSelo && temNumero) {
       return {
-        numeroBox: {left: 56, top: 150, width: 484, height: 180},
-        seloBox: {left: 56, top: 348, width: 484, height: 160},
-        memeBox: {left: 56, top: 145, width: 484, height: 415},
+        numeroBox: {left: 56, top: 145, width: 492, height: 180},
+        seloBox: {left: 56, top: 342, width: 492, height: 160},
+        memeBox: {left: 56, top: 145, width: 492, height: 415},
         memeLado: 'left',
       };
     }
     return {
-      seloBox: {left: 56, top: 220, width: 484, height: 200},
-      numeroBox: {left: 56, top: 200, width: 484, height: 220},
-      memeBox: {left: 56, top: 148, width: 484, height: 410},
+      seloBox: {left: 56, top: 220, width: 492, height: 200},
+      numeroBox: {left: 56, top: 200, width: 492, height: 220},
+      memeBox: {left: 56, top: 148, width: 492, height: 410},
       memeLado: 'left',
     };
   }
@@ -163,15 +164,15 @@ export function resolverSafeZones(
   }
 
   if (visualTipo === 'juri') {
-    // Z3-E (x: 56..350, y: 365..705) e Z3-D (x: 1570..1864, y: 365..705)
+    // Z3-E (x: 56..336, y: 368..700) e Z3-D (x: 1584..1864, y: 368..700)
     // Quando fala/foco luna (esquerda) -> meme na direita (Z3-D); oposto para deepseek
     const memeNaDireita = finalistaFoco !== 'deepseek';
     const boxMeme: CaixaRet = memeNaDireita
-      ? {left: 1570, top: 368, width: 294, height: 332}
-      : {left: 56, top: 368, width: 294, height: 332};
+      ? {left: 1584, top: 368, width: 280, height: 332}
+      : {left: 56, top: 368, width: 280, height: 332};
     const boxTexto: CaixaRet = memeNaDireita
-      ? {left: 56, top: 368, width: 294, height: 332}
-      : {left: 1570, top: 368, width: 294, height: 332};
+      ? {left: 56, top: 368, width: 280, height: 332}
+      : {left: 1584, top: 368, width: 280, height: 332};
     return {
       memeBox: boxMeme,
       numeroBox: {...boxTexto, height: temSelo ? 160 : 320},
@@ -186,6 +187,16 @@ export function resolverSafeZones(
       numeroBox: {left: 160, top: 765, width: temSelo ? 760 : 1600, height: 225},
       seloBox: {left: temNumero ? 960 : 260, top: 795, width: temNumero ? 800 : 1400, height: 170},
       memeBox: {left: 1460, top: 145, width: 400, height: 340},
+      memeLado: 'right',
+    };
+  }
+
+  if (visualTipo === 'comentarios') {
+    // Abaixo do painel VOCES PEDIRAM (top: 132..420) na coluna direita (x: 1330..1848)
+    return {
+      numeroBox: {left: 1330, top: 442, width: 518, height: 92},
+      seloBox: {left: 1330, top: 442, width: 518, height: 92},
+      memeBox: {left: 1330, top: 544, width: 518, height: 220},
       memeLado: 'right',
     };
   }
@@ -352,7 +363,7 @@ export const BalaoParedao: React.FC<{
   const ent = spring({frame: f, fps, config: {damping: 14, stiffness: 170}});
   const sai = interpolate(f, [Math.max(0, dur - 6), Math.max(1, dur)], [1, 0], cl);
   const chars = Math.floor(
-    interpolate(f, [2, Math.max(8, Math.min(dur * 0.45, texto.length * 0.72))], [0, texto.length], cl),
+    interpolate(f, [2, Math.max(8, Math.min(dur * 0.25, texto.length * 0.42))], [0, texto.length], cl),
   );
   const ehPensa = tipo === 'pensa';
   const borda = ehPensa ? '#c084fc' : ia.cor;
@@ -455,29 +466,32 @@ export const VarModal: React.FC<{
   const ent = spring({frame: f, fps, config: {damping: 13, stiffness: 170}});
   const sai = interpolate(f, [Math.max(0, dur - 7), Math.max(1, dur)], [1, 0], cl);
   const chars = Math.floor(
-    interpolate(f, [4, Math.max(12, Math.min(dur * 0.55, texto.length * 0.45))], [0, texto.length], cl),
+    interpolate(f, [4, Math.max(10, Math.min(dur * 0.25, 22))], [0, texto.length], cl),
   );
   const pulso = 0.55 + 0.45 * Math.sin(f / 5);
   const left = deslocarEsquerda ? 340 : 460;
+  const visivel = texto.slice(0, chars);
+  const alvoMarker = 'mas seu alvo real era VOCÊ';
+  const idxMarker = texto.indexOf(alvoMarker);
 
   return (
     <AbsoluteFill style={{pointerEvents: 'none', zIndex: 48}}>
       {/* Fundo escurecido 45% (preserva Z4 baloes acima em zIndex 55) */}
       <AbsoluteFill style={{background: `rgba(12,4,20,${0.45 * ent * sai})`}} />
 
-      {/* Cartao VAR: x: 460..1460 (ou 340..1340 se Z3-D ocupado), y: 210..670 */}
+      {/* Cartao VAR: x: 460..1460 (ou 340..1340 se Z3-D ocupado), y: 265..655 (mantem bancada do Juri visivel) */}
       <div
         style={{
           position: 'absolute',
           left,
-          top: 210,
+          top: 265,
           width: 1000,
-          height: 460,
+          height: 390,
           borderRadius: 22,
           border: '5px solid #ef4444',
           background: 'linear-gradient(165deg, rgba(28,10,18,0.97) 0%, rgba(22,9,36,0.98) 60%, rgba(22,8,14,0.97) 100%)',
           boxShadow: `0 26px 70px rgba(0,0,0,0.85), 0 0 ${32 + pulso * 18}px rgba(239,68,68,0.6)`,
-          padding: '22px 28px',
+          padding: '18px 26px',
           boxSizing: 'border-box',
           display: 'flex',
           flexDirection: 'column',
@@ -547,15 +561,22 @@ export const VarModal: React.FC<{
             border: '2px solid rgba(255,255,255,0.18)',
             borderLeft: '6px solid #ef4444',
             borderRadius: 14,
-            padding: '16px 20px',
+            padding: '13px 18px',
             fontFamily: FONTE,
             fontWeight: 700,
-            fontSize: texto.length > 145 ? 23 : 27,
+            fontSize: texto.length > 145 ? 22 : 26,
             color: '#f8fafc',
-            lineHeight: 1.3,
+            lineHeight: 1.26,
           }}
         >
-          {texto.slice(0, chars)}
+          {idxMarker >= 0 && chars > idxMarker ? (
+            <>
+              {visivel.slice(0, idxMarker)}
+              <strong style={{color: '#fde047', fontWeight: 900}}>{visivel.slice(idxMarker)}</strong>
+            </>
+          ) : (
+            visivel
+          )}
         </div>
       </div>
     </AbsoluteFill>
@@ -633,7 +654,7 @@ export const SeloParedao: React.FC<{
   box: CaixaRet;
 }> = ({texto, cor = '#ef4444', dur, box}) => {
   const f = useCurrentFrame();
-  const ent = interpolate(f, [0, 6], [1.9, 1], cl);
+  const ent = interpolate(f, [0, 6], [1.24, 1], cl);
   const out = interpolate(f, [Math.max(0, dur - 6), Math.max(1, dur)], [1, 0], cl);
   const sheen = interpolate(f, [4, 22], [-35, 135], cl);
   const estreito = box.width < 380;
@@ -644,11 +665,11 @@ export const SeloParedao: React.FC<{
       : 24
     : estreito
       ? texto.length > 22
-        ? 22
-        : 28
+        ? 20
+        : 24
       : texto.length > 28
-        ? 26
-        : 34;
+        ? 24
+        : 32;
 
   return (
     <div
@@ -669,7 +690,7 @@ export const SeloParedao: React.FC<{
         style={{
           position: 'relative',
           overflow: 'hidden',
-          maxWidth: box.width - 12,
+          maxWidth: box.width - 16,
           fontFamily: FONTE,
           fontWeight: 900,
           fontSize: fs,
@@ -708,19 +729,21 @@ export const NumeroParedao: React.FC<{
   box: CaixaRet;
 }> = ({texto, sub, dur, box}) => {
   const f = useCurrentFrame();
-  const ent = interpolate(f, [0, 7], [1.75, 1], cl);
+  const ent = interpolate(f, [0, 7], [1.24, 1], cl);
   const out = interpolate(f, [Math.max(0, dur - 7), Math.max(1, dur)], [1, 0], cl);
   const estreito = box.width < 380;
   const raso = box.height < 110;
   const fsMain = raso
     ? 30
-    : estreito
-      ? texto.length > 14
-        ? 30
-        : 44
-      : texto.length > 18
-        ? 38
-        : 54;
+    : box.height <= 130 && texto.length > 14
+      ? 32
+      : estreito
+        ? texto.length > 14
+          ? 28
+          : 38
+        : texto.length > 18
+          ? 38
+          : 54;
 
   return (
     <div
@@ -740,7 +763,7 @@ export const NumeroParedao: React.FC<{
       <div
         style={{
           ...PAINEL,
-          maxWidth: box.width - 10,
+          maxWidth: box.width - 16,
           border: '4px solid #fde047',
           background: 'linear-gradient(180deg, rgba(16,24,48,0.95), rgba(7,10,24,0.97))',
           padding: raso ? '8px 18px' : '14px 22px',
@@ -809,12 +832,12 @@ export const CartaoCapitulo: React.FC<{titulo: string; sub?: string | null; dur:
   );
 };
 
-// ---------- Transicoes do Reality (corte no quadro 14 de 28) ----------
-export const DUR_TRANS_PAREDAO = 28;
+// ---------- Transicoes do Reality (corte no quadro 10 de 20) ----------
+export const DUR_TRANS_PAREDAO = 20;
 
 export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> = ({tipo}) => {
   const f = useCurrentFrame();
-  const k = f <= 14 ? interpolate(f, [0, 11], [0, 1], cl) : interpolate(f, [17, 28], [1, 0], cl);
+  const k = f <= 10 ? interpolate(f, [0, 8], [0, 1], cl) : interpolate(f, [12, 20], [1, 0], cl);
   const e = k * k * (3 - 2 * k);
 
   if (tipo === 'sirene') {
@@ -892,7 +915,6 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
             inset: 0,
             background: 'linear-gradient(135deg, #0b1630, #1e1b4b)',
             transform: `scaleY(${e})`,
-            opacity: e,
             borderTop: '8px solid #38bdf8',
             borderBottom: '8px solid #38bdf8',
           }}
@@ -908,6 +930,7 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
   }
 
   if (tipo === 'porta') {
+    const logoOp = f >= 9 && f <= 11 ? 1 : e;
     return (
       <AbsoluteFill style={{overflow: 'hidden', pointerEvents: 'none', zIndex: 90}}>
         <div
@@ -934,6 +957,25 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
             transform: `translateX(${(1 - e) * 970}px)`,
           }}
         />
+        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, opacity: logoOp}}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 16,
+              background: 'rgba(15,23,42,0.92)',
+              border: '4px solid #38bdf8',
+              borderRadius: 22,
+              padding: '16px 36px',
+              boxShadow: '0 0 42px rgba(56,189,248,0.45)',
+            }}
+          >
+            <IconeOlho size={64} cor="#38bdf8" />
+            <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 64, color: '#f8fafc', letterSpacing: 3, ...CONTORNO(8)}}>
+              PAREDÃO DAS IAS
+            </span>
+          </div>
+        </div>
       </AbsoluteFill>
     );
   }
@@ -951,7 +993,7 @@ export const TransicaoParedao: React.FC<{tipo: TipoTransicaoParedao | string}> =
           background: 'linear-gradient(125deg, #0f172a, #1d4ed8)',
           borderLeft: '10px solid #fde047',
           borderRight: '10px solid #fde047',
-          transform: `translateX(${(f <= 14 ? 1 - e : -(1 - e)) * 2360}px) skewX(-12deg)`,
+          transform: `translateX(${(f <= 10 ? 1 - e : -(1 - e)) * 2360}px) skewX(-12deg)`,
           opacity: 0.96,
         }}
       />
