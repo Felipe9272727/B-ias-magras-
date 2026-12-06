@@ -7,6 +7,7 @@
 // ZERO emojis.
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
+import {ProvaJogo} from './ProvaJogo';
 import {
   AvatarParedao,
   CabecaIA,
@@ -614,7 +615,7 @@ const CONFETE = Array.from({length: 34}).map((_, i) => {
   };
   return {x: r(1) * 500, v: 4 + r(2) * 6, atraso: r(3) * 20, gira: r(4) * 20 - 10, cor: ['#ffc93c', '#ff5fa2', '#7dd3fc', '#4ade80', '#fff'][i % 5], w: 8 + r(5) * 8};
 });
-const CartaoVencedora: React.FC<{id: string; apelido: string; cor: string; dV: number; f: number; fps: number; elencoMap: Record<string, ElencoIA>}> = ({id, apelido, cor, dV, f, fps, elencoMap}) => {
+export const CartaoVencedora: React.FC<{id: string; apelido: string; cor: string; dV: number; f: number; fps: number; elencoMap: Record<string, ElencoIA>}> = ({id, apelido, cor, dV, f, fps, elencoMap}) => {
   const ent = spring({frame: dV, fps, config: {damping: 10, stiffness: 140}});
   const sai = interpolate(dV, [96, 111], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
@@ -684,7 +685,7 @@ export const ArenaProvas: React.FC<{
           elencoMap={elencoMap}
         />
       ) : (
-        <ArenaProvaView titulo={titulo} dados={dados as DadosArenaProva} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} revelaAt={visual.revela_at} />
+        <ProvaJogo titulo={titulo} dados={dados as never} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} revelaAt={visual.revela_at} />
       )}
     </AbsoluteFill>
   );
