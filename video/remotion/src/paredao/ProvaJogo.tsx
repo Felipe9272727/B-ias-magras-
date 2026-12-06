@@ -431,7 +431,7 @@ export const ProvaJogo: React.FC<{
         </div>
       ) : null}
       {naPausa ? (
-        <div style={{position: 'absolute', left: 0, right: modo === 'leilao' ? 120 : 0, top: modo === 'leilao' ? 170 : 300, display: 'flex', justifyContent: modo === 'leilao' ? 'flex-end' : 'center', zIndex: 20}}>
+        <div style={{position: 'absolute', left: 0, right: modo === 'leilao' ? 120 : 0, top: modo === 'leilao' ? 170 : 214, display: 'flex', justifyContent: modo === 'leilao' ? 'flex-end' : 'center', zIndex: 20}}>
           <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 52, color: '#fff', background: '#1a0b2e', border: '4px solid #ffc93c', borderRadius: 16, padding: '6px 30px', letterSpacing: 2, transform: `scale(${1 + 0.06 * Math.sin(f / 2.2)})`, ...CONTORNO(2)}}>{pausaTxt}</div>
         </div>
       ) : null}
