@@ -39,6 +39,7 @@ export function resolverSafeZones(
     temSelo?: boolean;
     temNumero?: boolean;
     temBalao?: boolean;
+    baixo?: boolean;
   },
 ): {memeBox: CaixaRet; seloBox: CaixaRet; numeroBox: CaixaRet; memeLado: 'left' | 'right'} {
   const {finalistaFoco, temMeme, temSelo, temNumero, temBalao} = opts;
@@ -102,6 +103,25 @@ export function resolverSafeZones(
       numeroBox: {left: 56, top: 200, width: 484, height: 220},
       memeBox: {left: 56, top: 148, width: 484, height: 410},
       memeLado: 'left',
+    };
+  }
+
+  if (visualTipo === 'arena' && opts.baixo) {
+    // Revelacao das provas: robos ocupam a largura toda; selo/meme/numero descem para a faixa livre de baixo
+    const temTexto = Boolean(temSelo || temNumero);
+    if (temMeme && temTexto) {
+      return {
+        numeroBox: {left: 300, top: 790, width: 900, height: 140},
+        seloBox: {left: 300, top: 800, width: 900, height: 120},
+        memeBox: {left: 1260, top: 745, width: 560, height: 280},
+        memeLado: 'right',
+      };
+    }
+    return {
+      seloBox: {left: 510, top: 800, width: 900, height: 120},
+      numeroBox: {left: 510, top: 790, width: 900, height: 140},
+      memeBox: {left: 680, top: 745, width: 560, height: 280},
+      memeLado: 'right',
     };
   }
 

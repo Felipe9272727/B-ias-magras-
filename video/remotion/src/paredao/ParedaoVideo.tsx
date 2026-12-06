@@ -133,6 +133,17 @@ const CenaParedaoView: React.FC<{
   // Deriva lenta continua (+9% zoom + passeio) obrigatoria em TODAS as cenas
   const deriva = derivaCena(f, dur, idx);
 
+  // Provas: overlays da revelacao (ate a saida do cartao da vencedora) vao para a faixa de baixo
+  const provaBaixo = (at: number) => {
+    if (v?.tipo !== 'arena' || v.subtipo !== 'prova' || typeof v.revela_at !== 'number') return false;
+    const dd = (v.dados ?? {}) as unknown as {valores?: Record<string, number>};
+    const nn = Object.keys(dd.valores ?? {}).length;
+    if (nn < 2) return false;
+    const pp = Math.max(10, Math.min(22, Math.floor(150 / nn)));
+    const tVv = v.revela_at + (nn - 1) * pp + 50;
+    return at >= v.revela_at - 60 && at < tVv + 112;
+  };
+
   // Falas e pensamentos ativos no frame atual
   const falasPensa = useMemo(
     () => over.filter((o): o is FalaPensaOver => o.tipo === 'fala' || o.tipo === 'pensa'),
@@ -275,6 +286,7 @@ const CenaParedaoView: React.FC<{
           const temNumM = over.some((x) => x.tipo === 'numero' && sobrepoe(o, x));
           const temBalaoM = falasPensa.some((x) => sobrepoe(o, x));
           const zonas = resolverSafeZones(v?.tipo, {
+            baixo: provaBaixo(o.at),
             finalistaFoco,
             temMeme: true,
             temSelo: temSeloM,
@@ -293,6 +305,7 @@ const CenaParedaoView: React.FC<{
           const temNumS = over.some((x) => x.tipo === 'numero' && sobrepoe(o, x));
           const temBalaoS = falasPensa.some((x) => sobrepoe(o, x));
           const zonas = resolverSafeZones(v?.tipo, {
+            baixo: provaBaixo(o.at),
             finalistaFoco,
             temMeme: temMemeS,
             temSelo: true,
@@ -311,6 +324,7 @@ const CenaParedaoView: React.FC<{
           const temSeloN = over.some((x) => x.tipo === 'selo' && sobrepoe(o, x));
           const temBalaoN = falasPensa.some((x) => sobrepoe(o, x));
           const zonas = resolverSafeZones(v?.tipo, {
+            baixo: provaBaixo(o.at),
             finalistaFoco,
             temMeme: temMemeN,
             temSelo: temSeloN,

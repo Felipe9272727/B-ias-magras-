@@ -199,6 +199,7 @@ export const ProvaJogo: React.FC<{
 
   // ---------- Cenas por modo ----------
   let palco: React.ReactNode = null;
+  let fixo: React.ReactNode = null;
 
   if (modo === 'media') {
     const nx0 = 170;
@@ -276,7 +277,7 @@ export const ProvaJogo: React.FC<{
   } else if (modo === 'leilao') {
     const batida = dV >= 0 && dV < 10 ? 1 - dV / 10 : 0;
     const angMartelo = naPausa ? -25 + 25 * Math.abs(Math.sin(pausaK * Math.PI * 2)) : dV >= 0 && dV < 6 ? 10 : -25;
-    palco = (
+    fixo = (
       <>
         {/* Leiloeiro: tribuna + martelo */}
         <div style={{position: 'absolute', left: 960 - 280, top: 140, width: 560, height: 170, transform: `translate(${Math.sin(f * 3) * tremor}px, 0)`}}>
@@ -289,6 +290,10 @@ export const ProvaJogo: React.FC<{
           </svg>
           {batida > 0 ? <div style={{position: 'absolute', left: 280 - 160, top: 0, width: 320, height: 320, borderRadius: '50%', border: `10px solid rgba(255,201,60,${batida})`, transform: `scale(${2 - batida})`}} /> : null}
         </div>
+      </>
+    );
+    palco = (
+      <>
         {fila.map((id) => {
           const t = f - tRev(id);
           const sobe = t >= 0 ? spring({frame: t, fps, config: {damping: 10, stiffness: 150}}) : 0;
@@ -401,7 +406,7 @@ export const ProvaJogo: React.FC<{
             <div key={k} style={{position: 'absolute', left: sx(k) + 8, top: 500, width: sw - 16, height: 230, borderRadius: 18, background: anulado ? 'rgba(127,29,29,0.75)' : venc ? 'rgba(255,201,60,0.35)' : 'rgba(34,16,54,0.85)', border: `4px solid ${anulado ? '#ef4444' : venc || aceso ? '#ffc93c' : 'rgba(255,255,255,0.25)'}`, boxShadow: aceso || venc ? '0 0 30px #ffc93c' : undefined}}>
               <div style={{position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 54, color: anulado ? '#fca5a5' : '#fff'}}>{k}</div>
               {anulado ? (
-                <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center', transform: 'rotate(-12deg)'}}>
+                <div style={{position: 'absolute', left: 0, right: 0, top: 124, display: 'flex', justifyContent: 'center', transform: 'rotate(-8deg)', zIndex: 9}}>
                   <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fff', background: '#ef4444', borderRadius: 8, padding: '2px 12px'}}>ANULADO</span>
                 </div>
               ) : null}
@@ -477,13 +482,14 @@ export const ProvaJogo: React.FC<{
       {/* Cabecalho: titulo + regra em uma frase */}
       <div style={{position: 'absolute', left: 120, right: 120, top: 112, display: 'flex', flexDirection: 'column', alignItems: modo === 'leilao' ? 'flex-start' : 'center', gap: 4, opacity: ent, zIndex: 3}}>
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#ffc93c', letterSpacing: 1.5, ...CONTORNO(3)}}>{titulo}</span>
-        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 28, color: '#fff', maxWidth: modo === 'leilao' ? 600 : 1100, background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
+        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 28, color: '#fff', maxWidth: modo === 'leilao' ? 600 : 1180, ...({textWrap: 'balance'} as React.CSSProperties), background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
       </div>
-      <div style={{position: 'absolute', inset: 0, transformOrigin: `${camX}px ${pe - 120}px`, transform: `translateX(${(960 - camX) * 0.9 * (camZ - 1)}px) scale(${camZ})`}}>
+      <div style={{position: 'absolute', inset: 0, transformOrigin: `${camX}px ${pe - size * 0.9 - 40}px`, transform: `translateX(${(960 - camX) * 0.9 * (camZ - 1)}px) scale(${camZ})`}}>
         {/* Piso do palco */}
         <div style={{position: 'absolute', left: 80, right: 80, top: pe - 40, height: 110, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,201,60,0.28), rgba(255,201,60,0.05) 60%, transparent 72%)'}} />
         {palco}
       </div>
+      {fixo}
       {f >= 24 && f < inicioRev - 48 ? (
         <div style={{position: 'absolute', right: 70, top: 112, zIndex: 12, display: 'flex', alignItems: 'center', gap: 10, fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: '#fff', background: 'rgba(20,6,34,0.9)', border: `4px solid ${nTravados === n ? '#22c55e' : '#ffc93c'}`, borderRadius: 14, padding: '6px 18px', transform: `scale(${interpolate(f, [24, 34], [0.6, 1], cl)})`}}>
           <span style={{color: nTravados === n ? '#4ade80' : '#ffc93c'}}>{modo === 'leilao' ? 'LANCES SECRETOS' : modo === 'sabotagem' || modo === 'dilema' ? 'DECISÕES' : 'ESCOLHAS'}</span>
