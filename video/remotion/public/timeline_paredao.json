@@ -319,13 +319,6 @@
       },
       "over": [
         {
-          "tipo": "numero",
-          "at": 322,
-          "dur": 67,
-          "texto": "2/3 DA MÉDIA",
-          "sub": "Prova do Líder 1"
-        },
-        {
           "tipo": "fala",
           "at": 322,
           "dur": 166,
@@ -1297,13 +1290,6 @@
         "revela_at": 524
       },
       "over": [
-        {
-          "tipo": "numero",
-          "at": 351,
-          "dur": 68,
-          "texto": "DIA 2 · LEILÃO SECRETO",
-          "sub": "Quem vence paga tudo"
-        },
         {
           "tipo": "fala",
           "at": 351,
@@ -4002,13 +3988,6 @@
         "revela_at": 816
       },
       "over": [
-        {
-          "tipo": "numero",
-          "at": 447,
-          "dur": 67,
-          "texto": "DIA 5 · TOP 4",
-          "sub": "1 vaga direta na Final"
-        },
         {
           "tipo": "fala",
           "at": 447,

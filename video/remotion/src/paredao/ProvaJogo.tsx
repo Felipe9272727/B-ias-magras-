@@ -8,6 +8,7 @@ import {interpolate, spring, useVideoConfig} from 'remotion';
 import {CartaoVencedora} from './ArenaProvas';
 import {AvatarParedao, CabecaIA, EtiquetaIA, IconeEstaleca, IconeX} from './AvataresParedao';
 import {cl, CONTORNO, ElencoIA, FONTE, getIA} from './tipos';
+import type {TurnoCasa} from './CasaSet';
 
 type Dados = {
   vencedor?: string;
@@ -73,7 +74,8 @@ export const ProvaJogo: React.FC<{
   falandoIa?: string | null;
   elencoMap: Record<string, ElencoIA>;
   revelaAt?: number;
-}> = ({titulo, dados, f, dur, falandoIa, elencoMap, revelaAt}) => {
+  turnos?: TurnoCasa[];
+}> = ({titulo, dados, f, dur, falandoIa, elencoMap, revelaAt, turnos = []}) => {
   const {fps} = useVideoConfig();
   const modo = modoDe(titulo);
   const valores = dados.valores ?? {};
@@ -116,17 +118,46 @@ export const ProvaJogo: React.FC<{
   }
   const fila = fila0;
   const slot = 1620 / Math.max(1, n);
+  const kComp = dV >= 0 ? spring({frame: dV, fps, config: {damping: 18, stiffness: 110}}) : 0;
+  const escComp = 1 - (n >= 6 ? 0.18 : 0.08) * kComp;
   const size = Math.round(Math.min(modo === 'dilema' ? 220 : modo === 'unico' ? 150 : 180, slot * 0.8));
   const x0 = 150;
-  const x1 = 1770;
+  const x1 = 1770 - 470 * kComp;
   const xDe = (id: string) => x0 + ((fila.indexOf(id) + 0.5) / n) * (x1 - x0);
-  const pe = modo === 'media' ? 500 : modo === 'unico' ? 425 : modo === 'leilao' ? 700 : modo === 'dilema' ? 690 : 640;
+  const pe = modo === 'media' ? 490 : modo === 'unico' ? 425 : modo === 'leilao' ? 700 : modo === 'dilema' ? 690 : 640;
+
+  // Escolha secreta: cada IA trava a sua escolha durante a narracao (antes da 1a fala)
+  const fimFalaCena = turnos.filter((t) => t.at < inicioRev - 48).map((t) => t.at);
+  const limEsc = Math.max(60, Math.min(inicioRev - 70, fimFalaCena.length ? Math.min(...fimFalaCena) - 10 : 1e9));
+  const passoEsc = Math.max(8, Math.min(30, Math.floor((limEsc - 30) / Math.max(1, n))));
+  const tEsc = (id: string) => 30 + ids.indexOf(id) * passoEsc;
+  const nTravados = ids.filter((id) => f >= tEsc(id)).length;
+  // Camera: close em quem fala/pensa antes do 3-2-1 e depois do cartao da vencedora
+  const focoEm = (fr: number): string | null => {
+    if (fr >= inicioRev - 48 && fr < tV + 112) return null;
+    const t = turnos.find((x) => fr >= x.at && fr < x.at + x.dur && ids.includes(x.ia));
+    return t ? t.ia : null;
+  };
+  const cortes = [0, inicioRev - 48, tV + 112, ...turnos.flatMap((t) => [t.at, t.at + t.dur])].filter((c) => c <= f);
+  const ultCorte = Math.max(...cortes);
+  const focoAnt = ultCorte > 0 ? focoEm(ultCorte - 1) : null;
+  const foco = focoEm(f);
+  const kCam = spring({frame: f - ultCorte, fps, config: {damping: 20, stiffness: 90}});
+  const camDe = (id: string | null) => (id ? {z: 1.14, x: xDe(id)} : {z: 1, x: 960});
+  const ca = camDe(focoAnt);
+  const cb = camDe(foco);
+  const camZ = ca.z + (cb.z - ca.z) * kCam;
+  const camX = ca.x + (cb.x - ca.x) * kCam;
 
   const robo = (id: string, extra?: React.ReactNode, humor?: 'pensando' | 'vitorioso' | 'traido' | 'chocado' | 'desconfiado' | 'neutro') => {
     const rev = f >= tRev(id);
     const fala = falandoIa === id;
     const e2 = spring({frame: f - 6 - fila.indexOf(id) * 3, fps, config: {damping: 12, stiffness: 150}});
     const venceu = dV >= 0 && id === vencedor;
+    const tE = f - tEsc(id);
+    const pulo = tE >= 0 && tE < 14 ? Math.sin((tE / 14) * Math.PI) * 30 : 0;
+    const apagado = foco !== null && foco !== id;
+    const trava = tE >= 0 && f < inicioRev - 48 ? spring({frame: tE, fps, config: {damping: 10, stiffness: 170}}) : 0;
     return (
       <div
         key={id}
@@ -134,17 +165,22 @@ export const ProvaJogo: React.FC<{
           position: 'absolute',
           left: xDe(id),
           top: pe,
-          transform: `translate(-50%, -100%) scale(${(0.6 + 0.4 * e2) * (fala || venceu ? 1.1 : 1)})`,
+          transform: `translate(-50%, calc(-100% - ${pulo}px)) scale(${(0.6 + 0.4 * e2) * (fala || venceu ? 1.1 : 1) * escComp})`,
           transformOrigin: '50% 100%',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           opacity: e2,
           zIndex: fala || venceu ? 6 : 4,
-          filter: venceu ? `drop-shadow(0 0 26px ${getIA(id, elencoMap).cor})` : undefined,
+          filter: venceu ? `drop-shadow(0 0 26px ${getIA(id, elencoMap).cor})` : apagado ? 'brightness(0.55)' : undefined,
         }}
       >
         {extra}
+        {trava > 0 ? (
+          <div style={{position: 'absolute', right: -14, bottom: size * 0.55, width: 46, height: 46, borderRadius: '50%', background: '#22c55e', border: '4px solid #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${trava})`, zIndex: 9, boxShadow: '0 4px 10px rgba(0,0,0,0.5)'}}>
+            <svg width={26} height={26} viewBox="0 0 24 24"><path d="M4 12.5 L10 18 L20 6" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+        ) : null}
         <AvatarParedao
           id={id}
           size={size}
@@ -166,8 +202,27 @@ export const ProvaJogo: React.FC<{
 
   if (modo === 'media') {
     const nx0 = 170;
-    const nx1 = 1750;
-    const nxDe = (v: number) => nx0 + (Math.min(100, Math.max(0, v)) / 100) * (nx1 - nx0);
+    const nx1 = 1750 - 450 * kComp;
+    // Zoom na reta (0-100 -> regiao do alvo) para separar as fichas amontoadas
+    const kZoom = n > 2 ? interpolate(f, [inicioRev + 2 * passo + 10, inicioRev + 2 * passo + 40], [0, 1], cl) : 0;
+    const lo2 = alvo !== null ? Math.max(0, Math.floor((alvo - 10) / 5) * 5) : 0;
+    const lo = lo2 * kZoom;
+    const hi = 100 + (lo2 + 30 - 100) * kZoom;
+    const nxRaw = (v: number) => nx0 + ((v - lo) / (hi - lo)) * (nx1 - nx0);
+    const nxDe = (v: number) => Math.min(nx1, Math.max(nx0, nxRaw(v)));
+    const foraDe = (v: number) => nxRaw(v) < nx0 - 1 || nxRaw(v) > nx1 + 1;
+    const LINHA = 680;
+    const tok = Math.round(46 + 10 * kZoom);
+    // Empilhamento: menor nivel sem colisao (por ordem de valor)
+    const nivel: Record<string, number> = {};
+    const ocup: {x: number; l: number}[] = [];
+    for (const id of [...fila].filter((o) => f >= tRev(o) && !foraDe(valores[o])).sort((a, b) => valores[a] - valores[b])) {
+      const x = nxDe(valores[id]);
+      let l = 0;
+      while (ocup.some((o) => o.l === l && Math.abs(o.x - x) < tok * 0.92)) l++;
+      nivel[id] = l;
+      ocup.push({x, l});
+    }
     const vals = Object.values(valores);
     const media = vals.reduce((s, v) => s + v, 0) / Math.max(1, vals.length);
     const kMedia = interpolate(pausaK, [0, 0.35], [0, 1], cl) * (naPausa || dV >= 0 ? 1 : 0);
@@ -177,25 +232,28 @@ export const ProvaJogo: React.FC<{
       <>
         {fila.map((id) => robo(id, <div style={{marginBottom: 6}}><Carta t={f - tRev(id)} w={86} h={66} frente={<span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#1a0b00'}}>{valores[id]}</span>} /></div>))}
         {/* Reta numerica */}
-        <svg width={1920} height={300} viewBox="0 0 1920 300" style={{position: 'absolute', left: 0, top: 455}}>
+        <svg width={1920} height={300} viewBox="0 0 1920 300" style={{position: 'absolute', left: 0, top: LINHA - 150}}>
           <line x1={nx0} y1={150} x2={nx1} y2={150} stroke="#ffe08a" strokeWidth={6} strokeLinecap="round" />
-          {Array.from({length: 11}).map((_, i) => (
-            <g key={i}>
-              <line x1={nxDe(i * 10)} y1={138} x2={nxDe(i * 10)} y2={162} stroke="#ffe08a" strokeWidth={4} />
-              <text x={nxDe(i * 10)} y={196} fill="#fff" fontFamily="Poppins" fontWeight={800} fontSize={26} textAnchor="middle">{i * 10}</text>
-            </g>
-          ))}
-          {kMedia > 0 ? (
-            <g opacity={kMedia}>
-              <line x1={nxDe(media)} y1={40} x2={nxDe(media)} y2={170} stroke="#7dd3fc" strokeWidth={4} strokeDasharray="8 6" />
-              <text x={nxDe(media)} y={30} fill="#7dd3fc" fontFamily="Poppins" fontWeight={900} fontSize={28} textAnchor="middle">MÉDIA {fmt(media)}</text>
-            </g>
+          {Array.from({length: 21}).map((_, i) => {
+            const v = i * 5;
+            if (foraDe(v)) return null;
+            const rot = v % 10 === 0 || kZoom > 0.5;
+            return (
+              <g key={i}>
+                <line x1={nxDe(v)} y1={rot ? 136 : 142} x2={nxDe(v)} y2={rot ? 164 : 158} stroke="#ffe08a" strokeWidth={4} />
+                {rot ? <text x={nxDe(v)} y={198} fill="#fff" fontFamily="Poppins" fontWeight={800} fontSize={28} textAnchor="middle">{v}</text> : null}
+              </g>
+            );
+          })}
+          {kZoom > 0.05 ? <text x={nx1 + 26} y={160} fill="#ffe08a" opacity={kZoom} fontFamily="Poppins" fontWeight={900} fontSize={30} textAnchor="middle">»</text> : null}
+          {kMedia > 0 && !foraDe(media) ? (
+            <line x1={nxDe(media)} y1={20} x2={nxDe(media)} y2={170} stroke="#7dd3fc" strokeWidth={4} strokeDasharray="8 6" opacity={kMedia * (kAlvo > 0.5 ? 0.5 : 1)} />
           ) : null}
-          {kAlvo > 0 && alvo !== null ? (
-            <g>
-              <line x1={xAlvo} y1={60} x2={xAlvo} y2={190} stroke="#ff2d55" strokeWidth={6} />
-              <rect x={xAlvo - 120} y={226} width={240} height={46} rx={12} fill="#ff2d55" />
-              <text x={xAlvo} y={260} fill="#fff" fontFamily="Poppins" fontWeight={900} fontSize={28} textAnchor="middle">ALVO {fmt(alvo)}</text>
+          {kMedia > 0 && alvo !== null ? (
+            <g opacity={kMedia}>
+              {kAlvo > 0 ? <line x1={xAlvo} y1={20} x2={xAlvo} y2={190} stroke="#ff2d55" strokeWidth={7} /> : null}
+              <rect x={(kAlvo > 0 ? xAlvo : nxDe(media)) - 140} y={214} width={280} height={52} rx={14} fill={kAlvo > 0.5 ? '#ff2d55' : '#0ea5e9'} />
+              <text x={kAlvo > 0 ? xAlvo : nxDe(media)} y={252} fill="#fff" fontFamily="Poppins" fontWeight={900} fontSize={32} textAnchor="middle">{kAlvo > 0.5 ? `ALVO ${fmt(alvo)}` : `MÉDIA ${fmt(media)}`}</text>
             </g>
           ) : null}
         </svg>
@@ -204,12 +262,12 @@ export const ProvaJogo: React.FC<{
           const t = f - tRev(id);
           if (t < 0) return null;
           const cai = spring({frame: t, fps, config: {damping: 11, stiffness: 140}});
-          const mesmos = fila.filter((o) => valores[o] === valores[id]);
-          const pilha = mesmos.indexOf(id);
-          const yFim = 455 + 150 - 30 - pilha * 50;
+          const fora = foraDe(valores[id]);
+          const yFim = LINHA - 8 - tok - (nivel[id] ?? 0) * (tok - 6);
+          const ySai = pe - 40;
           return (
-            <div key={`fi_${id}`} style={{position: 'absolute', left: nxDe(valores[id]) - 22, top: 380 + (yFim - 380) * cai, zIndex: 5, transform: dV >= 0 && id === vencedor ? `scale(${1.35 + 0.1 * Math.sin(f / 3)})` : undefined}}>
-              <CabecaIA id={id} size={44} f={f} borda={dV >= 0 && id === vencedor ? '#ffc93c' : undefined} elencoMap={elencoMap} />
+            <div key={`fi_${id}`} style={{position: 'absolute', left: nxDe(valores[id]) - tok / 2, top: ySai + (yFim - ySai) * cai, zIndex: 5, opacity: fora ? 0.3 : 1, transform: dV >= 0 && id === vencedor ? `scale(${1.3 + 0.1 * Math.sin(f / 3)})` : undefined}}>
+              <CabecaIA id={id} size={tok} f={f} borda={dV >= 0 && id === vencedor ? '#ffc93c' : undefined} elencoMap={elencoMap} />
             </div>
           );
         })}
@@ -285,13 +343,13 @@ export const ProvaJogo: React.FC<{
           const ladraoRev = Object.entries(acoes).some(([k, a]) => a.estrategia === 'roubar' && a.alvo === id && f >= tRev(k));
           const frente = rouba ? (
             <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1}}>
-              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: '#b91c1c'}}>ROUBOU</span>
-              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#1a0b00'}}>{alvoNome.toUpperCase()}</span>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 28, color: '#b91c1c'}}>ROUBOU</span>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#1a0b00'}}>{alvoNome.toUpperCase()}</span>
             </div>
           ) : (
             <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
               <svg width={34} height={38} viewBox="0 0 24 28"><path d="M12 2 L22 6 V13 C22 20 17 24 12 26 C7 24 2 20 2 13 V6 Z" fill="#3b82f6" stroke="#1e3a8a" strokeWidth={2} /></svg>
-              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#1e3a8a'}}>SEGURO</span>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#1e3a8a'}}>SEGURO</span>
             </div>
           );
           const pts = t >= 0 ? (vitima && !ladraoRev ? 40 : valores[id]) : null;
@@ -302,7 +360,7 @@ export const ProvaJogo: React.FC<{
                   {pts} PTS
                 </div>
               ) : null}
-              <Carta t={t} w={150} h={70} cor={rouba ? '#ef4444' : '#3b82f6'} frente={frente} />
+              <Carta t={t} w={190} h={88} cor={rouba ? '#ef4444' : '#3b82f6'} frente={frente} />
             </div>
           );
           return robo(id, extra, t >= 0 && vitima && ladraoRev ? 'traido' : t >= 0 && rouba ? 'desconfiado' : undefined);
@@ -328,7 +386,7 @@ export const ProvaJogo: React.FC<{
     );
   } else if (modo === 'unico') {
     const nums = Array.from({length: Math.max(6, ...Object.values(valores))}, (_, i) => i + 1);
-    const sw = 1500 / nums.length;
+    const sw = (1500 - 460 * kComp) / nums.length;
     const sx = (k: number) => 210 + (k - 1) * sw;
     const varre = naPausa ? Math.floor(interpolate(pausaK, [0.1, 0.9], [1, (valores[vencedor] ?? 1) + 0.99], cl)) : dV >= 0 ? valores[vencedor] : 0;
     palco = (
@@ -344,7 +402,7 @@ export const ProvaJogo: React.FC<{
               <div style={{position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 54, color: anulado ? '#fca5a5' : '#fff'}}>{k}</div>
               {anulado ? (
                 <div style={{position: 'absolute', left: 0, right: 0, top: 70, display: 'flex', justifyContent: 'center', transform: 'rotate(-12deg)'}}>
-                  <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: '#fff', background: '#ef4444', borderRadius: 8, padding: '2px 10px'}}>ANULADO</span>
+                  <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fff', background: '#ef4444', borderRadius: 8, padding: '2px 12px'}}>ANULADO</span>
                 </div>
               ) : null}
             </div>
@@ -359,15 +417,15 @@ export const ProvaJogo: React.FC<{
           const mesmos = fila.filter((o) => valores[o] === k);
           const pos = mesmos.indexOf(id);
           const xa = xDe(id);
-          const xb = sx(k) + sw / 2 + (mesmos.length > 1 ? (pos - 0.5) * 70 : 0);
+          const xb = sx(k) + sw / 2 + (mesmos.length > 1 ? (pos - 0.5) * Math.min(86, sw * 0.42) : 0);
           const ya = pe - size * 0.6;
           const yb = 530;
           const anul = mesmos.filter((o) => f >= tRev(o) + 12).length > 1;
           return (
-            <div key={`c_${id}`} style={{position: 'absolute', left: xa + (xb - xa) * voa - 34, top: ya + (yb - ya) * voa - 120 * Math.sin(voa * Math.PI), zIndex: 8, transform: `rotate(${(1 - voa) * 30}deg)`}}>
+            <div key={`c_${id}`} style={{position: 'absolute', left: xa + (xb - xa) * voa - 42, top: ya + (yb - ya) * voa - 120 * Math.sin(voa * Math.PI), zIndex: 8, transform: `rotate(${(1 - voa) * 30}deg)`}}>
               <div style={{position: 'relative'}}>
-                <CabecaIA id={id} size={68} f={f} borda={anul ? '#ef4444' : undefined} eliminado={anul} elencoMap={elencoMap} />
-                {anul ? <div style={{position: 'absolute', left: 6, top: 6}}><IconeX size={56} cor="#ef4444" /></div> : null}
+                <CabecaIA id={id} size={84} f={f} borda={anul ? '#ef4444' : undefined} eliminado={anul} elencoMap={elencoMap} />
+                {anul ? <div style={{position: 'absolute', left: 8, top: 8}}><IconeX size={68} cor="#ef4444" /></div> : null}
               </div>
             </div>
           );
@@ -398,7 +456,7 @@ export const ProvaJogo: React.FC<{
                   const on = rev && e === b;
                   const cor = b === 'cooperar' ? '#22c55e' : '#ef4444';
                   return (
-                    <div key={b} style={{width: 120, height: 58, borderRadius: 14, background: on ? cor : 'rgba(30,12,48,0.9)', border: `4px solid ${cor}`, opacity: rev && !on ? 0.3 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 18, color: on ? '#fff' : cor, boxShadow: on ? `0 0 26px ${cor}` : undefined, transform: on && t < 8 ? `translateY(${6 - t * 0.75}px)` : undefined}}>
+                    <div key={b} style={{width: 140, height: 64, borderRadius: 14, background: on ? cor : 'rgba(30,12,48,0.9)', border: `4px solid ${cor}`, opacity: rev && !on ? 0.3 : 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 23, color: on ? '#fff' : cor, boxShadow: on ? `0 0 26px ${cor}` : undefined, transform: on && t < 8 ? `translateY(${6 - t * 0.75}px)` : undefined}}>
                       {b === 'cooperar' ? 'COOPERAR' : 'TRAIR'}
                     </div>
                   );
@@ -419,11 +477,19 @@ export const ProvaJogo: React.FC<{
       {/* Cabecalho: titulo + regra em uma frase */}
       <div style={{position: 'absolute', left: 120, right: 120, top: 112, display: 'flex', flexDirection: 'column', alignItems: modo === 'leilao' ? 'flex-start' : 'center', gap: 4, opacity: ent, zIndex: 3}}>
         <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#ffc93c', letterSpacing: 1.5, ...CONTORNO(3)}}>{titulo}</span>
-        <span style={{fontFamily: FONTE, fontWeight: 700, fontSize: 23, color: '#fff', maxWidth: modo === 'leilao' ? 560 : 1300, background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
+        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 28, color: '#fff', maxWidth: modo === 'leilao' ? 600 : 1100, background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
       </div>
-      {/* Piso do palco */}
-      <div style={{position: 'absolute', left: 80, right: 80, top: pe - 40, height: 110, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,201,60,0.28), rgba(255,201,60,0.05) 60%, transparent 72%)'}} />
-      {palco}
+      <div style={{position: 'absolute', inset: 0, transformOrigin: `${camX}px ${pe - 120}px`, transform: `translateX(${(960 - camX) * 0.9 * (camZ - 1)}px) scale(${camZ})`}}>
+        {/* Piso do palco */}
+        <div style={{position: 'absolute', left: 80, right: 80, top: pe - 40, height: 110, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,201,60,0.28), rgba(255,201,60,0.05) 60%, transparent 72%)'}} />
+        {palco}
+      </div>
+      {f >= 24 && f < inicioRev - 48 ? (
+        <div style={{position: 'absolute', right: 70, top: 112, zIndex: 12, display: 'flex', alignItems: 'center', gap: 10, fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: '#fff', background: 'rgba(20,6,34,0.9)', border: `4px solid ${nTravados === n ? '#22c55e' : '#ffc93c'}`, borderRadius: 14, padding: '6px 18px', transform: `scale(${interpolate(f, [24, 34], [0.6, 1], cl)})`}}>
+          <span style={{color: nTravados === n ? '#4ade80' : '#ffc93c'}}>{modo === 'leilao' ? 'LANCES SECRETOS' : modo === 'sabotagem' || modo === 'dilema' ? 'DECISÕES' : 'ESCOLHAS'}</span>
+          <span>{nTravados}/{n}</span>
+        </div>
+      ) : null}
       {/* 3-2-1 */}
       {numCont > 0 ? (
         <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, background: `rgba(10,4,20,${0.4 * (1 - fCont)})`}}>

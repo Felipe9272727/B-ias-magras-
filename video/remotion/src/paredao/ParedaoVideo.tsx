@@ -217,7 +217,7 @@ const CenaParedaoView: React.FC<{
             elencoMap={elencoMap}
           />
         ) : v?.tipo === 'arena' ? (
-          <ArenaProvas visual={v} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} />
+          <ArenaProvas visual={v} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} turnos={falasPensa.map((o) => ({ia: o.ia, at: o.at, dur: o.dur, tipo: o.tipo}))} />
         ) : v?.tipo === 'palco' ? (
           <PalcoParedao visual={v} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} />
         ) : v?.tipo === 'juri' ? (

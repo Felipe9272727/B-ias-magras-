@@ -8,6 +8,7 @@
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, useVideoConfig} from 'remotion';
 import {ProvaJogo} from './ProvaJogo';
+import type {TurnoCasa} from './CasaSet';
 import {
   AvatarParedao,
   CabecaIA,
@@ -660,7 +661,8 @@ export const ArenaProvas: React.FC<{
   dur: number;
   falandoIa?: string | null;
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, dur, falandoIa, elencoMap}) => {
+  turnos?: TurnoCasa[];
+}> = ({visual, f, dur, falandoIa, elencoMap, turnos}) => {
   const sub = visual.subtipo || 'prova';
   const dados = (visual.dados && typeof visual.dados === 'object' ? visual.dados : {}) as Record<string, unknown>;
   const titulo = visual.titulo || 'ARENA DE PROVAS';
@@ -685,7 +687,7 @@ export const ArenaProvas: React.FC<{
           elencoMap={elencoMap}
         />
       ) : (
-        <ProvaJogo titulo={titulo} dados={dados as never} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} revelaAt={visual.revela_at} />
+        <ProvaJogo titulo={titulo} dados={dados as never} f={f} dur={dur} falandoIa={falandoIa} elencoMap={elencoMap} revelaAt={visual.revela_at} turnos={turnos} />
       )}
     </AbsoluteFill>
   );
