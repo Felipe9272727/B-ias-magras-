@@ -406,7 +406,7 @@ export const ProvaJogo: React.FC<{
             <div key={k} style={{position: 'absolute', left: sx(k) + 8, top: 500, width: sw - 16, height: 230, borderRadius: 18, background: anulado ? 'rgba(127,29,29,0.75)' : venc ? 'rgba(255,201,60,0.35)' : 'rgba(34,16,54,0.85)', border: `4px solid ${anulado ? '#ef4444' : venc || aceso ? '#ffc93c' : 'rgba(255,255,255,0.25)'}`, boxShadow: aceso || venc ? '0 0 30px #ffc93c' : undefined}}>
               <div style={{position: 'absolute', left: 0, right: 0, bottom: 8, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 54, color: anulado ? '#fca5a5' : '#fff'}}>{k}</div>
               {anulado ? (
-                <div style={{position: 'absolute', left: 0, right: 0, top: 124, display: 'flex', justifyContent: 'center', transform: 'rotate(-8deg)', zIndex: 9}}>
+                <div style={{position: 'absolute', left: 0, right: 0, top: 94, display: 'flex', justifyContent: 'center', transform: 'rotate(-8deg)', zIndex: 9}}>
                   <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#fff', background: '#ef4444', borderRadius: 8, padding: '2px 12px'}}>ANULADO</span>
                 </div>
               ) : null}
