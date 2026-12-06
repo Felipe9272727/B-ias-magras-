@@ -148,6 +148,8 @@ export const ProvaJogo: React.FC<{
   const cb = camDe(foco);
   const camZ = ca.z + (cb.z - ca.z) * kCam;
   const camX = ca.x + (cb.x - ca.x) * kCam;
+  const pushV = modo === 'dilema' && foco === vencedor ? interpolate(f, [tV + 112, tV + 520], [0, 1], cl) : 0;
+  const camZF = camZ * (1 + 0.2 * pushV);
 
   const robo = (id: string, extra?: React.ReactNode, humor?: 'pensando' | 'vitorioso' | 'traido' | 'chocado' | 'desconfiado' | 'neutro') => {
     const rev = f >= tRev(id);
@@ -242,7 +244,7 @@ export const ProvaJogo: React.FC<{
             return (
               <g key={i}>
                 <line x1={nxDe(v)} y1={rot ? 136 : 142} x2={nxDe(v)} y2={rot ? 164 : 158} stroke="#ffe08a" strokeWidth={4} />
-                {rot ? <text x={nxDe(v)} y={198} fill="#fff" fontFamily="Poppins" fontWeight={800} fontSize={28} textAnchor="middle">{v}</text> : null}
+                {rot ? <text x={nxDe(v)} y={202} fill="#fff" fontFamily="Poppins" fontWeight={900} fontSize={36} textAnchor="middle">{v}</text> : null}
               </g>
             );
           })}
@@ -361,7 +363,7 @@ export const ProvaJogo: React.FC<{
           const extra = (
             <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginBottom: 6}}>
               {pts !== null ? (
-                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: pts <= 5 ? '#ff2d55' : '#ffe08a', ...CONTORNO(4), transform: vitima && ladraoRev ? `translateX(${Math.sin(f * 3) * Math.max(0, 6 - (f - Math.min(...Object.entries(acoes).filter(([, a]) => a.alvo === id).map(([k]) => tRev(k)))) * 0.3)}px)` : undefined}}>
+                <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 50, color: pts <= 5 ? '#ff2d55' : '#ffe08a', ...CONTORNO(4), transform: vitima && ladraoRev ? `translateX(${Math.sin(f * 3) * Math.max(0, 6 - (f - Math.min(...Object.entries(acoes).filter(([, a]) => a.alvo === id).map(([k]) => tRev(k)))) * 0.3)}px)` : undefined}}>
                   {pts} PTS
                 </div>
               ) : null}
@@ -471,6 +473,35 @@ export const ProvaJogo: React.FC<{
           );
           return robo(id, extra, traiu ? 'vitorioso' : rev && dV >= 0 && esc[id] === 'cooperar' ? 'traido' : undefined);
         })}
+        {/* Depois do cartao: raios vermelhos da traidora para cada aliada e o bilhete da Final */}
+        {dV >= 120 && vencedor ? (
+          <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, zIndex: 3, pointerEvents: 'none'}}>
+            {fila.filter((id) => id !== vencedor && esc[id] === 'cooperar').map((id, i) => {
+              const p = interpolate(dV, [120 + i * 14, 150 + i * 14], [0, 1], cl);
+              const xa = xDe(vencedor);
+              const xb = xDe(id);
+              const y = pe - size * 0.45;
+              const xm = xa + (xb - xa) * p;
+              return (
+                <g key={id} opacity={0.85}>
+                  <path d={`M ${xa} ${y} L ${xa + (xm - xa) * 0.33} ${y - 26} L ${xa + (xm - xa) * 0.66} ${y + 22} L ${xm} ${y}`} stroke="#ff2d55" strokeWidth={8} fill="none" strokeLinejoin="round" />
+                  {p >= 1 ? <text x={xb} y={pe + 60} fill="#ff2d55" fontFamily="Poppins" fontWeight={900} fontSize={34} textAnchor="middle" style={{paintOrder: 'stroke'}} stroke="#1a0b2e" strokeWidth={6}>TRAÍDA</text> : null}
+                </g>
+              );
+            })}
+          </svg>
+        ) : null}
+        {dV >= 170 && vencedor ? (() => {
+          const k = spring({frame: dV - 170, fps, config: {damping: 13, stiffness: 90}});
+          const xT = xDe(vencedor) + size * 0.62;
+          return (
+            <div style={{position: 'absolute', left: 1900 + (xT - 1900) * k, top: 240 + (pe - size * 0.75 - 240) * k, transform: `translate(0, -50%) rotate(${(1 - k) * 40 - 8}deg)`, zIndex: 9, width: 230, height: 110, borderRadius: 14, background: 'linear-gradient(135deg, #ffe08a, #f59e0b)', border: '5px solid #fff7d6', boxShadow: '0 0 34px rgba(255,201,60,0.8)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
+              <svg width={34} height={34} viewBox="0 0 24 24"><path d="M12 2 L14.9 8.6 L22 9.3 L16.6 14 L18.2 21 L12 17.3 L5.8 21 L7.4 14 L2 9.3 L9.1 8.6 Z" fill="#7c2d12" /></svg>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: '#3b1306', lineHeight: 1}}>VAGA NA</span>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#3b1306', lineHeight: 1.05}}>FINAL</span>
+            </div>
+          );
+        })() : null}
       </>
     );
   }
@@ -481,10 +512,10 @@ export const ProvaJogo: React.FC<{
     <div style={{position: 'absolute', inset: 0, transform: `translate(${Math.sin(f * 2.7) * tremor}px, ${Math.cos(f * 3.3) * tremor}px)`}}>
       {/* Cabecalho: titulo + regra em uma frase */}
       <div style={{position: 'absolute', left: 120, right: 120, top: 112, display: 'flex', flexDirection: 'column', alignItems: modo === 'leilao' ? 'flex-start' : 'center', gap: 4, opacity: ent, zIndex: 3}}>
-        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: '#ffc93c', letterSpacing: 1.5, ...CONTORNO(3)}}>{titulo}</span>
-        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 28, color: '#fff', maxWidth: modo === 'leilao' ? 600 : 1180, ...({textWrap: 'balance'} as React.CSSProperties), background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
+        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#ffc93c', letterSpacing: 1.5, ...CONTORNO(3)}}>{titulo}</span>
+        <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 31, color: '#fff', opacity: dV >= 0 && dV < 112 ? 0 : 1, maxWidth: modo === 'leilao' ? 600 : 1180, ...({textWrap: 'balance'} as React.CSSProperties), background: 'rgba(20,6,34,0.75)', borderRadius: 10, padding: '4px 14px', ...CONTORNO(1)}}>{REGRA[modo]}</span>
       </div>
-      <div style={{position: 'absolute', inset: 0, transformOrigin: `${camX}px ${pe - size * 0.9 - 40}px`, transform: `translateX(${(960 - camX) * 0.9 * (camZ - 1)}px) scale(${camZ})`}}>
+      <div style={{position: 'absolute', inset: 0, transformOrigin: `${camX}px ${pe - size * 0.9 - 40}px`, transform: `translateX(${(960 - camX) * 0.9 * (camZF - 1)}px) scale(${camZF})`}}>
         {/* Piso do palco */}
         <div style={{position: 'absolute', left: 80, right: 80, top: pe - 40, height: 110, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,201,60,0.28), rgba(255,201,60,0.05) 60%, transparent 72%)'}} />
         {palco}
@@ -498,8 +529,8 @@ export const ProvaJogo: React.FC<{
       ) : null}
       {/* 3-2-1 */}
       {numCont > 0 ? (
-        <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20, background: `rgba(10,4,20,${0.4 * (1 - fCont)})`}}>
-          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 320, color: numCont === 1 ? '#ff2d55' : '#ffc93c', transform: `scale(${1.7 - 0.7 * Math.min(1, fCont * 2.2)})`, opacity: 1 - Math.max(0, fCont - 0.7) / 0.3, ...CONTORNO(12), textShadow: '0 0 60px rgba(255,201,60,0.7)'}}>{numCont}</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 760, height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 20}}>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 230, color: numCont === 1 ? '#ff2d55' : '#ffc93c', transform: `scale(${1.7 - 0.7 * Math.min(1, fCont * 2.2)})`, opacity: 1 - Math.max(0, fCont - 0.7) / 0.3, ...CONTORNO(12), textShadow: '0 0 60px rgba(255,201,60,0.7)'}}>{numCont}</div>
         </div>
       ) : null}
       {naPausa ? (
