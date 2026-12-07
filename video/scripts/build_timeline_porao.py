@@ -139,12 +139,15 @@ def hud_partida():
     codigo = ''.join(str(x) for x in log['codigo'])
     pos = {'adega': 0, 'deposito': 1, 'caldeira': 2, 'lavanderia': 3}
     achados = []  # (dia, rodada, posicao)
+    radios = []  # (dia, rodada) de cada rádio do espião
     for e in log['eventos']:
+        if e['tipo'] == 'radio':
+            radios.append((e['dia'], e['rodada']))
         if e['tipo'] == 'busca':
             for a in e.get('achou') or []:
                 if not a.get('falso') and e['area'] in pos:
                     achados.append((e['dia'], e['rodada'], pos[e['area']]))
-    return codigo, achados
+    return codigo, achados, radios
 
 
 def main():
@@ -155,7 +158,7 @@ def main():
     spec = importlib.util.spec_from_file_location('roteiro_porao', ROOT / 'roteiro' / 'roteiro_porao.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    codigo, achados = hud_partida()
+    codigo, achados, radios = hud_partida()
     memes_usados = []
     cenas = []
     cortados = 0
@@ -262,7 +265,8 @@ def main():
         desc = {p for (d, r, p) in achados if (d, r) <= (dia, rod)}
         digitos = ''.join(codigo[i] if i in desc else '_' for i in range(4))
         hud = dict(dia=dia, rodada=rod, digitos=digitos, lider='qwen' if dia >= 3 else None,
-                   vivos=['minimax', 'qwen', 'luna', 'mimo', 'glm', 'deepseek'], esconder=bool(c.get('sem_hud')))
+                   vivos=['minimax', 'qwen', 'luna', 'mimo', 'glm', 'deepseek'], esconder=bool(c.get('sem_hud')),
+                   radios=sum(1 for x in radios if x <= (dia, rod)))
         cenas.append(dict(id=c['id'], dia=dia, rodada=rod, dur=dur_c, cap=c.get('cap'), musica=c.get('musica'),
                           entrada=ent, visual=c['visual'], over=over, audio=audio, hud=hud))
     tot = sum(c['dur'] for c in cenas) / FPS

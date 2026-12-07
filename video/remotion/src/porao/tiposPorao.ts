@@ -83,7 +83,7 @@ export type OverPorao =
   | OverEfeito
   | OverNarra;
 
-export type HudPorao = {dia?: number; rodada?: number | null; digitos?: string; vivos?: string[]; lider?: string | null; vagas?: number; esconder?: boolean};
+export type HudPorao = {dia?: number; rodada?: number | null; digitos?: string; vivos?: string[]; lider?: string | null; vagas?: number; radios?: number; esconder?: boolean};
 export type AudioPorao = {src: string; at: number; vol?: number};
 
 export type CenaPorao = {

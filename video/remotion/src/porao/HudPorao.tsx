@@ -81,6 +81,21 @@ export const HudPoraoView: React.FC<{hud: HudPorao; prev: HudPorao | null; elenc
             <div style={{fontFamily: FONTE_T, fontSize: 44, color: '#7bff9a', WebkitTextStroke: `2.5px ${TINTA}`, paintOrder: 'stroke fill'}}>{vagas}</div>
           </div>
         </div>
+        {typeof hud.radios === 'number' ? (
+          <div style={{display: 'flex', alignItems: 'center', gap: 8, marginLeft: 4}}>
+            <svg width={34} height={50} viewBox="0 0 34 50">
+              <line x1={22} y1={14} x2={28} y2={2} stroke={TINTA} strokeWidth={4} strokeLinecap="round" />
+              <rect x={4} y={12} width={24} height={36} rx={5} fill="#3f3f46" stroke={TINTA} strokeWidth={4} />
+              <rect x={9} y={18} width={14} height={9} rx={2} fill={(hud.radios ?? 0) > (prev?.radios ?? 0) && f % 16 < 8 ? '#ff6a2a' : '#7bff9a'} />
+              <circle cx={16} cy={37} r={4} fill="#9aa0aa" />
+            </svg>
+            <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1}}>
+              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 16, color: '#f5e6c8'}}>RÁDIOS</div>
+              <div style={{fontFamily: FONTE_T, fontSize: 44, color: '#ffb04a', WebkitTextStroke: `2.5px ${TINTA}`, paintOrder: 'stroke fill',
+                transform: `scale(${(hud.radios ?? 0) > (prev?.radios ?? 0) ? 1 + 0.35 * Math.max(0, 1 - f / 14) : 1})`}}>{hud.radios}</div>
+            </div>
+          </div>
+        ) : null}
       </div>
       {/* mini rostos */}
       <div style={{display: 'flex', gap: 8, marginTop: 12, marginLeft: 8}}>

@@ -46,7 +46,7 @@ export const tamanhoFala = (texto: string, pensa: boolean) => {
 };
 
 const Maquina: React.FC<{texto: string; d: number; dur: number}> = ({texto, d, dur}) => {
-  const n = Math.round(texto.length * clamp((d - 4) / Math.max(6, dur * 0.8 - 4), 0, 1));
+  const n = Math.round(texto.length * clamp((d - 2) / Math.max(6, dur * 0.42), 0, 1)); // frase inteira na tela antes da metade da fala
   return (
     <>
       <span>{texto.slice(0, n)}</span>
