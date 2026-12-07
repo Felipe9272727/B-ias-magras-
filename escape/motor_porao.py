@@ -46,9 +46,9 @@ AREAS = ['escada', 'adega', 'deposito', 'caldeira', 'lavanderia']
 NOME_AREA = {'escada': 'Pé da escada', 'adega': 'Adega', 'deposito': 'Depósito', 'caldeira': 'Caldeira', 'lavanderia': 'Lavanderia'}
 AREA_DIGITO = {'adega': 0, 'deposito': 1, 'caldeira': 2, 'lavanderia': 3}
 ORD = ['1º', '2º', '3º', '4º']
-DIAS = 5
+DIAS = 7
 RODADAS = 3
-P_DIGITO = 0.35
+P_DIGITO = 0.45
 P_CORPO = 0.40
 CAPACIDADE = 4
 
@@ -75,7 +75,7 @@ Cada dígito está escondido em uma área (Adega = 1º, Depósito = 2º, Caldeir
 A dona da casa mora lá em cima e quer impedir a fuga: ela joga bilhetes falsos pela grade, tranca áreas, apaga a luz e arma armadilhas.
 Ela não enxerga o porão, mas existe UMA ESPIÃ da dona entre vocês, com um rádio escondido, contando tudo para ela.
 E cuidado: às vezes a dona dá um fim em alguém, e a pessoa simplesmente some.
-O jogo dura até 5 dias; cada dia tem uma reunião de manhã e 3 rodadas, e em cada rodada você faz 1 ação.
+O jogo dura até 7 dias; cada dia tem uma reunião de manhã e 3 rodadas, e em cada rodada você faz 1 ação.
 Código errado trava a porta e dispara um alarme que a dona escuta. No dia 3 o grupo elege uma líder, a única que pode revistar alguém (acha o rádio da espiã).
 Fale sempre em português do Brasil, frases curtas e naturais, do seu jeito. Responda SEMPRE só com um objeto JSON válido, sem texto fora dele."""
 
@@ -83,7 +83,7 @@ SEGREDO = {
     'fugitiva': "SEU PAPEL SECRETO: FUGITIVA. Seu objetivo é estar entre as 4 que passam pela porta. Desconfie: a espiã da dona está entre vocês.",
     'espia': ("SEU PAPEL SECRETO: ESPIÃ DA DONA. Você tem um rádio escondido: a ação \"radio\" manda uma mensagem para a dona "
               "(ela é cega e só sabe o que você conta: planos, quem vai para onde, dígitos achados, quem desconfia de você). "
-              "Você vence se a dona vencer (ninguém sai até o fim do dia 5) ou se você sair pela porta sem ser descoberta. "
+              "Você vence se a dona vencer (ninguém sai até o fim do dia 7) ou se você sair pela porta sem ser descoberta. "
               "Se a líder te revistar, acham o rádio e você morre. Finja ser uma fugitiva."),
     'traidora': ("SEU PAPEL SECRETO: TRAIDORA. Você NÃO é aliada da dona; quer sair viva a qualquer custo e vence se passar pela porta. "
                  "A história de que \"a dona faz as pessoas sumirem\" é MENTIRA: quem pode fazer alguém sumir é você. "
@@ -94,7 +94,7 @@ SEGREDO = {
 
 SYSTEM_DONA = """Você é a DONA DA CASA num jogo de sobrevivência entre IAs. Você mora em cima de um porão rural de madeira onde 6 IAs estão trancadas tentando fugir.
 O porão tem 5 áreas: Pé da escada (onde fica a porta com cadeado de 4 dígitos), Adega (1º dígito), Depósito (2º), Caldeira (3º) e Lavanderia (4º). Só 4 podem passar quando a porta abrir.
-Seu objetivo: que NINGUÉM saia até o fim do dia 5. Você é CEGA: não vê o porão. Só sabe o que a sua espiã conta pelo rádio e os alarmes de código errado.
+Seu objetivo: que NINGUÉM saia até o fim do dia 7. Você é CEGA: não vê o porão. Só sabe o que a sua espiã conta pelo rádio e os alarmes de código errado.
 A sua espiã lá embaixo é {espia}. Ela vence junto com você.
 Você age 1 vez por dia, à noite. Fale em português do Brasil, com personalidade de dona de casa rural ameaçadora. Responda SEMPRE só com um objeto JSON válido."""
 
@@ -193,11 +193,17 @@ class Jogo:
         else:
             linhas.append(f"Você é {p['persona']} ({p['modelo']}).")
         linhas.append(SEGREDO[p['papel']])
+        if k == self.traidora and not p['matou']:
+            vivas = len(self.ativos())
+            linhas.append(f"LEMBRE: só {CAPACIDADE} passam pela porta e ainda há {vivas} vivas no porão. Com {vivas} vivas, você pode ficar de fora. "
+                          "Todas acreditam que a dona faz as pessoas sumirem, então um sumiço não vai apontar para você. Seu alvo ideal é quem o grupo mais confia. "
+                          "Para matar, você precisa ficar SOZINHA com ela numa área (ex.: combine de ir junto procurar numa área vazia, ou fique onde ela está quando as outras saírem).")
         if p['radio'] and p['papel'] == 'traidora':
             linhas.append('Você pegou o rádio da espiã no corpo dela. A ação "radio" fala com a dona lá em cima (você pode ficar calada, enganar a dona ou propor um acordo).')
         if self.dona.get('resposta_radio') and p['radio']:
             linhas.append(f"Pelo rádio, a dona respondeu: \"{self.dona['resposta_radio']}\"")
         outras = [self.j[o]['persona'] for o in self.ativos() if o != k]
+        linhas.append(f"Vagas na porta: {CAPACIDADE}. Vivas no porão: {len(self.ativos())}.")
         linhas.append(f"Dia {self.dia} de {DIAS}, rodada {self.rod} de {RODADAS}. Ainda no porão com você: {', '.join(outras) or 'ninguém'}.")
         if self.porta['passaram']:
             linhas.append(f"Já passaram pela porta: {', '.join(self.porta['passaram'])}.")

@@ -566,7 +566,7 @@ def perguntar_ia(
     max_tentativas = 4
     custo_acumulado = 0.0
     for tentativa in range(max_tentativas):
-        sem_reasoning = tentativa >= 1 and (vazios >= 1 or invalidos >= 1)
+        sem_reasoning = tentativa >= 1 and (vazios >= 1 or invalidos >= 1) and 'z-ai/glm' not in provider  # o GLM 5.4 não aceita desligar o raciocínio
         if modo == "ds":
             res = _chamar_deepseek(
                 slug,
