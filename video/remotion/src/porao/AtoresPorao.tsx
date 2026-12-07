@@ -275,14 +275,14 @@ export const Etiqueta: React.FC<{nome: string; cor: string; disfarce?: string | 
     <div
       style={{
         background: '#f5e6c8', border: `${pequena ? 3 : 5}px solid ${cor}`, outline: `${pequena ? 2 : 3}px solid ${TINTA}`, borderRadius: 10,
-        padding: pequena ? '0px 10px' : '2px 16px', fontFamily: FONTE, fontWeight: 800, fontSize: pequena ? 19 : 28, color: '#2a1a0e',
+        padding: pequena ? '0px 10px' : '1px 13px', fontFamily: FONTE, fontWeight: 800, fontSize: pequena ? 23 : 35, lineHeight: 1.2, color: '#2a1a0e',
         whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(0,0,0,0.45)',
       }}
     >
       {nome}
     </div>
     {disfarce ? (
-      <div style={{background: '#b91c1c', color: '#fff', fontFamily: FONTE, fontWeight: 800, fontSize: pequena ? 14 : 19, padding: '1px 10px', borderRadius: 8, border: `2px solid ${TINTA}`, whiteSpace: 'nowrap'}}>
+      <div style={{background: '#b91c1c', color: '#fff', fontFamily: FONTE, fontWeight: 800, fontSize: pequena ? 17 : 23, padding: '1px 10px', borderRadius: 8, border: `2px solid ${TINTA}`, whiteSpace: 'nowrap'}}>
         na verdade: {disfarce}
       </div>
     ) : null}
@@ -322,7 +322,7 @@ export const Ator: React.FC<{a: AtorPos; frame: number; dona?: boolean; silhueta
         {extraFrente}
       </div>
       {a.etiqueta !== false && a.estado !== 'morta' && !silhueta ? (
-        <div style={{position: 'absolute', left: w / 2 + (a.dx ?? 0), top: a.dy - (a.altura > 400 ? 62 : 40) + (a.etiquetaDy ?? 0), transform: 'translateX(-50%)'}}>
+        <div style={{position: 'absolute', left: w / 2 + (a.dx ?? 0), top: a.dy - (a.altura > 400 ? 70 : 46) + (a.etiquetaDy ?? 0), transform: 'translateX(-50%)'}}>
           <Etiqueta nome={a.nome} cor={a.cor ?? cor} disfarce={a.disfarce} pequena={a.altura < 400} />
         </div>
       ) : null}

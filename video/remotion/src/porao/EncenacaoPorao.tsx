@@ -1215,14 +1215,15 @@ const Lideranca: React.FC<P> = ({v, f, dur, seed}) => {
   const iAlvo = Math.max(0, ordem.indexOf(alvo));
   const planos: Plano[] = [
     {t: 0, T: 1, alvo: () => ({x: 960, y: 560, z: 1.02})},
-    {t: tRev + 4, T: 30, alvo: () => ({x: xs[iAlvo] - 120, y: 580, z: 1.3})},
+    // foco um pouco mais alto: os nomes ficam no meio da tela, longe das placas de cima e de baixo
+    {t: tRev + 4, T: 30, alvo: () => ({x: xs[iAlvo] - 120, y: 500, z: 1.28})},
   ];
   const cam = camFinal(focoPlanos(planos, f, {x: 960, y: 560, z: 1.02}), f, dur, seed, {deriva: 0.05});
   const hop = f >= tL && f < tRev ? Math.floor((f - tL) / 7) % 6 : -1;
   const atores = ordem.map((id, i) =>
     ator(id, xs[i], id === alvo && f >= tRev + 20 ? 'susto' : i === hop ? 'sorriso' : 'normal', {etiqueta: true, olhar: id === alvo ? -1 : 0, semente: i * 3 + 2, dy: i === hop ? -18 * Math.sin(((f - tL) % 7) / 7 * Math.PI) : 0}),
   );
-  const cabeca = (i: number) => ({x: xs[i], y: CHAO_CLOSE - ALTURA_CLOSE - 70});
+  const cabeca = (i: number) => ({x: xs[i], y: CHAO_CLOSE - ALTURA_CLOSE - 134}); // coroa acima do nome (não cobre a etiqueta)
   const pc = hop >= 0 ? cabeca(hop) : {x: 960, y: 200};
   // lupa: passeia pela fila e para no alvo
   const pl = prog(f, tRev, tRev + 34);
@@ -1260,17 +1261,22 @@ const Lideranca: React.FC<P> = ({v, f, dur, seed}) => {
           <Caixa d={f - tL} fs={80} cor="#ffd34d">DIA 3: ELEIÇÃO DA LÍDER</Caixa>
         </div>
       ) : null}
-      {f >= tRev ? (
-        <div style={{position: 'absolute', left: 60, top: 50, display: 'flex', alignItems: 'center', gap: 16}}>
+      {/* uma placa por vez no alto (sem empilhar sobre os nomes); a regra da espera vai embaixo, nas pernas */}
+      {f >= tRev && f < tRad + 8 ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 36, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 16, opacity: 1 - prog(f, tRad, tRad + 8)}}>
           <Broche tam={64} frame={f} />
           <Caixa d={f - tRev} fs={66} cor="#fff1c4">SÓ A LÍDER REVISTA</Caixa>
         </div>
       ) : null}
       {f >= tRad ? (
-        <div style={{position: 'absolute', left: 60, top: 200, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 14}}>
-          <Caixa d={f - tRad} fs={56} cor="#ffb04a">ACHOU O RÁDIO?</Caixa>
-          <Carimbo texto="FIM DO ESPIÃO" d={f - tRad - 8} fs={92} rot={-7} />
-          <div style={{marginTop: 10, background: 'rgba(20,10,4,0.85)', color: '#ffe8b0', fontFamily: FONTE, fontWeight: 800, fontSize: 28, padding: '6px 16px', borderRadius: 12, border: `4px solid ${TINTA}`, opacity: prog(f, tRad + 22, tRad + 30)}}>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 30, height: 170, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 34}}>
+          <Caixa d={f - tRad} fs={60} cor="#ffb04a">ACHOU O RÁDIO?</Caixa>
+          <Carimbo texto="FIM DO ESPIÃO" d={f - tRad - 8} fs={84} rot={-7} />
+        </div>
+      ) : null}
+      {f >= tRad + 22 ? (
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 40, display: 'flex', justifyContent: 'center'}}>
+          <div style={{background: 'rgba(20,10,4,0.88)', color: '#ffe8b0', fontFamily: FONTE, fontWeight: 800, fontSize: 34, padding: '6px 20px', borderRadius: 12, border: `4px solid ${TINTA}`, opacity: prog(f, tRad + 22, tRad + 30)}}>
             1 REVISTA... E DEPOIS 8 RODADAS DE ESPERA
           </div>
         </div>
@@ -1430,8 +1436,8 @@ const Mentira: React.FC<P> = ({v, f, dur, seed}) => {
 
 // ======================= (i) O HUD: números achados, vagas e rádios do espião =======================
 // trechos da linha 1 do HUD (fração de HUD_L1.w a partir de HUD_X), medidos no Chromium com o HudPorao atual:
-// NÚMEROS DA PORTA 177-451 px, VAGAS 479-561, RÁDIOS DO ESPIÃO 589-803 (placa 22-826). Se o HUD mudar, medir de novo.
-const TRECHO_HUD = {numeros: [0.19, 0.535], vagas: [0.565, 0.672], radios: [0.7, 0.972]} as const;
+// NÚMEROS DA PORTA 185-491 px, VAGAS 519-608, RÁDIOS DO ESPIÃO 636-869 (placa 22-892). Se o HUD mudar, medir de novo.
+const TRECHO_HUD = {numeros: [0.18, 0.546], vagas: [0.564, 0.682], radios: [0.698, 0.982]} as const;
 const HudExplica: React.FC<P> = ({v, f, dur, seed}) => {
   const ve = v as VEnc;
   const tN = quando(ve, 'números', 12);

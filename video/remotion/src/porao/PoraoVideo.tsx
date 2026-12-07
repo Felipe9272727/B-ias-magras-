@@ -19,10 +19,10 @@ import {EleicaoView, PlacarView, rostoEleitor, TituloView} from './TelasPorao';
 import {DUR_TRANS, Efeito, EstiloTrans, estiloEntra, estiloSai, MEIA_TRANS, TipoTrans, Transicao, tremorCena} from './EfeitosPorao';
 import {HudPoraoView} from './HudPorao';
 import {
-  BalaoFala, BalaoPensa, BalaoRadio, caixaBalao, caixaRadio, FaixaCapitulo, ZONA_CAPITULO, GritoDona, Meme, Narra, Numero, Pista, Rotulos, Segredo, Selo, tamanhoDona, tamanhoFala,
+  areaBalao, BalaoFala, BalaoPensa, BalaoRadio, CAB_BALAO, caixaBalao, CaixaBalao, caixaRadio, FaixaCapitulo, ZONA_CAPITULO, GritoDona, Meme, Narra, Numero, Pista, Rotulos, Segredo, Selo, tamanhoDona, tamanhoFala,
 } from './OverlaysPorao';
 import {
-  Caixa, CenaPorao, clamp, DONA, ehSala, ESPIA_PADRAO, HudPorao, OverPorao, PRESOS, Pt, TimelinePorao, ZONA_HUD, ZONA_MEME, ZONA_SELO, ZONAS_HUD,
+  Caixa, CenaPorao, clamp, DONA, ehSala, ESPIA_PADRAO, HudPorao, OverPorao, PRESOS, Pt, sobrepoe, TimelinePorao, ZONA_HUD, ZONA_MEME, ZONA_SELO, ZONAS_HUD,
 } from './tiposPorao';
 
 export type PoraoProps = {tl: TimelinePorao | null};
@@ -41,7 +41,7 @@ export const calcPorao = fazCalc('timeline_porao.json');
 export const calcPoraoExemplo = fazCalc('timeline_porao_exemplo.json');
 
 // normaliza overlays (dur ausente = até o fim da cena; nada passa do fim da cena)
-const normaliza = (lista: unknown, durCena: number): OverPorao[] => {
+export const normaliza = (lista: unknown, durCena: number): OverPorao[] => {
   if (!Array.isArray(lista)) return [];
   return (lista as OverPorao[])
     .filter((o) => o && typeof o.tipo === 'string' && typeof o.at === 'number')
@@ -53,7 +53,7 @@ const normaliza = (lista: unknown, durCena: number): OverPorao[] => {
     .filter((o) => o.at < durCena);
 };
 
-const calcLayout = (c: CenaPorao, over: OverPorao[], f: number, dur: number, seed: number): Layout | null => {
+export const calcLayout = (c: CenaPorao, over: OverPorao[], f: number, dur: number, seed: number): Layout | null => {
   const v = c.visual;
   switch (v?.tipo) {
     case 'close': return layoutClose(v, over, f, dur, seed);
@@ -69,6 +69,65 @@ const ativo = (o: OverPorao, f: number) => f >= o.at && f < o.at + o.dur;
 const cruza = (a: OverPorao, b: OverPorao) => a.at < b.at + b.dur && b.at < a.at + a.dur;
 
 type PropsCena = {c: CenaPorao; idx: number; prevHud: HudPorao | null; elenco: string[]};
+
+export const temHudCena = (c: CenaPorao) => !!c.hud && !c.hud.esconder;
+// caixas ocupadas por selo/meme durante a vida de um overlay (o HUD entra à parte, como zona proibida)
+const ocupadasDe = (over: OverPorao[], o: OverPorao): Caixa[] => {
+  const r: Caixa[] = [];
+  if (over.some((q) => q.tipo === 'meme' && cruza(q, o))) r.push(ZONA_MEME);
+  if (over.some((q) => q.tipo === 'selo' && cruza(q, o))) r.push(ZONA_SELO);
+  return r;
+};
+// caixa final de um balão de fala/pensamento (fixa durante o balão inteiro); também usada pela varredura de testes
+export const caixaFalaCena = (c: CenaPorao, idx: number, over: OverPorao[], o: OverPorao & {tipo: 'fala' | 'pensa'}, lay?: Layout | null, fLay?: number): CaixaBalao => {
+  const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+  const v = c.visual;
+  const seed = idx * 1.37 + 0.5;
+  const duras = temHudCena(c) ? ZONAS_HUD : [];
+  const tam = tamanhoFala(o.texto, o.tipo === 'pensa');
+  const naEleicao = v?.tipo === 'eleicao' ? rostoEleitor(v, o.ia) : null;
+  if (naEleicao) {
+    // eleição: canto de cima à esquerda (livre) apontando para o rosto na fileira de eleitores
+    const cx = {left: 30, top: 40 + CAB_BALAO, width: tam.w, height: tam.h, escala: 1};
+    return duras.some((z) => sobrepoe(areaBalao(cx), z)) ? caixaBalao(naEleicao, tam.w, tam.h, [], 66, duras) : cx;
+  }
+  const fr = Math.min(o.at + 20, dur - 1);
+  const l = lay && fLay === fr ? lay : calcLayout(c, over, fr, dur, seed);
+  const anc0 = l?.anc[o.ia] ?? null;
+  return caixaBalao(anc0, tam.w, tam.h, ocupadasDe(over, o), o.tipo === 'pensa' ? 110 : 66, duras);
+};
+// caixa do grito da dona (fora do HUD)
+export const caixaDonaCena = (c: CenaPorao, o: OverPorao & {tipo: 'dona'}, lay: Layout | null): Caixa => {
+  const v = c.visual;
+  const t = tamanhoDona(o.texto);
+  const daGrade = !!lay?.grade && (v?.tipo === 'close' || v?.tipo === 'revista');
+  const fonte = daGrade ? lay?.grade ?? null : lay?.anc._dona ?? null;
+  let left: number;
+  let top: number;
+  if (!fonte) {
+    left = 960 - t.w / 2;
+    top = 170;
+  } else if (daGrade) {
+    left = clamp(fonte.x - t.w / 2, 30, 1890 - t.w);
+    top = clamp(fonte.y + 90, 170, 1080 - t.h - 30);
+  } else {
+    top = clamp(fonte.y - t.h - 60, 170, 1080 - t.h - 30);
+    left = clamp(fonte.x - t.w / 2, 30, 1890 - t.w);
+    if (top + t.h > fonte.y - 10) left = fonte.x > 960 ? clamp(fonte.x - t.w - 110, 30, 1890 - t.w) : clamp(fonte.x + 110, 30, 1890 - t.w);
+  }
+  if (temHudCena(c)) {
+    // o grito tem raios/estrela que passam ~20 px da caixa: desvia do HUD com essa folga
+    for (const z of ZONAS_HUD) {
+      const cx = {left: left - 20, top: top - 20, width: t.w + 40, height: t.h + 40};
+      if (sobrepoe(cx, z)) {
+        const dir = z.left + z.width + 24;
+        if (dir + t.w <= 1890) left = Math.max(left, dir);
+        else top = Math.max(top, z.top + z.height + 24);
+      }
+    }
+  }
+  return {left, top, width: t.w, height: t.h};
+};
 
 // cena dentro da sua Sequence, que começa `pre` quadros antes da cena (transição de entrada) e vai `pos` quadros além
 const CenaView: React.FC<PropsCena & {pre: number; pos: number; entra: TipoTrans | null; sai: TipoTrans | null}> = ({pre, pos, entra, sai, ...p}) => {
@@ -97,13 +156,8 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean; d
   const temHud = !!c.hud && !c.hud.esconder;
   const zonasHud = temHud ? ZONAS_HUD : [];
 
-  // caixas ocupadas por selo/meme durante a vida de um overlay
-  const ocupadas = (o: OverPorao): Caixa[] => {
-    const r: Caixa[] = [...zonasHud];
-    if (over.some((q) => q.tipo === 'meme' && cruza(q, o))) r.push(ZONA_MEME);
-    if (over.some((q) => q.tipo === 'selo' && cruza(q, o))) r.push(ZONA_SELO);
-    return r;
-  };
+  // caixas ocupadas por selo/meme durante a vida de um overlay (+ HUD)
+  const ocupadas = (o: OverPorao): Caixa[] => [...zonasHud, ...ocupadasDe(over, o)];
   const ancEm = (id: string, fr: number): Pt | null => {
     const l = fr === f ? lay : calcLayout(c, over, fr, dur, seed);
     return l?.anc[id] ?? null;
@@ -138,12 +192,10 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean; d
         break;
       case 'fala':
       case 'pensa': {
-        const tam = tamanhoFala(o.texto, o.tipo === 'pensa');
-        // eleição: o balão fica no canto de cima à esquerda (livre) apontando para o rosto de quem fala na fileira de eleitores
+        // a caixa (fixa) já desvia do HUD inteiro, contando o nome em cima do balão
         const naEleicao = v?.tipo === 'eleicao' ? rostoEleitor(v, o.ia) : null;
-        const anc0 = naEleicao ?? ancEm(o.ia, Math.min(o.at + 20, dur - 1));
-        const anc = naEleicao ?? lay?.anc[o.ia] ?? anc0;
-        const caixa = naEleicao ? {left: 30, top: 40, width: tam.w, height: tam.h} : caixaBalao(anc0, tam.w, tam.h, ocupadas(o), o.tipo === 'pensa' ? 110 : 66);
+        const caixa = caixaFalaCena(c, idx, over, o, lay, f);
+        const anc = naEleicao ?? lay?.anc[o.ia] ?? ancEm(o.ia, Math.min(o.at + 20, dur - 1));
         const a = lay?.atores.find((q) => q.id === o.ia);
         textos.push({left: caixa.left, top: caixa.top - 50, width: caixa.width, height: caixa.height + 50});
         falando.add(o.ia);
@@ -151,9 +203,9 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean; d
         const sub = a?.disfarce ? `na verdade: ${a.disfarce}` : undefined;
         camadas.push(
           o.tipo === 'fala' ? (
-            <BalaoFala key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} nome={nome} sub={sub} />
+            <BalaoFala key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} nome={nome} sub={sub} escala={caixa.escala} />
           ) : (
-            <BalaoPensa key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} nome={nome} />
+            <BalaoPensa key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} nome={nome} escala={caixa.escala} />
           ),
         );
         break;
@@ -171,24 +223,11 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean; d
         break;
       }
       case 'dona': {
-        const t = tamanhoDona(o.texto);
         const daGrade = !!lay?.grade && (v?.tipo === 'close' || v?.tipo === 'revista');
         const fonte = daGrade ? lay?.grade ?? null : lay?.anc._dona ?? null;
-        let left: number;
-        let top: number;
-        if (!fonte) {
-          left = 960 - t.w / 2;
-          top = 170;
-        } else if (daGrade) {
-          left = clamp(fonte.x - t.w / 2, 30, 1890 - t.w);
-          top = clamp(fonte.y + 90, 170, 1080 - t.h - 30);
-        } else {
-          top = clamp(fonte.y - t.h - 60, 170, 1080 - t.h - 30);
-          left = clamp(fonte.x - t.w / 2, 30, 1890 - t.w);
-          if (top + t.h > fonte.y - 10) left = fonte.x > 960 ? clamp(fonte.x - t.w - 110, 30, 1890 - t.w) : clamp(fonte.x + 110, 30, 1890 - t.w);
-        }
-        if (temHud && top < ZONA_HUD.height && left < ZONA_HUD.width) left = Math.min(1880 - t.w, ZONA_HUD.width + 10);
-        camadas.push(<GritoDona key={k} texto={o.texto} d={d} dur={o.dur} caixa={{left, top, width: t.w, height: t.h}} fonte={fonte} />);
+        const cxd = caixaDonaCena(c, o, lay);
+        textos.push(cxd);
+        camadas.push(<GritoDona key={k} texto={o.texto} d={d} dur={o.dur} caixa={cxd} fonte={fonte} />);
         break;
       }
       default:
@@ -274,7 +313,7 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean; d
           <Rotulos
             lista={lay.rotulos.filter((r) => !falando.has(r.id))}
             evitar={[...zonasHud, ...textos, ...(c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur) ? [ZONA_CAPITULO] : [])]}
-            fs={v?.tipo === 'corte' ? 27 : 28}
+            fs={v?.tipo === 'corte' ? 34 : 35}
           />
         ) : null}
         {camadas}

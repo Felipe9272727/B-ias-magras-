@@ -270,7 +270,8 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
       {premios.length ? (
         <div style={{position: 'absolute', inset: 0, background: 'rgba(12,6,2,0.76)', opacity: dimB}}>
           {f >= tA ? <Confete f={f - tA} x0={0} x1={1920} n={80} /> : null}
-          <div style={{position: 'absolute', left: 80, top: 34, fontFamily: FONTE_T, fontSize: 96, lineHeight: 1.05, color: '#ffe8b0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 4, transform: `rotate(-2deg) scale(${pop(f - tA, 12)})`, transformOrigin: '0 50%'}}>OS PRÊMIOS</div>
+          {/* título inteiro dentro da margem segura (o acento do Ê e o "pulo" da entrada não encostam no topo) */}
+          <div style={{position: 'absolute', left: 80, top: 62, fontFamily: FONTE_T, fontSize: 92, lineHeight: 1.15, color: '#ffe8b0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 4, transform: `rotate(-2deg) scale(${pop(f - tA, 12)})`, transformOrigin: '0 100%'}}>OS PRÊMIOS</div>
           {(() => {
             // grade 2x2 (até 4) ou 3 colunas (5-6); cada cartão: rosto à esquerda, título (até 2 linhas), nome e número (1 linha)
             const n = premios.length;
@@ -278,7 +279,7 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
             const rows = Math.ceil(n / cols);
             const GAP = 34;
             const L = 70;
-            const TOP = 172;
+            const TOP = 196;
             const W = (1920 - 2 * L - (cols - 1) * GAP) / cols;
             const H = Math.min(400, (1080 - 36 - TOP - (rows - 1) * GAP) / rows);
             const rosto = Math.round(Math.min(220, H * 0.56, W * 0.25));

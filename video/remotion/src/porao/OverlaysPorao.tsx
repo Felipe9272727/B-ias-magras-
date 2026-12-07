@@ -10,25 +10,58 @@ import {
 } from './tiposPorao';
 
 // ---------- posicionamento de balões ----------
-export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[], acima = 66): Caixa => {
-  if (!anc) return {left: 960 - w / 2, top: 1080 - 80 - h, width: w, height: h};
-  const top0 = clamp(anc.y - acima - h, 40, 1080 - h - 40);
-  const l0 = clamp(anc.x - w * 0.4, 40, 1880 - w);
-  // tenta ao lado dos obstáculos ou logo abaixo deles (sem descer sobre a cabeça de quem fala)
-  const tenta = (obs: Caixa[]): Caixa | null => {
-    const lefts = [l0];
-    const tops = [top0];
-    for (const b of obs) {
-      lefts.push(clamp(b.left + b.width + 18, 40, 1880 - w), clamp(b.left - 18 - w, 40, 1880 - w));
-      const t = b.top + b.height + 8;
-      if (t > top0 && t + h <= anc.y - 12) tops.push(t);
+// Caixa do balão na tela. `duras` (o HUD) são proibidas para a caixa INTEIRA, contando o cabeçalho com o nome que sobe
+// ~50 px acima dela; `evitar` (selo, meme) só pesa na escolha. Se não couber perto da cabeça, o balão vai para o lado
+// (por exemplo, à direita do HUD) ou fica menor (`escala`), nunca por baixo do HUD.
+export const CAB_BALAO = 52;
+export type CaixaBalao = Caixa & {escala: number};
+export const areaBalao = (c: Caixa): Caixa => ({left: c.left - 14, top: c.top - CAB_BALAO, width: c.width + 28, height: c.height + CAB_BALAO + 14});
+export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[], acima = 66, duras: Caixa[] = []): CaixaBalao => {
+  const livre = (c: Caixa) => !duras.some((z) => sobrepoe(areaBalao(c), z));
+  if (!anc) {
+    for (const e of [1, 0.86, 0.74, 0.62]) {
+      const c = {left: 960 - (w * e) / 2, top: 1080 - 80 - h * e, width: w * e, height: h * e};
+      if (livre(c)) return {...c, escala: e};
     }
-    const cands: Caixa[] = [];
-    for (const t of tops) for (const l of lefts) cands.push({left: l, top: t, width: w, height: h});
-    cands.sort((p, q) => Math.abs(p.left - l0) + 2 * Math.abs(p.top - top0) - (Math.abs(q.left - l0) + 2 * Math.abs(q.top - top0)));
-    return cands.find((c) => !obs.some((b) => sobrepoe(c, b))) ?? null;
-  };
-  return tenta(evitar) ?? tenta(evitar.filter((b) => b.top < 300)) ?? {left: l0, top: top0, width: w, height: h};
+    return {left: 960 - w / 2, top: 1080 - 80 - h, width: w, height: h, escala: 1};
+  }
+  const obs = [...duras, ...evitar];
+  const cabeca: Caixa = {left: anc.x - 105, top: anc.y - 90, width: 210, height: 230};
+  let melhor: CaixaBalao | null = null;
+  let custoMin = Infinity;
+  for (const e of [1, 0.86, 0.74, 0.62]) {
+    const W = Math.round(w * e);
+    const H = Math.round(h * e);
+    const topMin = 40 + CAB_BALAO;
+    const topMax = 1080 - H - 40;
+    const top0 = clamp(anc.y - acima * e - H, topMin, topMax);
+    const l0 = clamp(anc.x - W * 0.4, 40, 1880 - W);
+    const lefts = [l0, anc.x + 120, anc.x - 120 - W];
+    const tops = [top0, anc.y - H / 2, anc.y - H * 0.8];
+    for (const b of obs) {
+      lefts.push(b.left + b.width + 18, b.left - 18 - W);
+      tops.push(b.top + b.height + CAB_BALAO + 8);
+    }
+    for (const t0 of tops)
+      for (const l1 of lefts) {
+        const c: Caixa = {left: clamp(l1, 40, 1880 - W), top: clamp(t0, topMin, topMax), width: W, height: H};
+        if (!livre(c)) continue;
+        const area = areaBalao(c);
+        const moles = evitar.filter((z) => sobrepoe(area, z)).length;
+        const custo =
+          Math.abs(c.left - l0) + 2 * Math.abs(c.top - top0) + moles * 3000 + (sobrepoe(c, cabeca) ? 4000 : 0) + (1 - e) * 5000 + (c.top + H > anc.y - 12 ? 600 : 0);
+        if (custo < custoMin) {
+          custoMin = custo;
+          melhor = {...c, escala: e};
+        }
+      }
+  }
+  if (melhor) return melhor;
+  // último recurso: o menor balão logo abaixo do HUD, do lado oposto ao de quem fala
+  const W = Math.round(w * 0.62);
+  const H = Math.round(h * 0.62);
+  const baixo = duras.reduce((m, z) => Math.max(m, z.top + z.height), 0) + CAB_BALAO + 10;
+  return {left: anc.x < 960 ? 1880 - W : 40, top: clamp(baixo, 40, 1080 - H - 40), width: W, height: H, escala: 0.62};
 };
 
 const medidasFala = (texto: string) => {
@@ -97,8 +130,10 @@ const Cabecalho: React.FC<{nome: string; cor: string; sub?: string}> = ({nome, c
 );
 
 // ---------- FALA (HQ) ----------
-export const BalaoFala: React.FC<{ia: string; texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; nome?: string; sub?: string}> = ({ia, texto, d, dur, caixa, anc, nome, sub}) => {
-  const {fs, pad} = medidasFala(texto);
+export const BalaoFala: React.FC<{ia: string; texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; nome?: string; sub?: string; escala?: number}> = ({ia, texto, d, dur, caixa, anc, nome, sub, escala = 1}) => {
+  const m = medidasFala(texto);
+  const fs = m.fs * escala;
+  const pad = m.pad * escala;
   const cor = corIA(ia);
   const p = pop(d, 9, 5);
   const vida = vidaOverlay(d, dur, 2, 6);
@@ -149,13 +184,13 @@ const nuvemBolhas = (w: number, h: number, r: number) => {
   return pts;
 };
 
-export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; nome?: string}> = ({ia, texto, d, dur, caixa, anc, nome}) => {
-  const {fs} = medidasFala(texto);
+export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; nome?: string; escala?: number}> = ({ia, texto, d, dur, caixa, anc, nome, escala = 1}) => {
+  const fs = medidasFala(texto).fs * escala;
   const cor = corIA(ia);
   const p = pop(d, 10, 4.8);
   const vida = vidaOverlay(d, dur, 2, 6); // legível até o fim: só esmaece nos últimos 6 quadros
   const {left, top, width: w, height: h} = caixa;
-  const R = 34;
+  const R = 34 * Math.max(0.75, escala);
   const bolhas = nuvemBolhas(w, h, R);
   const resp = 1 + Math.sin(d / 12) * 0.012;
   const baseX = anc ? clamp(anc.x, left + 80, left + w - 80) : left + w / 2;
@@ -640,12 +675,12 @@ export const FaixaCapitulo: React.FC<{texto: string; d: number; dur: number; top
 export type RotuloPos = {id: string; nome: string; cor: string; disfarce?: string | null; x: number; y: number; y2?: number; faixa?: {x0: number; x1: number}};
 type RotuloCaixa = RotuloPos & {w: number; h: number; left: number; top: number; vis: number};
 
-export const Rotulos: React.FC<{lista: RotuloPos[]; evitar?: Caixa[]; fs?: number}> = ({lista, evitar = [], fs = 28}) => {
+export const Rotulos: React.FC<{lista: RotuloPos[]; evitar?: Caixa[]; fs?: number}> = ({lista, evitar = [], fs = 35}) => {
   const M = 40;
   const colocadas: RotuloCaixa[] = [];
   const caixas = [...lista].sort((a, b) => a.x - b.x).map((r) => {
-    const w = Math.round(r.nome.length * fs * 0.64 + 2 * 16 + 12);
-    const h = Math.round(fs * 1.3 + 12 + (r.disfarce ? fs * 0.8 + 4 : 0));
+    const w = Math.round(r.nome.length * fs * 0.62 + 2 * 12 + 16);
+    const h = Math.round(fs * 1.2 + 14 + (r.disfarce ? fs * 0.8 + 4 : 0));
     const x0 = r.faixa ? r.faixa.x0 + 24 : M;
     const x1 = r.faixa ? r.faixa.x1 - 24 : 1920 - M;
     const left = clamp(r.x - w / 2, x0, Math.max(x0, x1 - w));
@@ -683,8 +718,8 @@ export const Rotulos: React.FC<{lista: RotuloPos[]; evitar?: Caixa[]; fs?: numbe
         <div key={c.id} style={{position: 'absolute', left: c.left, top: c.top, width: c.w, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, opacity: c.vis, pointerEvents: 'none'}}>
           <div
             style={{
-              background: '#f5e6c8', border: `5px solid ${c.cor}`, outline: `3px solid ${TINTA}`, borderRadius: 10, padding: '1px 14px', fontFamily: FONTE, fontWeight: 800,
-              fontSize: fs, lineHeight: 1.25, color: '#2a1a0e', whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(0,0,0,0.45)',
+              background: '#f5e6c8', border: `5px solid ${c.cor}`, outline: `3px solid ${TINTA}`, borderRadius: 10, padding: '0px 12px', fontFamily: FONTE, fontWeight: 800,
+              fontSize: fs, lineHeight: 1.2, color: '#2a1a0e', whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(0,0,0,0.45)',
             }}
           >
             {c.nome}

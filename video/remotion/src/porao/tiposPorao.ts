@@ -170,8 +170,8 @@ export const sobrepoe = (a: Caixa, b: Caixa) =>
 // HUD (canto de cima à esquerda): linha 1 = DIA, NÚMEROS DA PORTA, VAGAS, RÁDIOS DO ESPIÃO; linha 2 = rostinhos com nome.
 export const HUD_X = 22;
 export const HUD_Y = 14;
-export const HUD_L1 = {w: 806, h: 128}; // placa principal
-export const HUD_L2 = {top: 150, w: 548, h: 112}; // faixa dos rostinhos (logo abaixo)
+export const HUD_L1 = {w: 870, h: 146}; // placa principal (largura medida no Chromium com "6 de 7" e "17" rádios)
+export const HUD_L2 = {top: 160, w: 602, h: 122}; // faixa dos rostinhos (logo abaixo, no fluxo: nunca sobe na placa)
 export const ZONAS_HUD: Caixa[] = [
   {left: 0, top: 0, width: HUD_X + HUD_L1.w + 18, height: HUD_Y + HUD_L1.h + 12},
   {left: 0, top: 0, width: HUD_X + HUD_L2.w + 18, height: HUD_Y + HUD_L2.top + HUD_L2.h + 10},
