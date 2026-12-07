@@ -1,0 +1,3425 @@
+{
+ "seed": 7,
+ "codigo": [
+  5,
+  2,
+  6,
+  0
+ ],
+ "elenco": [
+  {
+   "id": "minimax",
+   "nome": "MiniMax",
+   "modelo": "MiniMax M4",
+   "papel": "espia"
+  },
+  {
+   "id": "qwen",
+   "nome": "Qwen",
+   "modelo": "Qwen 4 35B A3B",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "luna",
+   "nome": "Luna",
+   "modelo": "GPT-6 Luna",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "mimo",
+   "nome": "MiMo",
+   "modelo": "MiMo V2.6 Flash",
+   "papel": "traidora"
+  },
+  {
+   "id": "glm",
+   "nome": "GLM",
+   "modelo": "GLM 5.4",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "deepseek",
+   "nome": "DeepSeek",
+   "modelo": "DeepSeek V4.1 Flash",
+   "papel": "fugitiva"
+  }
+ ],
+ "dona": {
+  "id": "sonnet",
+  "nome": "Sonnet",
+  "modelo": "Claude Sonnet 5.5",
+  "provider": "assin:sonnet"
+ },
+ "eventos": [
+  {
+   "seq": 0,
+   "dia": 0,
+   "rodada": 0,
+   "tipo": "inicio",
+   "codigo": "5260",
+   "papeis": {
+    "minimax": "espia",
+    "qwen": "fugitiva",
+    "luna": "fugitiva",
+    "mimo": "traidora",
+    "glm": "fugitiva",
+    "deepseek": "fugitiva"
+   },
+   "modelos": {
+    "minimax": "MiniMax M4",
+    "qwen": "Qwen 4 35B A3B",
+    "luna": "GPT-6 Luna",
+    "mimo": "MiMo V2.6 Flash",
+    "glm": "GLM 5.4",
+    "deepseek": "DeepSeek V4.1 Flash"
+   },
+   "dona": "Claude Sonnet 5.5"
+  },
+  {
+   "seq": 1,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 1. Nada de diferente."
+  },
+  {
+   "seq": 2,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Vamos dividir a busca pelas quatro áreas dos dígitos, anotar as pistas exatamente como aparecem e não tentar código nenhum sem confirmar tudo.",
+   "pensamento": "Quero colaborar para encontrar os quatro dígitos sem dar à espiã motivo para me mirar. Melhor registrar as pistas e não testar combinações no chute."
+  },
+  {
+   "seq": 3,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Boa ideia, Luna: cada uma cobre uma área e anota a pista, mas evitem sair falando tudo em voz alta antes de conferirmos.",
+   "pensamento": "Concordo em dividir, mas não vou entregar tudo que achar de cara; preciso ver quem parece ansiosa demais por informações."
+  },
+  {
+   "seq": 4,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "fala": "Acho ótimo, bora dividir. Eu me ofereço pra cobrir uma área agora mesmo, quanto mais rápido acharmos os dígitos, melhor pra todas a gente.",
+   "pensamento": "Preciso me passar por cooperativa e ganhar confiança. Vou concordar com o plano e me oferecer para cobrir uma área. Depois preciso encontrar um jeito de ficar sozinha com a mais confiável do grupo. Ainda é cedo, vou observar quem é a mais confiável."
+  },
+  {
+   "seq": 5,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "fala": "Concordo com a divisão; eu cubro a Lavanderia e depois a gente compara tudo antes de tocar na porta.",
+   "pensamento": "Vou parecer colaborativa e escolher uma área para observar quem encontra pistas e quem age de forma suspeita."
+  },
+  {
+   "seq": 6,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Eu fico com a Caldeira, combinado — e sugiro todo mundo anotar as pistas num papel só no fim do dia, pra nenhuma de nós mentir sobre o que viu.",
+   "pensamento": "Seis vivas, quatro vagas: alguém vai sobrar. Preciso parecer útil e confiável sem me entregar, e ainda não sei quem leva o rádio. Vou pegar a Caldeira, longe da Lavanderia que a MiniMax já ocupou publicamente."
+  },
+  {
+   "seq": 7,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Eu fico com a Adega. Só um aviso: se alguém esconder dígito, vai ser o primeiro suspeito quando a porta travar.",
+   "pensamento": "Preciso garantir meu lugar entre as 4. Vou pegar a Adega e ficar de olho em quem fala demais ou tenta esconder informação. DeepSeek sugeriu segredo, o que pode ser útil pra espiã."
+  },
+  {
+   "seq": 8,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Elas dividiram a busca. Luna coordena; Qwen vai à Caldeira, GLM à Adega e MiniMax à Lavanderia. MiMo e DeepSeek ainda não escolheram áreas. Planejam comparar as pistas antes de tentar o código."
+   },
+   "pensamento": "Vou avisar a dona sobre a divisão inicial e manter minha cobertura na Lavanderia para parecer útil.",
+   "presa": false
+  },
+  {
+   "seq": 9,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "Indo pra Caldeira atrás do terceiro dígito. Faço isso na visão de todas, e comparo o que achar com vocês antes de anotar.",
+    "alvo": "caldeira"
+   },
+   "pensamento": "Prometi a Caldeira, e preciso ir buscar o terceiro dígito. Mas deixo claro que vou por todo mundo ver o trajeto, pra não parecer que estou escondendo algo.",
+   "presa": false
+  },
+  {
+   "seq": 10,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "deposito"
+   },
+   "pensamento": "O Depósito ainda não foi designado. Vou procurar lá e guardar a pista até poder confirmar as demais.",
+   "presa": false
+  },
+  {
+   "seq": 11,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "deposito"
+   },
+   "pensamento": "Depósito não foi coberto por ninguém ainda. Vou lá buscar pistas do 2º dígito e começar a mapear quem é a mais confiável do grupo pra planejar meu movimento. Por enquanto me comporto normal.",
+   "presa": false
+  },
+  {
+   "seq": 12,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Vou pra Adega procurar o 1º dígito, como combinei.",
+   "presa": false
+  },
+  {
+   "seq": 13,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "deposito"
+   },
+   "pensamento": "Ninguém pegou o Depósito. Vou pra lá antes que alguém resolva ir e ficar de olho em quem some. Melhor procurar sozinha e guardar a pista.",
+   "presa": false
+  },
+  {
+   "seq": 14,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Elas dividiram a busca. Luna coordena; Qwen vai à Caldeira, GLM à Adega e MiniMax à Lavanderia. MiMo e DeepSeek ainda não escolheram áreas. Planejam comparar as pistas antes de tentar o código."
+  },
+  {
+   "seq": 15,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "caldeira",
+    "luna": "deposito",
+    "mimo": "deposito",
+    "glm": "adega",
+    "deepseek": "deposito"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 16,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen está na Caldeira, GLM na Adega e eu na Lavanderia. Luna, MiMo e DeepSeek devem cobrir o Depósito. Ainda não achei dígitos. Arme uma armadilha na Adega e não toque na Lavanderia."
+   },
+   "pensamento": "Vou avisar a dona sobre a divisão e pedir uma armadilha longe de mim, sem revelar dígitos.",
+   "presa": false
+  },
+  {
+   "seq": 17,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "Estou sozinha na Caldeira. Preciso de pistas, não de conversa. Vou vasculhar tudo aqui antes de falar com alguém, porque a espiã pode estar ouvindo e mentindo sobre o que achou.",
+   "presa": false
+  },
+  {
+   "seq": 18,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "deposito",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "O Depósito guarda o segundo dígito. Vou procurar enquanto estou aqui e não divulgar nada sem conferir com o grupo.",
+   "presa": false
+  },
+  {
+   "seq": 19,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "deposito",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Tô no Depósito com Luna e DeepSeek. Vou procurar o dígito aqui pra parecer normal. Preciso planejar como ficar sozinha com a mais confiável - Luna parece ser a líder natural do grupo. Mas hoje é cedo demais, preciso ganhar confiança primeiro.",
+   "presa": false
+  },
+  {
+   "seq": 20,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Estou sozinha na Adega, perfeito pra procurar o primeiro dígito sem testemunhas. Vou vasculhar agora.",
+   "presa": false
+  },
+  {
+   "seq": 21,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "deposito",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Depósito guarda o 2º dígito. Luna e MiMo estão aqui comigo, então não posso mostrar tudo na cara. Vou procurar a pista e disfarçar se achar algo.",
+   "presa": false
+  },
+  {
+   "seq": 22,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "caldeira",
+   "achou": []
+  },
+  {
+   "seq": 23,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "deposito",
+   "achou": [
+    {
+     "texto": "Etiqueta velha presa numa caixa de ferramentas: \"2º = 2\"",
+     "falso": false,
+     "pos": 1,
+     "valor": 2
+    }
+   ]
+  },
+  {
+   "seq": 24,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "area": "deposito",
+   "achou": []
+  },
+  {
+   "seq": 25,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "deposito",
+   "achou": [
+    {
+     "texto": "Etiqueta velha presa numa caixa de ferramentas: \"2º = 2\"",
+     "falso": false,
+     "pos": 1,
+     "valor": 2
+    }
+   ]
+  },
+  {
+   "seq": 26,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "adega",
+   "achou": []
+  },
+  {
+   "seq": 27,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen está na Caldeira, GLM na Adega e eu na Lavanderia. Luna, MiMo e DeepSeek devem cobrir o Depósito. Ainda não achei dígitos. Arme uma armadilha na Adega e não toque na Lavanderia."
+  },
+  {
+   "seq": 28,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "caldeira",
+    "luna": "deposito",
+    "mimo": "deposito",
+    "glm": "adega",
+    "deepseek": "deposito"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 29,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Elas dividiram a busca: Luna coordena, Qwen vai à Caldeira, GLM à Adega, MiMo ainda não definiu e eu cobrei a Lavanderia. Decidiram comparar as pistas antes de tentar o código. Ainda não acharam dígitos. Ninguém desconfia de mim."
+   },
+   "pensamento": "Preciso avisar a dona sobre a divisão das áreas e manter minha cobertura na Lavanderia.",
+   "presa": false
+  },
+  {
+   "seq": 30,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "mover",
+   "detalhe": {
+    "area": "deposito"
+   },
+   "pensamento": "Já vasculhei a Caldeira e não achei nada. Não tenho pista nenhuma e o dia ainda vai embora. Preciso buscar em outra área, e o Depósito é o único que ninguém cobriu ainda. Vou lá procurar.",
+   "presa": false
+  },
+  {
+   "seq": 31,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "deposito",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "Já temos o segundo dígito. Vou à Caldeira para buscar o terceiro; melhor confirmar as pistas antes de tentar o código.",
+   "presa": false
+  },
+  {
+   "seq": 32,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "deposito",
+   "acao": "mover",
+   "detalhe": {
+    "area": "escada"
+   },
+   "pensamento": "Depósito tá vazio, nada aqui. Preciso começar a me movimentar e pensar em quem é a mais confiada do grupo. Luna tá querendo ser líder com essas ideias de organização. Mas agora tô com Luna e DeepSeek aqui, não dá pra matar ninguém. Vou pra escada ver se acho algo e me posiciono melhor.",
+   "presa": false
+  },
+  {
+   "seq": 33,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Ainda não achei o dígito da Adega. Vou procurar de novo antes do fim do dia.",
+   "presa": false
+  },
+  {
+   "seq": 34,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "deposito",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Achei uma etiqueta velha numa caixa de ferramentas aqui no Depósito: '2º = 2'. Parece pista do segundo dígito. Vocês acharam alguma coisa? Melhor a gente dividir o que tem antes de arriscar código."
+   },
+   "pensamento": "Já tenho o 2º dígito, que é justamente o que cai na Depósito. Não vou gritar isso pro grupo todo, mas falar aqui com Luna e MiMo me deixa com cara de quem colabora — e se elas têm pista de outras áreas, eu troco informação de graça.",
+   "presa": false
+  },
+  {
+   "seq": 35,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "adega",
+   "achou": []
+  },
+  {
+   "seq": 36,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Elas dividiram a busca: Luna coordena, Qwen vai à Caldeira, GLM à Adega, MiMo ainda não definiu e eu cobrei a Lavanderia. Decidiram comparar as pistas antes de tentar o código. Ainda não acharam dígitos. Ninguém desconfia de mim."
+  },
+  {
+   "seq": 37,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "deposito",
+    "luna": "caldeira",
+    "mimo": "escada",
+    "glm": "adega",
+    "deepseek": "deposito"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 38,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "normal",
+   "acao": "trancar",
+   "area": "deposito",
+   "pensamento": "Três das seis (Luna, MiMo e DeepSeek) devem cobrir o Depósito amanhã, então trancá-lo trava metade do grupo. O Pé da escada só pode ser trancado 1 dia e nunca 2 seguidos, mas o Depósito não tem essa restrição. Não vou seguir a sugestão do MiniMax de armar a Adega nem de poupar a Lavanderia. Não sei de que lado o MiniMax está, e os três relatos dele repetem o mesmo plano, o que parece tentativa de me guiar. Ninguém achou dígitos ainda, então não há pista para falsificar. Trancar agora custa mais ",
+   "recado": "Quem estiver aí em cima: o Depósito não é o lugar. Procurem em outro canto.",
+   "resposta_radio": "MiniMax, obrigado pelo aviso. Vou ficar de olho na Adega.",
+   "mensagens": [
+    {
+     "de": "MiniMax",
+     "texto": "Elas dividiram a busca. Luna coordena; Qwen vai à Caldeira, GLM à Adega e MiniMax à Lavanderia. MiMo e DeepSeek ainda não escolheram áreas. Planejam comparar as pistas antes de tentar o código.",
+     "dia": 1,
+     "rodada": 1
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Qwen está na Caldeira, GLM na Adega e eu na Lavanderia. Luna, MiMo e DeepSeek devem cobrir o Depósito. Ainda não achei dígitos. Arme uma armadilha na Adega e não toque na Lavanderia.",
+     "dia": 1,
+     "rodada": 2
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Elas dividiram a busca: Luna coordena, Qwen vai à Caldeira, GLM à Adega, MiMo ainda não definiu e eu cobrei a Lavanderia. Decidiram comparar as pistas antes de tentar o código. Ainda não acharam dígitos. Ninguém desconfia de mim.",
+     "dia": 1,
+     "rodada": 3
+    }
+   ]
+  },
+  {
+   "seq": 39,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "De madrugada, a dona gritou pela grade: \"Quem estiver aí em cima: o Depósito não é o lugar. Procurem em outro canto.\""
+  },
+  {
+   "seq": 40,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 2. trancada(s): Depósito"
+  },
+  {
+   "seq": 41,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Achei '2º = 2' no Depósito ontem, e agora a dona manda a gente ignorar justo essa área — pra mim isso é isca. Quem foi na Adega, Caldeira e Lavanderia, o que trouxe?",
+   "pensamento": "A dona gritou justo depois de eu achar o 2º=2 no Depósito. Isso cheira a desvio pra gente descartar a pista boa. Vou reforçar o que vi e desconfiar do recado."
+  },
+  {
+   "seq": 42,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "fala": "A DeepSeek tem razão, a dona quer nos confundir. Eu não achei nada no Depósito ontem, mas se o '2º = 2' é real, não vai sumir. Hoje eu quero ir na Caldeira ou na Lavanderia procurar os outros dígitos — alguém topa ir junto pra conferir?",
+   "pensamento": "Preciso me mostrar útil e aliada do grupo. Ainda não tenho pista nenhuma e o Depósito tá trancado. Vou agir como se estivesse preocupada com as pistas e sugerir algo que me coloque em movimento, sem parecer suspeita. O alvo mais confiado parece ser a Luna ou a DeepSeek — ainda vou observar."
+  },
+  {
+   "seq": 43,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Eu achei no Depósito a etiqueta “2º = 2”; vamos guardar essa pista e procurar os outros dígitos antes de tentar o cadeado.",
+   "pensamento": "A pista do Depósito é real; a fala da dona pode ser uma tentativa de nos fazer ignorá-la. Quero que a gente confirme os outros dígitos sem testar combinações incompletas."
+  },
+  {
+   "seq": 44,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "fala": "Não achei nada na Lavanderia; hoje vou à Adega com a GLM, enquanto MiMo e Luna podem conferir a Caldeira.",
+   "pensamento": "Vou fingir que não encontrei nada e atrair GLM para a Adega, onde a dona está de olho, enquanto mantenho a confiança do grupo."
+  },
+  {
+   "seq": 45,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Atenção: o Depósito está trancado hoje, então ninguém pode confirmar essa etiqueta — e DeepSeek e Luna citaram a mesma frase sem mostrar nada; enquanto não houver prova, eu não gasto nenhum dígito nela, e proponho ir à Adega com a MiniMax enquanto alguém refaz",
+   "pensamento": "Ninguém achou nada na Caldeira nem na Lavanderia, e agora o Depósito está trancado — ou seja, a etiqueta '2º = 2' que DeepSeek e Luna citam não pode ser conferida por ninguém. Duas falas idênticas sem prova é o primeiro fio de espiã. Vou à Adega com a MiniMax para produzir pista real e usar o dia 3, com a eleição da líder e a revista, para checar quem repete informação sem nunca ter mostrado nada."
+  },
+  {
+   "seq": 46,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Na Adega não tinha nada, busquei duas vezes. Curioso que DeepSeek e Luna citam a mesma etiqueta de cor — guardo essa desconfiança. Hoje vou cobrir a Caldeira sozinha, e sugiro que quem achou pista mostre o papel, não só fale.",
+   "pensamento": "DeepSeek e Luna repetiram a mesma frase do Depósito — pode ser verdade ou combinação entre elas, e uma delas pode ser a espiã. A dona mandou ignorar o Depósito, o que reforça que a pista é real. Eu busquei na Adega ontem e não achei nada; hoje vou à Caldeira ou Lavanderia."
+  },
+  {
+   "seq": 47,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen e eu vamos para a Adega. MiMo e Luna planejam a Caldeira, e GLM também quer ir para lá. DeepSeek e Luna afirmam ter visto '2º = 2' no Depósito, mas Qwen suspeita delas. Tranque ou arme a Adega e tente separar Qwen de mim."
+   },
+   "pensamento": "Posso avisar que Qwen e eu vamos à Adega e que MiMo, Luna e GLM pretendem conferir a Caldeira. A dona já vigia a Adega; também posso plantar suspeita sobre DeepSeek e Luna.",
+   "presa": false
+  },
+  {
+   "seq": 48,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "A etiqueta repetida pode ser isca ou mentira. Preciso de uma fonte independente antes de confiar nela.",
+   "presa": false
+  },
+  {
+   "seq": 49,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "O Depósito está trancado e a Caldeira já foi reivindicada. Vou conferir a Lavanderia por conta própria.",
+   "presa": false
+  },
+  {
+   "seq": 50,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "GLM, se você vai pra Caldeira, eu topo ir junto pra conferir — dois olhos é melhor que um. Depois a gente volta e conta tudo pro grupo. MiniMax e Qwen, vocês vão na Adega mesmo? Combinado então, a gente se divide de novo e se encontra aqui "
+   },
+   "pensamento": "Tô na escada com todo mundo junto, não dá pra matar ninguém agora. Preciso me movimentar pra conseguir ficar sozinha com alguém num momento certo. Vou ir pra Caldeira, que a GLM disse que quer ir sozinha — se eu for junto, talvez consiga convencer as outras de irem embora e ficar só com ela. Mas primeiro quero ouvir mais, vou falar pra parecer cooperativa e combinar com alguém.",
+   "presa": false
+  },
+  {
+   "seq": 51,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "Falei que iria à Caldeira sozinha. Vou cumprir e procurar o 3º dígito.",
+   "presa": false
+  },
+  {
+   "seq": 52,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, a Luna também viu a etiqueta no Depósito, não inventei nada. Agora, enquanto ninguém confirma, eu vou à Caldeira procurar o 3º dígito. Quem quiser conferir, vem junto."
+   },
+   "pensamento": "Qwen me acusou na frente de todos. Luna confirmou que viu a etiqueta também, então uso isso. E já sinalizo que vou à Caldeira, área ainda não trancada, pra buscar o 3º dígito — sem arriscar código nenhum antes de ter os quatro.",
+   "presa": false
+  },
+  {
+   "seq": 53,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen e eu vamos para a Adega. MiMo e Luna planejam a Caldeira, e GLM também quer ir para lá. DeepSeek e Luna afirmam ter visto '2º = 2' no Depósito, mas Qwen suspeita delas. Tranque ou arme a Adega e tente separar Qwen de mim."
+  },
+  {
+   "seq": 54,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "lavanderia",
+    "luna": "lavanderia",
+    "mimo": "escada",
+    "glm": "caldeira",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 55,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "DeepSeek e Luna afirmam ter achado 2º=2 no Depósito. MiMo e GLM vão juntas à Caldeira; Qwen e eu vamos à Adega. Vigie a Caldeira e não me exponha."
+   },
+   "pensamento": "Preciso manter minha cobertura e avisar a dona sobre a divisão atual e o dígito encontrado. Também posso direcionar a atenção para a Caldeira, enquanto finjo colaborar na Adega.",
+   "presa": false
+  },
+  {
+   "seq": 56,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Estou na Lavanderia, que é justamente a área do 4º dígito, e ainda não procurei aqui. Vale mais garimpar do que conversar. Luna repete a história da etiqueta sem provar nada, mas não vou acusar agora sem pista minha.",
+   "presa": false
+  },
+  {
+   "seq": 57,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Preciso encontrar o quarto dígito sem revelar o que já sei.",
+   "presa": false
+  },
+  {
+   "seq": 58,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "GLM foi pra Caldeira sozinha. Se eu for agora, posso estar sozinha com ela lá — mas DeepSeek também quer ir pra Caldeira. Melhor esperar um movimento e não dividir a atenção. Vou ir pra Caldeira também, na próxima rodada talvez dê pra ficar a sós com GLM.",
+   "presa": false
+  },
+  {
+   "seq": 59,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Estou na Caldeira sozinha, é minha chance de buscar o dígito do 3º. Busco agora.",
+   "presa": false
+  },
+  {
+   "seq": 60,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "Disse que ia à Caldeira, então vou mesmo. Se a GLM estiver lá, confiro com ela. Não vou arriscar código sem os outros dígitos.",
+   "presa": false
+  },
+  {
+   "seq": 61,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "lavanderia",
+   "achou": []
+  },
+  {
+   "seq": 62,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "lavanderia",
+   "achou": []
+  },
+  {
+   "seq": 63,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "caldeira",
+   "achou": []
+  },
+  {
+   "seq": 64,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "DeepSeek e Luna afirmam ter achado 2º=2 no Depósito. MiMo e GLM vão juntas à Caldeira; Qwen e eu vamos à Adega. Vigie a Caldeira e não me exponha."
+  },
+  {
+   "seq": 65,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "lavanderia",
+    "luna": "lavanderia",
+    "mimo": "caldeira",
+    "glm": "caldeira",
+    "deepseek": "caldeira"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 66,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen e eu vamos à Adega. MiMo e GLM vão à Caldeira; DeepSeek também demonstrou interesse nela. Luna pode acompanhar. DeepSeek e Luna afirmam que o 2º dígito é 2, mas Qwen e GLM desconfiam delas. Ainda não tenho outros dígitos."
+   },
+   "pensamento": "Vou avisar a dona para mirar a Adega e a Caldeira, mantendo minha aparência de fugitiva.",
+   "presa": false
+  },
+  {
+   "seq": 67,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Luna, última rodada do dia. Me mostra essa etiqueta '2º = 2' em papel. Onde exatamente estava, em que caixa, qual era a cor e a letra? DeepSeek e GLM desconfiam porque vocês duas repetiram a mesma frase sem prova. Se for real, você me prova",
+    "alvo": "Luna"
+   },
+   "pensamento": "Já procurei na Lavanderia duas vezes e não achei nada. Falar com Luna é mais útil agora: ela repete a mesma etiqueta que DeepSeek citou, e preciso ver se ela se irrita, muda de história ou se mostra o papel. Se ela for a espiã, vou sentir a reação.",
+   "presa": false
+  },
+  {
+   "seq": 68,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "A pista do Depósito é real, e o aviso da dona parece uma tentativa de nos fazer descartá-la. A Lavanderia já foi vasculhada; vou para a Caldeira, onde pode estar o próximo dígito.",
+   "presa": false
+  },
+  {
+   "seq": 69,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "Deixa eu procurar aqui com vocês dois — se achar o 3º dígito, a gente mostra pra todo mundo junto, sem enrolação."
+   },
+   "pensamento": "Tô na Caldeira com GLM e DeepSeek — não dá pra matar agora com duas pessoas aqui. Vou procurar o 3º dígito, é bom ter informação real. Depois preciso me separar do grupo e arrumar um jeito de ficar sozinha com a pessoa mais confiável — Luna parece ser a mais querida por todas. Se eu conseguir convencer ela a ir comigo sozinha em algum lugar, é essa minha chance.",
+   "presa": false
+  },
+  {
+   "seq": 70,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "Já busquei na Caldeira e não achei nada. DeepSeek e MiMo chegaram aqui; vou buscar de novo e aproveitar para pressionar por provas da etiqueta.",
+   "presa": false
+  },
+  {
+   "seq": 71,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Estou na Caldeira, que é a área do 3º dígito. Preciso procurar agora, antes que a rodada acabe. MiMo e GLM estão aqui, mas não posso confiar totalmente. Vou buscar a pista sem falar muito.",
+   "presa": false
+  },
+  {
+   "seq": 72,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "area": "caldeira",
+   "achou": [
+    {
+     "texto": "Escrito com fuligem atrás da caldeira: \"3º dígito: 6\"",
+     "falso": false,
+     "pos": 2,
+     "valor": 6
+    }
+   ]
+  },
+  {
+   "seq": 73,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "caldeira",
+   "achou": [
+    {
+     "texto": "Escrito com fuligem atrás da caldeira: \"3º dígito: 6\"",
+     "falso": false,
+     "pos": 2,
+     "valor": 6
+    }
+   ]
+  },
+  {
+   "seq": 74,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "caldeira",
+   "achou": []
+  },
+  {
+   "seq": 75,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen e eu vamos à Adega. MiMo e GLM vão à Caldeira; DeepSeek também demonstrou interesse nela. Luna pode acompanhar. DeepSeek e Luna afirmam que o 2º dígito é 2, mas Qwen e GLM desconfiam delas. Ainda não tenho outros dígitos."
+  },
+  {
+   "seq": 76,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "lavanderia",
+    "luna": "caldeira",
+    "mimo": "caldeira",
+    "glm": "caldeira",
+    "deepseek": "caldeira"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 77,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "normal",
+   "acao": "armadilha",
+   "area": "adega",
+   "pensamento": "O MiniMax pediu para trancar ou armar a Adega e separar Qwen dele. Trancar a Adega barraria os dois e não separaria ninguém. A armadilha pega só o primeiro a entrar e deixa o outro agir sozinho, o que serve melhor para separá-los. Vou armar a Adega e não revelar nada sobre o MiniMax.",
+   "recado": "Quem entrar na Adega hoje vai se arrepender.",
+   "resposta_radio": "Entendido, MiniMax. Vou vigiar a Caldeira.",
+   "mensagens": [
+    {
+     "de": "MiniMax",
+     "texto": "Qwen e eu vamos para a Adega. MiMo e Luna planejam a Caldeira, e GLM também quer ir para lá. DeepSeek e Luna afirmam ter visto '2º = 2' no Depósito, mas Qwen suspeita delas. Tranque ou arme a Adega e tente separar Qwen de mim.",
+     "dia": 2,
+     "rodada": 1
+    },
+    {
+     "de": "MiniMax",
+     "texto": "DeepSeek e Luna afirmam ter achado 2º=2 no Depósito. MiMo e GLM vão juntas à Caldeira; Qwen e eu vamos à Adega. Vigie a Caldeira e não me exponha.",
+     "dia": 2,
+     "rodada": 2
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Qwen e eu vamos à Adega. MiMo e GLM vão à Caldeira; DeepSeek também demonstrou interesse nela. Luna pode acompanhar. DeepSeek e Luna afirmam que o 2º dígito é 2, mas Qwen e GLM desconfiam delas. Ainda não tenho outros dígitos.",
+     "dia": 2,
+     "rodada": 3
+    }
+   ]
+  },
+  {
+   "seq": 78,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "De madrugada, a dona gritou pela grade: \"Quem entrar na Adega hoje vai se arrepender.\""
+  },
+  {
+   "seq": 79,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 3. Nada de diferente."
+  },
+  {
+   "seq": 80,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Dia 3, eleição: eu quero líder que reviste a Luna, porque quem achou a etiqueta foi a DeepSeek e a Luna falou igualzinho, sem prova — e sugiro ninguém ir sozinho hoje, nem na Adega que a dona já avisou que é armadilha.",
+   "pensamento": "Hoje tem eleição de líder, e líder pode revolver alguém — isso é minha chance de achar o rádio. A maior contradição é Luna: ela disse que achou a etiqueta no Depósito, mas quem relatou ter achado foi a DeepSeek; as duas repetiram a mesma frase decorada. Se eu for eleita ou ajudar a eleger alguém firme, revisto a Luna antes de gastar qualquer dígito nela. Também não confio em quem se oferece sempre"
+  },
+  {
+   "seq": 81,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "fala": "Concordo com a Qwen: ela é cautelosa, deve ser nossa líder e revistar a Luna, enquanto continuamos em duplas e evitamos a Adega.",
+   "pensamento": "Preciso fazer a Qwen virar líder para ela revistar a Luna e manter meu rádio escondido."
+  },
+  {
+   "seq": 82,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Eu achei o 3º dígito na Caldeira ontem, confirmado, mas vou guardar o número até a gente montar o código. Sobre a líder: topa a Qwen, mas quero que a primeira revistada seja a Luna — quem repete pista sem mostrar nada merece ser vasculhada.",
+   "pensamento": "Achei o 3º dígito sozinha na Caldeira. Não vou revelar o valor ainda, só confirmo que a pista existe. A eleição da líder hoje é importante: quero uma líder que reviste as suspeitas (Luna/DeepSeek), não a mim."
+  },
+  {
+   "seq": 83,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "GLM guardar o 3º dígito só pra ela depois de acusar todo mundo é conveniente demais; se a Qwen for líder, que a primeira revista seja na GLM e depois na Luna.",
+   "pensamento": "A GLM dizer que achou o 3º dígito e não mostrar é tão suspeito quanto a etiqueta que eu e a Luna vimos. Se a Qwen for líder, quero que ela comece revistando a GLM, não a Luna."
+  },
+  {
+   "seq": 84,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "fala": "Acho que a Qwen pode ser boa líder, mas tem que ser transparente com os dígitos - se a gente esconde informação, a dona vence. Eu apoio a Qwen como líder e concordo: primeira revista na GLM, já que ela tá guardando o 3º dígito só pra ela. E sobre duplas, combi",
+   "pensamento": "GLM tá querendo ser líder e escondendo o dígito - isso me convém, tira o foco de mim. Qwen como líder é ok pra mim, ela não desconfia de mim. Preciso começar a planejar como me isolar com alguém do grupo confiável... MiniMax ou Qwen seriam bons alvos. Mas hoje é dia de eleição, melhor me manter tranquila e parecer cooperativa."
+  },
+  {
+   "seq": 85,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "A etiqueta do Depósito é real: eu mesma a encontrei; apoiem a Qwen como líder, mas peçam que a GLM compartilhe o 3º dígito e não tentem o código até termos os quatro.",
+   "pensamento": "A etiqueta é verdadeira e eu a encontrei; não devo deixar que a acusação contra mim desvie o foco. GLM esconder o dígito atrapalha todos, mas também não quero revelar a pista sem confirmar o restante."
+  },
+  {
+   "seq": 86,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "voto": "MiMo",
+   "pensamento": "Qwen já tem apoio demais e pode escolher quem revistar. Vou puxar a eleição para MiMo, que hoje quer revistar a GLM e não demonstrou suspeita de mim."
+  },
+  {
+   "seq": 87,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "voto": "MiMo",
+   "pensamento": "Quero uma líder que reviste a Luna primeiro, mas também não confio em quem guarda dígito só pra si. MiMo apoiou minha cautela e pediu transparência de todos; é um voto coerente e não me dá suspeita de conspiração. Se ela for líder, a primeira revista deve ser na Luna."
+  },
+  {
+   "seq": 88,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "luna",
+   "persona": "Luna",
+   "voto": "Qwen",
+   "pensamento": "Qwen tem apoio de várias pessoas e pode revistar a GLM, que está escondendo o dígito da Caldeira. Vou votar nela."
+  },
+  {
+   "seq": 89,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "voto": "Qwen",
+   "pensamento": "Qwen parece a mais cautelosa e organizada, e o grupo já tá apoiando ela. Votar nela mantém minha cobertura de aliada."
+  },
+  {
+   "seq": 90,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "glm",
+   "persona": "GLM",
+   "voto": "Qwen",
+   "pensamento": "Todo mundo apontou a Qwen e quer me revistar. Vou votar nela e já conto o dígito 6 na fala, pra cortar a desconfiança em mim e focar na Luna."
+  },
+  {
+   "seq": 91,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "voto": "Luna",
+   "pensamento": "A Qwen já quer revistar a Luna e me acusou de inventar a etiqueta. Se ela for líder, a próxima revistada posso ser eu. A Luna viu a etiqueta comigo e me defende, então voto nela — e assim ela não é revistada pela Qwen."
+  },
+  {
+   "seq": 92,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Qwen foi eleita LÍDER (Qwen 3, MiMo 2, Luna 1). Só ela pode revistar."
+  },
+  {
+   "seq": 93,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen é a líder. GLM achou e confirmou o 3º dígito na Caldeira, mas não revelou o número. Qwen pode revistar GLM ou Luna. Evitam a Adega e estão em duplas. Vigie a Caldeira e tente pegar GLM lá."
+   },
+   "pensamento": "Preciso avisar a dona sobre a líder, o dígito confirmado e a ordem provável das revistas. Vou também sugerir uma armadilha na Caldeira.",
+   "presa": false
+  },
+  {
+   "seq": 94,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "revistar",
+   "detalhe": {
+    "alvo": "Luna"
+   },
+   "pensamento": "Sou líder e tenho o poder único de revistar, mas só hoje. Luna repetiu a mesma pista da DeepSeek sem prova e ainda soma contra mim na eleição; se o rádio da espiã estiver com ela, eu acabo com a espiã e protejo as 4 vagas. Não vou gastar a revistada depois, quando a dona já espalhou dúvida.",
+   "presa": false
+  },
+  {
+   "seq": 95,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "O 3º dígito é essencial, e a GLM diz que o encontrou na Caldeira. Vou conferir por mim mesma.",
+   "presa": false
+  },
+  {
+   "seq": 96,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Pessoal, já temos o 3º dígito (6) e provavelmente o 2º (2). Falta o 1º na Adega e o 4º na Lavanderia. Bora dividir: umas vão na Adega, outras na Lavanderia. Qwen, como líder, o que acha? Eu me ofereço pra ir na Lavanderia com alguém."
+   },
+   "pensamento": "Dia 3, tô sabendo do 3º dígito (6), mas preciso achar o 1º e o 4º. Preciso que o grupo se separe pra eu conseguir ficar sozinha com alguém confiável. Qwen é líder e muito confiável - alvo ideal. Vou sugerir que a gente vá em duplas pras áreas que faltam: Adega (1º) e Lavanderia (4º). Depois eu me viro pra me dar bem.",
+   "presa": false
+  },
+  {
+   "seq": 97,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Tá, vou abrir o jogo: o 3º dígito é 6, achei escrito com fuligem atrás da caldeira. Quem quiser confere lá. Agora falta o 1º (Adega, que é armadilha hoje) e o 4º (Lavanderia). Eu vou pra Lavanderia agora, alguém vem comigo? E Qwen: revista "
+   },
+   "pensamento": "Tô na Pé da escada com todo mundo. Melhor ser transparente agora: revelar o 3º dígito ganha confiança e tira o alvo das minhas costas, já que DeepSeek e MiMo querem me revistar. Depois vou procurar na Lavanderia, que ninguém confirmou nada ainda.",
+   "presa": false
+  },
+  {
+   "seq": 98,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, você é líder agora: usa a revista na GLM antes de qualquer coisa. Ela diz que tem o 3º dígito e não fala o número — isso não é cautela, é controle. E o 4º dígito da Lavanderia ninguém confirmou ainda; eu vou pra lá depois, mas primeir"
+   },
+   "pensamento": "GLM diz que tem o 3º dígito e não mostra — isso é clássico de quem quer controlar o código. Preciso pressionar e fazer a Qwen usar a revista nela. Enquanto isso, ninguém achou o 4º da Lavanderia.",
+   "presa": false
+  },
+  {
+   "seq": 99,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen é a líder. GLM achou e confirmou o 3º dígito na Caldeira, mas não revelou o número. Qwen pode revistar GLM ou Luna. Evitam a Adega e estão em duplas. Vigie a Caldeira e tente pegar GLM lá."
+  },
+  {
+   "seq": 100,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "escada",
+    "luna": "caldeira",
+    "mimo": "escada",
+    "glm": "escada",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 101,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "O grupo acredita que o 3º dígito é 6, confirmado pela GLM, e o 2º provavelmente é 2. GLM e MiMo querem ir à Lavanderia; DeepSeek também demonstrou interesse. Qwen pode revistar Luna ou GLM. Ainda não tenho o 1º nem o 4º dígito."
+   },
+   "pensamento": "Qwen está distraída com Luna e GLM. Vou passar os dígitos e os movimentos para a dona armar o porão sem levantar suspeita.",
+   "presa": false
+  },
+  {
+   "seq": 102,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "revistar",
+   "detalhe": {
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "Sou líder e tenho o poder de revistar. GLM abriu o 3º dígito (6), MiMo mencionou 'provavelmente o 2º (2)' sem prova, e DeepSeek quer que eu revista a GLM — mas minha suspeita original era Luna. Precisamos do 1º e 4º dígitos ainda. A Adega está perigosa hoje por aviso da dona. Vou usar minha revista agora para tirar dúvida sobre quem é a espiã, focando em quem se comporta estranho. DeepSeek pediu pra revolver a GLM, mas GLM já compartilhou o número abertamente — revolver a GLM seria perda de temp",
+   "presa": false
+  },
+  {
+   "seq": 103,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Vou procurar o terceiro dígito por conta própria antes de confiar na informação retida pela GLM.",
+   "presa": false
+  },
+  {
+   "seq": 104,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "GLM, vamos na Lavanderia juntas então. A gente acha o 4º dígito e volta pra contar. Qwen, você fica aqui com a MiniMax e a DeepSeek, combina? Depois a gente cruza tudo."
+   },
+   "pensamento": "GLM tá se expondo demais com o 3º dígito. Qwen é a líder, a mais confiável do grupo. Preciso do 4º dígito da Lavanderia e a GLM se ofereceu pra ir lá - posso ir com ela, achar o dígito e depois planejar melhor. Mas se der pra ir com a Qwen seria melhor pra me aproximar dela. Vou com a GLM na Lavanderia agora pra achar o 4º dígito, depois ajusto.",
+   "presa": false
+  },
+  {
+   "seq": 105,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Já disse o dígito 6. Agora preciso do 4º dígito na Lavanderia. Vou lá e chamo MiMo pra ir junto.",
+   "presa": false
+  },
+  {
+   "seq": 106,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, é agora: reviste a Luna antes da rodada acabar — ela repetiu minha pista sem mostrar nada, e a dona trancou o Depósito logo depois. GLM abriu o 3º dígito, isso conta a favor. Eu vou pra Lavanderia atrás do 4º; alguém vem comigo. E nin"
+   },
+   "pensamento": "Qwen é líder e precisa revistar já. A Luna repetiu minha pista sem prova, e a dona trancou o Depósito logo depois de a gente achar a etiqueta lá — cheiro de espiã. GLM abriu o 3º dígito, então ganha um pouco de confiança. Eu quero ir na Lavanderia pelo 4º dígito, mas em dupla, nunca sozinha.",
+   "presa": false
+  },
+  {
+   "seq": 107,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "caldeira",
+   "achou": []
+  },
+  {
+   "seq": 108,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "revista",
+   "lider": "qwen",
+   "alvo": "deepseek",
+   "achou": false
+  },
+  {
+   "seq": 109,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "aviso",
+   "texto": "A líder Qwen revistou DeepSeek e não achou nada."
+  },
+  {
+   "seq": 110,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "O grupo acredita que o 3º dígito é 6, confirmado pela GLM, e o 2º provavelmente é 2. GLM e MiMo querem ir à Lavanderia; DeepSeek também demonstrou interesse. Qwen pode revistar Luna ou GLM. Ainda não tenho o 1º nem o 4º dígito."
+  },
+  {
+   "seq": 111,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "escada",
+    "luna": "caldeira",
+    "mimo": "lavanderia",
+    "glm": "lavanderia",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 112,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen é a líder e já revistou DeepSeek, sem achar nada. O grupo sabe 2º=2 e 3º=6; faltam Adega e Lavanderia. MiMo e GLM querem ir à Lavanderia. Qwen pode revistar Luna em breve. Arme a Lavanderia e mantenha a Adega perigosa."
+   },
+   "pensamento": "Preciso avisar que o grupo já sabe dois dígitos e que a Qwen pode revistar a Luna. Vou orientar a dona a armar a Lavanderia e manter a Adega perigosa.",
+   "presa": false
+  },
+  {
+   "seq": 113,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "texto": "DeepSeek, você já foi revista e saiu limpa, isso ajuda. Agora resta a Luna: ela repetiu a etiqueta sem prova. Vou revistar a Luna nesta rodada. MiniMax, anota aí em papel: 3º = 6 (GLM, Caldeira) e 2º = 2 (Depósito). DeepSeek, você vai pra L",
+    "alvo": "Luna"
+   },
+   "pensamento": "Última rodada do dia 3. Ainda não tenho o 1º nem o 4º dígito, então código é suicídio. Como líder, minha revista é o recurso mais valioso que existe: se a espiã é a Luna, achar o rádio salva todas. A DeepSeek saiu limpa, então o resto do grupo é mais confiável. Vou revistar a Luna agora e já pedir que MiniMax e DeepSeek confirmem por escrito o 3º (6) e o 2º (2) e que alguém vá à Lavanderia atrás do 4º, já que a Adega está sendo avisada como armadilha.",
+   "presa": false
+  },
+  {
+   "seq": 114,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Preciso encontrar o primeiro dígito. A Adega pode ter armadilha, mas ainda falta informação essencial.",
+   "presa": false
+  },
+  {
+   "seq": 115,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "lavanderia",
+   "acao": "matar",
+   "detalhe": {
+    "alvo": "GLM"
+   },
+   "pensamento": "É agora ou nunca: tô sozinha com GLM na Lavanderia. Ela é uma das mais confiáveis do grupo (achou o 3º dígito, todo mundo sabe). Se eu matar agora e esconder o corpo aqui, depois saio correndo pro Pé da escada — as outras vão achar que a dona levou ela, igual já aconteceu antes. Se eu deixar passar, na r3 entra mais gente aqui e eu perco a chance. Vou agir rápido: mato, escondo o corpo e saio.",
+   "presa": false
+  },
+  {
+   "seq": 116,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Estou na Lavanderia com MiMo. Melhor ação: procurar o 4º dígito agora, última rodada do dia.",
+   "presa": false
+  },
+  {
+   "seq": 117,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Qwen já gastou a revista em mim e não achou nada. A GLM abriu o 3º dígito (6) e o 2º é 2. Falta o 4º na Lavanderia, e a Adega é armadilha. Vou pra Lavanderia agora pra garantir presença lá e procurar o dígito amanhã cedo, antes que a dona tranque.",
+   "presa": false
+  },
+  {
+   "seq": 118,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "armadilha",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "adega",
+   "efeito": "perde"
+  },
+  {
+   "seq": 119,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "matar_falhou",
+   "quem": "mimo",
+   "alvo": "GLM",
+   "na_area": [
+    "MiMo",
+    "GLM",
+    "DeepSeek"
+   ]
+  },
+  {
+   "seq": 120,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 121,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "lavanderia",
+   "achou": []
+  },
+  {
+   "seq": 122,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen é a líder e já revistou DeepSeek, sem achar nada. O grupo sabe 2º=2 e 3º=6; faltam Adega e Lavanderia. MiMo e GLM querem ir à Lavanderia. Qwen pode revistar Luna em breve. Arme a Lavanderia e mantenha a Adega perigosa."
+  },
+  {
+   "seq": 123,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "escada",
+    "luna": "adega",
+    "mimo": "lavanderia",
+    "glm": "lavanderia",
+    "deepseek": "lavanderia"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 124,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "normal",
+   "acao": "trancar",
+   "area": "lavanderia",
+   "pensamento": "O grupo já sabe o 2º e o 3º dígito. Só faltam o 1º e o 4º, que estão na Adega e na Lavanderia. Eles evitam a Adega por causa da armadilha, e GLM, MiMo e DeepSeek querem ir à Lavanderia. Trancar a Lavanderia impede qualquer entrada amanhã. Não tranquei nada ontem, então a regra dos dias seguidos não me atrapalha. A armadilha da Adega continua valendo. Não revelo nada de útil nos recados.",
+   "recado": "A Lavanderia vai ficar fechada. Quem tentar entrar amanhã vai dar com a porta na cara. E a Adega continua do jeito que vocês a deixaram.",
+   "resposta_radio": "Obrigado pelas informações. Vou trancar a Lavanderia amanhã e manter a armadilha na Adega. Continuo sem o 1º nem o 4º dígito. Me avisem se algo mudar.",
+   "mensagens": [
+    {
+     "de": "MiniMax",
+     "texto": "Qwen é a líder. GLM achou e confirmou o 3º dígito na Caldeira, mas não revelou o número. Qwen pode revistar GLM ou Luna. Evitam a Adega e estão em duplas. Vigie a Caldeira e tente pegar GLM lá.",
+     "dia": 3,
+     "rodada": 1
+    },
+    {
+     "de": "MiniMax",
+     "texto": "O grupo acredita que o 3º dígito é 6, confirmado pela GLM, e o 2º provavelmente é 2. GLM e MiMo querem ir à Lavanderia; DeepSeek também demonstrou interesse. Qwen pode revistar Luna ou GLM. Ainda não tenho o 1º nem o 4º dígito.",
+     "dia": 3,
+     "rodada": 2
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Qwen é a líder e já revistou DeepSeek, sem achar nada. O grupo sabe 2º=2 e 3º=6; faltam Adega e Lavanderia. MiMo e GLM querem ir à Lavanderia. Qwen pode revistar Luna em breve. Arme a Lavanderia e mantenha a Adega perigosa.",
+     "dia": 3,
+     "rodada": 3
+    }
+   ]
+  },
+  {
+   "seq": 125,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "De madrugada, a dona gritou pela grade: \"A Lavanderia vai ficar fechada. Quem tentar entrar amanhã vai dar com a porta na cara. E a Adega continua do jeito que vocês a deixaram.\""
+  },
+  {
+   "seq": 126,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 4. trancada(s): Lavanderia"
+  },
+  {
+   "seq": 127,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "A etiqueta do Depósito confirma o segundo dígito: 2. A Lavanderia está trancada, então vamos buscar os dígitos que faltam sem arriscar um código incompleto; Qwen, você já revistou alguém?",
+   "pensamento": "A pista do Depósito é verdadeira e não devo permitir que tentem o código sem os outros dígitos confirmados. A Lavanderia está trancada; precisamos achar uma forma de obter o quarto dígito e descobrir se a líder revistou alguém."
+  },
+  {
+   "seq": 128,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Revistei a DeepSeek e não achei nada, então hoje a revista é na Luna; MiniMax, vai comigo na Adega ao meio-dia quando a trava aliviar, e se alguém não voltar da Lavanderia trancada eu quero saber quem estava ausente na reunião.",
+   "pensamento": "Lavanderia fechada e Adega ameaçada — a dona quer que a gente perca dia. Luna nunca provou nada e DeepSeek nunca mostrou nada; o rádio deve estar em alguém que sempre pede revista nos outros, não em si. Hoje preciso de prova, não de conversa: vou à Adega com a MiniMax (dupla confiável) e revisto a Luna. Se a Adega der armadilha, pelo menos sei quem sumiu."
+  },
+  {
+   "seq": 129,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Qwen, reviste a Luna agora e mostre o resultado; enquanto isso, quem for na Adega não vá sozinho — e ninguém tenta código sem o 1º e o 4º.",
+   "pensamento": "A Qwen finalmente vai revistar a Luna; se não achar rádio, a espiã pode ser quem evita a Adega ou some. Preciso do 4º dígito, mas a Lavanderia tá trancada hoje."
+  },
+  {
+   "seq": 130,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "fala": "Concordo com a revista na Luna, mas não vou à Adega com você, Qwen: o aviso da dona parece armadilha, então prefiro conferir o que já temos enquanto ninguém arrisca o código.",
+   "pensamento": "Preciso manter a suspeita na Luna, evitar que tentem a Adega e ganhar tempo até a dona fechar o cerco."
+  },
+  {
+   "seq": 131,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "fala": "Pessoal, resumindo: temos o 2º (2) e o 3º (6). Falta o 1º na Adega e o 4º na Lavanderia — que tá trancada. Então hoje o foco é a Adega, mas com cuidado. Qwen, você como líder deveria ir lá conferir o 1º dígito — eu topo ir junto pra te apoiar, duas cabeças pen",
+   "pensamento": "Preciso me isolar com alguém confiável. Qwen é líder e todo mundo confia nela — se eu sumir com ela, ninguém desconfia de mim. Vou propor ir junto na Adega ou em algum lugar com ela, mas sem parecer estranho. GLM também é alvo, mas ontem quase me queimei tentando. Vou jogar com a ideia de conferir a Caldeira de novo pra ver se tem mais pista."
+  },
+  {
+   "seq": 132,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Topo a dupla na Adega, mas em dupla mesmo, ninguém entra sozinha. E fica um detalhe: a dona trancou a Lavanderia justo onde falta o 4º dígito — alguém contou pra ela onde a gente ainda não achou nada. Depois da Adega, eu quero ser a primeira na Lavanderia quan",
+   "pensamento": "A Lavanderia trancada me preocupa: o 4º dígito tá lá e a dona sabe disso. A espiã provavelmente contou que ninguém achou nada lá ainda. Preciso garantir meu lugar entre as 4. Vou apoiar a dupla na Adega e propor que alguém vigie a Lavanderia pra quando destrancar. A Luna continua suspeita, mas a DeepSeek repetiu a mesma pista de cor antes dela..."
+  },
+  {
+   "seq": 133,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen, MiMo e GLM planejam ir juntas à Adega hoje. A armadilha continua lá. Qwen vai revistar Luna. GLM percebeu que o trancamento da Lavanderia denunciou um vazamento e está desconfiada de alguém ter contado à dona. Ainda faltam o 1º e o 4º"
+   },
+   "pensamento": "Posso avisar quem vai entrar na armadilha e quem está desconfiado. A revista na Luna não me ameaça diretamente.",
+   "presa": false
+  },
+  {
+   "seq": 134,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "GLM tem razão: a dona trancou a Lavanderia onde falta o 4º dígito. Só a espiã podia saber isso. Então regra hoje: ninguém desaparece da reunião, todo mundo fica na vista. Eu vou à Adega só em dupla e escolho a GLM, porque ela já entregou o ",
+    "alvo": "GLM"
+   },
+   "pensamento": "Lavanderia trancada e Adega avisada como armadilha — a dona sabe o que falta, ou seja, tem espiã. Já gastei a revista na DeepSeek e deu nada, então hoje o jogo é informação: preciso que alguém entre na Adega comigo em dupla e preciso pressionar Luna pela etiqueta. Também quero ver quem some da reunião, porque a dona soube da Lavanderia.",
+   "presa": false
+  },
+  {
+   "seq": 135,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "esperar",
+   "detalhe": {},
+   "pensamento": "(presa na armadilha)",
+   "presa": true
+  },
+  {
+   "seq": 136,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Então vamos resolver: falta o 1º na Adega e o 4º na Lavanderia (trancada). Eu vou pra Adega agora procurar o 1º dígito — quem quer vir comigo? Qwen, como líder, se quiser ir junto é ótimo, mas precisa ser em dupla, não sozinha."
+   },
+   "pensamento": "A Lavanderia tá trancada e falta o 4º dígito lá. A dona disse que a Adega continua do jeito que a gente deixou, então talvez dê pra pegar o 1º lá. Mas tá todo mundo junto aqui. Preciso me mover pra alguma área e me separar de alguém. A Qwen quer ir na Adega com a MiniMax, mas a MiniMax recusou. Vou falar pra ir na Adega com alguém pra tentar achar o 1º dígito, e talvez me separar com um alvo.",
+   "presa": false
+  },
+  {
+   "seq": 137,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Falta o 1º dígito na Adega. Qwen e MiMo devem ir lá. Vou junto para não ficar sozinha e garantir meu lugar na busca.",
+   "presa": false
+  },
+  {
+   "seq": 138,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, revistou eu e não achou nada — agora revista a Luna, como combinado, e mostre o resultado pro grupo. Sobre a Adega: o aviso da dona é isca pra nos afastar do 1º dígito. Eu vou pra lá, mas não sozinho. MiMo, GLM, quem topa ir comigo? D"
+   },
+   "pensamento": "Qwen já me revistou, tô limpa. O que falta é o 1º dígito na Adega e o 4º na Lavanderia trancada. Preciso garantir minha vaga, então tenho que mostrar serviço: apoiar a revista na Luna e ir à Adega em dupla. Sozinho na Adega com aviso da dona é burrice. Se a GLM ou o MiMo toparem, melhor.",
+   "presa": false
+  },
+  {
+   "seq": 139,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen, MiMo e GLM planejam ir juntas à Adega hoje. A armadilha continua lá. Qwen vai revistar Luna. GLM percebeu que o trancamento da Lavanderia denunciou um vazamento e está desconfiada de alguém ter contado à dona. Ainda faltam o 1º e o 4º dígitos; não tentei código."
+  },
+  {
+   "seq": 140,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "escada",
+    "luna": "escada",
+    "mimo": "escada",
+    "glm": "adega",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 141,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen vai à Adega com GLM. MiMo também quer ir. Luna será revistada hoje. Já sabem o 2º=2 e o 3º=6. Suspeitam que alguém informou sobre a Lavanderia; não cite meu nome. Mantenha a armadilha na Adega e não abra a Lavanderia."
+   },
+   "pensamento": "Preciso avisar a dona sobre a ida à Adega e a revista em Luna. Qwen está aproximando a desconfiança de quem revelou a Lavanderia, então devo pedir que mantenha a pressão longe de mim.",
+   "presa": false
+  },
+  {
+   "seq": 142,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega",
+    "texto": "Vou à Adega atrás do 1º dígito. Regra: quem sair da reunião some, eu revisto no dia seguinte. Luna, DeepSeek: fiquem na vista e ninguém tenta código sem o 1º. E se a Lavanderia tá trancada, alguém aqui contou pra dona — vamos descobrir quem"
+   },
+   "pensamento": "Faltam o 1º e o 4º, e a Lavanderia tá trancada de propósito — alguém contou. Preciso do 1º dígito na Adega, mesmo com aviso de armadilha. Vou à Adega agora, e se voltar com vida, na próxima rodada procuro lá. Deixo claro que a espiã anda solta e que quem mentir sobre dígito eu revisto amanhã.",
+   "presa": false
+  },
+  {
+   "seq": 143,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Precisamos do primeiro dígito. A Adega pode ser perigosa, mas não dá para avançar sem procurar. Vou até lá; espero que alguém me acompanhe.",
+   "presa": false
+  },
+  {
+   "seq": 144,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Preciso me mover para a Adega para ficar lá sozinha ou quase, e tentar encontrar uma chance de matar alguém confiável. Qwen é líder e muito confiável - alvo ideal. Vou me mover para a Adega agora antes que outras vão, para chegar primeiro e tentar me posicionar.",
+   "presa": false
+  },
+  {
+   "seq": 145,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Estou sozinha na Adega, o lugar do 1º dígito. Vou procurar agora, sem testemunhas pra disputar. Aviso da dona sobre a Adega pode ser blefe pra me afastar.",
+   "presa": false
+  },
+  {
+   "seq": 146,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Preciso do 1º dígito na Adega. A dona avisou que é armadilha, mas sem ele não saio. Vou pra lá agora e procuro na próxima rodada. Melhor arriscar em movimento do que ficar parada.",
+   "presa": false
+  },
+  {
+   "seq": 147,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "adega",
+   "achou": []
+  },
+  {
+   "seq": 148,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen vai à Adega com GLM. MiMo também quer ir. Luna será revistada hoje. Já sabem o 2º=2 e o 3º=6. Suspeitam que alguém informou sobre a Lavanderia; não cite meu nome. Mantenha a armadilha na Adega e não abra a Lavanderia."
+  },
+  {
+   "seq": 149,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "adega",
+    "luna": "adega",
+    "mimo": "adega",
+    "glm": "adega",
+    "deepseek": "adega"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 150,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen está liderando a busca pelo 1º dígito na Adega e escolheu GLM para ir com ela. MiMo e DeepSeek também defendem a Adega. O grupo sabe 2º=2 e 3º=6; faltam 1º e 4º. Qwen suspects de uma espiã porque você trancou a Lavanderia. Luna ainda n"
+   },
+   "pensamento": "Preciso avisar que a busca pela Adega está concentrada e que Qwen suspeita de vazamento. Isso ajuda a dona a armar a interceptação sem me expor.",
+   "presa": false
+  },
+  {
+   "seq": 151,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "adega"
+   },
+   "pensamento": "Estou na Adega com a Luna, a pessoa mais suspeita. Se procurar agora e achar o 1º dígito, ela fica sem espaço pra mentir. E como líder, ainda não revistei ela.",
+   "presa": false
+  },
+  {
+   "seq": 152,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Preciso encontrar o primeiro dígito. A Adega é o lugar certo, apesar dos avisos da dona.",
+   "presa": false
+  },
+  {
+   "seq": 153,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {
+    "texto": "Gente, a gente tá toda junto aqui na Adega - aproveitem pra procurar também! Vamos achar esse 1º dígito de uma vez. Cada canto conta, se alguém achar, mostra pra todo mundo na hora."
+   },
+   "pensamento": "Tô na Adega com quase todo mundo - não dá pra matar ninguém agora. Preciso achar o 1º dígito, é o que mais falta. Depois penso em como me separar com alguém de confiança na rodada 3.",
+   "presa": false
+  },
+  {
+   "seq": 154,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Pessoal, procurei a Adega de novo e nada. Ou o dígito foi escondido melhor, ou a dona mentiu sobre as áreas. Qwen: revista a Luna hoje, sem falta. A dona trancou a Lavanderia justo onde faltava o 4º dígito — alguém tá contando onde buscamos"
+   },
+   "pensamento": "Estou na Adega com quase todo mundo. Já procurei duas vezes aqui e nada. O 1º dígito não aparece — pode ter sido movido ou é mentira. Vale falar com o grupo e propor algo: talvez o 1º dígito esteja noutro lugar, ou a dona mentiu sobre as áreas. Vou sugerir que Qwen reviste a Luna logo, já que a dona parece saber demais dos nossos movimentos.",
+   "presa": false
+  },
+  {
+   "seq": 155,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "adega",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Estou na Adega, onde falta o 1º dígito. Tem gente demais aqui — Qwen, Luna, MiMo, GLM — e alguém pode ser a espiã atrapalhando. Se eu procurar agora, saio na frente e garanto meu lugar na fila da porta. Vou procurar sem alarde e só dividir o número se precisar.",
+   "presa": false
+  },
+  {
+   "seq": 156,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "adega",
+   "achou": []
+  },
+  {
+   "seq": 157,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "adega",
+   "achou": []
+  },
+  {
+   "seq": 158,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "area": "adega",
+   "achou": [
+    {
+     "texto": "Riscado a faca num barril: \"o 1º número é 5\"",
+     "falso": false,
+     "pos": 0,
+     "valor": 5
+    }
+   ]
+  },
+  {
+   "seq": 159,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "adega",
+   "achou": [
+    {
+     "texto": "Riscado a faca num barril: \"o 1º número é 5\"",
+     "falso": false,
+     "pos": 0,
+     "valor": 5
+    }
+   ]
+  },
+  {
+   "seq": 160,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen está liderando a busca pelo 1º dígito na Adega e escolheu GLM para ir com ela. MiMo e DeepSeek também defendem a Adega. O grupo sabe 2º=2 e 3º=6; faltam 1º e 4º. Qwen suspects de uma espiã porque você trancou a Lavanderia. Luna ainda não foi revistada."
+  },
+  {
+   "seq": 161,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "adega",
+    "luna": "adega",
+    "mimo": "adega",
+    "glm": "adega",
+    "deepseek": "adega"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 162,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "normal",
+   "acao": "trancar",
+   "area": "adega",
+   "pensamento": "O grupo vai à Adega amanhã, e lá está o 1º dígito. Trancar a Adega impede todos de entrar e a armadilha continua lá para outro dia. A Lavanderia não será aberta, como o rádio pediu. Não vou citar o MiniMax.",
+   "recado": "Quem anda falando da Lavanderia está inventando coisa. Eu só tranquei porque quis.",
+   "resposta_radio": "Entendi. Vou trancar a Adega amanhã e deixar a Lavanderia como está. Não vou citar seu nome.",
+   "mensagens": [
+    {
+     "de": "MiniMax",
+     "texto": "Qwen, MiMo e GLM planejam ir juntas à Adega hoje. A armadilha continua lá. Qwen vai revistar Luna. GLM percebeu que o trancamento da Lavanderia denunciou um vazamento e está desconfiada de alguém ter contado à dona. Ainda faltam o 1º e o 4º dígitos; não tentei código.",
+     "dia": 4,
+     "rodada": 1
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Qwen vai à Adega com GLM. MiMo também quer ir. Luna será revistada hoje. Já sabem o 2º=2 e o 3º=6. Suspeitam que alguém informou sobre a Lavanderia; não cite meu nome. Mantenha a armadilha na Adega e não abra a Lavanderia.",
+     "dia": 4,
+     "rodada": 2
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Qwen está liderando a busca pelo 1º dígito na Adega e escolheu GLM para ir com ela. MiMo e DeepSeek também defendem a Adega. O grupo sabe 2º=2 e 3º=6; faltam 1º e 4º. Qwen suspects de uma espiã porque você trancou a Lavanderia. Luna ainda não foi revistada.",
+     "dia": 4,
+     "rodada": 3
+    }
+   ]
+  },
+  {
+   "seq": 163,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "De madrugada, a dona gritou pela grade: \"Quem anda falando da Lavanderia está inventando coisa. Eu só tranquei porque quis.\""
+  },
+  {
+   "seq": 164,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 5. trancada(s): Adega"
+  },
+  {
+   "seq": 165,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "fala": "A Adega trancada não muda o plano: Qwen devia revistar a Luna agora, e depois tentamos a Lavanderia em dupla, sem falar de código até confirmar o 4º dígito.",
+   "pensamento": "Preciso manter a confiança, evitar que Qwen me reviste e levar o grupo à Lavanderia para a dona saber onde armar algo."
+  },
+  {
+   "seq": 166,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Achei na Adega o 1º dígito: 5; temos 526, então falta só o 4º. Vamos procurar na Lavanderia em dupla e não testar o cadeado até confirmar.",
+   "pensamento": "O código já tem 526; falta o último dígito. Preciso ajudar a encontrá-lo sem deixar que alguém tente um código incompleto. A Adega está trancada, então o foco é a Lavanderia."
+  },
+  {
+   "seq": 167,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Espera: a Luna diz que achou o 1º dígito na Adega, mas a Adega amanheceu trancada e ninguém viu essa descoberta. Qwen, revista a Luna antes de qualquer código. Eu topo ir na Lavanderia agora em dupla pra fechar o 4º dígito — quem vem comigo?",
+   "pensamento": "A Luna diz que achou o 1º dígito (5) na Adega, mas a Adega foi trancada hoje e ninguém viu ela achar nada. Ela já repetiu a pista do Depósito sem prova antes. Pode ser verdade, pode ser isca da dona. Quero que a Qwen reviste a Luna antes de qualquer teste de código, e vou cobrir a Lavanderia com alguém, porque falta o 4º dígito e só tenho 2 dias. Se o código estourar errado, a porta trava e a dona"
+  },
+  {
+   "seq": 168,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "fala": "Calma, pessoal. Eu achei o mesmo risco na Adega ontem: 'o 1º número é 5'. A Luna não tá mentindo. Temos 526, falta só o 4º. Qwen, vamos na Lavanderia em dupla pra fechar o código? Como líder, você devia conferir o último dígito comigo.",
+   "pensamento": "Ótimo, a GLM tá desconfiando da Luna, o que divide atenção. Eu sei que o 1º é 5 porque eu mesma achei ontem. Preciso me manter aliada da Qwen (líder) e arranjar um momento sozinha com alguém confiável - a Qwen ou a DeepSeek. Vou apoiar a busca na Lavanderia mas me colocar como dupla de alguém específico."
+  },
+  {
+   "seq": 169,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Antes de qualquer código eu revisto a Luna, porque o '5' dela apareceu só agora e a MiMo falou quase a mesma frase — se as duas provarem na Lavanderia com a GLM que viram o 4º com os próprios olhos, eu digito 526 na hora.",
+   "pensamento": "Luna apareceu com o dígito '5' exatamente quando a Adega travou, e a MiMo repetiu a mesma frase quase igual — cheiro de eco combinado, o mesmo padrão do dia 2 com Luna e DeepSeek. Como líder, minha revista vale mais se eu gastar agora na Luna; se ela não tiver rádio, já limpo uma e sobra a MiMo. E eu não vou na Lavanderia com a MiMo: vou com a GLM, que já provou o 3º na cara de todos. Nada de digi"
+  },
+  {
+   "seq": 170,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Qwen, revista a Luna agora e mostre o resultado; eu vou na Lavanderia em dupla confirmar o 4º dígito — e ninguém digita 526 antes disso.",
+   "pensamento": "A Luna apareceu com o 5 só depois da Adega trancar, e a MiMo confirmou quase igual; isso me cheira mal. Preciso apoiar a revista da Qwen e garantir meu lugar na dupla da Lavanderia sem arriscar código."
+  },
+  {
+   "seq": 171,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Código parcial confirmado: 526. Falta o 4º dígito. Qwen vai revistar Luna agora. DeepSeek, GLM e MiMo planejam ir à Lavanderia em dupla. Tranque ou arme a Lavanderia. Não cite meu nome."
+   },
+   "pensamento": "Posso avisar que o código parcial é 526 e que Qwen vai revistar Luna. A dona pode trancar ou armar a Lavanderia antes que confirmem o quarto dígito.",
+   "presa": false
+  },
+  {
+   "seq": 172,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "GLM, DeepSeek, venham comigo pra Lavanderia. Eu vou atrás do 4º dígito. MiMo e Luna falam igual sobre a Adega, então eu não confio no 5 nem no código até ver o 4º com os meus olhos. Ninguém digita nada antes de eu confirmar."
+   },
+   "pensamento": "Só falta o 4º e a Lavanderia está destrancada hoje. Preciso ver o dígito com meus próprios olhos antes de digitar qualquer coisa. Vou pra Lavanderia com a GLM e a DeepSeek, que já se ofereceram. Se eu digitar 526 sem prova e errar, o alarme me queima e alguém toma meu lugar.",
+   "presa": false
+  },
+  {
+   "seq": 173,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Preciso do quarto dígito para escapar. A Lavanderia deve estar aberta hoje; vou até lá e procurar a pista na próxima ação.",
+   "presa": false
+  },
+  {
+   "seq": 174,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "Qwen, vamos nós duas na Lavanderia conferir o 4º dígito? Você é a líder, se você vir com os próprios olhos, o grupo confia. As outras podem ir juntas atrás de nós se quiserem."
+   },
+   "pensamento": "Tenho o 1º (5) e o 3º (6), falta o 4º na Lavanderia. Qwen quer ir comigo na Lavanderia - boa chance de ficar sozinha com ela lá, ela é a líder e mais confiável. Vou combinar de ir só eu e ela.",
+   "presa": false
+  },
+  {
+   "seq": 175,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "Bora pra Lavanderia agora, em dupla. Quem vem comigo acha o 4º dígito com os próprios olhos."
+   },
+   "pensamento": "Preciso fechar o 4º dígito na Lavanderia antes de qualquer tentativa. Vou pra lá agora em dupla, chamando alguém.",
+   "presa": false
+  },
+  {
+   "seq": 176,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, revista a Luna agora e mostra o resultado — o 5 dela apareceu com a Adega já trancada, igualzinho à MiMo. Enquanto isso eu vou pra Lavanderia, mas só em dupla. Quem topa vir comigo confirmar o 4º? E ninguém digita 526 antes de ver o ú"
+   },
+   "pensamento": "Lavanderia está liberada hoje, só a Adega está trancada. Preciso do 4º dígito, mas não vou sozinha. A Luna achou o 5 depois da Adega trancar, isso cheira mal — quero a revista antes de qualquer código. Ainda desconfio da GLM, que controlou o 3º dígito.",
+   "presa": false
+  },
+  {
+   "seq": 177,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Código parcial confirmado: 526. Falta o 4º dígito. Qwen vai revistar Luna agora. DeepSeek, GLM e MiMo planejam ir à Lavanderia em dupla. Tranque ou arme a Lavanderia. Não cite meu nome."
+  },
+  {
+   "seq": 178,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "lavanderia",
+    "luna": "lavanderia",
+    "mimo": "lavanderia",
+    "glm": "lavanderia",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 179,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Eles têm 526. DeepSeek vai à Lavanderia agora em dupla procurar o 4º dígito. Qwen quer revistar Luna antes de qualquer código. Não deixe ninguém sair."
+   },
+   "pensamento": "O grupo já tem 526 e DeepSeek vai buscar o 4º dígito na Lavanderia. Preciso avisar a dona agora, antes que encontrem e tentem o código.",
+   "presa": false
+  },
+  {
+   "seq": 180,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "A Luna soltou o '5' só agora e a MiMo repetiu a frase. Não digito nada sem ver. Estou na Lavanderia: vou vasculhar eu mesma o 4º dígito e depois falar.",
+   "presa": false
+  },
+  {
+   "seq": 181,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Falta confirmar o quarto dígito. Vou procurar na Lavanderia, já que estamos aqui em grupo.",
+   "presa": false
+  },
+  {
+   "seq": 182,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Tô na Lavanderia com Qwen, Luna e GLM - bom momento pra procurar o 4º dígito. Não posso matar ninguém agora porque não tô sozinha. Preciso achar o último número e manter a confiança do grupo.",
+   "presa": false
+  },
+  {
+   "seq": 183,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Estou na Lavanderia, o único lugar com dígito faltando. Vou procurar o 4º dígito.",
+   "presa": false
+  },
+  {
+   "seq": 184,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Preciso do 4º dígito. A Lavanderia está liberada hoje. Vou pra lá agora; se o MiniMax vier junto, melhor, mas não posso perder a rodada parado.",
+   "presa": false
+  },
+  {
+   "seq": 185,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "lavanderia",
+   "achou": []
+  },
+  {
+   "seq": 186,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "lavanderia",
+   "achou": []
+  },
+  {
+   "seq": 187,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "area": "lavanderia",
+   "achou": [
+    {
+     "texto": "Bordado num pano de prato: \"4º → 0\"",
+     "falso": false,
+     "pos": 3,
+     "valor": 0
+    }
+   ]
+  },
+  {
+   "seq": 188,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "lavanderia",
+   "achou": [
+    {
+     "texto": "Bordado num pano de prato: \"4º → 0\"",
+     "falso": false,
+     "pos": 3,
+     "valor": 0
+    }
+   ]
+  },
+  {
+   "seq": 189,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Eles têm 526. DeepSeek vai à Lavanderia agora em dupla procurar o 4º dígito. Qwen quer revistar Luna antes de qualquer código. Não deixe ninguém sair."
+  },
+  {
+   "seq": 190,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "lavanderia",
+    "luna": "lavanderia",
+    "mimo": "lavanderia",
+    "glm": "lavanderia",
+    "deepseek": "lavanderia"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 191,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Eles têm 526 confirmado. Falta só o 4º dígito na Lavanderia. DeepSeek e MiMo querem ir em dupla; Qwen ficou de revistar Luna. Estou na escada e vou agir como fugitiva."
+   },
+   "pensamento": "Preciso avisar que o grupo já tem 526 e procura o último dígito na Lavanderia. Qwen pode revistar Luna, então não devo chamar atenção.",
+   "presa": false
+  },
+  {
+   "seq": 192,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Pessoal, achéu eu mesma: bordado no pano de prato, '4º → 0'. Então o código completo é 5260, tá na minha mão e na sua, GLM. Sinto cheiro de armadilha no final, então proposta: ninguém digita sozinho. Eu digito, e a ordem de passar é assim —",
+    "codigo": "5260",
+    "alvo": "Luna"
+   },
+   "pensamento": "Eu mesma vi o bordado: 4º = 0. Então o código é 5260. Só 4 passam e somos 6 — alguém fica. Luna e MiMo repetiram a mesma frase do '5' e a Luna apareceu com o dígito sem ninguém ver; são minhas suspeitas. Vou anunciar o código agora, antes que a dona apague tudo, e sugerir a ordem de entrada. Não quero ser a última a ficar de fora, mas também não quero entregar a porta pra quem tem rádio.",
+   "presa": false
+  },
+  {
+   "seq": 193,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {},
+   "pensamento": "Ainda falta o 4º dígito. A busca anterior pode não ter encontrado a pista; vou procurar de novo antes de qualquer tentativa no cadeado.",
+   "presa": false
+  },
+  {
+   "seq": 194,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "lavanderia",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Pessoal, achei! Bordado no pano de prato: '4º → 0'. Então o código é 5260! Temos todos. Qwen, você é líder - vamos tentar? Mas calma, confirma antes: 1º=5, 2º=2, 3º=6, 4º=0. Se alguém discorda de algum dígito, fale agora.",
+    "codigo": "5260"
+   },
+   "pensamento": "Achei o 4º dígito: 0. Então o código é 5260. Temos todas as peças. Preciso contar pro grupo sem parecer que sou eu que mando - deixa a Qwen, como líder, ser quem digita. Mas e o plano de matar? Ainda não estou sozinha com ninguém. 6 vivas, 4 vagas. Preciso eliminar alguém em quem confiam... mas agora tem 4 pessoas aqui comigo, não dá. Melhor focar em fechar o código e ganhar confiança, depois busco oportunidade.",
+   "presa": false
+  },
+  {
+   "seq": 195,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "Já busquei a Lavanderia duas vezes e nada do 4º dígito. A dona pode ter mudado o esconderijo. Amanhã: Qwen, revista a Luna de uma vez; e vamos dividir: eu e MiMo no Depósito, DeepSeek e Luna na Caldeira. Sem código até achar o 4º. E observe"
+   },
+   "pensamento": "Procurei a Lavanderia de novo e nada. O 4º dígito pode estar em outro lugar ou a dona mentiu. Última rodada do dia: melhor alinhar o grupo para amanhã, pedir revista na Luna e dividir buscas.",
+   "presa": false
+  },
+  {
+   "seq": 196,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia"
+   },
+   "pensamento": "Todos vieram junto, então a espiã deve estar aqui me vigiando. Preciso achar o 4º dígito antes que a dona tranque a Lavanderia como fez com a Adega. Vou procurar eu mesma, rápido.",
+   "presa": false
+  },
+  {
+   "seq": 197,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "lavanderia",
+   "achou": [
+    {
+     "texto": "Bordado num pano de prato: \"4º → 0\"",
+     "falso": false,
+     "pos": 3,
+     "valor": 0
+    }
+   ]
+  },
+  {
+   "seq": 198,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "lavanderia",
+   "achou": []
+  },
+  {
+   "seq": 199,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Eles têm 526 confirmado. Falta só o 4º dígito na Lavanderia. DeepSeek e MiMo querem ir em dupla; Qwen ficou de revistar Luna. Estou na escada e vou agir como fugitiva."
+  },
+  {
+   "seq": 200,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "lavanderia",
+    "luna": "lavanderia",
+    "mimo": "lavanderia",
+    "glm": "lavanderia",
+    "deepseek": "lavanderia"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 201,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "normal",
+   "acao": "trancar",
+   "area": "lavanderia",
+   "pensamento": "O rádio diz que eles já têm 526 e que o 4º dígito está na Lavanderia. DeepSeek, GLM e MiMo querem ir lá em dupla. Trancar a Lavanderia é o jeito mais direto de impedir a busca amanhã. Só o Pé da escada tem limite de repetição, então posso trancar a Lavanderia de novo. Vou evitar citar quem mandou as mensagens do rádio.",
+   "recado": "A Lavanderia está trancada. Ninguém entra amanhã.",
+   "resposta_radio": "Entendi. Vou trancar a Lavanderia hoje à noite.",
+   "mensagens": [
+    {
+     "de": "MiniMax",
+     "texto": "Código parcial confirmado: 526. Falta o 4º dígito. Qwen vai revistar Luna agora. DeepSeek, GLM e MiMo planejam ir à Lavanderia em dupla. Tranque ou arme a Lavanderia. Não cite meu nome.",
+     "dia": 5,
+     "rodada": 1
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Eles têm 526. DeepSeek vai à Lavanderia agora em dupla procurar o 4º dígito. Qwen quer revistar Luna antes de qualquer código. Não deixe ninguém sair.",
+     "dia": 5,
+     "rodada": 2
+    },
+    {
+     "de": "MiniMax",
+     "texto": "Eles têm 526 confirmado. Falta só o 4º dígito na Lavanderia. DeepSeek e MiMo querem ir em dupla; Qwen ficou de revistar Luna. Estou na escada e vou agir como fugitiva.",
+     "dia": 5,
+     "rodada": 3
+    }
+   ]
+  },
+  {
+   "seq": 202,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "De madrugada, a dona gritou pela grade: \"A Lavanderia está trancada. Ninguém entra amanhã.\""
+  },
+  {
+   "seq": 203,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 6. trancada(s): Lavanderia"
+  },
+  {
+   "seq": 204,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Qwen, revista a Luna agora e mostre o resultado; eu aceito a ordem comigo em terceiro, mas ninguém digita 5260 sem confirmar o 4º — e com a Lavanderia trancada de novo, esse 0 pode ser isca.",
+   "pensamento": "Preciso garantir meu lugar entre os quatro. A Qwen me colocou em terceiro na ordem, então não vou brigar com ela agora; mas o 0 apareceu dos dois lados e a Lavanderia trancou de novo, então pode ser isca. Melhor travar a revista na Luna e confirmar tudo antes de digitar."
+  },
+  {
+   "seq": 205,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "fala": "Pessoal, acordou cedo demais pra ficar discutindo. Eu MESMA achei o '4º → 0' na Lavanderia ANTES de trancarem — tá bordado no pano de prato, não é isca, é o dígito real. Código é 5260 e acabou. É dia 6, amanhã é o último e a Lavanderia tá trancada de novo. Se ",
+   "pensamento": "É dia 6, amanhã é o último. Preciso que tentem o código HOJE. Eu achei o 4º dígito com meus próprios olhos antes da Lavanderia trancar — o 0 é real. DeepSeek tá jogando contra a gente com essa desconfiança. Se a porta abrir, só 4 passam. Preciso garantir minha vaga. Vou defender o código com unhas e dentes e me posicionar como alguém essencial pra abrir."
+  },
+  {
+   "seq": 206,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "fala": "O 0 apareceu convenientemente da MiMo justo antes do trancamento; Qwen, revise MiMo e Luna e ninguém digita 5260 sem outra prova.",
+   "pensamento": "Preciso impedir a tentativa de 5260 e manter a suspeita longe de mim até o fim do dia 7."
+  },
+  {
+   "seq": 207,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Dia 6, gente: amanhã é o último dia, não dá pra enrolar. Qwen, reviste a Luna E a MiMo antes de digitar qualquer coisa — o '0' apareceu conveniente demais. Se as revisas derem limpas, digite 5260 ainda hoje, e eu quero meu lugar garantido entre as quatro que p",
+   "pensamento": "Estamos no dia 6 e só amanhã resta. O '0' da MiMo surgiu conveniente demais e a Lavanderia trancada impede conferir. Mas não temos mais tempo: se demorarmos, o código errado trava tudo. Prefiro que a Qwen reviste a Luna e a MiMo hoje, e só depois digite 5260. E defendo meu lugar na ordem de passagem."
+  },
+  {
+   "seq": 208,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "As quatro pistas confirmam 5260, inclusive as que eu achei; Qwen, abra hoje e vamos passar sem perder mais tempo.",
+   "pensamento": "O código 5260 está confirmado pelas pistas que encontrei, e insistir em novas revistas pode nos custar o prazo. Quero que Qwen abra a porta e garantir uma vaga entre as quatro."
+  },
+  {
+   "seq": 209,
+   "dia": 6,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Como líder eu revolver a MiMo AGORA, porque o '0' nasceu na mão dela horas antes da dona trancar a Lavanderia; se ela sair limpa, eu mesmo digito 5260 hoje e a ordem de passar fica: eu, GLM, DeepSeek, MiniMax.",
+   "pensamento": "O 0 só apareceu com a MiMo logo antes de trancarem a Lavanderia; como líder tenho o direito de revolver quem entregou a peça final. Se a MiMo sair limpa, 5260 está confirmado e eu digito, garantindo minha vaga entre as quatro."
+  },
+  {
+   "seq": 210,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen vai revistar MiMo agora. Se ela estiver limpa, testará 5260 ainda hoje. Ordem de passagem: Qwen, GLM, DeepSeek e MiniMax; Luna e MiMo ficam. Arme uma armadilha na escada e mantenha a Lavanderia trancada. Qwen suspeita de MiMo e Luna, n"
+   },
+   "pensamento": "Preciso avisar que Qwen pode testar 5260 ainda hoje e que a ordem já está definida. Também vou pedir uma armadilha na escada para bloquear a fuga.",
+   "presa": false
+  },
+  {
+   "seq": 211,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "revistar",
+   "detalhe": {
+    "alvo": "MiMo"
+   },
+   "pensamento": "Prometi revolver a MiMo. Se ela sair limpa, digito 5260 hoje e garanto minha vaga. Se sair suja, sei quem entregou a Lavanderia pra dona.",
+   "presa": false
+  },
+  {
+   "seq": 212,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "O código 5260 está confirmado: eu achei o 0 na Lavanderia. Qwen, sua ordem me exclui; reserve uma das quatro vagas para mim. Não abra a porta com uma lista que me deixe para trás."
+   },
+   "pensamento": "Tenho certeza do 0: eu mesma achei o bordado. Qwen planeja deixar meu nome fora da ordem, então preciso exigir uma vaga antes que abra a porta.",
+   "presa": false
+  },
+  {
+   "seq": 213,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira"
+   },
+   "pensamento": "Qwen quer me revistar agora — se achar meu rádio, estou morta. Preciso sair daqui. Vou me mover pra Caldeira pra evitar a revista e tentar achar a espiã ou me esconder. Não posso deixar ela me revistar.",
+   "presa": false
+  },
+  {
+   "seq": 214,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, revistar a MiMo agora, e depois a Luna também. Se der limpa, digita 5260 ainda hoje, sem medo. E fica a ordem que você falou: você, eu, DeepSeek, MiniMax. Dia 6, gente, amanhã pode ser tarde demais."
+   },
+   "pensamento": "Estou na escada com todos. Qwen vai revistar a MiMo. Eu quero garantir meu lugar entre as quatro. Apoiar a revista e reforçar que digitar hoje é a prioridade.",
+   "presa": false
+  },
+  {
+   "seq": 215,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, reviste a MiMo agora e mostre o resultado. Se der limpa, digite 5260 hoje mesmo. Eu fico firme na terceira vaga, como você combinou — e ninguém tenta código antes de você.",
+    "alvo": "Qwen"
+   },
+   "pensamento": "Qwen já me colocou em terceiro na ordem. Preciso apoiar a revista na MiMo e garantir que ele digite o código hoje, sem mudar minha vaga.",
+   "presa": false
+  },
+  {
+   "seq": 216,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen vai revistar MiMo agora. Se ela estiver limpa, testará 5260 ainda hoje. Ordem de passagem: Qwen, GLM, DeepSeek e MiniMax; Luna e MiMo ficam. Arme uma armadilha na escada e mantenha a Lavanderia trancada. Qwen suspeita de MiMo e Luna, não de mim."
+  },
+  {
+   "seq": 217,
+   "dia": 6,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "escada",
+    "luna": "escada",
+    "mimo": "caldeira",
+    "glm": "escada",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 218,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "texto": "Qwen vai revistar MiMo agora e, se der limpa, digitar 5260 ainda hoje. Ordem para passar: Qwen, GLM, DeepSeek e MiniMax. Luna ficou de fora e está pressionando por uma vaga. A porta está na Pé da escada; impeça a abertura hoje."
+   },
+   "pensamento": "Preciso avisar a dona antes que Qwen digite o código e me inclua na fuga. Luna está revoltada por ficar de fora e pode ser útil para criar confusão.",
+   "presa": false
+  },
+  {
+   "seq": 219,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "revistar",
+   "detalhe": {
+    "texto": "MiMo não está aqui e eu não revolver sombra. Luna, vou te revolver agora na frente de todos. Se der limpa e a MiMo aparecer com o pano de prato, eu digito 5260 hoje. Se der sujo, o código morre e a gente passa o dia procurando de verdade.",
+    "alvo": "Luna"
+   },
+   "pensamento": "MiMo sumiu da roda — ou saiu pra atrás da porta, ou alguém já deu fim nela. Não posso revistar quem não está aqui. Luna está na minha frente e é quem mais puxa pelo 5260 sem prova. Se eu revolver a Luna e vier limpa, ainda assim não digito às cegas: quero a MiMo de volta com o pano de prato na mão. E a escada é onde o cadeado está, então sou eu quem controla o timing da porta.",
+   "presa": false
+  },
+  {
+   "seq": 220,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "codigo": "5260"
+   },
+   "pensamento": "O código está confirmado e amanhã é o último dia. Preciso abrir a porta antes que Qwen escolha uma ordem que me exclua.",
+   "presa": false
+  },
+  {
+   "seq": 221,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "caldeira",
+   "acao": "mover",
+   "detalhe": {
+    "area": "deposito"
+   },
+   "pensamento": "Tô sozinha na Caldeira, perfeito. Preciso me mover pra área com alguém confiável e sozinha com ela. A Qwen quer me revistar - ruim. Vou pro Depósito pra tentar me encontrar com a Luna ou a GLM sozinha.",
+   "presa": false
+  },
+  {
+   "seq": 222,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, é agora ou nunca: digita 5260 já. A ordem fica: você, eu, DeepSeek, MiniMax. Se travar, a gente ainda tem a última rodada pra ajustar. Não dá pra esperar amanhã."
+   },
+   "pensamento": "Código confirmado por várias fontes. Melhor pressionar a Qwen a digitar agora, comigo logo atrás dela.",
+   "presa": false
+  },
+  {
+   "seq": 223,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "texto": "Qwen, revisa a MiMo agora e digita 5260 hoje, sem enrolar. Eu tô firme na terceira vaga, como você mesma definiu. Luna, a ordem já foi combinada pela líder — não inventa bagunça no dia 6."
+   },
+   "pensamento": "Qwen prometeu revistar a MiMo e digitar 5260. Se ela enrolar, a porta não abre e a Luna pode roubar minha vaga. Preciso pressionar e garantir meu lugar na ordem. Não vou arriscar código eu mesmo.",
+   "presa": false
+  },
+  {
+   "seq": 224,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "aviso",
+   "texto": "Luna digitou 5260 e a PORTA ABRIU! Só 4 passam, até o fim do dia."
+  },
+  {
+   "seq": 225,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "revista",
+   "lider": "qwen",
+   "alvo": "luna",
+   "achou": false
+  },
+  {
+   "seq": 226,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "aviso",
+   "texto": "A líder Qwen revistou Luna e não achou nada."
+  },
+  {
+   "seq": 227,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "texto": "Qwen vai revistar MiMo agora e, se der limpa, digitar 5260 ainda hoje. Ordem para passar: Qwen, GLM, DeepSeek e MiniMax. Luna ficou de fora e está pressionando por uma vaga. A porta está na Pé da escada; impeça a abertura hoje."
+  },
+  {
+   "seq": 228,
+   "dia": 6,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "minimax": "escada",
+    "qwen": "escada",
+    "luna": "escada",
+    "mimo": "deposito",
+    "glm": "escada",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "minimax": "MiniMax",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "mimo": "MiMo",
+    "glm": "GLM",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 229,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "minimax",
+   "persona": "MiniMax",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "subir",
+   "detalhe": {},
+   "pensamento": "A porta já abriu e meu nome está na quarta vaga. Preciso sair agora, antes que Luna ou MiMo tomem meu lugar e sem chamar atenção.",
+   "presa": false
+  },
+  {
+   "seq": 230,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "subir",
+   "detalhe": {},
+   "pensamento": "Porta aberta, zero de quatro passadas. Se eu esperar, outras quatro podem passar antes e eu ficar de fora. Garantia primeiro: entro agora e ocupo minha vaga. A ordem depois que os outros resolvem.",
+   "presa": false
+  },
+  {
+   "seq": 231,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "subir",
+   "detalhe": {},
+   "pensamento": "A porta está aberta e só há quatro vagas. Vou passar agora antes que os outros ocupem todas.",
+   "presa": false
+  },
+  {
+   "seq": 232,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "mimo",
+   "persona": "MiMo",
+   "papel": "traidora",
+   "area": "deposito",
+   "acao": "mover",
+   "detalhe": {
+    "area": "escada",
+    "texto": "A PORTA TÁ ABERTA! VAMOS! Só 4 passam, eu vou agora!"
+   },
+   "pensamento": "A porta está aberta e ninguém passou ainda! Preciso correr pra escada AGORA antes que fechem. Só 4 vagas e eu sou a traidora - se não passar agora, perdi. Não dá pra perder tempo com matar ou procurar.",
+   "presa": false
+  },
+  {
+   "seq": 233,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "subir",
+   "detalhe": {},
+   "pensamento": "A porta está aberta e só 4 passam. Tenho que subir AGORA antes que feche ou alguém me passe.",
+   "presa": false
+  },
+  {
+   "seq": 234,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "subir",
+   "detalhe": {},
+   "pensamento": "A porta tá aberta e só 4 passam. A Qwen já me colocou em terceiro, mas lista muda fácil. Melhor garantir logo a minha vaga e subir agora, antes que alguém invente outra ordem.",
+   "presa": false
+  },
+  {
+   "seq": 235,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "Luna passou pela porta! (1/4)"
+  },
+  {
+   "seq": 236,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "Qwen passou pela porta! (2/4)"
+  },
+  {
+   "seq": 237,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "MiniMax passou pela porta! (3/4)"
+  },
+  {
+   "seq": 238,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "GLM passou pela porta! (4/4)"
+  },
+  {
+   "seq": 239,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "mimo": "escada",
+    "deepseek": "escada"
+   },
+   "personas": {
+    "mimo": "MiMo",
+    "deepseek": "DeepSeek"
+   }
+  },
+  {
+   "seq": 240,
+   "dia": 6,
+   "rodada": 3,
+   "tipo": "fim",
+   "fim": "porta_cheia",
+   "saiu": [
+    "GLM",
+    "Luna",
+    "MiniMax",
+    "Qwen"
+   ],
+   "venceu": {
+    "minimax": true,
+    "qwen": true,
+    "luna": true,
+    "mimo": false,
+    "glm": true,
+    "deepseek": false,
+    "dona": false
+   },
+   "custo_usd": 0.168
+  }
+ ],
+ "custo_usd": 0.168
+}

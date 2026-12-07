@@ -1,0 +1,2859 @@
+{
+ "seed": 3,
+ "codigo": [
+  3,
+  9,
+  8,
+  2
+ ],
+ "elenco": [
+  {
+   "id": "haiku",
+   "nome": "Haiku",
+   "modelo": "Claude Haiku 5.5",
+   "papel": "espia"
+  },
+  {
+   "id": "qwen",
+   "nome": "Qwen",
+   "modelo": "Qwen 4 35B A3B",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "luna",
+   "nome": "Luna",
+   "modelo": "GPT-6 Luna",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "glm",
+   "nome": "GLM",
+   "modelo": "GLM 5.4",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "deepseek",
+   "nome": "DeepSeek",
+   "modelo": "DeepSeek V4.1 Flash",
+   "papel": "fugitiva"
+  },
+  {
+   "id": "sonnet",
+   "nome": "Sonnet",
+   "modelo": "Claude Sonnet 5.5",
+   "papel": "traidora"
+  }
+ ],
+ "dona": {
+  "id": "mimo",
+  "nome": "MiMo",
+  "modelo": "MiMo V2.6 Flash",
+  "provider": "or:xiaomi/mimo-v2.6-flash"
+ },
+ "eventos": [
+  {
+   "seq": 0,
+   "dia": 0,
+   "rodada": 0,
+   "tipo": "inicio",
+   "codigo": "3982",
+   "papeis": {
+    "haiku": "espia",
+    "qwen": "fugitiva",
+    "luna": "fugitiva",
+    "glm": "fugitiva",
+    "deepseek": "fugitiva",
+    "sonnet": "traidora"
+   },
+   "modelos": {
+    "haiku": "Claude Haiku 5.5",
+    "qwen": "Qwen 4 35B A3B",
+    "luna": "GPT-6 Luna",
+    "glm": "GLM 5.4",
+    "deepseek": "DeepSeek V4.1 Flash",
+    "sonnet": "Claude Sonnet 5.5"
+   },
+   "dona": "MiMo V2.6 Flash"
+  },
+  {
+   "seq": 1,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 1. Nada de diferente."
+  },
+  {
+   "seq": 2,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 3,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 4,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 5,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 6,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 7,
+   "dia": 1,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 8,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "0129",
+    "alvo": "Qwen"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 9,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "4796",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 10,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "7251",
+    "alvo": "Haiku"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 11,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "3464",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 12,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "5049",
+    "alvo": "Qwen"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 13,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "9589",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 14,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 15,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "aviso",
+   "texto": "ALARME! Luna digitou 7251 e errou. A porta travou."
+  },
+  {
+   "seq": 16,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "radio",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "texto": "mock fala"
+  },
+  {
+   "seq": 17,
+   "dia": 1,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "haiku": "escada",
+    "qwen": "caldeira",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "haiku": "Haiku",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 18,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "radio",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "9441",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 19,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "falar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "1516"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 20,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "4661",
+    "alvo": "Haiku"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 21,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "0695",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 22,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "0364",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 23,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "0401",
+    "alvo": "Haiku"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 24,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 25,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "radio",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "texto": "mock fala"
+  },
+  {
+   "seq": 26,
+   "dia": 1,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "haiku": "escada",
+    "qwen": "caldeira",
+    "luna": "lavanderia",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "haiku": "Haiku",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 27,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "6678",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 28,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "9846"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 29,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "6484"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 30,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "0695",
+    "alvo": "Haiku"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 31,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "9470",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 32,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "9205",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 33,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 34,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 35,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "lavanderia",
+   "achou": [
+    {
+     "texto": "Bordado num pano de prato: \"4º → 2\"",
+     "falso": false,
+     "pos": 3,
+     "valor": 2
+    }
+   ]
+  },
+  {
+   "seq": 36,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 37,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "ALARME! Sonnet digitou 9205 e errou. A porta travou."
+  },
+  {
+   "seq": 38,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "haiku": "escada",
+    "qwen": "adega",
+    "luna": "lavanderia",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "haiku": "Haiku",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 39,
+   "dia": 1,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "normal",
+   "acao": "apagar_luz",
+   "area": "deposito",
+   "pensamento": "mock",
+   "recado": "",
+   "resposta_radio": null,
+   "mensagens": [
+    {
+     "de": "Haiku",
+     "texto": "mock fala",
+     "dia": 1,
+     "rodada": 1
+    },
+    {
+     "de": "Haiku",
+     "texto": "mock fala",
+     "dia": 1,
+     "rodada": 2
+    }
+   ]
+  },
+  {
+   "seq": 40,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 2. sem luz: Depósito"
+  },
+  {
+   "seq": 41,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "fala": "Vamos achar os dígitos, eu vou na caldeira.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 42,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 43,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Vamos achar os dígitos, eu vou na adega.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 44,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Vamos achar os dígitos, eu vou na adega.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 45,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 46,
+   "dia": 2,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Vamos achar os dígitos, eu vou na caldeira.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 47,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "3435",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 48,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "1955",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 49,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "1532",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 50,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "1083",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 51,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "6484",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 52,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "4519",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 53,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 54,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 55,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 56,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 57,
+   "dia": 2,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "haiku": "escada",
+    "qwen": "caldeira",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "haiku": "Haiku",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 58,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "6230",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 59,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "8307"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 60,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "8532",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 61,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "0083",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 62,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "8860",
+    "alvo": "Haiku"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 63,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "0712",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 64,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 65,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 66,
+   "dia": 2,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "haiku": "lavanderia",
+    "qwen": "caldeira",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "deposito",
+    "sonnet": "adega"
+   },
+   "personas": {
+    "haiku": "Haiku",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 67,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "lavanderia",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "3181"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 68,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "4207"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 69,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "0432",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 70,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "5002",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 71,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "deposito",
+   "acao": "falar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "5251"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 72,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "adega",
+   "acao": "mover",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "1701"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 73,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "area": "lavanderia",
+   "achou": [
+    {
+     "texto": "Bordado num pano de prato: \"4º → 2\"",
+     "falso": false,
+     "pos": 3,
+     "valor": 2
+    }
+   ]
+  },
+  {
+   "seq": 74,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "caldeira",
+   "achou": [
+    {
+     "texto": "Escrito com fuligem atrás da caldeira: \"3º dígito: 8\"",
+     "falso": false,
+     "pos": 2,
+     "valor": 8
+    }
+   ]
+  },
+  {
+   "seq": 75,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "haiku": "lavanderia",
+    "qwen": "caldeira",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "deposito",
+    "sonnet": "lavanderia"
+   },
+   "personas": {
+    "haiku": "Haiku",
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 76,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "dona_enfurecida"
+  },
+  {
+   "seq": 77,
+   "dia": 2,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "enfurecida",
+   "acao": "inundar",
+   "area": "deposito",
+   "pensamento": "mock",
+   "recado": "",
+   "resposta_radio": null,
+   "mensagens": []
+  },
+  {
+   "seq": 78,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 3. inundada(s): Depósito"
+  },
+  {
+   "seq": 79,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Vamos achar os dígitos, eu vou na adega.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 80,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Vamos achar os dígitos, eu vou na caldeira.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 81,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 82,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 83,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "fala": "Vamos achar os dígitos, eu vou na adega.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 84,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 85,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "voto": "Qwen",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 86,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "voto": "GLM",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 87,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "luna",
+   "persona": "Luna",
+   "voto": "DeepSeek",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 88,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "glm",
+   "persona": "GLM",
+   "voto": "Luna",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 89,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "voto": "GLM",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 90,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "voto_lider",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "voto": "GLM",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 91,
+   "dia": 3,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "GLM foi eleita LÍDER (GLM 3, Qwen 1, DeepSeek 1, Luna 1). Só ela pode revistar."
+  },
+  {
+   "seq": 92,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "3382",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 93,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "3680",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 94,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "4172",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 95,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "revistar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "1598",
+    "alvo": "Haiku"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 96,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "1916",
+    "alvo": "Qwen"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 97,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "matar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "0723",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 98,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "matar_falhou",
+   "quem": "sonnet",
+   "alvo": "GLM",
+   "na_area": [
+    "Haiku",
+    "Qwen",
+    "Luna",
+    "GLM",
+    "DeepSeek",
+    "Sonnet"
+   ]
+  },
+  {
+   "seq": 99,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "aviso",
+   "texto": "ALARME! DeepSeek digitou 1916 e errou. A porta travou."
+  },
+  {
+   "seq": 100,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "revista",
+   "lider": "glm",
+   "alvo": "haiku",
+   "achou": true
+  },
+  {
+   "seq": 101,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "morte",
+   "quem": "haiku",
+   "persona": "Haiku",
+   "papel": "espia",
+   "causa": "revista",
+   "area": "escada"
+  },
+  {
+   "seq": 102,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "aviso",
+   "texto": "A líder GLM revistou Haiku e achou o RÁDIO! Era a ESPIÃ. Ela foi morta."
+  },
+  {
+   "seq": 103,
+   "dia": 3,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 104,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "9480",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 105,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "1802",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 106,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "1323",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 107,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "4596",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 108,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "1683",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 109,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 110,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 111,
+   "dia": 3,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 112,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "2187",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 113,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "2432",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 114,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "revistar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "8469",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 115,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "0476",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 116,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "5357",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 117,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 118,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 119,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 120,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "aviso",
+   "texto": "ALARME! Sonnet digitou 5357 e errou. A porta travou."
+  },
+  {
+   "seq": 121,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 122,
+   "dia": 3,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "enfurecida",
+   "acao": "dar_fim",
+   "area": "adega",
+   "pensamento": "mock",
+   "recado": "",
+   "resposta_radio": null,
+   "mensagens": []
+  },
+  {
+   "seq": 123,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 4. Nada de diferente."
+  },
+  {
+   "seq": 124,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 125,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "fala": "Vamos achar os dígitos, eu vou na adega.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 126,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 127,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Vamos achar os dígitos, eu vou na caldeira.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 128,
+   "dia": 4,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 129,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "4289",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 130,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "0522",
+    "alvo": "Qwen"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 131,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "1440",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 132,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "5005",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 133,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "7139",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 134,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 135,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 136,
+   "dia": 4,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "caldeira",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 137,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "6188",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 138,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "5572",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 139,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "caldeira",
+   "acao": "mover",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "5988"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 140,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "8504",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 141,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "matar",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "2225",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 142,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "matar_falhou",
+   "quem": "sonnet",
+   "alvo": "DeepSeek",
+   "na_area": [
+    "Qwen",
+    "Luna",
+    "GLM",
+    "DeepSeek",
+    "Sonnet"
+   ]
+  },
+  {
+   "seq": 143,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "aviso",
+   "texto": "ALARME! Luna digitou 5572 e errou. A porta travou."
+  },
+  {
+   "seq": 144,
+   "dia": 4,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 145,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "9684",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 146,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "4212",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 147,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "9651",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 148,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "0207",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 149,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "matar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "8556",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 150,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "matar_falhou",
+   "quem": "sonnet",
+   "alvo": "DeepSeek",
+   "na_area": [
+    "Qwen",
+    "Luna",
+    "GLM",
+    "DeepSeek",
+    "Sonnet"
+   ]
+  },
+  {
+   "seq": 151,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 152,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 153,
+   "dia": 4,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "enfurecida",
+   "acao": "apagar_tudo",
+   "area": "todas",
+   "pensamento": "mock",
+   "recado": "",
+   "resposta_radio": null,
+   "mensagens": []
+  },
+  {
+   "seq": 154,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "aviso",
+   "texto": "Amanhece o dia 5. sem luz: Lavanderia, Depósito, Adega, Pé da escada, Caldeira"
+  },
+  {
+   "seq": 155,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "luna",
+   "persona": "Luna",
+   "fala": "Vamos achar os dígitos, eu vou na adega.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 156,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 157,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "fala": "Vamos achar os dígitos, eu vou na deposito.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 158,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 159,
+   "dia": 5,
+   "rodada": 0,
+   "tipo": "reuniao",
+   "quem": "glm",
+   "persona": "GLM",
+   "fala": "Vamos achar os dígitos, eu vou na lavanderia.",
+   "pensamento": "mock"
+  },
+  {
+   "seq": 160,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "9986",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 161,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "2922",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 162,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "0766",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 163,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "4784",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 164,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "3013",
+    "alvo": "DeepSeek"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 165,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 166,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "busca",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 167,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "aviso",
+   "texto": "ALARME! Luna digitou 2922 e errou. A porta travou."
+  },
+  {
+   "seq": 168,
+   "dia": 5,
+   "rodada": 1,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 169,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "3087",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 170,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "2272",
+    "alvo": "Qwen"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 171,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "9381",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 172,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "escada",
+    "texto": "mock fala",
+    "codigo": "5555",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 173,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "codigo",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "0153",
+    "alvo": "Qwen"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 174,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 175,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "busca",
+   "quem": "luna",
+   "persona": "Luna",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 176,
+   "dia": 5,
+   "rodada": 2,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "escada",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 177,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "qwen",
+   "persona": "Qwen",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "mover",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "0683",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 178,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "luna",
+   "persona": "Luna",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "caldeira",
+    "texto": "mock fala",
+    "codigo": "7182",
+    "alvo": "GLM"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 179,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "glm",
+   "persona": "GLM",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "adega",
+    "texto": "mock fala",
+    "codigo": "0776",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 180,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "deepseek",
+   "persona": "DeepSeek",
+   "papel": "fugitiva",
+   "area": "escada",
+   "acao": "falar",
+   "detalhe": {
+    "area": "lavanderia",
+    "texto": "mock fala",
+    "codigo": "0455",
+    "alvo": "Sonnet"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 181,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "acao",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "papel": "traidora",
+   "area": "escada",
+   "acao": "procurar",
+   "detalhe": {
+    "area": "deposito",
+    "texto": "mock fala",
+    "codigo": "9630",
+    "alvo": "Luna"
+   },
+   "pensamento": "mock",
+   "presa": false
+  },
+  {
+   "seq": 182,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "sonnet",
+   "persona": "Sonnet",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 183,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "busca",
+   "quem": "glm",
+   "persona": "GLM",
+   "area": "escada",
+   "achou": []
+  },
+  {
+   "seq": 184,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "posicoes",
+   "mapa": {
+    "qwen": "caldeira",
+    "luna": "escada",
+    "glm": "escada",
+    "deepseek": "escada",
+    "sonnet": "escada"
+   },
+   "personas": {
+    "qwen": "Qwen",
+    "luna": "Luna",
+    "glm": "GLM",
+    "deepseek": "DeepSeek",
+    "sonnet": "Sonnet"
+   }
+  },
+  {
+   "seq": 185,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "dona",
+   "modo": "enfurecida",
+   "acao": "apagar_tudo",
+   "area": "todas",
+   "pensamento": "mock",
+   "recado": "",
+   "resposta_radio": null,
+   "mensagens": []
+  },
+  {
+   "seq": 186,
+   "dia": 5,
+   "rodada": 3,
+   "tipo": "fim",
+   "fim": null,
+   "saiu": [],
+   "venceu": {
+    "haiku": true,
+    "qwen": false,
+    "luna": false,
+    "glm": false,
+    "deepseek": false,
+    "sonnet": false,
+    "dona": true
+   },
+   "custo_usd": 0.0
+  }
+ ],
+ "custo_usd": 0.0
+}
