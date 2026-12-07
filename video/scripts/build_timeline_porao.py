@@ -97,7 +97,7 @@ def tts(texto, voz, filtro=None):
         req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{voz}?output_format=mp3_44100_128',
                                      data=body, headers={'xi-api-key': chave(), 'Content-Type': 'application/json'})
         cru = VOZ / f'{h}_cru.mp3'
-        for tent in range(4):
+        for tent in range(12):
             try:
                 cru.write_bytes(urllib.request.urlopen(req, timeout=180).read())
                 break
@@ -105,13 +105,13 @@ def tts(texto, voz, filtro=None):
                 corpo = e.read().decode('utf-8', 'replace')
                 if 'quota' in corpo.lower() or e.code in (401, 402):
                     raise SystemExit(f'SEM_COTA no ElevenLabs (gerados {gasto} nesta rodada): {corpo[:160]}')
-                if tent == 3:
+                if tent == 11:
                     raise
                 time.sleep(5)
-            except Exception:  # noqa: BLE001
-                if tent == 3:
+            except Exception:  # noqa: BLE001  (rede instável: tenta de novo)
+                if tent == 11:
                     raise
-                time.sleep(5)
+                time.sleep(10)
         gasto += len(texto)
         af = 'loudnorm=I=-16:TP=-1.5:LRA=11'
         if filtro:

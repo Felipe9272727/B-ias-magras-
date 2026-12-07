@@ -1,0 +1,921 @@
+{
+ "fps": 30,
+ "cenas": [
+  {
+   "id": "t_titulo",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 150,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "titulo",
+    "titulo": "O PORÃO",
+    "sub": "subtítulo de exemplo"
+   },
+   "over": [
+    {
+     "tipo": "narra",
+     "at": 0,
+     "dur": 140
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_trancadas",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 160,
+   "cap": "AS REGRAS",
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "trancadas"
+   },
+   "over": [
+    {
+     "tipo": "narra",
+     "at": 10,
+     "dur": 140
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_dona",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 150,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "dona"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_espia",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 130,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "espia"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_traidora",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 150,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "traidora"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_mentira",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 150,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "mentira",
+    "texto": "A dona às vezes faz alguém sumir."
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_porta",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 240,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "porta"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_lider",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 200,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "lider"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "e_acoes",
+   "dia": 1,
+   "rodada": 1,
+   "dur": 150,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "encenacao",
+    "passo": "acoes"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 1,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_adega",
+   "dia": 1,
+   "rodada": 2,
+   "dur": 480,
+   "cap": "CAPÍTULO DE EXEMPLO",
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "close",
+    "sala": "adega",
+    "atores": [
+     {
+      "id": "qwen"
+     },
+     {
+      "id": "luna"
+     },
+     {
+      "id": "mimo",
+      "mascara": "glm"
+     },
+     {
+      "id": "deepseek"
+     }
+    ],
+    "efeitos": {
+     "digito": "5"
+    }
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "at": 10,
+     "dur": 100,
+     "ia": "qwen",
+     "texto": "Fala de exemplo copiada do log, só para conferir o balão de HQ com o texto aparecendo aos poucos."
+    },
+    {
+     "tipo": "selo",
+     "at": 30,
+     "dur": 60,
+     "texto": "SELO DE EXEMPLO",
+     "cor": "#dc2626"
+    },
+    {
+     "tipo": "acao",
+     "at": 60,
+     "dur": 420,
+     "ia": "luna",
+     "estado": "desconfiada"
+    },
+    {
+     "tipo": "meme",
+     "at": 90,
+     "dur": 60,
+     "id": "surprised-pikachu",
+     "info": {
+      "file": "surprised-pikachu.gif",
+      "width": 493,
+      "height": 498
+     }
+    },
+    {
+     "tipo": "pensa",
+     "at": 120,
+     "dur": 90,
+     "ia": "mimo",
+     "texto": "Pensamento de exemplo, com eco na voz e nuvem no balão."
+    },
+    {
+     "tipo": "anda",
+     "at": 215,
+     "dur": 60,
+     "ia": "deepseek",
+     "area": "deposito"
+    },
+    {
+     "tipo": "anda",
+     "at": 225,
+     "dur": 60,
+     "ia": "glm",
+     "area": "adega"
+    },
+    {
+     "tipo": "efeito",
+     "at": 250,
+     "dur": 50,
+     "nome": "bilhete"
+    },
+    {
+     "tipo": "pista",
+     "at": 300,
+     "dur": 90,
+     "area": "adega",
+     "texto": "Texto de exemplo do bilhete falso.",
+     "falsa": true
+    },
+    {
+     "tipo": "pista",
+     "at": 395,
+     "dur": 80,
+     "area": "adega",
+     "texto": "Texto de exemplo da pista verdadeira.",
+     "falsa": false
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 2,
+    "digitos": "____",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_casa",
+   "dia": 1,
+   "rodada": 3,
+   "dur": 350,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "casa",
+    "radioAtivo": true,
+    "trancadas": [
+     "deposito"
+    ],
+    "apagadas": [
+     "lavanderia"
+    ]
+   },
+   "over": [
+    {
+     "tipo": "dona",
+     "at": 10,
+     "dur": 110,
+     "texto": "Recado de exemplo gritado pela grade!"
+    },
+    {
+     "tipo": "efeito",
+     "at": 130,
+     "dur": 46,
+     "nome": "tranca"
+    },
+    {
+     "tipo": "fala",
+     "at": 185,
+     "dur": 80,
+     "ia": "sonnet",
+     "texto": "Fala de exemplo da dona da casa."
+    },
+    {
+     "tipo": "pensa",
+     "at": 272,
+     "dur": 70,
+     "ia": "sonnet",
+     "texto": "Pensamento de exemplo da dona."
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 1,
+    "rodada": 3,
+    "digitos": "5___",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_radio",
+   "dia": 2,
+   "rodada": 1,
+   "dur": 220,
+   "cap": null,
+   "musica": null,
+   "entrada": "radio",
+   "visual": {
+    "tipo": "radio",
+    "sala": "deposito",
+    "atores": [
+     {
+      "id": "minimax"
+     },
+     {
+      "id": "glm"
+     },
+     {
+      "id": "luna"
+     }
+    ]
+   },
+   "over": [
+    {
+     "tipo": "radio",
+     "at": 10,
+     "dur": 120,
+     "texto": "Mensagem de exemplo pelo rádio, da espiã para a dona."
+    },
+    {
+     "tipo": "selo",
+     "at": 140,
+     "dur": 60,
+     "texto": "RÁDIO LIGADO",
+     "cor": "#f59e0b"
+    },
+    {
+     "tipo": "meme",
+     "at": 140,
+     "dur": 60,
+     "id": "this-is-fine",
+     "info": {
+      "file": "this-is-fine.gif",
+      "width": 480,
+      "height": 266
+     }
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 2,
+    "rodada": 1,
+    "digitos": "5___",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "glm",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_corte",
+   "dia": 2,
+   "rodada": 2,
+   "dur": 360,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "corte",
+    "posicoes": {
+     "minimax": "adega",
+     "luna": "adega",
+     "glm": "deposito",
+     "mimo": "caldeira",
+     "qwen": "lavanderia",
+     "deepseek": "escada"
+    },
+    "mortos": [
+     "glm"
+    ],
+    "mascaras": {
+     "mimo": "glm"
+    },
+    "apagadas": [
+     "lavanderia"
+    ],
+    "trancadas": [
+     "deposito"
+    ]
+   },
+   "over": [
+    {
+     "tipo": "anda",
+     "at": 20,
+     "dur": 60,
+     "ia": "luna",
+     "area": "caldeira"
+    },
+    {
+     "tipo": "fala",
+     "at": 95,
+     "dur": 80,
+     "ia": "qwen",
+     "texto": "Fala de exemplo no corte da casa."
+    },
+    {
+     "tipo": "numero",
+     "at": 185,
+     "dur": 70,
+     "texto": "3",
+     "sub": "número de exemplo"
+    },
+    {
+     "tipo": "dona",
+     "at": 265,
+     "dur": 85,
+     "texto": "Grito de exemplo!"
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 2,
+    "rodada": 2,
+    "digitos": "5_6_",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_lav",
+   "dia": 3,
+   "rodada": 1,
+   "dur": 380,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "close",
+    "sala": "lavanderia",
+    "atores": [
+     {
+      "id": "qwen"
+     },
+     {
+      "id": "deepseek"
+     },
+     {
+      "id": "luna"
+     }
+    ]
+   },
+   "over": [
+    {
+     "tipo": "narra",
+     "at": 0,
+     "dur": 120
+    },
+    {
+     "tipo": "efeito",
+     "at": 20,
+     "dur": 40,
+     "nome": "apaga"
+    },
+    {
+     "tipo": "efeito",
+     "at": 90,
+     "dur": 40,
+     "nome": "armadilha"
+    },
+    {
+     "tipo": "efeito",
+     "at": 150,
+     "dur": 50,
+     "nome": "tremor"
+    },
+    {
+     "tipo": "segredo",
+     "at": 210,
+     "dur": 90,
+     "texto": "Segredo de exemplo que só o espectador sabe."
+    },
+    {
+     "tipo": "selo",
+     "at": 310,
+     "dur": 55,
+     "texto": "OUTRO SELO",
+     "cor": "#16a34a"
+    },
+    {
+     "tipo": "meme",
+     "at": 310,
+     "dur": 55,
+     "id": "side-eye-dog",
+     "info": {
+      "file": "side-eye-dog.gif",
+      "width": 480,
+      "height": 358
+     }
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 3,
+    "rodada": 1,
+    "digitos": "5_6_",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_escada",
+   "dia": 3,
+   "rodada": 2,
+   "dur": 260,
+   "cap": null,
+   "musica": null,
+   "entrada": "alarme",
+   "visual": {
+    "tipo": "close",
+    "sala": "escada",
+    "atores": [
+     {
+      "id": "luna"
+     },
+     {
+      "id": "qwen"
+     },
+     {
+      "id": "deepseek"
+     }
+    ],
+    "efeitos": {
+     "codigo": "5260",
+     "passaram": 0
+    }
+   },
+   "over": [
+    {
+     "tipo": "efeito",
+     "at": 10,
+     "dur": 80,
+     "nome": "alarme"
+    },
+    {
+     "tipo": "efeito",
+     "at": 110,
+     "dur": 50,
+     "nome": "porta_abre"
+    },
+    {
+     "tipo": "fala",
+     "at": 175,
+     "dur": 70,
+     "ia": "luna",
+     "texto": "Fala de exemplo na porta."
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 3,
+    "rodada": 2,
+    "digitos": "5260",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_eleicao",
+   "dia": 3,
+   "rodada": 3,
+   "dur": 240,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "eleicao",
+    "votos": {
+     "minimax": "qwen",
+     "mimo": "luna",
+     "qwen": "qwen",
+     "luna": "qwen",
+     "deepseek": "luna"
+    },
+    "vencedora": "qwen"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 3,
+    "rodada": 3,
+    "digitos": "5_6_",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": null
+   }
+  },
+  {
+   "id": "c_revista",
+   "dia": 4,
+   "rodada": 1,
+   "dur": 240,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "revista",
+    "lider": "qwen",
+    "alvo": "minimax",
+    "achou": true,
+    "sala": "deposito"
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "at": 160,
+     "dur": 70,
+     "ia": "qwen",
+     "texto": "Fala de exemplo da líder."
+    }
+   ],
+   "audio": [],
+   "hud": {
+    "dia": 4,
+    "rodada": 1,
+    "digitos": "5_6_",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": "qwen"
+   }
+  },
+  {
+   "id": "c_revista2",
+   "dia": 4,
+   "rodada": 2,
+   "dur": 170,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "revista",
+    "lider": "qwen",
+    "alvo": "luna",
+    "achou": false,
+    "sala": "adega"
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 4,
+    "rodada": 2,
+    "digitos": "5_60",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": "qwen"
+   }
+  },
+  {
+   "id": "c_placar",
+   "dia": 7,
+   "rodada": 3,
+   "dur": 300,
+   "cap": null,
+   "musica": null,
+   "entrada": null,
+   "visual": {
+    "tipo": "placar",
+    "sairam": [
+     "qwen",
+     "luna",
+     "deepseek",
+     "minimax"
+    ],
+    "ficaram": [
+     "mimo"
+    ],
+    "vencedores": [
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "premios": [
+     {
+      "titulo": "PRÊMIO DE EXEMPLO",
+      "id": "qwen",
+      "numero": 3
+     },
+     {
+      "titulo": "OUTRO PRÊMIO",
+      "id": "mimo",
+      "numero": 2
+     },
+     {
+      "titulo": "MAIS UM PRÊMIO",
+      "id": "sonnet",
+      "numero": 7
+     }
+    ]
+   },
+   "over": [],
+   "audio": [],
+   "hud": {
+    "dia": 7,
+    "rodada": 3,
+    "digitos": "5260",
+    "vivos": [
+     "minimax",
+     "mimo",
+     "qwen",
+     "luna",
+     "deepseek"
+    ],
+    "lider": "qwen"
+   }
+  }
+ ],
+ "hud": {
+  "codigo": "5260"
+ }
+}
