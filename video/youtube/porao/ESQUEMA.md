@@ -37,7 +37,7 @@ CENAS = [cena('a1_abertura', 3, {...visual...}, [...itens...], musica='darkest-c
 - `['meme', 'id']` — GIF do catálogo `public/gifs/catalog.json` (fica o tempo do selo anterior). Sem repetir no vídeo.
 - `['numero', 'GRANDE', 'pequeno']` — número-chave grande na tela.
 - `['segredo', 'TEXTO']` — cartão "SÓ VOCÊ VÊ" (o espectador sabe o segredo antes das IAs).
-- `['pista', area, 'texto da pista', falsa: bool]` — zoom no bilhete/pista na tela (verdadeira = papel velho; falsa = bilhete da dona com carimbo "FALSA" aparecendo só para o espectador).
+- `['pista', area, 'texto da pista', falsa: bool, quem?]` — zoom no bilhete/pista na tela (verdadeira = papel velho; falsa = bilhete da dona com carimbo "FALSA" aparecendo só para o espectador). v5: `quem` (id, opcional) = quem achou; o papel mostra "ACHADO POR <NOME> NO <CÔMODO>".
 - `['acao', ia, 'estado']` — muda a expressão/ação de uma personagem na cena (estados de `Pessoa`: normal falando pensando susto morta sorriso brava apontando cochichando desconfiada chorando) a partir deste ponto.
 - `['anda', ia, 'area']` — a personagem sai andando desta cena (ou entra) — anima a caminhada.
 - `['efeito', 'nome']` — efeito da dona acontecendo AGORA na cena: 'tranca' | 'apaga' | 'armadilha' | 'bilhete' | 'alarme' | 'porta_abre' | 'tremor'.
@@ -65,6 +65,24 @@ CENAS = [cena('a1_abertura', 3, {...visual...}, [...itens...], musica='darkest-c
 - `encenacao` — regras encenadas (curtas, visuais). Campo `passo`: 'trancadas' (6 acordam no porão) | 'dona' (dona cega lá em cima) |
   'espia' (rádio escondido) | 'traidora' (mata e troca de rosto) | 'mentira' (a mentira do narrador: "a dona faz gente sumir") |
   'porta' (4 dígitos, só 4 passam) | 'lider' (líder revista a cada 8 rodadas) | 'acoes' (3 ações por dia).
+  v5 — TUTORIAL com as personagens e os cômodos reais, cada passo animado na palavra dita pelo narrador (a montagem grava
+  `narras`, ver a timeline; sem `narras`, os tempos caem em frações da cena):
+  'elenco' (as 6 acendem no holofote quando o nome é dito, com placa nome + traço; opcionais `ordem: [ids]`, `tracos: {id: 'TRAÇO'}`;
+  chaves: o nome de cada uma) | 'comodos' (mapa: 5 cômodos, 4 papéis "1º ?".."4º ?", o cadeado grande e "SÓ 4 PASSAM"; 3 frases:
+  chaves 'cinco', 'em quatro', a 2ª frase = cadeado, a 3ª = vagas, 'passam') | 'rotina' (régua MANHÃ / RODADA 1-3 / NOITE;
+  reunião; ANDA / PROCURA / CONVERSA; a Luna procurando: NADA, NADA, ACHOU; chaves 'reunião', 'três rodadas', 'anda',
+  'procura', 'conversa', 3ª frase = sorte) | 'poderes' (casa da dona com 4 cartões de poder e o painel mexendo; chaves
+  'dona', 'tranca', 'apaga', 'armadilha', 'bilhete') | 'espiao' (`ia` = espião; CEGA, poderes travados menos o bilhete, rádio
+  destrava, "O QUIETINHO" riscado -> ESPIÃO; chaves 'cega', 'sem notícia', 'bilhete', 2ª frase = rádio, 'quietinho') |
+  'lideranca' (`ia` = espião; coroa pulando, lupa com raio-x do rádio, FIM DO ESPIÃO, 8 rodadas; chaves 'líder', 'revist',
+  'rádio') | 'matar' (`ia` = traidora, `alvo` = vítima do exemplo; TRAIDORA, "SOZINHA COM 1: MATA" + "VESTE O ROSTO DA VÍTIMA",
+  "COM TESTEMUNHA: NÃO DÁ"; chaves 'traidora', 'sozinha', 'veste', 'testemunha') | 'hud' (o `HudPoraoView` gigante com
+  contorno e seta em NÚMEROS / VAGAS / RÁDIOS e voando pro canto no fim; chaves 'números', 'vagas', 'rádios').
+  'mentira' (v5) usa `texto` (a regra contada, no papel), MENTIRA no fim da 1ª frase e as 6 caras na 2ª ("SÓ ELA SABE" na `ia`).
+  v5 — CARTÃO DO DIA, `passo: 'dia'` (usar com `sem_hud=True` e sem `cap`): campos `dia` (= dia da cena), `digitos: '_26_'`
+  (achados até a manhã), `antes?: '_2__'` (o que era antes: o número novo gira e brilha), `radios?: n` (rádios do espião até a
+  manhã), `vagas?: 4`, `parte?: 'PARTE 2'` + `titulo?: 'SALVO POR ACIDENTE'` (placa no alto), `avisos?: ['DEPÓSITO TRANCADO']`
+  (o que a dona fez na noite).
 - `eleicao` — votação para líder. Campos: `votos: {eleitor: votado}`, `vencedora`.
 - `revista` — líder revistando alguém. Campos: `lider`, `alvo`, `achou: bool`, `sala`.
 - `placar` — fechamento. Campos: `sairam: [ids]`, `ficaram: [ids]`, `vencedores: [ids]`, `premios: [{titulo, id, numero}]`.
@@ -82,5 +100,31 @@ CENAS = [cena('a1_abertura', 3, {...visual...}, [...itens...], musica='darkest-c
   `selo`: `{texto, cor}`; `meme`: `{id, info: {file, width, height}}`; `numero`: `{texto, sub}`; `segredo`: `{texto}`;
   `pista`: `{area, texto, falsa}`; `acao`: `{ia, estado}` (dur até o fim da cena); `anda`: `{ia, area}`; `efeito`: `{nome}`.
 - Narração (`n`) só entra no `audio` (sem overlay); a composição pode usar um item `{tipo: 'narra', at, dur}` para animar.
+- v5: em toda cena `encenacao`, a montagem grava `visual.narras: [{at, dur, texto}]` (quadros, relativos à cena) com cada
+  narração da cena; a encenação dispara cada passo no quadro em que a palavra-chave é dita (posição proporcional no texto).
+  `pista` ganha `quem` (id de quem achou, ou null).
 - HUD sempre visível (canto): DIA x/7 · RODADA, os 4 dígitos já descobertos pelo grupo (ex.: `5 _ 6 0`), vagas na porta 4,
   quem ainda está vivo. A montagem grava em cada cena `hud: {dia, rodada, digitos: '5_60', vivos: [...], lider: 'qwen'|null}`.
+
+## v5 — edição e visual (campos novos e o que a composição faz sozinha)
+- **Pista com quem achou**: item `["pista", area, texto, falsa, quem]` (5º elemento opcional, id da IA) vira
+  `over.pista.quem`. Com `quem`, o papel mostra "ACHADO POR <NOME> NA <CÔMODO>"; sem, só o cômodo ("PISTA · DEPÓSITO").
+  Se alguém fala junto, o papel vai para o canto que não cobre quem fala (menor, sem escurecer a tela).
+- **HUD** (`hud` de cada cena, campos de sempre + `vagas?` (padrão 4) e `radios?` (rádios do espião até ali)):
+  faixa de cima "DIA x de 7 · NÚMEROS DA PORTA (cadeado + 4 plaquinhas, "?" no que falta) · VAGAS · RÁDIOS DO ESPIÃO";
+  embaixo, os rostos com nome (morto riscado com X, líder com coroa). Dígito novo gira e brilha quando a `pista` daquela
+  área aparece na cena; o número de rádios sobe no primeiro `radio` da cena; o HUD pula e brilha nesses momentos.
+  Balões, rótulos e pistas desviam do HUD (`ZONAS_HUD` em tiposPorao.ts).
+- **Nada cortado pela câmera**: título de capítulo (`cap`), selos, nomes e HUD ficam na camada da tela (fora do zoom).
+  Os nomes das IAs são rótulos de tela sobre a cabeça (ou no peito, se o balão ocupar o espaço); quem tem balão
+  aparece só no balão. A câmera escolhe o zoom/deslize sem cabeça cortada na borda e guarda 60 px de margem para quem fala.
+- **Mapa (`corte`)**: bonecos com o dobro do tamanho, câmera perto do cômodo; cômodo ocupado fica aceso (lampião),
+  só o vazio escurece; placas dos cômodos maiores. `destaque` continua valendo (nunca fica no escuro).
+- **Pé da escada**: parede limpa; o contador "SAÍDAS x/4" só aparece com `portaAberta` ou `passaram > 0`.
+- **Balões**: entram inteiros com a frase toda; a palavra da vez ganha marca-texto. Nome de quem fala no topo do balão.
+- **Rádio**: caixa grande embaixo com "ESPIÃO (MiniMax) → DONA (Sonnet)" no topo; na tela dividida a mesma faixa
+  fica embaixo enquanto não há texto.
+- **Transições** (14 quadros, as duas cenas juntas, nunca tela preta; o início de cada cena não muda — o áudio segue igual):
+  tábua varrendo (padrão, alterna o lado), zoom (entra/sai de título e placar), íris (só quando o `dia` muda),
+  assoalho com grade (casa <-> porão), chiado (`entrada: 'radio'` ou entrada no rádio), `entrada: 'alarme'`,
+  `entrada: 'porta'` (folhas de madeira), `entrada: 'whoosh'` (força a tábua).

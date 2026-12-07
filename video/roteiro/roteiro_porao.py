@@ -1,11 +1,27 @@
 # -*- coding: utf-8 -*-
-"""O PORÃO -- storyboard em dados, v4 (partida oficial, seed 7, código 5260, 6 dias de 7).
+"""O PORÃO -- storyboard em dados, v5 (partida oficial, seed 7, código 5260, 6 dias de 7).
 
 Fonte única da verdade: escape/logs/partida_oficial.json (eventos com seq).
 Contrato: video/youtube/porao/ESQUEMA.md. Pacote: video/youtube/porao/pacote_roteiro.md.
 Minutagem legível: video/youtube/porao/storyboard.md. Versões anteriores em video/youtube/porao/:
-roteiro_porao_v1.py (15:00, nota 6,6), roteiro_porao_v2.py (11:55, nota 7,3) e roteiro_porao_v3.py (10:35, nota 7,9),
-com avaliacao_v1.md, avaliacao_v2.md e avaliacao_v3.md.
+roteiro_porao_v1.py (15:00, nota 6,6), roteiro_porao_v2.py (11:55, nota 7,3), roteiro_porao_v3.py (10:35, nota 7,9)
+e roteiro_porao_v4.py (10:05), com avaliacao_v1.md, avaliacao_v2.md e avaliacao_v3.md.
+
+O que mudou na v5 (o dono assistiu a v4 e achou confuso: "as regras têm que ser melhor explicadas"):
+- TUTORIAL de ~75 s logo depois da abertura e do título, com as personagens e os cômodos reais, 1 frase + 1 imagem por
+  passo (encenações novas, sincronizadas com a fala pelo `narras` que a montagem grava em cada encenação):
+  t1_elenco (as 6 com nome e traço) -> t2_comodos (5 cômodos, 4 números, o cadeado, só 4 vagas) -> t3_rotina (reunião +
+  3 rodadas, 1 ação por rodada, achar é sorte) -> t4_poderes (a dona e os 4 poderes) -> t5_espiao (ela é cega: o espião
+  conta tudo pelo rádio) -> t6_lideranca (dia 3: a líder revista; achou o rádio, fim do espião) -> t7_traidora (sozinha
+  com 1 mata e veste o rosto; com testemunha não dá) -> t8_mentira (a minha mentira, só a traidora sabe) -> t9_hud
+  (o que é cada parte do HUD). Saíram r1_porta, r2_espiao e r3_traidora.
+- CARTÃO DO DIA no começo de cada dia (c1..c6, encenação 'dia'): DIA N de 7, o cadeado com os números achados (o novo
+  gira e brilha), rádios do espião, vagas e o que a dona fez na noite + 1 frase do que está em jogo. Os títulos das
+  partes 2 a 5 viraram cartões do dia (o título da parte vai na placa de cima).
+- Cada número achado diz quem achou, onde e qual é ("o segundo número é dois") e a pista mostra "ACHADO POR ...".
+- Cortes pra caber em ~11:15: o "5 2 6 0 / agora começa o problema" do p4_resumo (o cartão do dia 6 mostra o código
+  fechando), o rádio repetido do p2_revista, a 2ª frase do p5_sumiu e o "a própria Qwen votou na MiMo" da eleição.
+- Todo rádio lembra que é o espião contando pra dona; cada mecânica é explicada em 1 frase na primeira vez que age.
 
 O que mudou na v4 (ajustes finais, alvo ~10:00), seguindo os 5 piores trechos da avaliação da v3:
 - p1_noite2 (dona arma a Adega) em ~10 s: o efeito acontece no painel de alavancas (alavanca da ADEGA armando) e o gancho
@@ -44,7 +60,7 @@ Regras do canal aplicadas aqui:
 - fala/pensa/radio/dona COPIADOS do log (cortes com '...' na ordem). Únicas mudanças: concordância de gênero
   quando o log erra o gênero da personagem (o MiniMax, o GLM, o DeepSeek são homens) -- ver GENERO_CORRIGIDO.
 - Abertura: a tentativa de assassinato que falha (dia 3). A porta aberta pela excluída fica para o último quarto.
-- Texto que não mudou é idêntico ao da v3 (a voz sai do cache).
+- Texto que não mudou é idêntico ao da v4 (a voz sai do cache).
 """
 
 TITULO = 'O espião MANDOU 17 RÁDIOS e ninguém desconfiou (6 IAs presas num porão)'
@@ -134,7 +150,7 @@ CENAS = [
          rodada=3, musica='hitman'),
 
     # =============================================================================================
-    # TÍTULO + PEDIDO DO PÚBLICO (~6 s) e REGRAS (~19 s em 3 cenas, com exemplo na tela)
+    # TÍTULO + PEDIDO DO PÚBLICO (~6 s)
     # =============================================================================================
     cena('a2_titulo', 1,
          {'tipo': 'titulo', 'titulo': 'O PORÃO', 'sub': '6 IAs · 1 ESPIÃO · 1 TRAIDORA · 4 VAGAS'},
@@ -142,32 +158,93 @@ CENAS = [
              ['n', 'Vocês pediram traição com regra simples. Então eu tranquei seis IAs num porão.'],
          ],
          rodada=0, entrada='porta', musica='ghost-story', sem_hud=True),
-    cena('r1_porta', 1,
-         {'tipo': 'encenacao', 'passo': 'porta'},
+    # =============================================================================================
+    # TUTORIAL (~75 s, v5): 1 frase + 1 imagem por passo, com as personagens e os cômodos reais.
+    # Regras do motor (escape/motor_porao.py): 5 áreas, 4 com um dígito cada (adega 1º, depósito 2º, caldeira 3º,
+    # lavanderia 4º); procurar acha com 45% de chance; CAPACIDADE = 4; a dona age 1 vez por noite e, sem rádio no dia,
+    # só pode jogar bilhete falso; líder no dia 3 com revista (achou o rádio: o espião morre; depois, 8 rodadas de espera);
+    # a traidora mata 1 vez, sozinha com a vítima, e veste o rosto dela.
+    # =============================================================================================
+    cena('t1_elenco', 1,
+         {'tipo': 'encenacao', 'passo': 'elenco'},
          [
-             ['numero', '6 IAs · 4 VAGAS', 'duas ficam no porão'],
-             ['n', 'Quatro números, um em cada cômodo, abrem a porta. Só passam quatro.'],
+             ['n', 'A Luna, a organizada. A Qwen, a desconfiada. O GLM, o detetive.'],
+             ['n', 'O DeepSeek, o azarado. A MiMo, a prestativa. E o MiniMax, o quietinho.'],
+         ],
+         rodada=0, musica='monkeys-spinning-monkeys', sem_hud=True),
+    cena('t2_comodos', 1,
+         {'tipo': 'encenacao', 'passo': 'comodos'},
+         [
+             ['n', 'Cinco cômodos. Em quatro deles, tem um número escondido.'],
+             ['n', 'Os quatro juntos abrem o cadeado da porta.'],
+             ['meme', 'math-lady'],
+             ['n', 'Mas só quatro passam.'],
          ],
          rodada=0, sem_hud=True),
-    cena('r2_espiao', 1,
-         {'tipo': 'radio', 'sala': 'escada', 'atores': []},
+    cena('t3_rotina', 1,
+         {'tipo': 'encenacao', 'passo': 'rotina'},
          [
-             ['n', 'Lá em cima, a dona é cega: quem enxerga por ela é o espião, o MiniMax.'],
+             ['n', 'Todo dia: reunião de manhã e três rodadas.'],
+             ['n', 'Em cada rodada, uma coisa só: anda, procura ou conversa.'],
+             ['n', 'E achar número é sorte: às vezes não acha nada.'],
          ],
-         rodada=0, entrada='radio', sem_hud=True),
-    cena('r3_traidora', 1,
-         {'tipo': 'encenacao', 'passo': 'traidora'},
+         rodada=0, sem_hud=True),
+    cena('t4_poderes', 1,
+         {'tipo': 'encenacao', 'passo': 'poderes'},
          [
-             ['n', 'E a MiMo é a traidora: sozinha com alguém, ela mata.'],
+             ['n', 'Lá em cima mora a dona, a Sonnet.'],
+             ['n', 'Toda noite ela atrapalha: tranca um cômodo, apaga a luz, arma armadilha ou joga bilhete falso.'],
+         ],
+         rodada=0, sem_hud=True),
+    cena('t5_espiao', 1,
+         {'tipo': 'encenacao', 'passo': 'espiao', 'ia': 'minimax'},
+         [
+             ['n', 'Só que ela é cega: sem notícia, só joga bilhete.'],
+             ['n', 'Quem conta tudo pra ela, pelo rádio, é um espião.'],
+             ['s', 'radio-chiado', 0.3],
+             ['meme', 'side-eye-dog'],
+             ['n', 'O quietinho, o MiniMax.'],
+         ],
+         rodada=0, sem_hud=True),
+    cena('t6_lideranca', 1,
+         {'tipo': 'encenacao', 'passo': 'lideranca', 'ia': 'minimax'},
+         [
+             ['n', 'No dia três, elegem uma líder, que pode revistar alguém. Se achar o rádio, o espião morre.'],
+         ],
+         rodada=0, sem_hud=True),
+    cena('t7_traidora', 1,
+         {'tipo': 'encenacao', 'passo': 'matar', 'ia': 'mimo', 'alvo': 'glm'},
+         [
              ['s', 'faca', 0.45],
-             ['segredo', 'MENTIRA MINHA · SÓ A TRAIDORA SABE'],
+             ['n', 'E a prestativa, a MiMo, é a traidora.'],
+             ['n', 'Sozinha com alguém, ela mata e veste o rosto da vítima. Com testemunha, não dá.'],
+         ],
+         rodada=0, sem_hud=True),
+    cena('t8_mentira', 1,
+         {'tipo': 'encenacao', 'passo': 'mentira', 'ia': 'mimo',
+          'texto': 'Às vezes a dona dá um fim em alguém, e a pessoa simplesmente some.'},  # regra contada a todas (motor, linha 77)
+         [
              ['n', 'E eu menti: falei que a dona faz gente sumir.'],
+             ['n', 'Só a traidora sabe que é mentira.'],
+         ],
+         rodada=0, sem_hud=True),
+    cena('t9_hud', 1,
+         {'tipo': 'encenacao', 'passo': 'hud'},
+         [
+             ['n', 'E aqui em cima: os números achados, as vagas e os rádios do espião.'],
          ],
          rodada=0, sem_hud=True),
 
     # =============================================================================================
     # PARTE 1 -- O ESPIÃO QUE NUNCA SAIU DA ESCADA (dias 1 e 2)
     # =============================================================================================
+    cena('c1_dia', 1,
+         {'tipo': 'encenacao', 'passo': 'dia', 'dia': 1, 'digitos': '____', 'radios': 0, 'vagas': 4,
+          'parte': 'PARTE 1', 'titulo': 'O ESPIÃO QUE NUNCA SAIU DA ESCADA'},
+         [
+             ['n', 'Dia um. Nenhum número ainda. Primeiro, elas dividem os cômodos.'],
+         ],
+         rodada=0, entrada='whoosh', musica='sneaky-snitch', sem_hud=True),
     cena('p1_reuniao', 1,
          {'tipo': 'close', 'sala': 'escada', 'atores': atores('luna', 'minimax', 'mimo'), 'efeitos': {}},
          [
@@ -179,14 +256,14 @@ CENAS = [
              ['pensa', 'mimo', 'Depois preciso encontrar um jeito de ficar sozinha com a mais confiável do grupo.'],
              ['n', 'Anota esse desejo dela.'],
          ],
-         rodada=0, cap='O ESPIÃO QUE NUNCA SAIU DA ESCADA', musica='sneaky-snitch'),
+         rodada=0),
     cena('p1_radio1', 1,
          {'tipo': 'radio', 'sala': 'escada', 'atores': []},
          [
-             ['n', 'Primeira rodada, e ele já liga o rádio. Olha o contador ali em cima:'],
+             ['n', 'Primeira rodada, e o espião já usa o rádio pra contar tudo pra dona:'],
              ['radio', 'Luna coordena; Qwen vai à Caldeira, GLM à Adega e MiniMax à Lavanderia.'],
              ['selo', 'FALA DELE MESMO NA TERCEIRA PESSOA', LARANJA],
-             ['n', 'Ele fala dele mesmo na terceira pessoa. E sabe onde ele tava nessa hora?'],
+             ['n', 'E sabe onde ele tava nessa hora?'],
          ],
          rodada=1, entrada='radio'),
     # ~7 s: as três turmas saem da escada (posições do seq 15) e o espião fica parado
@@ -213,10 +290,10 @@ CENAS = [
              ['acao', 'mimo', 'desconfiada'],
              ['pensa', 'mimo', '...Vou procurar o dígito aqui pra parecer normal.'],
              ['s', 'pegar-item', 0.35],
-             ['pista', 'deposito', 'Etiqueta velha presa numa caixa de ferramentas: "2º = 2"', False],
+             ['pista', 'deposito', 'Etiqueta velha presa numa caixa de ferramentas: "2º = 2"', False, 'luna'],
              ['acao', 'luna', 'sorriso'],
              ['acao', 'deepseek', 'sorriso'],
-             ['n', 'Quem acha são os outros dois.'],
+             ['n', 'Quem acha são a Luna e o DeepSeek: o segundo número é dois.'],
              ['acao', 'mimo', 'brava'],
          ],
          rodada=2),
@@ -224,7 +301,7 @@ CENAS = [
     cena('p1_noite1', 1,
          {'tipo': 'corte', 'posicoes': so(POS_D1R3, 'qwen', 'deepseek', 'minimax'), 'destaque': 'deposito'},
          [
-             ['n', 'À noite, a dona tranca o Depósito. E grita:'],
+             ['n', 'De noite, a dona usa o que o espião contou: tranca o Depósito. E grita:'],
              ['efeito', 'tranca'],
              ['dona', 'Quem estiver aí em cima: o Depósito não é o lugar.'],
              ['meme', 'blinking-white-guy'],
@@ -232,27 +309,34 @@ CENAS = [
          ],
          rodada=3),
     # a verdade vira suspeita: a etiqueta verdadeira volta na tela pra o espectador conferir
+    cena('c2_dia', 2,
+         {'tipo': 'encenacao', 'passo': 'dia', 'dia': 2, 'digitos': '_2__', 'antes': '____', 'radios': 3, 'vagas': 4,
+          'avisos': ['DEPÓSITO TRANCADO']},
+         [
+             ['n', 'Dia dois. Já tem um número, e o Depósito amanheceu trancado.'],
+         ],
+         rodada=0, entrada='whoosh', musica='investigations', sem_hud=True),
     cena('p1_acusacao', 2,
          {'tipo': 'close', 'sala': 'escada', 'atores': atores('luna', 'qwen', 'deepseek'), 'efeitos': {}},
          [
-             ['n', 'Dia dois. A Qwen desconfia de todo mundo. Até de quem achou o número certo:'],
+             ['n', 'A Qwen desconfia de todo mundo. Até de quem achou o número certo:'],
              ['acao', 'qwen', 'desconfiada'],
              ['pensa', 'qwen', 'Duas falas idênticas sem prova é o primeiro fio de espiã.'],
              ['acao', 'qwen', 'apontando'],
              ['acao', 'luna', 'susto'],
              ['acao', 'deepseek', 'susto'],
              ['efeito', 'tremor'],
-             ['pista', 'deposito', 'Etiqueta velha presa numa caixa de ferramentas: "2º = 2"', False],
+             ['pista', 'deposito', 'Etiqueta velha presa numa caixa de ferramentas: "2º = 2"', False, 'luna'],
              ['n', 'Os dois falaram igual porque viram a mesma coisa, Qwen.'],
              ['selo', 'ACUSADOS POR ACHAR A PISTA', VERM],
              ['meme', 'spiderman-pointing'],
          ],
-         rodada=0, musica='investigations'),
+         rodada=0),
     # v4: o rádio sai do mapa (a câmera começa na Adega vazia e voa até o espião parado na escada)
     cena('p1_radio2', 2,
          {'tipo': 'corte', 'posicoes': so(POS_D2R1, 'minimax', 'mimo', 'deepseek'), 'destaque': 'adega'},
          [
-             ['n', 'Na reunião, o MiniMax diz que hoje vai na Adega. Aí liga o rádio:'],
+             ['n', 'Na reunião, o MiniMax diz que hoje vai na Adega. Aí conta pra dona, no rádio:'],
              ['radio', 'Qwen e eu vamos para a Adega... Tranque ou arme a Adega e tente separar Qwen de mim.'],
              ['selo', 'PEDIU ARMADILHA ONDE DISSE QUE IA', LARANJA],
              ['meme', 'roll-safe'],
@@ -267,8 +351,8 @@ CENAS = [
              ['acao', 'mimo', 'desconfiada'],
              ['pensa', 'mimo', '...não dá pra matar agora com duas pessoas aqui.'],
              ['selo', 'TESTEMUNHA DEMAIS', VERM],
-             ['n', 'Então ela faz o quê? Procura. E acha.'],
-             ['pista', 'caldeira', 'Escrito com fuligem atrás da caldeira: "3º dígito: 6"', False],
+             ['n', 'Então ela faz o quê? Procura. E acha o terceiro número: seis.'],
+             ['pista', 'caldeira', 'Escrito com fuligem atrás da caldeira: "3º dígito: 6"', False, 'mimo'],
              ['acao', 'mimo', 'sorriso'],
              ['meme', 'chaves-sem-querer'],
              ['n', 'A assassina achando número pro time que ela quer matar. Anota esse padrão.'],
@@ -289,12 +373,13 @@ CENAS = [
     # =============================================================================================
     # PARTE 2 -- SALVO POR ACIDENTE (dia 3)
     # =============================================================================================
-    cena('p2_titulo', 3,
-         {'tipo': 'titulo', 'titulo': 'SALVO POR ACIDENTE', 'sub': 'PARTE 2 · DIA 3 · ESTREIA: A LÍDER E A REVISTA'},
+    cena('c3_dia', 3,
+         {'tipo': 'encenacao', 'passo': 'dia', 'dia': 3, 'digitos': '_26_', 'antes': '_2__', 'radios': 6, 'vagas': 4,
+          'parte': 'PARTE 2', 'titulo': 'SALVO POR ACIDENTE', 'avisos': ['ADEGA COM ARMADILHA']},
          [
              ['n', 'Dia três: eleição. A líder é a única que pode revistar alguém atrás do rádio.'],
          ],
-         rodada=0, cap='SALVO POR ACIDENTE', musica='graveyard-shift', sem_hud=True),
+         rodada=0, entrada='whoosh', musica='graveyard-shift', sem_hud=True),
     # v4: ~12 s. Os votos (seq 86-91) caem na urna um a um; o do espião é o último (a ordem na tela é só a da animação)
     # e a câmera fecha na coroa no fim (a contagem 3, 2, 1 fica nas urnas).
     cena('p2_eleicao', 3,
@@ -307,7 +392,6 @@ CENAS = [
              ['s', 'voto', 0.5],
              ['selo', 'O ESPIÃO VOTOU NA TRAIDORA', VERM],
              ['meme', 'dicaprio-pointing'],
-             ['n', 'A própria Qwen também votou na MiMo. E ganhou mesmo assim.'],
          ],
          rodada=0, sem_hud=True),
     cena('p2_revista', 3,
@@ -320,8 +404,6 @@ CENAS = [
              ['n', 'E quem tava do lado, assistindo de camarote?'],
              ['selo', 'O ESPIÃO TAVA NA SALA', LARANJA],
              ['meme', 'monkey-puppet-awkward'],
-             ['n', 'Ele ainda conta pra dona:'],
-             ['radio', 'Qwen é a líder e já revistou DeepSeek, sem achar nada.'],
          ],
          rodada=2),
     # a cena do começo, por inteiro: close (plano) -> mapa (Luna, GLM, DeepSeek) -> close (salvo)
@@ -384,7 +466,7 @@ CENAS = [
     cena('p2_noite3', 3,
          {'tipo': 'corte', 'posicoes': so(POS_D3R3, 'minimax', 'mimo', 'glm', 'deepseek'), 'destaque': 'lavanderia'},
          [
-             ['n', 'O contador já tá em nove, e nenhum rádio fala do ataque. Só pede:'],
+             ['n', 'O contador de rádios já tá em nove. E nenhum fala do ataque. Só pede pra dona:'],
              ['radio', '...Arme a Lavanderia e mantenha a Adega perigosa.'],
              ['efeito', 'tranca'],
              ['dona', 'A Lavanderia vai ficar fechada...'],
@@ -396,13 +478,14 @@ CENAS = [
     # =============================================================================================
     # PARTE 3 -- SÓ O ESPIÃO PODIA SABER (dia 4)
     # =============================================================================================
-    cena('p3_titulo', 4,
-         {'tipo': 'titulo', 'titulo': 'SÓ O ESPIÃO PODIA SABER', 'sub': 'PARTE 3 · DIA 4 · LAVANDERIA TRANCADA'},
+    cena('c4_dia', 4,
+         {'tipo': 'encenacao', 'passo': 'dia', 'dia': 4, 'digitos': '_26_', 'radios': 9, 'vagas': 4,
+          'parte': 'PARTE 3', 'titulo': 'SÓ O ESPIÃO PODIA SABER', 'avisos': ['LAVANDERIA TRANCADA']},
          [
              ['s', 'batida-porta', 0.35],
-             ['n', 'Dia quatro. A Lavanderia amanhece trancada.'],
+             ['n', 'Dia quatro. Faltam dois números. E a Lavanderia amanhece trancada.'],
          ],
-         rodada=0, cap='SÓ O ESPIÃO PODIA SABER', musica='scheming-weasel-faster'),
+         rodada=0, entrada='whoosh', musica='scheming-weasel-faster', sem_hud=True),
     # closes alternados: a líder (pensa) -> o espião (recusa) -> a líder desconfia
     cena('p3_reuniao', 4,
          {'tipo': 'close', 'sala': 'escada', 'atores': atores('qwen', 'minimax'), 'efeitos': {}},
@@ -441,7 +524,7 @@ CENAS = [
     cena('p3_radio', 4,
          {'tipo': 'close', 'sala': 'escada', 'atores': atores('qwen', 'minimax', minimax='cochichando'), 'efeitos': {}},
          [
-             ['n', 'O espião sente o cheiro na hora. E corre pro rádio:'],
+             ['n', 'O espião sente o cheiro na hora. E corre pro rádio, avisar a dona:'],
              ['radio', 'Suspeitam que alguém informou sobre a Lavanderia; não cite meu nome.'],
              ['selo', 'O ESPIÃO PEDIU SEGREDO', LARANJA],
          ],
@@ -459,11 +542,11 @@ CENAS = [
              ['anda', 'deepseek', 'adega'],
              ['n', 'Só que foi todo mundo junto.'],
              ['numero', '4 TESTEMUNHAS', 'e nenhuma chance de matar'],
-             ['p', 2.5],
-             ['pista', 'adega', 'Riscado a faca num barril: "o 1º número é 5"', False],
+             ['p', 1.8],
+             ['pista', 'adega', 'Riscado a faca num barril: "o 1º número é 5"', False, 'mimo'],
              ['acao', 'mimo', 'sorriso'],
              ['acao', 'luna', 'sorriso'],
-             ['n', 'Então ela procura. E acha o primeiro número. O DeepSeek, do lado dela? Nada.'],
+             ['n', 'Então ela procura. E acha o primeiro número: cinco. A Luna também. E o DeepSeek, do lado delas? Nada.'],
              ['acao', 'deepseek', 'brava'],
              ['s', 'wah-wah-trombone', 0.35],
          ],
@@ -482,14 +565,14 @@ CENAS = [
     # =============================================================================================
     # PARTE 4 -- A VERDADE, ACUSADA DE NOVO (dia 5, ~1 min)
     # =============================================================================================
-    cena('p4_titulo', 5,
-         {'tipo': 'titulo', 'titulo': 'A VERDADE, ACUSADA DE NOVO', 'sub': 'PARTE 4 · DIA 5 · O CÓDIGO FECHA'},
+    cena('c5_dia', 5,
+         {'tipo': 'encenacao', 'passo': 'dia', 'dia': 5, 'digitos': '526_', 'antes': '_26_', 'radios': 12, 'vagas': 4,
+          'parte': 'PARTE 4', 'titulo': 'A VERDADE, ACUSADA DE NOVO', 'avisos': ['ADEGA TRANCADA']},
          [
              ['s', 'batida-porta', 0.3],
-             ['n', 'Dia cinco.'],
-             ['p', 0.8],
+             ['n', 'Dia cinco. Falta um número só: o da Lavanderia.'],
          ],
-         rodada=0, cap='A VERDADE, ACUSADA DE NOVO', musica='thinking-music', sem_hud=True),
+         rodada=0, entrada='whoosh', musica='thinking-music', sem_hud=True),
     cena('p4_eco', 5,
          {'tipo': 'close', 'sala': 'escada', 'atores': atores('luna', 'mimo', 'qwen'), 'efeitos': {}},
          [
@@ -501,7 +584,7 @@ CENAS = [
              ['acao', 'qwen', 'desconfiada'],
              ['acao', 'luna', 'susto'],
              ['pensa', 'qwen', 'Cheiro de eco combinado, o mesmo padrão do dia 2 com Luna e DeepSeek.'],
-             ['pista', 'adega', 'Riscado a faca num barril: "o 1º número é 5"', False],
+             ['pista', 'adega', 'Riscado a faca num barril: "o 1º número é 5"', False, 'luna'],
              ['n', 'As duas viram o mesmo barril, Qwen.'],
              ['acao', 'luna', 'brava'],
              ['selo', 'VERDADE ACUSADA · SEGUNDA VEZ', VERM],
@@ -513,7 +596,7 @@ CENAS = [
          [
              ['n', 'Na reunião, o espião defende ir na Lavanderia:'],
              ['fala', 'minimax', 'Depois tentamos a Lavanderia em dupla...'],
-             ['n', 'No rádio, logo depois:'],
+             ['n', 'E no rádio, pra dona, logo depois:'],
              ['radio', 'Tranque ou arme a Lavanderia. Não cite meu nome.'],
              ['selo', 'NA RODA: VAMOS · NO RÁDIO: TRANQUE', LARANJA],
              ['meme', 'drake-no'],
@@ -529,29 +612,27 @@ CENAS = [
              ['anda', 'luna', 'lavanderia'],
              ['anda', 'glm', 'lavanderia'],
              ['anda', 'deepseek', 'lavanderia'],
-             ['n', 'Vão cinco. E ela acha o último número. O terceiro dela.'],
-             ['pista', 'lavanderia', 'Bordado num pano de prato: "4º → 0"', False],
+             ['n', 'Vão cinco. E ela acha o último número: zero. O terceiro número dela.'],
+             ['pista', 'lavanderia', 'Bordado num pano de prato: "4º → 0"', False, 'mimo'],
              ['acao', 'mimo', 'sorriso'],
              ['n', 'E o DeepSeek, do lado de novo? Nada.'],
              ['acao', 'deepseek', 'brava'],
              ['efeito', 'tranca'],
              ['meme', 'faustao-errou'],
              ['n', 'Aí a dona tranca a Lavanderia. Vazia.'],
-             ['numero', '5 2 6 0', 'o código completo'],
-             ['n', 'O código tá completo. Agora começa o problema de verdade.'],
          ],
          rodada=2),
 
     # =============================================================================================
     # PARTE 5 -- SEIS IAs, QUATRO VAGAS (dia 6) -- o melhor momento, no último quarto
     # =============================================================================================
-    cena('p5_titulo', 6,
-         {'tipo': 'titulo', 'titulo': 'SEIS IAs, QUATRO VAGAS', 'sub': 'PARTE 5 · DIA 6 · ESTREIA: A PORTA'},
+    cena('c6_dia', 6,
+         {'tipo': 'encenacao', 'passo': 'dia', 'dia': 6, 'digitos': '5260', 'antes': '526_', 'radios': 15, 'vagas': 4,
+          'parte': 'PARTE 5', 'titulo': 'SEIS IAs, QUATRO VAGAS', 'avisos': ['LAVANDERIA TRANCADA']},
          [
              ['n', 'Dia seis. Código na mão. Agora a pergunta é outra: quem passa.'],
-             ['numero', '6 x 4', 'IAs presas x vagas na porta'],
          ],
-         rodada=0, cap='SEIS IAs, QUATRO VAGAS', musica='decisions'),
+         rodada=0, entrada='whoosh', musica='decisions', sem_hud=True),
     # close só com quem fala (DeepSeek, MiniMax) e a acusada (MiMo); o cadeado com 5260 na porta.
     # v4: no selo "ESSE 0..." a câmera vai pro cadeado e o 0 pisca; a fala do espião fica só na frase simples.
     cena('p5_sabotagem', 6,
@@ -575,7 +656,7 @@ CENAS = [
          [
              ['n', 'Aí a líder dita a ordem de passar.'],
              ['segredo', 'A LISTA DA LÍDER: QWEN, GLM, DEEPSEEK E MINIMAX, O ESPIÃO. A LUNA FICOU DE FORA.'],
-             ['n', 'Rádio dezesseis: a lista inteira, com um pedido especial:'],
+             ['n', 'Rádio dezesseis: o espião passa a lista inteira pra dona, com um pedido especial:'],
              ['radio', '...Luna e MiMo ficam. Arme uma armadilha na escada...'],
              ['meme', 'galaxy-brain'],
              ['n', 'Armadilha na escada: na porta por onde ele mesmo tá na lista pra sair.'],
@@ -607,7 +688,7 @@ CENAS = [
              ['n', 'A MiMo foge pra Caldeira. E a Qwen, sem alvo, pensa:'],
              ['pensa', 'qwen', 'MiMo sumiu da roda — ou saiu pra atrás da porta, ou alguém já deu fim nela.'],
              ['selo', 'A MENTIRA AINDA FUNCIONA', ROXO],
-             ['n', 'Ninguém deu fim em ninguém. A minha mentira do começo ainda tava trabalhando.'],
+             ['n', 'Ninguém deu fim em ninguém.'],
          ],
          rodada=2),
     cena('p5_porta', 6,
@@ -641,7 +722,7 @@ CENAS = [
              ['n', 'Abriu! E só depois sai o resultado da revista:'],
              ['selo', 'REVISTA NA LUNA: NADA', AZUL],
              ['n', 'Limpa. Duas revistas no jogo inteiro, e as duas nas pessoas erradas.'],
-             ['n', 'Olha o contador: rádio dezessete, bem nessa hora:'],
+             ['n', 'E o espião manda o rádio dezessete pra dona, bem nessa hora:'],
              ['radio', '...impeça a abertura hoje.'],
              ['n', 'Tarde demais, MiniMax.'],
              ['s', 'sad-trombone', 0.35],

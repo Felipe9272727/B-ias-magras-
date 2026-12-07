@@ -19,9 +19,12 @@ type Props = {
   inundadas?: Area[];
   portaAberta?: boolean;
   destaque?: Area | null; // área em foco (as outras escurecem um pouco)
+  // v5: luz de cada cômodo (0..1). Com `luzes`, cômodo ocupado fica aceso (luz de lampião forte) e só os vazios escurecem.
+  luzes?: Partial<Record<Area, number>>;
 };
 
 const T = TRACO;
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const FINO = 3;
 const GROSSO = 5;
 
@@ -629,8 +632,9 @@ const Rato: React.FC<{frame: number}> = ({frame}) => {
   );
 };
 
-export const CenarioPorao: React.FC<Props> = ({frame, apagadas = [], trancadas = [], inundadas = [], portaAberta = false, destaque = null}) => {
+export const CenarioPorao: React.FC<Props> = ({frame, apagadas = [], trancadas = [], inundadas = [], portaAberta = false, destaque = null, luzes}) => {
   const ap = new Set<Area>(apagadas);
+  const luz = (a: Area) => (ap.has(a) ? 0 : luzes ? clamp01(luzes[a] ?? 0) : destaque ? (a === destaque ? 1 : 0.3) : 0.75);
   const cores: Record<Area, {cor: string; brilho: string}> = {
     adega: {cor: '#ffc24a', brilho: 'cp-ambar'},
     deposito: {cor: '#ffd37a', brilho: 'cp-brilho'},
@@ -648,6 +652,7 @@ export const CenarioPorao: React.FC<Props> = ({frame, apagadas = [], trancadas =
         <radialGradient id="cp-lunar"><stop offset="0%" stopColor="#bfe0ff" stopOpacity={0.55} /><stop offset="50%" stopColor="#6a9ae0" stopOpacity={0.18} /><stop offset="100%" stopColor="#6a9ae0" stopOpacity={0} /></radialGradient>
         <radialGradient id="cp-fogo"><stop offset="0%" stopColor="#ff7a2a" stopOpacity={0.8} /><stop offset="100%" stopColor="#ff3d00" stopOpacity={0} /></radialGradient>
         <radialGradient id="cp-lua"><stop offset="0%" stopColor="#bfe0ff" stopOpacity={0.5} /><stop offset="100%" stopColor="#bfe0ff" stopOpacity={0} /></radialGradient>
+        <radialGradient id="cp-quente" cx="50%" cy="35%" r="65%"><stop offset="0%" stopColor="#ffd98a" stopOpacity={0.75} /><stop offset="55%" stopColor="#ffb04a" stopOpacity={0.3} /><stop offset="100%" stopColor="#ff9a3a" stopOpacity={0} /></radialGradient>
         <linearGradient id="cp-sala-luz" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#000" stopOpacity={0.35} /><stop offset="40%" stopColor="#000" stopOpacity={0} /><stop offset="100%" stopColor="#000" stopOpacity={0.3} /></linearGradient>
         <linearGradient id="cp-agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#4a9af0" stopOpacity={0.62} /><stop offset="100%" stopColor="#173a8a" stopOpacity={0.85} /></linearGradient>
         <linearGradient id="cp-raio" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fff0b0" stopOpacity={0.85} /><stop offset="100%" stopColor="#ffd060" stopOpacity={0} /></linearGradient>
@@ -740,15 +745,15 @@ export const CenarioPorao: React.FC<Props> = ({frame, apagadas = [], trancadas =
         const cx = i * LARG + 192;
         const sw = Math.sin(frame / 34 + i * 1.3) * 1.2;
         return (
-          <g key={a} transform={`rotate(${((i % 2 ? 1.5 : -1.5) + sw).toFixed(2)} ${cx} 318)`}>
-            <line x1={cx - 70} y1={TETO + 22} x2={cx - 70} y2={308} stroke={T} strokeWidth={4} />
-            <line x1={cx + 70} y1={TETO + 22} x2={cx + 70} y2={308} stroke={T} strokeWidth={4} />
-            <rect x={cx - 100} y={306} width={200} height={50} rx={8} fill="#c9a26b" stroke={T} strokeWidth={5} />
-            <path d={`M${cx - 94} 316 H${cx + 94}`} stroke="#e6c38e" strokeWidth={3} opacity={0.8} />
-            <path d={`M${cx - 94} 346 H${cx + 94}`} stroke="#8a5e30" strokeWidth={3} opacity={0.6} />
-            <circle cx={cx - 86} cy={331} r={4.5} fill={T} />
-            <circle cx={cx + 86} cy={331} r={4.5} fill={T} />
-            <text x={cx} y={344} textAnchor="middle" fontFamily="Bangers" fontSize={33} letterSpacing={2} fill="#2a1a0e" stroke="#e6c38e" strokeWidth={0.6} textLength={({escada: 176, lavanderia: 160, deposito: 134} as Partial<Record<Area, number>>)[a]} lengthAdjust="spacingAndGlyphs">
+          <g key={a} transform={`rotate(${((i % 2 ? 1.2 : -1.2) + sw).toFixed(2)} ${cx} 318)`}>
+            <line x1={cx - 80} y1={TETO + 20} x2={cx - 80} y2={304} stroke={T} strokeWidth={4} />
+            <line x1={cx + 80} y1={TETO + 20} x2={cx + 80} y2={304} stroke={T} strokeWidth={4} />
+            <rect x={cx - 128} y={300} width={256} height={58} rx={9} fill="#f0d49a" stroke={T} strokeWidth={6} />
+            <path d={`M${cx - 120} 310 H${cx + 120}`} stroke="#fff0c8" strokeWidth={3} opacity={0.9} />
+            <path d={`M${cx - 120} 349 H${cx + 120}`} stroke="#b8894a" strokeWidth={3} opacity={0.7} />
+            <circle cx={cx - 114} cy={329} r={4.5} fill={T} />
+            <circle cx={cx + 114} cy={329} r={4.5} fill={T} />
+            <text x={cx} y={346} textAnchor="middle" fontFamily="Bangers" fontSize={42} letterSpacing={2} fill="#2a1408" textLength={({escada: 218, lavanderia: 206, deposito: 176, caldeira: 168} as Partial<Record<Area, number>>)[a]} lengthAdjust="spacingAndGlyphs">
               {NOME_AREA[a]}
             </text>
           </g>
@@ -758,8 +763,19 @@ export const CenarioPorao: React.FC<Props> = ({frame, apagadas = [], trancadas =
       {/* rato */}
       <Rato frame={frame} />
 
-      {/* sombra geral do porão (chapada e suave) */}
-      <rect x={0} y={TETO} width={1920} height={CHAO - TETO + 80} fill="url(#cp-escuro)" />
+      {/* sombra geral do porão (chapada e suave; bem mais leve na v5) */}
+      <rect x={0} y={TETO} width={1920} height={CHAO - TETO + 80} fill="url(#cp-escuro)" opacity={0.5} />
+      {/* luz de lampião nos cômodos ocupados; escuro só nos vazios */}
+      {AREAS.map((a, i) => {
+        const l = luz(a);
+        const fl = chama(frame, i * 1.7 + 0.5);
+        return (
+          <g key={`luz-${a}`}>
+            {l < 0.99 ? <rect x={i * LARG} y={TETO} width={LARG} height={CHAO - TETO + 80} fill="#05030a" opacity={0.58 * (1 - l)} /> : null}
+            {l > 0.01 ? <ellipse cx={i * LARG + LARG / 2} cy={600} rx={290} ry={420} fill="url(#cp-quente)" opacity={0.6 * l * (0.92 + 0.08 * fl)} style={{mixBlendMode: 'screen'}} /> : null}
+          </g>
+        );
+      })}
 
       {/* luz dourada da porta aberta */}
       {portaAberta && (
@@ -836,8 +852,7 @@ export const CenarioPorao: React.FC<Props> = ({frame, apagadas = [], trancadas =
       })}
 
       {/* destaque: escurece as outras áreas */}
-      {destaque &&
-        AREAS.map((a, i) => (a === destaque ? null : <rect key={a} x={i * LARG} y={TETO} width={LARG} height={CHAO - TETO + 80} fill="#000" opacity={0.62} />))}
+      {/* destaque: sem `luzes`, a luz acima já escurece as outras áreas */}
 
       {/* poeira no ar */}
       {Array.from({length: 46}).map((_, i) => {

@@ -11,8 +11,9 @@ import {FundoEscada, FrenteEscada, VAGAS_ESCADA, ESCONDERIJO_ESCADA, PropsEscada
 import {FundoCasa, FrenteCasa, VAGA_DONA} from './CasaDona';
 import {CenarioPorao, centroArea, CHAO, Area, AREAS} from './CenarioPorao';
 import {
-  Ator, AtorPos, Broche, Cam, camFinal, cabecaMundo, EventoFoco, Foco, focoEm, focoVivo, Lupa, montaChaves, Mundo, naTela, Plano, focoPlanos, RadioPortatil, zExtra,
+  Ator, AtorPos, Broche, Cam, camFinal, cabecaMundo, CaixaMundo, EventoFoco, Foco, focoEm, focoVivo, Lupa, montaChaves, Mundo, naTela, Plano, focoPlanos, RadioPortatil, zExtra,
 } from './AtoresPorao';
+import {FaixaRadio, noComodo, RotuloPos} from './OverlaysPorao';
 import {
   AtorDef, clamp, corIA, DONA, EfeitosClose, ehSala, ESPIA_PADRAO, FONTE, FONTE_T, lerp, nomeIA, NOME_SALA, OverAnda, OverPorao, pop, prog, Pt, Sala,
   SALAS, suave, TINTA, VisualCasa, VisualClose, VisualCorte, VisualRadio, VisualRevista, visualIA,
@@ -40,6 +41,42 @@ export type Layout = {
   grade: Pt | null; // grade do teto (na tela), de onde sai o grito da dona
   cam2?: Cam;
   dona?: AtorPos | null;
+  rotulos?: RotuloPos[]; // rótulos de nome na camada de tela (fora da câmera)
+};
+
+// rótulos de nome na tela (logo acima da cabeça de cada um que está de pé)
+export const rotulosDe = (atores: AtorPos[], cam: Cam, faixa?: {x0: number; x1: number}): RotuloPos[] =>
+  atores
+    .filter((a) => a.visivel && a.estado !== 'morta')
+    .map((a) => {
+      const pt = naTela(cam, {x: a.x + (a.dx ?? 0), y: a.chao + a.dy - a.altura * (a.sentada ? 0.9 : 0.99)});
+      const queixo = naTela(cam, {x: a.x, y: a.chao + a.dy - a.altura * (a.sentada ? 0.5 : 0.6)});
+      return {id: a.id, nome: a.nome, cor: a.cor ?? corIA(a.id), disfarce: a.disfarce, x: pt.x, y: pt.y, y2: queixo.y, faixa};
+    });
+
+// caixa segura (cabeça + espaço do rótulo) de quem fala, entrando aos poucos depois que a câmera chegou
+const caixaFalante = (a: AtorPos | undefined, peso: number): CaixaMundo[] =>
+  a && a.visivel && peso > 0
+    ? [{x0: a.x - a.altura * 0.2, x1: a.x + a.altura * 0.2, y0: a.chao + a.dy - a.altura * 1.1, y1: a.chao - a.altura * 0.45, peso}]
+    : [];
+
+// zoom (<= zAlvo) em que nenhuma cabeça fica cortada pela borda da tela (cada uma inteira dentro ou inteira fora)
+// (a borda do próprio cenário não conta: ali não há o que mostrar além)
+// Primeiro tenta deslizar o quadro um pouco para o lado; só abre o zoom se não der. Devolve o zoom e o deslize.
+const DESLIZES = [0, -70, 70, -140, 140, -210, 210];
+const semCorte = (cx: number, zAlvo: number, cabecas: {x: number; r: number}[], fator: number, zMin = 1): {z: number; dx: number} => {
+  for (let z = zAlvo; z >= zMin - 1e-6; z -= 0.025) {
+    const s = Math.max(1, z * fator);
+    const hw = 960 / s;
+    for (const dx of DESLIZES) {
+      if (Math.abs(dx) > hw * 0.3) continue;
+      const c = clamp(cx + dx, hw, 1920 - hw);
+      const L = c - hw < 1 ? -1e9 : c - hw + 36 / s;
+      const R = c + hw > 1919 ? 1e9 : c + hw - 36 / s;
+      if (!cabecas.some((h) => (h.x - h.r < L && h.x + h.r > L) || (h.x - h.r < R && h.x + h.r > R))) return {z, dx};
+    }
+  }
+  return {z: zMin, dx: 0};
 };
 
 export const QUEDA_BILHETE = 40;
@@ -289,7 +326,7 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
       nome: a.nome ?? (masc ? nomeIA(masc) : nomeIA(a.id)),
       disfarce: masc ? nomeIA(a.id) : null,
       cor: masc ? corIA(masc) : corIA(a.id),
-      dy, dx: r.dx, rot, sx: r.sx, sy: r.sy, visivel: p.visivel, semente: i * 7 + 3, foco: ehFalante || pf > 0.5,
+      dy, dx: r.dx, rot, sx: r.sx, sy: r.sy, visivel: p.visivel, semente: i * 7 + 3, foco: ehFalante || pf > 0.5, etiqueta: false,
     };
   });
 
@@ -297,6 +334,10 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
   const zBase = lotado ? 1.14 : 1.1;
   const mixT = lotado ? 0.42 : 0.55;
   const PER = 100;
+  const R_CAB = ALT * 0.18;
+  const fatorZ = (fr: number) => (1.06 + 0.07 * clamp(fr / Math.max(1, dur), 0, 1)) * 1.035;
+  const cabecasEm = (fr: number) =>
+    todos.map((a, i) => posX(a.id, i, fr)).filter((q) => q.visivel).map((q) => ({x: q.x, r: R_CAB}));
   const passeio = (fr: number): Foco => {
     const pts: number[] = [];
     todos.forEach((a, i) => {
@@ -306,20 +347,30 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
     const meio = pts.length ? pts.reduce((s, x) => s + x, 0) / pts.length : 960;
     const alvos = pts.length >= 2 ? pts.map((x) => lerp(meio, x, mixT)) : pts.length === 1 ? [pts[0] - 170, pts[0] + 170] : [760, 1160];
     const n = alvos.length;
-    const fase = fr + Math.round(seed * 37);
+    const desl = Math.round(seed * 37);
+    const fase = fr + desl;
     const k = Math.floor(fase / PER);
-    const ant = alvos[(((k - 1) % n) + n) % n];
-    const atual = alvos[((k % n) + n) % n];
+    const ant = clamp(alvos[(((k - 1) % n) + n) % n], 640, 1280);
+    const atual = clamp(alvos[((k % n) + n) % n], 640, 1280);
     const e = suave(clamp((fase - k * PER) / 36, 0, 1));
-    return {x: clamp(lerp(ant, atual, e), 640, 1280), y: 520, z: zBase};
+    // zoom de cada trecho decidido no começo dele (cabeças daquele quadro): muda só junto com o movimento
+    const zTrecho = (kk: number, x: number) => {
+      const fr0 = clamp(kk * PER - desl + 36, 0, Math.max(0, dur - 1));
+      return semCorte(x, zBase, cabecasEm(fr0), fatorZ(fr0), 1.0);
+    };
+    const qa = zTrecho(k - 1, ant);
+    const qb = zTrecho(k, atual);
+    return {x: lerp(ant + qa.dx, atual + qb.dx, e), y: 520, z: lerp(qa.z, qb.z, e)};
   };
   const ev: EventoFoco[] = [];
   for (const o of over) {
     if (o.tipo === 'fala' || o.tipo === 'pensa') {
       const i = todos.findIndex((a) => a.id === o.ia);
       if (i < 0) continue;
-      const q = posX(o.ia, i, Math.min(o.at + 12, dur - 1));
-      ev.push({at: o.at, dur: o.dur, alvo: {x: q.x, y: lotado ? 500 : 470, z: lotado ? 1.32 : 1.27}});
+      const fr = Math.min(o.at + 12, dur - 1);
+      const q = posX(o.ia, i, fr);
+      const sc = semCorte(q.x, lotado ? 1.32 : 1.27, cabecasEm(fr), fatorZ(fr), 1.04);
+      ev.push({at: o.at, dur: o.dur, alvo: {x: q.x + sc.dx, y: lotado ? 500 : 470, z: sc.z}});
     }
     if (o.tipo === 'dona') ev.push({at: o.at, dur: o.dur, alvo: {x: cfg.grade.x, y: 430, z: 1.16}});
     // rádio escondido no close: a câmera fecha no espião cochichando
@@ -340,12 +391,14 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
     e.T = clamp(Math.round(Math.abs(e.alvo.x - de) * 1.3 / 45), 11, 16);
   });
   const foco = focoVivo(passeio, montaChaves(ev, passeio(0), 11, 6, 20), f);
-  const cam = camFinal(foco, f, dur, seed, {zMin: 1.06, deriva: 0.07, extraZ: zExtra(over, f), passeio: 26, respira: 0.012});
+  const pesoCam = fa ? prog(f, fa.at + 8, fa.at + 20) : 0;
+  const seguro = caixaFalante(falante >= 0 ? atores[falante] : undefined, pesoCam);
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1.06, deriva: 0.07, extraZ: zExtra(over, f), passeio: 26, respira: 0.012, seguro});
   const anc: Record<string, Pt> = {};
   atores.forEach((a) => {
     if (a.visivel) anc[a.id] = naTela(cam, cabecaMundo(a));
   });
-  return {cam, atores, anc, grade: naTela(cam, cfg.grade)};
+  return {cam, atores, anc, grade: naTela(cam, cfg.grade), rotulos: rotulosDe(atores, cam)};
 };
 
 export const efeitosNoTempo = (base: EfeitosClose, over: OverPorao[], f: number): EfeitosClose => {
@@ -563,7 +616,8 @@ export const layoutCasa = (v: VisualCasa, over: OverPorao[], f: number, dur: num
   const foco = focoPlanos(planosCasa(over, dur, radio, CASA, 34), f, CASA.geral, 2400);
   const cam = camFinal(foco, f, dur, seed, {zMin: 1.03, deriva: 0.06, extraZ: zExtra(over, f), passeio: 22, respira: 0.012});
   const cab = naTela(cam, cabecaMundo(dona));
-  return {cam, atores: [dona], anc: {[DONA]: cab, _dona: cab}, grade: null, dona};
+  const semEt = {...dona, etiqueta: false};
+  return {cam, atores: [semEt], anc: {[DONA]: cab, _dona: cab}, grade: null, dona: semEt, rotulos: rotulosDe([dona], cam)};
 };
 
 export const CasaView: React.FC<{v: VisualCasa; lay: Layout; over: OverPorao[]; f: number}> = ({v, lay, over, f}) => {
@@ -609,24 +663,27 @@ export const layoutRadio = (v: VisualRadio, over: OverPorao[], f: number, dur: n
       estado: falandoRadio && baseEsp === 'normal' ? 'cochichando' : espFala && baseEsp === 'normal' ? (fa?.tipo === 'fala' ? 'falando' : 'pensando') : baseEsp,
       fala: falandoRadio || (espFala && fa?.tipo === 'fala'), olhar: falandoRadio ? 1 : olharOcioso(f, 2),
       mascara: null, nome: nomeIA(espia), disfarce: null, cor: corIA(espia), dy: rE.dy + (falandoRadio ? -Math.abs(Math.sin(f / 5)) * 4 : 0), dx: rE.dx,
-      rot: falandoRadio ? 2.5 + Math.sin(f / 9) * 1.5 : Math.sin(f / 31) * 1.2, sx: rE.sx, sy: rE.sy, visivel: true, semente: 3, foco: falandoRadio || espFala,
+      rot: falandoRadio ? 2.5 + Math.sin(f / 9) * 1.5 : Math.sin(f / 31) * 1.2, sx: rE.sx, sy: rE.sy, visivel: true, semente: 3, foco: falandoRadio || espFala, etiqueta: false,
     },
     ...outros.map((a, i): AtorPos => {
       const r = reacao(a.id, over, f, i + 1);
       return {
         id: a.id, x: cfg.vagas[3 + (i % 3)] + (i >= 3 ? 90 : 0), chao: CHAO_CLOSE, altura: ALTURA_CLOSE, estado: estadoBase(a.id, a.estado, over, f), fala: false, olhar: olharOcioso(f, i + 1),
         mascara: a.mascara ? visualIA(a.mascara) : null, nome: a.nome ?? nomeIA(a.mascara ?? a.id), disfarce: a.mascara ? nomeIA(a.id) : null, cor: corIA(a.mascara ?? a.id),
-        dy: r.dy, dx: r.dx, sx: r.sx, sy: r.sy, visivel: true, semente: 11 + i * 5, foco: false, escuro: 0.55,
+        dy: r.dy, dx: r.dx, sx: r.sx, sy: r.sy, visivel: true, semente: 11 + i * 5, foco: false, escuro: 0.55, etiqueta: false,
       };
     }),
   ];
   // esquerda: a espiã, com aproximação quando o rádio chia; direita: a dona, o rádio dela e o painel em alternância
   const pr = pesoRadio(over, f);
-  const camE = camFinal({x: xEsp + 40 + 20 * pr, y: 520 - 20 * pr, z: 1.26 + 0.14 * pr}, f, dur, seed, {cx: 430, cy: 560, deriva: 0.08, extraZ: zExtra(over, f, 0.05), passeio: 32, respira: 0.022});
+  // cada metade da tela dividida: a cabeça de quem está nela nunca encosta na divisória nem na borda
+  const segE: CaixaMundo[] = [{x0: xEsp - 130, x1: xEsp + 190, y0: CHAO_CLOSE - ALTURA_CLOSE * 1.06, y1: CHAO_CLOSE - ALTURA_CLOSE * 0.45}];
+  const camE = camFinal({x: xEsp + 40 + 20 * pr, y: 520 - 20 * pr, z: 1.22 + 0.12 * pr}, f, dur, seed, {cx: 430, cy: 560, deriva: 0.06, extraZ: zExtra(over, f, 0.04), passeio: 26, respira: 0.018, seguro: segE, tela: {x0: 0, x1: DIAG.base - 20}});
   const e = estadoDona(undefined, over, f);
-  const dona = donaViva({...e, estado: e.estado === 'normal' ? 'desconfiada' : e.estado, foco: true}, f);
+  const dona = {...donaViva({...e, estado: e.estado === 'normal' ? 'desconfiada' : e.estado, foco: true}, f), etiqueta: false};
   const fD = focoPlanos(planosCasa(over, dur, true, CASA_DIREITA, 0), f, CASA_DIREITA.dona, 2400);
-  const camD = camFinal(fD, f, dur, seed + 3, {cx: 1460, cy: 560, deriva: 0.06, extraZ: zExtra(over, f, 0), passeio: 18, respira: 0.012});
+  const segD: CaixaMundo[] = [{x0: VAGA_DONA.x - 140, x1: VAGA_DONA.x + 150, y0: VAGA_DONA.y - VAGA_DONA.altura * 1.0, y1: VAGA_DONA.y - VAGA_DONA.altura * 0.5}];
+  const camD = camFinal(fD, f, dur, seed + 3, {cx: 1460, cy: 560, deriva: 0.06, extraZ: zExtra(over, f, 0), passeio: 18, respira: 0.012, seguro: segD, tela: {x0: DIAG.topo + 20, x1: 1920}});
   const cabE = naTela(camE, cabecaMundo(atores[0]));
   const radioE = naTela(camE, {x: xEsp + 95, y: CHAO_CLOSE - ALTURA_CLOSE * 0.62});
   const cabD = naTela(camD, cabecaMundo(dona));
@@ -718,11 +775,20 @@ export const RadioView: React.FC<{v: VisualRadio; lay: Layout; over: OverPorao[]
             })
           : null}
       </svg>
-      <div style={{position: 'absolute', left: 40, bottom: 40}}>
-        <Placa texto={`ESPIÃ · ${nomeIA(espia.id)}`} cor={corIA(espia.id)} sub={NOME_SALA[sala]} />
+      {(() => {
+        // faixa fixa embaixo: quem fala com quem (a caixa do rádio traz a mesma faixa no topo dela)
+        const vis = 1 - pesoRadio(over, f);
+        return vis > 0.01 ? (
+          <div style={{position: 'absolute', left: 0, right: 0, bottom: 84, display: 'flex', justifyContent: 'center', opacity: vis, transform: `translateY(${(1 - vis) * 40}px) scale(1.45)`, transformOrigin: '50% 100%'}}>
+            <FaixaRadio de={espia.id} d={f} />
+          </div>
+        ) : null;
+      })()}
+      <div style={{position: 'absolute', left: 140, top: 1080 - 56, fontFamily: FONTE, fontWeight: 800, fontSize: 26, color: '#f5e6c8', textShadow: `0 2px 0 ${TINTA}`, whiteSpace: 'nowrap', opacity: 0.9 * (1 - pesoRadio(over, f))}}>
+        {`escondido ${noComodo(sala).toLowerCase()}`}
       </div>
-      <div style={{position: 'absolute', right: 40, bottom: 40}}>
-        <Placa texto="A DONA · Sonnet" cor={corIA(DONA)} sub="LÁ EM CIMA" />
+      <div style={{position: 'absolute', right: 60, top: 1080 - 56, fontFamily: FONTE, fontWeight: 800, fontSize: 26, color: '#f5e6c8', textShadow: `0 2px 0 ${TINTA}`, whiteSpace: 'nowrap', opacity: 0.9 * (1 - pesoRadio(over, f))}}>
+        lá em cima, na casa
       </div>
     </>
   );
@@ -738,8 +804,12 @@ export const Placa: React.FC<{texto: string; cor: string; sub?: string}> = ({tex
 );
 
 // ================= CORTE (casa inteira) =================
-const SLOTS_AREA: Record<number, number[]> = {0: [], 1: [0], 2: [-70, 70], 3: [-100, 0, 100], 4: [-120, -40, 40, 120], 5: [-130, -65, 0, 65, 130], 6: [-140, -84, -28, 28, 84, 140]};
-const CANDIDATOS = [0, -90, 90, -130, 130, -45, 45];
+// v5: bonecos do mapa com o DOBRO do tamanho (600 px num cômodo de 710); cômodo lotado encolhe um pouco
+const SLOTS_AREA: Record<number, number[]> = {0: [], 1: [0], 2: [-92, 92], 3: [-128, 0, 128], 4: [-150, -50, 50, 150], 5: [-160, -80, 0, 80, 160], 6: [-170, -102, -34, 34, 102, 170]};
+const CANDIDATOS = [0, -115, 115, -160, 160, -58, 58];
+const ALT_MAPA = 600;
+// altura no mapa pela lotação do cômodo (1-2 pessoas: 600; 6 pessoas: 470)
+const altLotacao = (n: number) => (n <= 2 ? ALT_MAPA : n >= 6 ? 470 : lerp(ALT_MAPA, 470, (n - 2) / 4));
 type Trecho = {t0: number; t1: number; x0: number; x1: number; some: boolean; area: string};
 const ehArea = (a: unknown): a is Area => typeof a === 'string' && (AREAS as readonly string[]).includes(a);
 const XDONA_CORTE = 1200;
@@ -759,11 +829,11 @@ const citados = (texto: string, ids: string[]) => {
 };
 
 // zoom do mapa: cômodo inteiro, quem fala, rosto
-const Z_SALA = 2.35;
-const Z_FALA = 2.6;
-const Z_ROSTO = 2.85;
+const Z_SALA = 1.42;
+const Z_FALA = 1.58;
+const Z_ROSTO = 1.8;
 
-export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: number, seed: number): Layout & {rastros: Rastro[]} => {
+export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: number, seed: number): Layout & {rastros: Rastro[]; luzes: Partial<Record<Area, number>>} => {
   const pos = v.posicoes ?? {};
   const ids = Object.keys(pos).filter((id) => id !== DONA);
   const andas = over.filter((o): o is OverAnda => o.tipo === 'anda').sort((a, b) => a.at - b.at);
@@ -838,12 +908,36 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
       dir = Math.sign(tr.x1 - tr.x0);
       break;
     }
-    return {x, visivel, area, andando, p, T, dir, chegou};
+    // v5: nos cômodos das pontas (adega e pé da escada) a fila aperta para dentro, para ninguém sair pela borda do cenário
+    const xc = x < 384 ? 384 - (384 - x) * 0.66 : x > 1536 ? 1536 + (x - 1536) * 0.66 : x;
+    return {x: xc, visivel, area, andando, p, T, dir, chegou};
   };
 
   const mortos = new Set(v.mortos ?? []);
   const masc = v.mascaras ?? {};
   const fa = falaAtiva(over, f);
+  // lotação contínua de cada cômodo (quem anda conta aos poucos) e luz dos cômodos ocupados
+  const lotacao = (fr: number) => {
+    const occ: Record<string, number> = {};
+    for (const a of AREAS) occ[a] = 0;
+    for (const id of ids) {
+      const q = ondeEsta(id, fr);
+      if (!q.visivel) continue;
+      for (const a of AREAS) occ[a] += 1 - clamp((Math.abs(q.x - centroArea(a)) - 150) / 120, 0, 1);
+    }
+    return occ;
+  };
+  const occ = lotacao(f);
+  const altEm = (x: number) => {
+    let sw = 0;
+    let sa = 0;
+    for (const a of AREAS) {
+      const k = Math.max(0, 1 - Math.abs(x - centroArea(a)) / 384);
+      sw += k;
+      sa += k * altLotacao(occ[a]);
+    }
+    return sw > 0 ? sa / sw : ALT_MAPA;
+  };
   const atores: AtorPos[] = ids.map((id, i) => {
     const q = ondeEsta(id, f);
     let dy = 0;
@@ -867,25 +961,21 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
     }
     const vm = masc[id];
     return {
-      id, x: q.x, chao: CHAO, altura: 300, estado, fala: ehF && fa?.tipo === 'fala', olhar, mascara: vm ? visualIA(vm) : null,
+      id, x: q.x, chao: CHAO + 6, altura: altEm(q.x), estado, fala: ehF && fa?.tipo === 'fala', olhar, mascara: vm ? visualIA(vm) : null,
       nome: vm ? nomeIA(vm) : nomeIA(id), disfarce: vm ? nomeIA(id) : null, cor: corIA(vm ?? id),
-      dy: dy + r.dy * 0.6, dx: r.dx * 0.6, rot, sx: r.sx, sy: r.sy, visivel: q.visivel, semente: i * 7 + 3, foco: ehF,
+      dy: (dy + r.dy * 0.6) * 1.6, dx: r.dx, rot, sx: r.sx, sy: r.sy, visivel: q.visivel, semente: i * 7 + 3, foco: ehF, etiqueta: false,
     };
   });
-  // cômodo cheio: etiquetas em fileiras alternadas para não encavalar no zoom
-  for (const a of AREAS) {
-    const nela = atores.filter((q) => q.visivel && !mortos.has(q.id) && ondeEsta(q.id, f).area === a && !ondeEsta(q.id, f).andando).sort((p, q) => p.x - q.x);
-    const filas = nela.length >= 5 ? 3 : nela.length >= 3 ? 2 : 1;
-    nela.forEach((q, k) => (q.etiquetaDy = -(k % filas) * 30));
-  }
+  // quem fala fica na frente dos outros do mesmo cômodo
+  atores.sort((a, b) => Number(a.foco) - Number(b.foco));
   const e = estadoDona(undefined, over, f);
-  const dona = {...donaPos(e.estado, e.fala, e.foco, 0, e.sy, XDONA_CORTE, 252, 200), rot: balancoDona(f) * 0.7, gesto: e.gesto};
+  const dona = {...donaPos(e.estado, e.fala, e.foco, 0, e.sy, XDONA_CORTE, 252, 210), rot: balancoDona(f) * 0.7, gesto: e.gesto, etiqueta: false};
   dona.nome = 'A DONA';
 
   // ---------- câmera: 1 s do mapa inteiro e voo até o cômodo que importa ----------
   const salaF = (area: string) => (fr: number): Foco => {
     const c = ehArea(area) ? centroArea(area) : 960;
-    return {x: c + Math.sin(fr / 55 + seed * 2.1) * 70, y: 790, z: Z_SALA};
+    return {x: c + Math.sin(fr / 55 + seed * 2.1) * 70, y: 575, z: Z_SALA};
   };
   const xFoco = (id: string, fr: number) => {
     const q = ondeEsta(id, fr);
@@ -893,16 +983,16 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
     const w = lerp(1, 0.6, suave(clamp((fr - q.chegou) / 20, 0, 1)));
     return lerp(centroArea(q.area), q.x, w);
   };
-  const falaF = (id: string) => (fr: number): Foco => ({x: xFoco(id, fr), y: 765, z: Z_FALA});
+  const falaF = (id: string) => (fr: number): Foco => ({x: xFoco(id, fr), y: 560, z: Z_FALA});
   const rostoF = (lista: string[]) => (fr: number): Foco => {
     const xs = lista.map((id) => ondeEsta(id, fr).x);
-    return {x: xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), y: 745, z: lista.length > 1 ? Z_FALA : Z_ROSTO};
+    return {x: xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), y: 550, z: lista.length > 1 ? Z_FALA : Z_ROSTO};
   };
   const grupoF = (lista: string[]) => (fr: number): Foco => {
     const xs = lista.map((id) => ondeEsta(id, fr).x);
-    return {x: xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), y: 800, z: 2.2};
+    return {x: xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), y: 600, z: 1.3};
   };
-  const donaF: Foco = {x: XDONA_CORTE, y: 230, z: 2.1};
+  const donaF: Foco = {x: XDONA_CORTE, y: 220, z: 2.0};
 
   const visiveis0 = ids.filter((id) => ondeEsta(id, 0).visivel && !mortos.has(id));
   const ocupada = (a: string) => visiveis0.some((id) => ondeEsta(id, 0).area === a);
@@ -955,7 +1045,7 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
   }
   evs.sort((a, b) => a.at - b.at);
 
-  const planos: Plano[] = [{t: 28, T: 36, alvo: salaF(salaCam)}];
+  const planos: Plano[] = [{t: 14, T: 30, alvo: salaF(salaCam)}];
   const ultimoT = () => planos[planos.length - 1].t;
   evs.forEach((ev, k) => {
     // quem vem para o cômodo onde a câmera já está: a câmera espera a pessoa chegar
@@ -970,8 +1060,24 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
     if ((!prox || prox.at - 6 > descanso + 24) && descanso < dur - 10) planos.push({t: Math.max(descanso, ultimoT() + 6), T: 30, alvo: salaF(salaCam)});
   });
   planos.sort((a, b) => a.t - b.t);
-  const foco = focoPlanos(planos, f, {x: 960, y: 540, z: 1}, 1800);
-  const cam = camFinal(foco, f, dur, seed, {zMin: 1, deriva: 0.06, extraZ: zExtra(over, f), passeio: 18, respira: 0.015});
+  // nenhuma cabeça cortada pela borda: cada plano escolhe o zoom (fixo) com que chega, sem cortar ninguém
+  const cabMapa = (fr: number) =>
+    ids.filter((id) => !mortos.has(id) && ondeEsta(id, fr).visivel).map((id) => ({x: ondeEsta(id, fr).x, r: altLotacao(lotacao(fr)[ondeEsta(id, fr).area] ?? 1) * 0.21}));
+  for (const pl of planos) {
+    const alvo0 = pl.alvo;
+    const tRef = clamp(pl.t + pl.T, 0, Math.max(0, dur - 1));
+    const a0 = alvo0(tRef);
+    if (a0.y < 400) continue; // plano da dona (lá em cima)
+    const sc = semCorte(a0.x, a0.z, cabMapa(tRef), 1.04, 1.0);
+    if (sc.z < a0.z - 1e-6 || sc.dx !== 0) pl.alvo = (fr: number) => {
+      const a = alvo0(fr);
+      return {...a, x: a.x + sc.dx, z: sc.z};
+    };
+  }
+  const foco = focoPlanos(planos, f, {x: 960, y: 560, z: 1.06}, 2400);
+  const falanteC = fa ? atores.find((a) => a.id === fa.ia) : undefined;
+  const seguro = caixaFalante(falanteC, fa ? prog(f, fa.at + 14, fa.at + 30) : 0);
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1, deriva: 0.06, extraZ: zExtra(over, f), passeio: 18, respira: 0.015, seguro});
 
   const anc: Record<string, Pt> = {};
   atores.forEach((a) => {
@@ -991,7 +1097,10 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
       rastros.push({id, x0: tr.x0, x1: tr.x1, x, cor: corIA(masc[id] ?? id), vida, d});
     }
   });
-  return {cam, atores, anc, grade: naTela(cam, {x: XDONA_CORTE - 300, y: 270}), dona, rastros};
+  // luz: cômodo ocupado aceso (lampião forte), vazio escurece; o cômodo em destaque nunca fica no escuro
+  const luzes: Partial<Record<Area, number>> = {};
+  for (const a of AREAS) luzes[a] = Math.max(clamp(occ[a], 0, 1), v.destaque === a ? 0.6 : 0);
+  return {cam, atores, anc, grade: naTela(cam, {x: XDONA_CORTE - 300, y: 270}), dona, rastros, luzes, rotulos: rotulosDe([...atores, dona], cam)};
 };
 
 const RastroView: React.FC<{r: Rastro; f: number}> = ({r, f}) => {
@@ -1016,7 +1125,7 @@ const RastroView: React.FC<{r: Rastro; f: number}> = ({r, f}) => {
   );
 };
 
-export const CorteView: React.FC<{v: VisualCorte; lay: Layout & {rastros?: Rastro[]}; over: OverPorao[]; f: number}> = ({v, lay, over, f}) => {
+export const CorteView: React.FC<{v: VisualCorte; lay: Layout & {rastros?: Rastro[]; luzes?: Partial<Record<Area, number>>}; over: OverPorao[]; f: number}> = ({v, lay, over, f}) => {
   const areas = (l?: string[]) => (l ?? []).filter(ehArea);
   const destaque = ehArea(v.destaque) ? v.destaque : null;
   const trancadas = [...areas(v.trancadas)];
@@ -1026,7 +1135,7 @@ export const CorteView: React.FC<{v: VisualCorte; lay: Layout & {rastros?: Rastr
   const portaAberta = !!v.portaAberta || over.some((o) => o.tipo === 'efeito' && o.nome === 'porta_abre' && f >= o.at + 10);
   return (
     <Mundo cam={lay.cam}>
-      <CenarioPorao frame={f} apagadas={apagadas} trancadas={trancadas} inundadas={areas(v.inundadas)} portaAberta={portaAberta} destaque={destaque} />
+      <CenarioPorao frame={f} apagadas={apagadas} trancadas={trancadas} inundadas={areas(v.inundadas)} portaAberta={portaAberta} destaque={destaque} luzes={lay.luzes} />
       {(lay.rastros ?? []).map((r) => <RastroView key={`r_${r.id}_${r.x0}`} r={r} f={f} />)}
       {lay.dona ? <Ator a={{...lay.dona, etiqueta: false}} frame={f} dona /> : null}
       {lay.atores.map((a) => <Ator key={a.id} a={a} frame={f} />)}
@@ -1056,17 +1165,18 @@ export const layoutRevista = (v: VisualRevista, over: OverPorao[], f: number, du
     return {
       id, x: xs[i] + tremeAlvo, chao: CHAO_CLOSE, altura: ALTURA_CLOSE, estado, fala: ehF && fa?.tipo === 'fala', olhar: i === 0 ? 1 : -1,
       mascara: null, nome: i === 0 ? `${nomeIA(id)} · LÍDER` : nomeIA(id), disfarce: null, cor: corIA(id),
-      dy: r.dy + pulo, sx: r.sx, sy: r.sy, visivel: true, semente: 3 + i * 9, foco: ehF,
+      dy: r.dy + pulo, sx: r.sx, sy: r.sy, visivel: true, semente: 3 + i * 9, foco: ehF, etiqueta: false,
     };
   });
   const base: Foco = {x: 940, y: 540, z: 1};
   const ev: EventoFoco[] = [{at: 12, dur: Math.max(10, tr - 20), alvo: {x: 1050, y: 520, z: 1.1}}, {at: tr - 4, dur: dur - tr, alvo: {x: 1120, y: 500, z: 1.18}}];
   for (const o of over) if ((o.tipo === 'fala' || o.tipo === 'pensa') && ids.includes(o.ia)) ev.push({at: o.at, dur: o.dur, alvo: {x: xs[ids.indexOf(o.ia)], y: 480, z: 1.14}});
   const foco = focoEm(base, montaChaves(ev, base, 12, 6), f);
-  const cam = camFinal(foco, f, dur, seed, {zMin: 1.06, extraZ: zExtra(over, f), passeio: 24, respira: 0.012});
+  const seguro: CaixaMundo[] = [{x0: xs[0] - 140, x1: xs[1] + 140, y0: CHAO_CLOSE - ALTURA_CLOSE * 1.1, y1: CHAO_CLOSE - ALTURA_CLOSE * 0.45}];
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1.06, extraZ: zExtra(over, f), passeio: 24, respira: 0.012, seguro});
   const anc: Record<string, Pt> = {};
   atores.forEach((a) => (anc[a.id] = naTela(cam, cabecaMundo(a))));
-  return {cam, atores, anc, grade: naTela(cam, SALA_CFG[salaOu(v.sala, 'escada')].grade)};
+  return {cam, atores, anc, grade: naTela(cam, SALA_CFG[salaOu(v.sala, 'escada')].grade), rotulos: rotulosDe(atores, cam)};
 };
 
 export const RevistaView: React.FC<{v: VisualRevista; lay: Layout; over: OverPorao[]; f: number; dur: number}> = ({v, lay, over, f, dur}) => {

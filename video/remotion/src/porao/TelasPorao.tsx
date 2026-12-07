@@ -325,46 +325,57 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
 };
 
 // ---------- TÍTULO ----------
+// v5: placa sempre inteira na tela (camada de tela, sem kick); a fonte encolhe para caber em até 2 linhas de 1400 px;
+// as palavras nunca quebram no meio; as letras entram rápido (título inteiro legível em ~1 s).
 export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed: number}> = ({v, f, dur, seed}) => {
   const titulo = (v.titulo ?? '').toUpperCase();
-  const len = titulo.length;
-  const fs = len <= 12 ? 190 : len <= 22 ? 140 : len <= 34 ? 104 : 80;
-  const desce = pop(f, 16, 3.8);
-  const balanco = Math.sin(f / 22) * 2.2 * (0.4 + 0.6 * Math.max(0, 1 - f / 120));
+  const LARG = 1400;
+  const fs = fonteQueCabe(titulo, LARG, 176, 64, 2, 0.5);
+  const desce = pop(f, 14, 3.8);
+  const balanco = Math.sin(f / 22) * 1.6 * (0.4 + 0.6 * Math.max(0, 1 - f / 120));
   const sai = prog(f, dur - 8, dur);
   const cam = camFinal({x: 960, y: 540, z: 1}, f, dur, seed, {deriva: 0.1});
-  const letras = titulo.split('');
+  const palavras = titulo.split(/\s+/).filter(Boolean);
+  let k = 0;
+  const fimLetras = 4 + titulo.length * 0.55 + palavras.length * 2;
   return (
     <>
       <Mundo cam={cam}>
         <FundoMadeira f={f} />
         <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 55%, transparent 30%, rgba(0,0,0,0.45) 80%)'}} />
       </Mundo>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 1080, display: 'flex', justifyContent: 'center', transform: `translateY(${(1 - desce) * -900 + sai * -200}px)`, opacity: 1 - sai}}>
-        <div style={{position: 'relative', marginTop: 200, transform: `rotate(${balanco}deg)`, transformOrigin: '50% -200px'}}>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 1080, display: 'flex', justifyContent: 'center', alignItems: 'center', transform: `translateY(${(1 - desce) * -900 + sai * -200}px)`, opacity: 1 - sai}}>
+        <div style={{position: 'relative', transform: `rotate(${balanco}deg)`, transformOrigin: '50% -200px'}}>
           {/* cordas */}
-          <svg width={1400} height={220} style={{position: 'absolute', left: '50%', top: -210, marginLeft: -700}}>
-            <line x1={420} y1={0} x2={520} y2={220} stroke={TRACO} strokeWidth={9} />
-            <line x1={980} y1={0} x2={880} y2={220} stroke={TRACO} strokeWidth={9} />
-            <line x1={420} y1={0} x2={520} y2={220} stroke="#c9a46a" strokeWidth={4} strokeDasharray="10 6" />
-            <line x1={980} y1={0} x2={880} y2={220} stroke="#c9a46a" strokeWidth={4} strokeDasharray="10 6" />
+          <svg width={1400} height={600} style={{position: 'absolute', left: '50%', top: -600, marginLeft: -700}}>
+            <line x1={420} y1={0} x2={520} y2={600} stroke={TRACO} strokeWidth={9} />
+            <line x1={980} y1={0} x2={880} y2={600} stroke={TRACO} strokeWidth={9} />
+            <line x1={420} y1={0} x2={520} y2={600} stroke="#c9a46a" strokeWidth={4} strokeDasharray="10 6" />
+            <line x1={980} y1={0} x2={880} y2={600} stroke="#c9a46a" strokeWidth={4} strokeDasharray="10 6" />
           </svg>
-          <div style={{position: 'relative', padding: '40px 80px 46px', minWidth: 900, maxWidth: 1600, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 40px, rgba(60,30,10,0.35) 40px 44px), linear-gradient(#b67a44, #7a4a28)', border: `10px solid ${TINTA}`, borderRadius: 26, boxShadow: '0 22px 0 rgba(0,0,0,0.5), inset 0 8px 0 rgba(255,210,150,0.35)', textAlign: 'center'}}>
+          <div style={{position: 'relative', boxSizing: 'border-box', padding: '40px 70px 46px', minWidth: 900, maxWidth: 1920 - 2 * 90, background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0) 0 40px, rgba(60,30,10,0.35) 40px 44px), linear-gradient(#b67a44, #7a4a28)', border: `10px solid ${TINTA}`, borderRadius: 26, boxShadow: '0 22px 0 rgba(0,0,0,0.5), inset 0 8px 0 rgba(255,210,150,0.35)', textAlign: 'center'}}>
             {[{l: 18, t: 18}, {r: 18, t: 18}, {l: 18, b: 18}, {r: 18, b: 18}].map((q, i) => (
               <div key={i} style={{position: 'absolute', left: q.l, right: q.r, top: q.t, bottom: q.b, width: 18, height: 18, borderRadius: '50%', background: 'radial-gradient(circle at 35% 35%, #c9ced6, #4b4f58 70%)', border: `3px solid ${TINTA}`}} />
             ))}
-            <div style={{fontFamily: FONTE_T, fontSize: fs, lineHeight: 1.02, letterSpacing: 4, color: '#ffe8b0', WebkitTextStroke: `${fs * 0.045}px ${TINTA}`, paintOrder: 'stroke fill', textShadow: `0 ${fs * 0.05}px 0 ${TINTA}`}}>
-              {letras.map((c, i) => {
-                const p = pop(f - 10 - i * 1.6, 10, 4.5);
-                return (
-                  <span key={i} style={{display: 'inline-block', transform: `translateY(${(1 - p) * -80}px) scale(${p}) rotate(${Math.sin(i * 1.7) * 4}deg)`, whiteSpace: 'pre'}}>
-                    {c}
+            <div style={{maxWidth: LARG, fontFamily: FONTE_T, fontSize: fs, lineHeight: 1.04, letterSpacing: 3, color: '#ffe8b0', WebkitTextStroke: `${fs * 0.045}px ${TINTA}`, paintOrder: 'stroke fill', textShadow: `0 ${fs * 0.05}px 0 ${TINTA}`}}>
+              {palavras.map((w, wi) => (
+                <React.Fragment key={wi}>
+                  <span style={{display: 'inline-block', whiteSpace: 'nowrap'}}>
+                    {w.split('').map((c, ci) => {
+                      const p = pop(f - 4 - (k++) * 0.55 - wi * 2, 8, 4.5);
+                      return (
+                        <span key={ci} style={{display: 'inline-block', transform: `translateY(${(1 - p) * -60}px) scale(${p}) rotate(${Math.sin((wi * 7 + ci) * 1.7) * 4}deg)`}}>
+                          {c}
+                        </span>
+                      );
+                    })}
                   </span>
-                );
-              })}
+                  {wi < palavras.length - 1 ? ' ' : null}
+                </React.Fragment>
+              ))}
             </div>
             {v.sub ? (
-              <div style={{marginTop: 18, fontFamily: FONTE, fontWeight: 900, fontSize: 46, color: '#fff7e6', WebkitTextStroke: `6px ${TINTA}`, paintOrder: 'stroke fill', opacity: prog(f, 18 + len * 1.6, 30 + len * 1.6), transform: `translateY(${(1 - prog(f, 18 + len * 1.6, 30 + len * 1.6)) * 30}px)`}}>
+              <div style={{marginTop: 18, maxWidth: LARG, fontFamily: FONTE, fontWeight: 900, fontSize: 46, color: '#fff7e6', WebkitTextStroke: `6px ${TINTA}`, paintOrder: 'stroke fill', opacity: prog(f, fimLetras, fimLetras + 10), transform: `translateY(${(1 - prog(f, fimLetras, fimLetras + 10)) * 30}px)`}}>
                 {v.sub}
               </div>
             ) : null}

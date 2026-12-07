@@ -95,8 +95,8 @@ const EfeitoBase: React.FC<{nome: NomeEfeito; d: number; dur: number; porta?: Pt
     if (d >= 22) return null;
     let op = 0;
     if (d < 6) op = Math.floor(d) % 2 === 0 ? 0.55 : 0.1;
-    else if (d < 9) op = lerp(0.55, 0.92, (d - 6) / 3);
-    else op = 0.92 * (1 - (d - 9) / 13);
+    else if (d < 9) op = lerp(0.55, 0.8, (d - 6) / 3);
+    else op = 0.8 * (1 - (d - 9) / 13);
     return (
       <div style={{position: 'absolute', inset: 0, background: '#050302', opacity: op, pointerEvents: 'none'}}>
         {d >= 9 ? (
@@ -213,92 +213,181 @@ const EfeitoBase: React.FC<{nome: NomeEfeito; d: number; dur: number; porta?: Pt
   );
 };
 
-// ---------- TRANSIÇÕES (10-14 quadros, centradas no corte) ----------
-export type TipoTrans = 'grade_desce' | 'grade_sobe' | 'tabua' | 'iris' | 'chiado' | 'alarme' | 'porta';
-export const DUR_TRANS = 12;
+// ---------- TRANSIÇÕES (v5: 14 quadros, centradas no corte, SEM tela preta) ----------
+// As duas cenas ficam na tela juntas durante a janela (a que sai continua andando; a que entra já começou):
+// a cena que entra é revelada por uma máscara/movimento e a arte da transição passa por cima.
+// madeira = tábua varrendo a tela (whoosh); zoom = atravessa com zoom; iris = círculo de luz (só na troca de dia);
+// grade_desce/grade_sobe = a câmera atravessa o assoalho (casa <-> porão); chiado = rádio; alarme; porta.
+export type TipoTrans = 'madeira' | 'madeira_esq' | 'zoom' | 'iris' | 'grade_desce' | 'grade_sobe' | 'chiado' | 'alarme' | 'porta' | 'tabua';
+export const DUR_TRANS = 14;
+export const MEIA_TRANS = DUR_TRANS / 2;
 
-const Grade: React.FC<{y: number}> = ({y}) => (
-  <div style={{position: 'absolute', left: 0, top: y, width: 1920, height: 1500}}>
-    <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1500, background: 'linear-gradient(#3a2414, #1a0f08 30%, #1a0f08 70%, #3a2414)'}} />
-    {/* tábuas do assoalho */}
-    {Array.from({length: 6}).map((_, i) => (
-      <div key={i} style={{position: 'absolute', left: 0, top: 120 + i * 210, width: 1920, height: 10, background: 'rgba(0,0,0,0.5)'}} />
+export type EstiloTrans = {fora?: React.CSSProperties; dentro?: React.CSSProperties};
+const suaveT = (t: number) => {
+  const x = clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const xMadeira = (t: number, dir: number) => (dir > 0 ? lerp(-220, 2140, suaveT(t)) : lerp(2140, -220, suaveT(t)));
+
+// estilo da cena que ENTRA (t: 0..1 ao longo da janela; o corte é em 0.5)
+export const estiloEntra = (tipo: TipoTrans, t: number): EstiloTrans => {
+  if (t >= 1) return {};
+  const e = suaveT(t);
+  switch (tipo) {
+    case 'madeira':
+    case 'tabua': {
+      const x = xMadeira(t, 1);
+      return {fora: {clipPath: `inset(0 ${clamp(1920 - x, 0, 1920)}px 0 0)`}};
+    }
+    case 'madeira_esq': {
+      const x = xMadeira(t, -1);
+      return {fora: {clipPath: `inset(0 0 0 ${clamp(x, 0, 1920)}px)`}};
+    }
+    case 'zoom':
+      return {fora: {opacity: clamp((t - 0.22) / 0.45, 0, 1)}, dentro: {transform: `scale(${lerp(1.28, 1, e)})`, transformOrigin: '50% 50%'}};
+    case 'iris':
+      return {fora: {clipPath: `circle(${Math.round(lerp(0, 1150, e))}px at 960px 540px)`}};
+    case 'grade_desce':
+      return {dentro: {transform: `translateY(${1080 * (1 - e)}px)`}};
+    case 'grade_sobe':
+      return {dentro: {transform: `translateY(${-1080 * (1 - e)}px)`}};
+    case 'chiado': {
+      const op = t < 0.3 ? 0 : t < 0.42 ? 0.35 : t < 0.56 ? 0.7 : 1;
+      const j = t > 0.3 && t < 0.7 ? (ruido(Math.floor(t * 40)) - 0.5) * 40 : 0;
+      return {fora: {opacity: op}, dentro: {transform: `translateX(${j}px)`}};
+    }
+    case 'alarme':
+    case 'porta':
+      return {fora: {opacity: t < 0.5 ? 0 : 1}};
+    default:
+      return {};
+  }
+};
+
+// estilo da cena que SAI (fica embaixo da que entra)
+export const estiloSai = (tipo: TipoTrans, t: number): EstiloTrans => {
+  if (t <= 0) return {};
+  const e = suaveT(t);
+  switch (tipo) {
+    case 'zoom':
+      return {dentro: {transform: `scale(${lerp(1, 1.4, e)})`, transformOrigin: '50% 50%'}};
+    case 'iris':
+      return {dentro: {transform: `scale(${lerp(1, 1.08, e)})`, transformOrigin: '50% 50%'}};
+    case 'grade_desce':
+      return {dentro: {transform: `translateY(${-1080 * e}px)`}};
+    case 'grade_sobe':
+      return {dentro: {transform: `translateY(${1080 * e}px)`}};
+    case 'madeira':
+    case 'tabua':
+      return {dentro: {transform: `translateX(${70 * e}px)`}};
+    case 'madeira_esq':
+      return {dentro: {transform: `translateX(${-70 * e}px)`}};
+    case 'chiado': {
+      const j = t > 0.3 && t < 0.7 ? (ruido(Math.floor(t * 40) + 7) - 0.5) * 40 : 0;
+      return {dentro: {transform: `translateX(${j}px)`}};
+    }
+    default:
+      return {};
+  }
+};
+
+// faixa do assoalho com a grade (junta entre a casa e o porão)
+const FaixaAssoalho: React.FC<{y: number}> = ({y}) => (
+  <div style={{position: 'absolute', left: 0, top: y - 110, width: 1920, height: 220}}>
+    <div style={{position: 'absolute', inset: 0, background: 'repeating-linear-gradient(90deg, #7a4a28 0 150px, #5a3620 150px 158px)', borderTop: `10px solid ${TINTA}`, borderBottom: `10px solid ${TINTA}`, boxShadow: '0 0 40px rgba(0,0,0,0.6)'}} />
+    <div style={{position: 'absolute', left: 660, top: 40, width: 600, height: 140, background: 'linear-gradient(#ffd37a, #a86d3c)', border: `10px solid ${TINTA}`, borderRadius: 14}} />
+    {Array.from({length: 9}).map((_, i) => (
+      <div key={i} style={{position: 'absolute', left: 690 + i * 64, top: 40, width: 30, height: 140, background: 'linear-gradient(90deg, #7b818c, #4b4f58)', border: `5px solid ${TINTA}`, boxSizing: 'border-box'}} />
     ))}
-    {/* a grade em si (luz passando entre as barras) */}
-    <div style={{position: 'absolute', left: 260, top: 420, width: 1400, height: 660, background: 'linear-gradient(#ffd37a, #a86d3c)', border: `14px solid ${TINTA}`, borderRadius: 20}} />
-    {Array.from({length: 13}).map((_, i) => (
-      <div key={i} style={{position: 'absolute', left: 300 + i * 105, top: 420, width: 44, height: 660, background: 'linear-gradient(90deg, #7b818c, #4b4f58)', border: `6px solid ${TINTA}`, boxSizing: 'border-box'}} />
-    ))}
-    <div style={{position: 'absolute', left: 260, top: 720, width: 1400, height: 50, background: 'linear-gradient(#7b818c, #4b4f58)', border: `6px solid ${TINTA}`}} />
   </div>
 );
 
+// arte da transição, por cima das duas cenas
 export const Transicao: React.FC<{tipo: TipoTrans; d: number}> = ({tipo, d}) => {
   const t = clamp(d / DUR_TRANS, 0, 1);
-  if (tipo === 'grade_desce' || tipo === 'grade_sobe') {
-    // a câmera atravessa o assoalho pela grade: a placa passa de baixo para cima (descendo) ou de cima para baixo (subindo)
-    const e = lerp(-0.08, 1.08, t);
-    const y = tipo === 'grade_desce' ? lerp(1080, -1500, e) : lerp(-1500, 1080, e);
+  const pico = Math.sin(Math.PI * t);
+  if (tipo === 'madeira' || tipo === 'madeira_esq' || tipo === 'tabua') {
+    const dir = tipo === 'madeira_esq' ? -1 : 1;
+    const x = xMadeira(t, dir);
     return (
       <div style={{position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none'}}>
-        <Grade y={y} />
+        {/* rastro de vento */}
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, opacity: pico * 0.8}}>
+          {Array.from({length: 9}).map((_, i) => {
+            const y = 80 + i * 115 + ruido(i) * 40;
+            const L = 260 + ruido(i + 3) * 320;
+            return <line key={i} x1={x - dir * 150} y1={y} x2={x - dir * (150 + L)} y2={y} stroke="#fff1c4" strokeWidth={10 - (i % 3) * 2} strokeLinecap="round" opacity={0.55} />;
+          })}
+        </svg>
+        <div style={{position: 'absolute', left: x - 130, top: -120, transform: `rotate(${dir * 6}deg)`}}>
+          <div style={{transform: 'rotate(90deg) translate(0, -260px)', transformOrigin: '0 0'}}>
+            <Tabua w={1320} h={260} />
+          </div>
+        </div>
       </div>
     );
   }
-  if (tipo === 'tabua') {
+  if (tipo === 'zoom') {
     return (
-      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none'}}>
-        {[0, 1, 2, 3].map((i) => {
-          const atraso = i * 0.06;
-          const tt = clamp((t - atraso) / (1 - 0.18), 0, 1);
-          const x = lerp(-2300, 2100, tt);
-          return (
-            <div key={i} style={{position: 'absolute', left: x, top: -40 + i * 290, transform: `rotate(${i % 2 ? 2 : -2}deg)`}}>
-              <Tabua w={2300} h={300} tom={i % 2} />
-            </div>
-          );
-        })}
+      <div style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+        <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(circle at 960px 540px, rgba(255,241,196,0.45), rgba(255,241,196,0) 60%)', opacity: pico * 0.8}} />
+        <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, opacity: pico}}>
+          {Array.from({length: 22}).map((_, i) => {
+            const a = (i / 22) * Math.PI * 2 + ruido(i) * 0.2;
+            const r0 = 300 + t * 500 + ruido(i + 5) * 120;
+            const r1 = r0 + 260 + ruido(i + 9) * 200;
+            return <line key={i} x1={960 + Math.cos(a) * r0} y1={540 + Math.sin(a) * r0 * 0.62} x2={960 + Math.cos(a) * r1} y2={540 + Math.sin(a) * r1 * 0.62} stroke="#fff1c4" strokeWidth={9} strokeLinecap="round" opacity={0.7} />;
+          })}
+        </svg>
       </div>
     );
   }
   if (tipo === 'iris') {
-    const r = t < 0.5 ? lerp(1300, 0, t * 2) : lerp(0, 1300, (t - 0.5) * 2);
-    const chamaOp = 1 - Math.abs(t - 0.5) * 2.2;
+    const r = lerp(0, 1150, suaveT(t));
     return (
-      <div style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
-        <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 960px 540px, transparent ${r}px, #0a0503 ${r + 2}px)`}} />
-        {r < 260 ? (
-          <div style={{position: 'absolute', left: 960 - 160, top: 540 - 160, width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,211,122,0.95), rgba(255,140,40,0.35) 45%, transparent 70%)', opacity: Math.max(0, chamaOp)}}>
-            <svg width={320} height={320} viewBox="0 0 320 320">
-              <path d={`M160 ${110 + Math.sin(d) * 6} Q190 170 175 200 Q160 222 145 200 Q130 170 160 ${110 + Math.sin(d) * 6} Z`} fill="#fff1c4" stroke="#ff8a2a" strokeWidth={6} />
-            </svg>
-          </div>
-        ) : null}
+      <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0, pointerEvents: 'none', opacity: t < 0.97 ? 1 : 0}}>
+        <circle cx={960} cy={540} r={r + 12} fill="none" stroke={TINTA} strokeWidth={16} />
+        <circle cx={960} cy={540} r={r} fill="none" stroke="#ffd37a" strokeWidth={14} />
+        <circle cx={960} cy={540} r={Math.max(0, r - 24)} fill="none" stroke="#fff1c4" strokeWidth={30} opacity={0.35} />
+      </svg>
+    );
+  }
+  if (tipo === 'grade_desce' || tipo === 'grade_sobe') {
+    const e = suaveT(t);
+    const y = tipo === 'grade_desce' ? 1080 * (1 - e) : 1080 * e;
+    return (
+      <div style={{position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none'}}>
+        <FaixaAssoalho y={y} />
       </div>
     );
   }
   if (tipo === 'chiado') {
-    const op = 1 - Math.abs(t - 0.5) * 2;
     return (
-      <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: clamp(op * 1.6, 0, 1)}}>
-        <div style={{position: 'absolute', inset: 0, background: '#1f2a1c'}} />
-        {Array.from({length: 18}).map((_, i) => (
-          <div key={i} style={{position: 'absolute', left: (ruido(i + d * 7) - 0.5) * 200, top: i * 60, width: 2100, height: 30 + ruido(i + d) * 30, background: i % 2 ? 'rgba(255,215,122,0.35)' : 'rgba(200,255,190,0.25)'}} />
+      <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: pico * 0.6}}>
+        <div style={{position: 'absolute', inset: 0, background: 'rgba(40,70,30,0.35)'}} />
+        {Array.from({length: 14}).map((_, i) => (
+          <div key={i} style={{position: 'absolute', left: (ruido(i + d * 7) - 0.5) * 200, top: ruido(i * 3 + d) * 1080, width: 2100, height: 12 + ruido(i + d) * 26, background: i % 2 ? 'rgba(255,215,122,0.45)' : 'rgba(200,255,190,0.35)'}} />
         ))}
+        <div style={{position: 'absolute', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 6px)'}} />
       </div>
     );
   }
   if (tipo === 'alarme') {
-    const op = 1 - Math.abs(t - 0.5) * 2;
-    return <div style={{position: 'absolute', inset: 0, background: d % 4 < 2 ? '#dc2626' : '#450a0a', opacity: clamp(op * 1.5, 0, 1), pointerEvents: 'none'}} />;
+    const flash = t > 0.42 && t < 0.62 ? 0.35 : 0;
+    return (
+      <div style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+        <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 50%, rgba(255,40,40,0.2) 30%, rgba(220,20,20,0.75) 100%)', opacity: pico * (d % 4 < 2 ? 1 : 0.6)}} />
+        <div style={{position: 'absolute', inset: 0, background: '#fff', opacity: flash}} />
+      </div>
+    );
   }
-  // porta: duas folhas de madeira fecham e abrem
-  const f = t < 0.5 ? t * 2 : (1 - t) * 2;
-  const e = 1 - Math.pow(1 - f, 2);
+  // porta: duas folhas de madeira fecham e abrem (cobre o corte com madeira, nunca com preto)
+  const fch = t < 0.5 ? t * 2 : (1 - t) * 2;
+  const e = 1 - Math.pow(1 - fch, 2);
   return (
     <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden'}}>
-      <div style={{position: 'absolute', left: lerp(-980, 0, e), top: 0, width: 980, height: 1080, background: 'repeating-linear-gradient(90deg, #7a4a28 0 160px, #5a3620 160px 168px)', borderRight: `10px solid ${TINTA}`}} />
-      <div style={{position: 'absolute', left: lerp(1920, 940, e), top: 0, width: 980, height: 1080, background: 'repeating-linear-gradient(90deg, #7a4a28 0 160px, #5a3620 160px 168px)', borderLeft: `10px solid ${TINTA}`}} />
+      <div style={{position: 'absolute', left: lerp(-980, 0, e), top: 0, width: 980, height: 1080, background: 'repeating-linear-gradient(90deg, #8a5a30 0 160px, #6b3f1f 160px 168px)', borderRight: `10px solid ${TINTA}`}} />
+      <div style={{position: 'absolute', left: lerp(1920, 940, e), top: 0, width: 980, height: 1080, background: 'repeating-linear-gradient(90deg, #8a5a30 0 160px, #6b3f1f 160px 168px)', borderLeft: `10px solid ${TINTA}`}} />
     </div>
   );
 };

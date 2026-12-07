@@ -64,7 +64,7 @@ export type OverSelo = Base & {tipo: 'selo'; texto: string; cor?: string};
 export type OverMeme = Base & {tipo: 'meme'; id: string; info?: MemeInfo | null};
 export type OverNumero = Base & {tipo: 'numero'; texto: string; sub?: string | null};
 export type OverSegredo = Base & {tipo: 'segredo'; texto: string};
-export type OverPista = Base & {tipo: 'pista'; area: string; texto: string; falsa?: boolean};
+export type OverPista = Base & {tipo: 'pista'; area: string; texto: string; falsa?: boolean; quem?: string | null}; // quem: id de quem achou (opcional)
 export type OverAcao = Base & {tipo: 'acao'; ia: string; estado: Estado};
 export type OverAnda = Base & {tipo: 'anda'; ia: string; area: string};
 export type OverEfeito = Base & {tipo: 'efeito'; nome: NomeEfeito};
@@ -167,7 +167,18 @@ export const sobrepoe = (a: Caixa, b: Caixa) =>
   a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
 
 // Zonas fixas da tela
-export const ZONA_HUD: Caixa = {left: 0, top: 0, width: 660, height: 210};
+// HUD (canto de cima à esquerda): linha 1 = DIA, NÚMEROS DA PORTA, VAGAS, RÁDIOS DO ESPIÃO; linha 2 = rostinhos com nome.
+export const HUD_X = 22;
+export const HUD_Y = 14;
+export const HUD_L1 = {w: 806, h: 128}; // placa principal
+export const HUD_L2 = {top: 150, w: 548, h: 112}; // faixa dos rostinhos (logo abaixo)
+export const ZONAS_HUD: Caixa[] = [
+  {left: 0, top: 0, width: HUD_X + HUD_L1.w + 18, height: HUD_Y + HUD_L1.h + 12},
+  {left: 0, top: 0, width: HUD_X + HUD_L2.w + 18, height: HUD_Y + HUD_L2.top + HUD_L2.h + 10},
+];
+export const ZONA_HUD: Caixa = {left: 0, top: 0, width: ZONAS_HUD[0].width, height: ZONAS_HUD[1].height};
+// margem segura da tela (nada importante encosta na borda)
+export const MARGEM = 60;
 export const ZONA_SELO: Caixa = {left: 1140, top: 30, width: 750, height: 150};
 export const ZONA_MEME: Caixa = {left: 1300, top: 200, width: 580, height: 440};
 

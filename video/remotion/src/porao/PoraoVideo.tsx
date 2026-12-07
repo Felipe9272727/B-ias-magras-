@@ -2,7 +2,9 @@
 // SEM áudio (o render é --muted; o áudio é montado fora). Contrato: video/youtube/porao/ESQUEMA.md.
 // - Câmera sempre fluida (deriva + passeio + foco suave em quem fala), tremor de câmera nos impactos.
 // - Overlays: fala, pensa, radio, dona, selo, meme, numero, segredo, pista, acao, anda, efeito, narra.
-// - Transições próprias (grade do teto, tábua, íris de lampião, chiado, alarme, porta) de 12 quadros no corte.
+// - Transições próprias de 14 quadros centradas no corte, com as duas cenas juntas na tela (sem quadro preto):
+//   tábua varrendo, zoom, íris (só na troca de dia), assoalho (casa <-> porão), chiado (rádio), alarme, porta.
+// - v5: rótulos de nome, títulos, selos e HUD na camada de tela (a câmera nunca corta); HUD grande.
 import React, {useEffect, useMemo, useState} from 'react';
 import {AbsoluteFill, continueRender, delayRender, Sequence, staticFile, useCurrentFrame, type CalculateMetadataFunction} from 'remotion';
 import {fontsReady} from '../fonts';
@@ -14,13 +16,13 @@ import {
 } from './CenasPorao';
 import {EncenacaoView} from './EncenacaoPorao';
 import {EleicaoView, PlacarView, rostoEleitor, TituloView} from './TelasPorao';
-import {DUR_TRANS, Efeito, TipoTrans, Transicao, tremorCena} from './EfeitosPorao';
+import {DUR_TRANS, Efeito, EstiloTrans, estiloEntra, estiloSai, MEIA_TRANS, TipoTrans, Transicao, tremorCena} from './EfeitosPorao';
 import {HudPoraoView} from './HudPorao';
 import {
-  BalaoFala, BalaoPensa, BalaoRadio, caixaBalao, FaixaCapitulo, GritoDona, Meme, Narra, Numero, Pista, Segredo, Selo, tamanhoDona, tamanhoFala, tamanhoRadio,
+  BalaoFala, BalaoPensa, BalaoRadio, caixaBalao, caixaRadio, FaixaCapitulo, ZONA_CAPITULO, GritoDona, Meme, Narra, Numero, Pista, Rotulos, Segredo, Selo, tamanhoDona, tamanhoFala,
 } from './OverlaysPorao';
 import {
-  Caixa, CenaPorao, clamp, DONA, ehSala, ESPIA_PADRAO, HudPorao, OverPorao, PRESOS, Pt, sobrepoe, TimelinePorao, ZONA_HUD, ZONA_MEME, ZONA_SELO,
+  Caixa, CenaPorao, clamp, DONA, ehSala, ESPIA_PADRAO, HudPorao, OverPorao, PRESOS, Pt, TimelinePorao, ZONA_HUD, ZONA_MEME, ZONA_SELO, ZONAS_HUD,
 } from './tiposPorao';
 
 export type PoraoProps = {tl: TimelinePorao | null};
@@ -68,26 +70,36 @@ const cruza = (a: OverPorao, b: OverPorao) => a.at < b.at + b.dur && b.at < a.at
 
 type PropsCena = {c: CenaPorao; idx: number; prevHud: HudPorao | null; elenco: string[]};
 
-const CenaView: React.FC<PropsCena> = (p) => {
-  const f = useCurrentFrame();
-  return <CenaConteudo {...p} f={f} />;
+// cena dentro da sua Sequence, que começa `pre` quadros antes da cena (transição de entrada) e vai `pos` quadros além
+const CenaView: React.FC<PropsCena & {pre: number; pos: number; entra: TipoTrans | null; sai: TipoTrans | null}> = ({pre, pos, entra, sai, ...p}) => {
+  const g = useCurrentFrame();
+  const dur = Math.max(1, Math.round(Number(p.c.dur) || 1));
+  const f = g - pre;
+  let estilo: EstiloTrans = {};
+  if (entra && f < MEIA_TRANS) estilo = estiloEntra(entra, (f + MEIA_TRANS) / DUR_TRANS);
+  else if (sai && pos > 0 && f >= dur - MEIA_TRANS) estilo = estiloSai(sai, (f - (dur - MEIA_TRANS)) / DUR_TRANS);
+  // encenação (de outro arquivo) não recebe quadro negativo: congela o 1º quadro durante a entrada
+  const fc = p.c.visual?.tipo === 'encenacao' ? Math.max(0, f) : f;
+  return <CenaConteudo {...p} f={fc} desloc={pre} estilo={estilo} />;
 };
 
 // conteúdo da cena como função pura do quadro (semMeme: só para testes fora do Remotion)
-export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> = ({c, idx, prevHud, elenco, f, semMeme}) => {
+// f pode passar um pouco do fim (ou ser negativo) durante as transições; `desloc` = início da Sequence antes da cena.
+export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean; desloc?: number; estilo?: EstiloTrans}> = ({c, idx, prevHud, elenco, f, semMeme, desloc = 0, estilo}) => {
   const dur = Math.max(1, Math.round(Number(c.dur) || 1));
   const over = useMemo(() => normaliza(c.over, dur), [c.over, dur]);
   const v = c.visual;
   const seed = idx * 1.37 + 0.5;
   const lay = calcLayout(c, over, f, dur, seed);
   const tremor = tremorCena(over, f);
-  // cenas sem câmera própria (encenação, eleição, placar, título) também levam o "kick" de selo/número/efeito
-  const kick = lay ? 1 : zKick(over, f);
+  // encenação leva um "kick" leve; título, eleição e placar ficam firmes (nada encosta na borda)
+  const kick = lay ? 1 : v?.tipo === 'encenacao' ? zKick(over, f, 0.02) : 1;
   const temHud = !!c.hud && !c.hud.esconder;
+  const zonasHud = temHud ? ZONAS_HUD : [];
 
   // caixas ocupadas por selo/meme durante a vida de um overlay
   const ocupadas = (o: OverPorao): Caixa[] => {
-    const r: Caixa[] = temHud ? [ZONA_HUD] : [];
+    const r: Caixa[] = [...zonasHud];
     if (over.some((q) => q.tipo === 'meme' && cruza(q, o))) r.push(ZONA_MEME);
     if (over.some((q) => q.tipo === 'selo' && cruza(q, o))) r.push(ZONA_SELO);
     return r;
@@ -114,6 +126,8 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
     v?.tipo === 'close' && v.sala === 'escada' && lay ? naTela(lay.cam, PORTA_ESCADA) : v?.tipo === 'corte' && lay ? naTela(lay.cam, {x: centroArea('escada') + 120, y: 520}) : null;
 
   const camadas: React.ReactNode[] = [];
+  const textos: Caixa[] = []; // balões e caixas de texto na tela (os rótulos de nome desviam deles)
+  const falando = new Set<string>(); // quem tem balão agora (o nome já está no balão)
   over.forEach((o, i) => {
     if (!ativo(o, f)) return;
     const d = f - o.at;
@@ -131,6 +145,8 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
         const anc = naEleicao ?? lay?.anc[o.ia] ?? anc0;
         const caixa = naEleicao ? {left: 30, top: 40, width: tam.w, height: tam.h} : caixaBalao(anc0, tam.w, tam.h, ocupadas(o), o.tipo === 'pensa' ? 110 : 66);
         const a = lay?.atores.find((q) => q.id === o.ia);
+        textos.push({left: caixa.left, top: caixa.top - 50, width: caixa.width, height: caixa.height + 50});
+        falando.add(o.ia);
         const nome = a?.disfarce ? a.nome : undefined;
         const sub = a?.disfarce ? `na verdade: ${a.disfarce}` : undefined;
         camadas.push(
@@ -143,15 +159,15 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
         break;
       }
       case 'radio': {
-        const t = tamanhoRadio(o.texto);
+        // caixa de transmissão embaixo, centrada (não cobre rosto nem HUD), com "ESPIÃO (MiniMax) → DONA" no topo
         const espia = v?.tipo === 'radio' ? v.espia ?? ESPIA_PADRAO : ESPIA_PADRAO;
-        const anc = lay?.anc._radio ?? lay?.anc[espia] ?? null;
-        let left = v?.tipo === 'radio' ? 960 - t.w / 2 : 1060 - t.w / 2;
-        const top = v?.tipo === 'radio' ? 140 : 230;
-        let cx: Caixa = {left, top, width: t.w, height: t.h};
-        for (const b of ocupadas(o)) if (sobrepoe(cx, b)) left = b === ZONA_HUD ? ZONA_HUD.left + ZONA_HUD.width + 16 : left;
-        cx = {...cx, left: clamp(left, 30, 1890 - t.w)};
-        camadas.push(<BalaoRadio key={k} texto={o.texto} d={d} dur={o.dur} caixa={cx} anc={anc} de={espia} />);
+        // o fio do rádio sai do aparelho (tela dividida) ou do peito do espião (nunca risca o rosto)
+        const ae = lay?.atores.find((q) => q.id === espia);
+        const peito = lay && ae ? naTela(lay.cam, {x: ae.x, y: ae.chao + ae.dy - ae.altura * 0.48}) : null;
+        const anc = lay?.anc._radio ?? peito ?? lay?.anc[espia] ?? null;
+        const cxr = caixaRadio(o.texto);
+        textos.push({left: cxr.left, top: cxr.top - 60, width: cxr.width, height: cxr.height + 60});
+        camadas.push(<BalaoRadio key={k} texto={o.texto} d={d} dur={o.dur} caixa={cxr} anc={anc} de={espia} />);
         break;
       }
       case 'dona': {
@@ -171,7 +187,7 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
           left = clamp(fonte.x - t.w / 2, 30, 1890 - t.w);
           if (top + t.h > fonte.y - 10) left = fonte.x > 960 ? clamp(fonte.x - t.w - 110, 30, 1890 - t.w) : clamp(fonte.x + 110, 30, 1890 - t.w);
         }
-        if (temHud && top < ZONA_HUD.height && left < ZONA_HUD.width) left = Math.min(1890 - t.w, ZONA_HUD.width + 10);
+        if (temHud && top < ZONA_HUD.height && left < ZONA_HUD.width) left = Math.min(1880 - t.w, ZONA_HUD.width + 10);
         camadas.push(<GritoDona key={k} texto={o.texto} d={d} dur={o.dur} caixa={{left, top, width: t.w, height: t.h}} fonte={fonte} />);
         break;
       }
@@ -190,7 +206,46 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
       let de: Pt = {x: 960, y: 900};
       if (lay && v?.tipo === 'close' && ehSala(o.area) && v.sala === o.area) de = naTela(lay.cam, o.falsa ? SALA_CFG[area].bilhete : SALA_CFG[area].pista);
       else if (lay && v?.tipo === 'corte' && ehSala(o.area)) de = naTela(lay.cam, {x: centroArea(o.area), y: 860});
-      destaques.push(<Pista key={k} area={o.area} texto={o.texto} falsa={!!o.falsa} d={d} dur={o.dur} de={de} />);
+      // alguém falando junto: o papel vai para o canto que menos cobre rostos (nunca o de quem fala), menor e sem escurecer
+      const fala = over.find((q) => (q.tipo === 'fala' || q.tipo === 'pensa') && cruza(q, o));
+      const radio = over.find((q) => q.tipo === 'radio' && cruza(q, o));
+      let centro: Pt = {x: 960, y: radio ? 440 : 540};
+      let escala = radio ? 0.78 : 1;
+      if (fala && (fala.tipo === 'fala' || fala.tipo === 'pensa')) {
+        // a câmera anda durante a pista: confere os rostos no começo, no meio e no fim dela
+        const ruins: {b: Caixa; peso: number}[] = [];
+        for (const fr0 of [o.at + 12, o.at + o.dur / 2, o.at + o.dur - 12]) {
+          const fr = clamp(Math.round(fr0), 0, dur - 1);
+          const l = fr === f ? lay : calcLayout(c, over, fr, dur, seed);
+          const quemFala = over.filter((q) => (q.tipo === 'fala' || q.tipo === 'pensa') && q.at <= fr && fr < q.at + q.dur).map((q) => (q.tipo === 'fala' || q.tipo === 'pensa' ? q.ia : ''));
+          const raio = 150 * (l?.cam.s ?? 1);
+          for (const [id, pt] of Object.entries(l?.anc ?? {}))
+            if (!id.startsWith('_')) ruins.push({b: {left: pt.x - raio, top: pt.y - raio * 1.1, width: 2 * raio, height: raio * 2.3}, peso: quemFala.includes(id) ? 12 : 2});
+        }
+        ruins.push(
+          ...zonasHud.map((b) => ({b, peso: 6})),
+          ...(radio && radio.tipo === 'radio' ? [{b: caixaRadio(radio.texto), peso: 8}] : []),
+        );
+        const area = (a: Caixa, b: Caixa) => Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
+        let melhor = Infinity;
+        for (const es of [0.8, 0.68])
+          for (const cx of [1440, 480, 1200, 720, 960])
+            for (const cy of [560, 700, 800, 870]) {
+              const w = 860 * es;
+              const h = (o.falsa ? 600 : 500) * es;
+              const b: Caixa = {left: cx - w / 2, top: cy - h / 2, width: w, height: h};
+              if (b.left < 30 || b.left + b.width > 1890 || b.top < 30 || b.top + b.height > 1050) continue;
+              const custo = ruins.reduce((sm, r) => sm + r.peso * area(b, r.b), 0) / 1000 + (es < 0.8 ? 40 : 0) + Math.abs(cx - 960) * 0.02;
+              if (custo < melhor) {
+                melhor = custo;
+                centro = {x: cx, y: cy};
+                escala = es;
+              }
+            }
+      }
+      destaques.push(
+        <Pista key={k} area={o.area} texto={o.texto} falsa={!!o.falsa} quem={o.quem} d={d} dur={o.dur} de={de} centro={centro} escala={escala} escurece={!fala} />,
+      );
     } else if (o.tipo === 'segredo') destaques.push(<Segredo key={k} texto={o.texto} d={d} dur={o.dur} />);
     else if (o.tipo === 'numero') destaques.push(<Numero key={k} texto={o.texto} sub={o.sub} d={d} dur={o.dur} />);
   });
@@ -199,7 +254,7 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
   over.forEach((o, i) => {
     if (o.tipo === 'meme' && !semMeme) {
       topo.push(
-        <Sequence key={`m${i}`} from={o.at} durationInFrames={o.dur} layout="none">
+        <Sequence key={`m${i}`} from={o.at + desloc} durationInFrames={o.dur} layout="none">
           {ativo(o, f) ? <Meme id={o.id} info={o.info} d={f - o.at} dur={o.dur} caixa={ZONA_MEME} /> : null}
         </Sequence>,
       );
@@ -211,27 +266,43 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
   });
 
   return (
-    <AbsoluteFill style={{background: '#0b0604', overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `translate(${tremor.x}px, ${tremor.y}px) scale(${kick})`}}>{visual}</AbsoluteFill>
-      {camadas}
-      {destaques}
-      {topo}
-      {c.cap && v?.tipo !== 'titulo' ? <FaixaCapitulo texto={c.cap} d={f} dur={Math.min(84, dur)} /> : null}
-      {c.hud && temHud ? <HudPoraoView hud={c.hud} prev={prevHud} elenco={elenco} f={f} /> : null}
+    <AbsoluteFill style={{overflow: 'hidden', ...estilo?.fora}}>
+      {/* o fundo vai junto com a cena (nas transições que deslizam, a cena de baixo aparece; nunca uma faixa preta) */}
+      <AbsoluteFill style={{background: '#0b0604', ...estilo?.dentro}}>
+        <AbsoluteFill style={{transform: `translate(${tremor.x}px, ${tremor.y}px) scale(${kick})`}}>{visual}</AbsoluteFill>
+        {lay?.rotulos?.length ? (
+          <Rotulos
+            lista={lay.rotulos.filter((r) => !falando.has(r.id))}
+            evitar={[...zonasHud, ...textos, ...(c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur) ? [ZONA_CAPITULO] : [])]}
+            fs={v?.tipo === 'corte' ? 27 : 28}
+          />
+        ) : null}
+        {camadas}
+        {destaques}
+        {topo}
+        {c.cap && v?.tipo !== 'titulo' ? <FaixaCapitulo texto={c.cap} d={f} dur={Math.min(84, dur)} /> : null}
+      </AbsoluteFill>
+      {c.hud && temHud ? <HudPoraoView hud={c.hud} prev={prevHud} elenco={elenco} f={f} over={over} /> : null}
     </AbsoluteFill>
   );
 };
 
-const escolheTrans = (a: CenaPorao, b: CenaPorao, i: number): TipoTrans => {
+const diaDe = (c: CenaPorao) => c.dia ?? c.hud?.dia ?? null;
+export const escolheTrans = (a: CenaPorao, b: CenaPorao, i: number): TipoTrans => {
   const ta = a.visual?.tipo;
   const tb = b.visual?.tipo;
   if (b.entrada === 'alarme') return 'alarme';
   if (b.entrada === 'radio' || (tb === 'radio' && ta !== 'radio')) return 'chiado';
   if (b.entrada === 'porta') return 'porta';
+  // íris só quando muda o dia (e nunca entre cartões de título)
+  const da = diaDe(a);
+  const db = diaDe(b);
+  if (da !== null && db !== null && da !== db && ta !== 'titulo' && tb !== 'titulo' && i > 1) return 'iris';
   if (ta === 'casa' && tb !== 'casa' && tb !== 'titulo') return 'grade_desce';
   if (ta !== 'casa' && tb === 'casa' && ta !== 'titulo') return 'grade_sobe';
-  if (tb === 'titulo' || ta === 'titulo' || tb === 'placar') return 'iris';
-  return i % 2 ? 'tabua' : 'iris';
+  if (tb === 'titulo' || ta === 'titulo' || tb === 'placar') return 'zoom';
+  if (b.entrada === 'whoosh') return i % 2 ? 'madeira' : 'madeira_esq';
+  return (['madeira', 'zoom', 'madeira_esq'] as TipoTrans[])[i % 3];
 };
 
 const TransView: React.FC<{tipo: TipoTrans}> = ({tipo}) => {
@@ -273,14 +344,24 @@ export const PoraoVideo: React.FC<PoraoProps> = ({tl}) => {
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      {cenas.map((c, i) => (
-        <Sequence key={`${c.id || 'cena'}_${i}`} from={inicios[i]} durationInFrames={Math.max(1, Math.round(Number(c.dur) || 1))}>
-          <CenaView c={c} idx={i} prevHud={i > 0 ? cenas[i - 1].hud ?? null : null} elenco={elenco} />
-        </Sequence>
-      ))}
+      {cenas.map((c, i) => {
+        // cada cena entra MEIA_TRANS quadros antes do corte e sai MEIA_TRANS depois (as duas juntas na transição);
+        // o início de cada cena no tempo não muda (o áudio montado fora continua sincronizado)
+        const pre = i > 0 ? Math.min(MEIA_TRANS, inicios[i]) : 0;
+        const pos = i < cenas.length - 1 ? MEIA_TRANS : 0;
+        const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+        return (
+          <Sequence key={`${c.id || 'cena'}_${i}`} from={inicios[i] - pre} durationInFrames={dur + pre + pos}>
+            <CenaView
+              c={c} idx={i} prevHud={i > 0 ? cenas[i - 1].hud ?? null : null} elenco={elenco} pre={pre} pos={pos}
+              entra={i > 0 ? escolheTrans(cenas[i - 1], c, i) : null} sai={i < cenas.length - 1 ? escolheTrans(c, cenas[i + 1], i + 1) : null}
+            />
+          </Sequence>
+        );
+      })}
       {cenas.map((c, i) =>
         i > 0 ? (
-          <Sequence key={`tr_${i}`} from={Math.max(0, inicios[i] - DUR_TRANS / 2)} durationInFrames={DUR_TRANS}>
+          <Sequence key={`tr_${i}`} from={Math.max(0, inicios[i] - MEIA_TRANS)} durationInFrames={DUR_TRANS}>
             <TransView tipo={escolheTrans(cenas[i - 1], c, i)} />
           </Sequence>
         ) : null,

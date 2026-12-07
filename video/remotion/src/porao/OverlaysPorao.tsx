@@ -6,20 +6,20 @@ import {Gif} from '@remotion/gif';
 import {staticFile} from 'remotion';
 import {TRACO, ruido} from './estilo';
 import {
-  Caixa, clamp, corIA, estimaLinhas, FONTE, FONTE_T, lerp, MemeInfo, nomeIA, NOME_SALA, pop, prog, Pt, sobrepoe, TINTA, vidaOverlay,
+  Caixa, clamp, corIA, DONA, estimaLinhas, FONTE, FONTE_T, lerp, MARGEM, MemeInfo, nomeIA, NOME_SALA, pop, prog, Pt, sobrepoe, TINTA, vidaOverlay,
 } from './tiposPorao';
 
 // ---------- posicionamento de balões ----------
 export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[], acima = 66): Caixa => {
   if (!anc) return {left: 960 - w / 2, top: 1080 - 80 - h, width: w, height: h};
-  const top0 = clamp(anc.y - acima - h, 22, 1080 - h - 30);
-  const l0 = clamp(anc.x - w * 0.4, 30, 1890 - w);
+  const top0 = clamp(anc.y - acima - h, 40, 1080 - h - 40);
+  const l0 = clamp(anc.x - w * 0.4, 40, 1880 - w);
   // tenta ao lado dos obstáculos ou logo abaixo deles (sem descer sobre a cabeça de quem fala)
   const tenta = (obs: Caixa[]): Caixa | null => {
     const lefts = [l0];
     const tops = [top0];
     for (const b of obs) {
-      lefts.push(clamp(b.left + b.width + 18, 30, 1890 - w), clamp(b.left - 18 - w, 30, 1890 - w));
+      lefts.push(clamp(b.left + b.width + 18, 40, 1880 - w), clamp(b.left - 18 - w, 40, 1880 - w));
       const t = b.top + b.height + 8;
       if (t > top0 && t + h <= anc.y - 12) tops.push(t);
     }
@@ -28,7 +28,7 @@ export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[]
     cands.sort((p, q) => Math.abs(p.left - l0) + 2 * Math.abs(p.top - top0) - (Math.abs(q.left - l0) + 2 * Math.abs(q.top - top0)));
     return cands.find((c) => !obs.some((b) => sobrepoe(c, b))) ?? null;
   };
-  return tenta(evitar) ?? tenta(evitar.slice(0, 1)) ?? {left: l0, top: top0, width: w, height: h};
+  return tenta(evitar) ?? tenta(evitar.filter((b) => b.top < 300)) ?? {left: l0, top: top0, width: w, height: h};
 };
 
 const medidasFala = (texto: string) => {
@@ -45,16 +45,31 @@ export const tamanhoFala = (texto: string, pensa: boolean) => {
   return pensa ? {w: m.w + 40, h: m.h + 40} : {w: m.w, h: m.h};
 };
 
-const Maquina: React.FC<{texto: string; d: number; dur: number}> = ({texto, d, dur}) => {
-  const n = Math.round(texto.length * clamp((d - 2) / Math.max(6, dur * 0.42), 0, 1)); // frase inteira na tela antes da metade da fala
+// Texto inteiro visível desde o primeiro quadro; a palavra "da vez" (no ritmo da fala) ganha um marca-texto.
+export const TextoRitmo: React.FC<{texto: string; d: number; dur: number; marca?: (ativo: boolean) => React.CSSProperties}> = ({texto, d, dur, marca}) => {
+  const palavras = texto.split(/\s+/).filter(Boolean);
+  const total = palavras.reduce((s, p) => s + p.length + 1, 0);
+  const pr = clamp((d - 4) / Math.max(8, dur * 0.9 - 4), 0, 1) * total;
+  let acc = 0;
+  let atual = -1;
+  palavras.forEach((p, i) => {
+    if (atual < 0 && pr < acc + p.length + 1) atual = i;
+    acc += p.length + 1;
+  });
+  if (d < 4 || d >= dur - 4) atual = -1;
   return (
     <>
-      <span>{texto.slice(0, n)}</span>
-      {/* o resto fica reservado (sem contorno nem sombra: nada de "texto fantasma" cinza) */}
-      <span style={{color: 'transparent', WebkitTextStroke: '0px transparent', textShadow: 'none'}}>{texto.slice(n)}</span>
+      {palavras.map((p, i) => (
+        <React.Fragment key={i}>
+          <span style={marca ? marca(i === atual) : undefined}>{p}</span>
+          {i < palavras.length - 1 ? ' ' : null}
+        </React.Fragment>
+      ))}
     </>
   );
 };
+const marcaTexto = (cor: string) => (ativo: boolean): React.CSSProperties =>
+  ativo ? {background: cor, boxShadow: `0 0 0 4px ${cor}`, borderRadius: 6} : {};
 
 const Rabinho: React.FC<{base: Pt; tip: Pt; larg: number; fill: string; cor: string}> = ({base, tip, larg, fill, cor}) => {
   const ang = Math.atan2(tip.y - base.y, tip.x - base.x);
@@ -73,8 +88,8 @@ const Rabinho: React.FC<{base: Pt; tip: Pt; larg: number; fill: string; cor: str
 };
 
 const Cabecalho: React.FC<{nome: string; cor: string; sub?: string}> = ({nome, cor, sub}) => (
-  <div style={{position: 'absolute', left: 24, top: -34, display: 'flex', alignItems: 'center', gap: 10, transform: 'rotate(-2.5deg)'}}>
-    <div style={{background: cor, color: '#fff', fontFamily: FONTE_T, fontSize: 36, letterSpacing: 1.5, padding: '0 16px', border: `4px solid ${TINTA}`, borderRadius: 10, WebkitTextStroke: `1.5px ${TINTA}`, lineHeight: 1.2, boxShadow: '0 4px 0 rgba(0,0,0,0.45)'}}>
+  <div style={{position: 'absolute', left: 22, top: -42, display: 'flex', alignItems: 'center', gap: 10, transform: 'rotate(-2.5deg)'}}>
+    <div style={{background: cor, color: '#fff', fontFamily: FONTE_T, fontSize: 46, letterSpacing: 2, padding: '0 18px', border: `5px solid ${TINTA}`, borderRadius: 12, WebkitTextStroke: `2px ${TINTA}`, paintOrder: 'stroke fill', lineHeight: 1.15, boxShadow: '0 5px 0 rgba(0,0,0,0.45)', whiteSpace: 'nowrap'}}>
       {nome}
     </div>
     {sub ? <div style={{background: '#f5e6c8', color: TINTA, fontFamily: FONTE, fontWeight: 800, fontSize: 18, padding: '1px 10px', border: `3px solid ${TINTA}`, borderRadius: 8}}>{sub}</div> : null}
@@ -85,8 +100,8 @@ const Cabecalho: React.FC<{nome: string; cor: string; sub?: string}> = ({nome, c
 export const BalaoFala: React.FC<{ia: string; texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; nome?: string; sub?: string}> = ({ia, texto, d, dur, caixa, anc, nome, sub}) => {
   const {fs, pad} = medidasFala(texto);
   const cor = corIA(ia);
-  const p = pop(d, 13);
-  const vida = vidaOverlay(d, dur, 3, 6);
+  const p = pop(d, 9, 5);
+  const vida = vidaOverlay(d, dur, 2, 6);
   const {left, top, width: w, height: h} = caixa;
   const flutua = Math.sin(d / 14) * 3;
   const tailBaixo = !!anc && anc.y > top + h;
@@ -94,7 +109,7 @@ export const BalaoFala: React.FC<{ia: string; texto: string; d: number; dur: num
   const baseX = anc ? clamp(anc.x, left + 70, left + w - 70) : left + w / 2;
   const base = {x: baseX, y: tailBaixo ? top + h - 10 : top + 10};
   const tip = anc ? {x: lerp(baseX, anc.x, 0.88), y: tailBaixo ? Math.min(anc.y - 6, top + h + 150) : Math.max(anc.y + 6, top - 150)} : base;
-  const sc = 0.25 + 0.75 * p;
+  const sc = 0.35 + 0.65 * p;
   return (
     <div style={{position: 'absolute', inset: 0, opacity: vida, transform: `translateY(${flutua}px)`, transformOrigin: `${base.x}px ${base.y}px`}}>
       <div style={{position: 'absolute', inset: 0, transform: `scale(${sc})`, transformOrigin: `${base.x}px ${base.y}px`}}>
@@ -106,7 +121,7 @@ export const BalaoFala: React.FC<{ia: string; texto: string; d: number; dur: num
           }}
         >
           <div style={{fontFamily: FONTE, fontWeight: 600, fontSize: fs, lineHeight: 1.3, color: '#22140b', textAlign: 'center', width: '100%'}}>
-            <Maquina texto={texto} d={d} dur={dur} />
+            <TextoRitmo texto={texto} d={d} dur={dur} marca={marcaTexto(`${cor}55`)} />
           </div>
           <Cabecalho nome={nome ?? nomeIA(ia)} cor={cor} sub={sub} />
         </div>
@@ -137,8 +152,8 @@ const nuvemBolhas = (w: number, h: number, r: number) => {
 export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; nome?: string}> = ({ia, texto, d, dur, caixa, anc, nome}) => {
   const {fs} = medidasFala(texto);
   const cor = corIA(ia);
-  const p = pop(d, 15, 4.5);
-  const vida = vidaOverlay(d, dur, 4, 6); // legível até o fim: só esmaece nos últimos 6 quadros
+  const p = pop(d, 10, 4.8);
+  const vida = vidaOverlay(d, dur, 2, 6); // legível até o fim: só esmaece nos últimos 6 quadros
   const {left, top, width: w, height: h} = caixa;
   const R = 34;
   const bolhas = nuvemBolhas(w, h, R);
@@ -174,92 +189,115 @@ export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: nu
         </svg>
         <div style={{position: 'absolute', left: R + 8, top: R, width: w - 2 * R - 16, height: h - 2 * R, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
           <div style={{fontFamily: FONTE, fontWeight: 600, fontSize: fs, lineHeight: 1.3, color: '#33204f', textAlign: 'center', width: '100%'}}>
-            <Maquina texto={texto} d={d} dur={dur} />
+            <TextoRitmo texto={texto} d={d} dur={dur} marca={marcaTexto(`${cor}44`)} />
           </div>
         </div>
-        <div style={{position: 'absolute', left: 30, top: -24, display: 'flex', gap: 8, alignItems: 'center', transform: 'rotate(-2deg)'}}>
-          <div style={{background: cor, color: '#fff', fontFamily: FONTE_T, fontSize: 32, padding: '0 14px', border: `4px solid ${TINTA}`, borderRadius: 18, WebkitTextStroke: `1.5px ${TINTA}`, lineHeight: 1.2}}>{nome ?? nomeIA(ia)}</div>
-          <div style={{background: '#33204f', color: '#efe7ff', fontFamily: FONTE, fontWeight: 800, fontSize: 18, padding: '2px 12px', borderRadius: 14, border: `3px solid ${TINTA}`}}>pensando</div>
+        <div style={{position: 'absolute', left: 30, top: -30, display: 'flex', gap: 8, alignItems: 'center', transform: 'rotate(-2deg)'}}>
+          <div style={{background: cor, color: '#fff', fontFamily: FONTE_T, fontSize: 42, letterSpacing: 1.5, padding: '0 16px', border: `5px solid ${TINTA}`, borderRadius: 18, WebkitTextStroke: `2px ${TINTA}`, paintOrder: 'stroke fill', lineHeight: 1.15, whiteSpace: 'nowrap'}}>{nome ?? nomeIA(ia)}</div>
+          <div style={{background: '#33204f', color: '#efe7ff', fontFamily: FONTE, fontWeight: 800, fontSize: 22, padding: '2px 14px', borderRadius: 14, border: `3px solid ${TINTA}`, whiteSpace: 'nowrap'}}>pensando</div>
         </div>
       </div>
     </div>
   );
 };
 
-// ---------- RÁDIO (borda listrada, chiado, ondas) ----------
-// texto do rádio grande e com contraste forte (creme com contorno escuro sobre fundo quase preto)
+// ---------- RÁDIO: caixa de transmissão embaixo, texto grande, cabeçalho "ESPIÃO (MiniMax) → DONA" ----------
 export const tamanhoRadio = (texto: string) => {
   const len = texto.length;
-  const fs = len <= 60 ? 54 : len <= 120 ? 48 : len <= 180 ? 42 : 38;
-  const w = len <= 45 ? 820 : 1000;
-  const linhas = estimaLinhas(texto, w - 96, fs, 0.6);
-  return {fs, w, h: Math.round(linhas * fs * 1.28 + 100)};
+  const fs = len <= 60 ? 58 : len <= 120 ? 52 : len <= 180 ? 47 : 43;
+  const w = len <= 50 ? 1160 : 1560;
+  const linhas = estimaLinhas(texto, w - 110, fs, 0.6);
+  return {fs, w, h: Math.round(linhas * fs * 1.24 + 76)};
 };
+// posição padrão da caixa do rádio: centrada, presa embaixo (acima da faixa de rótulo quando houver)
+export const caixaRadio = (texto: string): Caixa => {
+  const t = tamanhoRadio(texto);
+  return {left: 960 - t.w / 2, top: 1080 - 46 - t.h, width: t.w, height: t.h};
+};
+
+const SetaRadio: React.FC<{d: number; w?: number}> = ({d, w = 150}) => (
+  <svg width={w} height={44} viewBox={`0 0 ${w} 44`} style={{display: 'block', flex: 'none', overflow: 'visible'}}>
+    <path d={`M6 22 H${w - 34}`} stroke={TINTA} strokeWidth={16} strokeLinecap="round" />
+    <path d={`M6 22 H${w - 34}`} stroke="#ffcf5a" strokeWidth={8} strokeLinecap="round" strokeDasharray="16 10" strokeDashoffset={-d * 3} />
+    <path d={`M${w - 44} 4 L${w - 4} 22 L${w - 44} 40 Z`} fill="#ffcf5a" stroke={TINTA} strokeWidth={5} strokeLinejoin="round" />
+  </svg>
+);
+
+const ChipPapel: React.FC<{papel: string; nome: string; cor: string}> = ({papel, nome, cor}) => (
+  <div style={{display: 'flex', alignItems: 'baseline', gap: 8, background: cor, border: `5px solid ${TINTA}`, borderRadius: 12, padding: '0 16px', boxShadow: '0 5px 0 rgba(0,0,0,0.45)', whiteSpace: 'nowrap'}}>
+    <span style={{fontFamily: FONTE_T, fontSize: 42, letterSpacing: 1.5, color: '#fff', WebkitTextStroke: `2px ${TINTA}`, paintOrder: 'stroke fill', lineHeight: 1.2}}>{papel}</span>
+    <span style={{fontFamily: FONTE, fontWeight: 800, fontSize: 26, color: '#fff', textShadow: `0 2px 0 ${TINTA}`}}>({nome})</span>
+  </div>
+);
+
+// faixa "ESPIÃO (MiniMax) → DONA (Sonnet)" (tela dividida e cabeçalho da caixa do rádio)
+export const FaixaRadio: React.FC<{de: string; d: number}> = ({de, d}) => (
+  <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+    <ChipPapel papel="ESPIÃO" nome={nomeIA(de)} cor={corIA(de)} />
+    <SetaRadio d={d} />
+    <ChipPapel papel="DONA" nome={nomeIA(DONA)} cor={corIA(DONA)} />
+  </div>
+);
 
 export const BalaoRadio: React.FC<{texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; de?: string}> = ({texto, d, dur, caixa, anc, de = 'minimax'}) => {
   const {fs} = tamanhoRadio(texto);
-  const vida = vidaOverlay(d, dur, 4, 6);
-  const p = pop(d, 12);
+  const vida = vidaOverlay(d, dur, 2, 6);
+  const p = pop(d, 9, 5);
   const {left, top, width: w, height: h} = caixa;
-  const glitch = d % 23 < 2 ? (ruido(Math.floor(d / 23)) - 0.5) * 16 : 0;
+  const glitch = d % 23 < 2 ? (ruido(Math.floor(d / 23)) - 0.5) * 12 : 0;
   const listra = (d * 2) % 40;
-  const raio = anc
-    ? (() => {
-        const bx = clamp(anc.x, left + 60, left + w - 60);
-        const by = anc.y > top + h ? top + h : top;
-        const n = 6;
-        const pts = Array.from({length: n + 1}, (_, i) => {
-          const t = i / n;
-          const x = lerp(bx, anc.x, t) + (i % 2 ? 1 : -1) * (i > 0 && i < n ? 18 : 0);
-          const y = lerp(by, anc.y, t);
-          return `${x},${y}`;
-        }).join(' ');
-        return pts;
-      })()
-    : null;
+  // fio de rádio do aparelho do espião até a caixa (só se o espião estiver na tela, acima da caixa)
+  const raio =
+    anc && anc.y < top - 40 && anc.x > 0 && anc.x < 1920
+      ? (() => {
+          const bx = clamp(anc.x, left + 80, left + w - 80);
+          const n = 6;
+          return Array.from({length: n + 1}, (_, i) => {
+            const t = i / n;
+            const x = lerp(anc.x, bx, t) + (i % 2 ? 1 : -1) * (i > 0 && i < n ? 16 : 0);
+            return `${x},${lerp(anc.y, top - 30, t)}`;
+          }).join(' ');
+        })()
+      : null;
   return (
-    <div style={{position: 'absolute', inset: 0, opacity: vida}}>
+    <div style={{position: 'absolute', inset: 0, opacity: vida, pointerEvents: 'none'}}>
       {raio ? (
         <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}>
           <polyline points={raio} fill="none" stroke={TINTA} strokeWidth={12} strokeLinejoin="round" strokeDasharray="22 10" strokeDashoffset={-d * 3} />
           <polyline points={raio} fill="none" stroke="#ffcf5a" strokeWidth={5} strokeLinejoin="round" strokeDasharray="22 10" strokeDashoffset={-d * 3} />
         </svg>
       ) : null}
-      <div style={{position: 'absolute', left: left + glitch, top, width: w, height: h, transform: `scale(${0.3 + 0.7 * p}) rotate(${(1 - p) * -4}deg)`, transformOrigin: '50% 50%'}}>
+      <div style={{position: 'absolute', left: left + glitch, top, width: w, height: h, transform: `translateY(${(1 - p) * 120}px) scale(${0.6 + 0.4 * p})`, transformOrigin: '50% 100%'}}>
         <div
           style={{
-            position: 'absolute', inset: 0, borderRadius: 18, border: '12px solid transparent', boxSizing: 'border-box',
+            position: 'absolute', inset: 0, borderRadius: 20, border: '12px solid transparent', boxSizing: 'border-box',
             background: `linear-gradient(#0d130b, #0d130b) padding-box, repeating-linear-gradient(45deg, #111 0 14px, #f59e0b 14px 28px) border-box`,
             backgroundPosition: `0 0, ${listra}px 0`, boxShadow: `0 0 0 4px ${TINTA}, 0 12px 0 rgba(0,0,0,0.4)`, overflow: 'hidden',
           }}
         >
-          {/* linhas de varredura e faixas de chiado */}
           <div style={{position: 'absolute', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 6px)'}} />
           {[0, 1].map((i) => {
             const y = ((ruido(Math.floor(d / 3) * 3 + i) * (h + 40)) | 0) - 20;
             return <div key={i} style={{position: 'absolute', left: 0, right: 0, top: y, height: 3 + 6 * ruido(i + d), background: 'rgba(200,255,190,0.08)'}} />;
           })}
-          <div style={{position: 'absolute', left: 36, right: 30, top: 48, bottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.28, color: '#fff4cf', textAlign: 'center', WebkitTextStroke: `${Math.max(3, fs * 0.08)}px #000`, paintOrder: 'stroke fill', textShadow: '0 3px 0 #000'}}>
-              <Maquina texto={texto} d={d} dur={dur} />
+          <div style={{position: 'absolute', left: 44, right: 44, top: 30, bottom: 18, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.24, color: '#fff4cf', textAlign: 'center', WebkitTextStroke: `${Math.max(3, fs * 0.08)}px #000`, paintOrder: 'stroke fill', textShadow: '0 3px 0 #000'}}>
+              <TextoRitmo texto={texto} d={d} dur={dur} marca={(ativo) => (ativo ? {color: '#ffd34d'} : {})} />
             </div>
           </div>
         </div>
-        {/* cabeçalho com antena e ondas */}
-        <div style={{position: 'absolute', left: 22, top: -30, display: 'flex', alignItems: 'center', gap: 10, transform: 'rotate(-2deg)'}}>
-          <svg width={70} height={56} viewBox="0 0 70 56" style={{overflow: 'visible'}}>
+        {/* cabeçalho: rádio piscando + quem fala com quem */}
+        <div style={{position: 'absolute', left: 0, right: 0, top: -52, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12}}>
+          <svg width={54} height={60} viewBox="0 0 54 60" style={{overflow: 'visible', flex: 'none'}}>
             {[0, 1, 2].map((i) => {
               const t = ((d + i * 8) % 24) / 24;
-              return <path key={i} d={`M${46 + t * 18} ${8 - t * 8} q${8 + t * 10} ${18 + t * 6} 0 ${36 + t * 16}`} stroke="#ffcf5a" strokeWidth={5} fill="none" opacity={1 - t} strokeLinecap="round" />;
+              return <path key={i} d={`M${36 + t * 14} ${10 - t * 8} q${8 + t * 8} ${18 + t * 6} 0 ${36 + t * 14}`} stroke="#ffcf5a" strokeWidth={5} fill="none" opacity={1 - t} strokeLinecap="round" />;
             })}
-            <rect x={6} y={18} width={34} height={36} rx={6} fill="#3f4a3a" stroke={TINTA} strokeWidth={4} />
-            <path d="M30 18 L36 0" stroke={TINTA} strokeWidth={5} strokeLinecap="round" />
-            <circle cx={23} cy={30} r={5} fill={d % 10 < 5 ? '#ef4444' : '#7f1d1d'} stroke={TINTA} strokeWidth={2} />
+            <rect x={4} y={18} width={30} height={40} rx={6} fill="#3f4a3a" stroke={TINTA} strokeWidth={4} />
+            <path d="M26 18 L32 0" stroke={TINTA} strokeWidth={5} strokeLinecap="round" />
+            <circle cx={19} cy={31} r={5} fill={d % 10 < 5 ? '#ef4444' : '#7f1d1d'} stroke={TINTA} strokeWidth={2} />
           </svg>
-          <div style={{background: '#f59e0b', color: TINTA, fontFamily: FONTE_T, fontSize: 36, padding: '0 14px', border: `4px solid ${TINTA}`, borderRadius: 10, lineHeight: 1.2}}>RÁDIO</div>
-          <div style={{background: '#f5e6c8', color: TINTA, fontFamily: FONTE, fontWeight: 800, fontSize: 19, padding: '1px 10px', border: `3px solid ${TINTA}`, borderRadius: 8}}>
-            {nomeIA(de)} → a dona
-          </div>
+          <FaixaRadio de={de} d={d} />
         </div>
       </div>
     </div>
@@ -322,7 +360,7 @@ export const GritoDona: React.FC<{texto: string; d: number; dur: number; caixa: 
         </svg>
         <div style={{position: 'absolute', left: 110, right: 110, top: 70, bottom: 60, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
           <div style={{fontFamily: FONTE_T, fontSize: fs, lineHeight: 1.08, color: '#9a1b0b', textAlign: 'center', letterSpacing: 1.5, WebkitTextStroke: `1.5px ${TINTA}`}}>
-            <Maquina texto={texto.toUpperCase()} d={d * 1.4} dur={dur} />
+            <TextoRitmo texto={texto.toUpperCase()} d={d} dur={dur} marca={(ativo) => (ativo ? {color: '#dc2626'} : {})} />
           </div>
         </div>
         <div style={{position: 'absolute', left: w / 2, top: 6, transform: 'translateX(-50%) rotate(-3deg)', background: corIA('sonnet'), color: '#fff', fontFamily: FONTE_T, fontSize: 34, padding: '0 18px', border: `4px solid ${TINTA}`, borderRadius: 10, WebkitTextStroke: `1.5px ${TINTA}`, whiteSpace: 'nowrap'}}>
@@ -490,48 +528,63 @@ export const Segredo: React.FC<{texto: string; d: number; dur: number}> = ({text
 };
 
 // ---------- PISTA (papel girando para a câmera) ----------
-export const Pista: React.FC<{area: string; texto: string; falsa?: boolean; d: number; dur: number; de: Pt}> = ({area, texto, falsa, d, dur, de}) => {
-  const p = clamp(d / 18, 0, 1);
+// Em cima do papel: "ACHADO POR <NOME> NA <CÔMODO>" (campo opcional `quem`) ou só o cômodo.
+// `centro`/`escala`: quando alguém fala junto, o papel vai para o outro lado da tela (menor e sem escurecer tudo).
+const NO_COMODO: Record<string, string> = {adega: 'NA ADEGA', deposito: 'NO DEPÓSITO', caldeira: 'NA CALDEIRA', lavanderia: 'NA LAVANDERIA', escada: 'NO PÉ DA ESCADA'};
+export const noComodo = (area: string) => NO_COMODO[area] ?? `NO CÔMODO ${area.toUpperCase()}`;
+export const cabecalhoPista = (area: string, falsa: boolean, quem?: string | null) => {
+  const onde = NO_COMODO[area] ?? `NO CÔMODO ${area.toUpperCase()}`;
+  if (quem) return `ACHADO POR ${nomeIA(quem).toUpperCase()} ${onde}`;
+  return falsa ? `BILHETE QUE CAIU ${onde}` : `PISTA · ${NOME_SALA[area] ?? area.toUpperCase()}`;
+};
+
+export const Pista: React.FC<{area: string; texto: string; falsa?: boolean; quem?: string | null; d: number; dur: number; de: Pt; centro?: Pt; escala?: number; escurece?: boolean}> = ({
+  area, texto, falsa, quem, d, dur, de, centro = {x: 960, y: 520}, escala = 1, escurece = true,
+}) => {
+  const p = clamp(d / 16, 0, 1);
   const e = 1 - Math.pow(1 - p, 3);
   const sai = prog(d, dur - 8, dur);
-  const x = lerp(de.x, 960, e);
-  const y = lerp(de.y, 520, e);
-  const s = lerp(0.12, 1, e) * (1 - sai * 0.4);
+  const x = lerp(de.x, centro.x, e);
+  const y = lerp(de.y, centro.y, e);
+  const s = lerp(0.12, escala, e) * (1 - sai * 0.4);
   const rotY = (1 - e) * 80 + Math.sin(d / 20) * 4;
   const rotZ = lerp(-20, falsa ? 3 : -3, e) + Math.sin(d / 25) * 1;
   const len = texto.length;
   const fs = len <= 40 ? 60 : len <= 90 ? 48 : 40;
+  const cab = cabecalhoPista(area, !!falsa, quem);
+  const fsCab = clamp(Math.floor(760 / Math.max(10, cab.length * 0.5)), 26, 40);
   const fundo = falsa
     ? {background: '#fdf0f6', backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 44px, #9cc0e8 44px 47px)', color: '#3b1d4a'}
     : {background: 'radial-gradient(ellipse at 50% 45%, #f0dcaa 0%, #e0c084 70%, #b98d4e 100%)', color: '#3a2210'};
+  const embaixo = centro.y + 250 * escala + 40;
   return (
     <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 1 - sai}}>
-      <div style={{position: 'absolute', inset: 0, background: 'rgba(10,5,2,0.5)', opacity: e}} />
+      {escurece ? <div style={{position: 'absolute', inset: 0, background: 'rgba(10,5,2,0.5)', opacity: e}} /> : null}
       <div style={{position: 'absolute', left: x - 430, top: y - 250, width: 860, height: 500, perspective: 1400}}>
         <div
           style={{
             position: 'absolute', inset: 0, transform: `scale(${s}) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`, transformOrigin: '50% 50%',
             ...fundo, border: `6px solid ${TINTA}`, boxShadow: '0 26px 0 rgba(0,0,0,0.45)',
             clipPath: falsa ? undefined : 'polygon(0 4%, 6% 0, 18% 3%, 33% 0, 48% 2%, 64% 0, 80% 3%, 94% 0, 100% 5%, 98% 30%, 100% 55%, 97% 80%, 100% 96%, 85% 100%, 68% 97%, 50% 100%, 30% 97%, 12% 100%, 0 96%, 2% 70%, 0 45%, 3% 22%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 70px', boxSizing: 'border-box',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '76px 64px 50px', boxSizing: 'border-box',
           }}
         >
-          <div style={{position: 'absolute', left: 30, top: 22, fontFamily: FONTE_T, fontSize: 34, letterSpacing: 2, color: falsa ? '#9d174d' : '#6b3f1a'}}>
-            {falsa ? 'BILHETE QUE CAIU DA GRADE' : `PISTA · ${NOME_SALA[area] ?? area.toUpperCase()}`}
+          <div style={{position: 'absolute', left: 30, right: 30, top: 22, textAlign: 'center', fontFamily: FONTE_T, fontSize: fsCab, letterSpacing: 1.5, lineHeight: 1.1, color: falsa ? '#9d174d' : '#6b3f1a', whiteSpace: 'nowrap'}}>
+            {cab}
           </div>
           <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.25, textAlign: 'center', transform: 'rotate(-1.5deg)'}}>{texto}</div>
           {!falsa ? <div style={{position: 'absolute', left: 30, bottom: 26, width: 90, height: 60, borderRadius: '50%', background: 'rgba(120,70,20,0.22)'}} /> : null}
         </div>
       </div>
       {falsa ? (
-        <div style={{position: 'absolute', left: 960, top: 690, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
-          <Carimbo texto="FALSA" d={d - 24} fs={130} rot={-14} />
-          {d >= 30 ? <div style={{background: '#111', color: '#fff', fontFamily: FONTE, fontWeight: 800, fontSize: 24, padding: '2px 16px', borderRadius: 8, opacity: prog(d, 30, 36)}}>só você vê: quem escreveu foi a dona</div> : null}
+        <div style={{position: 'absolute', left: centro.x - 400, width: 800, top: embaixo - 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14}}>
+          <Carimbo texto="FALSA" d={d - 24} fs={Math.round(130 * Math.min(1, escala + 0.1))} rot={-14} />
+          {d >= 30 ? <div style={{background: '#111', color: '#fff', fontFamily: FONTE, fontWeight: 800, fontSize: 26, padding: '2px 16px', borderRadius: 8, opacity: prog(d, 30, 36), whiteSpace: 'nowrap'}}>só você vê: quem escreveu foi a dona</div> : null}
         </div>
       ) : (
         d >= 20 && (
-          <div style={{position: 'absolute', left: 0, right: 0, top: 820, display: 'flex', justifyContent: 'center'}}>
-            <Carimbo texto="PISTA VERDADEIRA" d={d - 20} cor="#15803d" fs={56} rot={-4} />
+          <div style={{position: 'absolute', left: centro.x - 400, width: 800, top: Math.min(embaixo, 1080 - MARGEM - 90), display: 'flex', justifyContent: 'center'}}>
+            <Carimbo texto="PISTA VERDADEIRA" d={d - 20} cor="#15803d" fs={Math.round(56 * Math.min(1, escala + 0.1))} rot={-4} />
           </div>
         )
       )}
@@ -553,25 +606,96 @@ export const Narra: React.FC<{d: number; dur: number}> = ({d, dur}) => {
 };
 
 // ---------- faixa de capítulo (cenas com cap) ----------
-export const FaixaCapitulo: React.FC<{texto: string; d: number; dur: number}> = ({texto, d, dur}) => {
+// Camada de tela (fora da câmera), logo abaixo do HUD; a fonte encolhe para o título caber inteiro numa linha.
+// área da faixa de capítulo (os rótulos de nome desviam dela enquanto ela está na tela)
+export const ZONA_CAPITULO: Caixa = {left: 200, top: 276 - 40, width: 1520, height: 150};
+export const FaixaCapitulo: React.FC<{texto: string; d: number; dur: number; top?: number}> = ({texto, d, dur, top = 276}) => {
   if (d >= dur) return null;
-  const p = pop(d, 14, 4.5);
+  const p = pop(d, 12, 4.5);
   const sai = prog(d, dur - 10, dur);
+  const fs = clamp(Math.floor(1340 / Math.max(6, texto.length * 0.54)), 40, 70);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 220, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
-      <div style={{transform: `translateY(${-(1 - p) * 300 - sai * 400}px) rotate(${-2 + Math.sin(d / 10) * 1.5}deg)`, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-        <svg width={420} height={50} viewBox="0 0 420 50" style={{display: 'block'}}>
-          <line x1={60} y1={0} x2={90} y2={50} stroke={TRACO} strokeWidth={6} />
-          <line x1={360} y1={0} x2={330} y2={50} stroke={TRACO} strokeWidth={6} />
+    <div style={{position: 'absolute', left: MARGEM, right: MARGEM, top, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
+      <div style={{transform: `translateY(${-(1 - p) * 360 - sai * 460}px) rotate(${-1.5 + Math.sin(d / 10) * 1.2}deg)`, display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 1920 - 2 * MARGEM}}>
+        <svg width={420} height={40} viewBox="0 0 420 40" style={{display: 'block'}}>
+          <line x1={60} y1={0} x2={90} y2={40} stroke={TRACO} strokeWidth={6} />
+          <line x1={360} y1={0} x2={330} y2={40} stroke={TRACO} strokeWidth={6} />
         </svg>
-        <div style={{background: 'linear-gradient(#a86d3c, #7a4a28)', border: `7px solid ${TINTA}`, borderRadius: 14, padding: '6px 46px', boxShadow: '0 12px 0 rgba(0,0,0,0.45)', position: 'relative'}}>
-          <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 22, color: '#f5e6c8', textAlign: 'center', letterSpacing: 4}}>CAPÍTULO</div>
-          <div style={{fontFamily: FONTE_T, fontSize: 66, color: '#ffe8b0', WebkitTextStroke: `3px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 2, textAlign: 'center', lineHeight: 1}}>{texto}</div>
+        <div style={{background: 'linear-gradient(#a86d3c, #7a4a28)', border: `7px solid ${TINTA}`, borderRadius: 14, padding: '6px 46px 8px', boxShadow: '0 12px 0 rgba(0,0,0,0.45)', position: 'relative'}}>
+          <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 24, color: '#f5e6c8', textAlign: 'center', letterSpacing: 5}}>CAPÍTULO</div>
+          <div style={{fontFamily: FONTE_T, fontSize: fs, color: '#ffe8b0', WebkitTextStroke: `3px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 2, textAlign: 'center', lineHeight: 1.05, whiteSpace: 'nowrap'}}>{texto}</div>
           {[{l: 10, t: 10}, {r: 10, t: 10}, {l: 10, b: 10}, {r: 10, b: 10}].map((q, i) => (
             <div key={i} style={{position: 'absolute', left: q.l, right: q.r, top: q.t, bottom: q.b, width: 12, height: 12, borderRadius: '50%', background: '#4b4f58', border: `2px solid ${TINTA}`}} />
           ))}
         </div>
       </div>
     </div>
+  );
+};
+
+// ---------- RÓTULOS DE NOME (camada de tela: nunca cortados pela câmera) ----------
+// x,y = ponto da tela logo acima da cabeça. O rótulo fica dentro da margem segura (ou da metade da tela dividida),
+// some quando a pessoa sai da tela e, se dois encavalam, um sobe uma fileira. Desvia do HUD.
+// y = topo da cabeça na tela; y2 = queixo (sem vaga em cima, o rótulo vai logo abaixo dele, no peito)
+export type RotuloPos = {id: string; nome: string; cor: string; disfarce?: string | null; x: number; y: number; y2?: number; faixa?: {x0: number; x1: number}};
+type RotuloCaixa = RotuloPos & {w: number; h: number; left: number; top: number; vis: number};
+
+export const Rotulos: React.FC<{lista: RotuloPos[]; evitar?: Caixa[]; fs?: number}> = ({lista, evitar = [], fs = 28}) => {
+  const M = 40;
+  const colocadas: RotuloCaixa[] = [];
+  const caixas = [...lista].sort((a, b) => a.x - b.x).map((r) => {
+    const w = Math.round(r.nome.length * fs * 0.64 + 2 * 16 + 12);
+    const h = Math.round(fs * 1.3 + 12 + (r.disfarce ? fs * 0.8 + 4 : 0));
+    const x0 = r.faixa ? r.faixa.x0 + 24 : M;
+    const x1 = r.faixa ? r.faixa.x1 - 24 : 1920 - M;
+    const left = clamp(r.x - w / 2, x0, Math.max(x0, x1 - w));
+    const fora = Math.max(0, x0 - r.x - 40, r.x - x1 - 40);
+    // cabeça fora da tela (acima ou abaixo): sem rótulo
+    const vis = clamp(1 - fora / 90, 0, 1) * clamp((r.y + 60) / 60, 0, 1) * clamp((1040 - r.y) / 60, 0, 1);
+    return {...r, w, h, left, top: r.y - h - 6, vis};
+  });
+  for (const c of caixas) {
+    if (c.vis <= 0) continue;
+    let top = c.top;
+    let menor = Infinity;
+    const cobre = (a: Caixa, b: Caixa) => Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
+    // tenta acima da cabeça (até 5 fileiras) e no peito, logo abaixo do queixo; fica onde menos encavala
+    const alturas = [0, -1, -2, -3, -4].map((dl) => ({t: c.top + dl * (c.h + 6), pena: Math.abs(dl) * 10}));
+    if (c.y2 !== undefined) alturas.push({t: c.y2 + 6, pena: 45}, {t: c.y2 + 12 + c.h, pena: 60});
+    for (const {t: t0, pena} of alturas) {
+      const desl = pena;
+      const t = clamp(t0, 24, 1080 - M - c.h);
+      const cx: Caixa = {left: c.left - 3, top: t - 3, width: c.w + 6, height: c.h + 6};
+      const custo = colocadas.reduce((sm, o) => sm + cobre(cx, {left: o.left, top: o.top, width: o.w, height: o.h}), 0) + evitar.reduce((sm, z) => sm + 2 * cobre(cx, z), 0) + desl;
+      if (custo < menor) {
+        menor = custo;
+        top = t;
+      }
+      if (custo === desl) break;
+    }
+    // ainda em cima do HUD: desce logo abaixo dele
+    for (const z of evitar) if (z.top <= 0 && sobrepoe({left: c.left, top, width: c.w, height: c.h}, z)) top = Math.max(top, z.top + z.height + 6);
+    colocadas.push({...c, top});
+  }
+  return (
+    <>
+      {colocadas.map((c) => (
+        <div key={c.id} style={{position: 'absolute', left: c.left, top: c.top, width: c.w, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, opacity: c.vis, pointerEvents: 'none'}}>
+          <div
+            style={{
+              background: '#f5e6c8', border: `5px solid ${c.cor}`, outline: `3px solid ${TINTA}`, borderRadius: 10, padding: '1px 14px', fontFamily: FONTE, fontWeight: 800,
+              fontSize: fs, lineHeight: 1.25, color: '#2a1a0e', whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(0,0,0,0.45)',
+            }}
+          >
+            {c.nome}
+          </div>
+          {c.disfarce ? (
+            <div style={{background: '#b91c1c', color: '#fff', fontFamily: FONTE, fontWeight: 800, fontSize: Math.round(fs * 0.72), padding: '1px 10px', borderRadius: 8, border: `2px solid ${TINTA}`, whiteSpace: 'nowrap'}}>
+              na verdade: {c.disfarce}
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </>
   );
 };

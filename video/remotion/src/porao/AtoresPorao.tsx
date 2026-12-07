@@ -97,11 +97,11 @@ export const zNarra = (over: OverPorao[], f: number) => {
   return 1 + 0.025 * suave(z);
 };
 
-// "kick" de câmera: cada selo/número/efeito dá +4% de zoom que volta em ~8 quadros
-export const zKick = (over: OverPorao[], f: number) => {
+// "kick" de câmera: cada selo/número/efeito dá +4% de zoom (força ajustável) que volta em ~8 quadros
+export const zKick = (over: OverPorao[], f: number, forca = 0.04) => {
   let k = 0;
   for (const o of over) if (o.tipo === 'selo' || o.tipo === 'numero' || o.tipo === 'efeito') k = Math.max(k, pulso(f - o.at, 2, 8));
-  return 1 + 0.04 * k;
+  return 1 + forca * k;
 };
 
 // "punch-in" leve quando entra uma fala/pensamento/rádio/grito
@@ -116,15 +116,28 @@ export const zExtra = (over: OverPorao[], f: number, punch = 0.035) => zNarra(ov
 
 // Câmera final: deriva lenta (+8% ao longo da cena), passeio e foco (z) num ponto do mundo 1920x1080.
 // `passeio` (px de tela): passeio lateral de ~2x esse valor ao longo da cena + balanço; `respira`: zoom que respira (fração).
+// Caixa no mundo que tem de ficar inteira dentro da margem segura da tela (cabeça + rótulo de quem fala, etc.)
+export type CaixaMundo = {x0: number; y0: number; x1: number; y1: number; peso?: number}; // peso 0..1: entra aos poucos
+export const MARGEM_CAM = 60;
+
 export const camFinal = (
   foco: Foco, f: number, dur: number, seed: number,
-  opt: {zMin?: number; deriva?: number; cx?: number; cy?: number; extraZ?: number; passeio?: number; respira?: number} = {},
+  opt: {zMin?: number; deriva?: number; cx?: number; cy?: number; extraZ?: number; passeio?: number; respira?: number; seguro?: CaixaMundo[]; tela?: {x0: number; x1: number}} = {},
 ): Cam => {
   const zMin = opt.zMin ?? 1.04;
   const deriva = opt.deriva ?? 0.08;
   const p = clamp(f / Math.max(1, dur), 0, 1);
   const resp = 1 + (opt.respira ?? 0) * Math.sin(f / 43 + seed * 1.3);
-  const s = Math.max(1, (zMin + deriva * p) * Math.max(1, foco.z) * (opt.extraZ ?? 1) * resp);
+  let s = Math.max(1, (zMin + deriva * p) * Math.max(1, foco.z) * (opt.extraZ ?? 1) * resp);
+  // zoom/kick/deriva limitados: a caixa segura sempre cabe na tela (com margem)
+  const X0 = opt.tela?.x0 ?? 0;
+  const X1 = opt.tela?.x1 ?? 1920;
+  const M = MARGEM_CAM;
+  for (const b of opt.seguro ?? []) {
+    const sx = (X1 - X0 - 2 * M) / Math.max(1, b.x1 - b.x0);
+    const sy = (1080 - 2 * M) / Math.max(1, b.y1 - b.y0);
+    s = Math.max(1, lerp(s, Math.min(s, sx, sy), clamp(b.peso ?? 1, 0, 1)));
+  }
   const cx = opt.cx ?? 960;
   const cy = opt.cy ?? 540;
   const A = opt.passeio ?? 0;
@@ -151,6 +164,20 @@ export const camFinal = (
   let ty = clamp(cy - s * foco.y, 1080 - s * 1080 + my, -my);
   tx += wx * (mx / Wx);
   ty += wy * (my / Wy);
+  // empurra a câmera para a caixa segura caber na margem (sem nunca mostrar fora do mundo)
+  for (const b of opt.seguro ?? []) {
+    const w = clamp(b.peso ?? 1, 0, 1);
+    const l = s * b.x0 + tx;
+    const r = s * b.x1 + tx;
+    const t = s * b.y0 + ty;
+    const u = s * b.y1 + ty;
+    if (l < X0 + M) tx += (X0 + M - l) * w;
+    else if (r > X1 - M) tx -= (r - (X1 - M)) * w;
+    if (t < M) ty += (M - t) * w;
+    else if (u > 1080 - M) ty -= (u - (1080 - M)) * w;
+  }
+  tx = clamp(tx, 1920 - s * 1920, 0);
+  ty = clamp(ty, 1080 - s * 1080, 0);
   return {s, tx, ty};
 };
 

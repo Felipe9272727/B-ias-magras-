@@ -165,6 +165,7 @@ def main():
     for c in mod.CENAS:
         t = 0.0
         over, audio = [], []
+        narras = []  # (encenação) início, duração e texto de cada narração: a composição sincroniza a animação com a fala
         fim_selo = 0
         ultimo_selo = None
         ult = None
@@ -186,6 +187,7 @@ def main():
                 if src:
                     audio.append(dict(src=src, at=at, vol=1.0))
                 over.append(dict(tipo='narra', at=at, dur=round(d * FPS)))
+                narras.append(dict(at=at, dur=round(d * FPS), texto=it[1]))
                 t += d + 0.12
             elif k in ('fala', 'pensa', 'radio', 'dona'):
                 if k in ('fala', 'pensa'):
@@ -235,7 +237,7 @@ def main():
                 audio.append(dict(src=sfx('shhh'), at=at, vol=0.4))
             elif k == 'pista':
                 over.append(dict(tipo='pista', at=at, dur=dur_selo(it[2], 2.4, 3.6), area=it[1], texto=it[2],
-                                 falsa=bool(it[3]) if len(it) > 3 else False))
+                                 falsa=bool(it[3]) if len(it) > 3 else False, quem=it[4] if len(it) > 4 else None))
                 audio.append(dict(src=sfx('pagina'), at=at, vol=0.5))
             elif k == 'acao':
                 over.append(dict(tipo='acao', at=at, dur=1, ia=it[1], estado=it[2]))
@@ -267,8 +269,9 @@ def main():
         hud = dict(dia=dia, rodada=rod, digitos=digitos, lider='qwen' if dia >= 3 else None,
                    vivos=['minimax', 'qwen', 'luna', 'mimo', 'glm', 'deepseek'], esconder=bool(c.get('sem_hud')),
                    radios=sum(1 for x in radios if x <= (dia, rod)))
+        visual = dict(c['visual'], narras=narras) if c['visual'].get('tipo') == 'encenacao' else c['visual']
         cenas.append(dict(id=c['id'], dia=dia, rodada=rod, dur=dur_c, cap=c.get('cap'), musica=c.get('musica'),
-                          entrada=ent, visual=c['visual'], over=over, audio=audio, hud=hud))
+                          entrada=ent, visual=visual, over=over, audio=audio, hud=hud))
     tot = sum(c['dur'] for c in cenas) / FPS
     rep = [m for m in set(memes_usados) if memes_usados.count(m) > 1]
     print(f'{len(cenas)} cenas, {tot / 60:.2f} min; texto {total} chars; falta gerar {falta}; memes {len(memes_usados)} '

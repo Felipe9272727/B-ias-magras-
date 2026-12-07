@@ -146,31 +146,30 @@ export const FundoEscada: React.FC<PropsEscada> = ({frame, apagada = false, tran
         <text x={425} y={150} textAnchor="middle" fontFamily="Poppins" fontWeight={700} fontSize={22} fill="#c9bb98" opacity={0.7}>GRADE</text>
       </g>
 
-      {/* RABISCOS DE GIZ e contador */}
-      <g fill="none" stroke="#efe9d8" strokeWidth={4} strokeLinecap="round" opacity={0.82}>
-        <text x={110} y={290} fontFamily="Bangers" fontSize={58} fill="#efe9d8" stroke="none" letterSpacing={3}>SAÍDAS</text>
-        <text x={352} y={290} fontFamily="Bangers" fontSize={58} fill="#ffd37a" stroke="none">{Math.min(4, passaram)}/4</text>
-        {[0, 1, 2, 3].map((i) => (
-          <g key={i} transform={`translate(${135 + i * 78} 355)`}>
-            <path d="M-26 -8 Q-28 -38 0 -36 Q30 -38 28 -6 Q28 26 0 28 Q-28 28 -26 -8 Z" />
-            {i < passaram && <path d="M-16 -2 L-4 14 L18 -22" stroke="#7bff9a" strokeWidth={7} />}
-          </g>
-        ))}
-        <text x={118} y={445} fontFamily="Poppins" fontWeight={700} fontSize={28} fill="#efe9d8" stroke="none">3 + ? = 9</text>
-        <text x={118} y={490} fontFamily="Poppins" fontWeight={700} fontSize={28} fill="#efe9d8" stroke="none">? ? ? ?</text>
-        <path d="M118 505 q60 10 150 -2" />
-        <text x={118} y={560} fontFamily="Poppins" fontWeight={700} fontSize={22} fill="#efe9d8" stroke="none">7 · 2 · ? · 5 ???</text>
-        <text x={118} y={612} fontFamily="Poppins" fontWeight={700} fontSize={24} fill="#efe9d8" stroke="none">NÃO CONFIE EM NINGUÉM</text>
-        <path d="M350 395 l24 24 m0 -24 l-24 24" opacity={0.6} />
-        <text x={1070} y={790} fontFamily="Bangers" fontSize={30} fill="#8a6a50" stroke="none" opacity={0.5}>SOCORRO</text>
-      </g>
-      {/* calendário velho */}
-      <g transform="translate(120 650) rotate(-3)">
-        <rect width={92} height={112} rx={6} fill="#efe3c0" stroke={TRACO} strokeWidth={LINHA_FINA} />
-        <rect width={92} height={24} rx={6} fill="#a62f22" stroke={TRACO} strokeWidth={LINHA_FINA} />
-        <text x={46} y={19} textAnchor="middle" fontFamily="Poppins" fontWeight={700} fontSize={14} fill="#fff">1987</text>
-        <text x={46} y={80} textAnchor="middle" fontFamily="Bangers" fontSize={44} fill="#3a2a1a">13</text>
-        <path d="M10 98 L82 98" stroke="#a62f22" strokeWidth={3} />
+      {/* v5: parede limpa (o giz competia com tudo). Só o contador de SAÍDAS, e só quando a porta abre. */}
+      {portaAberta || passaram > 0 ? (
+        <g fill="none" stroke="#efe9d8" strokeWidth={4} strokeLinecap="round" opacity={0.9}>
+          <text x={110} y={290} fontFamily="Bangers" fontSize={58} fill="#efe9d8" stroke="none" letterSpacing={3}>SAÍDAS</text>
+          <text x={352} y={290} fontFamily="Bangers" fontSize={58} fill="#ffd37a" stroke="none">{Math.min(4, passaram)}/4</text>
+          {[0, 1, 2, 3].map((i) => (
+            <g key={i} transform={`translate(${135 + i * 78} 355)`}>
+              <path d="M-26 -8 Q-28 -38 0 -36 Q30 -38 28 -6 Q28 26 0 28 Q-28 28 -26 -8 Z" />
+              {i < passaram && <path d="M-16 -2 L-4 14 L18 -22" stroke="#7bff9a" strokeWidth={7} />}
+            </g>
+          ))}
+        </g>
+      ) : (
+        // decoração discreta: dois risquinhos de giz apagados (contagem de dias de um preso antigo)
+        <g stroke="#efe9d8" strokeWidth={3.5} strokeLinecap="round" opacity={0.22}>
+          {[0, 1, 2, 3].map((i) => <path key={i} d={`M${150 + i * 16} 300 l2 46`} />)}
+          <path d="M140 330 l72 -22" />
+        </g>
+      )}
+      {/* calendário velho (discreto) */}
+      <g transform="translate(120 650) rotate(-3)" opacity={0.75}>
+        <rect width={80} height={96} rx={6} fill="#d9ccaa" stroke={TRACO} strokeWidth={LINHA_FINA} />
+        <rect width={80} height={20} rx={6} fill="#8a3a2c" stroke={TRACO} strokeWidth={LINHA_FINA} />
+        {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => <rect key={`${r}-${c}`} x={10 + c * 16} y={30 + r * 15} width={10} height={9} fill="#b8a888" />))}
       </g>
 
       {/* RELÓGIO parado */}
