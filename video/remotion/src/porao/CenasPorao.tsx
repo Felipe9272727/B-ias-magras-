@@ -1223,7 +1223,7 @@ export const RevistaView: React.FC<{v: VisualRevista; lay: Layout; over: OverPor
 };
 
 const Suspense: React.FC<{f: number; tr: number}> = ({f, tr}) => {
-  const n = Math.floor(f / 10) % 4;
+  const n = ((Math.floor(Math.max(0, f) / 10) % 4) + 4) % 4;
   const op = Math.min(1, f / 10) * Math.min(1, (tr - f) / 6);
   return (
     <div style={{position: 'absolute', left: 0, right: 0, bottom: 70, display: 'flex', justifyContent: 'center', opacity: op}}>
