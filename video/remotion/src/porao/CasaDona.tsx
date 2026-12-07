@@ -9,6 +9,8 @@ export type PropsCasa = {
   apagadas?: string[];
   jogandoBilhete?: boolean;
   enfurecida?: boolean;
+  balanco?: number; // ângulo (graus) da cadeira de balanço; sem isso, balanço suave padrão
+  alavanca?: number; // 0..1: alavancas das áreas trancadas descendo agora (1 = já trancadas)
 };
 
 // Onde a dona fica: sentada na cadeira de balanço (x = centro, y = chão sob a cadeira, altura = da pessoa sentada)
@@ -151,7 +153,7 @@ const Cuco: React.FC<{frame: number}> = ({frame}) => {
   );
 };
 
-const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; furia: boolean}> = ({frame, trancadas, apagadas, furia}) => (
+const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; furia: boolean; alavanca?: number}> = ({frame, trancadas, apagadas, furia, alavanca = 1}) => (
   <g>
     <rect x={1160} y={110} width={420} height={330} rx={14} fill="#5b3a22" stroke={TRACO} strokeWidth={LINHA} />
     <rect x={1175} y={125} width={390} height={300} rx={8} fill="#3d2a1c" stroke={TRACO} strokeWidth={3} />
@@ -159,8 +161,11 @@ const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; 
     <text x={1370} y={120} textAnchor="middle" fontFamily="Bangers" fontSize={30} fill={TRACO} letterSpacing={2}>CONTROLE</text>
     {AREAS.map((a, i) => {
       const x = 1215 + i * 77;
-      const tr = trancadas.includes(a);
+      const tr0 = trancadas.includes(a);
+      const desce = tr0 ? Math.max(0, Math.min(1, alavanca)) : 0;
+      const tr = tr0 && desce > 0.55;
       const ap = apagadas.includes(a);
+      const yAl = 262 + (365 - 262) * desce;
       const luz = tr ? '#e02020' : ap ? '#2a2a2a' : '#46d36a';
       const brilha = tr || !ap;
       const piscar = tr ? 0.75 + 0.25 * Math.sin(frame / 4 + i) : 1;
@@ -174,9 +179,9 @@ const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; 
           <rect x={x - 6} y={240} width={12} height={150} rx={6} fill="#20130c" stroke={TRACO} strokeWidth={3} />
           {/* alavanca: cima = livre, baixo = trancado */}
           <g>
-            <line x1={x} y1={315} x2={x} y2={tr ? 365 : 262} stroke="#9aa0ab" strokeWidth={9} strokeLinecap="round" />
-            <line x1={x} y1={315} x2={x} y2={tr ? 365 : 262} stroke={TRACO} strokeWidth={13} strokeLinecap="round" opacity={0.0} />
-            <circle cx={x} cy={tr ? 372 : 255} r={14} fill={tr ? '#c42020' : '#d8a21e'} stroke={TRACO} strokeWidth={4} />
+            <line x1={x} y1={315} x2={x} y2={yAl} stroke="#9aa0ab" strokeWidth={9} strokeLinecap="round" />
+            <circle cx={x} cy={yAl + (yAl > 315 ? 7 : -7)} r={14} fill={tr ? '#c42020' : '#d8a21e'} stroke={TRACO} strokeWidth={4} />
+            {desce > 0 && desce < 1 ? <circle cx={x} cy={yAl} r={30} fill="none" stroke="#fff1c4" strokeWidth={5} opacity={1 - desce} /> : null}
             <circle cx={x} cy={315} r={9} fill="#4b4f58" stroke={TRACO} strokeWidth={3} />
           </g>
         </g>
@@ -186,7 +191,7 @@ const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; 
 );
 
 const Radio: React.FC<{frame: number; ativo: boolean}> = ({frame, ativo}) => (
-  <g>
+  <g transform={ativo ? `translate(${Math.sin(frame * 2.3) * 1.6} ${Math.cos(frame * 2.9) * 1.2})` : undefined}>
     {/* mesinha */}
     <path d="M1590 640 H1880 V672 H1590 Z" fill="#8a5c34" stroke={TRACO} strokeWidth={LINHA} />
     <path d="M1610 672 V880 M1860 672 V880" stroke={TRACO} strokeWidth={22} strokeLinecap="round" />
@@ -220,16 +225,30 @@ const Radio: React.FC<{frame: number; ativo: boolean}> = ({frame, ativo}) => (
     <circle cx={1780} cy={290} r={6} fill="#c99a3b" stroke={TRACO} strokeWidth={3} />
     {ativo && (
       <g>
-        <circle cx={1710} cy={610} r={95} fill="url(#casa-radio)" />
+        <circle cx={1710} cy={560} r={150 + 25 * Math.sin(frame / 3)} fill="url(#casa-radio)" />
+        {/* alto-falante pulsando */}
+        <rect x={1655} y={440} width={110} height={140} rx={14} fill="#ffcf70" opacity={0.18 + 0.18 * Math.abs(Math.sin(frame / 2.3))} />
+        {[0, 1, 2, 3, 4].map((i) => {
+          const t = ((frame + i * 6) % 30) / 30;
+          const r = 24 + t * 190;
+          return (
+            <g key={i} opacity={1 - t}>
+              <path d={`M${1625 - r * 0.25} ${510 - r} A${r} ${r} 0 0 0 ${1625 - r * 0.25} ${510 + r}`} fill="none" stroke={TRACO} strokeWidth={13 - t * 6} strokeLinecap="round" />
+              <path d={`M${1625 - r * 0.25} ${510 - r} A${r} ${r} 0 0 0 ${1625 - r * 0.25} ${510 + r}`} fill="none" stroke={i % 2 ? '#ff9a3d' : '#ffd37a'} strokeWidth={8 - t * 4} strokeLinecap="round" />
+            </g>
+          );
+        })}
         {[0, 1, 2].map((i) => {
-          const t = ((frame + i * 12) % 36) / 36;
-          const r = 20 + t * 110;
-          return <path key={i} d={`M${1665 - r * 0.2} ${510 - r} A${r} ${r} 0 0 0 ${1665 - r * 0.2} ${510 + r}`} fill="none" stroke="#ffd37a" strokeWidth={7 - t * 4} strokeLinecap="round" opacity={1 - t} transform="translate(-40 0)" />;
+          const t = ((frame + i * 8) % 24) / 24;
+          const r = 20 + t * 120;
+          return <path key={i} d={`M${1860 + r * 0.2} ${520 - r * 0.8} A${r} ${r} 0 0 1 ${1860 + r * 0.2} ${520 + r * 0.8}`} fill="none" stroke="#ffd37a" strokeWidth={7 - t * 4} strokeLinecap="round" opacity={1 - t} />;
         })}
-        {[0, 1, 2, 3].map((i) => {
-          const t = ((frame * 1.3 + i * 15) % 60) / 60;
-          return <circle key={i} cx={1700 + ruido(i) * 60} cy={400 - t * 70} r={4} fill="#ffd37a" opacity={1 - t} />;
+        {[0, 1, 2, 3, 4, 5].map((i) => {
+          const t = ((frame * 1.6 + i * 10) % 60) / 60;
+          return <circle key={i} cx={1680 + ruido(i) * 120} cy={420 - t * 120} r={5} fill="#ffd37a" opacity={1 - t} />;
         })}
+        {/* faísca na antena */}
+        {frame % 8 < 4 ? <path d="M1895 300 l14 -18 l-6 14 l16 -10" fill="none" stroke="#fff1c4" strokeWidth={4} strokeLinecap="round" /> : null}
       </g>
     )}
   </g>
@@ -302,7 +321,8 @@ const Alcapao: React.FC<{frame: number; bilhete: boolean}> = ({frame, bilhete}) 
   </g>
 );
 
-export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, trancadas = [], apagadas = [], jogandoBilhete = false, enfurecida = false}) => {
+export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, trancadas = [], apagadas = [], jogandoBilhete = false, enfurecida = false, balanco, alavanca}) => {
+  const bal = balanco ?? Math.sin(frame / 22) * 2.2;
   const f = chama(frame, 5);
   const furia = enfurecida;
   const tremor = furia ? Math.sin(frame * 1.7) * 3 : 0;
@@ -336,7 +356,7 @@ export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, tranc
       <Retrato x={780} y={190} rot={-6 + tremor * 0.3} />
       <Retrato x={1620} y={110} rot={4} w={120} h={150} />
       <Cuco frame={frame} />
-      <Painel frame={frame} trancadas={trancadas} apagadas={apagadas} furia={furia} />
+      <Painel frame={frame} trancadas={trancadas} apagadas={apagadas} furia={furia} alavanca={alavanca} />
       {/* calendário e rabisco (easter egg) */}
       <rect x={880} y={500} width={90} height={110} rx={4} fill="#f3e6c4" stroke={TRACO} strokeWidth={4} />
       <rect x={880} y={500} width={90} height={28} fill="#b02a2a" stroke={TRACO} strokeWidth={4} />
@@ -347,7 +367,7 @@ export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, tranc
       <Alcapao frame={frame} bilhete={jogandoBilhete} />
       <Radio frame={frame} ativo={radioAtivo} />
       {/* cadeira de balanço: costas e assento (atrás da dona) */}
-      <g transform={`rotate(${Math.sin(frame / 22) * 2.2} ${VAGA_DONA.x} 930)`}>
+      <g transform={`rotate(${bal} ${VAGA_DONA.x} 930)`}>
         <path d="M1195 920 Q1330 975 1465 920" fill="none" stroke={TRACO} strokeWidth={22} strokeLinecap="round" />
         <path d="M1195 920 Q1330 975 1465 920" fill="none" stroke="#a86d3c" strokeWidth={12} strokeLinecap="round" />
         <path d="M1235 905 L1215 470 M1425 905 L1445 470" stroke={TRACO} strokeWidth={24} strokeLinecap="round" />
@@ -382,10 +402,10 @@ export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, tranc
   );
 };
 
-export const FrenteCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, enfurecida = false}) => {
+export const FrenteCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, enfurecida = false, balanco}) => {
   const furia = enfurecida;
   const lx = VAGA_DONA.x;
-  const bal = Math.sin(frame / 22) * 2.2;
+  const bal = balanco ?? Math.sin(frame / 22) * 2.2;
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
       <Defs />

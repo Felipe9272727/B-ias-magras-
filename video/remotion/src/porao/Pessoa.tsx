@@ -107,9 +107,10 @@ type Props = {
   sentada?: boolean; // cadeira de balanço (a dona)
   virada?: boolean; // espelha horizontalmente
   fala?: boolean; // mexe a boca mesmo em outro estado (ex.: apontando e falando)
+  gesto?: boolean; // gesticula com os braços sem mexer a boca (a dona resmungando, quem reage)
 };
 
-export const Pessoa: React.FC<Props> = ({v, estado = 'normal', frame = 0, semente = 0, olhar = 0, altura = 280, mascara = null, sentada = false, virada = false, fala = false}) => {
+export const Pessoa: React.FC<Props> = ({v, estado = 'normal', frame = 0, semente = 0, olhar = 0, altura = 280, mascara = null, sentada = false, virada = false, fala = false, gesto = false}) => {
   const base = 'pes' + useId().replace(/[^a-zA-Z0-9]/g, '');
   let nIds = 0;
   const nid = () => `${base}-${nIds++}`;
@@ -281,6 +282,12 @@ export const Pessoa: React.FC<Props> = ({v, estado = 'normal', frame = 0, sement
       break;
     default:
       break;
+  }
+  // gesticular sem falar (sobrepõe a pose dos braços de estados calmos; na braveza, punho sacudindo)
+  if (gesto && !morta && !falando && (estado === 'normal' || estado === 'sorriso' || estado === 'brava' || estado === 'desconfiada')) {
+    const punho = estado === 'brava';
+    bR = {h: [CX + sh + 30 + Math.cos(t / 4.2) * 12, 226 + Math.sin(t / 3.4) * 18], dir: [0.2, 1], mao: punho ? 'punho' : 'aberta'};
+    if (Math.sin(t / 29) > 0) bL = {h: [CX - sh - 28 - Math.cos(t / 4.9) * 10, 238 + Math.sin(t / 3.9) * 14], dir: [-0.2, 1], mao: punho ? 'punho' : 'aberta'};
   }
 
   const camisaCor = v.camisa;

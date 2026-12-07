@@ -50,7 +50,8 @@ const Maquina: React.FC<{texto: string; d: number; dur: number}> = ({texto, d, d
   return (
     <>
       <span>{texto.slice(0, n)}</span>
-      <span style={{color: 'transparent'}}>{texto.slice(n)}</span>
+      {/* o resto fica reservado (sem contorno nem sombra: nada de "texto fantasma" cinza) */}
+      <span style={{color: 'transparent', WebkitTextStroke: '0px transparent', textShadow: 'none'}}>{texto.slice(n)}</span>
     </>
   );
 };
@@ -137,7 +138,7 @@ export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: nu
   const {fs} = medidasFala(texto);
   const cor = corIA(ia);
   const p = pop(d, 15, 4.5);
-  const vida = vidaOverlay(d, dur, 4, 7);
+  const vida = vidaOverlay(d, dur, 4, 6); // legível até o fim: só esmaece nos últimos 6 quadros
   const {left, top, width: w, height: h} = caixa;
   const R = 34;
   const bolhas = nuvemBolhas(w, h, R);
@@ -186,12 +187,13 @@ export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: nu
 };
 
 // ---------- RÁDIO (borda listrada, chiado, ondas) ----------
+// texto do rádio grande e com contraste forte (creme com contorno escuro sobre fundo quase preto)
 export const tamanhoRadio = (texto: string) => {
   const len = texto.length;
-  const fs = len <= 80 ? 42 : len <= 160 ? 36 : 31;
-  const w = len <= 60 ? 760 : 900;
-  const linhas = estimaLinhas(texto, w - 90, fs, 0.6);
-  return {fs, w, h: Math.round(linhas * fs * 1.3 + 96)};
+  const fs = len <= 60 ? 54 : len <= 120 ? 48 : len <= 180 ? 42 : 38;
+  const w = len <= 45 ? 820 : 1000;
+  const linhas = estimaLinhas(texto, w - 96, fs, 0.6);
+  return {fs, w, h: Math.round(linhas * fs * 1.28 + 100)};
 };
 
 export const BalaoRadio: React.FC<{texto: string; d: number; dur: number; caixa: Caixa; anc: Pt | null; de?: string}> = ({texto, d, dur, caixa, anc, de = 'minimax'}) => {
@@ -227,18 +229,18 @@ export const BalaoRadio: React.FC<{texto: string; d: number; dur: number; caixa:
         <div
           style={{
             position: 'absolute', inset: 0, borderRadius: 18, border: '12px solid transparent', boxSizing: 'border-box',
-            background: `linear-gradient(#1f2a1c, #1f2a1c) padding-box, repeating-linear-gradient(45deg, #111 0 14px, #f59e0b 14px 28px) border-box`,
+            background: `linear-gradient(#0d130b, #0d130b) padding-box, repeating-linear-gradient(45deg, #111 0 14px, #f59e0b 14px 28px) border-box`,
             backgroundPosition: `0 0, ${listra}px 0`, boxShadow: `0 0 0 4px ${TINTA}, 0 12px 0 rgba(0,0,0,0.4)`, overflow: 'hidden',
           }}
         >
           {/* linhas de varredura e faixas de chiado */}
-          <div style={{position: 'absolute', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 6px)'}} />
-          {[0, 1, 2].map((i) => {
+          <div style={{position: 'absolute', inset: 0, background: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 6px)'}} />
+          {[0, 1].map((i) => {
             const y = ((ruido(Math.floor(d / 3) * 3 + i) * (h + 40)) | 0) - 20;
-            return <div key={i} style={{position: 'absolute', left: 0, right: 0, top: y, height: 4 + 8 * ruido(i + d), background: 'rgba(200,255,190,0.16)'}} />;
+            return <div key={i} style={{position: 'absolute', left: 0, right: 0, top: y, height: 3 + 6 * ruido(i + d), background: 'rgba(200,255,190,0.08)'}} />;
           })}
-          <div style={{position: 'absolute', left: 40, right: 30, top: 50, bottom: 22, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.3, color: '#ffd77a', textAlign: 'center', textShadow: '0 0 12px rgba(255,190,80,0.55)'}}>
+          <div style={{position: 'absolute', left: 36, right: 30, top: 48, bottom: 20, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.28, color: '#fff4cf', textAlign: 'center', WebkitTextStroke: `${Math.max(3, fs * 0.08)}px #000`, paintOrder: 'stroke fill', textShadow: '0 3px 0 #000'}}>
               <Maquina texto={texto} d={d} dur={dur} />
             </div>
           </div>

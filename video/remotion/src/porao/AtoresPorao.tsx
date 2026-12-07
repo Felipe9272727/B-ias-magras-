@@ -10,43 +10,79 @@ const PROP = 220 / 400;
 // ================= CÂMERA =================
 export type Cam = {s: number; tx: number; ty: number};
 export type Foco = {x: number; y: number; z: number};
-export type ChaveCam = {t0: number; t1: number; alvo: Foco};
-export type EventoFoco = {at: number; dur: number; alvo: Foco};
+export type ChaveCam = {t0: number; t1: number; alvo: Foco; volta?: boolean};
+export type EventoFoco = {at: number; dur: number; alvo: Foco; T?: number}; // T: quadros do deslize (padrão: `desliza`)
 
-const mixFoco = (a: Foco, b: Foco, t: number): Foco => ({x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t)});
+export const mixFoco = (a: Foco, b: Foco, t: number): Foco => ({x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t)});
 
-// Chaves de câmera: desliza até o foco (18 quadros, easing) e volta ao plano geral se houver folga.
-export const montaChaves = (eventos: EventoFoco[], base: Foco, desliza = 18): ChaveCam[] => {
+// Chaves de câmera: desliza até o foco (`desliza` quadros, easing, começando `antes` quadros antes do evento)
+// e volta ao plano geral (chave com `volta`) se houver folga até o próximo evento.
+export const montaChaves = (eventos: EventoFoco[], base: Foco, desliza = 18, antes = 8, folga = 26): ChaveCam[] => {
   const ev = [...eventos].sort((a, b) => a.at - b.at);
   const chaves: ChaveCam[] = [];
   let livre = -1e9;
   ev.forEach((e, i) => {
-    const t0 = Math.max(e.at - 8, livre);
-    const t1 = t0 + desliza;
+    const t0 = Math.max(e.at - antes, livre);
+    const t1 = t0 + (e.T ?? desliza);
     chaves.push({t0, t1, alvo: e.alvo});
     livre = t1;
     const fim = e.at + e.dur;
     const prox = ev[i + 1];
-    if (!prox || prox.at > fim + 26) {
+    if (!prox || prox.at > fim + folga) {
       const r0 = Math.max(fim, livre);
-      chaves.push({t0: r0, t1: r0 + 26, alvo: base});
+      chaves.push({t0: r0, t1: r0 + 26, alvo: base, volta: true});
       livre = r0 + 26;
     }
   });
   return chaves;
 };
 
-export const focoEm = (base: Foco, chaves: ChaveCam[], f: number): Foco => {
-  let cur = base;
+export const focoEm = (base: Foco, chaves: ChaveCam[], f: number): Foco => focoVivo(() => base, chaves, f);
+
+// Igual a focoEm, mas o plano geral é vivo (função do quadro): a câmera passeia quando não há foco.
+export const focoVivo = (base: (fr: number) => Foco, chaves: ChaveCam[], f: number): Foco => {
+  let cur = base(f);
   for (const k of chaves) {
     if (f <= k.t0) break;
+    const alvo = k.volta ? base(f) : k.alvo;
     if (f >= k.t1) {
-      cur = k.alvo;
+      cur = alvo;
       continue;
     }
-    return mixFoco(cur, k.alvo, suave((f - k.t0) / (k.t1 - k.t0)));
+    return mixFoco(cur, alvo, suave((f - k.t0) / (k.t1 - k.t0)));
   }
   return cur;
+};
+
+// Planos de câmera: cada plano começa em `t` e voa (`T` quadros, easing) da posição em que a câmera estava até o
+// seu alvo (que pode andar junto com alguém). Em voo longo, a câmera abre um pouco no meio (sensação de viagem).
+export type Plano = {t: number; T: number; alvo: (fr: number) => Foco};
+export const focoPlanos = (planos: Plano[], f: number, inicial: Foco, abre = 1800): Foco => {
+  let pos = inicial;
+  for (let i = 0; i < planos.length; i++) {
+    const pl = planos[i];
+    if (pl.t > f) break;
+    const prox = planos[i + 1];
+    const fr = prox && prox.t <= f ? prox.t : f;
+    // voo longo ganha mais quadros (velocidade de pico na tela limitada), sempre decidido no início do plano
+    const to0 = pl.alvo(pl.t);
+    const tela = (Math.abs(to0.x - pos.x) + Math.abs(to0.y - pos.y)) * ((pos.z + to0.z) / 2) * 0.75;
+    const T = clamp(tela / 38, pl.T, 54);
+    const e = suave((fr - pl.t) / Math.max(1, T));
+    const to = pl.alvo(fr);
+    const dist = Math.abs(to.x - pos.x) + Math.abs(to.y - pos.y);
+    const dip = clamp(dist / abre, 0, 0.32) * Math.sin(Math.PI * e);
+    pos = {x: lerp(pos.x, to.x, e), y: lerp(pos.y, to.y, e), z: Math.max(1, lerp(pos.z, to.z, e) * (1 - dip))};
+  }
+  return pos;
+};
+
+// pulso rápido 0 -> 1 -> 0 (sobe em `sobe` quadros, volta em `desce`)
+export const pulso = (d: number, sobe: number, desce: number) => {
+  if (d < 0) return 0;
+  if (d < sobe) return suave(d / Math.max(1, sobe));
+  if (d < sobe + desce) return 1 - suave((d - sobe) / Math.max(1, desce));
+  return 0;
 };
 
 // empurrão suave enquanto o narrador fala (itens 'narra')
@@ -61,21 +97,60 @@ export const zNarra = (over: OverPorao[], f: number) => {
   return 1 + 0.025 * suave(z);
 };
 
-// Câmera final: deriva lenta (+8% ao longo da cena), passeio de poucos px e foco (z) num ponto do mundo 1920x1080.
-export const camFinal = (foco: Foco, f: number, dur: number, seed: number, opt: {zMin?: number; deriva?: number; cx?: number; cy?: number; extraZ?: number} = {}): Cam => {
+// "kick" de câmera: cada selo/número/efeito dá +4% de zoom que volta em ~8 quadros
+export const zKick = (over: OverPorao[], f: number) => {
+  let k = 0;
+  for (const o of over) if (o.tipo === 'selo' || o.tipo === 'numero' || o.tipo === 'efeito') k = Math.max(k, pulso(f - o.at, 2, 8));
+  return 1 + 0.04 * k;
+};
+
+// "punch-in" leve quando entra uma fala/pensamento/rádio/grito
+export const zPunch = (over: OverPorao[], f: number, forca = 0.035) => {
+  let k = 0;
+  for (const o of over) if (o.tipo === 'fala' || o.tipo === 'pensa' || o.tipo === 'radio' || o.tipo === 'dona') k = Math.max(k, pulso(f - o.at - 4, 4, 12));
+  return 1 + forca * k;
+};
+
+// zoom extra somado de narração + kicks (+ punch-in nas falas)
+export const zExtra = (over: OverPorao[], f: number, punch = 0.035) => zNarra(over, f) * zKick(over, f) * (punch > 0 ? zPunch(over, f, punch) : 1);
+
+// Câmera final: deriva lenta (+8% ao longo da cena), passeio e foco (z) num ponto do mundo 1920x1080.
+// `passeio` (px de tela): passeio lateral de ~2x esse valor ao longo da cena + balanço; `respira`: zoom que respira (fração).
+export const camFinal = (
+  foco: Foco, f: number, dur: number, seed: number,
+  opt: {zMin?: number; deriva?: number; cx?: number; cy?: number; extraZ?: number; passeio?: number; respira?: number} = {},
+): Cam => {
   const zMin = opt.zMin ?? 1.04;
   const deriva = opt.deriva ?? 0.08;
-  const s = (zMin + deriva * clamp(f / Math.max(1, dur), 0, 1)) * Math.max(1, foco.z) * (opt.extraZ ?? 1);
+  const p = clamp(f / Math.max(1, dur), 0, 1);
+  const resp = 1 + (opt.respira ?? 0) * Math.sin(f / 43 + seed * 1.3);
+  const s = Math.max(1, (zMin + deriva * p) * Math.max(1, foco.z) * (opt.extraZ ?? 1) * resp);
   const cx = opt.cx ?? 960;
   const cy = opt.cy ?? 540;
-  const mx = Math.min(14, (s * 1920 - 1920) / 2 - 1);
-  const my = Math.min(10, (s * 1080 - 1080) / 2 - 1);
-  let tx = cx - s * foco.x;
-  let ty = cy - s * foco.y;
-  tx = clamp(tx, 1920 - s * 1920 + mx, -mx);
-  ty = clamp(ty, 1080 - s * 1080 + my, -my);
-  tx += Math.sin(f / 71 + seed * 1.7) * mx * 0.9;
-  ty += Math.cos(f / 89 + seed * 2.3) * my * 0.9;
+  const A = opt.passeio ?? 0;
+  let wx: number;
+  let wy: number;
+  let Wx: number;
+  let Wy: number;
+  if (A > 0) {
+    const dir = Math.sin(seed * 3.7 + 1) >= 0 ? 1 : -1;
+    wx = dir * A * (2 * p - 1) + Math.sin(f / 53 + seed * 1.7) * A * 0.3;
+    wy = Math.cos(f / 67 + seed * 2.3) * A * 0.25;
+    Wx = A * 1.3;
+    Wy = A * 0.25;
+  } else {
+    wx = Math.sin(f / 71 + seed * 1.7) * 12.6;
+    wy = Math.cos(f / 89 + seed * 2.3) * 9;
+    Wx = 14;
+    Wy = 10;
+  }
+  // a borda do mundo nunca aparece: o passeio encolhe se faltar folga
+  const mx = Math.max(0, Math.min(Wx, (s * 1920 - 1920) / 2 - 1));
+  const my = Math.max(0, Math.min(Wy, (s * 1080 - 1080) / 2 - 1));
+  let tx = clamp(cx - s * foco.x, 1920 - s * 1920 + mx, -mx);
+  let ty = clamp(cy - s * foco.y, 1080 - s * 1080 + my, -my);
+  tx += wx * (mx / Wx);
+  ty += wy * (my / Wy);
   return {s, tx, ty};
 };
 
@@ -114,6 +189,10 @@ export type AtorPos = {
   sentada?: boolean;
   etiqueta?: boolean;
   escuro?: number; // 0..1 (personagem na penumbra)
+  dx?: number; // tremidinha / empurrão lateral (px)
+  rot?: number; // inclinação (graus), pivô nos pés (balanço da cadeira, corpo inclinado para quem fala)
+  gesto?: boolean; // gesticula com os braços sem mexer a boca
+  etiquetaDy?: number; // desloca a etiqueta (fileiras alternadas quando o cômodo está cheio)
 };
 
 // ponto para onde aponta o rabinho do balão (testa), no mundo
@@ -202,12 +281,12 @@ export const Ator: React.FC<{a: AtorPos; frame: number; dona?: boolean; silhueta
       <div
         style={{
           position: 'absolute', inset: 0, transformOrigin: '50% 100%',
-          transform: `translateY(${a.dy}px) scale(${a.sx}, ${a.sy})`,
+          transform: `translate(${a.dx ?? 0}px, ${a.dy}px) rotate(${a.rot ?? 0}deg) scale(${a.sx}, ${a.sy})`,
           filter: silhueta ? 'brightness(0)' : a.escuro ? `brightness(${1 - 0.6 * a.escuro})` : undefined,
         }}
       >
         {extraAtras}
-        <Pessoa v={v} estado={a.estado} frame={frame} semente={a.semente} altura={a.altura} olhar={a.olhar} mascara={a.mascara} fala={a.fala} sentada={a.sentada} />
+        <Pessoa v={v} estado={a.estado} frame={frame} semente={a.semente} altura={a.altura} olhar={a.olhar} mascara={a.mascara} fala={a.fala} sentada={a.sentada} gesto={a.gesto} />
         {dona ? (
           <svg width={w} height={a.altura} viewBox="0 0 220 400" style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
             <OculosDona frame={frame} semente={a.semente} estado={a.estado} sentada={!!a.sentada} fala={a.fala} />
@@ -216,7 +295,7 @@ export const Ator: React.FC<{a: AtorPos; frame: number; dona?: boolean; silhueta
         {extraFrente}
       </div>
       {a.etiqueta !== false && a.estado !== 'morta' && !silhueta ? (
-        <div style={{position: 'absolute', left: w / 2, top: a.dy - (a.altura > 400 ? 62 : 40), transform: 'translateX(-50%)'}}>
+        <div style={{position: 'absolute', left: w / 2 + (a.dx ?? 0), top: a.dy - (a.altura > 400 ? 62 : 40) + (a.etiquetaDy ?? 0), transform: 'translateX(-50%)'}}>
           <Etiqueta nome={a.nome} cor={a.cor ?? cor} disfarce={a.disfarce} pequena={a.altura < 400} />
         </div>
       ) : null}

@@ -2,7 +2,7 @@
 // Cada tipo tem um `layout*` puro (posição dos atores, câmera e âncoras na tela para os balões) e um `*View` que desenha.
 import React from 'react';
 import {Estado, Visual} from './Pessoa';
-import {CHAO_CLOSE, ALTURA_CLOSE, TRACO} from './estilo';
+import {CHAO_CLOSE, ALTURA_CLOSE, TRACO, ruido} from './estilo';
 import {FundoAdega, FrenteAdega, VAGAS_ADEGA, ESCONDERIJO_ADEGA} from './SalaAdega';
 import {FundoDeposito, FrenteDeposito, VAGAS_DEPOSITO, ESCONDERIJO_DEPOSITO} from './SalaDeposito';
 import {FundoCaldeira, FrenteCaldeira, VAGAS_CALDEIRA, ESCONDERIJO_CALDEIRA} from './SalaCaldeira';
@@ -11,7 +11,7 @@ import {FundoEscada, FrenteEscada, VAGAS_ESCADA, ESCONDERIJO_ESCADA, PropsEscada
 import {FundoCasa, FrenteCasa, VAGA_DONA} from './CasaDona';
 import {CenarioPorao, centroArea, CHAO, Area, AREAS} from './CenarioPorao';
 import {
-  Ator, AtorPos, Broche, Cam, camFinal, cabecaMundo, EventoFoco, Foco, focoEm, Lupa, montaChaves, Mundo, naTela, RadioPortatil, zNarra,
+  Ator, AtorPos, Broche, Cam, camFinal, cabecaMundo, EventoFoco, Foco, focoEm, focoVivo, Lupa, montaChaves, Mundo, naTela, Plano, focoPlanos, RadioPortatil, zExtra,
 } from './AtoresPorao';
 import {
   AtorDef, clamp, corIA, DONA, EfeitosClose, ehSala, ESPIA_PADRAO, FONTE, FONTE_T, lerp, nomeIA, NOME_SALA, OverAnda, OverPorao, pop, prog, Pt, Sala,
@@ -68,31 +68,68 @@ const radioAtivoEm = (over: OverPorao[], f: number) => over.some((o) => o.tipo =
 
 const SUSTO: string[] = ['tranca', 'armadilha', 'tremor', 'alarme', 'apaga'];
 
-// pulinho de quem escuta (início de fala), susto com efeito, e "squash" quando muda de ação
-const reacao = (id: string, over: OverPorao[], f: number, k: number) => {
+// fala acusatória (quem escuta leva susto): exclamação, "você", mentira, espiã, traidora, suspeita...
+const ACUSA = /(!|\bvoc[êe]\b|mentir|mentiu|mentira|espi[ãa]|traid|suspeit|culpad|acus|matou|matar|assassin|\bsó a\b|\bsó o\b|\bisca\b|dedur)/i;
+export const acusatoria = (texto: string) => ACUSA.test(texto);
+
+const falandoAgora = (id: string, over: OverPorao[], f: number) =>
+  over.some((o) => (o.tipo === 'fala' || o.tipo === 'pensa') && o.ia === id && f >= o.at && f < o.at + o.dur);
+
+// pulinho de quem escuta (início de fala), susto com tremidinha (fala acusatória, selo, efeito, grito), e "squash" quando muda de ação
+export const reacao = (id: string, over: OverPorao[], f: number, k: number) => {
   let dy = 0;
   let sy = 1;
   let susto = false;
+  let treme = 0;
+  const fala = falandoAgora(id, over, f);
   for (const o of over) {
     if (o.tipo === 'fala' && o.ia !== id) {
       const d = f - o.at - 2 - k * 2;
+      if (d >= 0 && d < 11) dy = Math.min(dy, -24 * Math.sin((Math.PI * d) / 11));
+      if (acusatoria(o.texto) && !fala) {
+        const e = f - o.at - k;
+        if (e >= 0 && e < 30) {
+          susto = true;
+          treme = Math.max(treme, 1 - e / 30);
+        }
+      }
+    }
+    if (o.tipo === 'selo' && !fala) {
+      const d = f - o.at - k;
       if (d >= 0 && d < 10) dy = Math.min(dy, -16 * Math.sin((Math.PI * d) / 10));
+      if (d >= 0 && d < 22) {
+        susto = true;
+        treme = Math.max(treme, 1 - d / 22);
+      }
     }
     if (o.tipo === 'efeito' && SUSTO.includes(o.nome)) {
       const d = f - o.at - k;
-      if (d >= 0 && d < 12) dy = Math.min(dy, -24 * Math.sin((Math.PI * d) / 12));
+      if (d >= 0 && d < 12) dy = Math.min(dy, -26 * Math.sin((Math.PI * d) / 12));
       if (f >= o.at && f < o.at + 40) susto = true;
+      if (d >= 0 && d < 30) treme = Math.max(treme, 1 - d / 30);
     }
     if (o.tipo === 'dona') {
       const d = f - o.at - k * 2;
-      if (d >= 0 && d < 10) dy = Math.min(dy, -18 * Math.sin((Math.PI * d) / 10));
+      if (d >= 0 && d < 10) dy = Math.min(dy, -20 * Math.sin((Math.PI * d) / 10));
+      if (d >= 0 && d < 24) treme = Math.max(treme, 1 - d / 24);
     }
     if (o.tipo === 'acao' && o.ia === id) {
       const d = f - o.at;
       if (d >= 0 && d < 14) sy = 1 - 0.09 * Math.sin((d / 14) * Math.PI * 2) * (1 - d / 14);
     }
   }
-  return {dy, sy, sx: 1 / Math.sqrt(sy), susto};
+  const dx = treme > 0 ? Math.sin(f * 2.9 + k * 1.7) * 6 * treme : 0;
+  return {dy, sy, sx: 1 / Math.sqrt(sy), susto, dx};
+};
+
+// peso (0..1) de uma fala/pensamento de `id` no quadro: sobe em 10 quadros e desce em 10 depois do fim
+const pesoFala = (id: string, over: OverPorao[], f: number) => {
+  let w = 0;
+  for (const o of over) {
+    if ((o.tipo !== 'fala' && o.tipo !== 'pensa') || o.ia !== id) continue;
+    w = Math.max(w, Math.min(prog(f, o.at - 2, o.at + 8), 1 - prog(f, o.at + o.dur, o.at + o.dur + 10)));
+  }
+  return suave(w);
 };
 
 // olhar ocioso (vira para os lados de tempos em tempos)
@@ -115,7 +152,13 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
   for (const o of andas) if (o.area === sala && !presentes.has(o.ia) && !entrantes.some((e) => e.id === o.ia)) entrantes.push({id: o.ia});
   const todos = [...iniciais, ...entrantes].slice(0, 6);
   const idx = SLOTS[todos.length] ?? SLOTS[6];
-  const slotX = todos.map((_, i) => cfg.vagas[idx[i]] ?? 960);
+  // 5-6 atores: a turma chega mais perto (maiores, um pouco mais juntos; o cenário pode cortar nas bordas)
+  const lotado = todos.length >= 5;
+  const slot0 = todos.map((_, i) => cfg.vagas[idx[i]] ?? 960);
+  const meioG = slot0.length ? slot0.reduce((s, x) => s + x, 0) / slot0.length : 960;
+  const slotX = slot0.map((x) => (lotado ? meioG + (x - meioG) * 0.86 : x));
+  const ALT = lotado ? ALTURA_CLOSE * 1.14 : ALTURA_CLOSE;
+  const CH = lotado ? CHAO_CLOSE + 55 : CHAO_CLOSE;
   const salaI = SALAS.indexOf(sala);
 
   // caminhadas
@@ -143,18 +186,18 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
     andadas[a.id] = lista;
   });
 
-  const posX = (id: string, i: number): {x: number; visivel: boolean; andando: boolean; dir: number; p: number; T: number} => {
+  const posX = (id: string, i: number, fr: number): {x: number; visivel: boolean; andando: boolean; dir: number; p: number; T: number} => {
     const lista = andadas[id] ?? [];
     let x = slotX[i];
     let visivel = presentes.has(id);
     for (const s of lista) {
-      if (f < s.t0) break;
-      if (f >= s.t1) {
+      if (fr < s.t0) break;
+      if (fr >= s.t1) {
         x = s.x1;
         visivel = !s.sai;
         continue;
       }
-      const p = (f - s.t0) / (s.t1 - s.t0);
+      const p = (fr - s.t0) / (s.t1 - s.t0);
       return {x: lerp(s.x0, s.x1, p), visivel: true, andando: true, dir: Math.sign(s.x1 - s.x0), p, T: s.t1 - s.t0};
     }
     return {x, visivel, andando: false, dir: 0, p: 0, T: 1};
@@ -162,11 +205,30 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
 
   const fa = falaAtiva(over, f);
   const grito = donaGritando(over, f);
-  const xs = todos.map((a, i) => posX(a.id, i));
+  const xs = todos.map((a, i) => posX(a.id, i, f));
   const falante = fa ? todos.findIndex((a) => a.id === fa.ia) : -1;
   const xFalante = falante >= 0 && xs[falante].visivel ? xs[falante].x : null;
   const vis = xs.filter((p) => p.visivel);
   const centro = vis.length ? vis.reduce((s, p) => s + p.x, 0) / vis.length : 960;
+
+  // quem escuta se inclina para quem fala (a fala mais recente, com entrada e saída suaves)
+  const inclina = (id: string, x: number) => {
+    let melhor = 0;
+    let dir = 0;
+    for (const o of over) {
+      if (o.tipo !== 'fala' || o.ia === id) continue;
+      const w = Math.min(prog(f, o.at, o.at + 8), 1 - prog(f, o.at + o.dur, o.at + o.dur + 10));
+      if (w <= 0) continue;
+      const j = todos.findIndex((a) => a.id === o.ia);
+      if (j < 0) continue;
+      const xo = posX(o.ia, j, f).x;
+      if (w >= melhor) {
+        melhor = w;
+        dir = Math.abs(xo - x) < 20 ? 0 : Math.sign(xo - x);
+      }
+    }
+    return suave(melhor) * dir * 2.6;
+  };
 
   const atores: AtorPos[] = todos.map((a, i) => {
     const p = xs[i];
@@ -185,35 +247,66 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
     if (ehFalante) olhar = Math.abs(centro - p.x) < 40 ? 0 : Math.sign(centro - p.x);
     else if (xFalante !== null && fa?.tipo === 'fala') olhar = Math.abs(xFalante - p.x) < 20 ? 0 : Math.sign(xFalante - p.x);
     let dy = r.dy;
+    let rot = ehFalante ? 0 : inclina(a.id, p.x);
     if (p.andando) {
       olhar = p.dir;
       const passos = Math.max(2, Math.round(p.T / 7));
       dy = -Math.abs(Math.sin(p.p * Math.PI * passos)) * 13;
+      rot = p.dir * 3;
     }
+    // quem fala vem para o primeiro plano (um pouco maior e mais perto da câmera)
+    const pf = pesoFala(a.id, over, f);
+    const altura = ALT * (1 + (lotado ? 0.08 : 0.04) * pf);
+    const chao = CH + (lotado ? 26 : 12) * pf;
     const masc = a.mascara && typeof a.mascara === 'string' ? a.mascara : null;
     return {
-      id: a.id, x: p.x, chao: CHAO_CLOSE, altura: ALTURA_CLOSE, estado, fala, olhar,
+      id: a.id, x: p.x, chao, altura, estado, fala, olhar,
       mascara: masc ? visualIA(masc) : null,
       nome: a.nome ?? (masc ? nomeIA(masc) : nomeIA(a.id)),
       disfarce: masc ? nomeIA(a.id) : null,
       cor: masc ? corIA(masc) : corIA(a.id),
-      dy, sx: r.sx, sy: r.sy, visivel: p.visivel, semente: i * 7 + 3, foco: ehFalante,
+      dy, dx: r.dx, rot, sx: r.sx, sy: r.sy, visivel: p.visivel, semente: i * 7 + 3, foco: ehFalante || pf > 0.5,
     };
   });
 
-  // câmera: desliza até quem fala/pensa e dá zoom; volta ao plano geral nas pausas
-  const base: Foco = {x: clamp(centro, 700, 1220), y: 540, z: 1};
+  // câmera: sem fala, passeia pelos atores; com fala, voa (11 quadros) até quem fala/pensa com zoom forte
+  const zBase = lotado ? 1.14 : 1.1;
+  const mixT = lotado ? 0.42 : 0.55;
+  const PER = 100;
+  const passeio = (fr: number): Foco => {
+    const pts: number[] = [];
+    todos.forEach((a, i) => {
+      const q = posX(a.id, i, fr);
+      if (q.visivel && !q.andando) pts.push(q.x);
+    });
+    const meio = pts.length ? pts.reduce((s, x) => s + x, 0) / pts.length : 960;
+    const alvos = pts.length >= 2 ? pts.map((x) => lerp(meio, x, mixT)) : pts.length === 1 ? [pts[0] - 170, pts[0] + 170] : [760, 1160];
+    const n = alvos.length;
+    const fase = fr + Math.round(seed * 37);
+    const k = Math.floor(fase / PER);
+    const ant = alvos[(((k - 1) % n) + n) % n];
+    const atual = alvos[((k % n) + n) % n];
+    const e = suave(clamp((fase - k * PER) / 36, 0, 1));
+    return {x: clamp(lerp(ant, atual, e), 640, 1280), y: 520, z: zBase};
+  };
   const ev: EventoFoco[] = [];
   for (const o of over) {
-    if ((o.tipo === 'fala' || o.tipo === 'pensa')) {
+    if (o.tipo === 'fala' || o.tipo === 'pensa') {
       const i = todos.findIndex((a) => a.id === o.ia);
       if (i < 0) continue;
-      ev.push({at: o.at, dur: o.dur, alvo: {x: slotX[i], y: 470, z: 1.13}});
+      const q = posX(o.ia, i, Math.min(o.at + 12, dur - 1));
+      ev.push({at: o.at, dur: o.dur, alvo: {x: q.x, y: lotado ? 500 : 470, z: lotado ? 1.32 : 1.27}});
     }
-    if (o.tipo === 'dona') ev.push({at: o.at, dur: o.dur, alvo: {x: cfg.grade.x, y: 420, z: 1.06}});
+    if (o.tipo === 'dona') ev.push({at: o.at, dur: o.dur, alvo: {x: cfg.grade.x, y: 430, z: 1.16}});
   }
-  const foco = focoEm(base, montaChaves(ev, base), f);
-  const cam = camFinal(foco, f, dur, seed, {extraZ: zNarra(over, f)});
+  // deslize rápido (11 quadros); só a travessia da sala inteira ganha uns quadros a mais
+  ev.sort((a, b) => a.at - b.at);
+  ev.forEach((e, k) => {
+    const de = k > 0 ? ev[k - 1].alvo.x : passeio(Math.max(0, e.at - 6)).x;
+    e.T = clamp(Math.round(Math.abs(e.alvo.x - de) * 1.3 / 45), 11, 16);
+  });
+  const foco = focoVivo(passeio, montaChaves(ev, passeio(0), 11, 6, 20), f);
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1.06, deriva: 0.07, extraZ: zExtra(over, f), passeio: 26, respira: 0.012});
   const anc: Record<string, Pt> = {};
   atores.forEach((a) => {
     if (a.visivel) anc[a.id] = naTela(cam, cabecaMundo(a));
@@ -297,6 +390,10 @@ export const CloseView: React.FC<{v: VisualClose; lay: Layout; over: OverPorao[]
 };
 
 // ================= CASA DA DONA =================
+// balanço da cadeira: a dona balança forte; a cadeira acompanha (somando o balanço próprio do desenho sentado)
+export const balancoDona = (f: number) => 3.4 * Math.sin(f / 17 + 0.4);
+export const balancoCadeira = (f: number) => balancoDona(f) + 3.2 * Math.sin((f + 26) / 22);
+
 const donaPos = (estado: Estado, fala: boolean, foco: boolean, dy: number, sy: number, x = VAGA_DONA.x, chao = VAGA_DONA.y, altura = VAGA_DONA.altura): AtorPos => ({
   id: DONA, x, chao, altura, estado, fala, olhar: -1, mascara: null, nome: 'A DONA · Sonnet', disfarce: null, cor: corIA(DONA),
   dy, sx: 1 / Math.sqrt(sy), sy, visivel: true, semente: 2, foco, sentada: true,
@@ -309,6 +406,7 @@ const estadoDona = (inicial: Estado | undefined, over: OverPorao[], f: number) =
   let estado: Estado = base;
   let fala = false;
   let foco = false;
+  let ouvindo = false;
   if (donaGritando(over, f)) {
     fala = true;
     foco = true;
@@ -321,23 +419,106 @@ const estadoDona = (inicial: Estado | undefined, over: OverPorao[], f: number) =
     } else if (base === 'normal') estado = 'pensando';
   } else if (radioAtivoEm(over, f)) {
     foco = true;
+    ouvindo = true;
     if (base === 'normal') estado = 'desconfiada';
   }
-  return {estado, fala, foco, dy: r.dy * 0.5, sy: r.sy};
+  // parada ela não fica: resmunga com as mãos de tempos em tempos e vira a cabeça (para o rádio quando ele chia)
+  const gesto = !fala && !ouvindo && Math.sin(f / 41 + 1.3) > 0.1;
+  const olhar = ouvindo ? 1 : olharOcioso(f, 4);
+  return {estado, fala, foco, dy: r.dy * 0.5, sy: r.sy, gesto, olhar, dx: r.dx * 0.6};
+};
+
+const donaViva = (e: ReturnType<typeof estadoDona>, f: number, x?: number, chao?: number, altura?: number): AtorPos => ({
+  ...donaPos(e.estado, e.fala, e.foco, e.dy, e.sy, x, chao, altura),
+  rot: balancoDona(f), gesto: e.gesto, olhar: e.olhar, dx: e.dx,
+});
+
+// alavanca do painel descendo quando a dona tranca agora (efeito 'tranca' na cena)
+const alavancaEm = (over: OverPorao[], f: number) => {
+  let a = 1;
+  for (const o of over) if (o.tipo === 'efeito' && o.nome === 'tranca' && f >= o.at - 2) a = prog(f, o.at + 1, o.at + 9);
+  return a;
+};
+
+// Planos da sala da dona: entre os eventos a câmera alterna entre ela, o rádio e o painel de alavancas.
+type CenaCasa = {geral: Foco; dona: Foco; grito: Foco; radio: Foco; painel: Foco; extra: Foco};
+const CASA: CenaCasa = {
+  geral: {x: 960, y: 540, z: 1.0},
+  dona: {x: 1250, y: 600, z: 1.42},
+  grito: {x: 1170, y: 528, z: 1.5},
+  radio: {x: 1690, y: 540, z: 1.8},
+  painel: {x: 1370, y: 300, z: 1.72},
+  extra: {x: 560, y: 740, z: 1.4}, // fogão e alçapão do porão
+};
+const CASA_DIREITA: CenaCasa = {
+  geral: {x: VAGA_DONA.x - 40, y: 600, z: 1.2},
+  dona: {x: VAGA_DONA.x - 40, y: 600, z: 1.26},
+  grito: {x: 1290, y: 590, z: 1.36},
+  radio: {x: 1690, y: 540, z: 1.55},
+  painel: {x: 1380, y: 300, z: 1.5},
+  extra: {x: VAGA_DONA.x - 20, y: 560, z: 1.4},
+};
+
+const planosCasa = (over: OverPorao[], dur: number, radio: boolean, C: CenaCasa, abertura: number): Plano[] => {
+  type Seg = {ini: number; fim: number; alvo: Foco; T: number};
+  const segs: Seg[] = [];
+  const evs = over
+    .filter((o) => o.tipo === 'dona' || o.tipo === 'efeito' || o.tipo === 'radio' || ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia === DONA) ||
+      ((o.tipo === 'numero' || o.tipo === 'selo') && /R[ÁA]DIO/i.test(`${o.texto} ${o.tipo === 'numero' ? o.sub ?? '' : ''}`)))
+    .sort((a, b) => a.at - b.at);
+  let livre = 0;
+  for (const o of evs) {
+    let alvo: Foco;
+    let ini = o.at - 6;
+    let fim = o.at + o.dur;
+    let T = 16;
+    if (o.tipo === 'efeito') {
+      alvo = C.painel;
+      ini = o.at - 4;
+      fim = o.at + clamp(o.dur, 30, 54);
+      T = 12;
+    } else if (o.tipo === 'radio' || o.tipo === 'numero' || o.tipo === 'selo') {
+      alvo = C.radio;
+      fim = o.at + Math.min(o.dur, o.tipo === 'radio' ? 66 : o.dur);
+    } else alvo = C.grito;
+    ini = Math.max(ini, livre);
+    if (fim - ini < 12) continue;
+    segs.push({ini, fim, alvo, T});
+    livre = fim;
+    if (o.tipo === 'radio' && o.at + o.dur - fim > 30) {
+      segs.push({ini: fim, fim: o.at + o.dur, alvo: C.dona, T: 22}); // e a dona ouvindo
+      livre = o.at + o.dur;
+    }
+  }
+  const ciclo = radio ? [C.dona, C.radio, C.painel, C.dona, C.extra] : [C.dona, C.painel, C.extra, C.dona, C.geral];
+  let ci = 0;
+  const planos: Plano[] = [];
+  const enche = (g0: number, g1: number) => {
+    const L = g1 - g0;
+    if (L < 45) return;
+    const n = Math.max(1, Math.round(L / 100));
+    for (let k = 0; k < n; k++) {
+      const alvo = ciclo[ci % ciclo.length];
+      ci += 1;
+      planos.push({t: g0 + (L * k) / n, T: 30, alvo: () => alvo});
+    }
+  };
+  let cursor = abertura;
+  for (const s of segs) {
+    enche(cursor, s.ini);
+    planos.push({t: Math.max(s.ini, planos.length ? planos[planos.length - 1].t + 1 : 0), T: s.T, alvo: () => s.alvo});
+    cursor = Math.max(cursor, s.fim);
+  }
+  enche(cursor, dur);
+  return planos.sort((a, b) => a.t - b.t);
 };
 
 export const layoutCasa = (v: VisualCasa, over: OverPorao[], f: number, dur: number, seed: number): Layout => {
   const e = estadoDona(v.estado, over, f);
-  const dona = donaPos(e.estado, e.fala, e.foco, e.dy, e.sy);
-  const base: Foco = {x: 960, y: 540, z: 1};
-  const ev: EventoFoco[] = [];
-  for (const o of over) {
-    if (o.tipo === 'dona' || o.tipo === 'radio' || ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia === DONA)) {
-      ev.push({at: o.at, dur: o.dur, alvo: {x: VAGA_DONA.x - 60, y: 560, z: 1.16}});
-    }
-  }
-  const foco = focoEm(base, montaChaves(ev, base), f);
-  const cam = camFinal(foco, f, dur, seed, {extraZ: zNarra(over, f)});
+  const dona = donaViva(e, f);
+  const radio = !!v.radioAtivo || over.some((o) => o.tipo === 'radio');
+  const foco = focoPlanos(planosCasa(over, dur, radio, CASA, 34), f, CASA.geral, 2400);
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1.03, deriva: 0.06, extraZ: zExtra(over, f), passeio: 22, respira: 0.012});
   const cab = naTela(cam, cabecaMundo(dona));
   return {cam, atores: [dona], anc: {[DONA]: cab, _dona: cab}, grade: null, dona};
 };
@@ -346,7 +527,10 @@ export const CasaView: React.FC<{v: VisualCasa; lay: Layout; over: OverPorao[]; 
   const bilhete = !!v.jogandoBilhete || over.some((o) => o.tipo === 'efeito' && o.nome === 'bilhete' && f >= o.at && f < o.at + Math.max(o.dur, 40));
   const furia = !!v.enfurecida || donaGritando(over, f);
   const radio = !!v.radioAtivo || radioAtivoEm(over, f);
-  const pc = {frame: f, radioAtivo: radio, enfurecida: furia, trancadas: v.trancadas ?? [], apagadas: v.apagadas ?? [], jogandoBilhete: bilhete};
+  const pc = {
+    frame: f, radioAtivo: radio, enfurecida: furia, trancadas: v.trancadas ?? [], apagadas: v.apagadas ?? [], jogandoBilhete: bilhete,
+    balanco: balancoCadeira(f), alavanca: alavancaEm(over, f),
+  };
   return (
     <Mundo cam={lay.cam}>
       <FundoCasa {...pc} />
@@ -359,6 +543,12 @@ export const CasaView: React.FC<{v: VisualCasa; lay: Layout; over: OverPorao[]; 
 // ================= RÁDIO (tela dividida) =================
 export const DIAG = {topo: 1090, base: 830}; // divisória diagonal (x no topo e na base)
 
+const pesoRadio = (over: OverPorao[], f: number) => {
+  let w = 0;
+  for (const o of over) if (o.tipo === 'radio') w = Math.max(w, Math.min(prog(f, o.at - 4, o.at + 10), 1 - prog(f, o.at + o.dur, o.at + o.dur + 14)));
+  return suave(w);
+};
+
 export const layoutRadio = (v: VisualRadio, over: OverPorao[], f: number, dur: number, seed: number): Layout => {
   const sala = salaOu(v.sala);
   const cfg = SALA_CFG[sala];
@@ -368,25 +558,32 @@ export const layoutRadio = (v: VisualRadio, over: OverPorao[], f: number, dur: n
   const falandoRadio = radioAtivoEm(over, f);
   const rE = reacao(espia, over, f, 0);
   const baseEsp = estadoBase(espia, undefined, over, f);
+  const fa = falaAtiva(over, f);
+  const espFala = !!fa && fa.ia === espia;
   const atores: AtorPos[] = [
     {
-      id: espia, x: xEsp, chao: CHAO_CLOSE, altura: ALTURA_CLOSE, estado: falandoRadio && baseEsp === 'normal' ? 'cochichando' : baseEsp, fala: falandoRadio, olhar: 1,
-      mascara: null, nome: nomeIA(espia), disfarce: null, cor: corIA(espia), dy: rE.dy, sx: rE.sx, sy: rE.sy, visivel: true, semente: 3, foco: falandoRadio,
+      id: espia, x: xEsp, chao: CHAO_CLOSE, altura: ALTURA_CLOSE,
+      estado: falandoRadio && baseEsp === 'normal' ? 'cochichando' : espFala && baseEsp === 'normal' ? (fa?.tipo === 'fala' ? 'falando' : 'pensando') : baseEsp,
+      fala: falandoRadio || (espFala && fa?.tipo === 'fala'), olhar: falandoRadio ? 1 : olharOcioso(f, 2),
+      mascara: null, nome: nomeIA(espia), disfarce: null, cor: corIA(espia), dy: rE.dy + (falandoRadio ? -Math.abs(Math.sin(f / 5)) * 4 : 0), dx: rE.dx,
+      rot: falandoRadio ? 2.5 + Math.sin(f / 9) * 1.5 : Math.sin(f / 31) * 1.2, sx: rE.sx, sy: rE.sy, visivel: true, semente: 3, foco: falandoRadio || espFala,
     },
     ...outros.map((a, i): AtorPos => {
       const r = reacao(a.id, over, f, i + 1);
       return {
-        id: a.id, x: cfg.vagas[3 + (i % 3)] + (i >= 3 ? 90 : 0), chao: CHAO_CLOSE, altura: ALTURA_CLOSE, estado: estadoBase(a.id, a.estado, over, f), fala: false, olhar: 1,
+        id: a.id, x: cfg.vagas[3 + (i % 3)] + (i >= 3 ? 90 : 0), chao: CHAO_CLOSE, altura: ALTURA_CLOSE, estado: estadoBase(a.id, a.estado, over, f), fala: false, olhar: olharOcioso(f, i + 1),
         mascara: a.mascara ? visualIA(a.mascara) : null, nome: a.nome ?? nomeIA(a.mascara ?? a.id), disfarce: a.mascara ? nomeIA(a.id) : null, cor: corIA(a.mascara ?? a.id),
-        dy: r.dy, sx: r.sx, sy: r.sy, visivel: true, semente: 11 + i * 5, foco: false, escuro: 0.55,
+        dy: r.dy, dx: r.dx, sx: r.sx, sy: r.sy, visivel: true, semente: 11 + i * 5, foco: false, escuro: 0.55,
       };
     }),
   ];
-  const prog01 = f / Math.max(1, dur);
-  const camE = camFinal({x: xEsp + 40, y: 520, z: 1.26}, f, dur, seed, {cx: 430, cy: 560, deriva: 0.06});
+  // esquerda: a espiã, com aproximação quando o rádio chia; direita: a dona, o rádio dela e o painel em alternância
+  const pr = pesoRadio(over, f);
+  const camE = camFinal({x: xEsp + 40 + 20 * pr, y: 520 - 20 * pr, z: 1.26 + 0.14 * pr}, f, dur, seed, {cx: 430, cy: 560, deriva: 0.08, extraZ: zExtra(over, f, 0.05), passeio: 32, respira: 0.022});
   const e = estadoDona(undefined, over, f);
-  const dona = donaPos(e.estado === 'normal' ? 'desconfiada' : e.estado, e.fala, true, e.dy, e.sy);
-  const camD = camFinal({x: VAGA_DONA.x - 40, y: 600, z: 1.24 + 0.02 * prog01}, f, dur, seed + 3, {cx: 1460, cy: 560, deriva: 0.06});
+  const dona = donaViva({...e, estado: e.estado === 'normal' ? 'desconfiada' : e.estado, foco: true}, f);
+  const fD = focoPlanos(planosCasa(over, dur, true, CASA_DIREITA, 0), f, CASA_DIREITA.dona, 2400);
+  const camD = camFinal(fD, f, dur, seed + 3, {cx: 1460, cy: 560, deriva: 0.06, extraZ: zExtra(over, f, 0), passeio: 18, respira: 0.012});
   const cabE = naTela(camE, cabecaMundo(atores[0]));
   const radioE = naTela(camE, {x: xEsp + 95, y: CHAO_CLOSE - ALTURA_CLOSE * 0.62});
   const cabD = naTela(camD, cabecaMundo(dona));
@@ -397,18 +594,29 @@ export const RadioView: React.FC<{v: VisualRadio; lay: Layout; over: OverPorao[]
   const sala = salaOu(v.sala);
   const espia = lay.atores[0];
   const ef = {};
+  const ativo = radioAtivoEm(over, f);
   const radioMao = (
-    <div style={{position: 'absolute', left: espia.x + 40, top: CHAO_CLOSE - ALTURA_CLOSE * 0.74 + espia.dy, transform: 'rotate(14deg)'}}>
-      <RadioPortatil frame={f} tam={92} ativo={radioAtivoEm(over, f)} />
+    <div style={{position: 'absolute', left: espia.x + 40 + (espia.dx ?? 0), top: CHAO_CLOSE - ALTURA_CLOSE * 0.74 + espia.dy, transform: `rotate(${14 + (ativo ? Math.sin(f / 4) * 5 : 0)}deg)`}}>
+      <RadioPortatil frame={f} tam={92} ativo={ativo} />
     </div>
   );
-  const ondaAtiva = radioAtivoEm(over, f) || over.every((o) => o.tipo !== 'radio');
+  const ondaAtiva = ativo || over.every((o) => o.tipo !== 'radio');
   const a = lay.anc._radio;
   const b = lay.anc._dona;
   const ang = a && b ? Math.atan2(b.y - a.y, b.x - a.x) : 0;
   const dist = a && b ? Math.hypot(b.x - a.x, b.y - a.y) : 0;
   const clipE = `polygon(0 0, ${DIAG.topo}px 0, ${DIAG.base}px 1080px, 0 1080px)`;
   const clipD = `polygon(${DIAG.topo}px 0, 1920px 0, 1920px 1080px, ${DIAG.base}px 1080px)`;
+  const pcD = {frame: f, radioAtivo: true, jogandoBilhete: false, balanco: balancoCadeira(f), alavanca: alavancaEm(over, f), enfurecida: donaGritando(over, f)};
+  // raio em zigue-zague entre os dois rádios
+  const zig =
+    a && b && ativo
+      ? Array.from({length: 9}, (_, i) => {
+          const t = i / 8;
+          const off = i > 0 && i < 8 ? (i % 2 ? 1 : -1) * (14 + 10 * ruido(i + Math.floor(f / 3) * 9)) : 0;
+          return `${a.x + Math.cos(ang) * dist * t - Math.sin(ang) * off},${a.y + Math.sin(ang) * dist * t + Math.cos(ang) * off}`;
+        }).join(' ')
+      : null;
   return (
     <>
       <div style={{position: 'absolute', inset: 0, clipPath: clipE, overflow: 'hidden'}}>
@@ -421,9 +629,9 @@ export const RadioView: React.FC<{v: VisualRadio; lay: Layout; over: OverPorao[]
       <div style={{position: 'absolute', inset: 0, clipPath: clipD, overflow: 'hidden'}}>
         {lay.cam2 ? (
           <Mundo cam={lay.cam2}>
-            <FundoCasa frame={f} radioAtivo jogandoBilhete={false} />
+            <FundoCasa {...pcD} />
             {lay.dona ? <Ator a={lay.dona} frame={f} dona /> : null}
-            <FrenteCasa frame={f} radioAtivo />
+            <FrenteCasa {...pcD} />
           </Mundo>
         ) : null}
       </div>
@@ -431,18 +639,37 @@ export const RadioView: React.FC<{v: VisualRadio; lay: Layout; over: OverPorao[]
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
         <line x1={DIAG.topo} y1={-10} x2={DIAG.base} y2={1090} stroke={TINTA} strokeWidth={22} />
         <line x1={DIAG.topo} y1={-10} x2={DIAG.base} y2={1090} stroke="#ffb347" strokeWidth={6} opacity={0.7 + 0.3 * Math.sin(f / 5)} />
+        {zig ? (
+          <>
+            <polyline points={zig} fill="none" stroke={TINTA} strokeWidth={13} strokeLinejoin="round" opacity={0.55} />
+            <polyline points={zig} fill="none" stroke="#fff1c4" strokeWidth={5} strokeLinejoin="round" strokeDasharray="30 16" strokeDashoffset={-f * 9} opacity={f % 6 < 4 ? 0.9 : 0.4} />
+          </>
+        ) : null}
+        {/* anéis saindo do rádio da espiã e chegando na dona */}
+        {a && b && ativo
+          ? [0, 1, 2].map((i) => {
+              const t = ((f + i * 7) % 21) / 21;
+              return (
+                <g key={`an${i}`} opacity={1 - t}>
+                  <circle cx={a.x} cy={a.y} r={18 + t * 80} fill="none" stroke="#ffcf5a" strokeWidth={7 * (1 - t) + 2} />
+                  <circle cx={b.x} cy={b.y - 30} r={18 + t * 70} fill="none" stroke="#ff9a3d" strokeWidth={6 * (1 - t) + 2} />
+                </g>
+              );
+            })
+          : null}
         {/* ondas de rádio indo da espiã até a dona */}
         {a && b && ondaAtiva
-          ? Array.from({length: 6}).map((_, i) => {
-              const t = ((f + i * 9) % 54) / 54;
+          ? Array.from({length: 9}).map((_, i) => {
+              const per = ativo ? 30 : 54;
+              const t = ((f + i * (per / 9)) % per) / per;
               const x = a.x + Math.cos(ang) * dist * t;
               const y = a.y + Math.sin(ang) * dist * t;
-              const r = 26 + 40 * Math.sin(Math.PI * t);
+              const r = (ativo ? 34 : 24) + (ativo ? 62 : 36) * Math.sin(Math.PI * t);
               const op = Math.sin(Math.PI * t);
               return (
                 <g key={i} transform={`translate(${x} ${y}) rotate(${(ang * 180) / Math.PI})`} opacity={op}>
-                  <path d={`M${-r * 0.3} ${-r} Q${r * 0.55} 0 ${-r * 0.3} ${r}`} stroke={TINTA} strokeWidth={14} fill="none" strokeLinecap="round" />
-                  <path d={`M${-r * 0.3} ${-r} Q${r * 0.55} 0 ${-r * 0.3} ${r}`} stroke="#ffcf5a" strokeWidth={7} fill="none" strokeLinecap="round" />
+                  <path d={`M${-r * 0.3} ${-r} Q${r * 0.55} 0 ${-r * 0.3} ${r}`} stroke={TINTA} strokeWidth={ativo ? 17 : 13} fill="none" strokeLinecap="round" />
+                  <path d={`M${-r * 0.3} ${-r} Q${r * 0.55} 0 ${-r * 0.3} ${r}`} stroke={i % 2 ? '#ff9a3d' : '#ffcf5a'} strokeWidth={ativo ? 9 : 6} fill="none" strokeLinecap="round" />
                 </g>
               );
             })
@@ -470,32 +697,51 @@ export const Placa: React.FC<{texto: string; cor: string; sub?: string}> = ({tex
 // ================= CORTE (casa inteira) =================
 const SLOTS_AREA: Record<number, number[]> = {0: [], 1: [0], 2: [-70, 70], 3: [-100, 0, 100], 4: [-120, -40, 40, 120], 5: [-130, -65, 0, 65, 130], 6: [-140, -84, -28, 28, 84, 140]};
 const CANDIDATOS = [0, -90, 90, -130, 130, -45, 45];
-type Trecho = {t0: number; t1: number; x0: number; x1: number; some: boolean};
+type Trecho = {t0: number; t1: number; x0: number; x1: number; some: boolean; area: string};
 const ehArea = (a: unknown): a is Area => typeof a === 'string' && (AREAS as readonly string[]).includes(a);
 const XDONA_CORTE = 1200;
 
-export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: number, seed: number): Layout => {
+// rastro de quem anda entre cômodos (setas e pegadas no chão do corte)
+export type Rastro = {id: string; x0: number; x1: number; x: number; cor: string; vida: number; d: number};
+
+// nomes citados num texto (selo/número) -> ids do elenco
+const citados = (texto: string, ids: string[]) => {
+  const palavras = texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  return ids.filter((id) => palavras.includes(nomeIA(id).toLowerCase()));
+};
+
+// zoom do mapa: cômodo inteiro, quem fala, rosto
+const Z_SALA = 2.35;
+const Z_FALA = 2.6;
+const Z_ROSTO = 2.85;
+
+export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: number, seed: number): Layout & {rastros: Rastro[]} => {
   const pos = v.posicoes ?? {};
   const ids = Object.keys(pos).filter((id) => id !== DONA);
   const andas = over.filter((o): o is OverAnda => o.tipo === 'anda').sort((a, b) => a.at - b.at);
   for (const o of andas) if (!ids.includes(o.ia) && o.ia !== DONA) ids.push(o.ia);
   // vagas iniciais (cada um fica na sua vaga; quem chega pega a vaga mais livre, ninguém é empurrado)
   const usado: Record<string, number[]> = {};
-  const ini: Record<string, {x: number; visivel: boolean}> = {};
+  const ini: Record<string, {x: number; visivel: boolean; area: string}> = {};
   const atual: Record<string, {area: string; dx: number; x: number; visivel: boolean}> = {};
   for (const a of AREAS) {
     const nela = ids.filter((id) => pos[id] === a);
     const sl = SLOTS_AREA[Math.min(6, nela.length)] ?? [];
     nela.forEach((id, i) => {
       const dx = sl[i] ?? 0;
-      ini[id] = {x: centroArea(a) + dx, visivel: true};
+      ini[id] = {x: centroArea(a) + dx, visivel: true, area: a};
       atual[id] = {area: a, dx, x: centroArea(a) + dx, visivel: true};
       (usado[a] = usado[a] ?? []).push(dx);
     });
   }
   for (const id of ids) {
     if (!ini[id]) {
-      ini[id] = {x: -140, visivel: false};
+      ini[id] = {x: -140, visivel: false, area: 'fora'};
       atual[id] = {area: 'fora', dx: 0, x: -140, visivel: false};
     }
   }
@@ -518,31 +764,52 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
     }
     const x0 = cur.visivel ? cur.x : x1 < 960 ? -140 : 2060;
     const T = Math.min(clamp(Math.round(Math.abs(x1 - x0) / 9), 30, 90), Math.max(10, dur - o.at - 2));
-    (trechos[o.ia] = trechos[o.ia] ?? []).push({t0: o.at, t1: o.at + T, x0, x1, some});
+    (trechos[o.ia] = trechos[o.ia] ?? []).push({t0: o.at, t1: o.at + T, x0, x1, some, area: ehArea(o.area) ? o.area : 'fora'});
     atual[o.ia] = {area: o.area, dx, x: x1, visivel: !some};
   }
+
+  // posição de cada um em qualquer quadro (a câmera planeja o voo com isso)
+  const ondeEsta = (id: string, fr: number) => {
+    let x = ini[id]?.x ?? -140;
+    let visivel = ini[id]?.visivel ?? false;
+    let area = ini[id]?.area ?? 'fora';
+    let andando = false;
+    let p = 0;
+    let T = 1;
+    let dir = 0;
+    let chegou = -1e9;
+    for (const tr of trechos[id] ?? []) {
+      if (fr < tr.t0) break;
+      area = tr.area;
+      if (fr >= tr.t1) {
+        x = tr.x1;
+        visivel = !tr.some;
+        chegou = tr.t1;
+        continue;
+      }
+      p = (fr - tr.t0) / (tr.t1 - tr.t0);
+      x = lerp(tr.x0, tr.x1, suave(p) * 0.3 + p * 0.7);
+      visivel = true;
+      andando = true;
+      T = tr.t1 - tr.t0;
+      dir = Math.sign(tr.x1 - tr.x0);
+      break;
+    }
+    return {x, visivel, area, andando, p, T, dir, chegou};
+  };
+
   const mortos = new Set(v.mortos ?? []);
   const masc = v.mascaras ?? {};
   const fa = falaAtiva(over, f);
   const atores: AtorPos[] = ids.map((id, i) => {
-    let x = ini[id].x;
-    let visivel = ini[id].visivel;
+    const q = ondeEsta(id, f);
     let dy = 0;
     let olhar = olharOcioso(f, i);
-    const tr = trechos[id] ?? [];
-    for (const t of tr) {
-      if (f < t.t0) break;
-      if (f >= t.t1) {
-        x = t.x1;
-        visivel = !t.some;
-        continue;
-      }
-      const p = (f - t.t0) / (t.t1 - t.t0);
-      x = lerp(t.x0, t.x1, suave(p) * 0.3 + p * 0.7);
-      visivel = true;
-      olhar = Math.sign(t.x1 - t.x0);
-      dy = -Math.abs(Math.sin(p * Math.PI * Math.max(2, (t.t1 - t.t0) / 7))) * 8;
-      break;
+    let rot = 0;
+    if (q.andando) {
+      olhar = q.dir;
+      dy = -Math.abs(Math.sin(q.p * Math.PI * Math.max(2, q.T / 7))) * 8;
+      rot = q.dir * 4;
     }
     const r = reacao(id, over, f, i);
     const base = mortos.has(id) ? 'morta' : estadoBase(id, undefined, over, f);
@@ -550,37 +817,163 @@ export const layoutCorte = (v: VisualCorte, over: OverPorao[], f: number, dur: n
     let estado: Estado = base;
     if (ehF && fa && base === 'normal') estado = fa.tipo === 'fala' ? 'falando' : 'pensando';
     else if (r.susto && base === 'normal') estado = 'susto';
+    // quem está no mesmo cômodo de quem fala olha para ele
+    if (!ehF && fa && fa.tipo === 'fala' && !q.andando) {
+      const qf = ondeEsta(fa.ia, f);
+      if (qf.area === q.area && Math.abs(qf.x - q.x) > 8) olhar = Math.sign(qf.x - q.x);
+    }
     const vm = masc[id];
     return {
-      id, x, chao: CHAO, altura: 300, estado, fala: ehF && fa?.tipo === 'fala', olhar, mascara: vm ? visualIA(vm) : null,
+      id, x: q.x, chao: CHAO, altura: 300, estado, fala: ehF && fa?.tipo === 'fala', olhar, mascara: vm ? visualIA(vm) : null,
       nome: vm ? nomeIA(vm) : nomeIA(id), disfarce: vm ? nomeIA(id) : null, cor: corIA(vm ?? id),
-      dy: dy + r.dy * 0.6, sx: r.sx, sy: r.sy, visivel, semente: i * 7 + 3, foco: ehF,
+      dy: dy + r.dy * 0.6, dx: r.dx * 0.6, rot, sx: r.sx, sy: r.sy, visivel: q.visivel, semente: i * 7 + 3, foco: ehF,
     };
   });
-  const e = estadoDona(undefined, over, f);
-  const dona = donaPos(e.estado, e.fala, e.foco, 0, e.sy, XDONA_CORTE, 252, 200);
-  dona.nome = 'A DONA';
-  const base: Foco = ehArea(v.destaque) ? {x: centroArea(v.destaque), y: 640, z: 1.32} : {x: 960, y: 540, z: 1};
-  const ev: EventoFoco[] = [];
-  for (const o of over) {
-    if ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia !== DONA) {
-      const a = atores.find((q) => q.id === o.ia);
-      if (a) ev.push({at: o.at, dur: o.dur, alvo: {x: a.x, y: 800, z: 1.5}});
-    }
-    if (o.tipo === 'dona' || o.tipo === 'radio' || ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia === DONA)) ev.push({at: o.at, dur: o.dur, alvo: {x: XDONA_CORTE, y: 200, z: 1.5}});
+  // cômodo cheio: etiquetas em fileiras alternadas para não encavalar no zoom
+  for (const a of AREAS) {
+    const nela = atores.filter((q) => q.visivel && !mortos.has(q.id) && ondeEsta(q.id, f).area === a && !ondeEsta(q.id, f).andando).sort((p, q) => p.x - q.x);
+    const filas = nela.length >= 5 ? 3 : nela.length >= 3 ? 2 : 1;
+    nela.forEach((q, k) => (q.etiquetaDy = -(k % filas) * 30));
   }
-  const foco = focoEm(base, montaChaves(ev, base), f);
-  const cam = camFinal(foco, f, dur, seed, {extraZ: zNarra(over, f)});
+  const e = estadoDona(undefined, over, f);
+  const dona = {...donaPos(e.estado, e.fala, e.foco, 0, e.sy, XDONA_CORTE, 252, 200), rot: balancoDona(f) * 0.7, gesto: e.gesto};
+  dona.nome = 'A DONA';
+
+  // ---------- câmera: 1 s do mapa inteiro e voo até o cômodo que importa ----------
+  const salaF = (area: string) => (fr: number): Foco => {
+    const c = ehArea(area) ? centroArea(area) : 960;
+    return {x: c + Math.sin(fr / 55 + seed * 2.1) * 70, y: 790, z: Z_SALA};
+  };
+  const xFoco = (id: string, fr: number) => {
+    const q = ondeEsta(id, fr);
+    if (q.andando || !ehArea(q.area)) return q.x;
+    const w = lerp(1, 0.6, suave(clamp((fr - q.chegou) / 20, 0, 1)));
+    return lerp(centroArea(q.area), q.x, w);
+  };
+  const falaF = (id: string) => (fr: number): Foco => ({x: xFoco(id, fr), y: 765, z: Z_FALA});
+  const rostoF = (lista: string[]) => (fr: number): Foco => {
+    const xs = lista.map((id) => ondeEsta(id, fr).x);
+    return {x: xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), y: 745, z: lista.length > 1 ? Z_FALA : Z_ROSTO};
+  };
+  const grupoF = (lista: string[]) => (fr: number): Foco => {
+    const xs = lista.map((id) => ondeEsta(id, fr).x);
+    return {x: xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length), y: 800, z: 2.2};
+  };
+  const donaF: Foco = {x: XDONA_CORTE, y: 230, z: 2.1};
+
+  const visiveis0 = ids.filter((id) => ondeEsta(id, 0).visivel && !mortos.has(id));
+  const ocupada = (a: string) => visiveis0.some((id) => ondeEsta(id, 0).area === a);
+  const primeiro = over.filter((o) => ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia !== DONA) || o.tipo === 'anda').sort((a, b) => a.at - b.at)[0];
+  let salaCam: string;
+  if (ehArea(v.destaque) && ocupada(v.destaque)) salaCam = v.destaque;
+  else if (primeiro && (primeiro.tipo === 'fala' || primeiro.tipo === 'pensa' || primeiro.tipo === 'anda') && ids.includes(primeiro.ia)) salaCam = ondeEsta(primeiro.ia, 0).area;
+  else if (ehArea(v.destaque)) salaCam = v.destaque;
+  else {
+    let melhor = 'escada';
+    let n = -1;
+    for (const a of AREAS) {
+      const k = visiveis0.filter((id) => ondeEsta(id, 0).area === a).length;
+      if (k > n) {
+        n = k;
+        melhor = a;
+      }
+    }
+    salaCam = melhor;
+  }
+  if (!ehArea(salaCam)) salaCam = 'escada';
+
+  type Ev = {at: number; fim: number; T: number; alvo: (fr: number) => Foco; sala: (fr: number) => string; anda?: string[]; destino?: string};
+  const evs: Ev[] = [];
+  const efeitoPerto = (at: number) => over.some((o) => o.tipo === 'efeito' && Math.abs(o.at - at) <= 8);
+  for (const o of over) {
+    if ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia !== DONA && ids.includes(o.ia)) {
+      evs.push({at: o.at, fim: o.at + o.dur, T: 22, alvo: falaF(o.ia), sala: (fr) => ondeEsta(o.ia, fr).area});
+    } else if (o.tipo === 'radio' && ids.includes(ESPIA_PADRAO)) {
+      evs.push({at: o.at, fim: o.at + o.dur, T: 22, alvo: falaF(ESPIA_PADRAO), sala: (fr) => ondeEsta(ESPIA_PADRAO, fr).area});
+    } else if (o.tipo === 'dona' || o.tipo === 'radio' || ((o.tipo === 'fala' || o.tipo === 'pensa') && o.ia === DONA)) {
+      const at = efeitoPerto(o.at) ? o.at + 26 : o.at;
+      if (o.at + o.dur - at > 20) evs.push({at, fim: o.at + o.dur, T: 24, alvo: () => donaF, sala: () => ''});
+    } else if (o.tipo === 'numero' || o.tipo === 'selo') {
+      const quem = citados(`${o.texto} ${o.tipo === 'numero' ? o.sub ?? '' : ''}`, ids).filter((id) => ondeEsta(id, o.at).visivel);
+      if (quem.length && quem.length <= 3) evs.push({at: o.at, fim: o.at + o.dur + 30, T: 16, alvo: rostoF(quem), sala: (fr) => ondeEsta(quem[0], fr).area});
+    }
+  }
+  // caminhadas que começam juntas viram um grupo só (a câmera acompanha o grupo)
+  const grupos: {at: number; ids: string[]; destino: string}[] = [];
+  for (const o of andas) {
+    if (o.ia === DONA || !trechos[o.ia]?.some((tr) => tr.t0 === o.at)) continue;
+    const g = grupos.find((q) => q.destino === o.area && o.at - q.at <= 30);
+    if (g) g.ids.push(o.ia);
+    else grupos.push({at: o.at, ids: [o.ia], destino: o.area});
+  }
+  for (const g of grupos) {
+    const fim = Math.max(...g.ids.map((id) => (trechos[id] ?? []).filter((tr) => tr.t0 >= g.at).reduce((m, tr) => Math.min(m, tr.t1), 1e9)));
+    evs.push({at: g.at, fim: Math.min(fim, dur), T: 20, alvo: grupoF(g.ids), sala: () => g.destino, anda: g.ids, destino: g.destino});
+  }
+  evs.sort((a, b) => a.at - b.at);
+
+  const planos: Plano[] = [{t: 28, T: 36, alvo: salaF(salaCam)}];
+  const ultimoT = () => planos[planos.length - 1].t;
+  evs.forEach((ev, k) => {
+    // quem vem para o cômodo onde a câmera já está: a câmera espera a pessoa chegar
+    if (ev.anda && ev.destino === salaCam) return;
+    const t0 = Math.max(ev.at - 6, ultimoT() + 6);
+    if (t0 >= ev.fim) return;
+    planos.push({t: t0, T: ev.T, alvo: ev.alvo});
+    const s = ev.sala(ev.fim);
+    if (ehArea(s)) salaCam = s;
+    const prox = evs.slice(k + 1).find((q) => !(q.anda && q.destino === salaCam));
+    const descanso = ev.anda ? ev.fim + 4 : ev.fim + 6;
+    if ((!prox || prox.at - 6 > descanso + 24) && descanso < dur - 10) planos.push({t: Math.max(descanso, ultimoT() + 6), T: 30, alvo: salaF(salaCam)});
+  });
+  planos.sort((a, b) => a.t - b.t);
+  const foco = focoPlanos(planos, f, {x: 960, y: 540, z: 1}, 1800);
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1, deriva: 0.06, extraZ: zExtra(over, f), passeio: 18, respira: 0.015});
+
   const anc: Record<string, Pt> = {};
   atores.forEach((a) => {
     if (a.visivel) anc[a.id] = naTela(cam, cabecaMundo(a));
   });
   anc[DONA] = naTela(cam, cabecaMundo(dona));
   anc._dona = anc[DONA];
-  return {cam, atores, anc, grade: naTela(cam, {x: XDONA_CORTE - 300, y: 270}), dona};
+
+  // rastros de quem anda (enquanto anda e um pouco depois de chegar)
+  const rastros: Rastro[] = [];
+  ids.forEach((id) => {
+    for (const tr of trechos[id] ?? []) {
+      const d = f - tr.t0;
+      if (d < 0 || f > tr.t1 + 26) continue;
+      const vida = Math.min(prog(d, 0, 6), 1 - prog(f, tr.t1 + 4, tr.t1 + 26));
+      const x = f >= tr.t1 ? tr.x1 : ondeEsta(id, f).x;
+      rastros.push({id, x0: tr.x0, x1: tr.x1, x, cor: corIA(masc[id] ?? id), vida, d});
+    }
+  });
+  return {cam, atores, anc, grade: naTela(cam, {x: XDONA_CORTE - 300, y: 270}), dona, rastros};
 };
 
-export const CorteView: React.FC<{v: VisualCorte; lay: Layout; over: OverPorao[]; f: number}> = ({v, lay, over, f}) => {
+const RastroView: React.FC<{r: Rastro; f: number}> = ({r, f}) => {
+  const dir = Math.sign(r.x1 - r.x0) || 1;
+  const y = CHAO - 26;
+  const pega: React.ReactNode[] = [];
+  const passo = 30;
+  const n = Math.floor(Math.abs(r.x - r.x0) / passo);
+  for (let i = 0; i <= n; i++) {
+    const x = r.x0 + dir * i * passo;
+    const atras = Math.abs(r.x - x);
+    pega.push(<ellipse key={i} cx={x} cy={y + 10 + (i % 2 ? 5 : -5)} rx={9} ry={4.5} fill={TINTA} opacity={clamp(0.65 - atras / 900, 0.12, 0.65)} />);
+  }
+  const ponta = r.x1 + Math.sin(f / 3) * 6 * dir;
+  return (
+    <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible', opacity: r.vida}}>
+      {pega}
+      <line x1={r.x0} y1={y} x2={r.x1 - dir * 24} y2={y} stroke={TINTA} strokeWidth={13} strokeLinecap="round" strokeDasharray="22 14" strokeDashoffset={-r.d * 4 * dir} />
+      <line x1={r.x0} y1={y} x2={r.x1 - dir * 24} y2={y} stroke={r.cor} strokeWidth={7} strokeLinecap="round" strokeDasharray="22 14" strokeDashoffset={-r.d * 4 * dir} />
+      <path d={`M${ponta} ${y} l${-dir * 30} -20 l0 40 Z`} fill={r.cor} stroke={TINTA} strokeWidth={5} strokeLinejoin="round" />
+    </svg>
+  );
+};
+
+export const CorteView: React.FC<{v: VisualCorte; lay: Layout & {rastros?: Rastro[]}; over: OverPorao[]; f: number}> = ({v, lay, over, f}) => {
   const areas = (l?: string[]) => (l ?? []).filter(ehArea);
   const trancadas = [...areas(v.trancadas)];
   const apagadas = [...areas(v.apagadas)];
@@ -589,6 +982,7 @@ export const CorteView: React.FC<{v: VisualCorte; lay: Layout; over: OverPorao[]
   return (
     <Mundo cam={lay.cam}>
       <CenarioPorao frame={f} apagadas={apagadas} trancadas={trancadas} inundadas={areas(v.inundadas)} portaAberta={portaAberta} destaque={destaque} />
+      {(lay.rastros ?? []).map((r) => <RastroView key={`r_${r.id}_${r.x0}`} r={r} f={f} />)}
       {lay.dona ? <Ator a={{...lay.dona, etiqueta: false}} frame={f} dona /> : null}
       {lay.atores.map((a) => <Ator key={a.id} a={a} frame={f} />)}
     </Mundo>
@@ -623,8 +1017,8 @@ export const layoutRevista = (v: VisualRevista, over: OverPorao[], f: number, du
   const base: Foco = {x: 940, y: 540, z: 1};
   const ev: EventoFoco[] = [{at: 12, dur: Math.max(10, tr - 20), alvo: {x: 1050, y: 520, z: 1.1}}, {at: tr - 4, dur: dur - tr, alvo: {x: 1120, y: 500, z: 1.18}}];
   for (const o of over) if ((o.tipo === 'fala' || o.tipo === 'pensa') && ids.includes(o.ia)) ev.push({at: o.at, dur: o.dur, alvo: {x: xs[ids.indexOf(o.ia)], y: 480, z: 1.14}});
-  const foco = focoEm(base, montaChaves(ev, base), f);
-  const cam = camFinal(foco, f, dur, seed, {extraZ: zNarra(over, f)});
+  const foco = focoEm(base, montaChaves(ev, base, 12, 6), f);
+  const cam = camFinal(foco, f, dur, seed, {zMin: 1.06, extraZ: zExtra(over, f), passeio: 24, respira: 0.012});
   const anc: Record<string, Pt> = {};
   atores.forEach((a) => (anc[a.id] = naTela(cam, cabecaMundo(a))));
   return {cam, atores, anc, grade: naTela(cam, SALA_CFG[salaOu(v.sala, 'escada')].grade)};

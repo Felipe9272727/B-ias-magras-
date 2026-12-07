@@ -8,7 +8,7 @@ import {AbsoluteFill, continueRender, delayRender, Sequence, staticFile, useCurr
 import {fontsReady} from '../fonts';
 import {centroArea} from './CenarioPorao';
 import {PORTA_ESCADA} from './SalaEscada';
-import {naTela} from './AtoresPorao';
+import {naTela, zKick} from './AtoresPorao';
 import {
   CasaView, CloseView, CorteView, Layout, layoutCasa, layoutClose, layoutCorte, layoutRadio, layoutRevista, RadioView, RevistaView, salaOu, SALA_CFG,
 } from './CenasPorao';
@@ -81,6 +81,8 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
   const seed = idx * 1.37 + 0.5;
   const lay = calcLayout(c, over, f, dur, seed);
   const tremor = tremorCena(over, f);
+  // cenas sem câmera própria (encenação, eleição, placar, título) também levam o "kick" de selo/número/efeito
+  const kick = lay ? 1 : zKick(over, f);
   const temHud = !!c.hud && !c.hud.esconder;
 
   // caixas ocupadas por selo/meme durante a vida de um overlay
@@ -208,7 +210,7 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
 
   return (
     <AbsoluteFill style={{background: '#0b0604', overflow: 'hidden'}}>
-      <AbsoluteFill style={{transform: `translate(${tremor.x}px, ${tremor.y}px)`}}>{visual}</AbsoluteFill>
+      <AbsoluteFill style={{transform: `translate(${tremor.x}px, ${tremor.y}px) scale(${kick})`}}>{visual}</AbsoluteFill>
       {camadas}
       {destaques}
       {topo}
