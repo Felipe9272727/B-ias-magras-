@@ -49,10 +49,19 @@ CENAS = [cena('a1_abertura', 3, {...visual...}, [...itens...], musica='darkest-c
   `atores`: lista de `{id, estado?, mascara?: id_da_vitima, nome?: 'nome exibido'}` (até 6),
   `efeitos`: `{apagada?, inundada?, trancada?, armadilha?, bilhete?, digito?: '5', portaAberta?, codigo?: '5260', passaram?: n, alarme?}`,
   `corpo?: id` (corpo escondido no esconderijo, só os pés). A câmera vai sozinha em quem fala/pensa.
-- `casa` — sala da dona lá em cima. Campos: `radioAtivo?`, `enfurecida?`, `trancadas?: [areas]`, `apagadas?: [areas]`, `jogandoBilhete?`, `estado?` (da Sonnet).
+- `casa` — sala da dona lá em cima. Campos: `radioAtivo?`, `enfurecida?`, `trancadas?: [areas]`, `apagadas?: [areas]`,
+  `armadas?: [areas]` (v4: alavanca até o meio, luz amarela e carimbo ARMADA no painel; anima no `efeito` 'armadilha' da cena;
+  a de `trancadas` desce no `efeito` 'tranca'), `jogandoBilhete?`, `estado?` (da Sonnet).
 - `radio` — tela dividida: à esquerda a espiã escondida falando no rádio (close do cômodo dela), à direita a dona ouvindo.
   Campos: `sala` (onde a espiã está), `atores` (quem mais está na sala, de costas/distraídos).
 - `corte` — a casa inteira em corte (mapa). Campos: `posicoes: {id: area}`, `destaque?: area`, `trancadas?`, `apagadas?`, `inundadas?`, `portaAberta?`, `mascaras?: {traidora: vitima}`, `mortos?: [id]`.
+  v4: `efeito` 'tranca' no mapa tranca o cômodo em `destaque` a partir do efeito; `radio` leva a câmera ao espião.
+- Rádio fora da tela dividida (v4): o item `radio` funciona em qualquer visual (balão de rádio + voz). No `close`, se o espião
+  estiver na sala, a câmera fecha nele e ele fica `cochichando` enquanto o rádio fala.
+- `close` do pé da escada com `efeitos.codigo`: um `selo` que começa com aspas e cita um dígito do código (ex.: `"ESSE 0 PODE
+  SER ISCA"`) leva a câmera ao cadeado e faz esse dígito piscar. Com `efeitos.digito`, ninguém fica parado na frente do número.
+- `eleicao` (v4): os votos caem um a um com "+1" e a câmera fecha na coroa no fim; uma `fala` na eleição sai no canto de
+  cima à esquerda (sem cobrir as urnas). `placar`: os prêmios só abrem depois do `numero` da cena, em grade 2x2.
 - `encenacao` — regras encenadas (curtas, visuais). Campo `passo`: 'trancadas' (6 acordam no porão) | 'dona' (dona cega lá em cima) |
   'espia' (rádio escondido) | 'traidora' (mata e troca de rosto) | 'mentira' (a mentira do narrador: "a dona faz gente sumir") |
   'porta' (4 dígitos, só 4 passam) | 'lider' (líder revista a cada 8 rodadas) | 'acoes' (3 ações por dia).

@@ -11,6 +11,8 @@ export type PropsCasa = {
   enfurecida?: boolean;
   balanco?: number; // ângulo (graus) da cadeira de balanço; sem isso, balanço suave padrão
   alavanca?: number; // 0..1: alavancas das áreas trancadas descendo agora (1 = já trancadas)
+  armadas?: string[]; // áreas com armadilha: alavanca até o meio, luz amarela piscando e plaquinha ARMADA
+  arma?: number; // 0..1: alavancas das áreas armadas indo para o meio agora (1 = já armadas)
 };
 
 // Onde a dona fica: sentada na cadeira de balanço (x = centro, y = chão sob a cadeira, altura = da pessoa sentada)
@@ -153,7 +155,9 @@ const Cuco: React.FC<{frame: number}> = ({frame}) => {
   );
 };
 
-const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; furia: boolean; alavanca?: number}> = ({frame, trancadas, apagadas, furia, alavanca = 1}) => (
+const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; furia: boolean; alavanca?: number; armadas?: string[]; arma?: number}> = ({
+  frame, trancadas, apagadas, furia, alavanca = 1, armadas = [], arma = 1,
+}) => (
   <g>
     <rect x={1160} y={110} width={420} height={330} rx={14} fill="#5b3a22" stroke={TRACO} strokeWidth={LINHA} />
     <rect x={1175} y={125} width={390} height={300} rx={8} fill="#3d2a1c" stroke={TRACO} strokeWidth={3} />
@@ -162,13 +166,16 @@ const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; 
     {AREAS.map((a, i) => {
       const x = 1215 + i * 77;
       const tr0 = trancadas.includes(a);
-      const desce = tr0 ? Math.max(0, Math.min(1, alavanca)) : 0;
+      const ar0 = !tr0 && armadas.includes(a);
+      const pa = ar0 ? Math.max(0, Math.min(1, arma)) : 0;
+      const desce = tr0 ? Math.max(0, Math.min(1, alavanca)) : ar0 ? 0.5 * pa : 0;
       const tr = tr0 && desce > 0.55;
+      const ar = ar0 && pa > 0.55;
       const ap = apagadas.includes(a);
       const yAl = 262 + (365 - 262) * desce;
-      const luz = tr ? '#e02020' : ap ? '#2a2a2a' : '#46d36a';
-      const brilha = tr || !ap;
-      const piscar = tr ? 0.75 + 0.25 * Math.sin(frame / 4 + i) : 1;
+      const luz = tr ? '#e02020' : ar ? '#facc15' : ap ? '#2a2a2a' : '#46d36a';
+      const brilha = tr || ar || !ap;
+      const piscar = tr ? 0.75 + 0.25 * Math.sin(frame / 4 + i) : ar ? 0.55 + 0.45 * Math.sin(frame / 2.5 + i) : 1;
       return (
         <g key={a}>
           <rect x={x - 33} y={140} width={66} height={38} rx={5} fill="#f3e6c4" stroke={TRACO} strokeWidth={3} />
@@ -180,10 +187,17 @@ const Painel: React.FC<{frame: number; trancadas: string[]; apagadas: string[]; 
           {/* alavanca: cima = livre, baixo = trancado */}
           <g>
             <line x1={x} y1={315} x2={x} y2={yAl} stroke="#9aa0ab" strokeWidth={9} strokeLinecap="round" />
-            <circle cx={x} cy={yAl + (yAl > 315 ? 7 : -7)} r={14} fill={tr ? '#c42020' : '#d8a21e'} stroke={TRACO} strokeWidth={4} />
-            {desce > 0 && desce < 1 ? <circle cx={x} cy={yAl} r={30} fill="none" stroke="#fff1c4" strokeWidth={5} opacity={1 - desce} /> : null}
+            <circle cx={x} cy={yAl + (yAl > 315 ? 7 : -7)} r={14} fill={tr ? '#c42020' : ar ? '#f59e0b' : '#d8a21e'} stroke={TRACO} strokeWidth={4} />
+            {tr0 && desce > 0 && desce < 1 ? <circle cx={x} cy={yAl} r={30} fill="none" stroke="#fff1c4" strokeWidth={5} opacity={1 - desce} /> : null}
+            {ar0 && pa > 0 && pa < 1 ? <circle cx={x} cy={yAl} r={30} fill="none" stroke="#fde047" strokeWidth={5} opacity={1 - pa} /> : null}
             <circle cx={x} cy={315} r={9} fill="#4b4f58" stroke={TRACO} strokeWidth={3} />
           </g>
+          {ar ? (
+            <g transform={`translate(${x} 234) rotate(-7)`}>
+              <rect x={-36} y={-13} width={72} height={26} rx={5} fill="#facc15" stroke={TRACO} strokeWidth={3} />
+              <text x={0} y={7} textAnchor="middle" fontFamily="Bangers" fontSize={19} fill={TRACO} letterSpacing={1}>ARMADA</text>
+            </g>
+          ) : null}
         </g>
       );
     })}
@@ -321,7 +335,7 @@ const Alcapao: React.FC<{frame: number; bilhete: boolean}> = ({frame, bilhete}) 
   </g>
 );
 
-export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, trancadas = [], apagadas = [], jogandoBilhete = false, enfurecida = false, balanco, alavanca}) => {
+export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, trancadas = [], apagadas = [], jogandoBilhete = false, enfurecida = false, balanco, alavanca, armadas = [], arma}) => {
   const bal = balanco ?? Math.sin(frame / 22) * 2.2;
   const f = chama(frame, 5);
   const furia = enfurecida;
@@ -356,7 +370,7 @@ export const FundoCasa: React.FC<PropsCasa> = ({frame, radioAtivo = false, tranc
       <Retrato x={780} y={190} rot={-6 + tremor * 0.3} />
       <Retrato x={1620} y={110} rot={4} w={120} h={150} />
       <Cuco frame={frame} />
-      <Painel frame={frame} trancadas={trancadas} apagadas={apagadas} furia={furia} alavanca={alavanca} />
+      <Painel frame={frame} trancadas={trancadas} apagadas={apagadas} furia={furia} alavanca={alavanca} armadas={armadas} arma={arma} />
       {/* calendário e rabisco (easter egg) */}
       <rect x={880} y={500} width={90} height={110} rx={4} fill="#f3e6c4" stroke={TRACO} strokeWidth={4} />
       <rect x={880} y={500} width={90} height={28} fill="#b02a2a" stroke={TRACO} strokeWidth={4} />

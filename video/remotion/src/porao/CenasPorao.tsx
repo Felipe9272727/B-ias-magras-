@@ -142,6 +142,20 @@ const olharOcioso = (f: number, i: number) => {
 // ================= CLOSE =================
 type Andada = {t0: number; t1: number; x0: number; x1: number; sai: boolean};
 
+// selo-citação (começa com aspas) que cita um dígito do código num close do pé da escada com o cadeado fechado:
+// devolve a posição do dígito no cadeado (para a câmera ir até ele e ele piscar), ou -1
+export const realceCodigo = (v: VisualClose, o: OverPorao): number => {
+  const cod = v.efeitos?.codigo;
+  if (o.tipo !== 'selo' || v.sala !== 'escada' || !cod || v.efeitos?.portaAberta || !/^["“]/.test(o.texto)) return -1;
+  const m = o.texto.match(/(?:^|[^0-9])([0-9])(?![0-9])/);
+  return m ? cod.indexOf(m[1]) : -1;
+};
+const realceAtivo = (v: VisualClose, over: OverPorao[], f: number) => {
+  let r = -1;
+  for (const o of over) if (f >= o.at && f < o.at + o.dur + 18 && realceCodigo(v, o) >= 0) r = realceCodigo(v, o);
+  return r;
+};
+
 export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: number, seed: number): Layout => {
   const sala = salaOu(v.sala);
   const cfg = SALA_CFG[sala];
@@ -154,7 +168,16 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
   const idx = SLOTS[todos.length] ?? SLOTS[6];
   // 5-6 atores: a turma chega mais perto (maiores, um pouco mais juntos; o cenário pode cortar nas bordas)
   const lotado = todos.length >= 5;
-  const slot0 = todos.map((_, i) => cfg.vagas[idx[i]] ?? 960);
+  // com o número da sala à vista (efeitos.digito), ninguém fica parado na frente dele
+  const idxV = [...idx];
+  if (v.efeitos?.digito) {
+    idxV.forEach((k, i) => {
+      if (Math.abs((cfg.vagas[k] ?? 960) - cfg.pista.x) >= 160) return;
+      const alt = [k + 1, k - 1, k + 2, k - 2].find((q) => q >= 0 && q < cfg.vagas.length && !idxV.includes(q) && Math.abs(cfg.vagas[q] - cfg.pista.x) >= 160);
+      if (alt !== undefined) idxV[i] = alt;
+    });
+  }
+  const slot0 = todos.map((_, i) => cfg.vagas[idxV[i]] ?? 960);
   const meioG = slot0.length ? slot0.reduce((s, x) => s + x, 0) / slot0.length : 960;
   const slotX = slot0.map((x) => (lotado ? meioG + (x - meioG) * 0.86 : x));
   const ALT = lotado ? ALTURA_CLOSE * 1.14 : ALTURA_CLOSE;
@@ -243,6 +266,7 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
         if (base === 'normal') estado = 'falando';
       } else if (base === 'normal') estado = 'pensando';
     } else if ((r.susto || grito) && base === 'normal') estado = 'susto';
+    else if (a.id === ESPIA_PADRAO && base === 'normal' && radioAtivoEm(over, f)) estado = 'cochichando';
     let olhar = olharOcioso(f, i);
     if (ehFalante) olhar = Math.abs(centro - p.x) < 40 ? 0 : Math.sign(centro - p.x);
     else if (xFalante !== null && fa?.tipo === 'fala') olhar = Math.abs(xFalante - p.x) < 20 ? 0 : Math.sign(xFalante - p.x);
@@ -298,6 +322,16 @@ export const layoutClose = (v: VisualClose, over: OverPorao[], f: number, dur: n
       ev.push({at: o.at, dur: o.dur, alvo: {x: q.x, y: lotado ? 500 : 470, z: lotado ? 1.32 : 1.27}});
     }
     if (o.tipo === 'dona') ev.push({at: o.at, dur: o.dur, alvo: {x: cfg.grade.x, y: 430, z: 1.16}});
+    // rádio escondido no close: a câmera fecha no espião cochichando
+    if (o.tipo === 'radio') {
+      const i = todos.findIndex((a) => a.id === ESPIA_PADRAO);
+      if (i >= 0) {
+        const q = posX(ESPIA_PADRAO, i, Math.min(o.at + 12, dur - 1));
+        ev.push({at: o.at, dur: o.dur, alvo: {x: q.x, y: lotado ? 500 : 470, z: lotado ? 1.42 : 1.38}});
+      }
+    }
+    // selo citando um dígito do código ('"ESSE 0 PODE SER ISCA"'): a câmera vai no cadeado e o dígito pisca
+    if (o.tipo === 'selo' && realceCodigo(v, o) >= 0) ev.push({at: o.at, dur: o.dur + 18, alvo: {x: PORTA_ESCADA.x - 60, y: PORTA_ESCADA.y + 90, z: 1.9}});
   }
   // deslize rápido (11 quadros); só a travessia da sala inteira ganha uns quadros a mais
   ev.sort((a, b) => a.at - b.at);
@@ -348,9 +382,9 @@ export const BilheteCaindo: React.FC<{de: Pt; ate: Pt; d: number}> = ({de, ate, 
   );
 };
 
-const propsSala = (ef: EfeitosClose, f: number): PropsEscada => ({
+const propsSala = (ef: EfeitosClose, f: number, realce = -1): PropsEscada => ({
   frame: f, apagada: !!ef.apagada, inundada: !!ef.inundada, trancada: !!ef.trancada, armadilha: !!ef.armadilha, bilhete: !!ef.bilhete,
-  digito: ef.digito ?? null, portaAberta: !!ef.portaAberta, codigo: ef.codigo ?? null, passaram: ef.passaram ?? 0, alarme: !!ef.alarme,
+  digito: ef.digito ?? null, portaAberta: !!ef.portaAberta, codigo: ef.codigo ?? null, passaram: ef.passaram ?? 0, alarme: !!ef.alarme, realceCodigo: realce,
 });
 
 const Corpo: React.FC<{id: string; sala: Sala; f: number}> = ({id, sala, f}) => {
@@ -363,9 +397,11 @@ const Corpo: React.FC<{id: string; sala: Sala; f: number}> = ({id, sala, f}) => 
   );
 };
 
-export const SalaComAtores: React.FC<{sala: Sala; ef: EfeitosClose; f: number; atores: AtorPos[]; over: OverPorao[]; corpo?: string | null; extra?: React.ReactNode}> = ({sala, ef, f, atores, over, corpo, extra}) => {
+export const SalaComAtores: React.FC<{sala: Sala; ef: EfeitosClose; f: number; atores: AtorPos[]; over: OverPorao[]; corpo?: string | null; extra?: React.ReactNode; realce?: number}> = ({
+  sala, ef, f, atores, over, corpo, extra, realce = -1,
+}) => {
   const cfg = SALA_CFG[sala];
-  const p = propsSala(ef, f);
+  const p = propsSala(ef, f, realce);
   const ordem = [...atores].sort((a, b) => Number(a.foco) - Number(b.foco));
   return (
     <>
@@ -384,7 +420,7 @@ export const CloseView: React.FC<{v: VisualClose; lay: Layout; over: OverPorao[]
   const ef = efeitosNoTempo(v.efeitos ?? {}, over, f);
   return (
     <Mundo cam={lay.cam}>
-      <SalaComAtores sala={sala} ef={ef} f={f} atores={lay.atores} over={over} corpo={v.corpo} />
+      <SalaComAtores sala={sala} ef={ef} f={f} atores={lay.atores} over={over} corpo={v.corpo} realce={realceAtivo(v, over, f)} />
     </Mundo>
   );
 };
@@ -437,6 +473,13 @@ const donaViva = (e: ReturnType<typeof estadoDona>, f: number, x?: number, chao?
 const alavancaEm = (over: OverPorao[], f: number) => {
   let a = 1;
   for (const o of over) if (o.tipo === 'efeito' && o.nome === 'tranca' && f >= o.at - 2) a = prog(f, o.at + 1, o.at + 9);
+  return a;
+};
+
+// alavanca das áreas armadas indo para o meio quando a dona arma agora (efeito 'armadilha' na cena)
+const armaEm = (over: OverPorao[], f: number) => {
+  let a = 1;
+  for (const o of over) if (o.tipo === 'efeito' && o.nome === 'armadilha' && f >= o.at - 2) a = prog(f, o.at + 1, o.at + 9);
   return a;
 };
 
@@ -529,7 +572,7 @@ export const CasaView: React.FC<{v: VisualCasa; lay: Layout; over: OverPorao[]; 
   const radio = !!v.radioAtivo || radioAtivoEm(over, f);
   const pc = {
     frame: f, radioAtivo: radio, enfurecida: furia, trancadas: v.trancadas ?? [], apagadas: v.apagadas ?? [], jogandoBilhete: bilhete,
-    balanco: balancoCadeira(f), alavanca: alavancaEm(over, f),
+    balanco: balancoCadeira(f), alavanca: alavancaEm(over, f), armadas: v.armadas ?? [], arma: armaEm(over, f),
   };
   return (
     <Mundo cam={lay.cam}>
@@ -975,10 +1018,12 @@ const RastroView: React.FC<{r: Rastro; f: number}> = ({r, f}) => {
 
 export const CorteView: React.FC<{v: VisualCorte; lay: Layout & {rastros?: Rastro[]}; over: OverPorao[]; f: number}> = ({v, lay, over, f}) => {
   const areas = (l?: string[]) => (l ?? []).filter(ehArea);
+  const destaque = ehArea(v.destaque) ? v.destaque : null;
   const trancadas = [...areas(v.trancadas)];
+  // efeito 'tranca' no mapa: o cômodo em destaque fica trancado a partir do efeito (as tábuas caem nele)
+  if (destaque && !trancadas.includes(destaque) && over.some((o) => o.tipo === 'efeito' && o.nome === 'tranca' && f >= o.at + 6)) trancadas.push(destaque);
   const apagadas = [...areas(v.apagadas)];
   const portaAberta = !!v.portaAberta || over.some((o) => o.tipo === 'efeito' && o.nome === 'porta_abre' && f >= o.at + 10);
-  const destaque = ehArea(v.destaque) ? v.destaque : null;
   return (
     <Mundo cam={lay.cam}>
       <CenarioPorao frame={f} apagadas={apagadas} trancadas={trancadas} inundadas={areas(v.inundadas)} portaAberta={portaAberta} destaque={destaque} />

@@ -22,7 +22,7 @@ export type EfeitosClose = {
 export type PassoEnc = 'trancadas' | 'dona' | 'espia' | 'traidora' | 'mentira' | 'porta' | 'lider' | 'acoes';
 
 export type VisualClose = {tipo: 'close'; sala: Sala; atores?: AtorDef[]; efeitos?: EfeitosClose; corpo?: string | null};
-export type VisualCasa = {tipo: 'casa'; radioAtivo?: boolean; enfurecida?: boolean; trancadas?: string[]; apagadas?: string[]; jogandoBilhete?: boolean; estado?: Estado};
+export type VisualCasa = {tipo: 'casa'; radioAtivo?: boolean; enfurecida?: boolean; trancadas?: string[]; apagadas?: string[]; armadas?: string[]; jogandoBilhete?: boolean; estado?: Estado};
 export type VisualRadio = {tipo: 'radio'; sala: Sala; atores?: AtorDef[]; espia?: string};
 export type VisualCorte = {
   tipo: 'corte';

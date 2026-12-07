@@ -2,7 +2,7 @@
 import React from 'react';
 import {TRACO, LINHA, LINHA_FINA, COR, W, H, ruido, chama, PropsSala} from './estilo';
 
-export type PropsEscada = PropsSala & {portaAberta?: boolean; alarme?: boolean; codigo?: string | null; passaram?: number};
+export type PropsEscada = PropsSala & {portaAberta?: boolean; alarme?: boolean; codigo?: string | null; passaram?: number; realceCodigo?: number};
 
 export const VAGAS_ESCADA: number[] = [250, 460, 670, 880, 1520, 1700];
 export const ESCONDERIJO_ESCADA = {x: 1230, y: 930};
@@ -39,7 +39,7 @@ const Teia: React.FC<{x: number; y: number; s: number; fx?: number; fy?: number}
   );
 };
 
-const Cadeado: React.FC<{x: number; y: number; s: number; codigo: string | null; aberto: boolean; frame: number}> = ({x, y, s, codigo, aberto, frame}) => {
+const Cadeado: React.FC<{x: number; y: number; s: number; codigo: string | null; aberto: boolean; frame: number; realce?: number}> = ({x, y, s, codigo, aberto, frame, realce = -1}) => {
   const dig = (codigo ?? '0000').padEnd(4, '0').slice(0, 4).split('');
   const pulso = 0.5 + 0.5 * Math.sin(frame / 6);
   return (
@@ -63,7 +63,9 @@ const Cadeado: React.FC<{x: number; y: number; s: number; codigo: string | null;
       <rect x={-84} y={-4} width={168} height={84} rx={10} fill={TRACO} />
       {dig.map((d, i) => (
         <g key={i} transform={`translate(${-63 + i * 42} 38)`}>
-          <rect x={-18} y={-35} width={36} height={70} rx={6} fill="#f4ead0" stroke={TRACO} strokeWidth={3} />
+          {/* dígito em destaque (citado num selo): anel vermelho piscando em volta da rodinha */}
+          {i === realce ? <rect x={-26} y={-43} width={52} height={86} rx={10} fill="none" stroke="#ef4444" strokeWidth={7} opacity={0.45 + 0.55 * Math.abs(Math.sin(frame / 5))} /> : null}
+          <rect x={-18} y={-35} width={36} height={70} rx={6} fill={i === realce && Math.sin(frame / 5) > 0 ? '#ffe08a' : '#f4ead0'} stroke={TRACO} strokeWidth={3} />
           <rect x={-18} y={-35} width={36} height={18} rx={6} fill="#c9bb98" opacity={0.7} />
           <rect x={-18} y={17} width={36} height={18} rx={6} fill="#c9bb98" opacity={0.7} />
           <text x={0} y={14} textAnchor="middle" fontFamily="Bangers" fontSize={50} fill="#1d120b" stroke="#1d120b" strokeWidth={1}>{codigo ? d : '?'}</text>
@@ -75,7 +77,7 @@ const Cadeado: React.FC<{x: number; y: number; s: number; codigo: string | null;
   );
 };
 
-export const FundoEscada: React.FC<PropsEscada> = ({frame, apagada = false, trancada = false, armadilha = false, portaAberta = false, alarme = false, codigo = null, passaram = 0, inundada = false}) => {
+export const FundoEscada: React.FC<PropsEscada> = ({frame, apagada = false, trancada = false, armadilha = false, portaAberta = false, alarme = false, codigo = null, passaram = 0, inundada = false, realceCodigo = -1}) => {
   const f = chama(frame, 3);
   const apag = apagada;
   const passos = Array.from({length: NP}, (_, i) => i);
@@ -310,7 +312,7 @@ export const FundoEscada: React.FC<PropsEscada> = ({frame, apagada = false, tran
           <text x={PX + PW / 2} y={PT + 28} textAnchor="middle" fontFamily="Bangers" fontSize={20} fill="#e8d9a8" stroke={TRACO} strokeWidth={0.5} opacity={0.9}>SAÍDA</text>
         </g>
       )}
-      <Cadeado x={portaAberta ? PX + 60 : PORTA_ESCADA.x} y={portaAberta ? LAND - 12 : PORTA_ESCADA.y + 72} s={portaAberta ? 0.34 : 1.0} codigo={codigo ?? null} aberto={portaAberta} frame={frame} />
+      <Cadeado x={portaAberta ? PX + 60 : PORTA_ESCADA.x} y={portaAberta ? LAND - 12 : PORTA_ESCADA.y + 72} s={portaAberta ? 0.34 : 1.0} codigo={codigo ?? null} aberto={portaAberta} frame={frame} realce={realceCodigo} />
       {/* lanterninha de placa */}
       {!portaAberta && (
         <g transform="translate(1790 560)" />

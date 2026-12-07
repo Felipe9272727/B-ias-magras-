@@ -3,7 +3,7 @@ import React from 'react';
 import {TRACO, ruido, chama} from './estilo';
 import {Ator, AtorPos, camFinal, Coroa, Mundo, Rosto} from './AtoresPorao';
 import {Carimbo} from './OverlaysPorao';
-import {clamp, corIA, FONTE, FONTE_T, lerp, nomeIA, pop, PRESOS, prog, saida, TINTA, VisualEleicao, VisualPlacar, VisualTitulo} from './tiposPorao';
+import {clamp, corIA, estimaLinhas, FONTE, FONTE_T, lerp, nomeIA, OverPorao, pop, PRESOS, prog, saida, suave, TINTA, VisualEleicao, VisualPlacar, VisualTitulo} from './tiposPorao';
 
 // ---------- fundo de madeira com lampião balançando e poeira ----------
 export const FundoMadeira: React.FC<{f: number; tom?: 'quente' | 'frio'; lampiao?: boolean}> = ({f, tom = 'quente', lampiao = true}) => {
@@ -55,6 +55,15 @@ const pessoa = (id: string, x: number, chao: number, altura: number, estado: Ato
 });
 
 // ---------- ELEIÇÃO ----------
+// centro do rosto do eleitor na fileira de cima (para o rabinho do balão de quem fala na cena da eleição)
+export const rostoEleitor = (v: VisualEleicao, id: string): {x: number; y: number} | null => {
+  const eleitores = Object.keys(v.votos ?? {});
+  const k = eleitores.indexOf(id);
+  if (k < 0) return null;
+  const nv = eleitores.length;
+  return {x: 1180 + (k - (nv - 1) / 2) * Math.min(110, 1100 / Math.max(1, nv)), y: 212};
+};
+
 export const EleicaoView: React.FC<{v: VisualEleicao; f: number; dur: number; seed: number}> = ({v, f, dur, seed}) => {
   const votos = v.votos ?? {};
   const eleitores = Object.keys(votos);
@@ -77,7 +86,10 @@ export const EleicaoView: React.FC<{v: VisualEleicao; f: number; dur: number; se
   const ganhou = f >= tFim + 6;
   const vx = (k: number) => 1180 + (k - (nv - 1) / 2) * Math.min(110, 1100 / Math.max(1, nv));
   const alt = Math.min(380, colW * 1.25);
-  const cam = camFinal({x: 960, y: 560, z: 1}, f, dur, seed);
+  // no fim, a câmera fecha na coroa da vencedora (coroa + rosto + carimbo)
+  const vi = vencedora ? candidatos.indexOf(vencedora) : -1;
+  const zz = vi >= 0 ? suave(prog(f, tFim + 18, tFim + 46)) : 0;
+  const cam = camFinal({x: lerp(960, vi >= 0 ? xc(vi) : 960, zz), y: lerp(560, 840 - alt * 0.84, zz), z: lerp(1, 2.05, zz)}, f, dur, seed);
   return (
     <>
       <Mundo cam={cam}>
@@ -109,6 +121,16 @@ export const EleicaoView: React.FC<{v: VisualEleicao; f: number; dur: number; se
                   <Coroa tam={120} frame={f} />
                 </div>
               ) : null}
+              {/* +1 subindo da urna quando um voto cai */}
+              {eleitores.map((e, k) => {
+                const d = f - (t0 + k * passo + VOO);
+                if (votos[e] !== c || d < 0 || d >= 18) return null;
+                return (
+                  <div key={`m${e}`} style={{position: 'absolute', left: xc(i) + colW * 0.18, top: 760 - d * 4, fontFamily: FONTE_T, fontSize: 64, color: corIA(e), WebkitTextStroke: `4px ${TINTA}`, paintOrder: 'stroke fill', opacity: 1 - d / 18, transform: `scale(${pop(d, 8)})`}}>
+                    +1
+                  </div>
+                );
+              })}
               {/* urna / placa de votos */}
               <div style={{position: 'absolute', left: xc(i) - colW * 0.42, top: 800, width: colW * 0.84, height: 200, background: 'linear-gradient(#a86d3c, #6b3f1f)', border: `6px solid ${TINTA}`, borderRadius: 14, boxShadow: '0 10px 0 rgba(0,0,0,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
                 <div style={{position: 'absolute', top: 10, width: '50%', height: 12, background: TINTA, borderRadius: 6}} />
@@ -118,14 +140,19 @@ export const EleicaoView: React.FC<{v: VisualEleicao; f: number; dur: number; se
             </React.Fragment>
           );
         })}
+        {ganhou && vencedora ? (
+          <div style={{position: 'absolute', left: xc(vi) - 200, width: 400, top: 640, display: 'flex', justifyContent: 'center'}}>
+            <Carimbo texto="LÍDER!" d={f - tFim - 14} cor="#d4a017" fs={90} rot={-8} />
+          </div>
+        ) : null}
       </Mundo>
-      {/* eleitores e cédulas voando */}
-      <div style={{position: 'absolute', left: 700, right: 40, top: 26, textAlign: 'center', fontFamily: FONTE_T, fontSize: 80, color: '#ffe8b0', WebkitTextStroke: `4px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 3, transform: `scale(${pop(f, 12)})`}}>ELEIÇÃO DE LÍDER</div>
+      {/* eleitores e cédulas voando (somem quando a câmera fecha na coroa) */}
+      <div style={{position: 'absolute', left: 700, right: 40, top: 26, textAlign: 'center', fontFamily: FONTE_T, fontSize: 80, color: '#ffe8b0', WebkitTextStroke: `4px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 3, transform: `scale(${pop(f, 12)})`, opacity: 1 - zz}}>ELEIÇÃO DE LÍDER</div>
       {eleitores.map((e, k) => {
         const tv = t0 + k * passo;
         const ativo = f >= tv - 4 && f < tv + VOO;
         return (
-          <div key={e} style={{position: 'absolute', left: vx(k) - 36, top: 140, transform: `scale(${(ativo ? 1.2 : 1) * pop(f - k * 2, 10)}) translateY(${ativo ? -6 : 0}px)`, opacity: f > tv + VOO ? 0.55 : 1}}>
+          <div key={e} style={{position: 'absolute', left: vx(k) - 36, top: 140, transform: `scale(${(ativo ? 1.2 : 1) * pop(f - k * 2, 10)}) translateY(${ativo ? -6 : 0}px)`, opacity: (f > tv + VOO ? 0.55 : 1) * (1 - zz)}}>
             <Rosto id={e} tam={72} />
           </div>
         );
@@ -151,11 +178,6 @@ export const EleicaoView: React.FC<{v: VisualEleicao; f: number; dur: number; se
           );
         })}
       </svg>
-      {ganhou && vencedora ? (
-        <div style={{position: 'absolute', left: xc(candidatos.indexOf(vencedora)) - 200, width: 400, top: 650, display: 'flex', justifyContent: 'center'}}>
-          <Carimbo texto="LÍDER!" d={f - tFim - 14} cor="#d4a017" fs={90} rot={-8} />
-        </div>
-      ) : null}
     </>
   );
 };
@@ -179,13 +201,25 @@ const NomeChao: React.FC<{id: string; x: number}> = ({id, x}) => (
   </div>
 );
 
-export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed: number}> = ({v, f, dur, seed}) => {
+// cabe o texto: maior fonte (de `max` a `min`) com no máximo `linhas` linhas na largura `larg`
+const fonteQueCabe = (texto: string, larg: number, max: number, min: number, linhas: number, fator: number) => {
+  for (let fs = max; fs > min; fs -= 2) {
+    const maiorPalavra = Math.max(...texto.split(/\s+/).map((p) => p.length));
+    if (maiorPalavra * fs * fator <= larg && estimaLinhas(texto, larg, fs, fator) <= linhas) return fs;
+  }
+  return min;
+};
+
+export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed: number; over?: OverPorao[]}> = ({v, f, dur, seed, over = []}) => {
   const sairam = v.sairam ?? [];
   const ficaram = v.ficaram ?? [];
   const venc = new Set(v.vencedores ?? []);
   const premios = (v.premios ?? []).slice(0, 6);
   const temA = sairam.length + ficaram.length > 0;
-  const tA = temA ? (premios.length ? Math.max(60, Math.round(dur * 0.42)) : dur) : 0;
+  // os prêmios só entram depois do número grande da cena (nada empilhado no centro da tela)
+  const fimNumero = over.filter((o) => o.tipo === 'numero').reduce((m, o) => Math.max(m, o.at + o.dur), 0);
+  const tA0 = temA ? (premios.length ? Math.max(60, Math.round(dur * 0.42)) : dur) : 0;
+  const tA = premios.length && fimNumero > tA0 - 4 ? clamp(fimNumero + 4, tA0, Math.max(tA0, dur - 100)) : tA0;
   const passo = premios.length ? clamp((dur - tA - 30) / premios.length, 16, 60) : 0;
   const cam = camFinal({x: 960, y: 560, z: 1}, f, dur, seed);
   const dimB = premios.length ? prog(f, tA - 6, tA + 8) : 0;
@@ -234,37 +268,56 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
       <div style={{position: 'absolute', left: 120, top: 200, fontFamily: FONTE_T, fontSize: 96, color: '#ffd34d', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', transform: `rotate(-4deg) scale(${pop(f - 4, 12)})`, opacity: temA ? 1 : 0}}>SAÍRAM</div>
       <div style={{position: 'absolute', right: 120, top: 200, fontFamily: FONTE_T, fontSize: 96, color: '#c7d2fe', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', transform: `rotate(3deg) scale(${pop(f - 10, 12)})`, opacity: temA ? 1 : 0}}>FICARAM</div>
       {premios.length ? (
-        <div style={{position: 'absolute', inset: 0, background: 'rgba(12,6,2,0.72)', opacity: dimB}}>
+        <div style={{position: 'absolute', inset: 0, background: 'rgba(12,6,2,0.76)', opacity: dimB}}>
           {f >= tA ? <Confete f={f - tA} x0={0} x1={1920} n={80} /> : null}
-          <div style={{position: 'absolute', left: 0, right: 0, top: 40, textAlign: 'center', fontFamily: FONTE_T, fontSize: 96, color: '#ffe8b0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 4, transform: `scale(${pop(f - tA, 12)})`}}>OS PRÊMIOS</div>
-          <div style={{position: 'absolute', left: 80, right: 80, top: 190, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 34}}>
-            {premios.map((pr, k) => {
+          <div style={{position: 'absolute', left: 80, top: 34, fontFamily: FONTE_T, fontSize: 96, lineHeight: 1.05, color: '#ffe8b0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 4, transform: `rotate(-2deg) scale(${pop(f - tA, 12)})`, transformOrigin: '0 50%'}}>OS PRÊMIOS</div>
+          {(() => {
+            // grade 2x2 (até 4) ou 3 colunas (5-6); cada cartão: rosto à esquerda, título (até 2 linhas), nome e número (1 linha)
+            const n = premios.length;
+            const cols = n <= 4 ? Math.min(2, n) : 3;
+            const rows = Math.ceil(n / cols);
+            const GAP = 34;
+            const L = 70;
+            const TOP = 172;
+            const W = (1920 - 2 * L - (cols - 1) * GAP) / cols;
+            const H = Math.min(400, (1080 - 36 - TOP - (rows - 1) * GAP) / rows);
+            const rosto = Math.round(Math.min(220, H * 0.56, W * 0.25));
+            const PAD = 24;
+            const larg = W - 2 * PAD - rosto - 26;
+            return premios.map((pr, k) => {
               const d = f - tA - 10 - k * passo;
               const p = pop(d, 13, 4.5);
               const sai = prog(f, dur - 8, dur);
+              const col = k % cols;
+              const row = Math.floor(k / cols);
+              const titulo = pr.titulo.toUpperCase();
+              const num = pr.numero !== undefined && pr.numero !== null ? String(pr.numero) : '';
+              const fsT = fonteQueCabe(titulo, larg, 68, 30, 2, 0.5);
+              const fsN = clamp(Math.floor(larg / Math.max(1, num.length * 0.5)), 30, 96);
               return (
                 <div
                   key={k}
                   style={{
-                    width: 520, height: 340, boxSizing: 'border-box', position: 'relative', transform: `translateY(${(1 - p) * 600}px) rotate(${(k % 2 ? 2 : -2) + Math.sin((f + k * 20) / 30)}deg) scale(${1 - sai * 0.2})`,
+                    position: 'absolute', left: L + col * (W + GAP), top: TOP + row * (H + GAP), width: W, height: H, boxSizing: 'border-box',
+                    transform: `translateY(${(1 - p) * 700}px) rotate(${(k % 2 ? 1.2 : -1.2) + Math.sin((f + k * 20) / 30) * 0.6}deg) scale(${1 - sai * 0.2})`,
                     opacity: d < 0 ? 0 : 1 - sai, background: 'linear-gradient(#a86d3c, #6b3f1f)', border: `7px solid ${TINTA}`, borderRadius: 18, boxShadow: '0 14px 0 rgba(0,0,0,0.5)',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '16px 20px',
+                    display: 'flex', alignItems: 'center', gap: 26, padding: `0 ${PAD}px`, overflow: 'hidden',
                   }}
                 >
-                  <div style={{fontFamily: FONTE_T, fontSize: 42, color: '#ffd34d', WebkitTextStroke: `2.5px ${TINTA}`, paintOrder: 'stroke fill', textAlign: 'center', lineHeight: 1}}>{pr.titulo}</div>
-                  <div style={{display: 'flex', alignItems: 'center', gap: 22, marginTop: 16}}>
-                    <Rosto id={pr.id} tam={150} />
-                    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-                      <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: '#fff1c4', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill'}}>{nomeIA(pr.id)}</div>
-                      {pr.numero !== undefined && pr.numero !== null && pr.numero !== '' ? (
-                        <div style={{fontFamily: FONTE_T, fontSize: 110, lineHeight: 1, color: '#7bff9a', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', transform: `scale(${1 + 0.3 * Math.max(0, 1 - (d - 10) / 10) * (d >= 10 ? 1 : 0)})`}}>{String(pr.numero)}</div>
-                      ) : null}
-                    </div>
+                  <div style={{flex: 'none', transform: `rotate(${Math.sin((f + k * 13) / 18) * 4}deg)`}}>
+                    <Rosto id={pr.id} tam={rosto} estado="sorriso" frame={f} />
+                  </div>
+                  <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10}}>
+                    <div style={{fontFamily: FONTE_T, fontSize: fsT, lineHeight: 1.02, color: '#ffd34d', WebkitTextStroke: `${Math.max(2, fsT * 0.05)}px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 1, maxHeight: fsT * 2.1, overflow: 'hidden', width: larg}}>{titulo}</div>
+                    <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 42, lineHeight: 1.1, color: '#fff1c4', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', background: 'rgba(0,0,0,0.25)', borderLeft: `8px solid ${corIA(pr.id)}`, padding: '0 12px', borderRadius: 6}}>{nomeIA(pr.id)}</div>
+                    {num ? (
+                      <div style={{fontFamily: FONTE_T, fontSize: fsN, lineHeight: 1.05, color: '#7bff9a', WebkitTextStroke: `${Math.max(3, fsN * 0.06)}px ${TINTA}`, paintOrder: 'stroke fill', whiteSpace: 'nowrap', overflow: 'hidden', maxWidth: larg, transformOrigin: '0 50%', transform: `scale(${1 + 0.25 * Math.max(0, 1 - (d - 10) / 10) * (d >= 10 ? 1 : 0)})`}}>{num}</div>
+                    ) : null}
                   </div>
                 </div>
               );
-            })}
-          </div>
+            });
+          })()}
         </div>
       ) : null}
     </>

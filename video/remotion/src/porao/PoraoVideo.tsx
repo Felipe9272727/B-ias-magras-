@@ -13,7 +13,7 @@ import {
   CasaView, CloseView, CorteView, Layout, layoutCasa, layoutClose, layoutCorte, layoutRadio, layoutRevista, RadioView, RevistaView, salaOu, SALA_CFG,
 } from './CenasPorao';
 import {EncenacaoView} from './EncenacaoPorao';
-import {EleicaoView, PlacarView, TituloView} from './TelasPorao';
+import {EleicaoView, PlacarView, rostoEleitor, TituloView} from './TelasPorao';
 import {DUR_TRANS, Efeito, TipoTrans, Transicao, tremorCena} from './EfeitosPorao';
 import {HudPoraoView} from './HudPorao';
 import {
@@ -106,7 +106,7 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
   else if (v?.tipo === 'revista' && lay) visual = <RevistaView v={v} lay={lay} over={over} f={f} dur={dur} />;
   else if (v?.tipo === 'encenacao') visual = <EncenacaoView v={v} f={f} dur={dur} seed={seed} />;
   else if (v?.tipo === 'eleicao') visual = <EleicaoView v={v} f={f} dur={dur} seed={seed} />;
-  else if (v?.tipo === 'placar') visual = <PlacarView v={v} f={f} dur={dur} seed={seed} />;
+  else if (v?.tipo === 'placar') visual = <PlacarView v={v} f={f} dur={dur} seed={seed} over={over} />;
   else if (v?.tipo === 'titulo') visual = <TituloView v={v} f={f} dur={dur} seed={seed} />;
 
   // ponto da porta na tela (efeito porta_abre)
@@ -125,9 +125,11 @@ export const CenaConteudo: React.FC<PropsCena & {f: number; semMeme?: boolean}> 
       case 'fala':
       case 'pensa': {
         const tam = tamanhoFala(o.texto, o.tipo === 'pensa');
-        const anc0 = ancEm(o.ia, Math.min(o.at + 20, dur - 1));
-        const anc = lay?.anc[o.ia] ?? anc0;
-        const caixa = caixaBalao(anc0, tam.w, tam.h, ocupadas(o), o.tipo === 'pensa' ? 110 : 66);
+        // eleição: o balão fica no canto de cima à esquerda (livre) apontando para o rosto de quem fala na fileira de eleitores
+        const naEleicao = v?.tipo === 'eleicao' ? rostoEleitor(v, o.ia) : null;
+        const anc0 = naEleicao ?? ancEm(o.ia, Math.min(o.at + 20, dur - 1));
+        const anc = naEleicao ?? lay?.anc[o.ia] ?? anc0;
+        const caixa = naEleicao ? {left: 30, top: 40, width: tam.w, height: tam.h} : caixaBalao(anc0, tam.w, tam.h, ocupadas(o), o.tipo === 'pensa' ? 110 : 66);
         const a = lay?.atores.find((q) => q.id === o.ia);
         const nome = a?.disfarce ? a.nome : undefined;
         const sub = a?.disfarce ? `na verdade: ${a.disfarce}` : undefined;
