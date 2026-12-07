@@ -327,7 +327,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="AU7Video" component={AU7Video} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcAU7} />
       <Composition id="AU8Video" component={AU8Video} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcAU8} />
       <Composition id="ParedaoVideo" component={ParedaoVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcParedao} />
-      <Composition id="PoraoTeste" component={PoraoTeste} durationInFrames={120} fps={30} width={1920} height={1080} />
+      <Composition id="PoraoTeste" component={PoraoTeste} durationInFrames={240} fps={30} width={1920} height={1080} />
       <Composition id="ZumbiVideo" component={ZumbiVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcZumbi} />
       <Composition id="TesteSala" component={TesteSala} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{sala: undefined}} />
       <Composition id="TesteMira" component={TesteMira} durationInFrames={90} fps={30} width={1920} height={1080} />
