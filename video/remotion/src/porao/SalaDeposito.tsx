@@ -469,7 +469,7 @@ export const FrenteDeposito: React.FC<PropsSala> = ({frame, apagada = false, inu
           <path d="M150 1048 l30 -16 l-4 24 Z" fill="#cdb882" opacity={0.7} />
           <path d="M300 1066 q40 -20 46 -50" stroke="#a87a3a" strokeWidth={6} opacity={0.3} fill="none" />
           {digito !== null && digito !== undefined ? (
-            <text x={248} y={1042} textAnchor="middle" fontFamily={FONTE_T} fontSize={58} fill="#2a1408" stroke="#2a1408" strokeWidth={0.8} letterSpacing={1}>{`2º = ${digito}`}</text>
+            <text x={248} y={1042} textAnchor="middle" fontFamily="Poppins" fontWeight={800} fontSize={52} fill="#2a1408" stroke="#2a1408" strokeWidth={0.8} letterSpacing={1}>{`2º = ${digito}`}</text>
           ) : (
             <g>
               <path d="M186 1024 q18 -22 36 0 q18 22 38 -6 M200 1050 q30 -10 60 4 q20 8 40 -6" stroke="#5a4a3a" strokeWidth={5} fill="none" opacity={0.35} />
