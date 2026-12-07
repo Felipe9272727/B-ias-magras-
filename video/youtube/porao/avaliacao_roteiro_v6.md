@@ -1,0 +1,35 @@
+# Avaliação do roteiro — O Porão (v5.1, ~11:30)
+
+Lido como espectador: storyboard (narração, falas, selos, memes) + ESQUEMA + regras do canal + colinha. Não vi quadros nem ouvi a voz; é nota de roteiro.
+
+## 1. Notas
+- **Geral: 7,3/10**
+- Gancho 0-10 s: **6,5**. Fecha em "Já volto nela" (bom), mas o clímax é uma tentativa que FALHA: ninguém morre, a promessa é "quase".
+- Clareza das regras: **6,5**. O tutorial tem 1:43 (0:21-2:04) = 15% do vídeo, 5x o limite de ~20 s do canal, com 9 passos e 7 papéis/regras antes da primeira piada da partida. A v5.1 já ligou regra a objetivo (ganhou em clareza), mas está longo demais e sai da medida. Na medida seria ~60 s: elenco+objetivo+dona/espião+traidora; o resto entra na primeira vez que age.
+- História/arco: **8,0**. É o ponto forte: MiMo vilã que ajuda o time, DeepSeek azarado que salva sem saber, MiniMax segredo do espectador, Luna que acerta e fica de fora e depois abre a porta. Plantar e colher está muito bem amarrado (tabela do storyboard).
+- Humor: **7,0**. Bom: "SALVO POR ACIDENTE", "A MINHA MENTIRA VIROU ÁLIBI", "Que rádio, MiMo?", "Tarde demais, MiniMax", "FINALMENTE SOZINHA COM ALGUÉM". Falta piada de linha entre as grandes: muitas cenas são só "o espião mandou rádio", sem virada engraçada.
+- Ritmo: **6,8**. Tutorial pesado no início; o miolo (dias 2-4, 3:18-7:13) repete o padrão "fala/pensamento -> selo -> rádio do espião" cinco vezes; da porta (9:40) até o fim acelera bem.
+- Final: **8,0**. Porta aberta pela excluída, sorteio 1/4 a 4/4, DeepSeek e MiMo sobrando juntos, 17 RÁDIOS · 0 REVISTAS, pergunta. Fecha o arco, colhe quase tudo. Só falta o "ASSASSINO DA TEMPORADA"-tipo de prêmio engraçado de fato (os prêmios estão ok, mas a lição é longa de ouvir).
+
+## 2. A premissa rende?
+Premissa: sim, rende, e é de fácil explicar em uma frase para o público ("6 IAs, 4 vagas, uma espiã e uma assassina"). O problema é o JOGO desta partida: honestamente, tem pouca ação para o preço de regras. Contagem: 0 mortes, 1 tentativa de ataque que falha, 1 revista (nada), 1 revista (nada), 0 traições reveladas, o espião nunca é descoberto. A "virada" real é uma só: a porta abre pela Luna, e o sorteio. O resto é conflito de suspeita (Qwen acusa quem acha número certo), que é engraçado mas é conflito de conversa, não de ação. Ou seja: o jogo tem DRAMA IRÔNICO (o espectador sabe quem é o espião e vê todo mundo errar), o que funciona, mas é um vídeo de "comédia de erros", não de "traição e morte". O vídeo é mais complexo do que paga: 7 mecânicas (cômodos, números, rodada, dona+4 poderes, rádio/cega, líder/revista/lista, traidora/mentira) para entregar basicamente uma piada central (o espião vence sem ser tocado) e duas secundárias (salvo por acidente, a excluída abre a porta). Funciona porque o arco é bem costurado; seria bem melhor com mais mortes. Risco real de retenção: a promessa do título/gancho (assassina, traição) é maior que o que a partida entrega.
+
+## 3. As 5 cenas mais fracas e o conserto
+1. **t3_rotina (0:47-1:00)**: reunião, 3 rodadas, anda/procura/conversa, "é sorte". É mecânica pura, sem personagem nem piada, e boa parte só serve para explicar o que a tela da partida já mostra. Conserto: cortar a cena; deixar só "Em cada rodada, uma coisa só: anda, procura ou conversa" como uma frase dentro de t2_comodos, e a "sorte" sai (a primeira vez que alguém procura e não acha, o selo explica na hora).
+2. **t5/t6/t8/t9 juntos (1:12-2:04)**: espião, líder, mentira, HUD em 4 cenas de explicação seguidas. Conserto: fundir t5+t9 (espião e rádio com o HUD já aparecendo no canto), levar t6 (líder) para dentro de c3_dia ("elegem uma líder que pode revistar") e t8 (mentira) para dentro de p2_lavanderia1, onde ela paga. Tutorial cai de 103 s para ~65 s sem perder nenhuma regra, porque cada uma volta a ser dita quando age.
+3. **p4_radio (7:42-7:58)**: repete a estrutura de p1_radio1/p1_radio2 (espião fala na roda, manda rádio contrário). O contraste já foi mostrado duas vezes. Conserto: juntar com p4_eco numa cena só, mantendo apenas a frase "Não cite meu nome" + o selo NA RODA: VAMOS · NO RÁDIO: TRANQUE, e cortar a fala da roda e a moldura de narração (~8 s a menos).
+4. **p3_noite4 (7:06-7:13)**: 7 s com só a fala da dona, "Eu só tranquei porque quis", sem narração. É boa como piada, mas está isolada e depois de uma cena de resumo; o espectador não tem o que entender. Conserto: anexar a frase ao final de p3_adega como fecho (o narrador diz "E a dona, no escuro: ..." e entra o meme silvio-santos-shrug em cima do mapa), eliminando a cena e a troca de tela.
+5. **p5_sabotagem (8:23-8:37)**: "O DeepSeek desconfia do último número / o espião acusa a traidora certa pelo motivo errado". Mistura duas ideias e o dado ("0 conveniente") já foi dito em p4_resumo; é a que mais depende de jargão. Conserto: reescrever em uma frase só: "Pela primeira vez, alguém acerta a traidora... e é o espião, por motivo errado: o zero era verdadeiro", e cortar a frase do DeepSeek; o selo ESSE 0 PODE SER ISCA fica.
+(Menção honrosa: p2_eleicao, 11 s de urna para um dado que importa menos que o selo "O ESPIÃO VOTOU NA TRAIDORA"; encurtar para ~6 s.)
+
+## 4. As 3 cenas mais fortes
+1. **p2_lavanderia1 + p2_lavanderia2 (4:51-5:48)**: o replay do começo com a mentira virando álibi e o DeepSeek entrando sem saber. Plantar (abertura) e colher, com virada engraçada e selo ("SALVO POR ACIDENTE").
+2. **p5_porta + p5_passagem (9:40-11:07)**: a excluída abre a porta, o sorteio 1/4 a 4/4, o DeepSeek fica ("lista muda fácil" que ele mesmo disse). Melhor momento no último quarto, aposta visível, colheita de várias plantações.
+3. **p5_fuga (9:00-9:24)**: "Que rádio, MiMo? Você não tem rádio! Quem tem tá ali do lado." O espectador sabe o segredo, a IA acusa a pessoa errada, a piada é conferível na tela. É o formato ideal do canal.
+
+## 5. Título e miniatura
+- **Título: "A IA tentou MATAR... e o DeepSeek entrou na sala sem saber"** (opção 2) ou variação "A assassina do porão quase matou... e foi salva por um burro". Razão: é o único dos três com ação (matar), personagem (DeepSeek) e curiosidade (por que entrou?). A opção 1 (17 rádios) é mecânica e só faz sentido para quem já viu; a 3 (lista/excluída) é regra pura. Cuidado: o título promete assassinato e o vídeo entrega "falhou"; manter o "FALHOU"/"sem saber" no título para não frustrar.
+- **Miniatura: a da Lavanderia** (MiMo de mão erguida atrás do GLM, DeepSeek entrando pela porta) com selo vermelho "FALHOU". Razão: leitura em 1 s, 3 rostos, ação, tensão, e o DeepSeek de "intruso" é a piada. Código 5 2 6 0 no canto é ruído: tirar para limpar. A alternativa do MiniMax com "17" é bonita para quem já entende o jogo, mas não vende para quem clica frio.
+
+## 6. Publicaria como está?
+Quase: o arco e o final estão prontos, mas eu cortaria o tutorial de 1:43 para ~65 s (fundindo t5+t9 e levando líder e mentira para onde agem) e jogaria o clímax de abertura mais forte (aproveitar a frase "Seis IAs, uma assassina" com o DeepSeek entrando em primeiro plano) antes de publicar; sem isso, a retenção cai no minuto 1-2.
