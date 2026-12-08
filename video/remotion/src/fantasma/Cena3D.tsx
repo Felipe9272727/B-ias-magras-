@@ -209,23 +209,26 @@ function poseSegmento(
     const falante = seg.falanteId ? getIA(seg.falanteId, elencoMap) : iaA;
     const pf = cadeiraPosicao(falante.cadeira, 5.2);
 
-    // Fix cadeiras opostas (ex: #6 vs #2 em r5_dossie): usa eixo perpendicular ao duelo para manter ambos no quadro!
+    // Fix cadeiras opostas (ex: #6 vs #2 em r5_dossie): usa eixo perpendicular deslocado em +22.5 deg (vão entre cadeiras) e y elevado
     let baseDir: THREE.Vector3;
     let camDist: number;
+    let extraY = 0;
     if (midVec.length() < 2.2) {
       const dueloVec = new THREE.Vector3(pB.x - pA.x, 0, pB.z - pA.z).normalize();
-      baseDir = new THREE.Vector3(-dueloVec.z, 0, dueloVec.x);
-      camDist = 7.4 - ease * 0.9;
+      const perpBruto = new THREE.Vector3(-dueloVec.z, 0, dueloVec.x);
+      baseDir = perpBruto.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.42);
+      camDist = 7.4 - ease * 0.85;
+      extraY = 0.95;
     } else {
       baseDir = midVec.clone().normalize().negate();
       camDist = 3.9 - ease * 0.8;
     }
 
-    const slide = ((seg.estilo % 2 === 0 ? 1 : -1) * (ease - 0.5) * 0.85) + drift * 0.4;
+    const slide = ((seg.estilo % 2 === 0 ? 1 : -1) * (ease - 0.5) * 0.75) + drift * 0.35;
     const cam = baseDir.clone().multiplyScalar(camDist);
     cam.x += (-baseDir.z * slide) + pf.x * 0.14 + handheldX;
     cam.z += (baseDir.x * slide) + pf.z * 0.14;
-    cam.y = (seg.estilo % 3 === 1 ? 2.15 : 2.95) + handheldY;
+    cam.y = (seg.estilo % 3 === 1 ? 2.25 : 2.95) + extraY + handheldY;
 
     const alvo = new THREE.Vector3(midX * 0.7 + pf.x * 0.25, 1.98, midZ * 0.7 + pf.z * 0.25);
     return {

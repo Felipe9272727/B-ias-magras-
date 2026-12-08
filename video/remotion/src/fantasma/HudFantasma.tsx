@@ -491,16 +491,18 @@ export const SeloFantasma: React.FC<{
     >
       <div
         style={{
-          padding: '12px 24px',
+          maxWidth: 345,
+          padding: '10px 20px',
           borderRadius: 16,
           background: over.cor || '#facc15',
           border: '5px solid #090d1a',
           boxShadow: '0 10px 26px rgba(0,0,0,0.6)',
           fontFamily: FONTE_COMIC,
-          fontSize: 44,
-          letterSpacing: 2,
+          fontSize: over.texto.length > 18 ? 33 : 42,
+          letterSpacing: 1.5,
+          lineHeight: 1.05,
           color: '#ffffff',
-          ...CONTORNO(6, '#090d1a'),
+          ...CONTORNO(5, '#090d1a'),
         }}
       >
         {over.texto}

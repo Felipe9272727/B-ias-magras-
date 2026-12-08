@@ -29,7 +29,7 @@ const Item: React.FC<{c: Comentario; i: number; idade: number; compacto?: boolea
   const marca = interpolate(idade, [14, 34], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const partes = c.destaque && c.texto.includes(c.destaque) ? c.texto.split(c.destaque) : null;
   return (
-    <div style={{position: 'relative', display: 'flex', gap: 22, padding: compacto ? '18px 34px 14px' : '26px 34px 20px'}}>
+    <div style={{position: 'relative', display: 'flex', gap: 22, padding: compacto ? '14px 34px 10px' : '26px 34px 20px'}}>
       {c.selo && idade >= 24 && (
         <div style={{position: 'absolute', right: 70, top: 14, padding: '3px 12px', border: `4px solid ${c.selo.cor}`, borderRadius: 10, color: c.selo.cor, fontFamily: ROBOTO, fontWeight: 900, fontSize: 22, background: '#fffe', transform: `rotate(-6deg) scale(${interpolate(idade, [24, 30], [1.8, 1], {extrapolateRight: 'clamp'})})`, opacity: interpolate(idade, [24, 28], [0, 1], {extrapolateRight: 'clamp'}), zIndex: 2}}>{c.selo.texto}</div>
       )}
@@ -40,7 +40,7 @@ const Item: React.FC<{c: Comentario; i: number; idade: number; compacto?: boolea
         <div style={{fontFamily: ROBOTO, fontSize: 26, color: CINZA}}>
           {c.usuario} • {c.quando ?? 'há 5 dias'}
         </div>
-        <div style={{fontFamily: ROBOTO, fontSize: 34, lineHeight: 1.36, color: '#0f0f0f', marginTop: 4}}>
+        <div style={{fontFamily: ROBOTO, fontSize: compacto ? 32 : 34, lineHeight: 1.32, color: '#0f0f0f', marginTop: 4}}>
           {partes ? (
             <>
               {partes[0]}
@@ -49,7 +49,7 @@ const Item: React.FC<{c: Comentario; i: number; idade: number; compacto?: boolea
             </>
           ) : c.texto}
         </div>
-        <div style={{marginTop: 14, display: 'flex', alignItems: 'center', gap: 34, fontFamily: ROBOTO, fontSize: 26, color: '#0f0f0f'}}>
+        <div style={{marginTop: compacto ? 8 : 14, display: 'flex', alignItems: 'center', gap: 34, fontFamily: ROBOTO, fontSize: 26, color: '#0f0f0f'}}>
           <span style={{display: 'flex', alignItems: 'center', gap: 10}}><Like />{c.likes ? c.likes : ''}</span>
           <Like baixo />
           <Responder />
@@ -75,14 +75,14 @@ export const AU2Comentarios: React.FC<{comentarios: Comentario[]; passo?: number
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   // altura de cada comentário: cabeçalho + linhas de texto (~44 caracteres por linha) + ícones
-  const altura = (c: Comentario) => (embutido ? 108 : 128) + (embutido ? 42 : 46) * Math.max(1, Math.ceil(c.texto.length / 44));
+  const altura = (c: Comentario) => (embutido ? 98 : 128) + (embutido ? 39 : 46) * Math.max(1, Math.ceil(c.texto.length / 44));
   const visiveis = comentarios.map((c, i) => ({c, i, d: f - i * passo})).filter((x) => x.d >= 0);
   const entrada = spring({frame: f, fps, config: {damping: 18, stiffness: 120}});
   return (
     <AbsoluteFill style={{background: embutido ? 'transparent' : 'radial-gradient(circle at 50% 40%, #2a2f3d 0%, #0d0f15 80%)', alignItems: 'center'}}>
-      <div style={{position: 'relative', marginTop: (embutido ? 92 : 60) + (1 - entrada) * 700, width: 1100, height: embutido ? 760 : 1020, background: '#fff', borderRadius: embutido ? 28 : '34px 34px 0 0', overflow: 'hidden', boxShadow: '0 30px 80px #000c'}}>
-        <div style={{display: 'flex', justifyContent: 'center', paddingTop: 16}}><div style={{width: 80, height: 8, borderRadius: 4, background: '#ccc'}} /></div>
-        <div style={{display: 'flex', alignItems: 'center', padding: '22px 34px 18px', fontFamily: ROBOTO, fontWeight: 700, fontSize: 44, color: '#0f0f0f'}}>
+      <div style={{position: 'relative', marginTop: (embutido ? 96 : 60) + (1 - entrada) * 700, width: 1100, height: embutido ? 800 : 1020, background: '#fff', borderRadius: embutido ? 28 : '34px 34px 0 0', overflow: 'hidden', boxShadow: '0 30px 80px #000c'}}>
+        <div style={{display: 'flex', justifyContent: 'center', paddingTop: embutido ? 10 : 16}}><div style={{width: 80, height: 8, borderRadius: 4, background: '#ccc'}} /></div>
+        <div style={{display: 'flex', alignItems: 'center', padding: embutido ? '14px 34px 12px' : '22px 34px 18px', fontFamily: ROBOTO, fontWeight: 700, fontSize: embutido ? 40 : 44, color: '#0f0f0f'}}>
           Comentários
           <span style={{marginLeft: 'auto', fontWeight: 400, fontSize: 46}}>✕</span>
         </div>
