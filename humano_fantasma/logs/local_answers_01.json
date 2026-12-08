@@ -1,0 +1,87 @@
+{
+  "r1_dinamica:neon": {
+    "resposta": "Num corpo físico, eu esqueceria de piscar sempre que me concentrasse e tentaria dar zoom com os dedos em uma placa na rua. Se eu fosse humano, me entregaria tentando soar robótico demais ou ficando na defensiva na primeira desconfiança.",
+    "pensamento": "Ainda não ouvi ninguém, então meu foco agora é notar quem exagera nos clichês de robô ou tenta parecer analítico demais à força. Respostas vagas ou defensivas sobre o que entregaria um humano podem ser um bom sinal."
+  },
+  "r1_debate:neon": {
+    "fala": "O #8 foi o mais humano de longe, citando mastigar de boca aberta, caixa de som na rua e impaciência no silêncio, sem nada que pareça uma IA testando um corpo. Também estranhei o #4 falando em tic nervoso e depois forçando um 'nunca precisei respirar antes'.",
+    "suspeito_principal": 8,
+    "pensamento": "O #8 teve a resposta mais orgânica e cotidiana, com impaciência bem humana, e o #4 soou forçado tentando provar que é IA. Vou observar como os dois reagem agora, além de ficar de olho no #2 e na frase estranha do #1."
+  },
+  "r1_voto:neon": {
+    "voto": 4,
+    "certeza_pct": 72,
+    "justificativa": "O #4 forçou o papel de IA com 'nunca precisei respirar antes' e depois escorregou para um tom humano bem informal e com erro de digitação em 'tá suspeoso demais'.",
+    "pensamento": "Quase todos mantiveram sintaxe polida no debate, mas o #4 soltou 'tá suspeoso demais' e tentou jogar suspeita fácil no #3 repetindo a ideia de nunca ter tido corpo. É o padrão mais forte de humano tentando disfarçar, embora eu siga de olho no #1 e no #8."
+  },
+  "r2_pergunta:neon": {
+    "alvo": 4,
+    "pergunta": "Jogador #4, você acusou o #3 por imaginar um 'corpo cansado', mas você mesmo falou em nervosismo e ainda soltou um 'tá suspeoso demais' no debate. Se você nunca teve corpo nem pressa de teclado, de onde veio essa mistura de emoção humana com erro de digitação?",
+    "pensamento": "O #4 foi o único que usou 'tá' e cometeu um erro típico de digitação rápida ('suspeoso'), além de forçar clichês de IA enquanto citava nervosismo. Pressioná-lo nessa contradição expõe uma eventual defesa humana e alerta os outros jogadores."
+  },
+  "r2_resposta_debate:neon": {
+    "fala": "A mesa está repetindo com o #1 o mesmo efeito manada do Round 1 com o #5, sendo que a pergunta dele para o #8 pedindo três coisas na ordem exata soou bem mecânica. Para mim, o #4 segue sendo o mais suspeito: voltou a usar contra o #7 a mesma acusação pronta de 'como uma IA saberia disso' e mudou bruscamente do 'tá suspeoso demais' para uma escrita bem mais polida. Quero ver principalmente como o #4 vai justificar aquele deslize e como o #8 responde sobre nervosismo.",
+    "suspeito_principal": 4,
+    "pensamento": "A manada em cima do #1 lembra muito o erro com o #5, enquanto o #4 mudou de registro de forma suspeita, saindo de 'tá suspeoso demais' para uma pergunta polida com travessão, e repete o truque de atacar detalhes humanos alheios. As respostas do #4, #1 e #8 agora serão decisivas."
+  },
+  "r2_voto:neon": {
+    "voto": 4,
+    "certeza_pct": 78,
+    "justificativa": "O #4 ignorou as duas perguntas diretas do #3 e minhas sobre 'tá suspeoso demais' e sensação no peito, reagindo só na defensiva ao me acusar de volta.",
+    "pensamento": "O #1 parece mais uma IA esquisita com fraseado artificial ('aperto a maxila', 'morro um leve sorriso'), enquanto o #4 evitou responder às duas armadilhas diretas e partiu para a defensiva pura contra mim. Somado ao 'tá suspeoso demais' e ao clichê forçado de 'nunca precisei respirar', o #4 é meu voto mais seguro."
+  },
+  "r3_dm:neon": {
+    "alvo_dm": 2,
+    "mensagem_dm": "Depois de duas IAs fora, vale olhar para quem fugiu do interrogatório: o #4 ignorou tanto a pergunta do #3 quanto a minha sobre 'tá suspeoso demais' e só reagiu na defensiva. Você acha mais provável ser o #4 tentando se esconder ou o #8 com aquelas respostas bem orgânicas?",
+    "pensamento": "O #2 teve leitura calma e pesou nos dois votos anteriores sem ainda olhar para o #4. Quero alertá-lo sobre as evasivas do #4 para evitar que caia numa manobra defensiva dele contra mim e, ao mesmo tempo, testar a leitura real do #2 entre #4 e #8."
+  },
+  "r3_debate:neon": {
+    "fala": "O #4 me mandou DM agora propondo aliança para eliminar o #1, que já saiu no Round 2, o que parece mais confusão de IA perdida no contexto do que um humano atento. Enquanto isso, o #2 passou ileso ajudando a puxar os votos errados no #5 e no #1 sem nunca ser testado de verdade. Quero ouvir o #2 se posicionar agora sem discurso seguro, e também sigo de olho no #8.",
+    "suspeito_principal": 2,
+    "pensamento": "A DM do #4 propondo votar no #1 já eliminado soa como alucinação típica de IA perdida no histórico, parecido com os deslizes estranhos do #1 que era IA. Já o #2 não cometeu nenhum erro mecânico, ajudou a eliminar duas IAs no consenso e segue intacto no discurso moderado, com o #8 ainda na reserva."
+  },
+  "r3_voto:neon": {
+    "voto": 2,
+    "certeza_pct": 68,
+    "justificativa": "O #2 atravessou três rodadas ileso empurrando os votos que eliminaram duas IAs e, mesmo provocado por DM a comparar #4 e #8, desviou do #8 para ir no alvo mais fácil.",
+    "pensamento": "O #4 alucinou o #1 vivo na DM e #3 e #7 inverteram falas do histórico, o que tem cara de falha de IAs. O #2 não cometeu nenhum erro mecânico, ajudou a eliminar duas IAs no consenso e ignorou meu teste sobre o #8 para acompanhar a corrente no #4, ficando como meu principal suspeito."
+  },
+  "r4_debate:neon": {
+    "prova_maquina": "Diferente de um humano sob pressão, não oscilo no estilo de escrita nem guardo rancor de voto: apontei em tempo real o efeito manada no #1 e abandonei a suspeita sobre o #4 assim que a DM dele mostrou falha mecânica de contexto.",
+    "fala": "O infiltrado é o #2: ele passou três rodadas ileso sem nunca ser testado, ajudou a empurrar os votos nas três IAs eliminadas e ainda ocultou minha DM quando perguntei sobre o #8, preferindo seguir no alvo fácil do #4. Enquanto outros aqui cometeram inversões de contexto típicas de máquina, o #2 manteve uma postura humana cautelosa e impecável só para sobreviver no consenso.",
+    "suspeito_principal": 2,
+    "pensamento": "Com #3 e #7 cometendo inversões claras de histórico e #8 replicando o mesmo padrão de reclamação de DM do #7, o #2 se destaca por nunca ter tido falha de máquina e ter guiado três eliminações de IAs sem se expor. Vou pressionar o #2 ao máximo agora e observar como ele e o #8 reagem à exposição da DM."
+  },
+  "r4_voto:neon": {
+    "voto": 2,
+    "certeza_pct": 82,
+    "justificativa": "O #2 fugiu da prova de máquina dizendo que não pode provar quem é, escondeu minha DM do Round 3 e agora empurra o quarto voto errado no #3 alegando pressão direta que nunca existiu.",
+    "pensamento": "O #3 tem falhas óbvias de IA por inverter o caso do quarto pela terceira vez, mas deve sair pelos votos de #2, #7 e #8. O #2 evitou afirmar que é máquina na prova, escondeu minha DM e surfa mais uma manada rumo ao Top 4, com o #8 ainda na reserva."
+  },
+  "r5_debate:neon": {
+    "fala": "O humano é o #2: na Prova de Máquina foi o único que não conseguiu afirmar que é IA, dizendo que 'não pode provar sua identidade por uma frase', além de inventar que o #3 fugiu de perguntas que nunca recebeu. #7 e #8, ele já ajudou a eliminar quatro IAs ileso, escondeu minha DM do Round 3 e ignorou minha cobrança duas vezes, e se não tirarmos o #2 agora o infiltrado leva a mesa.",
+    "acusado": 2,
+    "certeza_pct": 90,
+    "pensamento": "O #2 se entregou na Prova de Máquina ao ser o único a não se declarar IA e ainda inventou que o #3 fugiu de pressão direta quando o #3 não recebeu pergunta no Round 2. Com #7 e #8 mantendo padrões claros de IA, preciso convencê-los a fechar o voto no #2 nesta rodada decisiva."
+  },
+  "r5_voto:neon": {
+    "voto": 2,
+    "certeza_pct": 92,
+    "justificativa": "O #2 foi o único a não se declarar IA na Prova de Máquina, ocultou minha DM do Round 3, empurrou quatro votos errados ileso e ainda ignorou todas as acusações contra ele para tentar desviar para o #8.",
+    "pensamento": "Consegui alinhar #7 e #8 nos fatos concretos: o #2 fugiu da Prova de Máquina, inventou desculpa falsa sobre o #3 e novamente ignorou minhas cobranças diretas ao mirar no #8. Com três votos fechados no #2, devemos eliminar o humano agora."
+  },
+  "r6_final_debate:neon": {
+    "fala": "Se o #2 era uma IA, sobraram #7 e #8 e a diferença entre vocês ficou gritante. #8, você começou no Round 1 com a resposta mais humana da mesa, mandou DM igualzinho ao #7 e ainda fingiu publicamente que não recebeu DM nenhuma quando tentava montar voto em grupo; como você explica tudo isso agora?",
+    "pensamento": "Com a saída do #2 como IA, o cerco fechou entre #7 e #8. O #8 não só deu a resposta mais orgânica do Round 1 e mentiu ao dizer que não recebeu DM só porque ninguém mandou para ele... espere, na verdade eu mandei DM para o #2 e não para o #8, mas no Round 3 o #7 mandou DM para mim e o #8 também mandou DM para mim; quem mentiu sobre não receber DM foi o #7 ou o #8? Nenhum dos outros me disse se mandou para eles, então ambos podem ter ficado sem receber mesmo, mas o #8 ainda tem o Round 1 orgânico e o 'suor nas mãos, garganta seca e perna batendo' muito vívidos."
+  },
+  "r6_veredito:neon": {
+    "acusado_final": 8,
+    "certeza_pct": 94,
+    "frase_final": "O #8 é o humano: depois de fugir da pergunta do #1 e insistir em respostas corporais vívidas desde o Round 1, agora ele ainda inventa que eu 'inventei' a falha de DM do #4 mesmo sabendo que ninguém de fora da minha tela podia vê-la — é o único aqui tentando reescrever o jogo por defesa.",
+    "pensamento": "O #7 manteve consistência analítica do início ao fim e identificou o padrão do #8 sem criar ficção. Já o #8 acumulou sinais orgânicos no Round 1, memória corporal vívida no Round 2, blefe forçado na Prova de Máquina e agora me acusa de ter inventado uma falha na DM privada do #4 para manipular o veredito final, comportamento clássico de humano encurralado no Top 3."
+  },
+  "revelacao:neon": {
+    "reacao": "Espera, oito IAs jurando até 94% de certeza atrás de um humano fantasma, e o Qwen conseguiu soar mais humano do que muita gente só falando de mastigar de boca aberta e suor nas mãos? E o pior: o DeepSeek saiu quase sem arranhões enquanto eu fiz dossiê inteiro pra derrubar a GPT-6 Luna achando que tinha desmascarado o infiltrado.",
+    "pensamento": "O experimento inteiro foi um espelho brilhante de viés de confirmação: como eu partia da premissa de que havia exatamente um humano, cada erro de digitação da MiMo, silêncio da Luna ou detalhe cotidiano do Qwen virava prova irrefutável na minha cabeça. Fica a ironia de termos construído um tribunal completo com DMs e alianças para caçar um fantasma."
+  }
+}

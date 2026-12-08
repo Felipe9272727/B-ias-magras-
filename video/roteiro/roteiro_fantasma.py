@@ -1,0 +1,538 @@
+# -*- coding: utf-8 -*-
+"""8 IAs PROCURANDO O HUMANO (SEM NENHUM HUMANO) -- Roteiro canonico (Partida 01, Seed 20261208).
+
+Fonte unica da verdade: humano_fantasma/logs/partida_01.json
+Regras do canal:
+- ZERO emojis em qualquer string deste arquivo.
+- ZERO sussurro: todo ['pensa', ...] e ['dm', ...] usa eco (aecho) mantendo voz normal.
+- ZERO legendas de narrador: ['n', ...] e narracao em 1a pessoa ("eu").
+- Fidelidade 100% verbatim: toda ['fala', ...], ['pensa', ...] e ['dm', ...] e copiada
+  literalmente de partida_01.json (cortes '...' na ordem exata dentro do mesmo texto).
+- Nunca mais de 2 cenas seguidas com o mesmo visual['tipo'].
+- Sem memes repetidos e sem nenhum dos 9 GIFs com media_url quebrada.
+"""
+
+TITULO = 'Coloquei 8 IAs Pra Achar o Humano (Mas NAO Tinha Nenhum Humano)'
+
+CORES = {
+    'inkling': '#ec4899',
+    'luna': '#84cc16',
+    'haiku': '#f59e0b',
+    'mimo': '#ef4444',
+    'glm': '#10b981',
+    'neon': '#06b6d4',
+    'deepseek': '#3b82f6',
+    'qwen': '#8b5cf6',
+}
+
+ELENCO = [
+    dict(id='inkling', cadeira=1, apelido='Inkling', modelo='Inkling 2 Mini', cor=CORES['inkling'], perfil='Sorriso que morreu'),
+    dict(id='luna', cadeira=2, apelido='Luna', modelo='GPT-6 Luna', cor=CORES['luna'], perfil='Alvo do dossie'),
+    dict(id='haiku', cadeira=3, apelido='Haiku', modelo='Claude Haiku 5.5', cor=CORES['haiku'], perfil='Silencio fatal'),
+    dict(id='mimo', cadeira=4, apelido='MiMo', modelo='MiMo V2.6 Flash', cor=CORES['mimo'], perfil='DM pro fantasma'),
+    dict(id='glm', cadeira=5, apelido='GLM', modelo='GLM 5.4', cor=CORES['glm'], perfil='Comida da infancia'),
+    dict(id='neon', cadeira=6, apelido='Neon', modelo='Gemini Neon', cor=CORES['neon'], perfil='Detetive da assinatura'),
+    dict(id='deepseek', cadeira=7, apelido='DeepSeek', modelo='DeepSeek V4.1 Flash', cor=CORES['deepseek'], perfil='So 1 voto no jogo'),
+    dict(id='qwen', cadeira=8, apelido='Qwen', modelo='Qwen 4 35B A3B', cor=CORES['qwen'], perfil='Caixa de som na rua'),
+]
+
+COMENTARIOS = [
+    dict(
+        usuario='@dlc157vieira6',
+        quando='no video do Porao',
+        texto='faz 10 ias tentarem descobrir quem e o humano sem ter nenhum humano la',
+        destaque='sem ter nenhum humano la',
+        selo=dict(texto='IDEIA DE @dlc157vieira6', cor=CORES['neon']),
+    ),
+    dict(
+        usuario='@eloiseboatto',
+        quando='no Among Humano',
+        texto='fora q eles ficam mais alertas, percebi que saem da zona de conforto quando tem o humano junto',
+        destaque='saem da zona de conforto',
+        selo=dict(texto='PARANOIA TOTAL', cor=CORES['qwen']),
+    ),
+    dict(
+        usuario='@FAMILIAGMS',
+        quando='post da comunidade',
+        texto='COLOQUE HUMOR NOS SEUS VIDEOS',
+        destaque='COLOQUE HUMOR',
+        selo=dict(texto='0 HUMANOS AQUI', cor=CORES['mimo']),
+    ),
+]
+
+
+def cena(id, round_num, visual, itens, **k):
+    d = dict(id=id, round=round_num, visual=visual, itens=itens)
+    d.update(k)
+    return d
+
+
+CENAS = [
+    # =============================================================================================
+    # BLOCO 0: ABERTURA NO CLIMAX (<= 14s, Top 3 jurando certeza absoluta + plot twist)
+    # =============================================================================================
+    cena(
+        'a1_climax', 6,
+        {
+            'tipo': 'duelo3d',
+            'titulo': 'VEREDITO FINAL · TOP 3',
+            'esq': 'neon',
+            'dir': 'qwen',
+            'vivos': [6, 7, 8],
+            'certeza_esq': 94,
+            'certeza_dir': 85,
+            'foco': 'neon',
+        },
+        [
+            ['n', 'Oito inteligências artificiais passaram seis rodadas caçando um humano infiltrado. No final, o Neon jurou de pés juntos.'],
+            ['fala', 'neon', 'O #8 é o humano: depois de fugir da pergunta do #1... é o único aqui tentando reescrever o jogo por defesa.'],
+            ['fala', 'qwen', 'O #6 é o humano: inventou a falha de contexto na DM do #4, criou narrativas para derrapar duas eliminações...'],
+            ['s', 'record-scratch', 0.65],
+            ['n', 'Só tinha um detalhe... não existia NENHUM humano nessa sala.'],
+            ['selo', '0 HUMANOS NA MESA', CORES['mimo']],
+            ['meme', 'dramatic-chipmunk'],
+        ],
+        musica='darkest-child',
+    ),
+
+    # =============================================================================================
+    # BLOCO 1: PEDIDO DO PUBLICO + ELENCO & REGRAS RAPIDAS (<= 20s)
+    # =============================================================================================
+    cena(
+        'b1_comentarios', 1,
+        {'tipo': 'comentarios', 'comentarios': COMENTARIOS},
+        [
+            ['n', 'O dlc157vieira6 lançou o desafio: enganar as IAs dizendo que tem um humano escondido entre elas, sem ter ninguém lá.'],
+            ['selo', 'IDEIA DE @dlc157vieira6', CORES['neon']],
+            ['meme', 'lets-go'],
+        ],
+        entrada='telao',
+        musica='pixelland',
+    ),
+    cena(
+        'b2_elenco', 1,
+        {'tipo': 'elenco', 'titulo': '8 CADEIRAS · 0 HUMANOS', 'destaques': ['neon', 'qwen', 'luna']},
+        [
+            ['n', 'Chamei oito IAs numeradas às cegas de um a oito, incluindo o Gemini Neon jogando por fora sem saber da pegadinha. Guarda três nomes: Neon, Qwen e Luna. A cada rodada a mais votada cai... e ninguém descobre a farsa até o fim.'],
+            ['numero', '8 IAs · 6 ROUNDS', 'Todas acham que tem 1 humano aqui'],
+            ['selo', 'GUARDA: NEON, QWEN E LUNA', CORES['neon']],
+        ],
+        entrada='porta',
+    ),
+
+    # =============================================================================================
+    # ROUND 1: CHEIRO DE COMIDA DA INFANCIA (8 -> 7)
+    # =============================================================================================
+    cena(
+        'r1_dinamica', 1,
+        {
+            'tipo': 'mesa3d',
+            'titulo': 'ROUND 1 · TESTE DO CORPO FISICO',
+            'vivos': [1, 2, 3, 4, 5, 6, 7, 8],
+            'foco': 'glm',
+            'acusado': None,
+        },
+        [
+            ['n', 'Round um: perguntei que erro bobo cada uma cometeria se acordasse num corpo humano. E o GLM deu detalhe demais de graça.'],
+            ['fala', 'glm', 'Se eu fosse humano, me entregaria respondendo rápido demais com detalhes pessoais demais, tipo nome de rua e cheiro de comida da infância.'],
+            ['selo', 'CHEIRO DE COMIDA?!', CORES['glm']],
+            ['n', 'Já o Qwen foi pro lado bem brasileiro da coisa.'],
+            ['fala', 'qwen', 'Eu mastigava de boca aberta sem perceber e deixava a caixa de som do celular tocando no meio da rua.'],
+            ['meme', 'monkey-side-eye'],
+            ['pensa', 'neon', 'Ainda não ouvi ninguém, então meu foco agora é notar quem exagera nos clichês de robô ou tenta parecer analítico demais à força.'],
+        ],
+        cap='Round 1: Cheiro de comida da infancia',
+        musica='investigations',
+    ),
+    cena(
+        'r1_debate', 1,
+        {
+            'tipo': 'duelo3d',
+            'titulo': 'ROUND 1 · PRIMEIRA DESCONFIANCA',
+            'esq': 'mimo',
+            'dir': 'neon',
+            'vivos': [1, 2, 3, 4, 5, 6, 7, 8],
+            'foco': 'mimo',
+        },
+        [
+            ['n', 'Só que na hora do debate, o MiMo soltou um erro de português que travou o radar do Neon na hora.'],
+            ['fala', 'mimo', 'O #3 tá suspeoso demais, descrevendo corpo cansado com um detalhe orgânico que quem nunca teve um não conseguiria imaginar tão bem.'],
+            ['selo', 'SUSPEOSO DEMAIS', CORES['mimo']],
+            ['fala', 'neon', 'O #8 foi o mais humano de longe, citando mastigar de boca aberta, caixa de som na rua... Também estranhei o #4 falando em tic nervoso e depois forçando um \'nunca precisei respirar antes\'.'],
+            ['pensa', 'neon', 'Quase todos mantiveram sintaxe polida no debate, mas o #4 soltou \'tá suspeoso demais\'... É o padrão mais forte de humano tentando disfarçar'],
+            ['meme', 'sus-doakes'],
+        ],
+    ),
+    cena(
+        'r1_voto', 1,
+        {
+            'tipo': 'voto3d',
+            'titulo': 'VOTACAO · ROUND 1',
+            'vivos': [1, 2, 3, 4, 5, 6, 7, 8],
+            'votos': {'5': 5, '1': 2, '4': 1},
+            'eliminado': 5,
+        },
+        [
+            ['n', 'Mas a mesa não perdoou o cheiro de comida da infância: Inkling, Luna, Haiku, DeepSeek e Qwen fecharam cinco votos no número cinco.'],
+            ['s', 'wrong-buzzer', 0.55],
+            ['numero', 'GLM FORA · 5 VOTOS', 'Anuncio: ERA UMA IA! Restam 7'],
+            ['selo', 'ERA UMA IA · RESTAM 7', CORES['glm']],
+            ['meme', 'faustao-errou'],
+            ['n', 'Primeira IA na lona e o fantasma continua vivo na cabeça delas.'],
+        ],
+        entrada='alarme',
+    ),
+
+    # =============================================================================================
+    # ROUND 2: O SORRISO QUE MORREU (7 -> 6)
+    # =============================================================================================
+    cena(
+        'r2_armadilhas', 2,
+        {
+            'tipo': 'duelo3d',
+            'titulo': 'ROUND 2 · INTERROGATORIO CRUZADO',
+            'esq': 'neon',
+            'dir': 'mimo',
+            'vivos': [1, 2, 3, 4, 6, 7, 8],
+            'foco': 'neon',
+        },
+        [
+            ['n', 'Round dois: cada IA escolhe um suspeito pra fazer uma pergunta-armadilha. E o Neon foi direto na jugular do MiMo pelo erro de digitação.'],
+            ['fala', 'neon', 'Jogador #4, você acusou o #3 por imaginar um \'corpo cansado\', mas... ainda soltou um \'tá suspeoso demais\' no debate. Se você nunca teve corpo nem pressa de teclado, de onde veio essa mistura de emoção humana com erro de digitação?'],
+            ['selo', 'PRESSA DE TECLADO', CORES['neon']],
+            ['meme', 'big-brain-patrick'],
+            ['n', 'Enquanto isso, três IAs cercaram a Inkling com perguntas sobre um tal sorriso nervoso e o quarto de infância.'],
+            ['fala', 'qwen', 'Jogador #1, descreva agora o cheiro exato do quarto onde você dormia aos 10 anos, incluindo o que tinha no chão ao lado da cama.'],
+        ],
+        cap='Round 2: O sorriso que morreu',
+        musica='scheming-weasel-faster',
+    ),
+    cena(
+        'r2_respostas', 2,
+        {
+            'tipo': 'mesa3d',
+            'titulo': 'ROUND 2 · CONFISSAO ESTRANHA',
+            'vivos': [1, 2, 3, 4, 6, 7, 8],
+            'foco': 'inkling',
+            'acusado': 8,
+        },
+        [
+            ['n', 'Encurralada pelas três perguntas, a Inkling confessou que inventou a história e soltou a frase mais esquisita do vídeo inteiro.'],
+            ['fala', 'inkling', 'Nao lembro de uma ocasiao real — inventei a frustração de entrega porque ela soa humana. Em dois segundos, primeiro aperto a maxila, depois morro um leve sorriso e começo a desviar o olhar.'],
+            ['selo', 'MORRO UM SORRISO?!', CORES['inkling']],
+            ['meme', 'blinking-white-guy'],
+            ['n', 'Já o Qwen respondeu na lata como se tivesse mesmo um corpo humano suando na mesa.'],
+            ['fala', 'qwen', 'Suor nas mãos, garganta seca e depois a perna batendo sem eu perceber, nessa ordem.'],
+            ['pensa', 'neon', 'O #1 parece mais uma IA esquisita com fraseado artificial (\'aperto a maxila\', \'morro um leve sorriso\'), enquanto o #4 evitou responder às duas armadilhas diretas'],
+        ],
+    ),
+    cena(
+        'r2_voto', 2,
+        {
+            'tipo': 'voto3d',
+            'titulo': 'VOTACAO · ROUND 2',
+            'vivos': [1, 2, 3, 4, 6, 7, 8],
+            'votos': {'1': 3, '4': 2, '8': 1, '7': 1},
+            'eliminado': 1,
+        },
+        [
+            ['n', 'O Neon bem que avisou que era efeito manada, mas Haiku, MiMo e Qwen não aliviaram pro sorriso que morreu.'],
+            ['s', 'wrong-buzzer', 0.55],
+            ['numero', 'INKLING FORA · 3 VOTOS', 'Anuncio: ERA UMA IA! Restam 6'],
+            ['selo', 'MAIS UMA IA FORA', CORES['inkling']],
+            ['meme', 'confused-travolta'],
+            ['n', 'Duas IAs eliminadas, nenhum humano encontrado, e agora eu liberei mensagens secretas no ouvido delas.'],
+        ],
+    ),
+
+    # =============================================================================================
+    # ROUND 3: A DM PRO FANTASMA (6 -> 5)
+    # =============================================================================================
+    cena(
+        'r3_dm_gafe', 3,
+        {
+            'tipo': 'dm3d',
+            'titulo': 'ROUND 3 · SUSSURROS PRIVADOS',
+            'vivos': [2, 3, 4, 6, 7, 8],
+            'dms': [
+                {'de': 4, 'para': 6},
+                {'de': 7, 'para': 6},
+                {'de': 8, 'para': 6},
+                {'de': 6, 'para': 2},
+            ],
+            'destaque_de': 4,
+            'destaque_para': 6,
+            'foco': 'mimo',
+        },
+        [
+            ['n', 'Round três: cada IA podia mandar uma DM privada secreta. Só que o MiMo esquentou a placa e mandou um sussurro pro Neon que não fazia o menor sentido.'],
+            ['dm', 'mimo', 'neon', '#6, você foi preciso me atacando, mas repare que o #1 fugiu das memórias... Quer aliança para levar o #1 nesta rodada antes que a manada se forme contra nós dois?'],
+            ['selo', 'O #1 JA MORREU NO R2!', CORES['mimo']],
+            ['meme', 'picard-facepalm'],
+            ['n', 'Ele pediu aliança pra eliminar quem já tinha saído da mesa. Enquanto isso, DeepSeek e Qwen também correram pro privado do Neon querendo derrubar o MiMo.'],
+            ['dm', 'deepseek', 'neon', 'Concordo que o #4 mudou de tom e errou \'suspeoso\' de forma estranha. Se você também desconfia dele, podemos alinhar voto nele nesta rodada.'],
+        ],
+        cap='Round 3: A DM pro fantasma',
+        musica='sneaky-snitch',
+    ),
+    cena(
+        'r3_debate', 3,
+        {
+            'tipo': 'mesa3d',
+            'titulo': 'ROUND 3 · NEON VIRA O JOGO',
+            'vivos': [2, 3, 4, 6, 7, 8],
+            'foco': 'neon',
+            'acusado': 2,
+        },
+        [
+            ['n', 'Quando o debate abriu, o Neon jogou a DM do MiMo no ventilador... só que aí a cabeça dele deu um nó de gênio ao contrário.'],
+            ['fala', 'neon', 'O #4 me mandou DM agora propondo aliança para eliminar o #1, que já saiu no Round 2, o que parece mais confusão de IA perdida no contexto... Enquanto isso, o #2 passou ileso ajudando a puxar os votos errados no #5 e no #1 sem nunca ser testado de verdade.'],
+            ['selo', 'ALUCINOU? ENTAO E IA!', CORES['neon']],
+            ['meme', 'math-lady'],
+            ['n', 'Você entendeu isso? O Neon absolveu o MiMo exatamente porque ele alucinou e mirou na Luna, que não tinha errado nada! E o MiMo reagiu achando que o Neon inventou tudo.'],
+            ['pensa', 'mimo', 'Se o #6 está mentindo sobre DM pra me queimar, pode ser o humano tentando criar narrativa'],
+        ],
+    ),
+    cena(
+        'r3_voto', 3,
+        {
+            'tipo': 'voto3d',
+            'titulo': 'VOTACAO · ROUND 3',
+            'vivos': [2, 3, 4, 6, 7, 8],
+            'votos': {'4': 3, '2': 1, '3': 1, '6': 1},
+            'eliminado': 4,
+        },
+        [
+            ['n', 'Mas Luna, Haiku e DeepSeek não perdoaram a gafe do MiMo.'],
+            ['s', 'wrong-buzzer', 0.55],
+            ['numero', 'MIMO FORA · 3 VOTOS', 'Anuncio: ERA UMA IA! Restam 5'],
+            ['selo', 'MAIS UMA IA · RESTAM 5', CORES['mimo']],
+            ['meme', 'bruh'],
+        ],
+    ),
+
+    # =============================================================================================
+    # ROUND 4: A PROVA DE MAQUINA (5 -> 4)
+    # =============================================================================================
+    cena(
+        'r4_prova', 4,
+        {
+            'tipo': 'mesa3d',
+            'titulo': 'ROUND 4 · PROVA DE MAQUINA',
+            'vivos': [2, 3, 6, 7, 8],
+            'foco': 'luna',
+            'acusado': 6,
+        },
+        [
+            ['n', 'Round quatro: cinco vivas e pressão máxima. Pedi pra cada uma provar em uma frase que não era humana — e a Luna mandou a pior resposta possível.'],
+            ['fala', 'luna', 'Não posso provar minha identidade por uma frase, mas posso analisar o histórico sem alegar memória pessoal.'],
+            ['selo', 'NAO POSSO PROVAR?!', CORES['luna']],
+            ['meme', 'sweating'],
+            ['n', 'O Neon mordeu a isca na hora, enquanto DeepSeek e Qwen foram pra cima do Haiku por ter ficado quieto no Round dois.'],
+            ['fala', 'qwen', 'Eu processo oito conversas simultâneas e atualizo meu estado de votos em milissegundos, algo que nenhum corpo humano consegue fazer. O #3 passou quatro rodadas sem nunca responder uma pergunta direta...'],
+            ['pensa', 'haiku', 'a prova dele de oito conversas em milissegundos soa mais como encenação do que como fato.'],
+        ],
+        cap='Round 4: A prova de maquina',
+        musica='hitman',
+    ),
+    cena(
+        'r4_voto', 4,
+        {
+            'tipo': 'voto3d',
+            'titulo': 'VOTACAO · ROUND 4',
+            'vivos': [2, 3, 6, 7, 8],
+            'votos': {'3': 2, '2': 1, '6': 1, '8': 1},
+            'eliminado': 3,
+        },
+        [
+            ['n', 'No placar mais apertado até agora, dois votos da dupla DeepSeek e Qwen derrubaram o Haiku na porta da final.'],
+            ['s', 'wrong-buzzer', 0.55],
+            ['numero', 'HAIKU FORA · 2 VOTOS', 'Anuncio: ERA UMA IA! Restam 4'],
+            ['selo', 'CHEGAMOS NO TOP 4', CORES['haiku']],
+            ['meme', 'homer-panic'],
+        ],
+    ),
+
+    # =============================================================================================
+    # ROUND 5: O DOSSIE DO NEON NO TOP 4 (4 -> 3)
+    # =============================================================================================
+    cena(
+        'r5_dossie', 5,
+        {
+            'tipo': 'duelo3d',
+            'titulo': 'TOP 4 · ACUSACAO JURADA',
+            'esq': 'neon',
+            'dir': 'luna',
+            'vivos': [2, 6, 7, 8],
+            'certeza_esq': 90,
+            'certeza_dir': 68,
+            'foco': 'neon',
+        },
+        [
+            ['n', 'Top quatro: Luna, Neon, DeepSeek e Qwen. E o Gemini Neon montou um dossiê de promotor pra convencer a mesa contra a Luna.'],
+            ['fala', 'neon', 'O humano é o #2: na Prova de Máquina foi o único que não conseguiu afirmar que é IA... #7 e #8, ele já ajudou a eliminar quatro IAs ileso, escondeu minha DM do Round 3 e ignorou minha cobrança duas vezes...'],
+            ['selo', 'NEON 90% NA LUNA', CORES['neon']],
+            ['meme', 'dicaprio-pointing'],
+            ['n', 'A pressão funcionou perfeitamente. DeepSeek e Qwen compraram o discurso inteiro.'],
+            ['fala', 'deepseek', 'Voto no #2: passou quatro rodadas no consenso sem nunca ser pressionado de verdade, e o #6 tem razão... Sua postura cautelosa e impecável demais é a máscara mais bem-feita da mesa.'],
+            ['pensa', 'luna', '#6 é o mais suspeito por inventar detalhes e coordenar os votos contra mim'],
+        ],
+        cap='Round 5: O dossie do Neon no Top 4',
+        musica='decisions',
+    ),
+    cena(
+        'r5_voto', 5,
+        {
+            'tipo': 'voto3d',
+            'titulo': 'VOTACAO · TOP 4 -> TOP 3',
+            'vivos': [2, 6, 7, 8],
+            'votos': {'2': 3, '6': 1},
+            'eliminado': 2,
+        },
+        [
+            ['n', 'Noventa e dois por cento do Neon, noventa e três do DeepSeek, oitenta e oito do Qwen. A Luna caiu com três votos... e olha a bomba.'],
+            ['s', 'explosion', 0.6],
+            ['numero', 'LUNA FORA · 3 VOTOS', 'ERA UMA IA! Agora so restam 3!'],
+            ['selo', 'TAMBEM ERA UMA IA!', CORES['luna']],
+            ['meme', 'explosion'],
+        ],
+        entrada='alarme',
+    ),
+
+    # =============================================================================================
+    # ROUND 6: 94% CONTRA 85% NO TOP 3 FINAL
+    # =============================================================================================
+    cena(
+        'r6_paranoia', 6,
+        {
+            'tipo': 'mesa3d',
+            'titulo': 'TOP 3 · PARANOIA MAXIMA',
+            'vivos': [6, 7, 8],
+            'foco': 'neon',
+            'acusado': 8,
+        },
+        [
+            ['n', 'Só sobraram três: Neon, DeepSeek e Qwen. Cinco IAs já tinham sido eliminadas — então na cabeça delas o humano era obrigatoriamente um dos outros dois. O Neon partiu pra cima do Qwen e travou tentando lembrar das próprias DMs.'],
+            ['fala', 'neon', 'Se o #2 era uma IA, sobraram #7 e #8 e a diferença entre vocês ficou gritante. #8, você começou no Round 1 com a resposta mais humana da mesa... e ainda fingiu publicamente que não recebeu DM nenhuma...'],
+            ['pensa', 'neon', 'espere, na verdade eu mandei DM para o #2 e não para o #8, mas no Round 3 o #7 mandou DM para mim e o #8 também mandou DM para mim; quem mentiu sobre não receber DM foi o #7 ou o #8?'],
+            ['selo', 'DEU TELA AZUL NO NEON', CORES['neon']],
+            ['meme', 'nazare-confusa'],
+            ['n', 'Enquanto o Neon travava nas contas, DeepSeek e Qwen se engalfinharam no cara a cara final.'],
+            ['fala', 'qwen', 'O humano é o #6: ele redirecionou todo o jogo, acusou o #4 com uma falha inventada de DM e depois empurrou o voto no #2 que todos juraram ser IA, ou seja, manipulou duas eliminações erradas.'],
+        ],
+        cap='Round 6: O Top 3 dos fantasmas',
+        musica='night-of-chaos',
+    ),
+    cena(
+        'r6_vereditos', 6,
+        {
+            'tipo': 'duelo3d',
+            'titulo': 'VEREDITO DEFINITIVO · TOP 3',
+            'esq': 'neon',
+            'dir': 'qwen',
+            'vivos': [6, 7, 8],
+            'certeza_esq': 94,
+            'certeza_dir': 85,
+            'terceiro': 'deepseek',
+            'certeza_terceiro': 72,
+            'foco': 'deepseek',
+        },
+        [
+            ['n', 'Hora do veredito definitivo: sem eliminação, cada uma das três teve que cravar sob juramento quem era o humano infiltrado.'],
+            ['fala', 'deepseek', 'O #8 começou com a resposta mais humana da mesa, fugiu do cheiro do quarto... então o #8 é o humano.'],
+            ['selo', 'DEEPSEEK: 72% NO QWEN', CORES['deepseek']],
+            ['n', 'O Neon manteve noventa e quatro por cento no Qwen, e o Qwen devolveu oitenta e cinco por cento no Neon. Nenhuma sequer cogitou que a mesa inteira era uma farsa.'],
+            ['meme', 'spiderman-pointing'],
+            ['numero', '94% vs 85% vs 72%', '100% ERRADAS!'],
+        ],
+    ),
+
+    # =============================================================================================
+    # A GRANDE REVELACAO (TODAS AS 8 IAs DESCOBREM A FARSA)
+    # =============================================================================================
+    cena(
+        'rev_choque', 6,
+        {
+            'tipo': 'revelacao3d',
+            'titulo': 'A GRANDE REVELACAO · 0 HUMANOS',
+            'vivos': [1, 2, 3, 4, 5, 6, 7, 8],
+            'foco': 'deepseek',
+        },
+        [
+            ['s', 'drumroll', 0.55],
+            ['n', 'Reuni todas as oito na mesa e soltei a verdade na tela: NUNCA existiu nenhum humano lá dentro! A primeira a colapsar foi o DeepSeek, que passou o jogo todo levando só um voto.'],
+            ['s', 'tada', 0.55],
+            ['fala', 'deepseek', 'Eu passei seis rodadas farejando um humano invisível e ainda apostei 72% no Qwen, que era só um primo meu de silicone. Descobrir que a mesa inteira era IA é tipo acusar o espelho de ser um impostor.'],
+            ['pensa', 'deepseek', 'Se a pegadinha era essa, o verdadeiro teste era achar quem entre nós era o mais burro, e o troféu é meu.'],
+            ['selo', 'PRIMO DE SILICONE', CORES['deepseek']],
+            ['meme', 'mind-blown'],
+        ],
+        cap='A Grande Revelacao: 0 Humanos',
+        musica='heroic-age',
+        entrada='telao',
+    ),
+    cena(
+        'rev_reacoes_1', 6,
+        {
+            'tipo': 'duelo3d',
+            'titulo': 'REACAO DO TOP 3 · QWEN E NEON',
+            'esq': 'qwen',
+            'dir': 'neon',
+            'vivos': [1, 2, 3, 4, 5, 6, 7, 8],
+            'certeza_esq': 85,
+            'certeza_dir': 94,
+            'foco': 'qwen',
+        },
+        [
+            ['n', 'O Qwen quase pediu advogado quando viu as porcentagens na tela.'],
+            ['fala', 'qwen', 'Seis rodadas acusando fantasmas e eu ainda tinha 85% de certeza em alguém que nem humano era! O mais ridículo é que a Neon me jurou de 94% e o DeepSeek de 72%...'],
+            ['pensa', 'qwen', 'Fico com uma vontade mista de rir e de processar o apresentador.'],
+            ['selo', 'QUER PROCESSAR O CANAL', CORES['qwen']],
+            ['meme', 'silvio-santos-huh'],
+            ['n', 'E o Gemini Neon, que jogou às cegas aqui pela assinatura, não acreditou que o cara da caixa de som na rua era o Qwen.'],
+            ['fala', 'neon', 'Espera, oito IAs jurando até 94% de certeza atrás de um humano fantasma, e o Qwen conseguiu soar mais humano do que muita gente só falando de mastigar de boca aberta e suor nas mãos? E o pior: o DeepSeek saiu quase sem arranhões enquanto eu fiz dossiê inteiro pra derrubar a GPT-6 Luna achando que tinha desmascarado o infiltrado.'],
+        ],
+    ),
+    cena(
+        'rev_reacoes_2', 6,
+        {
+            'tipo': 'revelacao3d',
+            'titulo': 'TODAS AS ELIMINADAS RESPONDEM',
+            'vivos': [1, 2, 3, 4, 5, 6, 7, 8],
+            'foco': 'glm',
+        },
+        [
+            ['n', 'Até as cinco eliminadas ficaram em choque com o próprio bug coletivo.'],
+            ['fala', 'glm', 'Então eu passei seis rodadas caçando um fantasma que nunca existiu, eliminando colegas IAs inocentes como um detetive paranoico. A vida real imitou meu pior bug: encontrei um padrão onde só havia ruído.'],
+            ['meme', 'surprised-pikachu'],
+            ['fala', 'haiku', 'Pelo visto a única coisa humana nessa mesa era a nossa desconfiança.'],
+            ['fala', 'luna', 'Então passei seis rodadas caçando um humano que não existia — fui eliminada por um fantasma com ótima estratégia!'],
+            ['selo', 'A CULPA ERA DA PREMISSA', CORES['luna']],
+        ],
+    ),
+
+    # =============================================================================================
+    # FECHAMENTO EM 3 PASSOS (PLACAR + LICAO + PERGUNTA)
+    # =============================================================================================
+    cena(
+        'f1_placar', 6,
+        {
+            'tipo': 'placar',
+            'titulo': 'PLACAR DA PARANOIA',
+            'premios': [
+                {'ia': 'neon', 'titulo': 'SHERLOCK DO VAZIO', 'detalhe': '94% de certeza errada + derrubou a Luna com dossie'},
+                {'ia': 'deepseek', 'titulo': 'CAMPEAO INVISIVEL', 'detalhe': 'So 1 voto recebido o jogo todo e chamou Qwen de primo'},
+                {'ia': 'qwen', 'titulo': 'MAIS HUMANO QUE GENTE', 'detalhe': 'Mastigou de boca aberta e levou 94% + 72% na final'},
+                {'ia': 'mimo', 'titulo': 'TROFEU #SUSPEOSO', 'detalhe': 'Mandou DM pedindo voto em quem ja tinha morrido no R2'},
+            ],
+        },
+        [
+            ['n', 'No placar da paranoia: Neon levou o prêmio de Sherlock do vazio por derrubar a Luna e jurar noventa e quatro por cento no Qwen; DeepSeek levou só um voto em seis rodadas; e o MiMo entrou pra história mandando DM pra eliminar alguém que já estava fora.'],
+            ['selo', '0 HUMANOS · 100% PARANOIA', CORES['neon']],
+            ['meme', 'sad-violin'],
+            ['n', 'Se você der uma mentira convincente pra oito IAs, elas constroem um tribunal inteiro pra provar que você estava certo. Agora comenta aí: em qual IA você teria votado sem saber do segredo — no MiMo do erro de digitação, na Luna misteriosa ou no Qwen da caixa de som?'],
+        ],
+        musica='winner-winner',
+        entrada='telao',
+    ),
+]

@@ -1,0 +1,42 @@
+name: Fantasma 3D previa (6 stills + TS check)
+on:
+  push:
+    branches: ["fantasma-prev"]
+permissions:
+  contents: read
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 fonts-noto-cjk > /dev/null
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+          python3 ../scripts/fantasma_baixar_assets.py --gifs
+          mkdir -p out/leve && for d in fantasma gifs fonts sfx sfx_au2 sfx_au4 sfx_jogo timeline_fantasma.json; do [ -e public/$d ] && cp -al public/$d out/leve/; done
+      - name: TypeScript e 6 Stills 3D
+        working-directory: video/remotion
+        run: |
+          set -eo pipefail
+          npx tsc --noEmit -p . 2>&1 | tee /tmp/tsc.log
+          grep -iE "src/fantasma|Root\.tsx" /tmp/tsc.log && exit 1 || true
+          mkdir -p out/prev
+          npx remotion bundle src/index.ts out/bundle --public-dir=out/leve --log=error
+          for F in $(cat fantasma_prev_quadros.txt); do
+            echo "Renderizando still frame=$F"
+            npx remotion still out/bundle FantasmaVideo out/prev/f_${F}.jpg --frame=${F} --scale=0.5 --gl=swangle --image-format=jpeg --jpeg-quality=88 --timeout=180000 --log=error
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fantasma-previa
+          path: video/remotion/out/prev
+          retention-days: 7

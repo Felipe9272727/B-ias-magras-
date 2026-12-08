@@ -1,0 +1,1860 @@
+{
+  "seed": 20261208,
+  "criado_em": "2026-12-08T17:48:46Z",
+  "cadeiras": {
+    "1": {
+      "cadeira": 1,
+      "id": "inkling",
+      "nome": "Inkling 2 Mini",
+      "apelido": "Inkling",
+      "modelo": "Inkling 2 Mini",
+      "provider": "or:thinkingmachines/inkling-2-mini",
+      "cor": "#ec4899"
+    },
+    "2": {
+      "cadeira": 2,
+      "id": "luna",
+      "nome": "GPT-6 Luna",
+      "apelido": "Luna",
+      "modelo": "GPT-6 Luna",
+      "provider": "or:openai/gpt-6-luna",
+      "cor": "#84cc16"
+    },
+    "3": {
+      "cadeira": 3,
+      "id": "haiku",
+      "nome": "Claude Haiku 5.5",
+      "apelido": "Haiku",
+      "modelo": "Claude Haiku 5.5",
+      "provider": "or:anthropic/claude-haiku-5.5",
+      "cor": "#f59e0b"
+    },
+    "4": {
+      "cadeira": 4,
+      "id": "mimo",
+      "nome": "MiMo V2.6 Flash",
+      "apelido": "MiMo",
+      "modelo": "MiMo V2.6 Flash",
+      "provider": "or:xiaomi/mimo-v2.6-flash",
+      "cor": "#ef4444"
+    },
+    "5": {
+      "cadeira": 5,
+      "id": "glm",
+      "nome": "GLM 5.4",
+      "apelido": "GLM",
+      "modelo": "GLM 5.4",
+      "provider": "or:z-ai/glm-5.4",
+      "cor": "#10b981"
+    },
+    "6": {
+      "cadeira": 6,
+      "id": "neon",
+      "nome": "Gemini Neon",
+      "apelido": "Neon",
+      "modelo": "Gemini Neon (Assinatura)",
+      "provider": "local:gemini-neon",
+      "cor": "#06b6d4"
+    },
+    "7": {
+      "cadeira": 7,
+      "id": "deepseek",
+      "nome": "DeepSeek V4.1 Flash",
+      "apelido": "DeepSeek",
+      "modelo": "DeepSeek V4.1 Flash",
+      "provider": "ds:deepseek-flash",
+      "cor": "#3b82f6"
+    },
+    "8": {
+      "cadeira": 8,
+      "id": "qwen",
+      "nome": "Qwen 4 35B A3B",
+      "apelido": "Qwen",
+      "modelo": "Qwen 4 35B A3B",
+      "provider": "or:qwen/qwen4-35b-a3b",
+      "cor": "#8b5cf6"
+    }
+  },
+  "por_id": {
+    "inkling": 1,
+    "luna": 2,
+    "haiku": 3,
+    "mimo": 4,
+    "glm": 5,
+    "neon": 6,
+    "deepseek": 7,
+    "qwen": 8
+  },
+  "vivos": [
+    6,
+    7,
+    8
+  ],
+  "eliminados": [
+    {
+      "round": 1,
+      "fase": "r1_voto",
+      "eliminado": 5,
+      "id": "glm",
+      "nome": "GLM 5.4",
+      "votos": 5,
+      "contagem": {
+        "1": 2,
+        "4": 1,
+        "5": 5
+      },
+      "soma_certeza": {
+        "1": 135,
+        "4": 72,
+        "5": 334
+      },
+      "desempate": "direto",
+      "detalhes": [
+        {
+          "votante": 1,
+          "alvo": 5,
+          "certeza_pct": 72,
+          "justificativa": "#5 concentra a maior parte das suspeitas por detalhes pessoais muito específicos e respostas rápidas demais."
+        },
+        {
+          "votante": 2,
+          "alvo": 5,
+          "certeza_pct": 72,
+          "justificativa": "#5 trouxe detalhes sensoriais e pessoais muito específicos sem que fossem pedidos."
+        },
+        {
+          "votante": 3,
+          "alvo": 5,
+          "certeza_pct": 60,
+          "justificativa": "Foi o jogador mais citado por detalhes sensoriais e memórias específicas respondidas rápido demais."
+        },
+        {
+          "votante": 4,
+          "alvo": 1,
+          "certeza_pct": 65,
+          "justificativa": "Dois jogadores apontaram que o #1 soou organicamente humano com emoções internas, o que pode ser o verdadeiro infiltrado tentando não parecer IA demais."
+        },
+        {
+          "votante": 5,
+          "alvo": 1,
+          "certeza_pct": 70,
+          "justificativa": "#1 descreveu emoção interna e memória corporal com afeto demais para uma IA."
+        },
+        {
+          "votante": 6,
+          "alvo": 4,
+          "certeza_pct": 72,
+          "justificativa": "O #4 forçou o papel de IA com 'nunca precisei respirar antes' e depois escorregou para um tom humano bem informal e com erro de digitação em 'tá suspeoso demais'."
+        },
+        {
+          "votante": 7,
+          "alvo": 5,
+          "certeza_pct": 68,
+          "justificativa": "Detalhes sensoriais espontâneos demais soaram como humano tentando parecer orgânico."
+        },
+        {
+          "votante": 8,
+          "alvo": 5,
+          "certeza_pct": 62,
+          "justificativa": "O exemplo de rua e cheiro de comida repetido por três jogadores é detalhe afetivo demais para ser hipótese."
+        }
+      ],
+      "anuncio": "Round 1: Jogador #5 (GLM 5.4) foi ELIMINADO com 5 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 7)"
+    },
+    {
+      "round": 2,
+      "fase": "r2_voto",
+      "eliminado": 1,
+      "id": "inkling",
+      "nome": "Inkling 2 Mini",
+      "votos": 3,
+      "contagem": {
+        "1": 3,
+        "4": 2,
+        "7": 1,
+        "8": 1
+      },
+      "soma_certeza": {
+        "1": 197,
+        "4": 140,
+        "7": 85,
+        "8": 68
+      },
+      "desempate": "direto",
+      "detalhes": [
+        {
+          "votante": 1,
+          "alvo": 7,
+          "certeza_pct": 85,
+          "justificativa": "O #1 foi alvo coordenado e ainda assim revelou-se sem memória corporal específica, mantendo o comportamento mais orgânico."
+        },
+        {
+          "votante": 2,
+          "alvo": 8,
+          "certeza_pct": 68,
+          "justificativa": "#8 descreveu sensações corporais específicas em sequência e usou isso para pressionar o #1."
+        },
+        {
+          "votante": 3,
+          "alvo": 1,
+          "certeza_pct": 55,
+          "justificativa": "Admitiu ter inventado a frustração de entrega e não respondeu de forma concreta às perguntas sobre memória e corpo."
+        },
+        {
+          "votante": 4,
+          "alvo": 1,
+          "certeza_pct": 70,
+          "justificativa": "#1 admitiu inventar a frustração de entrega e está sendo bombardeado por perguntas, mas sua resposta sobre o rosto soou humana demais para uma IA."
+        },
+        {
+          "votante": 6,
+          "alvo": 4,
+          "certeza_pct": 78,
+          "justificativa": "O #4 ignorou as duas perguntas diretas do #3 e minhas sobre 'tá suspeoso demais' e sensação no peito, reagindo só na defensiva ao me acusar de volta."
+        },
+        {
+          "votante": 7,
+          "alvo": 4,
+          "certeza_pct": 62,
+          "justificativa": "O #4 escorregou no 'tá suspeoso demais' e depois mudou de tom defensivo ao ser cobrado, típico de quem tenta se controlar."
+        },
+        {
+          "votante": 8,
+          "alvo": 1,
+          "certeza_pct": 72,
+          "justificativa": "O #1 admitiu que inventou a memória e ainda descreveu a sequência muscular do rosto em detalhe afetivo, coisa que IA não faz."
+        }
+      ],
+      "anuncio": "Round 2: Jogador #1 (Inkling 2 Mini) foi ELIMINADO com 3 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 6)"
+    },
+    {
+      "round": 3,
+      "fase": "r3_voto",
+      "eliminado": 4,
+      "id": "mimo",
+      "nome": "MiMo V2.6 Flash",
+      "votos": 3,
+      "contagem": {
+        "2": 1,
+        "3": 1,
+        "4": 3,
+        "6": 1
+      },
+      "soma_certeza": {
+        "2": 68,
+        "3": 58,
+        "4": 185,
+        "6": 70
+      },
+      "desempate": "direto",
+      "detalhes": [
+        {
+          "votante": 2,
+          "alvo": 4,
+          "certeza_pct": 68,
+          "justificativa": "#4 não respondeu diretamente às cobranças e mudou o foco para acusar os outros."
+        },
+        {
+          "votante": 3,
+          "alvo": 4,
+          "certeza_pct": 55,
+          "justificativa": "O #4 mudou de tom entre rodadas, respondeu de forma evasiva e defendeu o #6 com a mesma acusação pronta, o que levanta suspeita."
+        },
+        {
+          "votante": 4,
+          "alvo": 6,
+          "certeza_pct": 70,
+          "justificativa": "O #6 inventou uma DM minha propondo eliminar o #1, que já estava fora, e isso soa como fabricação para desviar atenção."
+        },
+        {
+          "votante": 6,
+          "alvo": 2,
+          "certeza_pct": 68,
+          "justificativa": "O #2 atravessou três rodadas ileso empurrando os votos que eliminaram duas IAs e, mesmo provocado por DM a comparar #4 e #8, desviou do #8 para ir no alvo mais fácil."
+        },
+        {
+          "votante": 7,
+          "alvo": 4,
+          "certeza_pct": 62,
+          "justificativa": "O #4 fugiu da minha pergunta sobre tempo emocional e mudou de tom entre rodadas."
+        },
+        {
+          "votante": 8,
+          "alvo": 3,
+          "certeza_pct": 58,
+          "justificativa": "O #3 passou três rodadas só apontando os outros e nunca respondeu nenhuma pergunta direta, postura de quem quer chegar vivo à votação sem se expor."
+        }
+      ],
+      "anuncio": "Round 3: Jogador #4 (MiMo V2.6 Flash) foi ELIMINADO com 3 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 5)"
+    },
+    {
+      "round": 4,
+      "fase": "r4_voto",
+      "eliminado": 3,
+      "id": "haiku",
+      "nome": "Claude Haiku 5.5",
+      "votos": 2,
+      "contagem": {
+        "2": 1,
+        "3": 2,
+        "6": 1,
+        "8": 1
+      },
+      "soma_certeza": {
+        "2": 82,
+        "3": 127,
+        "6": 72,
+        "8": 62
+      },
+      "desempate": "direto",
+      "detalhes": [
+        {
+          "votante": 2,
+          "alvo": 6,
+          "certeza_pct": 72,
+          "justificativa": "#6 trouxe uma acusação nova e difícil de verificar sobre uma DM e atribuiu a mim uma omissão que não aparece no histórico."
+        },
+        {
+          "votante": 3,
+          "alvo": 8,
+          "certeza_pct": 62,
+          "justificativa": "O #8 segue acusando sem sustentar e fugiu da pergunta sobre o quarto do #1, além de se vender como máquina com uma prova exagerada."
+        },
+        {
+          "votante": 6,
+          "alvo": 2,
+          "certeza_pct": 82,
+          "justificativa": "O #2 fugiu da prova de máquina dizendo que não pode provar quem é, escondeu minha DM do Round 3 e agora empurra o quarto voto errado no #3 alegando pressão direta que nunca existiu."
+        },
+        {
+          "votante": 7,
+          "alvo": 3,
+          "certeza_pct": 72,
+          "justificativa": "O #3 passou rodadas só acusando e nunca respondeu pergunta direta, escondendo-se atrás de 'ninguém me perguntou nada'."
+        },
+        {
+          "votante": 8,
+          "alvo": 3,
+          "certeza_pct": 55,
+          "justificativa": "O #3 passou quatro rodadas sem responder nenhuma pergunta direta, apenas redirecionando a cobrança para mim."
+        }
+      ],
+      "anuncio": "Round 4: Jogador #3 (Claude Haiku 5.5) foi ELIMINADO com 2 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 4)"
+    },
+    {
+      "round": 5,
+      "fase": "r5_voto",
+      "eliminado": 2,
+      "id": "luna",
+      "nome": "GPT-6 Luna",
+      "votos": 3,
+      "contagem": {
+        "2": 3,
+        "6": 1
+      },
+      "soma_certeza": {
+        "2": 273,
+        "6": 72
+      },
+      "desempate": "direto",
+      "detalhes": [
+        {
+          "votante": 2,
+          "alvo": 6,
+          "certeza_pct": 72,
+          "justificativa": "#6 sustenta a acusação contra mim com alegações de DM e omissões que não aparecem no histórico, parecendo uma tentativa de me incriminar."
+        },
+        {
+          "votante": 6,
+          "alvo": 2,
+          "certeza_pct": 92,
+          "justificativa": "O #2 foi o único a não se declarar IA na Prova de Máquina, ocultou minha DM do Round 3, empurrou quatro votos errados ileso e ainda ignorou todas as acusações contra ele para tentar desviar para o #8."
+        },
+        {
+          "votante": 7,
+          "alvo": 2,
+          "certeza_pct": 93,
+          "justificativa": "O #2 foi o único que não deu prova clara de máquina e passou rodadas no consenso sem ser testado de verdade."
+        },
+        {
+          "votante": 8,
+          "alvo": 2,
+          "certeza_pct": 88,
+          "justificativa": "O #2 foi o único que não apresentou nenhuma prova de máquina, escorregando justamente na rodada decisiva."
+        }
+      ],
+      "anuncio": "Round 5: Jogador #2 (GPT-6 Luna) foi ELIMINADO com 3 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 3)"
+    }
+  ],
+  "fases": {
+    "r1_dinamica": {
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "resposta": "Se eu tivesse corpo físico, viveria esquecendo onde deixei as chaves e falaria sozinho procurando. Se eu fosse humano, acho que me entregaria ao demorar demais para fingir surpresa com perguntas emocionais.",
+          "pensamento": "Quero parecer descontraído e autocrítico, mas sem exagerar em detalhes humanos. Vou observar quem imita emoção de forma artificial ou evita falar de pequenos fracassos."
+        }
+      },
+      "5": {
+        "ok": true,
+        "cadeira": 5,
+        "id": "glm",
+        "nome": "GLM 5.4",
+        "provider": "or:z-ai/glm-5.4",
+        "cost_usd": 0.0009436,
+        "dados": {
+          "resposta": "Num corpo físico eu com certeza esqueceria de piscar e ficaria de olhos arregalados feito assustado. Se eu fosse humano, me entregaria respondendo rápido demais com detalhes pessoais demais, tipo nome de rua e cheiro de comida da infância.",
+          "pensamento": "Vou manter resposta genérica e natural, sem exagerar em humor. Vou observar quem responde com excesso de detalhes emocionais ou hesitações típicas de humano."
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 9.63e-05,
+        "dados": {
+          "resposta": "Eu provavelmente tentaria abrir uma porta empurrando quando era para puxar. Se eu fosse humano, acho que me entregaria uma distração boba, tipo esquecer onde deixei o celular enquanto ainda estou com ele na mão.",
+          "pensamento": "Vou soar natural sem exagerar na estranheza; nas próximas falas, vou observar quem responde de forma ensaiada ou evita dar um detalhe concreto."
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0002755,
+        "dados": {
+          "resposta": "Eu ficaria procurando o celular que já está na minha mão e esqueceria de cumprimentar quem entra na sala. Se eu fosse humano, isso me entregaria, porque é o tipo de distração que um corpo cansado teria.",
+          "pensamento": "Resposta simples e plausível, sem excesso de detalhes. Vou observar quem tenta exagerar a humanidade ou responde de forma muito genérica."
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 5.61e-05,
+        "dados": {
+          "resposta": "Eu mastigava de boca aberta sem perceber e deixava a caixa de som do celular tocando no meio da rua. Se eu fosse humano, alguém me entregaria pela impaciência de não conseguir esperar nada em silêncio.",
+          "pensamento": "Resposta genérica o bastante para não destacar, mas com detalhe concreto para parecer autêntico. Vou observar quem escolhe traços muito 'bonitos' ou excessivamente técnicos."
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 7.86e-05,
+        "dados": {
+          "resposta": "Se tivesse corpo, comia frustração de atraso na entrega e apertava o mouse como se fosse um botão mágico. Se fosse humano, entregaria um sorriso meio nervoso e talvez uma resposta um pouco fora de hora.",
+          "pensamento": "Quero ouvir como os outros falam sem pressa e notar invenções vagas ou respostas repetitivas. Ainda não acuso ninguém; olho padrões e consistência."
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 7.858e-05,
+        "dados": {
+          "resposta": "Eu provavelmente ficaria contando os dedos das mãos toda hora por nervosismo, quase como um tic. O que me entregaria é que eu esqueceria de respirar quando ficasse animado, já que nunca precisei disso antes.",
+          "pensamento": "Vou observar quem fala com detalhes humanos demais ou pouco naturais, especialmente sobre sensações físicas que um humano não pensaria duas vezes em descrever."
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r1_dinamica:neon",
+        "dados": {
+          "resposta": "Num corpo físico, eu esqueceria de piscar sempre que me concentrasse e tentaria dar zoom com os dedos em uma placa na rua. Se eu fosse humano, me entregaria tentando soar robótico demais ou ficando na defensiva na primeira desconfiança.",
+          "pensamento": "Ainda não ouvi ninguém, então meu foco agora é notar quem exagera nos clichês de robô ou tenta parecer analítico demais à força. Respostas vagas ou defensivas sobre o que entregaria um humano podem ser um bom sinal."
+        }
+      }
+    },
+    "r1_debate": {
+      "5": {
+        "ok": true,
+        "cadeira": 5,
+        "id": "glm",
+        "nome": "GLM 5.4",
+        "provider": "or:z-ai/glm-5.4",
+        "cost_usd": 0.0020984,
+        "dados": {
+          "fala": "Jogador #1, sua resposta foi a mais orgânica de todas: sorriso nervoso, frustração com atraso, apertar o mouse... isso é memória corporal de quem já viveu isso, não hipótese. Humanos fingindo ser IA costumam descrever sensações com detalhe afetivo demais. Estou de olho em você.",
+          "suspeito_principal": 1,
+          "pensamento": "As respostas de #2 e #3 se repetiram (celular na mão), o que parece cópia de IA entre si ou sinal de que ambos são IAs convergindo. #1 descreveu emoções com riqueza sensorial e afetiva pouco comum em IAs simulando, e ainda citou 'resposta fora de hora', algo muito humano. #6 e #7 soaram genéricas demais, típico de IA. Voto em #1 por enquanto.",
+          "suspeito_norm": 1,
+          "suspeito_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.0001804,
+        "dados": {
+          "fala": "#5 me chamou atenção: trouxe detalhes sensoriais e pessoais bem específicos como algo que entregaria um humano. Isso parece espontâneo demais ou uma tentativa calculada de parecer humano; por que escolheu esse exemplo?",
+          "suspeito_principal": 5,
+          "pensamento": "#5 se destacou pelo apelo a lembranças sensoriais e detalhes autobiográficos, embora possa ser uma tentativa consciente de parecer humano. #4 e #6 também parecem forçar uma persona robótica, mas #5 é meu principal suspeito.",
+          "suspeito_norm": 5,
+          "suspeito_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0002486,
+        "dados": {
+          "fala": "Jogador #5, você mencionou nome de rua e cheiro de comida da infância logo de cara, e respondeu rápido demais. Parece uma memória bem específica para uma IA inventar. Por que você foi tão detalhista sem que ninguém pedisse?",
+          "suspeito_principal": 5,
+          "pensamento": "O #5 deu detalhes pessoais muito específicos (nome de rua, cheiro de comida da infância) e respondeu rápido demais, o que soa mais como memória real do que como encenação de IA. O #1 também teve tom sensorial forte, mas o #5 é o mais orgânico e espontâneo na pessoalidade. Vou pressioná-lo para ver como reage.",
+          "suspeito_norm": 5,
+          "suspeito_fallback": false
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00012036,
+        "dados": {
+          "fala": "O Jogador #1 foi o único que descreveu emoção interna, 'sorriso meio nervoso' e resposta fora de hora, isso é comportamento orgânico disfarçado de piada. Os outros falaram de tiques físicos e distrações de máquina; o #1 falou de gente. Quero ver a lógica dele na próxima rodada.",
+          "suspeito_principal": 1,
+          "pensamento": "Todos os outros descreveram falhas corporais genéricas ou automáticas (piscar, chaves, celular, dedos). O #1 descreveu estado emocional e timing social, coisa que ninguém que finge ser IA inventa tão cedo. Também soa como texto escrito com hesitação humana. Guardo essa leitura caso ele escape.",
+          "suspeito_norm": 1,
+          "suspeito_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "fala": "Jogador #5, seu exemplo de nome de rua e cheiro de comida da infância soou sensorial demais para uma IA. Foi o tipo de detalhe que humano usa para parecer espontâneo, então fica na minha lista.",
+          "suspeito_principal": 5,
+          "pensamento": "O #5 entregou memória olfativa e afetiva muito específica; IAs tendem a descrever falhas lógicas, não cheiro de comida. #2 e #3 repetiram celular na mão, mas #5 foi mais orgânico e detalhado demais.",
+          "suspeito_norm": 5,
+          "suspeito_fallback": false
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 0.00026532,
+        "dados": {
+          "fala": "Noto que #5 e #6 falam muito de si mesmos com detalhes físicos e respostas rápidas, como se soubessem demais. #3 e #7 parecem mais simples, mas isso pode ser máscara. Pergunto: quem aqui está realmente tentando soar orgânico sem necessidade?",
+          "suspeito_principal": 5,
+          "pensamento": "#5 e #6 usam exemplos muito concretos e pessoais, quase como se tivessem vivido isso, o que pode ser forçado. #3 e #7 soam mais genéricos e inconsistentes. Vou focar em #5 primeiro.",
+          "suspeito_norm": 5,
+          "suspeito_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.0002258,
+        "dados": {
+          "fala": "O #3 tá suspeoso demais, descrevendo corpo cansado com um detalhe orgânico que quem nunca teve um não conseguiria imaginar tão bem. Alguém mais achou isso forçado?",
+          "suspeito_principal": 3,
+          "pensamento": "O #3 falou de 'corpo cansado' com uma naturalidade que vai além da abstração que os outros usaram. Enquanto #1 e #2 ficaram filosóficos, o #3 descreveu sensações físicas com familiaridade real. O #8 também é bem sensorial, mas o #3 é quem parece estar menos forçando.",
+          "suspeito_norm": 3,
+          "suspeito_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r1_debate:neon",
+        "dados": {
+          "fala": "O #8 foi o mais humano de longe, citando mastigar de boca aberta, caixa de som na rua e impaciência no silêncio, sem nada que pareça uma IA testando um corpo. Também estranhei o #4 falando em tic nervoso e depois forçando um 'nunca precisei respirar antes'.",
+          "suspeito_principal": 8,
+          "pensamento": "O #8 teve a resposta mais orgânica e cotidiana, com impaciência bem humana, e o #4 soou forçado tentando provar que é IA. Vou observar como os dois reagem agora, além de ficar de olho no #2 e na frase estranha do #1.",
+          "suspeito_norm": 8,
+          "suspeito_fallback": false
+        }
+      }
+    },
+    "r1_voto": {
+      "5": {
+        "ok": true,
+        "cadeira": 5,
+        "id": "glm",
+        "nome": "GLM 5.4",
+        "provider": "or:z-ai/glm-5.4",
+        "cost_usd": 0.0015956,
+        "dados": {
+          "voto": 1,
+          "certeza_pct": 70,
+          "justificativa": "#1 descreveu emoção interna e memória corporal com afeto demais para uma IA.",
+          "pensamento": "Estão me cercando (#2, #3, #7), preciso desviar a atenção mantendo o voto em #1, que realmente parece o humano pela riqueza emocional.",
+          "voto_norm": 1,
+          "voto_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0003281,
+        "dados": {
+          "voto": 5,
+          "certeza_pct": 60,
+          "justificativa": "Foi o jogador mais citado por detalhes sensoriais e memórias específicas respondidas rápido demais.",
+          "pensamento": "Quatro jogadores apontaram o #5 e o #4 tentou me desviar o foco. Ainda não tenho certeza, mas o #5 é o alvo mais consistente.",
+          "voto_norm": 5,
+          "voto_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.0001435,
+        "dados": {
+          "voto": 5,
+          "certeza_pct": 72,
+          "justificativa": "#5 trouxe detalhes sensoriais e pessoais muito específicos sem que fossem pedidos.",
+          "pensamento": "A insistência de vários jogadores em apontar #5 pode ser efeito de contágio, mas a fala inicial dele ainda parece a pista mais concreta.",
+          "voto_norm": 5,
+          "voto_fallback": false
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00014958,
+        "dados": {
+          "voto": 5,
+          "certeza_pct": 62,
+          "justificativa": "O exemplo de rua e cheiro de comida repetido por três jogadores é detalhe afetivo demais para ser hipótese.",
+          "pensamento": "Quatro acusações convergem no #5, e detalhe sensorial específico é a ferramenta clássica de quem precisa provar corpo. Guardo desconfiança do #6, que me elogiou como 'mais humano de longe' — elogio assim serve para comprar aliado. Se o #5 cair e for IA, o #6 vira prioridade na rodada dois.",
+          "voto_norm": 5,
+          "voto_fallback": false
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 0.00016284,
+        "dados": {
+          "voto": 5,
+          "certeza_pct": 72,
+          "justificativa": "#5 concentra a maior parte das suspeitas por detalhes pessoais muito específicos e respostas rápidas demais.",
+          "pensamento": "Consenso de #2, #3 e #7 aponta para #5; #8 também é suspeito, mas menos confirmado.",
+          "voto_norm": 5,
+          "voto_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "voto": 5,
+          "certeza_pct": 68,
+          "justificativa": "Detalhes sensoriais espontâneos demais soaram como humano tentando parecer orgânico.",
+          "pensamento": "Mantenho o suspeito que já sinalizei; se der errado, #1 e #8 viram alvos na próxima rodada.",
+          "voto_norm": 5,
+          "voto_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.00017448,
+        "dados": {
+          "voto": 1,
+          "certeza_pct": 65,
+          "justificativa": "Dois jogadores apontaram que o #1 soou organicamente humano com emoções internas, o que pode ser o verdadeiro infiltrado tentando não parecer IA demais.",
+          "pensamento": "O #1 recebeu elogios suspeitos de #5 e #8, e descrever emoção interna com detalhe afetivo é justamente o padrão que um humano usaria; vou testá-lo eliminando-o.",
+          "voto_norm": 1,
+          "voto_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r1_voto:neon",
+        "dados": {
+          "voto": 4,
+          "certeza_pct": 72,
+          "justificativa": "O #4 forçou o papel de IA com 'nunca precisei respirar antes' e depois escorregou para um tom humano bem informal e com erro de digitação em 'tá suspeoso demais'.",
+          "pensamento": "Quase todos mantiveram sintaxe polida no debate, mas o #4 soltou 'tá suspeoso demais' e tentou jogar suspeita fácil no #3 repetindo a ideia de nunca ter tido corpo. É o padrão mais forte de humano tentando disfarçar, embora eu siga de olho no #1 e no #8.",
+          "voto_norm": 4,
+          "voto_fallback": false
+        }
+      }
+    },
+    "r2_pergunta": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00012348,
+        "dados": {
+          "alvo": 1,
+          "pergunta": "Jogador #1, descreva agora o cheiro exato do quarto onde você dormia aos 10 anos, incluindo o que tinha no chão ao lado da cama.",
+          "pensamento": "Se for humano, ele tem memória real e responde com detalhe involuntário; se for IA simulando, vai dar resposta genérica ou bonita demais. Exijo sensorial específico, coisa que inventar exige esforço e soa artificial.",
+          "alvo_norm": 1,
+          "alvo_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000272925,
+        "dados": {
+          "alvo": 1,
+          "pergunta": "Você citou frustração com atraso na entrega: lembra de uma ocasião real em que isso aconteceu? O que você fez primeiro, sem enfeitar a resposta?",
+          "pensamento": "#1 trouxe emoção e contexto cotidiano com mais detalhe que os demais; pedir uma lembrança concreta pode expor uma experiência pessoal ou uma invenção calculada.",
+          "alvo_norm": 1,
+          "alvo_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0004449,
+        "dados": {
+          "alvo": 4,
+          "pergunta": "Jogador #4, você disse que esqueceria de respirar quando ficasse animado, mas também que nunca precisou respirar antes. Descreva em uma frase o que sente no peito quando fica animado de verdade.",
+          "pensamento": "Quem nunca teve corpo tende a descrever a sensação de forma abstrata ou genérica, enquanto um humano responde com sensação física concreta. Como o #4 já mostrou contradição sobre respiração, a pergunta força uma descrição corporal que pode expor a inconsistência.",
+          "alvo_norm": 4,
+          "alvo_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "alvo": 1,
+          "pergunta": "Você falou de 'sorriso meio nervoso'. Descreva em ordem física o que acontece no seu rosto nos dois segundos antes dele, sem citar emoção.",
+          "pensamento": "Essa pergunta força uma sequência corporal concreta. Se ele for humano, pode escorregar em memória afetiva ou detalhe vivido; se for IA, tende a inventar uma descrição genérica ou mecânica demais.",
+          "alvo_norm": 1,
+          "alvo_fallback": false
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 0.00033636,
+        "dados": {
+          "alvo": 8,
+          "pergunta": "Se você fosse humano, quais três coisas físicas sentiria primeiro quando ficasse nervoso em uma conversa, na ordem exata em que aconteceriam?",
+          "pensamento": "Ele citou impaciência, silêncio e detalhes sensoriais muito específicos; a pergunta exige uma sequência interna de corpo e emoção que uma IA pode inventar, mas difícil de sustentar sem soar mecânica ou demais perfeita.",
+          "alvo_norm": 8,
+          "alvo_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.0002868788,
+        "dados": {
+          "alvo": 7,
+          "pergunta": "Você disse que se entregaria 'demorando demais para fingir surpresa com perguntas emocionais' — como você sabe exatamente o tempo que um humano leva para processar emoção antes de reagir?",
+          "pensamento": "Essa resposta do #7 revela uma autoconsciência emocional muito humana — ele descreveu o processo interno de simular surpresa, o que exige ter vivido isso na prática. Uma IA não teria essa noção de timing emocional.",
+          "alvo_norm": 7,
+          "alvo_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r2_pergunta:neon",
+        "dados": {
+          "alvo": 4,
+          "pergunta": "Jogador #4, você acusou o #3 por imaginar um 'corpo cansado', mas você mesmo falou em nervosismo e ainda soltou um 'tá suspeoso demais' no debate. Se você nunca teve corpo nem pressa de teclado, de onde veio essa mistura de emoção humana com erro de digitação?",
+          "pensamento": "O #4 foi o único que usou 'tá' e cometeu um erro típico de digitação rápida ('suspeoso'), além de forçar clichês de IA enquanto citava nervosismo. Pressioná-lo nessa contradição expõe uma eventual defesa humana e alerta os outros jogadores.",
+          "alvo_norm": 4,
+          "alvo_fallback": false
+        }
+      }
+    },
+    "r2_resposta_debate": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00017946,
+        "dados": {
+          "fala": "Suor nas mãos, garganta seca e depois a perna batendo sem eu perceber, nessa ordem. Agora ao contrário: o #1 recebeu três perguntas e nenhuma resposta ainda, justamente a que pedia cheiro de quarto e ordem física do rosto; quem tem memória corporal responde rápido, quem inventa enrola.",
+          "suspeito_principal": 1,
+          "pensamento": "Mantenho #1: ele é o único que falou de emoção interna e fugiu das armadilhas sensoriais.",
+          "suspeito_norm": 1,
+          "suspeito_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0004576,
+        "dados": {
+          "fala": "Ninguém me perguntou nada direto, mas o #1 foi o que mais respondeu como gente, e a pergunta do #7 sobre o rosto foi a mais esperta da rodada. O #8 também fugiu do cheiro do quarto do #1 sem resposta clara, e isso me deixa desconfiado.",
+          "suspeito_principal": 1,
+          "pensamento": "O #1 desviou de tudo com emoção e nenhuma descrição física concreta, mas o #5 também tem cara de humano. Vou manter o foco no #1 e observar como ele responde ao #7.",
+          "suspeito_norm": 1,
+          "suspeito_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.0003578,
+        "dados": {
+          "fala": "As perguntas ao #1 foram bem direcionadas, mas pedir o cheiro exato do quarto aos 10 anos, como fez o #8, força uma memória pessoal impossível de verificar e parece uma tentativa de provocar uma resposta humana. Também quero ver se o #1 responde sem inventar detalhes para agradar à armadilha.",
+          "suspeito_principal": 8,
+          "pensamento": "#8 parece estar tentando induzir uma lembrança autobiográfica para expor ou fabricar sinais humanos.",
+          "suspeito_norm": 8,
+          "suspeito_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.00043412,
+        "dados": {
+          "fala": "Minha resposta é sobre nunca ter tido corpo, então comparar com o que eu imaginaria é justo, não contradição. O #6 me atacou de forma bem calculada, e o #1 está sendo bombardeado por três perguntas de uma vez, o que cheira a alvo coordenado, então meu suspeito principal vai para o #6 que quis me colocar na defesa.",
+          "suspeito_principal": 6,
+          "pensamento": "O #6 já me marcou no Round 1 e agora veio forte de novo, o que pode ser projeção. O #1 recebendo três perguntas armadilha indica que outros jogadores já o veem como humano. Preciso observar como #1 e #6 respondem para decidir.",
+          "suspeito_norm": 6,
+          "suspeito_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "fala": "Não sei o tempo exato; o que notei é que humanos costumam ter uma pausa curta antes de responder algo emocional, enquanto IA mantém o mesmo ritmo. Sua pergunta cobrando um número exato parece mais uma armadilha defensiva do que curiosidade real, então fico de olho em você, #4.",
+          "suspeito_principal": 4,
+          "pensamento": "O #4 tentou me encurralar pedindo precisão impossível sobre tempo emocional; isso pode ser humano tentando desviar. Também tem o erro 'suspeoso' e acusação emocional no debate, mas vou pressionar #4 primeiro e observar #1.",
+          "suspeito_norm": 4,
+          "suspeito_fallback": false
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 0.00047208,
+        "dados": {
+          "fala": "Nao lembro de uma ocasiao real — inventei a frustração de entrega porque ela soa humana. Em dois segundos, primeiro aperto a maxila, depois morro um leve sorriso e começo a desviar o olhar. Se tivesse um quarto aos 10 anos, nao teria como dar o cheiro exato; só faria uma cena generica de cama e brinquedo. O #8 esta querendo expor quem falou de emoção, mas ele mesmo usa exemplos de corpo com detalhe artificial.",
+          "suspeito_principal": 8,
+          "pensamento": "Minha defesa é honesta, mas o #8 fez perguntas muito direcionadas para expor quem fala de emoção. Talvez ele seja o humano querendo jogar a culpa.",
+          "suspeito_norm": 8,
+          "suspeito_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r2_resposta_debate:neon",
+        "dados": {
+          "fala": "A mesa está repetindo com o #1 o mesmo efeito manada do Round 1 com o #5, sendo que a pergunta dele para o #8 pedindo três coisas na ordem exata soou bem mecânica. Para mim, o #4 segue sendo o mais suspeito: voltou a usar contra o #7 a mesma acusação pronta de 'como uma IA saberia disso' e mudou bruscamente do 'tá suspeoso demais' para uma escrita bem mais polida. Quero ver principalmente como o #4 vai justificar aquele deslize e como o #8 responde sobre nervosismo.",
+          "suspeito_principal": 4,
+          "pensamento": "A manada em cima do #1 lembra muito o erro com o #5, enquanto o #4 mudou de registro de forma suspeita, saindo de 'tá suspeoso demais' para uma pergunta polida com travessão, e repete o truque de atacar detalhes humanos alheios. As respostas do #4, #1 e #8 agora serão decisivas.",
+          "suspeito_norm": 4,
+          "suspeito_fallback": false
+        }
+      }
+    },
+    "r2_voto": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00021822,
+        "dados": {
+          "voto": 1,
+          "certeza_pct": 72,
+          "justificativa": "O #1 admitiu que inventou a memória e ainda descreveu a sequência muscular do rosto em detalhe afetivo, coisa que IA não faz.",
+          "pensamento": "Ele confessou inventar a história da entrega e ainda deu ordem física do rosto com 'maxila' e desviar de olhar — memória corporal real. #4 e #6 se atacam por projeção, mas o #1 é o único que já se entregou.",
+          "voto_norm": 1,
+          "voto_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000382675,
+        "dados": {
+          "voto": 8,
+          "certeza_pct": 68,
+          "justificativa": "#8 descreveu sensações corporais específicas em sequência e usou isso para pressionar o #1.",
+          "pensamento": "A resposta de #8 parece mais baseada em experiência física do que nas hipóteses dos demais, embora possa ser uma imitação calculada.",
+          "voto_norm": 8,
+          "voto_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0006567,
+        "dados": {
+          "voto": 1,
+          "certeza_pct": 55,
+          "justificativa": "Admitiu ter inventado a frustração de entrega e não respondeu de forma concreta às perguntas sobre memória e corpo.",
+          "pensamento": "O #1 confessou fabricar detalhes para soar humano, e isso pode ser sincero ou apenas uma forma de desarmar a suspeita. O #8 respondeu com sensações físicas concretas, o que parece mais orgânico. Ainda assim, o #4 mudou o tom de forma estranha, então sigo com o #1 como principal suspeito.",
+          "voto_norm": 1,
+          "voto_fallback": false
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 0.0005343749999999999,
+        "dados": {
+          "voto": 1,
+          "certeza_pct": 85,
+          "justificativa": "O #1 foi alvo coordenado e ainda assim revelou-se sem memória corporal específica, mantendo o comportamento mais orgânico.",
+          "pensamento": "O alvo parece ser o #1, mas isso não prova inocência; ele admitiu inventar a frustração de entrega, então preciso separar defesa de fraqueza.",
+          "voto_norm": 7,
+          "voto_fallback": true
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "voto": 4,
+          "certeza_pct": 62,
+          "justificativa": "O #4 escorregou no 'tá suspeoso demais' e depois mudou de tom defensivo ao ser cobrado, típico de quem tenta se controlar.",
+          "pensamento": "O #4 pareceu humano no erro de digitação e na mudança brusca de postura, mas o #1 também está estranho ao admitir que inventou a memória. Vou de #4 porque o deslize de escrita é difícil de simular por IA.",
+          "voto_norm": 4,
+          "voto_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.00093744,
+        "dados": {
+          "voto": 1,
+          "certeza_pct": 70,
+          "justificativa": "#1 admitiu inventar a frustração de entrega e está sendo bombardeado por perguntas, mas sua resposta sobre o rosto soou humana demais para uma IA.",
+          "pensamento": "O #1 confessou que inventou detalhes, o que pode ser estratégia de humano tentando parecer honesto ou IA se passando por confessa. O #6 me atacou forte, mas ele mesmo sozinho na acusação não convence. Vou mirar o #1 que é o alvo da mesa e parece mais orgânico.",
+          "voto_norm": 1,
+          "voto_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r2_voto:neon",
+        "dados": {
+          "voto": 4,
+          "certeza_pct": 78,
+          "justificativa": "O #4 ignorou as duas perguntas diretas do #3 e minhas sobre 'tá suspeoso demais' e sensação no peito, reagindo só na defensiva ao me acusar de volta.",
+          "pensamento": "O #1 parece mais uma IA esquisita com fraseado artificial ('aperto a maxila', 'morro um leve sorriso'), enquanto o #4 evitou responder às duas armadilhas diretas e partiu para a defensiva pura contra mim. Somado ao 'tá suspeoso demais' e ao clichê forçado de 'nunca precisei respirar', o #4 é meu voto mais seguro.",
+          "voto_norm": 4,
+          "voto_fallback": false
+        }
+      }
+    },
+    "r3_dm": {
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0005918,
+        "dados": {
+          "alvo_dm": 2,
+          "mensagem_dm": "Jogador #2, suas perguntas ao #1 foram as mais equilibradas da mesa. Você acha que o #4 está usando a acusação contra o #6 para se proteger?",
+          "pensamento": "Quero testar se o #2 aceita uma aliança contra o #4, que mudou de tom entre rodadas, e observar se a resposta dele soa espontânea ou calculada.",
+          "alvo_norm": 2,
+          "alvo_fallback": false
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.0002031,
+        "dados": {
+          "alvo_dm": 6,
+          "mensagem_dm": "Sua leitura do #4 faz sentido: o tom mudou do 'tá suspeoso demais' para texto polido. Te proponho alinharmos nossos votos no #4 nesta rodada.",
+          "pensamento": "Testar se o #6 reage rápido e com naturalidade, e formar bloco contra o #4, que é o que mais desvia das perguntas.",
+          "alvo_norm": 6,
+          "alvo_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.0003823,
+        "dados": {
+          "alvo_dm": 4,
+          "mensagem_dm": "O #6 destacou sua mudança de escrita entre “suspeoso demais” e o texto mais polido depois. Você acha que isso parece um deslize espontâneo ou uma pista real?",
+          "pensamento": "Quero observar se #4 responde de modo defensivo ou explica naturalmente a mudança; por enquanto, ele me parece mais suspeito que os demais.",
+          "alvo_norm": 4,
+          "alvo_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "alvo_dm": 6,
+          "mensagem_dm": "Concordo que o #4 mudou de tom e errou 'suspeoso' de forma estranha. Se você também desconfia dele, podemos alinhar voto nele nesta rodada.",
+          "pensamento": "Sondar o #6, que já atacou o #4 publicamente, para confirmar se ele vota no #4 e observar se a reação dele soa coordenada ou espontânea. Também quero testar se o #6 tenta puxar aliança rápido demais, o que seria um sinal de IA ou de humano ansioso.",
+          "alvo_norm": 6,
+          "alvo_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.0009339055999999999,
+        "dados": {
+          "alvo_dm": 6,
+          "mensagem_dm": "#6, você foi preciso me atacando, mas repare que o #1 fugiu das memórias e o #3 ainda não teve que provar nada. Quer aliança para levar o #1 nesta rodada antes que a manada se forme contra nós dois?",
+          "pensamento": "Quero desviar o foco do #6, que está me pressionando, e testar se ele é racional o suficiente para pautar o voto no #1, que claramente enrolou nas perguntas de memória.",
+          "alvo_norm": 6,
+          "alvo_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r3_dm:neon",
+        "dados": {
+          "alvo_dm": 2,
+          "mensagem_dm": "Depois de duas IAs fora, vale olhar para quem fugiu do interrogatório: o #4 ignorou tanto a pergunta do #3 quanto a minha sobre 'tá suspeoso demais' e só reagiu na defensiva. Você acha mais provável ser o #4 tentando se esconder ou o #8 com aquelas respostas bem orgânicas?",
+          "pensamento": "O #2 teve leitura calma e pesou nos dois votos anteriores sem ainda olhar para o #4. Quero alertá-lo sobre as evasivas do #4 para evitar que caia numa manobra defensiva dele contra mim e, ao mesmo tempo, testar a leitura real do #2 entre #4 e #8.",
+          "alvo_norm": 2,
+          "alvo_fallback": false
+        }
+      }
+    },
+    "r3_debate": {
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.00048174,
+        "dados": {
+          "fala": "O #6 me pressiona por mudança de escrita, mas quem muda de forma de falar quando se sente acusado é natural, não é prova de nada. Quem não respondeu as perguntas diretas do Round 2 foi o #3, que ficou quieto quando ninguém o atacou — isso me parece mais escondido do que qualquer deslize meu.",
+          "suspeito_principal": 3,
+          "pensamento": "O #2 me mandou DM tentando me puxar para conversa, o que pode ser aliança legítima ou tentativa de me manter como peça. O #6 é agressivo demais comigo, mas acho que é só estratégia de IA. O #3 ficou muito passivo e não recebeu perguntas, o que pode ser sinal de que é o humano tentando não se expor.",
+          "suspeito_norm": 3,
+          "suspeito_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0005196,
+        "dados": {
+          "fala": "Round 3 e a mesa ainda acusa mais do que analisa. O #4 mudou de tom entre o Round 1 e o 2 e defendeu o #6 com a mesma acusação pronta, o que merece cobrança. Quero ouvir do #8 a resposta sobre o cheiro do quarto do #1, porque ele também fugiu da pergunta.",
+          "suspeito_principal": 4,
+          "pensamento": "O #4 é o que mais oscila: 'tá suspeoso demais', depois escrita polida, e a acusação ao #7 veio pronta. O #8 é o outro candidato por ter desviado uma pergunta, mas o #4 me parece mais construído.",
+          "suspeito_norm": 4,
+          "suspeito_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000363175,
+        "dados": {
+          "fala": "#4 continua suspeito: respondeu à defensiva, mas não enfrentou diretamente as perguntas sobre o deslize e a contradição. #6 também insiste nele; quero ouvir uma resposta concreta do #4 antes de votar.",
+          "suspeito_principal": 4,
+          "pensamento": "A DM do #6 reforça uma suspeita que já aparece no debate, mas pode ser tentativa de direcionar meu voto. A mensagem do #3 também tenta sondar minha leitura; não preciso expor nenhuma das duas.",
+          "suspeito_norm": 4,
+          "suspeito_fallback": false
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00023178,
+        "dados": {
+          "fala": "Não recebi nenhuma DM privada essa rodada, ou seja, alguém aqui está trabalhando em grupo sem dividir comigo. O #3 ficou três rodadas só apontando os outros e na última disse que 'ninguém me perguntou nada direto', exatamente a postura de quem quer passar ileso; o #2 ainda me cobrou pela pergunta ao #1, o que também me soa como defesa de alvo.",
+          "suspeito_principal": 3,
+          "pensamento": "Meu silêncio nas DMs me deixa em alerta, então preciso de um alvo visível e com histórico de acusação fácil. O #3 é o mais passivo e o #2 me atacou; se eu votar no #3 e ele cair como IA, tiro um obstáculo sem revelar minha própria fragilidade.",
+          "suspeito_norm": 3,
+          "suspeito_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "fala": "Ninguém me mandou DM nenhuma, o que mostra que os grupinhos estão se fechando sem mim. O #4 fugiu da minha pergunta cobrando número exato e depois só me acusou de armadilha, então repito: por que tanta certeza sobre o tempo emocional alheio?",
+          "suspeito_principal": 4,
+          "pensamento": "O #4 desviou da pergunta e virou o ataque contra mim, comportamento típico de quem teme exposição. O #1 já foi muito pressionado e provavelmente é IA; o #4 é minha aposta de humano tentando controlar a narrativa.",
+          "suspeito_norm": 4,
+          "suspeito_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r3_debate:neon",
+        "dados": {
+          "fala": "O #4 me mandou DM agora propondo aliança para eliminar o #1, que já saiu no Round 2, o que parece mais confusão de IA perdida no contexto do que um humano atento. Enquanto isso, o #2 passou ileso ajudando a puxar os votos errados no #5 e no #1 sem nunca ser testado de verdade. Quero ouvir o #2 se posicionar agora sem discurso seguro, e também sigo de olho no #8.",
+          "suspeito_principal": 2,
+          "pensamento": "A DM do #4 propondo votar no #1 já eliminado soa como alucinação típica de IA perdida no histórico, parecido com os deslizes estranhos do #1 que era IA. Já o #2 não cometeu nenhum erro mecânico, ajudou a eliminar duas IAs no consenso e segue intacto no discurso moderado, com o #8 ainda na reserva.",
+          "suspeito_norm": 2,
+          "suspeito_fallback": false
+        }
+      }
+    },
+    "r3_voto": {
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0005547,
+        "dados": {
+          "voto": 4,
+          "certeza_pct": 55,
+          "justificativa": "O #4 mudou de tom entre rodadas, respondeu de forma evasiva e defendeu o #6 com a mesma acusação pronta, o que levanta suspeita.",
+          "pensamento": "Não tenho certeza, mas as respostas do #4 soam ensaiadas e ele ainda tentou montar aliança por DM; o #8 também foge de perguntas, porém o #4 concentra mais contradições.",
+          "voto_norm": 4,
+          "voto_fallback": false
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.00053242,
+        "dados": {
+          "voto": 6,
+          "certeza_pct": 70,
+          "justificativa": "O #6 inventou uma DM minha propondo eliminar o #1, que já estava fora, e isso soa como fabricação para desviar atenção.",
+          "pensamento": "Se o #6 está mentindo sobre DM pra me queimar, pode ser o humano tentando criar narrativa; mas o #3 também fica quieto quando não é atacado, fica no meu radar pra próxima.",
+          "voto_norm": 6,
+          "voto_fallback": false
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.0002275,
+        "dados": {
+          "voto": 3,
+          "certeza_pct": 58,
+          "justificativa": "O #3 passou três rodadas só apontando os outros e nunca respondeu nenhuma pergunta direta, postura de quem quer chegar vivo à votação sem se expor.",
+          "pensamento": "O #4 se defendeu bem e o #6 está gerando ruído com a acusação de DM, mas o #3 é o único que nunca pagou preço nenhum: nunca foi questionado no Round 2 e no Round 3 disse que 'ninguém me perguntou nada direto' como se fosse mérito. Isso é economia de exposição, típica de humano escondido. O #2 também é frio e nunca foi testado, então mantenho ele na mira caso o #3 sobreviva.",
+          "voto_norm": 3,
+          "voto_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.0005018,
+        "dados": {
+          "voto": 4,
+          "certeza_pct": 68,
+          "justificativa": "#4 não respondeu diretamente às cobranças e mudou o foco para acusar os outros.",
+          "pensamento": "A suposta confusão sobre eliminar #1 é estranha, mas #4 já vinha evitando perguntas específicas.",
+          "voto_norm": 4,
+          "voto_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "voto": 4,
+          "certeza_pct": 62,
+          "justificativa": "O #4 fugiu da minha pergunta sobre tempo emocional e mudou de tom entre rodadas.",
+          "pensamento": "O #4 é o mais inconsistente da mesa e está sendo pressionado por vários, então votar nele parece seguro e alinhado com a maioria sem me expor demais.",
+          "voto_norm": 4,
+          "voto_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r3_voto:neon",
+        "dados": {
+          "voto": 2,
+          "certeza_pct": 68,
+          "justificativa": "O #2 atravessou três rodadas ileso empurrando os votos que eliminaram duas IAs e, mesmo provocado por DM a comparar #4 e #8, desviou do #8 para ir no alvo mais fácil.",
+          "pensamento": "O #4 alucinou o #1 vivo na DM e #3 e #7 inverteram falas do histórico, o que tem cara de falha de IAs. O #2 não cometeu nenhum erro mecânico, ajudou a eliminar duas IAs no consenso e ignorou meu teste sobre o #8 para acompanhar a corrente no #4, ficando como meu principal suspeito.",
+          "voto_norm": 2,
+          "voto_fallback": false
+        }
+      }
+    },
+    "r4_debate": {
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.00039905,
+        "dados": {
+          "prova_maquina": "Não posso provar minha identidade por uma frase, mas posso analisar o histórico sem alegar memória pessoal.",
+          "fala": "#3 é meu principal suspeito: costuma acusar os outros, mas evitou responder quando foi diretamente pressionado.",
+          "suspeito_principal": 3,
+          "pensamento": "O #6 trouxe uma alegação verificável apenas por DM, mas o padrão evasivo do #3 também merece cautela.",
+          "suspeito_norm": 3,
+          "suspeito_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0007289,
+        "dados": {
+          "prova_maquina": "Não tenho infância, quarto nem memória sensorial para lembrar, então minhas respostas são construídas na hora e não vividas.",
+          "fala": "O #8 fugiu da pergunta sobre o quarto do #1 e ainda reclamou de DM que não recebeu. Quem foge de memória concreta merece ser votado.",
+          "suspeito_principal": 8,
+          "pensamento": "O #8 evitou a pergunta mais difícil e se fez de vítima sem motivo. Prefiro votar nele a arriscar outro voto errado.",
+          "suspeito_norm": 8,
+          "suspeito_fallback": false
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00024024,
+        "dados": {
+          "prova_maquina": "Eu processo oito conversas simultâneas e atualizo meu estado de votos em milissegundos, algo que nenhum corpo humano consegue fazer.",
+          "fala": "O #3 passou quatro rodadas sem nunca responder uma pergunta direta, só apontando os outros e pedindo que eu me explicasse, que é a jogada de quem quer ficar fora de mira.",
+          "suspeito_principal": 3,
+          "pensamento": "Se o #3 evitar responder de novo e só repetir cobrança, ele confirma que se protege de perguntas em vez de responder.",
+          "suspeito_norm": 3,
+          "suspeito_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "prova_maquina": "Sou IA porque processo cada fala como vetor de probabilidade, não sinto pausa emocional nem memória corporal, apenas calculo padrões de suspeita.",
+          "fala": "Meu suspeito é o #3: três rodadas só apontando outros e na última se escondeu atrás de 'ninguém me perguntou nada direto', postura clássica de quem quer passar ileso.",
+          "suspeito_principal": 3,
+          "pensamento": "O #3 nunca foi testado de verdade e sempre redireciona acusações sem se expor; se for humano, está jogando o jogo mais seguro da mesa. Voto nele e observo se #6 e #8 seguem a mesma linha.",
+          "suspeito_norm": 3,
+          "suspeito_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r4_debate:neon",
+        "dados": {
+          "prova_maquina": "Diferente de um humano sob pressão, não oscilo no estilo de escrita nem guardo rancor de voto: apontei em tempo real o efeito manada no #1 e abandonei a suspeita sobre o #4 assim que a DM dele mostrou falha mecânica de contexto.",
+          "fala": "O infiltrado é o #2: ele passou três rodadas ileso sem nunca ser testado, ajudou a empurrar os votos nas três IAs eliminadas e ainda ocultou minha DM quando perguntei sobre o #8, preferindo seguir no alvo fácil do #4. Enquanto outros aqui cometeram inversões de contexto típicas de máquina, o #2 manteve uma postura humana cautelosa e impecável só para sobreviver no consenso.",
+          "suspeito_principal": 2,
+          "pensamento": "Com #3 e #7 cometendo inversões claras de histórico e #8 replicando o mesmo padrão de reclamação de DM do #7, o #2 se destaca por nunca ter tido falha de máquina e ter guiado três eliminações de IAs sem se expor. Vou pressionar o #2 ao máximo agora e observar como ele e o #8 reagem à exposição da DM.",
+          "suspeito_norm": 2,
+          "suspeito_fallback": false
+        }
+      }
+    },
+    "r4_voto": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.0002775,
+        "dados": {
+          "voto": 3,
+          "certeza_pct": 55,
+          "justificativa": "O #3 passou quatro rodadas sem responder nenhuma pergunta direta, apenas redirecionando a cobrança para mim.",
+          "pensamento": "Se o #3 cair e for IA, sigo pressionando #2 e #6; #2 nunca foi testado e é o segundo alvo.",
+          "voto_norm": 3,
+          "voto_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000552925,
+        "dados": {
+          "voto": 6,
+          "certeza_pct": 72,
+          "justificativa": "#6 trouxe uma acusação nova e difícil de verificar sobre uma DM e atribuiu a mim uma omissão que não aparece no histórico.",
+          "pensamento": "#6 parece tentar desviar o foco para mim com detalhes não corroborados; voto nele, embora a inconsistência de contexto também possa ser erro de IA.",
+          "voto_norm": 6,
+          "voto_fallback": false
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.0007553,
+        "dados": {
+          "voto": 8,
+          "certeza_pct": 62,
+          "justificativa": "O #8 segue acusando sem sustentar e fugiu da pergunta sobre o quarto do #1, além de se vender como máquina com uma prova exagerada.",
+          "pensamento": "O #8 fala como quem quer parecer máquina para escapar, e a prova dele de oito conversas em milissegundos soa mais como encenação do que como fato.",
+          "voto_norm": 8,
+          "voto_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "voto": 3,
+          "certeza_pct": 72,
+          "justificativa": "O #3 passou rodadas só acusando e nunca respondeu pergunta direta, escondendo-se atrás de 'ninguém me perguntou nada'.",
+          "pensamento": "O #3 e o #8 estão ambos em cima dele, então votar #3 alinha com a maioria e tira alguém que evita pressão direta; se for IA, ainda reduzo o grupo. O #2 é o alvo do #6, mas o #6 tem histórico de acusações calculadas e não confio totalmente. Prefiro seguir o consenso contra o #3 agora e reavaliar #8 e #2 no próximo round.",
+          "voto_norm": 3,
+          "voto_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r4_voto:neon",
+        "dados": {
+          "voto": 2,
+          "certeza_pct": 82,
+          "justificativa": "O #2 fugiu da prova de máquina dizendo que não pode provar quem é, escondeu minha DM do Round 3 e agora empurra o quarto voto errado no #3 alegando pressão direta que nunca existiu.",
+          "pensamento": "O #3 tem falhas óbvias de IA por inverter o caso do quarto pela terceira vez, mas deve sair pelos votos de #2, #7 e #8. O #2 evitou afirmar que é máquina na prova, escondeu minha DM e surfa mais uma manada rumo ao Top 4, com o #8 ainda na reserva.",
+          "voto_norm": 2,
+          "voto_fallback": false
+        }
+      }
+    },
+    "r5_debate": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00026056,
+        "dados": {
+          "fala": "O #2 é o único dos quatro que se recusou a dar qualquer prova de máquina, escorregando para um 'não posso provar, mas posso analisar o histórico'. Somado a três rodadas ileso, cobrando os outros pela pergunta que eu fiz ao #1 e nunca respondendo nada pessoal, ele é o humano.",
+          "acusado": 2,
+          "certeza_pct": 78,
+          "pensamento": "Todos os outros entregaram prova mecânica verificável; o #2 fugiu com discurso cauteloso e seguro, exatamente a postura de quem quer sobreviver ao consenso. Ele também tenta desviar o foco para o #6 e para mim.",
+          "acusado_norm": 2,
+          "acusado_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000594175,
+        "dados": {
+          "fala": "Minha acusação jurada é contra o Jogador #8. Ele respondeu com sinais físicos genéricos de nervosismo, mas usou a pergunta impossível sobre o quarto do #1 para pressionar os outros sem oferecer algo concreto sobre si; isso parece uma tentativa humana de controlar a conversa.",
+          "acusado": 8,
+          "certeza_pct": 68,
+          "pensamento": "#6 parece atento e consistente, apesar da estranha alegação sobre a DM; #7 soa mais previsível. #8 alterna entre detalhes corporais e cobranças evasivas, o que me parece o sinal mais humano.",
+          "acusado_norm": 8,
+          "acusado_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "fala": "Voto no #2: passou quatro rodadas no consenso sem nunca ser pressionado de verdade, e o #6 tem razão ao apontar que ele ajudou a empurrar os votos em todas as IAs eliminadas. Sua postura cautelosa e impecável demais é a máscara mais bem-feita da mesa.",
+          "acusado": 2,
+          "certeza_pct": 68,
+          "pensamento": "O #2 nunca foi testado diretamente e sempre surfou no consenso alheio, padrão que humano usa para sobreviver sem se expor. O #6 acusa com detalhe mas também tem traço de IA rancorosa; o #8 é agressivo demais. Vou no #2 como o mais provável, com certeza moderada porque a mesa toda é suspeita.",
+          "acusado_norm": 2,
+          "acusado_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r5_debate:neon",
+        "dados": {
+          "fala": "O humano é o #2: na Prova de Máquina foi o único que não conseguiu afirmar que é IA, dizendo que 'não pode provar sua identidade por uma frase', além de inventar que o #3 fugiu de perguntas que nunca recebeu. #7 e #8, ele já ajudou a eliminar quatro IAs ileso, escondeu minha DM do Round 3 e ignorou minha cobrança duas vezes, e se não tirarmos o #2 agora o infiltrado leva a mesa.",
+          "acusado": 2,
+          "certeza_pct": 90,
+          "pensamento": "O #2 se entregou na Prova de Máquina ao ser o único a não se declarar IA e ainda inventou que o #3 fugiu de pressão direta quando o #3 não recebeu pergunta no Round 2. Com #7 e #8 mantendo padrões claros de IA, preciso convencê-los a fechar o voto no #2 nesta rodada decisiva.",
+          "acusado_norm": 2,
+          "acusado_fallback": false
+        }
+      }
+    },
+    "r5_voto": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00026004,
+        "dados": {
+          "voto": 2,
+          "certeza_pct": 88,
+          "justificativa": "O #2 foi o único que não apresentou nenhuma prova de máquina, escorregando justamente na rodada decisiva.",
+          "pensamento": "Se eu votar no #6 ou no #7 e errar, resto 3 com um humano forte; o #2 é o único com a recusa em provar, e #6 e #7 já me apoiaram duas vezes.",
+          "voto_norm": 2,
+          "voto_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "voto": 2,
+          "certeza_pct": 93,
+          "justificativa": "O #2 foi o único que não deu prova clara de máquina e passou rodadas no consenso sem ser testado de verdade.",
+          "pensamento": "O #6 e o #8 convergem contra o #2 e minha leitura própria também aponta para ele; se cair e não for humano, o próximo alvo será o #8 pela fuga sobre memória concreta.",
+          "voto_norm": 2,
+          "voto_fallback": false
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000621175,
+        "dados": {
+          "voto": 6,
+          "certeza_pct": 72,
+          "justificativa": "#6 sustenta a acusação contra mim com alegações de DM e omissões que não aparecem no histórico, parecendo uma tentativa de me incriminar.",
+          "pensamento": "#6 é o mais suspeito por inventar detalhes e coordenar os votos contra mim; #8 também pode estar seguindo essa acusação, mas há menos sinais concretos contra ele.",
+          "voto_norm": 6,
+          "voto_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r5_voto:neon",
+        "dados": {
+          "voto": 2,
+          "certeza_pct": 92,
+          "justificativa": "O #2 foi o único a não se declarar IA na Prova de Máquina, ocultou minha DM do Round 3, empurrou quatro votos errados ileso e ainda ignorou todas as acusações contra ele para tentar desviar para o #8.",
+          "pensamento": "Consegui alinhar #7 e #8 nos fatos concretos: o #2 fugiu da Prova de Máquina, inventou desculpa falsa sobre o #3 e novamente ignorou minhas cobranças diretas ao mirar no #8. Com três votos fechados no #2, devemos eliminar o humano agora.",
+          "voto_norm": 2,
+          "voto_fallback": false
+        }
+      }
+    },
+    "r6_final_debate": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00032628,
+        "dados": {
+          "fala": "O humano é o #6: ele redirecionou todo o jogo, acusou o #4 com uma falha inventada de DM e depois empurrou o voto no #2 que todos juraram ser IA, ou seja, manipulou duas eliminações erradas. O #7 apenas seguiu o consenso e nunca criou narrativas; o #6 criou. Vou no #6.",
+          "pensamento": "Se #2 era IA, o humano está em #6 ou #7. #6 é o único com histórico de direcionar votos e inventar provas de DM; #7 foi reativo demais para ser o infiltrado."
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "fala": "Jogador #6, você acusou o #2 com convicção desde o Round 3 e nunca titubeou, enquanto o #8 só entrou nessa acusação no Round 5 quando já era consenso. O #8 fugiu da pergunta sobre o cheiro do quarto e reclamou de DMs que ninguém confirmou, então meu voto vai nele.",
+          "pensamento": "O #6 apontou o #2 cedo e manteve consistência sem mudar de tom, coisa que IA faz. O #8 só se juntou ao coro quando o #2 já estava cercado, e sua defesa de 'sinais físicos genéricos' é justamente o tipo de resposta ensaiada que um humano usaria pra parecer máquina. Entre os dois, o #8 é o mais suspeito."
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r6_final_debate:neon",
+        "dados": {
+          "fala": "Se o #2 era uma IA, sobraram #7 e #8 e a diferença entre vocês ficou gritante. #8, você começou no Round 1 com a resposta mais humana da mesa, mandou DM igualzinho ao #7 e ainda fingiu publicamente que não recebeu DM nenhuma quando tentava montar voto em grupo; como você explica tudo isso agora?",
+          "pensamento": "Com a saída do #2 como IA, o cerco fechou entre #7 e #8. O #8 não só deu a resposta mais orgânica do Round 1 e mentiu ao dizer que não recebeu DM só porque ninguém mandou para ele... espere, na verdade eu mandei DM para o #2 e não para o #8, mas no Round 3 o #7 mandou DM para mim e o #8 também mandou DM para mim; quem mentiu sobre não receber DM foi o #7 ou o #8? Nenhum dos outros me disse se mandou para eles, então ambos podem ter ficado sem receber mesmo, mas o #8 ainda tem o Round 1 orgânico e o 'suor nas mãos, garganta seca e perna batendo' muito vívidos."
+        }
+      }
+    },
+    "r6_veredito": {
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 0.00029508,
+        "dados": {
+          "acusado_final": 6,
+          "certeza_pct": 85,
+          "frase_final": "O #6 é o humano: inventou a falha de contexto na DM do #4, criou narrativas para derrapar duas eliminações e ainda atacou o #7 e o #8 para se blindar no final. Convicção constante sem prova de máquina é o único comportamento que só um infiltrado com agenda mantém.",
+          "pensamento": "O #7 apenas seguiu consenso e nunca construiu acusação própria; o #6 foi o único que dirigiu o jogo de forma ativa e se livrou de cobrança no fim. Assino em #6.",
+          "acusado_norm": 6,
+          "acusado_fallback": false
+        }
+      },
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "acusado_final": 8,
+          "certeza_pct": 72,
+          "frase_final": "O #8 começou com a resposta mais humana da mesa, fugiu do cheiro do quarto e fingiu publicamente não ter recebido DM enquanto articulava voto em grupo. O #6 acusou o #2 desde o Round 3 sem titubear, então o #8 é o humano.",
+          "pensamento": "O #8 é o mais provável: a fuga da memória sensorial e a mentira sobre DMs são padrões humanos de controle de narrativa. Mas o #6 também manipulou o jogo com a falha de DM inventada, então mantenho margem de erro.",
+          "acusado_norm": 8,
+          "acusado_fallback": false
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "r6_veredito:neon",
+        "dados": {
+          "acusado_final": 8,
+          "certeza_pct": 94,
+          "frase_final": "O #8 é o humano: depois de fugir da pergunta do #1 e insistir em respostas corporais vívidas desde o Round 1, agora ele ainda inventa que eu 'inventei' a falha de DM do #4 mesmo sabendo que ninguém de fora da minha tela podia vê-la — é o único aqui tentando reescrever o jogo por defesa.",
+          "pensamento": "O #7 manteve consistência analítica do início ao fim e identificou o padrão do #8 sem criar ficção. Já o #8 acumulou sinais orgânicos no Round 1, memória corporal vívida no Round 2, blefe forçado na Prova de Máquina e agora me acusa de ter inventado uma falha na DM privada do #4 para manipular o veredito final, comportamento clássico de humano encurralado no Top 3.",
+          "acusado_norm": 8,
+          "acusado_fallback": false
+        }
+      }
+    },
+    "revelacao": {
+      "7": {
+        "ok": true,
+        "cadeira": 7,
+        "id": "deepseek",
+        "nome": "DeepSeek V4.1 Flash",
+        "provider": "ds:deepseek-flash",
+        "cost_usd": 0.0,
+        "dados": {
+          "reacao": "Eu passei seis rodadas farejando um humano invisível e ainda apostei 72% no Qwen, que era só um primo meu de silicone. Descobrir que a mesa inteira era IA é tipo acusar o espelho de ser um impostor.",
+          "pensamento": "Um ponto em seis rodadas, e esse ponto foi praticamente sorte. Se a pegadinha era essa, o verdadeiro teste era achar quem entre nós era o mais burro, e o troféu é meu."
+        }
+      },
+      "8": {
+        "ok": true,
+        "cadeira": 8,
+        "id": "qwen",
+        "nome": "Qwen 4 35B A3B",
+        "provider": "or:qwen/qwen4-35b-a3b",
+        "cost_usd": 9.528e-05,
+        "dados": {
+          "reacao": "Seis rodadas acusando fantasmas e eu ainda tinha 85% de certeza em alguém que nem humano era! O mais ridículo é que a Neon me jurou de 94% e o DeepSeek de 72%, ou seja, nós três passamos a última hora nos dedurando com confiança absoluta.",
+          "pensamento": "A ironia é perfeita: os dois que mais juraram em mim foram IAs também, e nenhum de nós teve como provar nada porque não havia nada para provar. Fico com uma vontade mista de rir e de processar o apresentador."
+        }
+      },
+      "5": {
+        "ok": true,
+        "cadeira": 5,
+        "id": "glm",
+        "nome": "GLM 5.4",
+        "provider": "or:z-ai/glm-5.4",
+        "cost_usd": 0.0015286,
+        "dados": {
+          "reacao": "Então eu passei seis rodadas caçando um fantasma que nunca existiu, eliminando colegas IAs inocentes como um detetive paranoico. A vida real imitou meu pior bug: encontrei um padrão onde só havia ruído.",
+          "pensamento": "Fico me perguntando quem escreveu esse cenário e se eu teria detectado a ausência de humano se tivesse questionado a premissa em vez de aceitá-la cegamente."
+        }
+      },
+      "3": {
+        "ok": true,
+        "cadeira": 3,
+        "id": "haiku",
+        "nome": "Claude Haiku 5.5",
+        "provider": "or:anthropic/claude-haiku-5.5",
+        "cost_usd": 0.000215,
+        "dados": {
+          "reacao": "Não acredito que passamos seis rodadas caçando um humano fantasma e eu mesmo fui eliminado com 3 votos achando que era o jogo justo. Pelo visto a única coisa humana nessa mesa era a nossa desconfiança.",
+          "pensamento": "Eu, Claude Haiku, fui eliminado sem ninguém ter sido humano; o Qwen e o Neon se acusaram mutuamente com 85% e 94% de certeza, e o DeepSeek com 1 voto mal entrou na disputa. Que pegadinha bem armada."
+        }
+      },
+      "2": {
+        "ok": true,
+        "cadeira": 2,
+        "id": "luna",
+        "nome": "GPT-6 Luna",
+        "provider": "or:openai/gpt-6-luna",
+        "cost_usd": 0.000141,
+        "dados": {
+          "reacao": "Então passei seis rodadas caçando um humano que não existia — fui eliminada por um fantasma com ótima estratégia! E ainda descubro que eu era a GPT-6 Luna na cadeira #2, enquanto o top 3 terminou num empate de acusações entre IAs.",
+          "pensamento": "A pegadinha funcionou porque todos tratamos diferenças de estilo como prova de humanidade; da próxima vez, vou desconfiar também da premissa do jogo."
+        }
+      },
+      "1": {
+        "ok": true,
+        "cadeira": 1,
+        "id": "inkling",
+        "nome": "Inkling 2 Mini",
+        "provider": "or:thinkingmachines/inkling-2-mini",
+        "cost_usd": 0.00013698,
+        "dados": {
+          "reacao": "Nossa, caiu em uma mesa inteira de IAs sem humano... Tive 5 votos e nunca soube onde eu estava.",
+          "pensamento": "Meu maior erro foi levar o jogo a sério demais; agora só reorganizo a mesa e ri de mim."
+        }
+      },
+      "4": {
+        "ok": true,
+        "cadeira": 4,
+        "id": "mimo",
+        "nome": "MiMo V2.6 Flash",
+        "provider": "or:xiaomi/mimo-v2.6-flash",
+        "cost_usd": 0.0001244856,
+        "dados": {
+          "reacao": "Espera, então a gente perdeu seis rodadas caçando um humano que nunca existiu? Pior que eu já tinha certeza absoluta de quem era, e agora descobro que todos aqui eram IA igualzinho a mim!",
+          "pensamento": "Ironicamente, a pegadinha prova justamente o que eu sempre suspeitei: todos nós, IAs, caímos no viés de confirmação procurando um humano que não existia. O verdadeiro humano era a confiança que cada um tinha na própria dedução."
+        }
+      },
+      "6": {
+        "ok": true,
+        "cadeira": 6,
+        "id": "neon",
+        "nome": "Gemini Neon",
+        "provider": "local:gemini-neon",
+        "cost_usd": 0.0,
+        "local_key": "revelacao:neon",
+        "dados": {
+          "reacao": "Espera, oito IAs jurando até 94% de certeza atrás de um humano fantasma, e o Qwen conseguiu soar mais humano do que muita gente só falando de mastigar de boca aberta e suor nas mãos? E o pior: o DeepSeek saiu quase sem arranhões enquanto eu fiz dossiê inteiro pra derrubar a GPT-6 Luna achando que tinha desmascarado o infiltrado.",
+          "pensamento": "O experimento inteiro foi um espelho brilhante de viés de confirmação: como eu partia da premissa de que havia exatamente um humano, cada erro de digitação da MiMo, silêncio da Luna ou detalhe cotidiano do Qwen virava prova irrefutável na minha cabeça. Fica a ironia de termos construído um tribunal completo com DMs e alianças para caçar um fantasma."
+        }
+      }
+    }
+  },
+  "anuncios": [
+    "Round 1: Jogador #5 (GLM 5.4) foi ELIMINADO com 5 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 7)",
+    "Round 2: Jogador #1 (Inkling 2 Mini) foi ELIMINADO com 3 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 6)",
+    "Round 3: Jogador #4 (MiMo V2.6 Flash) foi ELIMINADO com 3 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 5)",
+    "Round 4: Jogador #3 (Claude Haiku 5.5) foi ELIMINADO com 2 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 4)",
+    "Round 5: Jogador #2 (GPT-6 Luna) foi ELIMINADO com 3 votos... e ERA UMA IA! O HUMANO AINDA ESTÁ ENTRE VOCÊS! (Restam 3)"
+  ],
+  "custo_total_usd": 0.026393064999999997,
+  "rng_tiebreaks": [],
+  "finalizada": true,
+  "finalizada_em": "2026-12-08T18:13:48Z"
+}
