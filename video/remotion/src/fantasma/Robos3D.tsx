@@ -1,6 +1,6 @@
 // 8 robos 3D procedurais estilizados em Three.js para o tribunal "8 IAs Procurando o Humano".
-// Cada robo possui acessorio 3D proprio, visor OLED com olhos expressivos (piscar, raiva, susto, desligado),
-// equalizador vocal 3D pulsante quando fala, halo flutuante no pensamento com eco e pódio numerado #1..#8.
+// Rastreamento suave de cabeca/pupilas rumo ao falante ativo, gestos de acusacao/susto, sobrancelhas,
+// visor OLED, equalizador vocal 3D pulsante, halo flutuante de pensamento e podio numerado #1..#8.
 import React, {useMemo} from 'react';
 import '@react-three/fiber';
 import * as THREE from 'three';
@@ -17,9 +17,11 @@ type PropsRobo = {
   humor: HumorRobo3D;
   vivo: boolean;
   revelacao?: boolean;
+  alvoOlhar?: [number, number, number] | null;
+  apontando?: boolean;
 };
 
-// Cria textura simples com o numero #1..#8 pro podio dianteiro
+// Cria textura nitida com o numero #1..#8 para a placa dianteira do podio
 function usePlacaTextura(cadeira: number, cor: string, vivo: boolean): THREE.CanvasTexture | null {
   return useMemo(() => {
     if (typeof document === 'undefined') return null;
@@ -54,6 +56,8 @@ export const Robo3D: React.FC<PropsRobo> = ({
   humor,
   vivo,
   revelacao = false,
+  alvoOlhar,
+  apontando = false,
 }) => {
   const corObj = useMemo(() => new THREE.Color(cor), [cor]);
   const corEscura = useMemo(() => corObj.clone().multiplyScalar(0.32), [corObj]);
@@ -64,11 +68,36 @@ export const Robo3D: React.FC<PropsRobo> = ({
   const pensando = humor === 'pensando';
   const choque = humor === 'choque' || revelacao;
   const eliminado = !vivo || humor === 'eliminado';
+  const raivaOuAcusado = humor === 'raiva' || humor === 'acusado';
+
+  // Calculo de angulo da cabeca/pupilas rumo ao falante/alvo ativo
+  let headYaw = 0;
+  let pupilShiftX = 0;
+  if (!eliminado && alvoOlhar) {
+    const dx = alvoOlhar[0] - pos[0];
+    const dz = alvoOlhar[2] - pos[2];
+    if (dx * dx + dz * dz > 0.25) {
+      const angMundo = Math.atan2(dx, dz);
+      let rel = angMundo - rotY;
+      while (rel > Math.PI) rel -= Math.PI * 2;
+      while (rel < -Math.PI) rel += Math.PI * 2;
+      headYaw = Math.max(-0.58, Math.min(0.58, rel * 0.68));
+      pupilShiftX = Math.max(-0.04, Math.min(0.04, rel * 0.045));
+    }
+  }
 
   // Animacoes deterministicas ligadas ao frame `f`
-  const bobY = eliminado ? -0.14 : Math.sin(f * 0.1 + fase) * (falando ? 0.065 : 0.028);
-  const nodX = eliminado ? 0.42 : falando ? Math.sin(f * 0.45) * 0.08 : pensando ? -0.12 : 0;
-  const leanZ = falando ? Math.sin(f * 0.16) * 0.05 : choque ? Math.sin(f * 0.7) * 0.04 : 0;
+  const bobY = eliminado
+    ? -0.14
+    : Math.sin(f * 0.1 + fase) * (falando ? 0.068 : 0.028) - (humor === 'acusado' ? 0.04 : 0);
+  const nodX = eliminado ? 0.42 : falando ? Math.sin(f * 0.45) * 0.09 : pensando ? -0.12 : 0;
+  const leanZ = falando
+    ? Math.sin(f * 0.16) * 0.055
+    : humor === 'acusado'
+    ? Math.sin(f * 0.95) * 0.032
+    : choque
+    ? Math.sin(f * 0.7) * 0.045
+    : 0;
 
   // Piscar deterministicamente a cada ~95 frames
   const blinkCycle = (f + cadeira * 19) % 95;
@@ -76,7 +105,7 @@ export const Robo3D: React.FC<PropsRobo> = ({
     ? 0.08
     : blinkCycle >= 91
     ? 0.12
-    : humor === 'raiva' || humor === 'acusado'
+    : raivaOuAcusado
     ? 0.62
     : choque
     ? 1.32
@@ -84,7 +113,7 @@ export const Robo3D: React.FC<PropsRobo> = ({
 
   const eyeColor = eliminado
     ? '#52525b'
-    : humor === 'raiva' || humor === 'acusado'
+    : raivaOuAcusado
     ? '#ef4444'
     : pensando
     ? '#38bdf8'
@@ -92,10 +121,23 @@ export const Robo3D: React.FC<PropsRobo> = ({
     ? '#fde047'
     : cor;
 
-  const emissiveIntensity = eliminado ? 0.08 : falando ? 1.8 : choque ? 1.6 : 0.95;
+  const emissiveIntensity = eliminado ? 0.08 : falando ? 1.85 : choque ? 1.65 : 0.95;
 
   return (
     <group position={pos} rotation={[0, rotY, 0]}>
+      {/* Halo luminoso na base do podio quando fala ou eliminado */}
+      {(falando || eliminado) && (
+        <mesh position={[0, 0.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.92, 1.08 + (falando ? Math.sin(f * 0.25) * 0.06 : 0), 28]} />
+          <meshBasicMaterial
+            color={eliminado ? '#ef4444' : cor}
+            transparent
+            opacity={eliminado ? 0.38 : 0.55}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
+
       {/* Bancada / Podio cilindrico dianteiro */}
       <mesh position={[0, 0.45, 0]}>
         <cylinderGeometry args={[0.72, 0.86, 0.9, 20]} />
@@ -120,7 +162,7 @@ export const Robo3D: React.FC<PropsRobo> = ({
       )}
 
       {/* Grupo do corpo do robo */}
-      <group position={[0, 0.96 + bobY, -0.05]} rotation={[nodX * 0.25, 0, leanZ]}>
+      <group position={[0, 0.96 + bobY, -0.05]} rotation={[nodX * 0.25, headYaw * 0.28, leanZ]}>
         {/* Torso */}
         <mesh position={[0, 0.55, 0]}>
           <cylinderGeometry args={[0.42, 0.34, 0.86, 16]} />
@@ -133,13 +175,13 @@ export const Robo3D: React.FC<PropsRobo> = ({
           />
         </mesh>
 
-        {/* Núcleo / Gravata luminosa no peito */}
+        {/* Nucleo / Gravata luminosa no peito */}
         <mesh position={[0, 0.62, 0.38]}>
           <boxGeometry args={[0.32, 0.18, 0.1]} />
           <meshStandardMaterial
             color="#0b1020"
             emissive={eyeColor}
-            emissiveIntensity={eliminado ? 0.1 : falando ? 1.7 : 0.7}
+            emissiveIntensity={eliminado ? 0.1 : falando ? 1.75 : 0.7}
           />
         </mesh>
 
@@ -158,23 +200,32 @@ export const Robo3D: React.FC<PropsRobo> = ({
           </group>
         )}
 
-        {/* Ombros / Bracos estilizados */}
-        {[-0.5, 0.5].map((sx, idx) => (
-          <group
-            key={idx}
-            position={[sx, 0.78, 0]}
-            rotation={[
-              falando ? Math.sin(f * 0.32 + idx * 2) * 0.28 - 0.2 : choque ? -0.7 : 0.1,
-              0,
-              sx > 0 ? -0.18 : 0.18,
-            ]}
-          >
-            <mesh position={[0, -0.22, 0]}>
-              <capsuleGeometry args={[0.11, 0.32, 6, 10]} />
-              <meshStandardMaterial color={eliminado ? '#27272a' : cor} metalness={0.35} roughness={0.42} />
-            </mesh>
-          </group>
-        ))}
+        {/* Ombros / Bracos estilizados (braco direito aponta em acusacao) */}
+        {[-0.5, 0.5].map((sx, idx) => {
+          const rotBracoX = eliminado
+            ? 0.25
+            : apontando && idx === 1
+            ? -1.25 + Math.sin(f * 0.4) * 0.14
+            : falando
+            ? Math.sin(f * 0.32 + idx * 2) * 0.34 - 0.25
+            : choque
+            ? -0.78
+            : humor === 'acusado'
+            ? -0.45 + Math.sin(f * 0.8 + idx) * 0.08
+            : 0.1;
+          return (
+            <group
+              key={idx}
+              position={[sx, 0.78, 0]}
+              rotation={[rotBracoX, 0, sx > 0 ? -0.18 : 0.18]}
+            >
+              <mesh position={[0, -0.22, 0]}>
+                <capsuleGeometry args={[0.11, 0.32, 6, 10]} />
+                <meshStandardMaterial color={eliminado ? '#27272a' : cor} metalness={0.35} roughness={0.42} />
+              </mesh>
+            </group>
+          );
+        })}
 
         {/* Pescoco */}
         <mesh position={[0, 1.04, 0]}>
@@ -182,9 +233,8 @@ export const Robo3D: React.FC<PropsRobo> = ({
           <meshStandardMaterial color="#1f2937" metalness={0.7} roughness={0.3} />
         </mesh>
 
-        {/* CABECA + VISOR + OLHOS + ACESSORIO */}
-        <group position={[0, 1.42, 0]} rotation={[nodX, 0, 0]}>
-          {/* Casco principal arredondado */}
+        {/* CABECA + VISOR + OLHOS + SOBRANCELHAS + ACESSORIO */}
+        <group position={[0, 1.42, 0]} rotation={[nodX, headYaw * 0.72, 0]}>
           <mesh>
             <boxGeometry args={[0.92, 0.68, 0.76]} />
             <meshStandardMaterial
@@ -208,22 +258,34 @@ export const Robo3D: React.FC<PropsRobo> = ({
               key={i}
               position={[ex, 0.03, 0.41]}
               scale={[1, eyeScaleY, 1]}
-              rotation={[0, 0, humor === 'raiva' ? (i === 0 ? -0.28 : 0.28) : 0]}
+              rotation={[0, 0, raivaOuAcusado ? (i === 0 ? -0.28 : 0.28) : 0]}
             >
               <boxGeometry args={[0.16, 0.16, 0.04]} />
               <meshStandardMaterial color="#ffffff" emissive={eyeColor} emissiveIntensity={emissiveIntensity} />
             </mesh>
           ))}
 
-          {/* Pupilas / Brilho nos olhos quando vivo */}
+          {/* Sobrancelhas expressivas 3D */}
+          {!eliminado && [-0.18, 0.18].map((ex, i) => {
+            const browY = choque || pensando ? 0.17 : raivaOuAcusado ? 0.12 : 0.145;
+            const browTilt = raivaOuAcusado ? (i === 0 ? -0.34 : 0.34) : pensando ? (i === 0 ? 0.18 : -0.06) : 0;
+            return (
+              <mesh key={i} position={[ex, browY, 0.425]} rotation={[0, 0, browTilt]}>
+                <boxGeometry args={[0.19, 0.032, 0.03]} />
+                <meshBasicMaterial color={raivaOuAcusado ? '#fca5a5' : '#e2e8f0'} />
+              </mesh>
+            );
+          })}
+
+          {/* Pupilas / Brilho nos olhos acompanhando alvo */}
           {!eliminado && eyeScaleY > 0.3 && [-0.18, 0.18].map((ex, i) => (
-            <mesh key={i} position={[ex + 0.02, 0.06, 0.435]}>
+            <mesh key={i} position={[ex + 0.015 + pupilShiftX, 0.055, 0.435]}>
               <sphereGeometry args={[0.032, 8, 8]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
           ))}
 
-          {/* Boca / Barra expressiva abaixo dos olhos */}
+          {/* Boca expressiva */}
           <mesh position={[0, -0.14, 0.41]}>
             <boxGeometry
               args={[

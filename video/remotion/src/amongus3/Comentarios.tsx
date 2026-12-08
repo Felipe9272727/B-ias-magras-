@@ -25,11 +25,11 @@ const Responder = () => (
   </svg>
 );
 
-const Item: React.FC<{c: Comentario; i: number; idade: number}> = ({c, i, idade}) => {
+const Item: React.FC<{c: Comentario; i: number; idade: number; compacto?: boolean}> = ({c, i, idade, compacto}) => {
   const marca = interpolate(idade, [14, 34], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const partes = c.destaque && c.texto.includes(c.destaque) ? c.texto.split(c.destaque) : null;
   return (
-    <div style={{position: 'relative', display: 'flex', gap: 22, padding: '26px 34px 20px'}}>
+    <div style={{position: 'relative', display: 'flex', gap: 22, padding: compacto ? '18px 34px 14px' : '26px 34px 20px'}}>
       {c.selo && idade >= 24 && (
         <div style={{position: 'absolute', right: 70, top: 14, padding: '3px 12px', border: `4px solid ${c.selo.cor}`, borderRadius: 10, color: c.selo.cor, fontFamily: ROBOTO, fontWeight: 900, fontSize: 22, background: '#fffe', transform: `rotate(-6deg) scale(${interpolate(idade, [24, 30], [1.8, 1], {extrapolateRight: 'clamp'})})`, opacity: interpolate(idade, [24, 28], [0, 1], {extrapolateRight: 'clamp'}), zIndex: 2}}>{c.selo.texto}</div>
       )}
@@ -75,12 +75,12 @@ export const AU2Comentarios: React.FC<{comentarios: Comentario[]; passo?: number
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   // altura de cada comentário: cabeçalho + linhas de texto (~44 caracteres por linha) + ícones
-  const altura = (c: Comentario) => 128 + 46 * Math.max(1, Math.ceil(c.texto.length / 44));
+  const altura = (c: Comentario) => (embutido ? 108 : 128) + (embutido ? 42 : 46) * Math.max(1, Math.ceil(c.texto.length / 44));
   const visiveis = comentarios.map((c, i) => ({c, i, d: f - i * passo})).filter((x) => x.d >= 0);
   const entrada = spring({frame: f, fps, config: {damping: 18, stiffness: 120}});
   return (
     <AbsoluteFill style={{background: embutido ? 'transparent' : 'radial-gradient(circle at 50% 40%, #2a2f3d 0%, #0d0f15 80%)', alignItems: 'center'}}>
-      <div style={{position: 'relative', marginTop: (embutido ? 96 : 60) + (1 - entrada) * 700, width: 1100, height: embutido ? 740 : 1020, background: '#fff', borderRadius: embutido ? 28 : '34px 34px 0 0', overflow: 'hidden', boxShadow: '0 30px 80px #000c'}}>
+      <div style={{position: 'relative', marginTop: (embutido ? 92 : 60) + (1 - entrada) * 700, width: 1100, height: embutido ? 760 : 1020, background: '#fff', borderRadius: embutido ? 28 : '34px 34px 0 0', overflow: 'hidden', boxShadow: '0 30px 80px #000c'}}>
         <div style={{display: 'flex', justifyContent: 'center', paddingTop: 16}}><div style={{width: 80, height: 8, borderRadius: 4, background: '#ccc'}} /></div>
         <div style={{display: 'flex', alignItems: 'center', padding: '22px 34px 18px', fontFamily: ROBOTO, fontWeight: 700, fontSize: 44, color: '#0f0f0f'}}>
           Comentários
@@ -98,7 +98,7 @@ export const AU2Comentarios: React.FC<{comentarios: Comentario[]; passo?: number
             const e = spring({frame: d, fps, config: {damping: 16, stiffness: 140}});
             return (
               <div key={i} style={{position: 'absolute', left: 0, right: 0, top: y, opacity: e, background: interpolate(d, [0, 30], [1, 0], {extrapolateRight: 'clamp'}) > 0 ? `rgba(255,243,170,${interpolate(d, [0, 30], [0.6, 0], {extrapolateRight: 'clamp'})})` : undefined}}>
-                <Item c={c} i={i} idade={d} />
+                <Item c={c} i={i} idade={d} compacto={embutido} />
               </div>
             );
           })}

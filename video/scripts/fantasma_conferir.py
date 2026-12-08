@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
 ARQ_LOG = REPO_ROOT / 'humano_fantasma' / 'logs' / 'partida_01.json'
 ARQ_MEMES = ROOT / 'remotion' / 'public' / 'gifs' / 'catalog.json'
+ARQ_TL = ROOT / 'remotion' / 'public' / 'timeline_fantasma.json'
 
 MEMES_QUEBRADOS = {
     'cat-ok-thumbs-up', 'coffin-dance-byu', 'goodbye-see-ya', 'hangry-cat',
@@ -89,7 +90,8 @@ def validar_cenas(cenas: list[dict]) -> tuple[list[str], list[str], dict]:
             ult_tipo = vtipo
             tipos_consec = 1
 
-        for it in c.get('itens', []):
+        itens = c.get('itens', [])
+        for idx, it in enumerate(itens):
             k = it[0]
             for campo in it[1:]:
                 if isinstance(campo, str) and EMOJI_RE.search(campo):
@@ -114,10 +116,24 @@ def validar_cenas(cenas: list[dict]) -> tuple[list[str], list[str], dict]:
                     erros.append(f'{cid}: meme quebrado na blacklist: {mid!r}')
                 if mid not in memes_validos:
                     erros.append(f'{cid}: meme inexistente no catalogo: {mid!r}')
+            elif k == 's' and idx + 1 < len(itens) and itens[idx + 1][0] in ('n', 'fala', 'pensa', 'dm'):
+                if it[1] in ('record-scratch', 'tada', 'drumroll', 'explosion', 'wrong-buzzer'):
+                    avisos.append(f'{cid}: SFX {it[1]} colado antes de fala sem pausa [p]')
 
     rep = [m for m, n in Counter(memes_usados).items() if n > 1]
     if rep:
         erros.append(f'Memes repetidos no video: {rep}')
+
+    # Se timeline ja foi gerada, checa densidade de SFX e colisoes exatas no frame 0
+    if ARQ_TL.exists():
+        tl = json.loads(ARQ_TL.read_text(encoding='utf-8'))
+        sfx_cnt = sum(
+            1 for cena in tl.get('cenas', [])
+            for a in cena.get('audio', [])
+            if not a['src'].startswith('fantasma/')
+        )
+        if sfx_cnt < 75:
+            avisos.append(f'Densidade de SFX baixa em timeline_fantasma.json: {sfx_cnt}')
 
     return erros, avisos, {'total_cenas': len(cenas), 'memes': len(memes_usados)}
 

@@ -1,97 +1,451 @@
-// Cenario 3D principal do video "8 IAs Procurando o Humano (Sem Nenhum Humano)" em Three.js (@remotion/three).
-// Suporta os 5 modos de camera 3D com deriva continua: mesa3d, duelo3d, dm3d, voto3d e revelacao3d.
-// Zero shadow maps pesados para render rapido e confiavel em headless Chromium / swangle.
+// Cenario 3D persistente do video "8 IAs Procurando o Humano (Sem Nenhum Humano)" em Three.js (@remotion/three).
+// Instancia unica de <ThreeCanvas> em todo o video para zero flicker no SwANGLE + transicoes fluidas entre cenas.
+// Diretor de Camera 3D deterministico: multi-planos (push-in, OTS, low-hero, dolly, crane, orbital, wide-pair),
+// whip-glide cubico sem teletransporte entre falas, fix duelo3d oposto (#6 vs #2), shake de impacto e dutch angle.
 import React, {useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
 import {Robo3D, type HumorRobo3D} from './Robos3D';
-import {cadeiraPosicao, type ElencoIA, getIA, getIAPorCadeira, type OverFantasma, type VisualFantasma} from './tipos';
+import {
+  cadeiraPosicao,
+  type CenaFantasma,
+  type ElencoIA,
+  getIA,
+  getIAPorCadeira,
+  type OverFantasma,
+  type VisualFantasma,
+} from './tipos';
 
-const Camera3D: React.FC<{pos: THREE.Vector3; alvo: THREE.Vector3; fov: number}> = ({pos, alvo, fov}) => {
+type PoseCam = {pos: THREE.Vector3; alvo: THREE.Vector3; fov: number; roll: number};
+type SegCam = {at: number; end: number; falanteId: string | null; ehPensa: boolean; estilo: number};
+
+const smooth01 = (x: number): number => {
+  const t = Math.max(0, Math.min(1, x));
+  return t * t * (3 - 2 * t);
+};
+
+// Interpolacao esferica/orbital suave para evitar que a camera atravesse o centro em trocas largas
+function blendPose(a: PoseCam, b: PoseCam, w: number): PoseCam {
+  const s = smooth01(w);
+  const pos = a.pos.clone().lerp(b.pos, s);
+  const rA = Math.hypot(a.pos.x, a.pos.z);
+  const rB = Math.hypot(b.pos.x, b.pos.z);
+  const rLerp = Math.hypot(pos.x, pos.z);
+  const rAlvo = rA * (1 - s) + rB * s;
+  if (rLerp > 0.4 && rAlvo > 1.2 && rLerp < rAlvo * 0.72) {
+    const push = (rAlvo * 0.88) / rLerp;
+    pos.x *= push;
+    pos.z *= push;
+  }
+  return {
+    pos,
+    alvo: a.alvo.clone().lerp(b.alvo, s),
+    fov: a.fov + (b.fov - a.fov) * s,
+    roll: a.roll + (b.roll - a.roll) * s,
+  };
+}
+
+const Camera3D: React.FC<{pose: PoseCam}> = ({pose}) => {
   const camera = useThree((st) => st.camera) as THREE.PerspectiveCamera;
-  if (camera.fov !== fov) {
-    camera.fov = fov;
+  if (Math.abs(camera.fov - pose.fov) > 0.05) {
+    camera.fov = pose.fov;
     camera.updateProjectionMatrix();
   }
-  camera.position.copy(pos);
-  camera.lookAt(alvo);
+  camera.position.copy(pose.pos);
+  camera.lookAt(pose.alvo);
+  if (Math.abs(pose.roll) > 0.0005) {
+    camera.rotateZ(pose.roll);
+  }
   camera.updateMatrixWorld();
   return null;
 };
 
-// Tubo 3D luminoso curvado para representar DMs secretas voando entre cadeiras
-const ArcoDM3D: React.FC<{de: number; para: number; destaque: boolean; f: number}> = ({de, para, destaque, f}) => {
-  const geom = useMemo(() => {
+// Arco 3D luminoso + 2 pacotes cometa deslizando de `de` -> `para` nas DMs secretas
+const ArcoDM3D: React.FC<{de: number; para: number; destaque: boolean; fGlobal: number}> = ({
+  de,
+  para,
+  destaque,
+  fGlobal,
+}) => {
+  const {geom, curve} = useMemo(() => {
     const pA = cadeiraPosicao(de, 4.7);
     const pB = cadeiraPosicao(para, 4.7);
     const a = new THREE.Vector3(pA.x, 2.35, pA.z);
     const b = new THREE.Vector3(pB.x, 2.35, pB.z);
     const mid = a.clone().add(b).multiplyScalar(0.5);
-    mid.y = destaque ? 4.3 : 3.5;
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    return new THREE.TubeGeometry(curve, 24, destaque ? 0.085 : 0.04, 8, false);
+    mid.y = destaque ? 4.35 : 3.55;
+    const c = new THREE.QuadraticBezierCurve3(a, mid, b);
+    return {geom: new THREE.TubeGeometry(c, 26, destaque ? 0.08 : 0.036, 8, false), curve: c};
   }, [de, para, destaque]);
 
-  const pulso = 0.8 + 0.6 * Math.abs(Math.sin(f * 0.22));
+  const pulso = 0.8 + 0.55 * Math.abs(Math.sin(fGlobal * 0.22));
+  const cor = destaque ? '#fb7185' : '#38bdf8';
   return (
-    <mesh geometry={geom}>
-      <meshStandardMaterial
-        color={destaque ? '#fb7185' : '#38bdf8'}
-        emissive={destaque ? '#ef4444' : '#0ea5e9'}
-        emissiveIntensity={destaque ? 2.1 * pulso : 0.95}
-        transparent
-        opacity={destaque ? 0.96 : 0.62}
-      />
-    </mesh>
+    <group>
+      <mesh geometry={geom}>
+        <meshStandardMaterial
+          color={cor}
+          emissive={destaque ? '#ef4444' : '#0ea5e9'}
+          emissiveIntensity={destaque ? 2.1 * pulso : 0.95}
+          transparent
+          opacity={destaque ? 0.95 : 0.58}
+        />
+      </mesh>
+      {[0, 0.5].map((off, idx) => {
+        const t = ((fGlobal * (destaque ? 0.028 : 0.018)) + off + de * 0.13) % 1;
+        const pt = curve.getPoint(t);
+        return (
+          <mesh key={idx} position={[pt.x, pt.y, pt.z]}>
+            <sphereGeometry args={[destaque ? 0.15 : 0.085, 8, 8]} />
+            <meshBasicMaterial color={destaque ? '#fef08a' : '#bae6fd'} />
+          </mesh>
+        );
+      })}
+    </group>
   );
 };
 
-// Barra 3D flutuante de contagem de votos acima da cadeira na fase voto3d
-const BarraVoto3D: React.FC<{cadeira: number; votos: number; eliminado: boolean; f: number}> = ({
+// Barra 3D compacta de contagem de votos (limitada para nao bater no HUD superior)
+const BarraVoto3D: React.FC<{cadeira: number; votos: number; eliminado: boolean; fGlobal: number}> = ({
   cadeira,
   votos,
   eliminado,
-  f,
+  fGlobal,
 }) => {
   const p = cadeiraPosicao(cadeira, 5.2);
-  const alt = 0.4 + votos * 0.38;
+  const alt = Math.min(1.85, 0.34 + votos * 0.26);
   const cor = eliminado ? '#ef4444' : '#f59e0b';
-  const blink = eliminado ? 1.2 + 0.8 * Math.abs(Math.sin(f * 0.35)) : 1.0;
+  const blink = eliminado ? 1.2 + 0.8 * Math.abs(Math.sin(fGlobal * 0.35)) : 1.0;
   return (
-    <group position={[p.x, 2.95 + alt / 2, p.z]}>
+    <group position={[p.x, 2.75 + alt / 2, p.z]}>
       <mesh>
-        <boxGeometry args={[0.42, alt, 0.42]} />
+        <boxGeometry args={[0.38, alt, 0.38]} />
         <meshStandardMaterial color={cor} emissive={cor} emissiveIntensity={blink} />
       </mesh>
     </group>
   );
 };
 
-const MioloCena3D: React.FC<{
-  visual: VisualFantasma;
-  f: number;
-  dur: number;
-  overAtivo?: OverFantasma | null;
-  elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, dur, overAtivo, elencoMap}) => {
-  const prog = Math.min(1, Math.max(0, f / Math.max(1, dur)));
+// Laser fino de acusacao ligando acusador -> acusado
+const LaserAcusacao3D: React.FC<{dePos: [number, number, number]; paraPos: [number, number, number]; cor: string; fGlobal: number}> = ({
+  dePos,
+  paraPos,
+  cor,
+  fGlobal,
+}) => {
+  const {mid, quat, len} = useMemo(() => {
+    const a = new THREE.Vector3(dePos[0], 2.05, dePos[2]);
+    const b = new THREE.Vector3(paraPos[0], 2.05, paraPos[2]);
+    const dir = b.clone().sub(a);
+    const l = dir.length();
+    const m = a.clone().add(b).multiplyScalar(0.5);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    return {mid: m, quat: q, len: l};
+  }, [dePos, paraPos]);
+  if (len < 0.2) return null;
+  const op = 0.28 + 0.22 * Math.abs(Math.sin(fGlobal * 0.32));
+  return (
+    <mesh position={[mid.x, mid.y, mid.z]} quaternion={quat}>
+      <cylinderGeometry args={[0.025, 0.025, len, 6]} />
+      <meshBasicMaterial color={cor} transparent opacity={op} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </mesh>
+  );
+};
 
-  // Quem esta falando/pensando neste quadro?
-  let falanteId: string | null = null;
-  let ehPensa = false;
-  if (overAtivo?.tipo === 'fala') {
-    falanteId = overAtivo.ia;
-  } else if (overAtivo?.tipo === 'pensa') {
-    falanteId = overAtivo.ia;
-    ehPensa = true;
-  } else if (overAtivo?.tipo === 'dm') {
-    falanteId = overAtivo.de;
-    ehPensa = true;
-  } else if ('foco' in visual && visual.foco) {
-    falanteId = visual.foco;
+// Gera segmentos de camera dentro da cena a partir dos falantes/eventos
+function segmentosCamera(cena: CenaFantasma): SegCam[] {
+  const visual = cena.visual;
+  const focoBase = 'foco' in visual && visual.foco ? visual.foco : null;
+  const falas = (cena.over || []).filter(
+    (o): o is Extract<OverFantasma, {tipo: 'fala' | 'pensa' | 'dm'}> =>
+      o.tipo === 'fala' || o.tipo === 'pensa' || o.tipo === 'dm',
+  );
+  if (falas.length === 0) {
+    return [{at: 0, end: cena.dur, falanteId: focoBase, ehPensa: false, estilo: 0}];
+  }
+  const segs: SegCam[] = [];
+  if (falas[0].at > 0) {
+    segs.push({at: 0, end: falas[0].at, falanteId: focoBase ?? (falas[0].tipo === 'dm' ? falas[0].de : falas[0].ia), ehPensa: false, estilo: 99});
+  }
+  falas.forEach((ov, i) => {
+    const fim = i + 1 < falas.length ? falas[i + 1].at : cena.dur;
+    const fid = ov.tipo === 'dm' ? ov.de : ov.ia;
+    segs.push({
+      at: ov.at,
+      end: Math.max(ov.at + 1, fim),
+      falanteId: fid,
+      ehPensa: ov.tipo === 'pensa',
+      estilo: i,
+    });
+  });
+  return segs;
+}
+
+// Calcula pose de camera 100% deterministica para um segmento em `tSeg` (0..1)
+function poseSegmento(
+  visual: VisualFantasma,
+  seg: SegCam,
+  tSeg: number,
+  fLocal: number,
+  durCena: number,
+  fGlobal: number,
+  elencoMap: Record<string, ElencoIA>,
+): PoseCam {
+  const progCena = Math.min(1, Math.max(0, fLocal / Math.max(1, durCena)));
+  const ease = smooth01(tSeg);
+  const drift = Math.sin(fGlobal * 0.032 + seg.estilo * 1.7) * 0.35;
+  const handheldX = Math.sin(fGlobal * 0.071) * 0.045;
+  const handheldY = Math.cos(fGlobal * 0.057) * 0.035;
+
+  if (visual.tipo === 'duelo3d') {
+    const iaA = getIA(visual.esq, elencoMap);
+    const iaB = getIA(visual.dir, elencoMap);
+    const pA = cadeiraPosicao(iaA.cadeira, 5.2);
+    const pB = cadeiraPosicao(iaB.cadeira, 5.2);
+    const midX = (pA.x + pB.x) * 0.5;
+    const midZ = (pA.z + pB.z) * 0.5;
+    const midVec = new THREE.Vector3(midX, 0, midZ);
+    const falante = seg.falanteId ? getIA(seg.falanteId, elencoMap) : iaA;
+    const pf = cadeiraPosicao(falante.cadeira, 5.2);
+
+    // Fix cadeiras opostas (ex: #6 vs #2 em r5_dossie): usa eixo perpendicular ao duelo para manter ambos no quadro!
+    let baseDir: THREE.Vector3;
+    let camDist: number;
+    if (midVec.length() < 2.2) {
+      const dueloVec = new THREE.Vector3(pB.x - pA.x, 0, pB.z - pA.z).normalize();
+      baseDir = new THREE.Vector3(-dueloVec.z, 0, dueloVec.x);
+      camDist = 7.4 - ease * 0.9;
+    } else {
+      baseDir = midVec.clone().normalize().negate();
+      camDist = 3.9 - ease * 0.8;
+    }
+
+    const slide = ((seg.estilo % 2 === 0 ? 1 : -1) * (ease - 0.5) * 0.85) + drift * 0.4;
+    const cam = baseDir.clone().multiplyScalar(camDist);
+    cam.x += (-baseDir.z * slide) + pf.x * 0.14 + handheldX;
+    cam.z += (baseDir.x * slide) + pf.z * 0.14;
+    cam.y = (seg.estilo % 3 === 1 ? 2.15 : 2.95) + handheldY;
+
+    const alvo = new THREE.Vector3(midX * 0.7 + pf.x * 0.25, 1.98, midZ * 0.7 + pf.z * 0.25);
+    return {
+      pos: cam,
+      alvo,
+      fov: 48 - ease * 4,
+      roll: seg.ehPensa ? 0.045 : (falante.id === iaA.id ? -0.025 : 0.025),
+    };
   }
 
+  if (visual.tipo === 'dm3d') {
+    const ang = 0.25 + progCena * 0.72;
+    const zoom = progCena * 1.4;
+    const dst = getIAPorCadeira(visual.destaque_de, elencoMap);
+    const pd = cadeiraPosicao(dst.cadeira, 5.2);
+    const pull = seg.estilo === 99 ? 0 : 0.28 * ease;
+    return {
+      pos: new THREE.Vector3(
+        Math.sin(ang) * (10.4 - zoom) + pd.x * pull * 0.35 + handheldX,
+        7.6 - zoom * 0.9 + handheldY,
+        Math.cos(ang) * (10.4 - zoom) + pd.z * pull * 0.35,
+      ),
+      alvo: new THREE.Vector3(pd.x * pull * 0.5, 2.05, pd.z * pull * 0.5),
+      fov: 48 - ease * 3,
+      roll: Math.sin(fGlobal * 0.025) * 0.02,
+    };
+  }
+
+  if (visual.tipo === 'voto3d') {
+    const elim = getIAPorCadeira(visual.eliminado, elencoMap);
+    const pe = cadeiraPosicao(elim.cadeira, 5.2);
+    const norm = new THREE.Vector3(pe.x, 0, pe.z).normalize();
+    const perp = new THREE.Vector3(-norm.z, 0, norm.x);
+    const orbit = (progCena - 0.5) * 2.1;
+    const push = progCena * 1.25;
+    const cam = norm
+      .clone()
+      .multiplyScalar(-3.8 + push)
+      .add(perp.multiplyScalar(orbit));
+    cam.y = 3.55 - progCena * 0.95 + handheldY;
+    cam.x += handheldX;
+    return {
+      pos: cam,
+      alvo: new THREE.Vector3(pe.x * 0.88, 2.15, pe.z * 0.88),
+      fov: 49 - progCena * 7,
+      roll: Math.sin(progCena * Math.PI) * 0.045,
+    };
+  }
+
+  if (visual.tipo === 'revelacao3d') {
+    const ang = -0.65 + progCena * 1.45;
+    const pull = seg.estilo === 99 ? 0 : 0.18;
+    const foc = seg.falanteId ? getIA(seg.falanteId, elencoMap) : null;
+    const pf = foc ? cadeiraPosicao(foc.cadeira, 5.2) : {x: 0, z: 0};
+    return {
+      pos: new THREE.Vector3(
+        Math.sin(ang) * (10.8 - progCena * 1.6) + handheldX,
+        5.2 - progCena * 1.3 + Math.sin(progCena * Math.PI) * 0.4,
+        Math.cos(ang) * (10.8 - progCena * 1.6),
+      ),
+      alvo: new THREE.Vector3(pf.x * pull, 1.92, pf.z * pull),
+      fov: 48 - ease * 3,
+      roll: 0,
+    };
+  }
+
+  // 'mesa3d' ou palco de fundo para comentarios / elenco / placar: repertorio variado!
+  const focoIA = seg.falanteId ? getIA(seg.falanteId, elencoMap) : getIAPorCadeira(6, elencoMap);
+  const pf = cadeiraPosicao(focoIA.cadeira, 5.2);
+  const norm = new THREE.Vector3(pf.x, 0, pf.z).normalize();
+  const perp = new THREE.Vector3(-norm.z, 0, norm.x);
+
+  // Intro rapida ou palco sem fala: crane orbital amplo
+  if (seg.estilo === 99 || visual.tipo === 'elenco' || visual.tipo === 'comentarios' || visual.tipo === 'placar') {
+    const ang = fGlobal * 0.012;
+    return {
+      pos: new THREE.Vector3(Math.sin(ang) * 9.2, 4.4 + drift * 0.5, Math.cos(ang) * 9.2),
+      alvo: new THREE.Vector3(0, 1.75, 0),
+      fov: 48,
+      roll: 0,
+    };
+  }
+
+  const modo = (seg.estilo + focoIA.cadeira) % 4;
+  if (modo === 0) {
+    // Push-in dramatico 3/4 com fechamento de FOV
+    const cam = norm.clone().multiplyScalar(-2.9 + ease * 1.05).add(perp.multiplyScalar(1.35 - ease * 0.45));
+    cam.y = 2.75 - ease * 0.25 + handheldY;
+    cam.x += handheldX;
+    return {
+      pos: cam,
+      alvo: new THREE.Vector3(pf.x * 0.86, 2.08, pf.z * 0.86),
+      fov: 47 - ease * 6,
+      roll: seg.ehPensa ? 0.05 : 0.012,
+    };
+  }
+  if (modo === 1) {
+    // Low-angle hero shot olhando levemente de baixo pra cima
+    const cam = norm.clone().multiplyScalar(-2.45 + ease * 0.55).add(perp.multiplyScalar(-1.15 + ease * 0.55));
+    cam.y = 1.62 + handheldY;
+    cam.x += handheldX;
+    return {
+      pos: cam,
+      alvo: new THREE.Vector3(pf.x * 0.88, 2.28, pf.z * 0.88),
+      fov: 44 - ease * 4,
+      roll: seg.ehPensa ? -0.048 : -0.02,
+    };
+  }
+  if (modo === 2) {
+    // Dolly lateral suave varrendo a mesa
+    const lat = (ease - 0.5) * 2.4;
+    const cam = norm.clone().multiplyScalar(-3.2).add(perp.multiplyScalar(lat));
+    cam.y = 2.95 + Math.sin(ease * Math.PI) * 0.25 + handheldY;
+    cam.x += handheldX;
+    return {
+      pos: cam,
+      alvo: new THREE.Vector3(pf.x * 0.84, 2.02, pf.z * 0.84),
+      fov: 46,
+      roll: 0.015 * Math.sin(ease * Math.PI),
+    };
+  }
+  // modo === 3: Over-the-shoulder (por tras de um rival na diagonal olhando para o falante)
+  const cadViz = ((focoIA.cadeira + 3) % 8) + 1;
+  const pv = cadeiraPosicao(cadViz, 5.2);
+  const otsDir = new THREE.Vector3(pf.x - pv.x, 0, pf.z - pv.z).normalize();
+  const otsPerp = new THREE.Vector3(-otsDir.z, 0, otsDir.x);
+  const cam = new THREE.Vector3(pv.x, 2.65, pv.z).add(otsDir.multiplyScalar(-1.45 + ease * 1.1)).add(otsPerp.multiplyScalar(0.95));
+  cam.y += handheldY;
+  cam.x += handheldX;
+  return {
+    pos: cam,
+    alvo: new THREE.Vector3(pf.x * 0.88, 2.06, pf.z * 0.88),
+    fov: 44 - ease * 3,
+    roll: seg.ehPensa ? 0.045 : -0.015,
+  };
+}
+
+const MioloCena3D: React.FC<{
+  cenas: CenaFantasma[];
+  fGlobal: number;
+  elencoMap: Record<string, ElencoIA>;
+}> = ({cenas, fGlobal, elencoMap}) => {
+  // Resolve cena atual e anterior a partir de fGlobal
+  const {cena, fLocal, poseFinal, falanteId, ehPensa} = useMemo(() => {
+    let acc = 0;
+    let cIdx = 0;
+    for (let i = 0; i < cenas.length; i++) {
+      if (fGlobal < acc + cenas[i].dur || i === cenas.length - 1) {
+        cIdx = i;
+        break;
+      }
+      acc += cenas[i].dur;
+    }
+    const cAtual = cenas[cIdx];
+    const fl = Math.max(0, fGlobal - acc);
+
+    const segs = segmentosCamera(cAtual);
+    let sIdx = segs.length - 1;
+    for (let i = 0; i < segs.length; i++) {
+      if (fl < segs[i].end || i === segs.length - 1) {
+        sIdx = i;
+        break;
+      }
+    }
+    const segAtual = segs[sIdx];
+    const segDur = Math.max(1, segAtual.end - segAtual.at);
+    const tSeg = (fl - segAtual.at) / segDur;
+    let pose = poseSegmento(cAtual.visual, segAtual, tSeg, fl, cAtual.dur, fGlobal, elencoMap);
+
+    // Whip-glide de 16 frames na troca de falante dentro da mesma cena
+    const BLEND_FR = 16;
+    const idadeSeg = fl - segAtual.at;
+    if (sIdx > 0 && idadeSeg < BLEND_FR) {
+      const segAnt = segs[sIdx - 1];
+      const poseAnt = poseSegmento(cAtual.visual, segAnt, 1, segAtual.at, cAtual.dur, fGlobal - idadeSeg, elencoMap);
+      pose = blendPose(poseAnt, pose, idadeSeg / BLEND_FR);
+    } else if (cIdx > 0 && fl < BLEND_FR) {
+      // Blend suave entre cenas 3D consecutivas (se nao for entrada de porta fechada)
+      const cAnt = cenas[cIdx - 1];
+      const vAnt = cAnt.visual.tipo;
+      if (vAnt !== 'comentarios' && vAnt !== 'elenco' && vAnt !== 'placar' && cAtual.entrada !== 'porta') {
+        const segsAnt = segmentosCamera(cAnt);
+        const segAnt = segsAnt[segsAnt.length - 1];
+        const poseAnt = poseSegmento(cAnt.visual, segAnt, 1, cAnt.dur - 1, cAnt.dur, fGlobal - fl - 1, elencoMap);
+        pose = blendPose(poseAnt, pose, fl / BLEND_FR);
+      }
+    }
+
+    // Impact camera shake deterministico ao disparar selo, numero ou pico do voto
+    let shake = 0;
+    for (const o of cAtual.over || []) {
+      if (o.tipo === 'selo' || o.tipo === 'numero') {
+        const dt = fl - o.at;
+        if (dt >= 0 && dt < 12) {
+          shake = Math.max(shake, (o.tipo === 'numero' ? 0.14 : 0.085) * (1 - dt / 12));
+        }
+      }
+    }
+    if (cAtual.visual.tipo === 'voto3d') {
+      const progV = fl / Math.max(1, cAtual.dur);
+      if (progV > 0.55 && progV < 0.72) shake = Math.max(shake, 0.11);
+    }
+    if (shake > 0.001) {
+      pose = {
+        ...pose,
+        pos: pose.pos.clone().add(new THREE.Vector3(Math.sin(fGlobal * 2.5) * shake, Math.cos(fGlobal * 3.1) * shake * 0.75, 0)),
+        roll: pose.roll + Math.sin(fGlobal * 2.8) * shake * 0.18,
+      };
+    }
+
+    return {
+      cena: cAtual,
+      fLocal: fl,
+      poseFinal: pose,
+      falanteId: segAtual.falanteId,
+      ehPensa: segAtual.ehPensa,
+    };
+  }, [cenas, fGlobal, elencoMap]);
+
+  const visual = cena.visual;
   const vivosSet = new Set<number>(
     'vivos' in visual && Array.isArray(visual.vivos) ? visual.vivos : [1, 2, 3, 4, 5, 6, 7, 8],
   );
@@ -99,117 +453,58 @@ const MioloCena3D: React.FC<{
   const ehVoto = visual.tipo === 'voto3d';
   const ehDM = visual.tipo === 'dm3d';
 
-  const corMesa = ehRevelacao
-    ? '#fbbf24'
-    : ehVoto
-    ? '#ef4444'
-    : ehDM
-    ? '#a855f7'
-    : '#06b6d4';
+  const corMesa = ehRevelacao ? '#fbbf24' : ehVoto ? '#ef4444' : ehDM ? '#a855f7' : ehPensa ? '#c084fc' : '#06b6d4';
 
-  // Calcula posicao + alvo de camera com deriva suave continua (sem cortes secos estaticos)
-  const {camPos, camAlvo, fov} = useMemo(() => {
-    const drift = Math.sin(prog * Math.PI * 1.4) * 0.9;
-    const zoomShift = prog * 0.9;
+  const iaFalante = falanteId ? getIA(falanteId, elencoMap) : null;
+  const posFalante = iaFalante ? cadeiraPosicao(iaFalante.cadeira, 5.2) : null;
+  const alvoOlharFalante: [number, number, number] | null = posFalante ? [posFalante.x, 2.2, posFalante.z] : null;
 
-    if (visual.tipo === 'duelo3d') {
-      const iaA = getIA(visual.esq, elencoMap);
-      const iaB = getIA(visual.dir, elencoMap);
-      const pA = cadeiraPosicao(iaA.cadeira, 5.2);
-      const pB = cadeiraPosicao(iaB.cadeira, 5.2);
-      const alvoX = (pA.x + pB.x) * 0.5;
-      const alvoZ = (pA.z + pB.z) * 0.5;
-      const dirAlvo = new THREE.Vector3(alvoX, 0, alvoZ);
-      const norm = dirAlvo.length() > 0.1 ? dirAlvo.clone().normalize() : new THREE.Vector3(0, 0, -1);
-      // Camera posicionada dentro do anel olhando pros dois rivais
-      const cam = norm.clone().multiplyScalar(-3.2 + zoomShift * 0.7);
-      cam.y = 2.65 + drift * 0.22;
-      cam.x += Math.cos(f * 0.025) * 0.55;
-      return {
-        camPos: cam,
-        camAlvo: new THREE.Vector3(alvoX, 1.95, alvoZ),
-        fov: 46,
-      };
-    }
+  // Alvo de acusacao para laser 3D & olhar do falante
+  const cadAcusado =
+    'acusado' in visual && visual.acusado
+      ? visual.acusado
+      : visual.tipo === 'duelo3d' && iaFalante
+      ? getIA(iaFalante.id === visual.esq ? visual.dir : visual.esq, elencoMap).cadeira
+      : null;
+  const posAcusado = cadAcusado ? cadeiraPosicao(cadAcusado, 5.2) : null;
 
-    if (visual.tipo === 'dm3d') {
-      // Vista aerea angular mostrando toda a teia 3D de DMs
-      const ang = 0.35 + prog * 0.45;
-      return {
-        camPos: new THREE.Vector3(Math.sin(ang) * 9.8, 7.6 - zoomShift * 0.7, Math.cos(ang) * 9.8),
-        camAlvo: new THREE.Vector3(0, 2.0, 0),
-        fov: 48,
-      };
-    }
-
-    if (visual.tipo === 'voto3d') {
-      const elim = getIAPorCadeira(visual.eliminado, elencoMap);
-      const pe = cadeiraPosicao(elim.cadeira, 5.2);
-      const norm = new THREE.Vector3(pe.x, 0, pe.z).normalize();
-      const cam = norm.clone().multiplyScalar(-3.4 + zoomShift * 0.6);
-      cam.y = 3.2;
-      cam.x += drift * 0.5;
-      return {
-        camPos: cam,
-        camAlvo: new THREE.Vector3(pe.x * 0.85, 2.15, pe.z * 0.85),
-        fov: 47,
-      };
-    }
-
-    if (visual.tipo === 'revelacao3d') {
-      // Orbita cinematica celebratoria ao redor das 8 cadeiras iluminadas
-      const ang = -0.5 + prog * 1.15;
-      return {
-        camPos: new THREE.Vector3(Math.sin(ang) * (10.6 - zoomShift), 4.8 + drift * 0.35, Math.cos(ang) * (10.6 - zoomShift)),
-        camAlvo: new THREE.Vector3(0, 1.9, 0),
-        fov: 48,
-      };
-    }
-
-    // Padrao 'mesa3d' ou fallback ao fundo (para telas comments/elenco/placar)
-    const focoIA = falanteId ? getIA(falanteId, elencoMap) : getIAPorCadeira(6, elencoMap);
-    const pf = cadeiraPosicao(focoIA.cadeira, 5.2);
-    const norm = new THREE.Vector3(pf.x, 0, pf.z).normalize();
-    const perp = new THREE.Vector3(-norm.z, 0, norm.x);
-    const cam = norm
-      .clone()
-      .multiplyScalar(-2.4 + zoomShift * 0.6)
-      .add(perp.multiplyScalar(1.4 + drift * 0.7));
-    cam.y = 2.85;
-    return {
-      camPos: cam,
-      camAlvo: new THREE.Vector3(pf.x * 0.82, 2.05, pf.z * 0.82),
-      fov: 46,
-    };
-  }, [visual, falanteId, prog, f, elencoMap]);
+  const progCena = Math.min(1, Math.max(0, fLocal / Math.max(1, cena.dur)));
 
   return (
     <>
-      <color attach="background" args={[ehRevelacao ? '#160d24' : '#060916']} />
-      <fog attach="fog" args={[ehRevelacao ? '#160d24' : '#060916', 14, 34]} />
-      <Camera3D pos={camPos} alvo={camAlvo} fov={fov} />
+      <color attach="background" args={[ehRevelacao ? '#180d28' : '#070b1a']} />
+      <fog attach="fog" args={[ehRevelacao ? '#180d28' : '#070b1a', 15, 36]} />
+      <Camera3D pose={poseFinal} />
 
-      {/* Iluminacao de estudio rapida para swangle */}
-      <hemisphereLight args={['#a5b4fc', '#0f172a', 1.25]} />
-      <directionalLight position={[6, 12, 8]} intensity={1.7} color="#ffffff" />
-      <directionalLight position={[-8, 7, -6]} intensity={0.95} color={corMesa} />
-      <pointLight position={[0, 4.2, 0]} intensity={2.4} distance={18} color={corMesa} />
+      {/* Iluminacao leve de estudio compativel com SwANGLE */}
+      <hemisphereLight args={['#c7d2fe', '#0f172a', 1.35]} />
+      <directionalLight position={[6, 12, 8]} intensity={1.75} color="#ffffff" />
+      <directionalLight position={[-8, 7, -6]} intensity={1.05} color={corMesa} />
+      <pointLight position={[0, 4.4, 0]} intensity={2.6} distance={20} color={corMesa} />
 
-      {/* Chao escuro + anel neon do tribunal */}
+      {/* Chao + aneis concentricos neon */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <circleGeometry args={[18, 48]} />
-        <meshStandardMaterial color="#090e1d" metalness={0.6} roughness={0.45} />
+        <circleGeometry args={[19, 48]} />
+        <meshStandardMaterial color="#090f20" metalness={0.62} roughness={0.42} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
         <ringGeometry args={[5.85, 6.02, 48]} />
         <meshBasicMaterial color={corMesa} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]}>
+        <ringGeometry args={[3.65, 3.74, 48]} />
+        <meshBasicMaterial color={corMesa} transparent opacity={0.28} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.016, 0]}>
+        <ringGeometry args={[7.45, 7.56, 48]} />
+        <meshBasicMaterial color={corMesa} transparent opacity={0.22} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
         <ringGeometry args={[2.35, 2.52, 40]} />
         <meshBasicMaterial color={corMesa} />
       </mesh>
 
-      {/* Mesa / Nucleo holografico central */}
+      {/* Mesa central + holograma compacto e rebaixado (y=1.18 para nao tampar placas #1..#8) */}
       <group position={[0, 0, 0]}>
         <mesh position={[0, 0.22, 0]}>
           <cylinderGeometry args={[2.1, 2.45, 0.44, 32]} />
@@ -219,39 +514,112 @@ const MioloCena3D: React.FC<{
           <torusGeometry args={[2.12, 0.055, 8, 36]} />
           <meshStandardMaterial color={corMesa} emissive={corMesa} emissiveIntensity={1.6} />
         </mesh>
-        {/* Holograma rotativo central */}
-        <group position={[0, 1.85 + Math.sin(f * 0.08) * 0.14, 0]} rotation={[0.25, f * 0.03, 0]}>
+        <group position={[0, 1.18 + Math.sin(fGlobal * 0.08) * 0.08, 0]} rotation={[0.2, fGlobal * 0.032, 0]}>
           <mesh>
-            <octahedronGeometry args={[0.58, 0]} />
-            <meshStandardMaterial color={corMesa} emissive={corMesa} emissiveIntensity={1.45} wireframe />
+            <octahedronGeometry args={[0.35, 0]} />
+            <meshStandardMaterial color={corMesa} emissive={corMesa} emissiveIntensity={1.45} wireframe transparent opacity={0.78} />
           </mesh>
-          <mesh rotation={[Math.PI / 2.2, 0, f * 0.04]}>
-            <torusGeometry args={[0.92, 0.035, 8, 32]} />
-            <meshStandardMaterial color="#fde047" emissive={corMesa} emissiveIntensity={1.2} />
+          <mesh rotation={[Math.PI / 2.2, 0, fGlobal * 0.045]}>
+            <torusGeometry args={[0.56, 0.026, 8, 30]} />
+            <meshStandardMaterial color="#fde047" emissive={corMesa} emissiveIntensity={1.15} transparent opacity={0.55} />
           </mesh>
         </group>
       </group>
 
-      {/* 8 Pilares de luz de cenario ao redor */}
+      {/* 8 Pilares + Anel superior de arena (preenche o topo escuro acima da linha do horizonte) */}
+      <mesh position={[0, 7.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[9.5, 0.14, 8, 40]} />
+        <meshStandardMaterial color="#1e293b" emissive={corMesa} emissiveIntensity={0.9} metalness={0.6} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, 7.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[5.8, 0.05, 6, 36]} />
+        <meshBasicMaterial color={corMesa} transparent opacity={0.38} />
+      </mesh>
       {Array.from({length: 8}).map((_, i) => {
         const ang = (i / 8) * Math.PI * 2 + 0.39;
         const px = Math.cos(ang) * 9.5;
         const pz = Math.sin(ang) * 9.5;
         return (
           <group key={i} position={[px, 0, pz]}>
-            <mesh position={[0, 4.5, 0]}>
-              <cylinderGeometry args={[0.18, 0.24, 9, 8]} />
+            <mesh position={[0, 3.8, 0]}>
+              <cylinderGeometry args={[0.18, 0.24, 7.6, 8]} />
               <meshStandardMaterial color="#111827" metalness={0.7} roughness={0.3} />
             </mesh>
-            <mesh position={[0, 4.5, 0]}>
-              <boxGeometry args={[0.08, 8.2, 0.08]} />
-              <meshStandardMaterial color={corMesa} emissive={corMesa} emissiveIntensity={0.8} />
+            <mesh position={[0, 3.8, 0]}>
+              <boxGeometry args={[0.08, 7.2, 0.08]} />
+              <meshStandardMaterial color={corMesa} emissive={corMesa} emissiveIntensity={0.9} />
             </mesh>
           </group>
         );
       })}
 
-      {/* As 8 cadeiras / robos 3D */}
+      {/* 20 Particulas leves orbitantes (energia neon / chuva dourada na revelacao) */}
+      {Array.from({length: 20}).map((_, i) => {
+        const a = i * 1.15 + fGlobal * (0.012 + (i % 3) * 0.004);
+        const r = 3.2 + (i % 5) * 1.25;
+        const y = ehRevelacao
+          ? 6.2 - ((fGlobal * 0.045 + i * 0.65) % 5.6)
+          : 1.4 + ((i * 0.7 + fGlobal * 0.022) % 5.2);
+        return (
+          <mesh key={i} position={[Math.cos(a) * r, y, Math.sin(a) * r]} rotation={[fGlobal * 0.05, a, 0]}>
+            <octahedronGeometry args={[ehRevelacao ? 0.075 : 0.055, 0]} />
+            <meshBasicMaterial color={ehRevelacao ? '#fde047' : i % 2 === 0 ? corMesa : '#e0f2fe'} transparent opacity={0.72} />
+          </mesh>
+        );
+      })}
+
+      {/* Cone de holofote falso translucido sobre o falante ativo (AdditiveBlending sem shadow map) */}
+      {posFalante && (
+        <mesh position={[posFalante.x, 3.4, posFalante.z]}>
+          <cylinderGeometry args={[0.25, 1.55, 6.8, 16, 1, true]} />
+          <meshBasicMaterial
+            color={iaFalante?.cor ?? corMesa}
+            transparent
+            opacity={0.075}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      )}
+
+      {/* Holofote vermelho + onda expansiva no chao sob o eliminado em voto3d */}
+      {ehVoto && (() => {
+        const pe = cadeiraPosicao(visual.eliminado, 5.2);
+        const rShock = 0.8 + ((fLocal * 0.085) % 2.6);
+        const opShock = Math.max(0, 0.55 * (1 - (rShock - 0.8) / 2.6));
+        return (
+          <>
+            <mesh position={[pe.x, 3.4, pe.z]}>
+              <cylinderGeometry args={[0.28, 1.65, 6.8, 16, 1, true]} />
+              <meshBasicMaterial
+                color="#ef4444"
+                transparent
+                opacity={0.09 + 0.05 * progCena}
+                depthWrite={false}
+                side={THREE.DoubleSide}
+                blending={THREE.AdditiveBlending}
+              />
+            </mesh>
+            <mesh position={[pe.x, 0.05, pe.z]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[rShock, rShock + 0.14, 28]} />
+              <meshBasicMaterial color="#ef4444" transparent opacity={opShock} depthWrite={false} />
+            </mesh>
+          </>
+        );
+      })()}
+
+      {/* Laser de acusacao entre falante -> acusado */}
+      {posFalante && posAcusado && iaFalante && cadAcusado !== iaFalante.cadeira && (
+        <LaserAcusacao3D
+          dePos={[posFalante.x, 0, posFalante.z]}
+          paraPos={[posAcusado.x, 0, posAcusado.z]}
+          cor={iaFalante.cor}
+          fGlobal={fGlobal}
+        />
+      )}
+
+      {/* Os 8 robos 3D com head-tracking e gestos */}
       {Array.from({length: 8}, (_, idx) => idx + 1).map((cad) => {
         const ia = getIAPorCadeira(cad, elencoMap);
         const {x, z, rotY} = cadeiraPosicao(cad, 5.2);
@@ -265,6 +633,13 @@ const MioloCena3D: React.FC<{
         else if ('acusado' in visual && visual.acusado === cad) humor = 'acusado';
         else if (visual.tipo === 'duelo3d' && (visual.esq === ia.id || visual.dir === ia.id)) humor = 'raiva';
 
+        // Falante olha para o acusado (se houver); ouvintes olham para o falante!
+        const alvoParaEste: [number, number, number] | null = ehFalante
+          ? posAcusado
+            ? [posAcusado.x, 2.2, posAcusado.z]
+            : null
+          : alvoOlharFalante;
+
         return (
           <Robo3D
             key={cad}
@@ -273,15 +648,17 @@ const MioloCena3D: React.FC<{
             cor={ia.cor}
             pos={[x, 0, z]}
             rotY={rotY}
-            f={f}
+            f={fGlobal}
             humor={humor}
             vivo={vivo}
             revelacao={ehRevelacao}
+            alvoOlhar={alvoParaEste}
+            apontando={ehFalante && !ehPensa && Boolean(posAcusado)}
           />
         );
       })}
 
-      {/* Arcos 3D luminosos das DMs secretas */}
+      {/* Arcos 3D + pacotes de DM */}
       {visual.tipo === 'dm3d' &&
         visual.dms.map((dm, i) => (
           <ArcoDM3D
@@ -289,39 +666,37 @@ const MioloCena3D: React.FC<{
             de={dm.de}
             para={dm.para}
             destaque={dm.de === visual.destaque_de && dm.para === visual.destaque_para}
-            f={f}
+            fGlobal={fGlobal}
           />
         ))}
 
-      {/* Barras 3D de votos na cena voto3d */}
+      {/* Barras 3D compactas de votos */}
       {visual.tipo === 'voto3d' &&
         Object.entries(visual.votos).map(([cadS, qtd]) => {
           const cad = Number(cadS);
-          return <BarraVoto3D key={cad} cadeira={cad} votos={qtd} eliminado={cad === visual.eliminado} f={f} />;
+          return <BarraVoto3D key={cad} cadeira={cad} votos={qtd} eliminado={cad === visual.eliminado} fGlobal={fGlobal} />;
         })}
     </>
   );
 };
 
 export const Cena3D: React.FC<{
-  visual: VisualFantasma;
-  f: number;
-  dur: number;
+  cenas: CenaFantasma[];
+  fGlobal: number;
   width: number;
   height: number;
-  overAtivo?: OverFantasma | null;
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, f, dur, width, height, overAtivo, elencoMap}) => {
+}> = ({cenas, fGlobal, width, height, elencoMap}) => {
   return (
     <ThreeCanvas
       width={width}
       height={height}
       dpr={1}
       shadows={false}
-      camera={{fov: 46, near: 0.1, far: 80}}
+      camera={{fov: 46, near: 0.1, far: 85}}
       gl={{antialias: true, preserveDrawingBuffer: true}}
     >
-      <MioloCena3D visual={visual} f={f} dur={dur} overAtivo={overAtivo} elencoMap={elencoMap} />
+      <MioloCena3D cenas={cenas} fGlobal={fGlobal} elencoMap={elencoMap} />
     </ThreeCanvas>
   );
 };

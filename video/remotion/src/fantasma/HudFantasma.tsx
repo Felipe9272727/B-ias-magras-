@@ -1,10 +1,23 @@
-// Overlays 2D nitidos sobre o cenario 3D: HUD de topo, Balao de Fala/Pensamento/DM,
-// Selo, Numero, MemeSafe (sempre longe das legendas!) e telas Elenco / Placar.
-// ZERO emojis em todo o modulo.
+// Overlays 2D de 1a geracao sobre o cenario 3D: HUD de topo, Painel de Duelo 2v/3v,
+// Balao progressivo com grifos #1..#8/% e waveform, MiniRadarMesa tatico,
+// Selo, Numero, MemeSafe, Cartao de Capitulo e telas Elenco / Placar dinamicas. ZERO emojis.
 import React from 'react';
 import {AbsoluteFill, interpolate, spring, staticFile, useVideoConfig} from 'remotion';
 import {Gif} from '@remotion/gif';
-import {cl, CONTORNO, ELENCO_FANTASMA, type ElencoIA, FONTE, FONTE_COMIC, FONTE_MONO, getIA, type OverFantasma, type VisualFantasma} from './tipos';
+import {
+  cadeiraPosicao,
+  cl,
+  CONTORNO,
+  ELENCO_FANTASMA,
+  type ElencoIA,
+  FONTE,
+  FONTE_COMIC,
+  FONTE_MONO,
+  getIA,
+  getIAPorCadeira,
+  type OverFantasma,
+  type VisualFantasma,
+} from './tipos';
 
 const IconeOlhoSvg: React.FC<{cor?: string; size?: number}> = ({cor = '#fde047', size = 20}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -13,7 +26,7 @@ const IconeOlhoSvg: React.FC<{cor?: string; size?: number}> = ({cor = '#fde047',
   </svg>
 );
 
-const IconeNuvemSvg: React.FC<{cor?: string; size?: number}> = ({cor = '#38bdf8', size = 22}) => (
+const IconeNuvemSvg: React.FC<{cor?: string; size?: number}> = ({cor = '#c084fc', size = 22}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
   </svg>
@@ -30,10 +43,7 @@ export const HudTopoFantasma: React.FC<{
   visual: VisualFantasma;
 }> = ({round, visual}) => {
   const vivos = 'vivos' in visual && Array.isArray(visual.vivos) ? visual.vivos.length : 8;
-  const titulo =
-    'titulo' in visual && visual.titulo
-      ? visual.titulo
-      : '8 IAs PROCURANDO O HUMANO';
+  const titulo = 'titulo' in visual && visual.titulo ? visual.titulo : '8 IAs PROCURANDO O HUMANO';
   return (
     <div
       style={{
@@ -70,8 +80,8 @@ export const HudTopoFantasma: React.FC<{
           style={{
             padding: '8px 20px',
             borderRadius: 14,
-            background: 'rgba(9, 14, 32, 0.88)',
-            border: '2.5px solid rgba(103, 232, 249, 0.55)',
+            background: 'rgba(9, 14, 32, 0.90)',
+            border: '2.5px solid rgba(103, 232, 249, 0.58)',
             fontFamily: FONTE,
             fontWeight: 800,
             fontSize: 21,
@@ -123,58 +133,133 @@ export const HudTopoFantasma: React.FC<{
   );
 };
 
-// Barra lateral esquerda compacta de duelo quando visual.tipo === 'duelo3d'
+// Barra comparativa de duelo (suporta 2 ou 3 participantes; oculta se Cartao/Numero ocupar o centro-topo)
 export const PainelDuelo3D: React.FC<{
   visual: Extract<VisualFantasma, {tipo: 'duelo3d'}>;
   elencoMap: Record<string, ElencoIA>;
-}> = ({visual, elencoMap}) => {
+  oculto?: boolean;
+}> = ({visual, elencoMap, oculto = false}) => {
+  if (oculto) return null;
   const esq = getIA(visual.esq, elencoMap);
   const dir = getIA(visual.dir, elencoMap);
-  if (visual.certeza_esq == null && visual.certeza_dir == null) return null;
+  const ter = visual.terceiro ? getIA(visual.terceiro, elencoMap) : null;
+  if (visual.certeza_esq == null && visual.certeza_dir == null && visual.certeza_terceiro == null) return null;
+
+  const pEsq = visual.certeza_esq ?? 50;
+  const pDir = visual.certeza_dir ?? 50;
+  const tot = Math.max(1, pEsq + pDir + (visual.certeza_terceiro ?? 0));
+
   return (
     <div
       style={{
         position: 'absolute',
-        top: 108,
+        top: 106,
         left: '50%',
         transform: 'translateX(-50%)',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
-        gap: 18,
-        padding: '10px 24px',
+        gap: 6,
+        padding: '9px 22px 10px',
         borderRadius: 18,
-        background: 'rgba(8, 12, 28, 0.88)',
+        background: 'rgba(8, 12, 28, 0.90)',
         border: '3px solid #fde047',
         zIndex: 38,
-        boxShadow: '0 10px 28px rgba(0,0,0,0.6)',
+        boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
       }}
     >
-      <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
-        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: esq.cor, ...CONTORNO(3)}}>
-          {`#${esq.cadeira} ${esq.apelido.toUpperCase()}`}
-        </span>
-        {visual.certeza_esq != null && (
-          <span style={{padding: '3px 10px', borderRadius: 10, background: esq.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 22}}>
-            {`${visual.certeza_esq}%`}
+      <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+          <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: esq.cor, ...CONTORNO(3)}}>
+            {`#${esq.cadeira} ${esq.apelido.toUpperCase()}`}
           </span>
+          {visual.certeza_esq != null && (
+            <span style={{padding: '2px 9px', borderRadius: 9, background: esq.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 20}}>
+              {`${visual.certeza_esq}%`}
+            </span>
+          )}
+        </div>
+        <span style={{fontFamily: FONTE_COMIC, fontSize: 28, color: '#fde047', letterSpacing: 2, ...CONTORNO(3)}}>VS</span>
+        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+          {visual.certeza_dir != null && (
+            <span style={{padding: '2px 9px', borderRadius: 9, background: dir.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 20}}>
+              {`${visual.certeza_dir}%`}
+            </span>
+          )}
+          <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: dir.cor, ...CONTORNO(3)}}>
+            {`#${dir.cadeira} ${dir.apelido.toUpperCase()}`}
+          </span>
+        </div>
+        {ter && visual.certeza_terceiro != null && (
+          <>
+            <span style={{fontFamily: FONTE_COMIC, fontSize: 26, color: '#fde047', letterSpacing: 1.5, ...CONTORNO(3)}}>VS</span>
+            <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+              <span style={{padding: '2px 9px', borderRadius: 9, background: ter.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 20}}>
+                {`${visual.certeza_terceiro}%`}
+              </span>
+              <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: ter.cor, ...CONTORNO(3)}}>
+                {`#${ter.cadeira} ${ter.apelido.toUpperCase()}`}
+              </span>
+            </div>
+          </>
         )}
       </div>
-      <span style={{fontFamily: FONTE_COMIC, fontSize: 30, color: '#fde047', letterSpacing: 2, ...CONTORNO(3)}}>VS</span>
-      <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
-        {visual.certeza_dir != null && (
-          <span style={{padding: '3px 10px', borderRadius: 10, background: dir.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 22}}>
-            {`${visual.certeza_dir}%`}
-          </span>
+      {/* Barra de tensao comparativa */}
+      <div style={{width: '100%', height: 6, borderRadius: 4, overflow: 'hidden', display: 'flex', background: '#1e293b'}}>
+        <div style={{width: `${(pEsq / tot) * 100}%`, background: esq.cor}} />
+        <div style={{width: `${(pDir / tot) * 100}%`, background: dir.cor}} />
+        {ter && visual.certeza_terceiro != null && (
+          <div style={{width: `${(visual.certeza_terceiro / tot) * 100}%`, background: ter.cor}} />
         )}
-        <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 24, color: dir.cor, ...CONTORNO(3)}}>
-          {`#${dir.cadeira} ${dir.apelido.toUpperCase()}`}
-        </span>
       </div>
     </div>
   );
 };
 
-// Balao de fala / pensamento (eco) / DM secreta ancorado no rodape (zIndex 50)
+// Renderiza texto com realce colorido em #1..#8 e porcentagens `\d+%` + reveal progressivo por palavra
+function renderTextoDestacado(
+  texto: string,
+  progPalavras: number,
+  elencoMap: Record<string, ElencoIA>,
+): React.ReactNode {
+  const palavras = texto.split(/(\s+)/);
+  const totalReal = palavras.filter((p) => p.trim().length > 0).length;
+  const limite = Math.max(1, Math.ceil(totalReal * progPalavras));
+
+  let cont = 0;
+  return palavras.map((tok, i) => {
+    if (!tok.trim()) return tok;
+    cont += 1;
+    const visivel = cont <= limite;
+    const baseStyle: React.CSSProperties = {
+      opacity: visivel ? 1 : 0.14,
+      transition: 'none',
+    };
+    const mCad = tok.match(/^#([1-8])([,.:;!?]*)$/);
+    if (mCad) {
+      const iaAlvo = getIAPorCadeira(Number(mCad[1]), elencoMap);
+      return (
+        <span key={i} style={{...baseStyle, color: iaAlvo.cor, fontWeight: 900}}>
+          {tok}
+        </span>
+      );
+    }
+    if (/^\d+%[,.:;!?]*$/.test(tok)) {
+      return (
+        <span key={i} style={{...baseStyle, color: '#fde047', fontWeight: 900}}>
+          {tok}
+        </span>
+      );
+    }
+    return (
+      <span key={i} style={baseStyle}>
+        {tok}
+      </span>
+    );
+  });
+}
+
+// Balao de fala / pensamento (eco) / DM secreta de 1a geracao (ancorado ao lado do MiniRadarMesa)
 export const BalaoFantasma: React.FC<{
   over: Extract<OverFantasma, {tipo: 'fala' | 'pensa' | 'dm'}>;
   f: number;
@@ -184,7 +269,7 @@ export const BalaoFantasma: React.FC<{
   const idade = f - over.at;
   if (idade < 0 || idade >= over.dur) return null;
   const ent = spring({frame: idade, fps, config: {damping: 14, stiffness: 200}});
-  const sai = interpolate(idade, [over.dur - 6, over.dur], [1, 0], cl);
+  const sai = interpolate(idade, [over.dur - 5, over.dur], [1, 0], cl);
 
   const iaPrincipal = getIA(over.tipo === 'dm' ? over.de : over.ia, elencoMap);
   const iaDestino = over.tipo === 'dm' ? getIA(over.para, elencoMap) : null;
@@ -200,14 +285,15 @@ export const BalaoFantasma: React.FC<{
 
   const textoLen = over.texto.length;
   const fontSize = textoLen > 230 ? 27 : textoLen > 160 ? 31 : 35;
+  const progPalavras = Math.min(1, Math.max(0.08, idade / Math.max(12, over.dur * 0.72)));
 
   return (
     <div
       style={{
         position: 'absolute',
-        left: 110,
-        right: 110,
-        bottom: 26,
+        left: 126,
+        right: 90,
+        bottom: 24,
         zIndex: 55,
         opacity: ent * sai,
         transform: `translateY(${(1 - ent) * 32}px)`,
@@ -216,33 +302,67 @@ export const BalaoFantasma: React.FC<{
       <div
         style={{
           borderRadius: 24,
-          padding: '16px 28px 20px',
+          padding: '15px 26px 19px',
           background: ehPensa
             ? 'linear-gradient(135deg, rgba(30, 12, 58, 0.96), rgba(14, 18, 42, 0.96))'
             : ehDM
             ? 'linear-gradient(135deg, rgba(58, 12, 34, 0.96), rgba(20, 10, 32, 0.96))'
             : 'linear-gradient(135deg, rgba(9, 15, 34, 0.95), rgba(16, 24, 48, 0.95))',
-          border: `4px solid ${bordaCor}`,
-          boxShadow: `0 16px 42px rgba(0,0,0,0.75), 0 0 24px ${bordaCor}44`,
+          border: `4px ${ehPensa ? 'dashed' : 'solid'} ${bordaCor}`,
+          boxShadow: `0 16px 42px rgba(0,0,0,0.78), 0 0 26px ${bordaCor}55`,
         }}
       >
-        <div style={{display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8}}>
-          <div style={{width: 16, height: 16, borderRadius: 8, background: bordaCor}} />
-          {ehPensa && <IconeNuvemSvg cor="#c084fc" size={22} />}
-          {ehDM && <IconeDmSvg cor="#fb7185" size={22} />}
-          <span
-            style={{
-              fontFamily: FONTE,
-              fontWeight: 900,
-              fontSize: 21,
-              color: ehDM ? '#fda4af' : ehPensa ? '#e9d5ff' : bordaCor,
-              letterSpacing: 0.7,
-              ...CONTORNO(2.5),
-            }}
-          >
-            {tituloTexto}
-          </span>
+        <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+            <div
+              style={{
+                padding: '2px 9px',
+                borderRadius: 8,
+                background: iaPrincipal.cor,
+                color: '#090d1a',
+                fontFamily: FONTE_MONO,
+                fontWeight: 900,
+                fontSize: 17,
+              }}
+            >
+              {`#${iaPrincipal.cadeira}`}
+            </div>
+            {ehPensa && <IconeNuvemSvg cor="#c084fc" size={22} />}
+            {ehDM && <IconeDmSvg cor="#fb7185" size={22} />}
+            <span
+              style={{
+                fontFamily: FONTE,
+                fontWeight: 900,
+                fontSize: 21,
+                color: ehDM ? '#fda4af' : ehPensa ? '#e9d5ff' : bordaCor,
+                letterSpacing: 0.7,
+                ...CONTORNO(2.5),
+              }}
+            >
+              {tituloTexto}
+            </span>
+          </div>
+
+          {/* Waveform animada reativa no cabecalho do balao */}
+          <div style={{display: 'flex', alignItems: 'center', gap: 3, height: 18}}>
+            {[0, 1, 2, 3, 4].map((b) => {
+              const h = 4 + 13 * Math.abs(Math.sin(f * 0.42 + b * 1.15));
+              return (
+                <div
+                  key={b}
+                  style={{
+                    width: 4,
+                    height: h,
+                    borderRadius: 2,
+                    background: bordaCor,
+                    opacity: 0.9,
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
+
         <div
           style={{
             fontFamily: FONTE,
@@ -254,14 +374,101 @@ export const BalaoFantasma: React.FC<{
             ...CONTORNO(3),
           }}
         >
-          {over.texto}
+          {renderTextoDestacado(over.texto, progPalavras, elencoMap)}
         </div>
       </div>
     </div>
   );
 };
 
-// Selo em destaque (canto superior esquerdo, nunca bate no balao inferior)
+// Mini-radar tatico das 8 cadeiras (canto inferior esquerdo, ao lado do BalaoFantasma, ZERO colisoes)
+export const MiniRadarMesa: React.FC<{
+  visual: VisualFantasma;
+  balaoAtivo?: Extract<OverFantasma, {tipo: 'fala' | 'pensa' | 'dm'}> | null;
+  f: number;
+  elencoMap: Record<string, ElencoIA>;
+}> = ({visual, balaoAtivo, f, elencoMap}) => {
+  if (visual.tipo === 'comentarios' || visual.tipo === 'elenco' || visual.tipo === 'placar') {
+    return null;
+  }
+  const vivosSet = new Set<number>('vivos' in visual && Array.isArray(visual.vivos) ? visual.vivos : [1, 2, 3, 4, 5, 6, 7, 8]);
+  let falanteCad: number | null = null;
+  if (balaoAtivo) {
+    const fid = balaoAtivo.tipo === 'dm' ? balaoAtivo.de : balaoAtivo.ia;
+    falanteCad = getIA(fid, elencoMap).cadeira;
+  } else if ('foco' in visual && visual.foco) {
+    falanteCad = getIA(visual.foco, elencoMap).cadeira;
+  }
+  const alvoCad =
+    visual.tipo === 'voto3d'
+      ? visual.eliminado
+      : 'acusado' in visual && visual.acusado
+      ? visual.acusado
+      : balaoAtivo?.tipo === 'dm'
+      ? getIA(balaoAtivo.para, elencoMap).cadeira
+      : null;
+
+  const toXY = (cad: number) => {
+    const p = cadeiraPosicao(cad, 31);
+    return {cx: 46 + p.x, cy: 46 + p.z};
+  };
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 20,
+        bottom: 24,
+        width: 92,
+        height: 92,
+        borderRadius: 20,
+        background: 'rgba(8, 12, 28, 0.90)',
+        border: '2.5px solid rgba(56, 189, 248, 0.55)',
+        boxShadow: '0 10px 26px rgba(0,0,0,0.65)',
+        zIndex: 54,
+        display: 'grid',
+        placeItems: 'center',
+      }}
+    >
+      <svg width={92} height={92} viewBox="0 0 92 92">
+        <circle cx={46} cy={46} r={31} fill="none" stroke="rgba(148,163,184,0.28)" strokeWidth="1.5" />
+        <circle cx={46} cy={46} r={10} fill="none" stroke="rgba(56,189,248,0.45)" strokeWidth="1.5" />
+        {falanteCad != null && alvoCad != null && falanteCad !== alvoCad && (() => {
+          const p1 = toXY(falanteCad);
+          const p2 = toXY(alvoCad);
+          return (
+            <line
+              x1={p1.cx}
+              y1={p1.cy}
+              x2={p2.cx}
+              y2={p2.cy}
+              stroke={balaoAtivo?.tipo === 'dm' ? '#fb7185' : '#fde047'}
+              strokeWidth="2"
+              strokeDasharray="3 2"
+            />
+          );
+        })()}
+        {Array.from({length: 8}, (_, i) => i + 1).map((cad) => {
+          const ia = getIAPorCadeira(cad, elencoMap);
+          const vivo = vivosSet.has(cad);
+          const {cx, cy} = toXY(cad);
+          const ativo = falanteCad === cad;
+          const alvo = alvoCad === cad;
+          const pulse = ativo ? 7.5 + Math.sin(f * 0.35) * 1.6 : 0;
+          return (
+            <g key={cad}>
+              {ativo && <circle cx={cx} cy={cy} r={pulse} fill="none" stroke={ia.cor} strokeWidth="2" opacity="0.85" />}
+              {alvo && <circle cx={cx} cy={cy} r={7.2} fill="none" stroke="#ef4444" strokeWidth="1.8" />}
+              <circle cx={cx} cy={cy} r={ativo ? 5.2 : 4.2} fill={vivo ? ia.cor : '#3f3f46'} stroke="#090d1a" strokeWidth="1" />
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
+
+// Selo em destaque (canto superior esquerdo)
 export const SeloFantasma: React.FC<{
   over: Extract<OverFantasma, {tipo: 'selo'}>;
   f: number;
@@ -302,7 +509,7 @@ export const SeloFantasma: React.FC<{
   );
 };
 
-// Numero gigante de impacto no centro-alto (longe do balao do rodape)
+// Numero gigante de impacto no centro-alto
 export const NumeroFantasma: React.FC<{
   over: Extract<OverFantasma, {tipo: 'numero'}>;
   f: number;
@@ -316,7 +523,7 @@ export const NumeroFantasma: React.FC<{
     <div
       style={{
         position: 'absolute',
-        top: 116,
+        top: 112,
         left: '50%',
         transform: `translateX(-50%) scale(${sc})`,
         opacity: sai,
@@ -329,16 +536,16 @@ export const NumeroFantasma: React.FC<{
         style={{
           padding: '10px 30px',
           borderRadius: 20,
-          background: 'rgba(9, 13, 28, 0.9)',
+          background: 'rgba(9, 13, 28, 0.92)',
           border: '4px solid #fde047',
-          boxShadow: '0 14px 40px rgba(0,0,0,0.72)',
+          boxShadow: '0 14px 40px rgba(0,0,0,0.75)',
         }}
       >
         <div style={{fontFamily: FONTE_COMIC, fontSize: 64, color: '#fde047', letterSpacing: 2.5, lineHeight: 1.0, ...CONTORNO(6)}}>
           {over.texto}
         </div>
         {over.sub && (
-          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#ffffff', marginTop: 4, ...CONTORNO(3)}}>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 25, color: '#ffffff', marginTop: 4, ...CONTORNO(3)}}>
             {over.sub}
           </div>
         )}
@@ -347,7 +554,7 @@ export const NumeroFantasma: React.FC<{
   );
 };
 
-// Meme GIF estritamente confinado no quadrante superior direito (NUNCA tampa legendas/baloes!)
+// Meme GIF estritamente confinado no quadrante superior direito
 export const MemeSafeFantasma: React.FC<{
   over: Extract<OverFantasma, {tipo: 'meme'}>;
   f: number;
@@ -395,38 +602,40 @@ export const MemeSafeFantasma: React.FC<{
   );
 };
 
-// Cartao de capitulo curto no inicio da cena
+// Cartao de capitulo de 1a geracao no inicio da cena
 export const CartaoCapituloFantasma: React.FC<{titulo: string; f: number}> = ({titulo, f}) => {
-  if (f >= 52) return null;
-  const ent = interpolate(f, [0, 8], [0, 1], cl);
-  const sai = interpolate(f, [40, 52], [1, 0], cl);
+  if (f >= 54) return null;
+  const ent = interpolate(f, [0, 9], [0, 1], cl);
+  const sai = interpolate(f, [42, 54], [1, 0], cl);
+  const barW = interpolate(f, [4, 24], [0, 100], cl);
   return (
     <div
       style={{
         position: 'absolute',
         top: 108,
         left: '50%',
-        transform: `translateX(-50%) translateY(${(1 - ent) * -28}px)`,
+        transform: `translateX(-50%) translateY(${(1 - ent) * -28}px) scale(${0.92 + 0.08 * ent})`,
         opacity: ent * sai,
         zIndex: 62,
-        padding: '10px 32px',
-        borderRadius: 16,
-        background: 'linear-gradient(135deg, #2563eb, #0ea5e9)',
-        border: '4px solid #ffffff',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.65)',
-        fontFamily: FONTE,
-        fontWeight: 900,
-        fontSize: 32,
-        color: '#ffffff',
-        ...CONTORNO(3.5),
+        padding: '12px 34px 14px',
+        borderRadius: 18,
+        background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.94))',
+        border: '3.5px solid #fde047',
+        boxShadow: '0 14px 36px rgba(0,0,0,0.75), 0 0 26px rgba(56,189,248,0.45)',
+        textAlign: 'center',
       }}
     >
-      {titulo}
+      <div style={{fontFamily: FONTE_COMIC, fontSize: 40, letterSpacing: 2, color: '#ffffff', ...CONTORNO(4)}}>
+        {titulo.toUpperCase()}
+      </div>
+      <div style={{marginTop: 6, height: 4, width: '100%', background: 'rgba(255,255,255,0.2)', borderRadius: 3, overflow: 'hidden'}}>
+        <div style={{height: '100%', width: `${barW}%`, background: '#fde047'}} />
+      </div>
     </div>
   );
 };
 
-// Tela de elenco (8 cadeiras com destaques) sobre o 3D
+// Tela de elenco sem colisao com Selo/Numero superiores (paddingTop 195px e bottom livre!)
 export const TelaElencoFantasma: React.FC<{
   visual: Extract<VisualFantasma, {tipo: 'elenco'}>;
   f: number;
@@ -438,12 +647,12 @@ export const TelaElencoFantasma: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        background: 'rgba(6, 10, 24, 0.78)',
-        padding: '112px 72px 210px',
+        background: 'rgba(6, 10, 24, 0.72)',
+        padding: '220px 72px 72px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        gap: 24,
+        gap: 20,
         zIndex: 32,
       }}
     >
@@ -451,24 +660,25 @@ export const TelaElencoFantasma: React.FC<{
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: 22,
+          gap: 20,
         }}
       >
         {lista.map((ia, idx) => {
           const dest = destaques.has(ia.id.toLowerCase());
           const sc = spring({frame: f - idx * 2.5, fps, config: {damping: 13, stiffness: 180}});
+          const pulseDest = dest && f > 220 ? 1 + 0.03 * Math.sin((f - idx * 10) * 0.18) : 1;
           return (
             <div
               key={ia.id}
               style={{
                 borderRadius: 20,
-                padding: '18px 16px',
+                padding: '16px 14px',
                 background: dest
-                  ? `linear-gradient(160deg, ${ia.cor}3a, rgba(12,18,38,0.95))`
+                  ? `linear-gradient(160deg, ${ia.cor}3e, rgba(12,18,38,0.95))`
                   : 'rgba(12, 18, 38, 0.92)',
                 border: dest ? '4px solid #fde047' : `3px solid ${ia.cor}`,
-                boxShadow: dest ? `0 0 28px ${ia.cor}99` : '0 10px 24px rgba(0,0,0,0.55)',
-                transform: `scale(${sc})`,
+                boxShadow: dest ? `0 0 30px ${ia.cor}aa` : '0 10px 24px rgba(0,0,0,0.55)',
+                transform: `scale(${sc * pulseDest})`,
                 textAlign: 'center',
               }}
             >
@@ -487,16 +697,16 @@ export const TelaElencoFantasma: React.FC<{
               >
                 {`CADEIRA #${ia.cadeira}`}
               </div>
-              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 32, color: '#ffffff', ...CONTORNO(3)}}>
+              <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 31, color: '#ffffff', ...CONTORNO(3)}}>
                 {ia.apelido}
               </div>
-              <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 18, color: '#cbd5e1', marginTop: 2}}>
+              <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 17, color: '#cbd5e1', marginTop: 2}}>
                 {ia.modelo}
               </div>
               {dest && (
                 <div
                   style={{
-                    marginTop: 10,
+                    marginTop: 8,
                     display: 'inline-block',
                     padding: '3px 10px',
                     borderRadius: 8,
@@ -504,7 +714,7 @@ export const TelaElencoFantasma: React.FC<{
                     color: '#090d1a',
                     fontFamily: FONTE,
                     fontWeight: 900,
-                    fontSize: 14,
+                    fontSize: 13,
                   }}
                 >
                   GUARDE ESSE NOME
@@ -518,21 +728,22 @@ export const TelaElencoFantasma: React.FC<{
   );
 };
 
-// Tela de placar final da paranoia
+// Tela de placar final dinamica (destaca sequencialmente os premios conforme a narracao)
 export const TelaPlacarFantasma: React.FC<{
   visual: Extract<VisualFantasma, {tipo: 'placar'}>;
   f: number;
   elencoMap: Record<string, ElencoIA>;
 }> = ({visual, f, elencoMap}) => {
   const {fps} = useVideoConfig();
+  const ativoIdx = f < 130 ? 0 : f < 260 ? 1 : f < 390 ? 2 : f < 500 ? 3 : -1;
   return (
     <AbsoluteFill
       style={{
-        background: 'rgba(6, 10, 24, 0.78)',
-        padding: '118px 90px 220px',
+        background: 'rgba(6, 10, 24, 0.72)',
+        padding: '195px 88px 86px',
         display: 'grid',
         gridTemplateColumns: 'repeat(2, 1fr)',
-        gap: 24,
+        gap: 22,
         alignContent: 'center',
         zIndex: 32,
       }}
@@ -540,25 +751,30 @@ export const TelaPlacarFantasma: React.FC<{
       {visual.premios.map((p, idx) => {
         const ia = getIA(p.ia, elencoMap);
         const sc = spring({frame: f - idx * 4, fps, config: {damping: 13, stiffness: 170}});
+        const emFoco = ativoIdx === idx;
+        const dim = ativoIdx >= 0 && !emFoco ? 0.72 : 1;
         return (
           <div
             key={idx}
             style={{
               borderRadius: 22,
-              padding: '22px 26px',
-              background: 'linear-gradient(155deg, rgba(16,24,48,0.95), rgba(8,12,26,0.96))',
-              border: `4px solid ${ia.cor}`,
-              boxShadow: `0 12px 34px rgba(0,0,0,0.65), 0 0 24px ${ia.cor}44`,
-              transform: `scale(${sc})`,
+              padding: '20px 26px',
+              background: emFoco
+                ? `linear-gradient(155deg, ${ia.cor}33, rgba(8,12,26,0.96))`
+                : 'linear-gradient(155deg, rgba(16,24,48,0.95), rgba(8,12,26,0.96))',
+              border: emFoco ? '4.5px solid #fde047' : `4px solid ${ia.cor}`,
+              boxShadow: emFoco ? `0 0 38px ${ia.cor}aa` : `0 12px 34px rgba(0,0,0,0.65), 0 0 20px ${ia.cor}33`,
+              transform: `scale(${sc * (emFoco ? 1.03 : 1)})`,
+              opacity: dim,
             }}
           >
             <div style={{fontFamily: FONTE_COMIC, fontSize: 34, color: '#fde047', letterSpacing: 1.5, ...CONTORNO(3.5)}}>
               {p.titulo}
             </div>
-            <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 30, color: ia.cor, marginTop: 4, ...CONTORNO(3)}}>
+            <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 29, color: ia.cor, marginTop: 4, ...CONTORNO(3)}}>
               {`#${ia.cadeira} ${ia.apelido.toUpperCase()} (${ia.modelo})`}
             </div>
-            <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 22, color: '#e2e8f0', marginTop: 8}}>
+            <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: 21, color: '#e2e8f0', marginTop: 6}}>
               {p.detalhe}
             </div>
           </div>

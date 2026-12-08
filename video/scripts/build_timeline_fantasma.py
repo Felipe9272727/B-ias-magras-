@@ -68,7 +68,11 @@ ENTRADA_SFX = {
     'sirene': ('emergencia', 0.35),
     'telao': ('swoosh-fly', 0.30),
     'porta': ('swoosh-air', 0.28),
-    'whoosh': ('whoosh', 0.30),
+    'whoosh': ('whoosh', 0.28),
+    'duelo': ('swish-triple', 0.32),
+    'voto': ('sfx_au2/voto', 0.38),
+    'dm': ('sfx_au2/digitando', 0.32),
+    'choque': ('impact-epic', 0.40),
 }
 
 CONTAR = '--contar' in sys.argv
@@ -196,6 +200,8 @@ def tts(texto, voz, eco=False):
 
 
 def sfx(nome):
+    if '/' in nome and (PUB / f'{nome}.mp3').exists():
+        return f'{nome}.mp3'
     for pasta in ('sfx', 'sfx_au2', 'sfx_au4', 'sfx_jogo'):
         if (PUB / pasta / f'{nome}.mp3').exists():
             return f'{pasta}/{nome}.mp3'
@@ -231,6 +237,7 @@ def main():
     cenas = []
     memes_count = 0
     overlays_cortados = 0
+    ult_visual_tipo = None
 
     for c in mod.CENAS:
         t = 0.0
@@ -241,13 +248,17 @@ def main():
         ult = None
 
         ent = c.get('entrada')
+        vis_tipo = (c.get('visual') or {}).get('tipo')
         if ent and ent in ENTRADA_SFX:
             snome, svol = ENTRADA_SFX[ent]
             audio.append(dict(src=sfx(snome), at=0, vol=svol))
         if c.get('cap'):
             if not ent:
-                audio.append(dict(src=sfx('whoosh'), at=0, vol=0.32))
-            t += 0.6
+                audio.append(dict(src=sfx('whoosh'), at=0, vol=0.28))
+            t += 0.45
+        elif not ent and ult_visual_tipo and vis_tipo != ult_visual_tipo:
+            audio.append(dict(src=sfx('swoosh-air'), at=0, vol=0.22))
+        ult_visual_tipo = vis_tipo
 
         itens = c['itens']
         sfx_explicito_idxs = {idx for idx, item in enumerate(itens) if item[0] == 's'}
@@ -274,11 +285,13 @@ def main():
                             ant['dur'] = max(1, at_fr - ant['at'])
                         break
                 src, d = tts(texto, VOZES_IA[ia_id], eco=(k == 'pensa'))
+                if k == 'pensa':
+                    audio.append(dict(src=sfx('sfx_au2/shhh'), at=max(0, at_fr - 3), vol=0.19))
                 if src:
                     audio.append(dict(src=src, at=at_fr, vol=1.0))
-                dur_fr = round((d + 0.45) * FPS)
+                dur_fr = round((d + 0.30) * FPS)
                 over.append(dict(tipo=k, at=at_fr, dur=dur_fr, ia=ia_id, texto=texto))
-                t += d + 0.22
+                t += d + 0.16
 
             elif k == 'dm':
                 de_id, para_id, texto = it[1], it[2], it[3]
@@ -303,7 +316,9 @@ def main():
                 selo_obj = dict(tipo='selo', at=at_fr, dur=dur_fr, texto=it[1], cor=it[2])
                 over.append(selo_obj)
                 ultimo_selo = selo_obj
-                audio.append(dict(src=sfx('pop'), at=at_fr, vol=0.45))
+                selo_sfx = it[3] if len(it) > 3 and it[3] else 'pop'
+                if selo_sfx != 'none':
+                    audio.append(dict(src=sfx(selo_sfx), at=at_fr, vol=0.36))
 
             elif k == 'meme':
                 memes_count += 1
@@ -357,7 +372,7 @@ def main():
 
         cursor_audio = round(t * FPS)
         max_over_fim = max((o['at'] + o['dur'] for o in over), default=0)
-        dur_cena = max(45, cursor_audio + 12, max_over_fim + 6)
+        dur_cena = max(45, cursor_audio + 6, max_over_fim + 3)
         for o in over:
             if o['at'] + o['dur'] > dur_cena:
                 overlays_cortados += 1

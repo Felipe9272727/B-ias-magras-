@@ -1,12 +1,13 @@
 // Composicao principal 3D FantasmaVideo: "8 IAs Procurando o Humano (Sem Nenhum Humano)".
-// Renderiza o tribunal 3D ao fundo de todas as cenas + HUD nitido, baloes de fala/pensamento/DM,
-// memes em quadrante seguro (nunca cobrindo legendas) e telas de comentarios, elenco e placar.
+// <Cena3D> persistente em instancia unica para zero artefatos no SwANGLE e transicoes 3D fluidas +
+// Edicao de 1a geracao: transicoes por c.entrada, soco+tremor em impactos, letterbox e vinheta/scanlines.
 import React, {useEffect, useMemo, useState} from 'react';
 import {
   AbsoluteFill,
   Audio,
   continueRender,
   delayRender,
+  interpolate,
   Sequence,
   staticFile,
   useCurrentFrame,
@@ -21,6 +22,7 @@ import {
   CartaoCapituloFantasma,
   HudTopoFantasma,
   MemeSafeFantasma,
+  MiniRadarMesa,
   NumeroFantasma,
   PainelDuelo3D,
   SeloFantasma,
@@ -28,6 +30,7 @@ import {
   TelaPlacarFantasma,
 } from './HudFantasma';
 import {
+  cl,
   type CenaFantasma,
   type ElencoIA,
   mapaElenco,
@@ -63,13 +66,154 @@ function ultimoAtivo<T extends OverFantasma>(
   return null;
 }
 
+// Transicoes reais de 1a geracao dirigidas por c.entrada (porta, telao, alarme, duelo, dm, voto, choque, whoosh)
+const TransicaoEntrada: React.FC<{entrada?: string | null; f: number}> = ({entrada, f}) => {
+  if (!entrada || f >= 18) return null;
+
+  if (entrada === 'porta') {
+    const aberto = interpolate(f, [0, 14], [0, 100], cl);
+    const op = interpolate(f, [10, 16], [1, 0], cl);
+    return (
+      <AbsoluteFill style={{pointerEvents: 'none', zIndex: 70, opacity: op}}>
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: `${Math.max(0, 50 - aberto * 0.52)}%`,
+            background: 'linear-gradient(90deg, #040714, #0f172a)',
+            borderRight: '5px solid #22d3ee',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: `${Math.max(0, 50 - aberto * 0.52)}%`,
+            background: 'linear-gradient(270deg, #040714, #0f172a)',
+            borderLeft: '5px solid #22d3ee',
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  if (entrada === 'alarme' || entrada === 'voto') {
+    const op = interpolate(f, [0, 4, 16], [0.55, 0.28, 0], cl);
+    return (
+      <AbsoluteFill
+        style={{
+          pointerEvents: 'none',
+          zIndex: 68,
+          opacity: op,
+          boxShadow: 'inset 0 0 140px 45px rgba(239, 68, 68, 0.95)',
+          background: 'radial-gradient(circle, transparent 48%, rgba(220, 38, 38, 0.45) 100%)',
+        }}
+      />
+    );
+  }
+
+  if (entrada === 'telao' || entrada === 'choque') {
+    const flash = interpolate(f, [0, 3, 12], [0.75, 0.35, 0], cl);
+    const sweep = interpolate(f, [0, 14], [-20, 120], cl);
+    return (
+      <AbsoluteFill style={{pointerEvents: 'none', zIndex: 68}}>
+        <div style={{position: 'absolute', inset: 0, background: entrada === 'choque' ? '#fde047' : '#38bdf8', opacity: flash * 0.45}} />
+        <div
+          style={{
+            position: 'absolute',
+            top: `${sweep}%`,
+            left: 0,
+            right: 0,
+            height: 24,
+            background: 'linear-gradient(180deg, transparent, rgba(103,232,249,0.75), transparent)',
+            opacity: interpolate(f, [0, 14], [1, 0], cl),
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // 'duelo', 'dm', 'whoosh': corte com flash luminoso + varredura diagonal sutil
+  const sweepX = interpolate(f, [0, 12], [-30, 130], cl);
+  const cor = entrada === 'dm' ? '#fb7185' : '#38bdf8';
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', zIndex: 68, overflow: 'hidden'}}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: `${sweepX}%`,
+          width: 180,
+          background: `linear-gradient(90deg, transparent, ${cor}66, transparent)`,
+          transform: 'skewX(-18deg)',
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+// Camada de pos-efeito 2D leve (letterbox + vinheta cromatica + scanlines em pensa/dm)
+const PosEfeito2D: React.FC<{
+  visualTipo: CenaFantasma['visual']['tipo'];
+  balaoTipo?: 'fala' | 'pensa' | 'dm' | null;
+  cenaId: string;
+}> = ({visualTipo, balaoTipo, cenaId}) => {
+  const temLetterbox =
+    cenaId === 'a1_climax' || visualTipo === 'duelo3d' || visualTipo === 'voto3d' || visualTipo === 'revelacao3d';
+  const ehPensa = balaoTipo === 'pensa';
+  const ehDm = balaoTipo === 'dm' || visualTipo === 'dm3d';
+
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', zIndex: 28}}>
+      {temLetterbox && (
+        <>
+          <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 14, background: 'rgba(2, 4, 12, 0.92)'}} />
+          <div style={{position: 'absolute', bottom: 0, left: 0, right: 0, height: 14, background: 'rgba(2, 4, 12, 0.92)'}} />
+        </>
+      )}
+      {ehPensa && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            boxShadow: 'inset 0 0 130px rgba(168, 85, 247, 0.45)',
+            backgroundImage: 'repeating-linear-gradient(0deg, rgba(168,85,247,0.05) 0px, rgba(168,85,247,0.05) 2px, transparent 2px, transparent 6px)',
+          }}
+        />
+      )}
+      {!ehPensa && ehDm && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            boxShadow: 'inset 0 0 120px rgba(244, 63, 94, 0.35)',
+          }}
+        />
+      )}
+      {visualTipo === 'revelacao3d' && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            boxShadow: 'inset 0 0 140px rgba(250, 204, 21, 0.25)',
+          }}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
 const CenaFantasmaView: React.FC<{
   c: CenaFantasma;
   elenco: ElencoIA[];
   elencoMap: Record<string, ElencoIA>;
 }> = ({c, elenco, elencoMap}) => {
   const f = useCurrentFrame();
-  const {width, height} = useVideoConfig();
   const over = Array.isArray(c.over) ? c.over : [];
   const audio = Array.isArray(c.audio) ? c.audio : [];
   const v = c.visual;
@@ -79,20 +223,34 @@ const CenaFantasmaView: React.FC<{
   const numeroAtivo = ultimoAtivo<Extract<OverFantasma, {tipo: 'numero'}>>(over, f, ['numero']);
   const memeAtivo = ultimoAtivo<Extract<OverFantasma, {tipo: 'meme'}>>(over, f, ['meme']);
 
+  // Soco (zoom punch) + Tremor 2D reativo no container nos impactos (numero/selo/voto)
+  let soco = 0;
+  let tx = 0;
+  let ty = 0;
+  for (const o of over) {
+    if (o.tipo === 'numero' || o.tipo === 'selo') {
+      const dt = f - o.at;
+      if (dt >= 0 && dt < 11) {
+        const decay = 1 - dt / 11;
+        const amp = o.tipo === 'numero' ? 8 : 4;
+        soco = Math.max(soco, (o.tipo === 'numero' ? 0.024 : 0.012) * decay);
+        tx += Math.sin(dt * 2.4) * amp * decay;
+        ty += Math.cos(dt * 3.1) * amp * 0.7 * decay;
+      }
+    }
+  }
+
+  const ocultaDuelo = Boolean(numeroAtivo) || (Boolean(c.cap) && f < 56);
+
   return (
-    <AbsoluteFill style={{background: '#060916', overflow: 'hidden'}}>
-      {/* Palco 3D continuo ao fundo de todas as cenas */}
-      <AbsoluteFill>
-        <Cena3D
-          visual={v}
-          f={f}
-          dur={c.dur}
-          width={width}
-          height={height}
-          overAtivo={balaoAtivo}
-          elencoMap={elencoMap}
-        />
-      </AbsoluteFill>
+    <AbsoluteFill
+      style={{
+        overflow: 'hidden',
+        transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${(1 + soco).toFixed(4)})`,
+      }}
+    >
+      {/* Pos-efeito 2D cinemático (zIndex 28) */}
+      <PosEfeito2D visualTipo={v.tipo} balaoTipo={balaoAtivo?.tipo ?? null} cenaId={c.id} />
 
       {/* Telas especiais em cima do 3D */}
       {v.tipo === 'comentarios' && <AU2Comentarios comentarios={v.comentarios} embutido />}
@@ -101,16 +259,20 @@ const CenaFantasmaView: React.FC<{
 
       {/* HUD de topo + painel duelo */}
       <HudTopoFantasma round={c.round} visual={v} />
-      {v.tipo === 'duelo3d' && <PainelDuelo3D visual={v} elencoMap={elencoMap} />}
+      {v.tipo === 'duelo3d' && <PainelDuelo3D visual={v} elencoMap={elencoMap} oculto={ocultaDuelo} />}
 
       {/* Cartao de capitulo */}
       {c.cap && <CartaoCapituloFantasma titulo={c.cap} f={f} />}
 
-      {/* Overlays seguros */}
+      {/* Overlays seguros + Mini-radar tatico */}
       {memeAtivo && <MemeSafeFantasma over={memeAtivo} f={f} />}
       {seloAtivo && <SeloFantasma over={seloAtivo} f={f} />}
       {numeroAtivo && <NumeroFantasma over={numeroAtivo} f={f} />}
+      <MiniRadarMesa visual={v} balaoAtivo={balaoAtivo} f={f} elencoMap={elencoMap} />
       {balaoAtivo && <BalaoFantasma over={balaoAtivo} f={f} elencoMap={elencoMap} />}
+
+      {/* Transicao visual dirigida por c.entrada */}
+      <TransicaoEntrada entrada={c.entrada ?? (c.cap ? 'whoosh' : null)} f={f} />
 
       {/* Audio local (sera --muted no Actions; mantido para preview local) */}
       {audio.map((a, i) => (
@@ -128,7 +290,10 @@ export const FantasmaVideo: React.FC<FantasmaProps> = ({tl}) => {
     fontsReady.then(() => continueRender(h));
   }, [h]);
 
+  const fGlobal = useCurrentFrame();
+  const {width, height} = useVideoConfig();
   const elencoMap = useMemo(() => mapaElenco(tl?.elenco), [tl?.elenco]);
+
   if (!tl || !Array.isArray(tl.cenas)) {
     return <AbsoluteFill style={{background: '#060916'}} />;
   }
@@ -136,6 +301,11 @@ export const FantasmaVideo: React.FC<FantasmaProps> = ({tl}) => {
   let ini = 0;
   return (
     <AbsoluteFill style={{background: '#060916'}}>
+      {/* Palco 3D UNICO persistente do frame 0 ao fim (zero metade-preta + camera fluida continua) */}
+      <AbsoluteFill>
+        <Cena3D cenas={tl.cenas} fGlobal={fGlobal} width={width} height={height} elencoMap={elencoMap} />
+      </AbsoluteFill>
+
       {tl.cenas.map((c) => {
         const from = ini;
         ini += c.dur;
