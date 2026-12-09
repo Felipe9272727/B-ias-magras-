@@ -29,7 +29,7 @@ ins, fil = [], []
 n_bl = len(blocos)
 
 for i, (a, b, mid) in enumerate(blocos):
-    vol = min(0.35, info.get(mid, {}).get('suggested_bg_volume', 0.2) * 0.85)
+    vol = min(0.75, info.get(mid, {}).get('suggested_bg_volume', 0.2) * 0.90)
     d = b - a
     # Cada bloco estende metade do crossfade nas pontas adjacentes para manter duracao exata
     pad_e = (XF * 0.5 if i > 0 else 0.0) + (XF * 0.5 if i < n_bl - 1 else 0.0)
@@ -37,11 +37,11 @@ for i, (a, b, mid) in enumerate(blocos):
 
     mp3 = str(PUB / 'music' / f'{mid}.mp3')
     if mid == 'heroic-age':
-        # Corrige os ~6s finais de silencio de heroic-age.mp3 antes do loop
+        # Corta inicio e cauda silenciosa de heroic-age.mp3 (0.25..88.5 -> 88.25s = 4236000 samples) antes do loop
         ins += ['-i', mp3]
         cadeia = (
             f'[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,'
-            f'atrim=0:90.8,asetpts=PTS-STARTPTS,aloop=loop=-1:size=4358400:start=0,'
+            f'atrim=0.25:88.5,asetpts=PTS-STARTPTS,aloop=loop=-1:size=4236000:start=0,'
             f'atrim=0:{d_trim:.3f},asetpts=PTS-STARTPTS,volume={vol:.3f}'
         )
     else:
@@ -79,7 +79,7 @@ if tem_chave:
 else:
     fil.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voz][chave]')
 
-fil.append('[mus][chave]sidechaincompress=threshold=0.025:ratio=4.5:attack=35:release=550:makeup=1[md]')
+fil.append('[mus][chave]sidechaincompress=threshold=0.025:ratio=4.2:attack=30:release=320:makeup=1[md]')
 fil.append('[voz][md]amix=inputs=2:normalize=0:duration=first[pre_norm]')
 
 pre_graph = ';'.join(fil)
@@ -108,7 +108,7 @@ ln2 = (
 # Passe 2: encode 1080p Lanczos + color grading nitido + audio -14.0 LUFS linear
 final_graph = (
     pre_graph
-    + f';[pre_norm]{ln2},alimiter=limit=0.89:level=false[a]'
+    + f';[pre_norm]{ln2},alimiter=limit=0.84:level=false[a]'
     + ';[0:v]scale=1920:1080:flags=lanczos,eq=contrast=1.07:saturation=1.16:gamma=0.98,unsharp=5:5:0.48[v]'
 )
 

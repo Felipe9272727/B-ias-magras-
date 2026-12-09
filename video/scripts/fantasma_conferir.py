@@ -91,8 +91,12 @@ def validar_cenas(cenas: list[dict]) -> tuple[list[str], list[str], dict]:
             tipos_consec = 1
 
         itens = c.get('itens', [])
-        for idx, it in enumerate(itens):
+
+        def _checar_item(it, idx=None):
             k = it[0]
+            if k == 'em' and len(it) >= 3 and isinstance(it[2], (list, tuple)):
+                _checar_item(it[2], None)
+                return
             for campo in it[1:]:
                 if isinstance(campo, str) and EMOJI_RE.search(campo):
                     erros.append(f'{cid}: emoji proibido em {campo!r}')
@@ -116,9 +120,12 @@ def validar_cenas(cenas: list[dict]) -> tuple[list[str], list[str], dict]:
                     erros.append(f'{cid}: meme quebrado na blacklist: {mid!r}')
                 if mid not in memes_validos:
                     erros.append(f'{cid}: meme inexistente no catalogo: {mid!r}')
-            elif k == 's' and idx + 1 < len(itens) and itens[idx + 1][0] in ('n', 'fala', 'pensa', 'dm'):
+            elif k == 's' and idx is not None and idx + 1 < len(itens) and itens[idx + 1][0] in ('n', 'fala', 'pensa', 'dm'):
                 if it[1] in ('record-scratch', 'tada', 'drumroll', 'explosion', 'wrong-buzzer'):
                     avisos.append(f'{cid}: SFX {it[1]} colado antes de fala sem pausa [p]')
+
+        for idx, it in enumerate(itens):
+            _checar_item(it, idx)
 
     rep = [m for m, n in Counter(memes_usados).items() if n > 1]
     if rep:

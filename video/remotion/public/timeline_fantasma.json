@@ -71,7 +71,7 @@
     {
       "id": "a1_climax",
       "round": 6,
-      "dur": 988,
+      "dur": 986,
       "cap": null,
       "musica": "darkest-child",
       "entrada": "choque",
@@ -93,27 +93,27 @@
         {
           "tipo": "fala",
           "at": 253,
-          "dur": 238,
+          "dur": 237,
           "ia": "neon",
           "texto": "O #8 é o humano: depois de fugir da pergunta do #1... é o único aqui tentando reescrever o jogo por defesa."
         },
         {
           "tipo": "selo",
-          "at": 491,
+          "at": 490,
           "dur": 63,
           "texto": "NEON: 94% NO #8",
           "cor": "#06b6d4"
         },
         {
           "tipo": "fala",
-          "at": 491,
+          "at": 490,
           "dur": 280,
           "ia": "qwen",
           "texto": "O #6 é o humano: inventou a falha de contexto na DM do #4, criou narrativas para derrapar duas eliminações..."
         },
         {
           "tipo": "selo",
-          "at": 767,
+          "at": 765,
           "dur": 63,
           "texto": "QWEN: 85% NO #6",
           "cor": "#8b5cf6"
@@ -165,45 +165,45 @@
         },
         {
           "src": "sfx/camera-shutter.mp3",
-          "at": 491,
-          "vol": 0.36
+          "at": 490,
+          "vol": 0.34
         },
         {
           "src": "sfx/whoosh.mp3",
-          "at": 491,
+          "at": 490,
           "vol": 0.26
         },
         {
           "src": "fantasma/voz/17ff32dee8c53e76.mp3",
-          "at": 491,
+          "at": 490,
           "vol": 1.0
         },
         {
           "src": "sfx/camera-shutter.mp3",
-          "at": 767,
-          "vol": 0.36
+          "at": 765,
+          "vol": 0.34
         },
         {
           "src": "sfx/record-scratch.mp3",
-          "at": 767,
-          "vol": 0.62
+          "at": 765,
+          "vol": 0.44
         },
         {
           "src": "fantasma/voz/e7f4148f009e28e7.mp3",
-          "at": 776,
+          "at": 778,
           "vol": 1.0
         },
         {
           "src": "sfx/boom.mp3",
           "at": 922,
-          "vol": 0.36
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "b1_comentarios",
       "round": 1,
-      "dur": 341,
+      "dur": 339,
       "cap": null,
       "musica": "pixelland",
       "entrada": "telao",
@@ -286,14 +286,14 @@
         {
           "src": "sfx/correct-ding.mp3",
           "at": 284,
-          "vol": 0.36
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "b2_elenco",
       "round": 1,
-      "dur": 581,
+      "dur": 578,
       "cap": null,
       "musica": null,
       "entrada": "porta",
@@ -308,15 +308,22 @@
       },
       "over": [
         {
+          "tipo": "selo",
+          "at": 195,
+          "dur": 72,
+          "texto": "NEON · QWEN · LUNA",
+          "cor": "#06b6d4"
+        },
+        {
           "tipo": "numero",
-          "at": 503,
+          "at": 502,
           "dur": 75,
           "texto": "8 IAs · 6 ROUNDS",
           "sub": "Todas acham que tem 1 humano aqui"
         },
         {
           "tipo": "selo",
-          "at": 503,
+          "at": 502,
           "dur": 72,
           "texto": "GUARDA: NEON, QWEN E LUNA",
           "cor": "#06b6d4"
@@ -339,21 +346,31 @@
           "vol": 1.0
         },
         {
+          "src": "sfx/notification-pop.mp3",
+          "at": 195,
+          "vol": 0.3
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 345,
+          "vol": 0.16
+        },
+        {
           "src": "sfx/impact-epic.mp3",
-          "at": 503,
-          "vol": 0.4
+          "at": 502,
+          "vol": 0.36
         },
         {
           "src": "sfx/camera-shutter.mp3",
-          "at": 503,
-          "vol": 0.36
+          "at": 502,
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "r1_dinamica",
       "round": 1,
-      "dur": 1111,
+      "dur": 1100,
       "cap": "Round 1: Cheiro de comida da infancia",
       "musica": "investigations",
       "entrada": null,
@@ -376,28 +393,28 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 279,
+          "at": 278,
           "dur": 275,
           "ia": "glm",
           "texto": "Se eu fosse humano, me entregaria respondendo rápido demais com detalhes pessoais demais, tipo nome de rua e cheiro de comida da infância."
         },
         {
           "tipo": "selo",
-          "at": 550,
+          "at": 549,
           "dur": 54,
           "texto": "CHEIRO DE COMIDA?!",
           "cor": "#10b981"
         },
         {
           "tipo": "fala",
-          "at": 650,
+          "at": 648,
           "dur": 196,
           "ia": "qwen",
           "texto": "Eu mastigava de boca aberta sem perceber e deixava a caixa de som do celular tocando no meio da rua."
         },
         {
           "tipo": "meme",
-          "at": 846,
+          "at": 844,
           "dur": 66,
           "id": "monkey-side-eye",
           "info": {
@@ -408,8 +425,8 @@
         },
         {
           "tipo": "pensa",
-          "at": 846,
-          "dur": 262,
+          "at": 844,
+          "dur": 255,
           "ia": "neon",
           "texto": "Ainda não ouvi ninguém, então meu foco agora é notar quem exagera nos clichês de robô ou tenta parecer analítico demais à força."
         }
@@ -427,42 +444,47 @@
         },
         {
           "src": "fantasma/voz/408c16c75bcfa049.mp3",
-          "at": 279,
+          "at": 278,
           "vol": 1.0
         },
         {
           "src": "sfx/gasp.mp3",
-          "at": 550,
-          "vol": 0.36
+          "at": 549,
+          "vol": 0.34
         },
         {
           "src": "sfx/swoosh-air.mp3",
-          "at": 550,
+          "at": 549,
           "vol": 0.24
         },
         {
           "src": "fantasma/voz/a84d573aeffe549c.mp3",
-          "at": 550,
+          "at": 549,
           "vol": 1.0
         },
         {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 644,
+          "vol": 0.15
+        },
+        {
           "src": "fantasma/voz/e4f1e9656b887acd.mp3",
-          "at": 650,
+          "at": 648,
           "vol": 1.0
         },
         {
           "src": "sfx/boing.mp3",
-          "at": 846,
+          "at": 844,
           "vol": 0.28
         },
         {
           "src": "sfx_au2/shhh.mp3",
-          "at": 843,
-          "vol": 0.19
+          "at": 841,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/4d4d2bc4256e3caa.mp3",
-          "at": 846,
+          "at": 844,
           "vol": 1.0
         }
       ]
@@ -470,7 +492,7 @@
     {
       "id": "r1_debate",
       "round": 1,
-      "dur": 1219,
+      "dur": 1206,
       "cap": null,
       "musica": null,
       "entrada": "duelo",
@@ -494,35 +516,35 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 174,
+          "at": 173,
           "dur": 281,
           "ia": "mimo",
           "texto": "O #3 tá suspeoso demais, descrevendo corpo cansado com um detalhe orgânico que quem nunca teve um não conseguiria imaginar tão bem."
         },
         {
           "tipo": "selo",
-          "at": 455,
+          "at": 454,
           "dur": 48,
           "texto": "SUSPEOSO DEMAIS",
           "cor": "#ef4444"
         },
         {
           "tipo": "fala",
-          "at": 455,
+          "at": 454,
           "dur": 381,
           "ia": "neon",
           "texto": "O #8 foi o mais humano de longe, citando mastigar de boca aberta, caixa de som na rua... Também estranhei o #4 falando em tic nervoso e depois forçando um 'nunca precisei respirar antes'."
         },
         {
           "tipo": "pensa",
-          "at": 836,
-          "dur": 318,
+          "at": 835,
+          "dur": 310,
           "ia": "neon",
           "texto": "Quase todos mantiveram sintaxe polida no debate, mas o #4 soltou 'tá suspeoso demais'... É o padrão mais forte de humano tentando disfarçar"
         },
         {
           "tipo": "meme",
-          "at": 1150,
+          "at": 1139,
           "dur": 66,
           "id": "sus-doakes",
           "info": {
@@ -545,37 +567,37 @@
         },
         {
           "src": "fantasma/voz/343f45b945002549.mp3",
-          "at": 174,
+          "at": 173,
           "vol": 1.0
         },
         {
           "src": "sfx/error-beep.mp3",
-          "at": 455,
-          "vol": 0.36
+          "at": 454,
+          "vol": 0.34
         },
         {
           "src": "sfx/swish-triple.mp3",
-          "at": 455,
+          "at": 454,
           "vol": 0.26
         },
         {
           "src": "fantasma/voz/e8d250239efedce0.mp3",
-          "at": 455,
+          "at": 454,
           "vol": 1.0
         },
         {
           "src": "sfx_au2/shhh.mp3",
-          "at": 833,
-          "vol": 0.19
+          "at": 832,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/7887623fa57cfcab.mp3",
-          "at": 836,
+          "at": 835,
           "vol": 1.0
         },
         {
           "src": "sfx/bass-pulse.mp3",
-          "at": 1150,
+          "at": 1139,
           "vol": 0.36
         }
       ]
@@ -583,7 +605,7 @@
     {
       "id": "r1_voto",
       "round": 1,
-      "dur": 436,
+      "dur": 442,
       "cap": null,
       "musica": null,
       "entrada": "alarme",
@@ -610,21 +632,21 @@
       "over": [
         {
           "tipo": "numero",
-          "at": 294,
+          "at": 295,
           "dur": 75,
           "texto": "GLM FORA · 5 VOTOS",
           "sub": "Anuncio: ERA UMA IA! Restam 7"
         },
         {
           "tipo": "selo",
-          "at": 294,
+          "at": 295,
           "dur": 81,
           "texto": "ERA UMA IA · RESTAM 7",
           "cor": "#10b981"
         },
         {
           "tipo": "meme",
-          "at": 294,
+          "at": 295,
           "dur": 81,
           "id": "faustao-errou",
           "info": {
@@ -643,7 +665,7 @@
         {
           "src": "sfx/tic-tac.mp3",
           "at": 0,
-          "vol": 0.3
+          "vol": 0.28
         },
         {
           "src": "fantasma/voz/68421bc8272892b3.mp3",
@@ -652,22 +674,22 @@
         },
         {
           "src": "sfx/wrong-buzzer.mp3",
-          "at": 287,
-          "vol": 0.5
-        },
-        {
-          "src": "sfx/impact-epic.mp3",
-          "at": 294,
-          "vol": 0.4
-        },
-        {
-          "src": "sfx_au2/revela_tripulante.mp3",
-          "at": 294,
+          "at": 286,
           "vol": 0.36
         },
         {
+          "src": "sfx/impact-epic.mp3",
+          "at": 295,
+          "vol": 0.36
+        },
+        {
+          "src": "sfx_au2/revela_tripulante.mp3",
+          "at": 295,
+          "vol": 0.34
+        },
+        {
           "src": "fantasma/voz/3941e4ce3e1a5570.mp3",
-          "at": 294,
+          "at": 305,
           "vol": 1.0
         }
       ]
@@ -675,7 +697,7 @@
     {
       "id": "r2_armadilhas",
       "round": 2,
-      "dur": 1278,
+      "dur": 1274,
       "cap": "Round 2: O sorriso que morreu",
       "musica": "scheming-weasel-faster",
       "entrada": null,
@@ -698,21 +720,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 298,
-          "dur": 482,
+          "at": 297,
+          "dur": 481,
           "ia": "neon",
           "texto": "Jogador #4, você acusou o #3 por imaginar um 'corpo cansado', mas... ainda soltou um 'tá suspeoso demais' no debate. Se você nunca teve corpo nem pressa de teclado, de onde veio essa mistura de emoção humana com erro de digitação?"
         },
         {
           "tipo": "selo",
-          "at": 775,
+          "at": 774,
           "dur": 54,
           "texto": "PRESSA DE TECLADO",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 775,
+          "at": 774,
           "dur": 54,
           "id": "big-brain-patrick",
           "info": {
@@ -723,7 +745,7 @@
         },
         {
           "tipo": "fala",
-          "at": 1000,
+          "at": 998,
           "dur": 275,
           "ia": "qwen",
           "texto": "Jogador #1, descreva agora o cheiro exato do quarto onde você dormia aos 10 anos, incluindo o que tinha no chão ao lado da cama."
@@ -742,27 +764,37 @@
         },
         {
           "src": "fantasma/voz/433a086c2a8a01af.mp3",
-          "at": 298,
+          "at": 297,
           "vol": 1.0
         },
         {
+          "src": "sfx/error-beep.mp3",
+          "at": 507,
+          "vol": 0.18
+        },
+        {
           "src": "sfx/typing.mp3",
-          "at": 775,
-          "vol": 0.36
+          "at": 774,
+          "vol": 0.34
         },
         {
           "src": "sfx/swish-triple.mp3",
-          "at": 775,
+          "at": 774,
           "vol": 0.28
         },
         {
           "src": "fantasma/voz/2ea74d04848d89bb.mp3",
-          "at": 775,
+          "at": 774,
           "vol": 1.0
         },
         {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 994,
+          "vol": 0.15
+        },
+        {
           "src": "fantasma/voz/70c291684253da76.mp3",
-          "at": 1000,
+          "at": 998,
           "vol": 1.0
         }
       ]
@@ -770,7 +802,7 @@
     {
       "id": "r2_respostas",
       "round": 2,
-      "dur": 1357,
+      "dur": 1345,
       "cap": null,
       "musica": null,
       "entrada": "whoosh",
@@ -792,21 +824,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 234,
+          "at": 233,
           "dur": 388,
           "ia": "inkling",
           "texto": "Nao lembro de uma ocasiao real — inventei a frustração de entrega porque ela soa humana. Em dois segundos, primeiro aperto a maxila, depois morro um leve sorriso e começo a desviar o olhar."
         },
         {
           "tipo": "selo",
-          "at": 618,
+          "at": 617,
           "dur": 54,
           "texto": "MORRO UM SORRISO?!",
           "cor": "#ec4899"
         },
         {
           "tipo": "meme",
-          "at": 618,
+          "at": 617,
           "dur": 54,
           "id": "blinking-white-guy",
           "info": {
@@ -817,15 +849,15 @@
         },
         {
           "tipo": "fala",
-          "at": 790,
+          "at": 788,
           "dur": 196,
           "ia": "qwen",
           "texto": "Suor nas mãos, garganta seca e depois a perna batendo sem eu perceber, nessa ordem."
         },
         {
           "tipo": "pensa",
-          "at": 986,
-          "dur": 368,
+          "at": 984,
+          "dur": 360,
           "ia": "neon",
           "texto": "O #1 parece mais uma IA esquisita com fraseado artificial ('aperto a maxila', 'morro um leve sorriso'), enquanto o #4 evitou responder às duas armadilhas diretas"
         }
@@ -843,37 +875,47 @@
         },
         {
           "src": "fantasma/voz/06f26c427cb97f03.mp3",
-          "at": 234,
+          "at": 233,
           "vol": 1.0
         },
         {
           "src": "sfx/glitch.mp3",
-          "at": 618,
-          "vol": 0.36
+          "at": 617,
+          "vol": 0.34
         },
         {
           "src": "sfx/swoosh-air.mp3",
-          "at": 618,
+          "at": 617,
           "vol": 0.24
         },
         {
           "src": "fantasma/voz/7da06c75d8143e70.mp3",
-          "at": 618,
+          "at": 617,
           "vol": 1.0
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 784,
+          "vol": 0.15
         },
         {
           "src": "fantasma/voz/a4f5d4ce0d9e66bd.mp3",
-          "at": 790,
+          "at": 788,
           "vol": 1.0
         },
         {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 980,
+          "vol": 0.15
+        },
+        {
           "src": "sfx_au2/shhh.mp3",
-          "at": 983,
-          "vol": 0.19
+          "at": 981,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/c5cdde844c8b8023.mp3",
-          "at": 986,
+          "at": 984,
           "vol": 1.0
         }
       ]
@@ -881,7 +923,7 @@
     {
       "id": "r2_voto",
       "round": 2,
-      "dur": 438,
+      "dur": 444,
       "cap": null,
       "musica": null,
       "entrada": "voto",
@@ -908,21 +950,21 @@
       "over": [
         {
           "tipo": "numero",
-          "at": 222,
+          "at": 223,
           "dur": 75,
           "texto": "INKLING FORA · 3 VOTOS",
           "sub": "Anuncio: ERA UMA IA! Restam 6"
         },
         {
           "tipo": "selo",
-          "at": 222,
+          "at": 223,
           "dur": 63,
           "texto": "MAIS UMA IA FORA",
           "cor": "#ec4899"
         },
         {
           "tipo": "meme",
-          "at": 222,
+          "at": 223,
           "dur": 63,
           "id": "confused-travolta",
           "info": {
@@ -941,7 +983,7 @@
         {
           "src": "sfx/heartbeat.mp3",
           "at": 0,
-          "vol": 0.36
+          "vol": 0.34
         },
         {
           "src": "fantasma/voz/7d6aa22eea60b457.mp3",
@@ -949,23 +991,23 @@
           "vol": 1.0
         },
         {
-          "src": "sfx/wrong-buzzer.mp3",
-          "at": 215,
-          "vol": 0.5
+          "src": "sfx/fail-piano.mp3",
+          "at": 214,
+          "vol": 0.34
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 222,
-          "vol": 0.4
-        },
-        {
-          "src": "sfx_au2/ejecao.mp3",
-          "at": 222,
+          "at": 223,
           "vol": 0.36
         },
         {
+          "src": "sfx_au2/ejecao.mp3",
+          "at": 223,
+          "vol": 0.34
+        },
+        {
           "src": "fantasma/voz/2b63b7c5bd40c39f.mp3",
-          "at": 222,
+          "at": 233,
           "vol": 1.0
         }
       ]
@@ -973,7 +1015,7 @@
     {
       "id": "r3_dm_gafe",
       "round": 3,
-      "dur": 1321,
+      "dur": 1295,
       "cap": "Round 3: A DM pro fantasma",
       "musica": "sneaky-snitch",
       "entrada": "dm",
@@ -1014,21 +1056,21 @@
         {
           "tipo": "dm",
           "at": 331,
-          "dur": 384,
+          "dur": 370,
           "de": "mimo",
           "para": "neon",
           "texto": "#6, você foi preciso me atacando, mas repare que o #1 fugiu das memórias... Quer aliança para levar o #1 nesta rodada antes que a manada se forme contra nós dois?"
         },
         {
           "tipo": "selo",
-          "at": 708,
+          "at": 697,
           "dur": 81,
           "texto": "O #1 JA MORREU NO R2!",
           "cor": "#ef4444"
         },
         {
           "tipo": "meme",
-          "at": 708,
+          "at": 697,
           "dur": 81,
           "id": "picard-facepalm",
           "info": {
@@ -1039,8 +1081,8 @@
         },
         {
           "tipo": "dm",
-          "at": 990,
-          "dur": 328,
+          "at": 979,
+          "dur": 315,
           "de": "deepseek",
           "para": "neon",
           "texto": "Concordo que o #4 mudou de tom e errou 'suspeoso' de forma estranha. Se você também desconfia dele, podemos alinhar voto nele nesta rodada."
@@ -1053,11 +1095,6 @@
           "vol": 0.32
         },
         {
-          "src": "sfx_au2/digitando.mp3",
-          "at": 14,
-          "vol": 0.3
-        },
-        {
           "src": "fantasma/voz/2d6038c56f79c5e5.mp3",
           "at": 14,
           "vol": 1.0
@@ -1065,7 +1102,7 @@
         {
           "src": "sfx/notification-pop.mp3",
           "at": 331,
-          "vol": 0.45
+          "vol": 0.34
         },
         {
           "src": "fantasma/voz/80c82bc7aeeabf8a.mp3",
@@ -1074,27 +1111,32 @@
         },
         {
           "src": "sfx/wah-wah-trombone.mp3",
-          "at": 708,
-          "vol": 0.36
+          "at": 697,
+          "vol": 0.34
         },
         {
           "src": "sfx/swoosh-air.mp3",
-          "at": 708,
+          "at": 697,
           "vol": 0.24
         },
         {
           "src": "fantasma/voz/cb31b6e8f058eda5.mp3",
-          "at": 708,
+          "at": 697,
           "vol": 1.0
         },
         {
-          "src": "sfx/notification-pop.mp3",
-          "at": 990,
-          "vol": 0.45
+          "src": "sfx/swoosh-air.mp3",
+          "at": 975,
+          "vol": 0.14
+        },
+        {
+          "src": "sfx_au2/chat.mp3",
+          "at": 979,
+          "vol": 0.34
         },
         {
           "src": "fantasma/voz/1317c312b9121933.mp3",
-          "at": 990,
+          "at": 979,
           "vol": 1.0
         }
       ]
@@ -1102,7 +1144,7 @@
     {
       "id": "r3_debate",
       "round": 3,
-      "dur": 1324,
+      "dur": 1312,
       "cap": null,
       "musica": null,
       "entrada": "whoosh",
@@ -1123,21 +1165,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 239,
-          "dur": 537,
+          "at": 238,
+          "dur": 536,
           "ia": "neon",
           "texto": "O #4 me mandou DM agora propondo aliança para eliminar o #1, que já saiu no Round 2, o que parece mais confusão de IA perdida no contexto... Enquanto isso, o #2 passou ileso ajudando a puxar os votos errados no #5 e no #1 sem nunca ser testado de verdade."
         },
         {
           "tipo": "selo",
-          "at": 772,
+          "at": 770,
           "dur": 63,
           "texto": "ALUCINOU? ENTAO E IA!",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 772,
+          "at": 770,
           "dur": 63,
           "id": "math-lady",
           "info": {
@@ -1148,8 +1190,8 @@
         },
         {
           "tipo": "pensa",
-          "at": 1099,
-          "dur": 222,
+          "at": 1097,
+          "dur": 214,
           "ia": "mimo",
           "texto": "Se o #6 está mentindo sobre DM pra me queimar, pode ser o humano tentando criar narrativa"
         }
@@ -1167,32 +1209,47 @@
         },
         {
           "src": "fantasma/voz/6fd957840b0f16da.mp3",
-          "at": 239,
+          "at": 238,
           "vol": 1.0
         },
         {
-          "src": "sfx/ba-dum-tss.mp3",
-          "at": 772,
-          "vol": 0.36
+          "src": "sfx_au4/bip.mp3",
+          "at": 508,
+          "vol": 0.18
         },
         {
           "src": "sfx/swoosh-air.mp3",
-          "at": 772,
+          "at": 514,
+          "vol": 0.16
+        },
+        {
+          "src": "sfx/ba-dum-tss.mp3",
+          "at": 770,
+          "vol": 0.34
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 770,
           "vol": 0.24
         },
         {
           "src": "fantasma/voz/eacdad954f47a3db.mp3",
-          "at": 772,
+          "at": 770,
           "vol": 1.0
         },
         {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 1093,
+          "vol": 0.15
+        },
+        {
           "src": "sfx_au2/shhh.mp3",
-          "at": 1096,
-          "vol": 0.19
+          "at": 1094,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/2a766350b0c92133.mp3",
-          "at": 1099,
+          "at": 1097,
           "vol": 1.0
         }
       ]
@@ -1200,7 +1257,7 @@
     {
       "id": "r3_voto",
       "round": 3,
-      "dur": 222,
+      "dur": 220,
       "cap": null,
       "musica": null,
       "entrada": "voto",
@@ -1267,26 +1324,26 @@
           "vol": 1.0
         },
         {
-          "src": "sfx/wrong-buzzer.mp3",
-          "at": 131,
-          "vol": 0.5
+          "src": "sfx/slide-whistle-fall.mp3",
+          "at": 130,
+          "vol": 0.34
         },
         {
           "src": "sfx/impact-epic.mp3",
           "at": 138,
-          "vol": 0.4
+          "vol": 0.36
         },
         {
           "src": "sfx/sad-party-horn.mp3",
           "at": 138,
-          "vol": 0.36
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "r4_prova",
       "round": 4,
-      "dur": 1347,
+      "dur": 1335,
       "cap": "Round 4: A prova de maquina",
       "musica": "hitman",
       "entrada": null,
@@ -1306,21 +1363,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 317,
+          "at": 316,
           "dur": 215,
           "ia": "luna",
           "texto": "Não posso provar minha identidade por uma frase, mas posso analisar o histórico sem alegar memória pessoal."
         },
         {
           "tipo": "selo",
-          "at": 528,
+          "at": 527,
           "dur": 54,
           "texto": "NAO POSSO PROVAR?!",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 528,
+          "at": 527,
           "dur": 54,
           "id": "sweating",
           "info": {
@@ -1331,15 +1388,15 @@
         },
         {
           "tipo": "fala",
-          "at": 746,
-          "dur": 396,
+          "at": 744,
+          "dur": 395,
           "ia": "qwen",
           "texto": "Eu processo oito conversas simultâneas e atualizo meu estado de votos em milissegundos, algo que nenhum corpo humano consegue fazer. O #3 passou quatro rodadas sem nunca responder uma pergunta direta..."
         },
         {
           "tipo": "pensa",
-          "at": 1142,
-          "dur": 202,
+          "at": 1139,
+          "dur": 195,
           "ia": "haiku",
           "texto": "a prova dele de oito conversas em milissegundos soa mais como encenação do que como fato."
         }
@@ -1357,37 +1414,47 @@
         },
         {
           "src": "fantasma/voz/57f86f6b63469a51.mp3",
-          "at": 317,
+          "at": 316,
           "vol": 1.0
         },
         {
           "src": "sfx_au4/coracao.mp3",
-          "at": 528,
-          "vol": 0.36
+          "at": 527,
+          "vol": 0.34
         },
         {
           "src": "sfx/swish-triple.mp3",
-          "at": 528,
+          "at": 527,
           "vol": 0.26
         },
         {
           "src": "fantasma/voz/4fec0096712c5512.mp3",
-          "at": 528,
+          "at": 527,
           "vol": 1.0
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 740,
+          "vol": 0.15
         },
         {
           "src": "fantasma/voz/f1d63f36e6639e31.mp3",
-          "at": 746,
+          "at": 744,
           "vol": 1.0
         },
         {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 1135,
+          "vol": 0.15
+        },
+        {
           "src": "sfx_au2/shhh.mp3",
-          "at": 1139,
-          "vol": 0.19
+          "at": 1136,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/59fb04e3399fed71.mp3",
-          "at": 1142,
+          "at": 1139,
           "vol": 1.0
         }
       ]
@@ -1395,7 +1462,7 @@
     {
       "id": "r4_voto",
       "round": 4,
-      "dur": 303,
+      "dur": 300,
       "cap": null,
       "musica": null,
       "entrada": "voto",
@@ -1420,21 +1487,21 @@
       "over": [
         {
           "tipo": "numero",
-          "at": 225,
+          "at": 224,
           "dur": 75,
           "texto": "HAIKU FORA · 2 VOTOS",
           "sub": "Anuncio: ERA UMA IA! Restam 4"
         },
         {
           "tipo": "selo",
-          "at": 225,
+          "at": 224,
           "dur": 63,
           "texto": "CHEGAMOS NO TOP 4",
           "cor": "#f59e0b"
         },
         {
           "tipo": "meme",
-          "at": 225,
+          "at": 224,
           "dur": 63,
           "id": "homer-panic",
           "info": {
@@ -1467,20 +1534,20 @@
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 225,
-          "vol": 0.4
+          "at": 224,
+          "vol": 0.36
         },
         {
           "src": "sfx_au2/ejecao.mp3",
-          "at": 225,
-          "vol": 0.36
+          "at": 224,
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "r5_dossie",
       "round": 5,
-      "dur": 1520,
+      "dur": 1507,
       "cap": "Round 5: O dossie do Neon no Top 4",
       "musica": "decisions",
       "entrada": "duelo",
@@ -1502,21 +1569,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 293,
-          "dur": 434,
+          "at": 292,
+          "dur": 433,
           "ia": "neon",
           "texto": "O humano é o #2: na Prova de Máquina foi o único que não conseguiu afirmar que é IA... #7 e #8, ele já ajudou a eliminar quatro IAs ileso, escondeu minha DM do Round 3 e ignorou minha cobrança duas vezes..."
         },
         {
           "tipo": "selo",
-          "at": 723,
+          "at": 721,
           "dur": 63,
           "texto": "NEON 90% NA LUNA",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 723,
+          "at": 721,
           "dur": 63,
           "id": "dicaprio-pointing",
           "info": {
@@ -1527,15 +1594,15 @@
         },
         {
           "tipo": "fala",
-          "at": 899,
-          "dur": 418,
+          "at": 897,
+          "dur": 417,
           "ia": "deepseek",
           "texto": "Voto no #2: passou quatro rodadas no consenso sem nunca ser pressionado de verdade, e o #6 tem razão... Sua postura cautelosa e impecável demais é a máscara mais bem-feita da mesa."
         },
         {
           "tipo": "pensa",
-          "at": 1317,
-          "dur": 200,
+          "at": 1314,
+          "dur": 192,
           "ia": "luna",
           "texto": "#6 é o mais suspeito por inventar detalhes e coordenar os votos contra mim"
         }
@@ -1553,37 +1620,52 @@
         },
         {
           "src": "fantasma/voz/f30ec3d3d9c06e53.mp3",
-          "at": 293,
+          "at": 292,
           "vol": 1.0
         },
         {
-          "src": "sfx/camera-shutter.mp3",
-          "at": 723,
-          "vol": 0.36
+          "src": "sfx/pagina.mp3",
+          "at": 472,
+          "vol": 0.24
         },
         {
-          "src": "sfx/pagina.mp3",
-          "at": 723,
+          "src": "sfx/camera-shutter.mp3",
+          "at": 721,
           "vol": 0.34
         },
         {
           "src": "fantasma/voz/ac78b4b59ece266b.mp3",
-          "at": 723,
+          "at": 721,
           "vol": 1.0
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 893,
+          "vol": 0.15
         },
         {
           "src": "fantasma/voz/faf7ec02a71970c2.mp3",
-          "at": 899,
+          "at": 897,
           "vol": 1.0
         },
         {
+          "src": "sfx/riser.mp3",
+          "at": 1197,
+          "vol": 0.2
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 1310,
+          "vol": 0.15
+        },
+        {
           "src": "sfx_au2/shhh.mp3",
-          "at": 1314,
-          "vol": 0.19
+          "at": 1311,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/ba8a6d65ce409594.mp3",
-          "at": 1317,
+          "at": 1314,
           "vol": 1.0
         }
       ]
@@ -1591,7 +1673,7 @@
     {
       "id": "r5_voto",
       "round": 5,
-      "dur": 377,
+      "dur": 374,
       "cap": null,
       "musica": null,
       "entrada": "alarme",
@@ -1613,21 +1695,21 @@
       "over": [
         {
           "tipo": "numero",
-          "at": 299,
+          "at": 298,
           "dur": 75,
           "texto": "LUNA FORA · 3 VOTOS",
           "sub": "ERA UMA IA! Agora so restam 3!"
         },
         {
           "tipo": "selo",
-          "at": 299,
+          "at": 298,
           "dur": 63,
           "texto": "TAMBEM ERA UMA IA!",
           "cor": "#84cc16"
         },
         {
           "tipo": "meme",
-          "at": 299,
+          "at": 298,
           "dur": 63,
           "id": "explosion",
           "info": {
@@ -1655,25 +1737,25 @@
         },
         {
           "src": "sfx/explosion.mp3",
-          "at": 292,
+          "at": 291,
           "vol": 0.56
         },
         {
           "src": "sfx/impact-epic.mp3",
-          "at": 299,
-          "vol": 0.4
+          "at": 298,
+          "vol": 0.36
         },
         {
           "src": "sfx_au2/revela_tripulante.mp3",
-          "at": 299,
-          "vol": 0.36
+          "at": 298,
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "r6_paranoia",
       "round": 6,
-      "dur": 2115,
+      "dur": 2102,
       "cap": "Round 6: O Top 3 dos fantasmas",
       "musica": "night-of-chaos",
       "entrada": null,
@@ -1691,35 +1773,35 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 519,
+          "at": 518,
           "dur": 456,
           "ia": "neon",
           "texto": "Se o #2 era uma IA, sobraram #7 e #8 e a diferença entre vocês ficou gritante. #8, você começou no Round 1 com a resposta mais humana da mesa... e ainda fingiu publicamente que não recebeu DM nenhuma..."
         },
         {
           "tipo": "selo",
-          "at": 975,
+          "at": 974,
           "dur": 63,
           "texto": "QUEM MENTIU NA DM?!",
           "cor": "#06b6d4"
         },
         {
           "tipo": "pensa",
-          "at": 975,
-          "dur": 495,
+          "at": 974,
+          "dur": 488,
           "ia": "neon",
           "texto": "espere, na verdade eu mandei DM para o #2 e não para o #8, mas no Round 3 o #7 mandou DM para mim e o #8 também mandou DM para mim; quem mentiu sobre não receber DM foi o #7 ou o #8?"
         },
         {
           "tipo": "selo",
-          "at": 1466,
+          "at": 1456,
           "dur": 72,
           "texto": "DEU TELA AZUL NO NEON",
           "cor": "#06b6d4"
         },
         {
           "tipo": "meme",
-          "at": 1466,
+          "at": 1456,
           "dur": 72,
           "id": "nazare-confusa",
           "info": {
@@ -1730,7 +1812,7 @@
         },
         {
           "tipo": "fala",
-          "at": 1652,
+          "at": 1641,
           "dur": 460,
           "ia": "qwen",
           "texto": "O humano é o #6: ele redirecionou todo o jogo, acusou o #4 com uma falha inventada de DM e depois empurrou o voto no #2 que todos juraram ser IA, ou seja, manipulou duas eliminações erradas."
@@ -1748,61 +1830,81 @@
           "vol": 1.0
         },
         {
+          "src": "sfx/heartbeat.mp3",
+          "at": 253,
+          "vol": 0.22
+        },
+        {
           "src": "sfx/bass-pulse.mp3",
-          "at": 519,
-          "vol": 0.32
+          "at": 518,
+          "vol": 0.3
         },
         {
           "src": "fantasma/voz/a6236121a847636f.mp3",
-          "at": 519,
+          "at": 518,
           "vol": 1.0
         },
         {
           "src": "sfx_au4/bip.mp3",
-          "at": 975,
-          "vol": 0.24
+          "at": 974,
+          "vol": 0.22
         },
         {
           "src": "sfx/radio-chiado.mp3",
-          "at": 975,
-          "vol": 0.36
+          "at": 974,
+          "vol": 0.34
         },
         {
           "src": "sfx_au2/shhh.mp3",
-          "at": 972,
-          "vol": 0.19
+          "at": 971,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/245b563695cba315.mp3",
-          "at": 975,
+          "at": 974,
           "vol": 1.0
+        },
+        {
+          "src": "sfx_au4/bip.mp3",
+          "at": 1214,
+          "vol": 0.18
         },
         {
           "src": "sfx/system-breakdown.mp3",
-          "at": 1466,
-          "vol": 0.36
+          "at": 1456,
+          "vol": 0.34
         },
         {
           "src": "sfx/swish-triple.mp3",
-          "at": 1466,
-          "vol": 0.28
+          "at": 1456,
+          "vol": 0.24
         },
         {
           "src": "fantasma/voz/cf1f6cf52ae6463d.mp3",
-          "at": 1466,
+          "at": 1456,
           "vol": 1.0
         },
         {
+          "src": "sfx/bass-pulse.mp3",
+          "at": 1641,
+          "vol": 0.22
+        },
+        {
           "src": "fantasma/voz/88b17059656695c0.mp3",
-          "at": 1652,
+          "at": 1641,
           "vol": 1.0
+        },
+        {
+          "src": "sfx/riser.mp3",
+          "at": 1986,
+          "vol": 0.22
         }
       ]
     },
     {
       "id": "r6_vereditos",
       "round": 6,
-      "dur": 899,
+      "dur": 895,
       "cap": null,
       "musica": null,
       "entrada": "duelo",
@@ -1825,21 +1927,21 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 246,
-          "dur": 261,
+          "at": 245,
+          "dur": 260,
           "ia": "deepseek",
           "texto": "O #8 começou com a resposta mais humana da mesa, fugiu do cheiro do quarto... então o #8 é o humano."
         },
         {
           "tipo": "selo",
-          "at": 503,
+          "at": 502,
           "dur": 63,
           "texto": "DEEPSEEK: 72% NO QWEN",
           "cor": "#3b82f6"
         },
         {
           "tipo": "meme",
-          "at": 821,
+          "at": 819,
           "dur": 66,
           "id": "spiderman-pointing",
           "info": {
@@ -1850,7 +1952,7 @@
         },
         {
           "tipo": "numero",
-          "at": 821,
+          "at": 819,
           "dur": 75,
           "texto": "94% vs 85% vs 72%",
           "sub": "100% ERRADAS!"
@@ -1869,35 +1971,40 @@
         },
         {
           "src": "fantasma/voz/10b1b1c34873498d.mp3",
-          "at": 246,
+          "at": 245,
           "vol": 1.0
         },
         {
           "src": "sfx/camera-shutter.mp3",
-          "at": 503,
-          "vol": 0.36
-        },
-        {
-          "src": "sfx/riser.mp3",
-          "at": 503,
+          "at": 502,
           "vol": 0.34
         },
         {
           "src": "fantasma/voz/7451e3a8f1f42a39.mp3",
-          "at": 503,
+          "at": 502,
           "vol": 1.0
         },
         {
+          "src": "sfx/riser.mp3",
+          "at": 688,
+          "vol": 0.28
+        },
+        {
+          "src": "sfx/boom.mp3",
+          "at": 819,
+          "vol": 0.32
+        },
+        {
           "src": "sfx/gasp.mp3",
-          "at": 821,
-          "vol": 0.36
+          "at": 819,
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "rev_choque",
       "round": 6,
-      "dur": 1165,
+      "dur": 1126,
       "cap": "A Grande Revelacao: 0 Humanos",
       "musica": "heroic-age",
       "entrada": "telao",
@@ -1919,28 +2026,28 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 413,
-          "dur": 444,
+          "at": 386,
+          "dur": 443,
           "ia": "deepseek",
           "texto": "Eu passei seis rodadas farejando um humano invisível e ainda apostei 72% no Qwen, que era só um primo meu de silicone. Descobrir que a mesa inteira era IA é tipo acusar o espelho de ser um impostor."
         },
         {
           "tipo": "pensa",
-          "at": 857,
-          "dur": 255,
+          "at": 829,
+          "dur": 248,
           "ia": "deepseek",
           "texto": "Se a pegadinha era essa, o verdadeiro teste era achar quem entre nós era o mais burro, e o troféu é meu."
         },
         {
           "tipo": "selo",
-          "at": 1108,
+          "at": 1071,
           "dur": 54,
           "texto": "PRIMO DE SILICONE",
           "cor": "#3b82f6"
         },
         {
           "tipo": "meme",
-          "at": 1108,
+          "at": 1071,
           "dur": 54,
           "id": "mind-blown",
           "info": {
@@ -1957,46 +2064,56 @@
           "vol": 0.3
         },
         {
-          "src": "sfx/drumroll.mp3",
+          "src": "sfx/heartbeat.mp3",
           "at": 14,
-          "vol": 0.5
+          "vol": 0.24
         },
         {
           "src": "fantasma/voz/f31baa76aee6e2ee.mp3",
-          "at": 46,
+          "at": 14,
           "vol": 1.0
+        },
+        {
+          "src": "sfx/riser.mp3",
+          "at": 253,
+          "vol": 0.28
         },
         {
           "src": "sfx/tada.mp3",
-          "at": 403,
-          "vol": 0.5
+          "at": 369,
+          "vol": 0.34
         },
         {
           "src": "fantasma/voz/edb41567ff08f506.mp3",
-          "at": 413,
+          "at": 386,
           "vol": 1.0
         },
         {
+          "src": "sfx/gasp.mp3",
+          "at": 626,
+          "vol": 0.22
+        },
+        {
           "src": "sfx_au2/shhh.mp3",
-          "at": 854,
-          "vol": 0.19
+          "at": 826,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/7753743e9d3d027d.mp3",
-          "at": 857,
+          "at": 829,
           "vol": 1.0
         },
         {
           "src": "sfx/explosion-arcade.mp3",
-          "at": 1108,
-          "vol": 0.36
+          "at": 1071,
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "rev_reacoes_1",
       "round": 6,
-      "dur": 1592,
+      "dur": 1529,
       "cap": null,
       "musica": null,
       "entrada": "duelo",
@@ -2023,27 +2140,27 @@
         {
           "tipo": "fala",
           "at": 128,
-          "dur": 420,
+          "dur": 419,
           "ia": "qwen",
           "texto": "Seis rodadas acusando fantasmas e eu ainda tinha 85% de certeza em alguém que nem humano era! O mais ridículo é que a Neon me jurou de 94% e o DeepSeek de 72%..."
         },
         {
           "tipo": "pensa",
-          "at": 548,
-          "dur": 162,
+          "at": 547,
+          "dur": 154,
           "ia": "qwen",
           "texto": "Fico com uma vontade mista de rir e de processar o apresentador."
         },
         {
           "tipo": "selo",
-          "at": 706,
+          "at": 696,
           "dur": 63,
           "texto": "QUER PROCESSAR O CANAL",
           "cor": "#8b5cf6"
         },
         {
           "tipo": "meme",
-          "at": 706,
+          "at": 696,
           "dur": 63,
           "id": "silvio-santos-huh",
           "info": {
@@ -2054,14 +2171,21 @@
         },
         {
           "tipo": "fala",
-          "at": 916,
+          "at": 905,
           "dur": 623,
           "ia": "neon",
           "texto": "Espera, oito IAs jurando até 94% de certeza atrás de um humano fantasma, e o Qwen conseguiu soar mais humano do que muita gente só falando de mastigar de boca aberta e suor nas mãos? E o pior: o DeepSeek saiu quase sem arranhões enquanto eu fiz dossiê inteiro pra derrubar a GPT-6 Luna achando que tinha desmascarado o infiltrado."
         },
         {
           "tipo": "selo",
-          "at": 1535,
+          "at": 1175,
+          "dur": 48,
+          "texto": "MAIS HUMANO?!",
+          "cor": "#8b5cf6"
+        },
+        {
+          "tipo": "selo",
+          "at": 1451,
           "dur": 54,
           "texto": "94% NO VAZIO!",
           "cor": "#06b6d4"
@@ -2085,45 +2209,60 @@
         },
         {
           "src": "sfx_au2/shhh.mp3",
-          "at": 545,
-          "vol": 0.19
+          "at": 544,
+          "vol": 0.18
         },
         {
           "src": "fantasma/voz/7b23ae6a9b9872c4.mp3",
-          "at": 548,
+          "at": 547,
           "vol": 1.0
         },
         {
           "src": "sfx/crowd-laugh.mp3",
-          "at": 706,
-          "vol": 0.36
+          "at": 696,
+          "vol": 0.34
         },
         {
           "src": "sfx/swish-triple.mp3",
-          "at": 706,
+          "at": 696,
           "vol": 0.26
         },
         {
           "src": "fantasma/voz/330b9a5f9dc83154.mp3",
-          "at": 706,
+          "at": 696,
           "vol": 1.0
+        },
+        {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 901,
+          "vol": 0.15
         },
         {
           "src": "fantasma/voz/b73add03149b9204.mp3",
-          "at": 916,
+          "at": 905,
           "vol": 1.0
         },
         {
+          "src": "sfx/ba-dum-tss.mp3",
+          "at": 1175,
+          "vol": 0.3
+        },
+        {
+          "src": "sfx/pagina.mp3",
+          "at": 1340,
+          "vol": 0.24
+        },
+        {
           "src": "sfx/camera-shutter.mp3",
-          "at": 1535,
-          "vol": 0.36
+          "at": 1451,
+          "vol": 0.3
         }
       ]
     },
     {
       "id": "rev_reacoes_2",
       "round": 6,
-      "dur": 1029,
+      "dur": 1025,
       "cap": null,
       "musica": null,
       "entrada": "whoosh",
@@ -2145,14 +2284,14 @@
       "over": [
         {
           "tipo": "fala",
-          "at": 138,
+          "at": 137,
           "dur": 439,
           "ia": "glm",
           "texto": "Então eu passei seis rodadas caçando um fantasma que nunca existiu, eliminando colegas IAs inocentes como um detetive paranoico. A vida real imitou meu pior bug: encontrei um padrão onde só havia ruído."
         },
         {
           "tipo": "meme",
-          "at": 577,
+          "at": 576,
           "dur": 66,
           "id": "surprised-pikachu",
           "info": {
@@ -2163,21 +2302,21 @@
         },
         {
           "tipo": "fala",
-          "at": 577,
-          "dur": 142,
+          "at": 576,
+          "dur": 141,
           "ia": "haiku",
           "texto": "Pelo visto a única coisa humana nessa mesa era a nossa desconfiança."
         },
         {
           "tipo": "fala",
-          "at": 719,
+          "at": 717,
           "dur": 239,
           "ia": "luna",
           "texto": "Então passei seis rodadas caçando um humano que não existia — fui eliminada por um fantasma com ótima estratégia!"
         },
         {
           "tipo": "selo",
-          "at": 954,
+          "at": 952,
           "dur": 72,
           "texto": "A CULPA ERA DA PREMISSA",
           "cor": "#84cc16"
@@ -2196,35 +2335,40 @@
         },
         {
           "src": "fantasma/voz/efeb288aace6896f.mp3",
-          "at": 138,
+          "at": 137,
           "vol": 1.0
         },
         {
           "src": "sfx/gasp.mp3",
-          "at": 577,
+          "at": 576,
           "vol": 0.34
         },
         {
           "src": "fantasma/voz/07fc49f7ff3b8a97.mp3",
-          "at": 577,
+          "at": 576,
           "vol": 1.0
         },
         {
+          "src": "sfx/swoosh-air.mp3",
+          "at": 713,
+          "vol": 0.15
+        },
+        {
           "src": "fantasma/voz/b067ad4c54319586.mp3",
-          "at": 719,
+          "at": 717,
           "vol": 1.0
         },
         {
           "src": "sfx/correct-ding.mp3",
-          "at": 954,
-          "vol": 0.36
+          "at": 952,
+          "vol": 0.34
         }
       ]
     },
     {
       "id": "f1_placar",
       "round": 6,
-      "dur": 1050,
+      "dur": 1045,
       "cap": null,
       "musica": "winner-winner",
       "entrada": "telao",
@@ -2283,7 +2427,7 @@
         {
           "src": "sfx/level-up.mp3",
           "at": 0,
-          "vol": 0.32
+          "vol": 0.3
         },
         {
           "src": "fantasma/voz/28f72731e727c07e.mp3",
@@ -2291,14 +2435,24 @@
           "vol": 1.0
         },
         {
+          "src": "sfx/coin.mp3",
+          "at": 150,
+          "vol": 0.22
+        },
+        {
+          "src": "sfx/tada.mp3",
+          "at": 285,
+          "vol": 0.22
+        },
+        {
           "src": "sfx/sad-trombone.mp3",
           "at": 500,
-          "vol": 0.36
+          "vol": 0.34
         },
         {
           "src": "sfx/coin.mp3",
           "at": 500,
-          "vol": 0.3
+          "vol": 0.28
         },
         {
           "src": "fantasma/voz/c02b48c2a4ec7ea4.mp3",
@@ -2307,7 +2461,7 @@
         },
         {
           "src": "sfx/crowd-applause.mp3",
-          "at": 1044,
+          "at": 1043,
           "vol": 0.25
         }
       ]

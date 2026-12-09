@@ -10,6 +10,7 @@ import {
   CONTORNO,
   ELENCO_FANTASMA,
   type ElencoIA,
+  extrairAlvoCadeira,
   FONTE,
   FONTE_COMIC,
   FONTE_MONO,
@@ -18,6 +19,17 @@ import {
   type OverFantasma,
   type VisualFantasma,
 } from './tipos';
+
+const IconeTrofeuSvg: React.FC<{cor?: string; size?: number}> = ({cor = '#fde047', size = 24}) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+    <path d="M4 22h16" />
+    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22" />
+    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22" />
+    <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+  </svg>
+);
 
 const IconeOlhoSvg: React.FC<{cor?: string; size?: number}> = ({cor = '#fde047', size = 20}) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={cor} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -231,22 +243,21 @@ function renderTextoDestacado(
     if (!tok.trim()) return tok;
     cont += 1;
     const visivel = cont <= limite;
-    const baseStyle: React.CSSProperties = {
-      opacity: visivel ? 1 : 0.14,
-      transition: 'none',
-    };
+    const baseStyle: React.CSSProperties = visivel
+      ? {opacity: 1}
+      : {opacity: 0.42, color: '#cbd5e1', WebkitTextStroke: '0px transparent'};
     const mCad = tok.match(/^#([1-8])([,.:;!?]*)$/);
     if (mCad) {
       const iaAlvo = getIAPorCadeira(Number(mCad[1]), elencoMap);
       return (
-        <span key={i} style={{...baseStyle, color: iaAlvo.cor, fontWeight: 900}}>
+        <span key={i} style={{...baseStyle, color: visivel ? iaAlvo.cor : '#cbd5e1', fontWeight: 900}}>
           {tok}
         </span>
       );
     }
     if (/^\d+%[,.:;!?]*$/.test(tok)) {
       return (
-        <span key={i} style={{...baseStyle, color: '#fde047', fontWeight: 900}}>
+        <span key={i} style={{...baseStyle, color: visivel ? '#fde047' : '#cbd5e1', fontWeight: 900}}>
           {tok}
         </span>
       );
@@ -376,6 +387,10 @@ export const BalaoFantasma: React.FC<{
         >
           {renderTextoDestacado(over.texto, progPalavras, elencoMap)}
         </div>
+        {/* Barra de progresso discreta na base do balao */}
+        <div style={{marginTop: 10, height: 3, width: '100%', borderRadius: 3, background: 'rgba(255,255,255,0.12)', overflow: 'hidden'}}>
+          <div style={{height: '100%', width: `${Math.min(100, Math.round((idade / Math.max(1, over.dur)) * 100))}%`, background: bordaCor}} />
+        </div>
       </div>
     </div>
   );
@@ -399,14 +414,22 @@ export const MiniRadarMesa: React.FC<{
   } else if ('foco' in visual && visual.foco) {
     falanteCad = getIA(visual.foco, elencoMap).cadeira;
   }
-  const alvoCad =
+  const alvoFallback =
     visual.tipo === 'voto3d'
       ? visual.eliminado
       : 'acusado' in visual && visual.acusado
       ? visual.acusado
       : balaoAtivo?.tipo === 'dm'
       ? getIA(balaoAtivo.para, elencoMap).cadeira
+      : visual.tipo === 'duelo3d' && falanteCad != null
+      ? (getIA(visual.esq, elencoMap).cadeira === falanteCad ? getIA(visual.dir, elencoMap).cadeira : getIA(visual.esq, elencoMap).cadeira)
       : null;
+  const alvoCad =
+    visual.tipo === 'voto3d'
+      ? visual.eliminado
+      : balaoAtivo?.tipo === 'dm'
+      ? getIA(balaoAtivo.para, elencoMap).cadeira
+      : extrairAlvoCadeira(balaoAtivo?.texto, falanteCad, vivosSet, alvoFallback);
 
   const toXY = (cad: number) => {
     const p = cadeiraPosicao(cad, 31);
@@ -468,11 +491,12 @@ export const MiniRadarMesa: React.FC<{
   );
 };
 
-// Selo em destaque (canto superior esquerdo)
+// Selo em destaque (canto superior esquerdo; desce para top 235 se NumeroFantasma estiver ativo no centro-topo)
 export const SeloFantasma: React.FC<{
   over: Extract<OverFantasma, {tipo: 'selo'}>;
   f: number;
-}> = ({over, f}) => {
+  abaixoDoNumero?: boolean;
+}> = ({over, f, abaixoDoNumero = false}) => {
   const {fps} = useVideoConfig();
   const idade = f - over.at;
   if (idade < 0 || idade >= over.dur) return null;
@@ -482,7 +506,7 @@ export const SeloFantasma: React.FC<{
     <div
       style={{
         position: 'absolute',
-        top: 112,
+        top: abaixoDoNumero ? 235 : 112,
         left: 36,
         zIndex: 48,
         opacity: sai,
@@ -755,14 +779,17 @@ export const TelaPlacarFantasma: React.FC<{
         const sc = spring({frame: f - idx * 4, fps, config: {damping: 13, stiffness: 170}});
         const emFoco = ativoIdx === idx;
         const dim = ativoIdx >= 0 && !emFoco ? 0.72 : 1;
+        const sheenPos = ((f * 2.2 + idx * 40) % 240) - 70;
         return (
           <div
             key={idx}
             style={{
+              position: 'relative',
+              overflow: 'hidden',
               borderRadius: 22,
               padding: '20px 26px',
               background: emFoco
-                ? `linear-gradient(155deg, ${ia.cor}33, rgba(8,12,26,0.96))`
+                ? `linear-gradient(155deg, ${ia.cor}36, rgba(8,12,26,0.96))`
                 : 'linear-gradient(155deg, rgba(16,24,48,0.95), rgba(8,12,26,0.96))',
               border: emFoco ? '4.5px solid #fde047' : `4px solid ${ia.cor}`,
               boxShadow: emFoco ? `0 0 38px ${ia.cor}aa` : `0 12px 34px rgba(0,0,0,0.65), 0 0 20px ${ia.cor}33`,
@@ -770,8 +797,27 @@ export const TelaPlacarFantasma: React.FC<{
               opacity: dim,
             }}
           >
-            <div style={{fontFamily: FONTE_COMIC, fontSize: 34, color: '#fde047', letterSpacing: 1.5, ...CONTORNO(3.5)}}>
-              {p.titulo}
+            {emFoco && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  left: `${sheenPos}%`,
+                  width: '45%',
+                  background: 'linear-gradient(115deg, transparent, rgba(255,255,255,0.14), transparent)',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10}}>
+              <div style={{fontFamily: FONTE_COMIC, fontSize: 34, color: '#fde047', letterSpacing: 1.5, ...CONTORNO(3.5)}}>
+                {p.titulo}
+              </div>
+              <div style={{display: 'flex', alignItems: 'center', gap: 6, padding: '3px 10px', borderRadius: 10, background: 'rgba(253,224,71,0.14)', border: '1.5px solid rgba(253,224,71,0.55)'}}>
+                <IconeTrofeuSvg cor="#fde047" size={20} />
+                <span style={{fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 16, color: '#fde047'}}>{`#${idx + 1}`}</span>
+              </div>
             </div>
             <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 29, color: ia.cor, marginTop: 4, ...CONTORNO(3)}}>
               {`#${ia.cadeira} ${ia.apelido.toUpperCase()} (${ia.modelo})`}

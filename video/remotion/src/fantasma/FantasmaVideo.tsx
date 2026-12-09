@@ -157,19 +157,30 @@ const TransicaoEntrada: React.FC<{entrada?: string | null; f: number}> = ({entra
   );
 };
 
-// Camada de pos-efeito 2D leve (letterbox + vinheta cromatica + scanlines em pensa/dm)
+// Camada de pos-efeito 2D leve (vinheta global, letterbox, scanlines em pensa/dm e micro-flash de impacto)
 const PosEfeito2D: React.FC<{
   visualTipo: CenaFantasma['visual']['tipo'];
   balaoTipo?: 'fala' | 'pensa' | 'dm' | null;
   cenaId: string;
-}> = ({visualTipo, balaoTipo, cenaId}) => {
+  flashOp?: number;
+}> = ({visualTipo, balaoTipo, cenaId, flashOp = 0}) => {
   const temLetterbox =
     cenaId === 'a1_climax' || visualTipo === 'duelo3d' || visualTipo === 'voto3d' || visualTipo === 'revelacao3d';
   const ehPensa = balaoTipo === 'pensa';
   const ehDm = balaoTipo === 'dm' || visualTipo === 'dm3d';
+  const eh3D = visualTipo !== 'comentarios' && visualTipo !== 'elenco' && visualTipo !== 'placar';
 
   return (
     <AbsoluteFill style={{pointerEvents: 'none', zIndex: 28}}>
+      {eh3D && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'radial-gradient(circle at 50% 48%, transparent 56%, rgba(2, 4, 12, 0.42) 100%)',
+          }}
+        />
+      )}
       {temLetterbox && (
         <>
           <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 14, background: 'rgba(2, 4, 12, 0.92)'}} />
@@ -204,6 +215,9 @@ const PosEfeito2D: React.FC<{
           }}
         />
       )}
+      {flashOp > 0.01 && (
+        <div style={{position: 'absolute', inset: 0, background: visualTipo === 'voto3d' ? '#fca5a5' : '#e0f2fe', opacity: flashOp}} />
+      )}
     </AbsoluteFill>
   );
 };
@@ -223,10 +237,11 @@ const CenaFantasmaView: React.FC<{
   const numeroAtivo = ultimoAtivo<Extract<OverFantasma, {tipo: 'numero'}>>(over, f, ['numero']);
   const memeAtivo = ultimoAtivo<Extract<OverFantasma, {tipo: 'meme'}>>(over, f, ['meme']);
 
-  // Soco (zoom punch) + Tremor 2D reativo no container nos impactos (numero/selo/voto)
+  // Soco (zoom punch) + Tremor 2D + Micro-flash rapido nos impactos (numero/selo)
   let soco = 0;
   let tx = 0;
   let ty = 0;
+  let flashOp = 0;
   for (const o of over) {
     if (o.tipo === 'numero' || o.tipo === 'selo') {
       const dt = f - o.at;
@@ -236,6 +251,9 @@ const CenaFantasmaView: React.FC<{
         soco = Math.max(soco, (o.tipo === 'numero' ? 0.024 : 0.012) * decay);
         tx += Math.sin(dt * 2.4) * amp * decay;
         ty += Math.cos(dt * 3.1) * amp * 0.7 * decay;
+      }
+      if (dt >= 0 && dt < 4) {
+        flashOp = Math.max(flashOp, (o.tipo === 'numero' ? 0.22 : 0.12) * (1 - dt / 4));
       }
     }
   }
@@ -250,7 +268,7 @@ const CenaFantasmaView: React.FC<{
       }}
     >
       {/* Pos-efeito 2D cinemático (zIndex 28) */}
-      <PosEfeito2D visualTipo={v.tipo} balaoTipo={balaoAtivo?.tipo ?? null} cenaId={c.id} />
+      <PosEfeito2D visualTipo={v.tipo} balaoTipo={balaoAtivo?.tipo ?? null} cenaId={c.id} flashOp={flashOp} />
 
       {/* Telas especiais em cima do 3D */}
       {v.tipo === 'comentarios' && <AU2Comentarios comentarios={v.comentarios} embutido />}
@@ -266,7 +284,7 @@ const CenaFantasmaView: React.FC<{
 
       {/* Overlays seguros + Mini-radar tatico */}
       {memeAtivo && <MemeSafeFantasma over={memeAtivo} f={f} />}
-      {seloAtivo && <SeloFantasma over={seloAtivo} f={f} />}
+      {seloAtivo && <SeloFantasma over={seloAtivo} f={f} abaixoDoNumero={Boolean(numeroAtivo)} />}
       {numeroAtivo && <NumeroFantasma over={numeroAtivo} f={f} />}
       <MiniRadarMesa visual={v} balaoAtivo={balaoAtivo} f={f} elencoMap={elencoMap} />
       {balaoAtivo && <BalaoFantasma over={balaoAtivo} f={f} elencoMap={elencoMap} />}

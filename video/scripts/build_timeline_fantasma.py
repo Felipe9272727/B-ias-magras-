@@ -249,36 +249,52 @@ def main():
 
         ent = c.get('entrada')
         vis_tipo = (c.get('visual') or {}).get('tipo')
+        sfx_ats = []
         if ent and ent in ENTRADA_SFX:
             snome, svol = ENTRADA_SFX[ent]
             audio.append(dict(src=sfx(snome), at=0, vol=svol))
+            sfx_ats.append(0)
         if c.get('cap'):
             if not ent:
                 audio.append(dict(src=sfx('whoosh'), at=0, vol=0.28))
+                sfx_ats.append(0)
             t += 0.45
         elif not ent and ult_visual_tipo and vis_tipo != ult_visual_tipo:
             audio.append(dict(src=sfx('swoosh-air'), at=0, vol=0.22))
+            sfx_ats.append(0)
         ult_visual_tipo = vis_tipo
 
         itens = c['itens']
         sfx_explicito_idxs = {idx for idx, item in enumerate(itens) if item[0] == 's'}
+        ult_fala_t = 0.0
+        ult_falante = None
+
+        def _add_sfx(snome, at_s, svol):
+            audio.append(dict(src=sfx(snome), at=at_s, vol=svol))
+            sfx_ats.append(at_s)
 
         for idx, it in enumerate(itens):
             k = it[0]
-            if k not in ('s', 'p'):
+            if k not in ('s', 'p', 'em'):
                 ult = k if k != 'meme' else ult
 
             if k == 'n':
                 at_fr = round(t * FPS)
+                ult_fala_t = t
                 src, d = tts(it[1], NARRADOR)
                 if src:
                     audio.append(dict(src=src, at=at_fr, vol=1.0))
-                t += d + 0.12
+                t += d + 0.10
 
             elif k in ('fala', 'pensa'):
                 ia_id = it[1]
                 texto = it[2]
                 at_fr = round(t * FPS)
+                ult_fala_t = t
+                if ult_falante is not None and ia_id != ult_falante:
+                    if not any(abs(s_at - at_fr) <= 9 for s_at in sfx_ats):
+                        _add_sfx('swoosh-air', max(0, at_fr - 4), 0.15)
+                ult_falante = ia_id
                 for ant in reversed(over):
                     if ant['tipo'] in ('fala', 'pensa', 'dm'):
                         if ant['at'] + ant['dur'] > at_fr:
@@ -286,28 +302,38 @@ def main():
                         break
                 src, d = tts(texto, VOZES_IA[ia_id], eco=(k == 'pensa'))
                 if k == 'pensa':
-                    audio.append(dict(src=sfx('sfx_au2/shhh'), at=max(0, at_fr - 3), vol=0.19))
+                    _add_sfx('sfx_au2/shhh', max(0, at_fr - 3), 0.18)
                 if src:
                     audio.append(dict(src=src, at=at_fr, vol=1.0))
-                dur_fr = round((d + 0.30) * FPS)
+                if k == 'pensa':
+                    # pensa ja inclui apad=pad_dur=0.35 no MP3
+                    dur_fr = round((d + 0.04) * FPS)
+                    t += max(0.4, d - 0.14)
+                else:
+                    dur_fr = round((d + 0.28) * FPS)
+                    t += d + 0.14
                 over.append(dict(tipo=k, at=at_fr, dur=dur_fr, ia=ia_id, texto=texto))
-                t += d + 0.16
 
             elif k == 'dm':
                 de_id, para_id, texto = it[1], it[2], it[3]
                 at_fr = round(t * FPS)
+                ult_fala_t = t
+                if ult_falante is not None and de_id != ult_falante:
+                    if not any(abs(s_at - at_fr) <= 9 for s_at in sfx_ats):
+                        _add_sfx('swoosh-air', max(0, at_fr - 4), 0.14)
+                ult_falante = de_id
                 for ant in reversed(over):
                     if ant['tipo'] in ('fala', 'pensa', 'dm'):
                         if ant['at'] + ant['dur'] > at_fr:
                             ant['dur'] = max(1, at_fr - ant['at'])
                         break
-                audio.append(dict(src=sfx('notification-pop'), at=at_fr, vol=0.45))
+                _add_sfx('sfx_au2/chat' if de_id == 'deepseek' else 'notification-pop', at_fr, 0.34)
                 src, d = tts(texto, VOZES_IA[de_id], eco=True)
                 if src:
                     audio.append(dict(src=src, at=at_fr, vol=1.0))
-                dur_fr = round((d + 0.5) * FPS)
+                dur_fr = round((d + 0.04) * FPS)
                 over.append(dict(tipo='dm', at=at_fr, dur=dur_fr, de=de_id, para=para_id, texto=texto))
-                t += d + 0.25
+                t += max(0.4, d - 0.08)
 
             elif k == 'selo':
                 dur_fr = dur_selo_frames(it[1])
@@ -318,7 +344,7 @@ def main():
                 ultimo_selo = selo_obj
                 selo_sfx = it[3] if len(it) > 3 and it[3] else 'pop'
                 if selo_sfx != 'none':
-                    audio.append(dict(src=sfx(selo_sfx), at=at_fr, vol=0.36))
+                    _add_sfx(selo_sfx, at_fr, 0.34)
 
             elif k == 'meme':
                 memes_count += 1
@@ -355,14 +381,41 @@ def main():
                     for j in range(len(itens))
                 )
                 if not viz_tem_sfx:
-                    audio.append(dict(src=sfx('impact-epic'), at=at_fr, vol=0.40))
+                    _add_sfx('impact-epic', at_fr, 0.36)
+
+            elif k == 'em':
+                # Micro-punch nao bloqueante ancorado ao inicio da fala/narracao imediatamente anterior
+                at_em_fr = max(0, round((ult_fala_t + float(it[1])) * FPS))
+                sub = it[2]
+                sk = sub[0]
+                if sk == 's':
+                    _add_sfx(sub[1], at_em_fr, float(sub[2]) if len(sub) > 2 else 0.30)
+                elif sk == 'selo':
+                    dur_e = dur_selo_frames(sub[1])
+                    at_se = max(at_em_fr, fim_selo_fr)
+                    fim_selo_fr = at_se + dur_e
+                    se_obj = dict(tipo='selo', at=at_se, dur=dur_e, texto=sub[1], cor=sub[2])
+                    over.append(se_obj)
+                    ultimo_selo = se_obj
+                    ss = sub[3] if len(sub) > 3 and sub[3] else 'pop'
+                    if ss != 'none':
+                        _add_sfx(ss, at_se, 0.30)
+                elif sk == 'meme':
+                    memes_count += 1
+                    m = MEMES[sub[1]]
+                    over.append(dict(
+                        tipo='meme', at=at_em_fr, dur=66, id=sub[1],
+                        info=dict(file=Path(m['file_gif']).name, width=m['width'], height=m['height']),
+                    ))
+                elif sk == 'numero':
+                    over.append(dict(
+                        tipo='numero', at=at_em_fr, dur=75, texto=sub[1],
+                        sub=sub[2] if len(sub) > 2 else None,
+                    ))
+                    _add_sfx('impact-epic', at_em_fr, 0.34)
 
             elif k == 's':
-                audio.append(dict(
-                    src=sfx(it[1]),
-                    at=round(t * FPS),
-                    vol=float(it[2]) if len(it) > 2 else 0.5,
-                ))
+                _add_sfx(it[1], round(t * FPS), float(it[2]) if len(it) > 2 else 0.5)
 
             elif k == 'p':
                 t += float(it[1])
@@ -372,7 +425,7 @@ def main():
 
         cursor_audio = round(t * FPS)
         max_over_fim = max((o['at'] + o['dur'] for o in over), default=0)
-        dur_cena = max(45, cursor_audio + 6, max_over_fim + 3)
+        dur_cena = max(45, cursor_audio + 2, max_over_fim + 1)
         for o in over:
             if o['at'] + o['dur'] > dur_cena:
                 overlays_cortados += 1

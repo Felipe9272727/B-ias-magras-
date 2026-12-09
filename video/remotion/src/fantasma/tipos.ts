@@ -136,3 +136,25 @@ export function cadeiraPosicao(cadeira: number, raio = 5.2): {x: number; z: numb
   const rotY = Math.atan2(-x, -z);
   return {x, z, rotY};
 }
+
+// Extrai dinamicamente a primeira cadeira #1..#8 viva != falante citada no texto
+export function extrairAlvoCadeira(
+  texto: string | undefined | null,
+  falanteCad: number | null,
+  vivos: ReadonlySet<number>,
+  fallback: number | null = null,
+): number | null {
+  if (texto) {
+    const matches = texto.matchAll(/#([1-8])\b/g);
+    for (const m of matches) {
+      const n = Number(m[1]);
+      if (n !== falanteCad && vivos.has(n)) return n;
+    }
+    // Se nao achou vivo diferente, aceita #1..#8 citado diferente (ex: #1 morto na DM do MiMo)
+    for (const m2 of texto.matchAll(/#([1-8])\b/g)) {
+      const n = Number(m2[1]);
+      if (n !== falanteCad) return n;
+    }
+  }
+  return fallback && fallback !== falanteCad ? fallback : null;
+}
