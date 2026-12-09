@@ -330,11 +330,11 @@ function poseSegmentoBruta(
       const dueloVec = new THREE.Vector3(pB.x - pA.x, 0, pB.z - pA.z).normalize();
       const perpBruto = new THREE.Vector3(-dueloVec.z, 0, dueloVec.x);
       baseDir = perpBruto.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.36 + (terceiroInterviu ? 0.25 : 0));
-      camDist = 8.8 - ease * 0.5;
-      extraY = 0.65;
-      fovDuelo = 54 - ease * 3;
-      alvoX = pf.x * (terceiroInterviu ? 0.16 : 0.08);
-      alvoZ = pf.z * (terceiroInterviu ? 0.16 : 0.08);
+      camDist = 9.5 - ease * 0.5;
+      extraY = 1.45;
+      fovDuelo = 56 - ease * 3;
+      alvoX = pf.x * (terceiroInterviu ? 0.12 : 0.04);
+      alvoZ = pf.z * (terceiroInterviu ? 0.12 : 0.04);
     } else if (seg.estilo % 2 === 1 && seg.falanteId) {
       // Plano medio focado no falante ativo (evita estatica de camera no mesmo eixo)
       const normF = new THREE.Vector3(pf.x, 0, pf.z).normalize();
@@ -513,18 +513,17 @@ function poseSegmentoBruta(
       roll: 0.015 * Math.sin(ease * Math.PI),
     };
   }
-  const cadViz = ((focoIA.cadeira + 3) % 8) + 1;
-  const pv = cadeiraPosicao(cadViz, 5.2);
-  const otsDir = new THREE.Vector3(pf.x - pv.x, 0, pf.z - pv.z).normalize();
-  const otsPerp = new THREE.Vector3(-otsDir.z, 0, otsDir.x);
-  const cam = new THREE.Vector3(pv.x, 3.30, pv.z).add(otsDir.multiplyScalar(-2.7 + ease * 0.85)).add(otsPerp.multiplyScalar(0.95));
-  cam.y += handheldY;
+  const cam = norm
+    .clone()
+    .multiplyScalar(-2.9 + ease * 0.85)
+    .add(perp.multiplyScalar(-1.45 + ease * 0.55));
+  cam.y = 3.65 - ease * 0.45 + handheldY;
   cam.x += handheldX;
   return {
     pos: cam,
     alvo: new THREE.Vector3(pf.x * 0.88, 2.06, pf.z * 0.88),
-    fov: 44 - ease * 3,
-    roll: seg.ehPensa ? 0.045 : -0.015,
+    fov: 45 - ease * 3,
+    roll: seg.ehPensa ? 0.042 : -0.015,
   };
 }
 
