@@ -1,0 +1,1 @@
+partida_11_anthropic_via_openrouter.json: descartada. Motivo: Anthropic via OpenRouter (Haiku e Sonnet devem rodar pela assinatura). Também: jogo 1 sem nenhuma eliminação (músicas 3,3,4,3,3,3,3). partida_11_ember_sem_tokens.json: descartada porque o Ember devolvia vazio com max_tokens 700 (raciocínio obrigatório).
