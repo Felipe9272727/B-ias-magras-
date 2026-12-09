@@ -147,9 +147,9 @@ export const Robo3D: React.FC<PropsRobo> = ({
       <mesh position={[0, 0.91, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.74, 0.04, 8, 28]} />
         <meshStandardMaterial
-          color={eliminado ? '#7f1d1d' : cor}
-          emissive={eliminado ? '#7f1d1d' : cor}
-          emissiveIntensity={eliminado ? 0.4 : falando ? 2.2 : 1.0}
+          color={eliminado ? '#991b1b' : cor}
+          emissive={eliminado ? '#991b1b' : cor}
+          emissiveIntensity={eliminado ? 0.65 : falando ? 2.2 : 1.0}
         />
       </mesh>
 
@@ -167,11 +167,11 @@ export const Robo3D: React.FC<PropsRobo> = ({
         <mesh position={[0, 0.55, 0]}>
           <cylinderGeometry args={[0.42, 0.34, 0.86, 16]} />
           <meshStandardMaterial
-            color={eliminado ? '#27272a' : cor}
+            color={eliminado ? '#343442' : cor}
             metalness={0.35}
             roughness={0.38}
-            emissive={eliminado ? '#000000' : corEscura}
-            emissiveIntensity={0.35}
+            emissive={eliminado ? '#1e1b2e' : corEscura}
+            emissiveIntensity={eliminado ? 0.22 : 0.35}
           />
         </mesh>
 
@@ -221,7 +221,13 @@ export const Robo3D: React.FC<PropsRobo> = ({
             >
               <mesh position={[0, -0.22, 0]}>
                 <capsuleGeometry args={[0.11, 0.32, 6, 10]} />
-                <meshStandardMaterial color={eliminado ? '#27272a' : cor} metalness={0.35} roughness={0.42} />
+                <meshStandardMaterial
+                  color={eliminado ? '#343442' : cor}
+                  metalness={0.35}
+                  roughness={0.42}
+                  emissive={eliminado ? '#1e1b2e' : '#000000'}
+                  emissiveIntensity={eliminado ? 0.22 : 0}
+                />
               </mesh>
             </group>
           );
@@ -238,11 +244,11 @@ export const Robo3D: React.FC<PropsRobo> = ({
           <mesh>
             <boxGeometry args={[0.92, 0.68, 0.76]} />
             <meshStandardMaterial
-              color={eliminado ? '#33333b' : cor}
+              color={eliminado ? '#343442' : cor}
               metalness={0.32}
               roughness={0.32}
-              emissive={eliminado ? '#000000' : corEscura}
-              emissiveIntensity={0.3}
+              emissive={eliminado ? '#1e1b2e' : corEscura}
+              emissiveIntensity={eliminado ? 0.22 : 0.3}
             />
           </mesh>
 

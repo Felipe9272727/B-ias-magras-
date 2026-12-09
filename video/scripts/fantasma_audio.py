@@ -55,10 +55,10 @@ for c in tl['cenas']:
         if n <= 0:
             continue
         chunk = s[:n].copy()
-        # Se SFX ultrapassar o fim total do video, aplica fade suave de 80ms em vez de corte seco
-        if len(s) > disp and n > fade_sfx:
-            ramp = np.linspace(1.0, 0.0, fade_sfx, dtype=np.float32)[:, None]
-            chunk[-fade_sfx:] *= ramp
+        if len(s) > disp and n > 0:
+            f_len = min(fade_sfx, n)
+            ramp = np.linspace(1.0, 0.0, f_len, dtype=np.float32)[:, None]
+            chunk[-f_len:] *= ramp
         mix[p:p + n] += chunk
         if src.startswith('fantasma/'):
             voz_chave[p:p + n] += chunk

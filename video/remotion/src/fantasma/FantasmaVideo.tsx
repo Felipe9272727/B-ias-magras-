@@ -277,14 +277,29 @@ const CenaFantasmaView: React.FC<{
 
       {/* HUD de topo + painel duelo */}
       <HudTopoFantasma round={c.round} visual={v} />
-      {v.tipo === 'duelo3d' && <PainelDuelo3D visual={v} elencoMap={elencoMap} oculto={ocultaDuelo} />}
+      {v.tipo === 'duelo3d' && (
+        <PainelDuelo3D
+          visual={v}
+          elencoMap={elencoMap}
+          falanteId={balaoAtivo ? (balaoAtivo.tipo === 'dm' ? balaoAtivo.de : balaoAtivo.ia) : (v.foco ?? null)}
+          f={f}
+          oculto={ocultaDuelo}
+        />
+      )}
 
       {/* Cartao de capitulo */}
       {c.cap && <CartaoCapituloFantasma titulo={c.cap} f={f} />}
 
       {/* Overlays seguros + Mini-radar tatico */}
       {memeAtivo && <MemeSafeFantasma over={memeAtivo} f={f} />}
-      {seloAtivo && <SeloFantasma over={seloAtivo} f={f} abaixoDoNumero={Boolean(numeroAtivo)} />}
+      {seloAtivo && (
+        <SeloFantasma
+          over={seloAtivo}
+          f={f}
+          abaixoDoNumero={Boolean(numeroAtivo)}
+          noRodape={v.tipo === 'elenco' && Boolean(numeroAtivo)}
+        />
+      )}
       {numeroAtivo && <NumeroFantasma over={numeroAtivo} f={f} />}
       <MiniRadarMesa visual={v} balaoAtivo={balaoAtivo} f={f} elencoMap={elencoMap} />
       {balaoAtivo && <BalaoFantasma over={balaoAtivo} f={f} elencoMap={elencoMap} />}

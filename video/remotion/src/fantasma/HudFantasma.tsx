@@ -149,8 +149,10 @@ export const HudTopoFantasma: React.FC<{
 export const PainelDuelo3D: React.FC<{
   visual: Extract<VisualFantasma, {tipo: 'duelo3d'}>;
   elencoMap: Record<string, ElencoIA>;
+  falanteId?: string | null;
+  f?: number;
   oculto?: boolean;
-}> = ({visual, elencoMap, oculto = false}) => {
+}> = ({visual, elencoMap, falanteId = null, f = 0, oculto = false}) => {
   if (oculto) return null;
   const esq = getIA(visual.esq, elencoMap);
   const dir = getIA(visual.dir, elencoMap);
@@ -160,6 +162,21 @@ export const PainelDuelo3D: React.FC<{
   const pEsq = visual.certeza_esq ?? 50;
   const pDir = visual.certeza_dir ?? 50;
   const tot = Math.max(1, pEsq + pDir + (visual.certeza_terceiro ?? 0));
+  const tBar = interpolate(f, [0, 18], [0, 1], cl);
+  const chipStyle = (ia: ElencoIA): React.CSSProperties => {
+    const ativo = falanteId === ia.id;
+    return {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+      padding: '3px 10px',
+      borderRadius: 12,
+      background: ativo ? `${ia.cor}26` : 'transparent',
+      border: ativo ? `2px solid ${ia.cor}` : '2px solid transparent',
+      boxShadow: ativo ? `0 0 16px ${ia.cor}66` : 'none',
+      transform: `scale(${ativo ? 1.06 : 1})`,
+    };
+  };
 
   return (
     <div
@@ -180,8 +197,8 @@ export const PainelDuelo3D: React.FC<{
         boxShadow: '0 10px 28px rgba(0,0,0,0.65)',
       }}
     >
-      <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
-        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
+        <div style={chipStyle(esq)}>
           <span style={{fontFamily: FONTE, fontWeight: 900, fontSize: 22, color: esq.cor, ...CONTORNO(3)}}>
             {`#${esq.cadeira} ${esq.apelido.toUpperCase()}`}
           </span>
@@ -192,7 +209,7 @@ export const PainelDuelo3D: React.FC<{
           )}
         </div>
         <span style={{fontFamily: FONTE_COMIC, fontSize: 28, color: '#fde047', letterSpacing: 2, ...CONTORNO(3)}}>VS</span>
-        <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+        <div style={chipStyle(dir)}>
           {visual.certeza_dir != null && (
             <span style={{padding: '2px 9px', borderRadius: 9, background: dir.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 20}}>
               {`${visual.certeza_dir}%`}
@@ -205,7 +222,7 @@ export const PainelDuelo3D: React.FC<{
         {ter && visual.certeza_terceiro != null && (
           <>
             <span style={{fontFamily: FONTE_COMIC, fontSize: 26, color: '#fde047', letterSpacing: 1.5, ...CONTORNO(3)}}>VS</span>
-            <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+            <div style={chipStyle(ter)}>
               <span style={{padding: '2px 9px', borderRadius: 9, background: ter.cor, color: '#090d1a', fontFamily: FONTE_MONO, fontWeight: 900, fontSize: 20}}>
                 {`${visual.certeza_terceiro}%`}
               </span>
@@ -218,10 +235,10 @@ export const PainelDuelo3D: React.FC<{
       </div>
       {/* Barra de tensao comparativa */}
       <div style={{width: '100%', height: 6, borderRadius: 4, overflow: 'hidden', display: 'flex', background: '#1e293b'}}>
-        <div style={{width: `${(pEsq / tot) * 100}%`, background: esq.cor}} />
-        <div style={{width: `${(pDir / tot) * 100}%`, background: dir.cor}} />
+        <div style={{width: `${(pEsq / tot) * 100 * tBar}%`, background: esq.cor}} />
+        <div style={{width: `${(pDir / tot) * 100 * tBar}%`, background: dir.cor}} />
         {ter && visual.certeza_terceiro != null && (
-          <div style={{width: `${(visual.certeza_terceiro / tot) * 100}%`, background: ter.cor}} />
+          <div style={{width: `${(visual.certeza_terceiro / tot) * 100 * tBar}%`, background: ter.cor}} />
         )}
       </div>
     </div>
@@ -302,7 +319,7 @@ export const BalaoFantasma: React.FC<{
     <div
       style={{
         position: 'absolute',
-        left: 126,
+        left: 136,
         right: 90,
         bottom: 24,
         zIndex: 55,
@@ -432,8 +449,8 @@ export const MiniRadarMesa: React.FC<{
       : extrairAlvoCadeira(balaoAtivo?.texto, falanteCad, vivosSet, alvoFallback);
 
   const toXY = (cad: number) => {
-    const p = cadeiraPosicao(cad, 31);
-    return {cx: 46 + p.x, cy: 46 + p.z};
+    const p = cadeiraPosicao(cad, 35);
+    return {cx: 52 + p.x, cy: 52 + p.z};
   };
 
   return (
@@ -442,9 +459,9 @@ export const MiniRadarMesa: React.FC<{
         position: 'absolute',
         left: 20,
         bottom: 24,
-        width: 92,
-        height: 92,
-        borderRadius: 20,
+        width: 104,
+        height: 104,
+        borderRadius: 22,
         background: 'rgba(8, 12, 28, 0.90)',
         border: '2.5px solid rgba(56, 189, 248, 0.55)',
         boxShadow: '0 10px 26px rgba(0,0,0,0.65)',
@@ -453,9 +470,9 @@ export const MiniRadarMesa: React.FC<{
         placeItems: 'center',
       }}
     >
-      <svg width={92} height={92} viewBox="0 0 92 92">
-        <circle cx={46} cy={46} r={31} fill="none" stroke="rgba(148,163,184,0.28)" strokeWidth="1.5" />
-        <circle cx={46} cy={46} r={10} fill="none" stroke="rgba(56,189,248,0.45)" strokeWidth="1.5" />
+      <svg width={104} height={104} viewBox="0 0 104 104">
+        <circle cx={52} cy={52} r={35} fill="none" stroke="rgba(148,163,184,0.28)" strokeWidth="1.5" />
+        <circle cx={52} cy={52} r={11} fill="none" stroke="rgba(56,189,248,0.45)" strokeWidth="1.5" />
         {falanteCad != null && alvoCad != null && falanteCad !== alvoCad && (() => {
           const p1 = toXY(falanteCad);
           const p2 = toXY(alvoCad);
@@ -477,12 +494,26 @@ export const MiniRadarMesa: React.FC<{
           const {cx, cy} = toXY(cad);
           const ativo = falanteCad === cad;
           const alvo = alvoCad === cad;
-          const pulse = ativo ? 7.5 + Math.sin(f * 0.35) * 1.6 : 0;
+          const pulse = ativo ? 9.5 + Math.sin(f * 0.35) * 1.6 : 0;
           return (
             <g key={cad}>
               {ativo && <circle cx={cx} cy={cy} r={pulse} fill="none" stroke={ia.cor} strokeWidth="2" opacity="0.85" />}
-              {alvo && <circle cx={cx} cy={cy} r={7.2} fill="none" stroke="#ef4444" strokeWidth="1.8" />}
-              <circle cx={cx} cy={cy} r={ativo ? 5.2 : 4.2} fill={vivo ? ia.cor : '#3f3f46'} stroke="#090d1a" strokeWidth="1" />
+              {alvo && <circle cx={cx} cy={cy} r={9.0} fill="none" stroke="#ef4444" strokeWidth="1.8" />}
+              <circle cx={cx} cy={cy} r={ativo ? 7.0 : 6.0} fill={vivo ? ia.cor : '#3f3f46'} stroke="#090d1a" strokeWidth="1.2" />
+              <text
+                x={cx}
+                y={cy + 3}
+                textAnchor="middle"
+                fill={vivo ? '#ffffff' : '#94a3b8'}
+                stroke="#090d1a"
+                strokeWidth="2.5"
+                paintOrder="stroke"
+                fontSize="9"
+                fontWeight="900"
+                fontFamily={FONTE_MONO}
+              >
+                {cad}
+              </text>
             </g>
           );
         })}
@@ -496,7 +527,8 @@ export const SeloFantasma: React.FC<{
   over: Extract<OverFantasma, {tipo: 'selo'}>;
   f: number;
   abaixoDoNumero?: boolean;
-}> = ({over, f, abaixoDoNumero = false}) => {
+  noRodape?: boolean;
+}> = ({over, f, abaixoDoNumero = false, noRodape = false}) => {
   const {fps} = useVideoConfig();
   const idade = f - over.at;
   if (idade < 0 || idade >= over.dur) return null;
@@ -506,7 +538,7 @@ export const SeloFantasma: React.FC<{
     <div
       style={{
         position: 'absolute',
-        top: abaixoDoNumero ? 235 : 112,
+        ...(noRodape ? {bottom: 28} : {top: abaixoDoNumero ? 235 : 112}),
         left: 36,
         zIndex: 48,
         opacity: sai,
@@ -630,8 +662,9 @@ export const MemeSafeFantasma: React.FC<{
 
 // Cartao de capitulo de 1a geracao no inicio da cena
 export const CartaoCapituloFantasma: React.FC<{titulo: string; f: number}> = ({titulo, f}) => {
+  const {fps} = useVideoConfig();
   if (f >= 54) return null;
-  const ent = interpolate(f, [0, 9], [0, 1], cl);
+  const ent = spring({frame: f, fps, config: {damping: 13, stiffness: 200}});
   const sai = interpolate(f, [42, 54], [1, 0], cl);
   const barW = interpolate(f, [4, 24], [0, 100], cl);
   return (
@@ -643,7 +676,7 @@ export const CartaoCapituloFantasma: React.FC<{titulo: string; f: number}> = ({t
         transform: `translateX(-50%) translateY(${(1 - ent) * -28}px) scale(${0.92 + 0.08 * ent})`,
         opacity: ent * sai,
         zIndex: 62,
-        padding: '12px 34px 14px',
+        padding: '10px 34px 14px',
         borderRadius: 18,
         background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 58, 138, 0.94))',
         border: '3.5px solid #fde047',
@@ -651,6 +684,9 @@ export const CartaoCapituloFantasma: React.FC<{titulo: string; f: number}> = ({t
         textAlign: 'center',
       }}
     >
+      <div style={{fontFamily: FONTE_MONO, fontSize: 13, fontWeight: 900, letterSpacing: 3, color: '#93c5fd', marginBottom: 2}}>
+        ARQUIVO DA PARTIDA
+      </div>
       <div style={{fontFamily: FONTE_COMIC, fontSize: 40, letterSpacing: 2, color: '#ffffff', ...CONTORNO(4)}}>
         {titulo.toUpperCase()}
       </div>
@@ -761,7 +797,7 @@ export const TelaPlacarFantasma: React.FC<{
   elencoMap: Record<string, ElencoIA>;
 }> = ({visual, f, elencoMap}) => {
   const {fps} = useVideoConfig();
-  const ativoIdx = f < 130 ? 0 : f < 260 ? 1 : f < 390 ? 2 : f < 500 ? 3 : -1;
+  const ativoIdx = f < 130 ? 0 : f < 260 ? 1 : f < 390 ? 2 : f < 500 ? 3 : Math.floor((f - 500) / 110) % 4;
   return (
     <AbsoluteFill
       style={{
@@ -793,7 +829,7 @@ export const TelaPlacarFantasma: React.FC<{
                 : 'linear-gradient(155deg, rgba(16,24,48,0.95), rgba(8,12,26,0.96))',
               border: emFoco ? '4.5px solid #fde047' : `4px solid ${ia.cor}`,
               boxShadow: emFoco ? `0 0 38px ${ia.cor}aa` : `0 12px 34px rgba(0,0,0,0.65), 0 0 20px ${ia.cor}33`,
-              transform: `scale(${sc * (emFoco ? 1.03 : 1)})`,
+              transform: `scale(${sc * (emFoco ? 1.03 + Math.sin(f * 0.14) * 0.01 : 1)})`,
               opacity: dim,
             }}
           >

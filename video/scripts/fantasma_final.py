@@ -29,7 +29,7 @@ ins, fil = [], []
 n_bl = len(blocos)
 
 for i, (a, b, mid) in enumerate(blocos):
-    vol = min(0.75, info.get(mid, {}).get('suggested_bg_volume', 0.2) * 0.90)
+    vol = min(0.62, info.get(mid, {}).get('suggested_bg_volume', 0.2) * 0.90)
     d = b - a
     # Cada bloco estende metade do crossfade nas pontas adjacentes para manter duracao exata
     pad_e = (XF * 0.5 if i > 0 else 0.0) + (XF * 0.5 if i < n_bl - 1 else 0.0)
@@ -79,7 +79,7 @@ if tem_chave:
 else:
     fil.append('[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voz][chave]')
 
-fil.append('[mus][chave]sidechaincompress=threshold=0.025:ratio=4.2:attack=30:release=320:makeup=1[md]')
+fil.append('[mus][chave]sidechaincompress=threshold=0.022:ratio=4.6:attack=25:release=340:makeup=1[md]')
 fil.append('[voz][md]amix=inputs=2:normalize=0:duration=first[pre_norm]')
 
 pre_graph = ';'.join(fil)
@@ -88,7 +88,7 @@ pre_graph = ';'.join(fil)
 p1 = subprocess.run(
     [
         'ffmpeg', '-hide_banner', '-vn', '-i', str(ent), *ins,
-        '-filter_complex', pre_graph + ';[pre_norm]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json[anull]',
+        '-filter_complex', pre_graph + ';[pre_norm]loudnorm=I=-13.8:TP=-2.0:LRA=11:print_format=json[anull]',
         '-map', '[anull]', '-f', 'null', '-',
     ],
     capture_output=True, text=True, check=True,
@@ -99,7 +99,7 @@ stats = json.loads(m.group(0))
 print('loudnorm pass1:', stats)
 
 ln2 = (
-    f"loudnorm=I=-14:TP=-1.5:LRA=11:linear=true:"
+    f"loudnorm=I=-13.8:TP=-2.0:LRA=11:linear=true:"
     f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
     f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
     f"offset={stats['target_offset']}"
@@ -108,8 +108,8 @@ ln2 = (
 # Passe 2: encode 1080p Lanczos + color grading nitido + audio -14.0 LUFS linear
 final_graph = (
     pre_graph
-    + f';[pre_norm]{ln2},alimiter=limit=0.84:level=false[a]'
-    + ';[0:v]scale=1920:1080:flags=lanczos,eq=contrast=1.07:saturation=1.16:gamma=0.98,unsharp=5:5:0.48[v]'
+    + f';[pre_norm]{ln2},alimiter=limit=0.77:attack=3:release=40:level=false[a]'
+    + ';[0:v]scale=1920:1080:flags=lanczos,eq=contrast=1.05:brightness=0.015:saturation=1.14:gamma=1.03,unsharp=5:5:0.42[v]'
 )
 
 subprocess.run(

@@ -381,7 +381,8 @@ def main():
                     for j in range(len(itens))
                 )
                 if not viz_tem_sfx:
-                    _add_sfx('impact-epic', at_fr, 0.36)
+                    selo_adj = (idx + 1 < len(itens) and itens[idx + 1][0] == 'selo')
+                    _add_sfx('impact-epic', at_fr, 0.22 if selo_adj else 0.36)
 
             elif k == 'em':
                 # Micro-punch nao bloqueante ancorado ao inicio da fala/narracao imediatamente anterior

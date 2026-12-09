@@ -33,6 +33,28 @@ const smooth01 = (x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+// Evita colisoes da camera com corpos/pódios das 8 cadeiras (r=5.2) abaixo de y=3.45m
+function desviarRobos(pos: THREE.Vector3, raioMin = 1.95): THREE.Vector3 {
+  if (pos.y >= 3.45) return pos;
+  const out = pos.clone();
+  for (let cad = 1; cad <= 8; cad++) {
+    const p = cadeiraPosicao(cad, 5.2);
+    const dx = out.x - p.x;
+    const dz = out.z - p.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < raioMin) {
+      if (out.y > 2.3) {
+        out.y = Math.max(out.y, 3.65);
+      } else {
+        const push = raioMin / Math.max(0.15, dist);
+        out.x = p.x + dx * push;
+        out.z = p.z + dz * push;
+      }
+    }
+  }
+  return out;
+}
+
 // Interpolacao suave com arco orbital e elevacao parabolica em Y ao cruzar a zona das cadeiras
 function blendPose(a: PoseCam, b: PoseCam, w: number): PoseCam {
   const s = smooth01(w);
@@ -50,7 +72,7 @@ function blendPose(a: PoseCam, b: PoseCam, w: number): PoseCam {
     pos.y += Math.sin(s * Math.PI) * 2.4;
   }
   return {
-    pos,
+    pos: desviarRobos(pos),
     alvo: a.alvo.clone().lerp(b.alvo, s),
     fov: a.fov + (b.fov - a.fov) * s,
     roll: a.roll + (b.roll - a.roll) * s,
@@ -117,7 +139,7 @@ const ArcoDM3D: React.FC<{de: number; para: number; destaque: boolean; fGlobal: 
   );
 };
 
-// Barra 3D animada (0 -> alt) e limitada a 1.40m para nunca bater no HUD superior
+// Barra 3D animada atras do podio (r=6.15m) saindo do piso, sem colidir com o topo dos robos nem HUD
 const BarraVoto3D: React.FC<{cadeira: number; votos: number; eliminado: boolean; fLocal: number; fGlobal: number}> = ({
   cadeira,
   votos,
@@ -125,16 +147,16 @@ const BarraVoto3D: React.FC<{cadeira: number; votos: number; eliminado: boolean;
   fLocal,
   fGlobal,
 }) => {
-  const p = cadeiraPosicao(cadeira, 5.2);
+  const p = cadeiraPosicao(cadeira, 6.15);
   const cresc = smooth01(fLocal / 20);
-  const altAlvo = Math.min(1.40, 0.28 + votos * 0.20);
-  const alt = Math.max(0.05, altAlvo * cresc);
+  const altAlvo = Math.min(3.25, 1.15 + votos * 0.42);
+  const alt = Math.max(0.08, altAlvo * cresc);
   const cor = eliminado ? '#ef4444' : '#f59e0b';
   const blink = eliminado ? 1.2 + 0.8 * Math.abs(Math.sin(fGlobal * 0.35)) : 1.0;
   return (
-    <group position={[p.x, 2.55 + alt / 2, p.z]}>
+    <group position={[p.x, 0.05 + alt / 2, p.z]}>
       <mesh>
-        <boxGeometry args={[0.36, alt, 0.36]} />
+        <boxGeometry args={[0.38, alt, 0.38]} />
         <meshStandardMaterial color={cor} emissive={cor} emissiveIntensity={blink} />
       </mesh>
     </group>
@@ -243,6 +265,19 @@ function poseSegmento(
   fGlobal: number,
   elencoMap: Record<string, ElencoIA>,
 ): PoseCam {
+  const p = poseSegmentoBruta(visual, seg, tSeg, fLocal, durCena, fGlobal, elencoMap);
+  return {...p, pos: desviarRobos(p.pos)};
+}
+
+function poseSegmentoBruta(
+  visual: VisualFantasma,
+  seg: SegCam,
+  tSeg: number,
+  fLocal: number,
+  durCena: number,
+  fGlobal: number,
+  elencoMap: Record<string, ElencoIA>,
+): PoseCam {
   const progCena = Math.min(1, Math.max(0, fLocal / Math.max(1, durCena)));
   const ease = smooth01(tSeg);
   const drift = Math.sin(fGlobal * 0.032 + seg.estilo * 1.7) * 0.35;
@@ -260,7 +295,28 @@ function poseSegmento(
     const falante = seg.falanteId ? getIA(seg.falanteId, elencoMap) : iaA;
     const pf = cadeiraPosicao(falante.cadeira, 5.2);
 
-    // Fix cadeiras opostas (#6 vs #2 em r5_dossie): abre para r=8.8 e fov=54 com alvo centrado para manter ambos no quadro!
+    // Cutaway no citado funciona em QUALQUER configuracao de duelo3d (oposto ou adjacente)
+    if (seg.cutawayAlvoCad) {
+      const pc = cadeiraPosicao(seg.cutawayAlvoCad, 5.2);
+      const normC = new THREE.Vector3(pc.x, 0, pc.z).normalize();
+      const perpC = new THREE.Vector3(-normC.z, 0, normC.x);
+      const camC = normC.clone().multiplyScalar(-2.75 + ease * 0.5).add(perpC.multiplyScalar(1.15));
+      camC.x += handheldX;
+      camC.y = 2.62 + handheldY;
+      return {pos: camC, alvo: new THREE.Vector3(pc.x * 0.86, 2.04, pc.z * 0.86), fov: 44 - ease * 3, roll: 0.025};
+    }
+
+    // Plano aberto elevado de contexto/estabelecimento do duelo
+    if (seg.estilo === 99) {
+      const ang = fGlobal * 0.014;
+      const dir = midVec.length() < 2.2
+        ? new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang))
+        : midVec.clone().normalize().negate().applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.25);
+      const camA = dir.multiplyScalar(8.6);
+      camA.y = 4.3 + drift * 0.4;
+      return {pos: camA, alvo: new THREE.Vector3(midX * 0.35, 1.85, midZ * 0.35), fov: 50, roll: 0};
+    }
+
     let baseDir: THREE.Vector3;
     let camDist: number;
     let extraY = 0;
@@ -269,26 +325,34 @@ function poseSegmento(
     let alvoZ = midZ * 0.7 + pf.z * 0.24;
 
     if (midVec.length() < 2.2) {
+      // Cadeiras opostas (#6 vs #2): orbita levemente se um 3o falante (ex: DeepSeek #7) intervir
+      const terceiroInterviu = falante.cadeira !== iaA.cadeira && falante.cadeira !== iaB.cadeira;
       const dueloVec = new THREE.Vector3(pB.x - pA.x, 0, pB.z - pA.z).normalize();
       const perpBruto = new THREE.Vector3(-dueloVec.z, 0, dueloVec.x);
-      baseDir = perpBruto.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.36);
-      if (seg.cutawayAlvoCad) {
-        // Sub-plano aproximado no acusado oposto (#2 Luna) para ver sua reacao!
-        const pc = cadeiraPosicao(seg.cutawayAlvoCad, 5.2);
-        const normC = new THREE.Vector3(pc.x, 0, pc.z).normalize();
-        const perpC = new THREE.Vector3(-normC.z, 0, normC.x);
-        const camC = normC.clone().multiplyScalar(-2.8 + ease * 0.7).add(perpC.multiplyScalar(1.2));
-        camC.y = 2.6 + handheldY;
-        return {pos: camC, alvo: new THREE.Vector3(pc.x * 0.85, 2.02, pc.z * 0.85), fov: 44 - ease * 3, roll: 0.025};
-      }
+      baseDir = perpBruto.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.36 + (terceiroInterviu ? 0.25 : 0));
       camDist = 8.8 - ease * 0.5;
       extraY = 0.65;
       fovDuelo = 54 - ease * 3;
-      alvoX = pf.x * 0.08;
-      alvoZ = pf.z * 0.08;
+      alvoX = pf.x * (terceiroInterviu ? 0.16 : 0.08);
+      alvoZ = pf.z * (terceiroInterviu ? 0.16 : 0.08);
+    } else if (seg.estilo % 2 === 1 && seg.falanteId) {
+      // Plano medio focado no falante ativo (evita estatica de camera no mesmo eixo)
+      const normF = new THREE.Vector3(pf.x, 0, pf.z).normalize();
+      const perpF = new THREE.Vector3(-normF.z, 0, normF.x);
+      const lado = (seg.estilo % 4 === 1 ? 1 : -1) * 1.1;
+      const camF = normF.clone().multiplyScalar(-2.85 + ease * 0.55).add(perpF.multiplyScalar(lado));
+      camF.x += handheldX;
+      camF.y = 2.55 + handheldY;
+      return {
+        pos: camF,
+        alvo: new THREE.Vector3(pf.x * 0.86, 2.04, pf.z * 0.86),
+        fov: 45 - ease * 4,
+        roll: seg.ehPensa ? 0.045 : (falante.id === iaA.id ? -0.022 : 0.022),
+      };
     } else {
+      // 2-shot no miolo livre interno (r <= 3.05m) para nenhum terceiro robo tampar por tras
       baseDir = midVec.clone().normalize().negate();
-      camDist = 3.9 - ease * 0.75;
+      camDist = 2.85 - ease * 0.45;
     }
 
     const slide = ((seg.estilo % 2 === 0 ? 1 : -1) * (ease - 0.5) * 0.65) + drift * 0.3;
@@ -346,18 +410,36 @@ function poseSegmento(
   }
 
   if (visual.tipo === 'revelacao3d') {
-    // Orbita ampla dentro dos pilares r=13.5 -> r=10.2..8.6
+    const foc = seg.cutawayAlvoCad
+      ? getIAPorCadeira(seg.cutawayAlvoCad, elencoMap)
+      : seg.falanteId
+      ? getIA(seg.falanteId, elencoMap)
+      : null;
+    if (seg.estilo !== 99 && foc) {
+      // Close medio no robo que esta falando ou sendo citado em vez de manter plano distante fixo
+      const pf = cadeiraPosicao(foc.cadeira, 5.2);
+      const normR = new THREE.Vector3(pf.x, 0, pf.z).normalize();
+      const perpR = new THREE.Vector3(-normR.z, 0, normR.x);
+      const ladoR = (seg.estilo % 2 === 0 ? 1 : -1) * 1.25;
+      const camR = normR.clone().multiplyScalar(-3.15 + ease * 0.6).add(perpR.multiplyScalar(ladoR));
+      camR.x += handheldX;
+      camR.y = 2.7 + handheldY;
+      return {
+        pos: camR,
+        alvo: new THREE.Vector3(pf.x * 0.86, 2.04, pf.z * 0.86),
+        fov: 44 - ease * 3,
+        roll: seg.ehPensa ? 0.038 : 0.015 * (seg.estilo % 2 === 0 ? 1 : -1),
+      };
+    }
+    // Orbita ampla dentro dos pilares r=13.5 -> r=10.2..8.6 na narracao geral
     const ang = -0.65 + progCena * 1.45;
-    const pull = seg.estilo === 99 ? 0 : 0.18;
-    const foc = seg.falanteId ? getIA(seg.falanteId, elencoMap) : null;
-    const pf = foc ? cadeiraPosicao(foc.cadeira, 5.2) : {x: 0, z: 0};
     return {
       pos: new THREE.Vector3(
         Math.sin(ang) * (10.2 - progCena * 1.5) + handheldX,
         5.1 - progCena * 1.2 + Math.sin(progCena * Math.PI) * 0.4,
         Math.cos(ang) * (10.2 - progCena * 1.5),
       ),
-      alvo: new THREE.Vector3(pf.x * pull, 1.92, pf.z * pull),
+      alvo: new THREE.Vector3(0, 1.92, 0),
       fov: 48 - ease * 3,
       roll: 0,
     };
@@ -435,7 +517,7 @@ function poseSegmento(
   const pv = cadeiraPosicao(cadViz, 5.2);
   const otsDir = new THREE.Vector3(pf.x - pv.x, 0, pf.z - pv.z).normalize();
   const otsPerp = new THREE.Vector3(-otsDir.z, 0, otsDir.x);
-  const cam = new THREE.Vector3(pv.x, 2.65, pv.z).add(otsDir.multiplyScalar(-1.45 + ease * 1.1)).add(otsPerp.multiplyScalar(0.95));
+  const cam = new THREE.Vector3(pv.x, 3.30, pv.z).add(otsDir.multiplyScalar(-2.7 + ease * 0.85)).add(otsPerp.multiplyScalar(0.95));
   cam.y += handheldY;
   cam.x += handheldX;
   return {
