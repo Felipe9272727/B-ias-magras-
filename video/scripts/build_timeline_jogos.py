@@ -207,6 +207,8 @@ def main():
                 a = max(at, fim_selo)
                 fim_selo = a + d
                 ultimo_selo = dict(tipo='selo', at=a, dur=d, texto=it[1], cor=it[2] if len(it) > 2 else '#ef4444')
+                if len(it) > 3:
+                    ultimo_selo['pos'] = it[3]  # 'baixo': selo embaixo (quando o canto de cima tem coisa do cenário)
                 over.append(ultimo_selo)
                 audio.append(dict(src=sfx('pop'), at=a, vol=0.45))
                 t += 0.4
@@ -255,6 +257,12 @@ def main():
                     eliminadas.append(it[1])
                 t += 0.3
             elif k == 'efeito':
+                if it[1] == 'revela':  # a mão abre: o balão anterior sai antes (nada translúcido por cima do número)
+                    for ant in reversed(over):
+                        if ant['tipo'] in ('fala', 'pensa'):
+                            if ant['at'] + ant['dur'] > at:
+                                ant['dur'] = max(1, at - ant['at'])
+                            break
                 over.append(dict(tipo='efeito', at=at, dur=36, nome=it[1]))
                 if it[1] == 'vira':
                     audio.append(dict(src=sfx('record-scratch'), at=at, vol=0.35))
@@ -269,17 +277,19 @@ def main():
             elif k == 'premio':  # cartão k do placar entra agora
                 visual['premios'][it[1]]['at'] = at
                 audio.append(dict(src=sfx('pop'), at=at, vol=0.45))
+                audio.append(dict(src=sfx('whoosh'), at=max(0, at - 8), vol=0.3))
+                audio.append(dict(src=sfx('impact-epic'), at=at + 6, vol=0.25))
                 t += 0.5
             elif k == 'fio':  # o "fio" k (quem escolheu quem) do close aparece agora
                 visual['fios'][it[1]]['at'] = at
                 audio.append(dict(src=sfx('whoosh'), at=at, vol=0.3))
                 t += 0.5
-            elif k == 'contagem':  # 3-2-1 grande no meio, um número a cada 20 quadros
+            elif k == 'contagem':  # 3-2-1 grande no meio, um número a cada 30 quadros
                 de = it[1] if len(it) > 1 else 3
-                over.append(dict(tipo='contagem', at=at, dur=de * 20, de=de))
+                over.append(dict(tipo='contagem', at=at, dur=de * 30, de=de))
                 for i in range(de):
-                    audio.append(dict(src=sfx('mouse-click'), at=at + i * 20, vol=0.6))
-                t += de * 20 / FPS
+                    audio.append(dict(src=sfx('mouse-click'), at=at + i * 30, vol=0.7))
+                t += de * 30 / FPS
             elif k == 'quadros':  # tirinha de 3 quadros (fica 'seg' segundos, por cima da narração que vier)
                 over.append(dict(tipo='quadros', at=at, dur=round(float(it[2]) * FPS), quadros=it[1]))
                 audio.append(dict(src=sfx('swish-triple'), at=at, vol=0.35))
@@ -289,6 +299,10 @@ def main():
                 while len(visual['tfrases']) <= it[1]:
                     visual['tfrases'].append(None)
                 visual['tfrases'][it[1]] = at
+            elif k == 'alcance':  # o alcance do estilingue (2 casas) desenhado no tabuleiro agora
+                visual['alcance'] = dict(at=at, quem=it[1] if len(it) > 1 else 'Luna', casas=it[2] if len(it) > 2 else 2)
+                audio.append(dict(src=sfx('whoosh'), at=at, vol=0.3))
+                t += 0.3
             elif k == 'seta':  # a seta grande do tabuleiro aparece agora
                 visual['seta']['at'] = at
                 audio.append(dict(src=sfx('whoosh'), at=at, vol=0.35))

@@ -79,7 +79,24 @@ const listaFoco = (v: string | string[] | null | undefined) => (Array.isArray(v)
 // ================= 1. BATATINHA =================
 const faixaDe = (id: string) => Math.max(0, IDS_JOGOS.indexOf(id));
 
-const luzEm = (v: VisualBatatinha, over: OverJogos[], f: number) => {
+// simulação "todas andam N m por rodada": fase da rodada atual (0..0,6 andando com luz verde, depois o Inspetor vira)
+const cicloEm = (v: VisualBatatinha, f: number, dur: number): {k: number; fase: number} | null => {
+  const ci = v.ciclos;
+  if (!ci) return null;
+  const T0 = 18;
+  const T1 = Math.max(T0 + ci.n * 12, Math.round(dur * 0.58));
+  if (f >= T1) return {k: ci.n, fase: 1};
+  const L = (T1 - T0) / ci.n;
+  const s2 = Math.max(0, f - T0) / L;
+  const k = Math.floor(s2);
+  return {k, fase: s2 - k};
+};
+const luzEm = (v: VisualBatatinha, over: OverJogos[], f: number, dur = 9999) => {
+  const ci = cicloEm(v, f, dur);
+  if (ci) {
+    const giro = ci.k >= (v.ciclos?.n ?? 0) ? 1 : ci.fase < 0.6 ? (ci.k > 0 ? 1 - suave(prog(ci.fase, 0, 0.08)) : 0) : suave(prog(ci.fase, 0.6, 0.72));
+    return {giro, luz: (giro > 0.5 ? 'vermelho' : 'verde') as 'verde' | 'vermelho'};
+  }
   let giro = v.inspetorGiro ?? (v.luz === 'vermelho' ? 1 : 0);
   let luz: 'verde' | 'vermelho' | 'apagada' = v.luz ?? 'verde';
   const evs = over.filter((o) => o.tipo === 'efeito' && (o.nome === 'vira' || o.nome === 'desvira')).sort((a, b) => a.at - b.at);
@@ -104,12 +121,18 @@ export const layoutBatatinha = (v: VisualBatatinha, over: OverJogos[], f: number
   const t0 = 6;
   const t1 = Math.max(t0 + 20, tVira ?? Math.round(dur * 0.5));
   const metrosEm = (id: string, fr: number) => {
+    const ci = cicloEm(v, fr, dur);
+    if (ci && v.ciclos) return (v.ciclos.passos * (Math.min(ci.k, v.ciclos.n) + (ci.k < v.ciclos.n ? suave(clamp(ci.fase / 0.55, 0, 1)) : 0)) + (pos[id] ?? 0)) * escala;
     const fim = (pos[id] ?? 0) * escala;
     if (!antes || antes[id] === undefined) return fim;
     const ini = antes[id] * escala;
     return lerp(ini, fim, suave(prog(fr, t0, t1)));
   };
-  const andando = (id: string, fr: number) => !!antes && antes[id] !== undefined && antes[id] !== pos[id] && fr > t0 && fr < t1;
+  const andando = (id: string, fr: number) => {
+    const ci = cicloEm(v, fr, dur);
+    if (ci && v.ciclos) return ci.k < v.ciclos.n && ci.fase < 0.55;
+    return !!antes && antes[id] !== undefined && antes[id] !== pos[id] && fr > t0 && fr < t1;
+  };
   const baseEm = (id: string, fr: number) => {
     const p = posPista(faixaDe(id), clamp(metrosEm(id, fr), 0, PISTA_METROS));
     return {x: p.x, chao: p.y, altura: p.altura};
@@ -120,6 +143,8 @@ export const layoutBatatinha = (v: VisualBatatinha, over: OverJogos[], f: number
   });
   const atores = animaAtores(bases, over, f, 'alcapao', 0.08).map((a, i) => {
     if (!andando(a.id, f)) return a;
+    const ciA = cicloEm(v, f, dur);
+    if (ciA) return {...a, dy: a.dy - Math.abs(Math.sin(ciA.fase * Math.PI * 4 + i)) * 9 * (a.altura / 250), olhar: 1};
     const passos = Math.max(2, Math.round((t1 - t0) / 8));
     const p = prog(f, t0, t1);
     return {...a, dy: a.dy - Math.abs(Math.sin(p * Math.PI * passos + i)) * 9 * (a.altura / 250), olhar: 1};
@@ -158,13 +183,16 @@ export const layoutBatatinha = (v: VisualBatatinha, over: OverJogos[], f: number
   return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam, ids.length <= 6 ? undefined : so)};
 };
 
-export const BatatinhaView: React.FC<{v: VisualBatatinha; lay: LayoutJ; over: OverJogos[]; f: number; ctx: CtxCena}> = ({v, lay, over, f, ctx}) => {
-  const {giro, luz} = luzEm(v, over, f);
+export const BatatinhaView: React.FC<{v: VisualBatatinha; lay: LayoutJ; over: OverJogos[]; f: number; ctx: CtxCena; dur?: number}> = ({v, lay, over, f, ctx, dur = 9999}) => {
+  const {giro, luz} = luzEm(v, over, f, dur);
   const I = INSPETOR_BATATINHA;
   const C = COFRINHO_BATATINHA;
+  const ci = cicloEm(v, f, dur);
+  const rodada = ci && v.ciclos ? clamp(ci.k + 1, 1, v.ciclos.n) : v.rodada ?? 1;
   return (
+    <>
     <Mundo cam={lay.cam}>
-      <FundoBatatinha frame={f} luz={luz} rodada={v.rodada ?? 1} rodadas={v.rodadas ?? 7} />
+      <FundoBatatinha frame={f} luz={luz} rodada={rodada} rodadas={v.rodadas ?? 7} />
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         <Cofrinho frame={f} valor={ctx.valor} caindo={ctx.caindo} x={C.x} y={C.y} escala={C.escala} />
         <Inspetor frame={f} estado="virando" giro={giro} cantando={giro < 0.35 && luz === 'verde'} olhoVermelho={giro > 0.6} x={I.x} y={I.y} altura={I.altura} />
@@ -172,6 +200,22 @@ export const BatatinhaView: React.FC<{v: VisualBatatinha; lay: LayoutJ; over: Ov
       <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
       <FrenteBatatinha frame={f} luz={luz} />
     </Mundo>
+    {ci && v.ciclos ? (
+      // placa de tela: rodada + luz (a simulação anda rápido, então o número tem que ser grande)
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+        <g transform="translate(1560 560)">
+          <rect x={-200} y={-120} width={400} height={240} rx={22} fill="#2f4f3f" stroke={TINTA} strokeWidth={8} />
+          <text y={-62} fontFamily={FONTE_TJ} fontSize={44} textAnchor="middle" fill="#d9e6d0" letterSpacing={3}>RODADA</text>
+          <text x={-40} y={40} fontFamily={FONTE_TJ} fontSize={110} textAnchor="middle" fill="#ffe27a" stroke={TINTA} strokeWidth={10} paintOrder="stroke">{rodada}</text>
+          <text x={50} y={40} fontFamily={FONTE_TJ} fontSize={54} textAnchor="start" fill="#fff6e0">{`DE ${v.ciclos.n}`}</text>
+          <circle cx={-130} cy={84} r={20} fill={luz === 'verde' ? '#3fb950' : '#1f3a26'} stroke={TINTA} strokeWidth={5} />
+          <circle cx={-80} cy={84} r={20} fill={luz === 'vermelho' ? '#e2403a' : '#4a1e1e'} stroke={TINTA} strokeWidth={5} />
+          <text x={-40} y={98} fontFamily={FONTE_TJ} fontSize={38} textAnchor="start" fill={luz === 'verde' ? '#7ee787' : '#ff8080'}>{luz === 'verde' ? 'ANDA!' : 'PARA!'}</text>
+          <text x={130} y={98} fontFamily={FONTE_TJ} fontSize={38} textAnchor="middle" fill="#fff6e0">{`${Math.min(ci.k + (luz === 'verde' ? 1 : 1), v.ciclos.n) * v.ciclos.passos} M`}</text>
+        </g>
+      </svg>
+    ) : null}
+    </>
   );
 };
 
@@ -394,13 +438,14 @@ export const layoutGude = (v: VisualGude, over: OverJogos[], f: number, dur: num
   // enquadramento base do turno (variar entre turnos): geral, mão em close, rosto de quem esconde ou de quem adivinha
   const xEsc = v.esconde && idDe(v.esconde) === b ? VAGAS_GUDE[1].x : VAGAS_GUDE[0].x;
   const xAdv = xEsc === VAGAS_GUDE[0].x ? VAGAS_GUDE[1].x : VAGAS_GUDE[0].x;
-  const rosto = (x: number): Foco[] => [{x: lerp(960, x, 0.75), y: 560, z: 1.42}, {x: lerp(960, x, 0.68), y: 590, z: 1.48}];
+  // R3: ~12% mais aberto (a mão e as pilhas não saem pela borda de baixo)
+  const rosto = (x: number): Foco[] => [{x: lerp(960, x, 0.6), y: 640, z: 1.24}, {x: lerp(960, x, 0.55), y: 650, z: 1.28}];
   const geral: Foco[] =
-    v.enquadre === 'mao' ? [{x: 960, y: 720, z: 1.5}, {x: 990, y: 700, z: 1.56}]
+    v.enquadre === 'mao' ? [{x: 960, y: 740, z: 1.32}, {x: 985, y: 735, z: 1.37}]
     : v.enquadre === 'esconde' ? rosto(xEsc)
     : v.enquadre === 'adivinha' ? rosto(xAdv)
     : [{x: 960, y: 620, z: 1.0}, {x: 960, y: 640, z: 1.06}, {x: 940, y: 660, z: 1.12}];
-  const extras: EventoFoco[] = tr !== null ? [{at: tr - 4, dur: 44, alvo: {x: 960, y: 700, z: 1.38}, T: 12}] : [];
+  const extras: EventoFoco[] = tr !== null ? [{at: tr - 4, dur: 44, alvo: {x: 960, y: 730, z: 1.26}, T: 12}] : [];
   const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 100), alvoTela: 700, extras: [...extras, ...eventosSemCorte(atores, over, dur, 700)], cy: 600, falas: false});
   return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
 };
@@ -455,8 +500,14 @@ export const placarGude = (v: VisualGude, over: OverJogos[], f: number, dur: num
   const revelou = tr !== null && f >= tr + 8;
   const antes = v.antes ?? v.bolinhas ?? [10, 10];
   const bol = (revelou ? v.bolinhas ?? antes : antes).map((n) => clamp(Math.round(n), 0, 20)) as [number, number];
-  return {a, b, bol, esconde: v.esconde ? idDe(v.esconde) : null, palpite: v.palpite ?? null, aposta: v.aposta ?? null, pulso: tr !== null ? f - tr - 8 : null};
+  // o placar pulsa na revelação e de novo quando o placar novo é anunciado (o "12 x 8" vive aqui, não no meio da tela)
+  const num = over.filter((o) => o.tipo === 'numero' && placarNumero(o.texto) && f >= o.at).sort((x, y) => y.at - x.at)[0];
+  const pulso = num && f - num.at < 24 ? f - num.at : tr !== null ? f - tr - 8 : null;
+  return {a, b, bol, esconde: v.esconde ? idDe(v.esconde) : null, palpite: v.palpite ?? null, aposta: v.aposta ?? null, pulso};
 };
+
+// "12 x 8": placar da partida de gude (vai para o placar fixo, não para o meio da tela)
+export const placarNumero = (t: string) => /^\s*\d+\s*x\s*\d+\s*$/i.test(t);
 
 // ================= 5. PONTE DE VIDRO =================
 const PLACAS_PADRAO = (): [EstadoPlaca, EstadoPlaca][] => Array.from({length: PASSOS_PONTE}, () => ['intacta', 'intacta'] as [EstadoPlaca, EstadoPlaca]);
@@ -574,7 +625,19 @@ export const layoutPonte = (v: VisualPonte, over: OverJogos[], f: number, dur: n
     const p = posPlaca(v.quebrando.linha, v.quebrando.lado);
     extras.push({at: tq - 20, dur: 48, alvo: {x: p.x, y: p.y - 80, z: 1.55}, T: 12});
   }
-  const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 105), alvoTela: 560, extras: [...extras, ...eventosSemCorte(atores, over, dur, 560)], cy: 600, falas: false});
+  // R3: câmera lateral seguindo quem atravessa (segue) ou parada na ponte inteira (inteira)
+  const quemAnda = v.anda ? idDe(v.anda.quem) : null;
+  const baseSegue = (fr: number): Foco => {
+    const la = linhaAnda(v, fr, dur) ?? -1;
+    const i = Math.floor(la);
+    const p0 = pontoLinha(placas, i);
+    const p1 = pontoLinha(placas, i + 1);
+    const x = lerp(p0.x, p1.x, la - i);
+    return {x: clamp(x + 140, 560, 1360), y: 480, z: 1.45};
+  };
+  const base = v.segue && quemAnda ? baseSegue : v.inteira ? passeioEntre([{x: 960, y: 590, z: 1.0}, {x: 975, y: 600, z: 1.03}], seed, 120) : passeioEntre(geral, seed, 105);
+  const ext = v.segue || v.inteira ? extras : [...extras, ...eventosSemCorte(atores, over, dur, 560)];
+  const cam = camJogo({atores, over, f, dur, seed, base, alvoTela: 560, extras: ext, cy: 600, falas: false});
   return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
 };
 
@@ -660,11 +723,20 @@ export const layoutFinal = (v: VisualFinal, over: OverJogos[], f: number, dur: n
   const bases: BaseAtor[] = ids.map((id) => ({id, ...(baseEm(id) as {x: number; chao: number; altura: number})}));
   const atores = animaAtores(bases, over, f, 'nada', 0);
   const meio = celula(2, 2);
-  const geral: Foco[] = [
-    {x: meio.x, y: meio.y - 20, z: 1.02},
-    {x: meio.x - 160, y: meio.y + 40, z: 1.2},
-    {x: meio.x + 160, y: meio.y - 40, z: 1.2},
-  ];
+  const geral: Foco[] = v.perto && v.seta
+    ? (() => {
+        // tabuleiro mais perto, em volta da seta (ex.: a diagonal do Inkling)
+        const a = celula(v.seta.de[1] - 1, v.seta.de[0] - 1);
+        const b = celula(v.seta.ate[1] - 1, v.seta.ate[0] - 1);
+        const cx = (a.x + b.x) / 2 + 120;
+        const cy = (a.y + b.y) / 2 - 40;
+        return [{x: cx, y: cy, z: 1.5}, {x: cx + 40, y: cy + 10, z: 1.58}];
+      })()
+    : [
+        {x: meio.x, y: meio.y - 20, z: 1.02},
+        {x: meio.x - 160, y: meio.y + 40, z: 1.2},
+        {x: meio.x + 160, y: meio.y - 40, z: 1.2},
+      ];
   const tA = tempoAtaques(v, dur);
   const extras: EventoFoco[] = (v.ataques ?? []).flatMap((a, k) => {
     const pa = pos[idDe(a.alvo)];
@@ -749,22 +821,32 @@ export const FinalView: React.FC<{v: VisualFinal; lay: LayoutJ; over: OverJogos[
     if (!de || !para) return [];
     return [{de: [de.c, de.l] as [number, number], para: [para.c, para.l] as [number, number], acertou: a.resultado === 'acertou'}];
   });
+  // câmera lenta: faixas pretas e a etiqueta enquanto os balões voam
+  const tL = v.lento && (v.ataques ?? []).length ? tA(0) : null;
+  const lentoP = tL !== null ? prog(f, tL - 4, tL + 4) * (1 - prog(f, tL + 60 * LT * 0.5, tL + 60 * LT * 0.5 + 8)) : 0;
   return (
+    <>
     <Mundo cam={lay.cam}>
       <FundoFinal frame={f} zona={zona} itens={arte} turno={v.turno} />
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         {proprios.map((it, i) => {
           const p = celula(it.c, it.l);
           const bob = Math.sin(f / 8 + it.c * 2 + it.l) * 6;
+          // o nome do item nunca sai pela borda da tela (empurra para dentro em coordenadas do mundo)
+          const nome = it.tipo === 'tampa' ? 'TAMPA' : 'ESTILINGUE';
+          const sTela = naTela(lay.cam, {x: p.x + 56, y: p.y - 74});
+          const meiaL = nome.length * 11 * lay.cam.s + 20;
+          const empurra = (clamp(sTela.x, 40 + meiaL, 1880 - meiaL) - sTela.x) / lay.cam.s;
           return (
             <g key={i} transform={`translate(${p.x + 56} ${p.y - 30 + bob})`}>
               <ellipse cx={0} cy={36 - bob} rx={34} ry={12} fill="#fff3a0" opacity={0.4 + 0.3 * Math.sin(f / 5 + i)} />
               {it.tipo === 'tampa' ? <Tampa /> : <Estilingue />}
-              <text y={-44} fontFamily={FONTE_TJ} fontSize={34} textAnchor="middle" fill="#fff6e0" stroke={TINTA} strokeWidth={7} paintOrder="stroke" letterSpacing={1}>{it.tipo === 'tampa' ? 'TAMPA' : 'ESTILINGUE'}</text>
+              <text x={empurra} y={-44} fontFamily={FONTE_TJ} fontSize={34} textAnchor="middle" fill="#fff6e0" stroke={TINTA} strokeWidth={7} paintOrder="stroke" letterSpacing={1}>{nome}</text>
             </g>
           );
         })}
       </svg>
+      {v.alcance ? <AlcanceFinal alc={v.alcance} pos={pos} f={f} /> : null}
       <FrenteFinal frame={f} zona={zona} marcadores={marcadores} ataques={ataques} />
       {v.seta ? <SetaFinal seta={v.seta} f={f} /> : null}
       {/* balão d'água voando e o splash; resultado escrito em cima do alvo */}
@@ -810,6 +892,50 @@ export const FinalView: React.FC<{v: VisualFinal; lay: LayoutJ; over: OverJogos[
         })}
       </svg>
     </Mundo>
+    {lentoP > 0 ? (
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
+        <rect x={0} y={0} width={1920} height={110 * lentoP} fill="#000" />
+        <rect x={0} y={1080 - 110 * lentoP} width={1920} height={110 * lentoP} fill="#000" />
+        <g transform={`translate(1580 ${1080 - 160 * lentoP})`} opacity={lentoP}>
+          <rect x={-200} y={-40} width={400} height={76} rx={12} fill="#e2403a" stroke={TINTA} strokeWidth={6} />
+          <text y={18} fontFamily={FONTE_TJ} fontSize={48} textAnchor="middle" fill="#fff" letterSpacing={3}>CÂMERA LENTA</text>
+        </g>
+      </svg>
+    ) : null}
+    </>
+  );
+};
+
+// alcance do estilingue: as casas a até N de distância de quem tem o estilingue acendem
+const AlcanceFinal: React.FC<{alc: NonNullable<VisualFinal['alcance']>; pos: Record<string, {c: number; l: number}>; f: number}> = ({alc, pos, f}) => {
+  const d = f - (alc.at ?? 20);
+  const q = pos[idDe(alc.quem)];
+  if (d < 0 || !q) return null;
+  const n = alc.casas ?? 2;
+  const c0 = Math.round(q.c);
+  const l0 = Math.round(q.l);
+  const casas: {c: number; l: number; r: number}[] = [];
+  for (let c = 0; c < 5; c++) for (let l = 0; l < 5; l++) {
+    const r = Math.max(Math.abs(c - c0), Math.abs(l - l0));
+    if (r >= 1 && r <= n) casas.push({c, l, r});
+  }
+  const centro = celula(c0, l0);
+  return (
+    <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+      {casas.map((k, i) => {
+        const p = celula(k.c, k.l);
+        const ap = pop(d - k.r * 5, 8);
+        return (
+          <g key={i} transform={`translate(${p.x} ${p.y}) scale(${ap})`} opacity={0.55 + 0.25 * Math.sin(f / 5 + k.r)}>
+            <path d="M0 -58 L118 0 L0 58 L-118 0 Z" fill={k.r === 1 ? '#ffd23f' : '#ff9f43'} fillOpacity={0.45} stroke="#ffd23f" strokeWidth={6} strokeDasharray="14 8" />
+          </g>
+        );
+      })}
+      <g transform={`translate(${centro.x} ${centro.y + 86}) scale(${pop(d - 12, 10)})`}>
+        <rect x={-150} y={-30} width={300} height={58} rx={12} fill="#ff9f43" stroke={TINTA} strokeWidth={5} />
+        <text y={14} fontFamily={FONTE_TJ} fontSize={36} textAnchor="middle" fill="#24140a" letterSpacing={2}>{`ALCANCE: ${n} CASAS`}</text>
+      </g>
+    </svg>
   );
 };
 

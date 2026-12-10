@@ -232,7 +232,7 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
               <div style={{fontFamily: FONTE_T, fontSize: 300, lineHeight: 0.9, color: '#ffc93c', transform: `scale(${pop(f - 2, 12)}) rotate(${Math.sin(f / 9) * 3}deg)`}}>???</div>
               {v.sub ? <div style={{marginTop: 10, fontFamily: FONTE_T, fontSize: 56, letterSpacing: 2, color: '#d9e6d0'}}>“{v.sub.toUpperCase()}”</div> : null}
               <div style={{marginTop: 24, fontFamily: FONTE_T, lineHeight: 1.05, letterSpacing: 3, maxWidth: 1400}}>
-                <Giz texto={regra.toUpperCase()} f={f} t0={10} fs={fsR} />
+                <Giz texto={regra.toUpperCase()} f={f} t0={4} fs={fsR} ritmo={0.18} />
               </div>
             </div>
           </Lousa>
@@ -506,8 +506,12 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
             const rosto = Math.round(Math.min(220, H * 0.56, W * 0.25));
             const PAD = 24;
             const larg = W - 2 * PAD - rosto - 26;
+            // R3: o cartão da vez cresce e brilha (os outros apagam um pouco) e solta confete
+            const atDe = (k: number) => (typeof premios[k].at === 'number' ? (premios[k].at as number) : tA + 10 + k * passo);
+            const daVez = premios.reduce((m, _, k) => (f >= atDe(k) ? k : m), -1);
             return premios.map((pr, k) => {
-              const d = typeof pr.at === 'number' ? f - pr.at : f - tA - 10 - k * passo;
+              const d = f - atDe(k);
+              const vez = k === daVez;
               const p = pop(d, 13, 4.5);
               const sai = prog(f, dur - 8, dur);
               const col = k % cols;
@@ -522,8 +526,9 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
                   key={k}
                   style={{
                     position: 'absolute', left: Lm + col * (W + GAP), top: TOP + row * (H + GAP), width: W, height: H, boxSizing: 'border-box',
-                    transform: `translateY(${(1 - p) * 700}px) rotate(${(k % 2 ? 1.2 : -1.2) + Math.sin((f + k * 20) / 30) * 0.6}deg) scale(${1 - sai * 0.2})`,
-                    opacity: d < 0 ? 0 : 1 - sai, background: '#2f4f3f', border: `9px solid #8a5530`, outline: `4px solid ${TINTA}`, borderRadius: 18, boxShadow: '0 14px 0 rgba(0,0,0,0.5)',
+                    transform: `translateY(${(1 - p) * 700}px) rotate(${(k % 2 ? 1.2 : -1.2) + Math.sin((f + k * 20) / 30) * 0.6}deg) scale(${(1 - sai * 0.2) * (vez ? 1.05 + 0.02 * Math.sin(f / 6) : 0.96)})`,
+                    zIndex: vez ? 2 : 1, filter: vez || daVez < 0 ? 'none' : 'brightness(0.7)',
+                    opacity: d < 0 ? 0 : 1 - sai, background: '#2f4f3f', border: `9px solid ${vez ? '#ffc93c' : '#8a5530'}`, outline: `4px solid ${TINTA}`, borderRadius: 18, boxShadow: vez ? '0 0 40px 10px rgba(255,201,60,0.6), 0 14px 0 rgba(0,0,0,0.5)' : '0 14px 0 rgba(0,0,0,0.5)',
                     display: 'flex', alignItems: 'center', gap: 26, padding: `0 ${PAD}px`, overflow: 'hidden',
                   }}
                 >
@@ -540,6 +545,7 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
               );
             });
           })()}
+          {premios.map((pr, k) => (typeof pr.at === 'number' && f >= pr.at && f < pr.at + 70 ? <Confete key={`c${k}`} f={f - pr.at} n={45} /> : null))}
         </div>
       ) : null}
     </>

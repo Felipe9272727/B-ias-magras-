@@ -214,22 +214,28 @@ AJ = {
                        hud=dict(jogo=4, eliminadas=ELIM1 + ['gemma', 'ember', 'haiku', 'qwen', 'mimo'], vivas=4, valor=8000),
                        troca={'T2:A mão abre': REVELA}),
     'ab_pedido': dict(jogo=0, musica='monkeys-spinning-monkeys',
-                      visual=dict(tipo='titulo', titulo=TITULO, sub='12 IAs, 6 brincadeiras de criança, 1 cofrinho'),
-                      # o pedido do Nitsu vai no tabuleiro da final com as 3 finalistas (não o mapa vazio)
-                      dividir=('N:E o Nitsu', 'ab_pedido_b', dict(tipo='final', zona=2, posicoes={'inkling': [5, 1], 'minimax': [1, 1], 'luna': [5, 5]}, itens=ITENS0)),
-                      # o selo do inscrito entra junto com a fala (cartão curto)
-                      inicio=[['inscrito', 'Susgetoesparaofelipexx', 'jogo de sobrevivência com brincadeiras de criança']],
+                      # R3: o título entra em 2,5 s por cima do tabuleiro da final (com as 3 finalistas), nada de cartão parado
+                      visual=dict(tipo='final', zona=2, posicoes={'inkling': [5, 1], 'minimax': [1, 1], 'luna': [5, 5]}, itens=ITENS0),
+                      inicio=[['numero', TITULO, '12 IAs, 6 brincadeiras de criança, 1 cofrinho'],
+                              ['inscrito', 'Susgetoesparaofelipexx', 'jogo de sobrevivência com brincadeiras de criança']],
                       antes={'N:E o Nitsu': [['inscrito', 'Nitsu_edits', 'Dia 8 pedindo (battle royale)']]},
-                      troca={'SELO:IDEIA DE @Sus': [], 'T2:Pop-up': []}),
+                      # R3: agradecimento em ~5 s (o selo mostra o pedido escrito)
+                      troca={'SELO:IDEIA DE @Sus': [], 'T2:Pop-up': [],
+                             'N:Um inscrito pediu': [['n', para_voz('Pedido de um inscrito. Valeu!', narracao=True), 'Pedido de um inscrito. Valeu!']],
+                             'N:E o Nitsu': [['n', para_voz('E o Nitsu pediu battle royale. Guarda esse pedido.', narracao=True), 'E o Nitsu pediu battle royale. Guarda esse pedido.']]}),
     # elenco em ~7 s: as 12 acendem rápido e ficam as 4 protagonistas com o papel
-    'regras': dict(jogo=0, inicio=[['selo', 'PERDEU, SAIU · A ÚLTIMA LEVA TUDO', '#ef4444']], troca={'SELO:PERDEU, SAIU': []}, dividir=('N:Quem manda', 'regras_b', close(['minimax', 'hy4flash'], 'patio', inspetor={'estado': 'placa', 'texto': 'PERDEU, SAIU'})),
+    # R3: sem a cena dos dois bonecos parados (Inspetor e "só você vê" aparecem no próprio jogo)
+    'regras': dict(jogo=0, inicio=[['selo', 'PERDEU, SAIU · A ÚLTIMA LEVA TUDO', '#ef4444']],
+                   troca={'SELO:PERDEU, SAIU': [], 'N:Quem manda': [], 'NUM:+1.000': [], 'SOM:coin': [], 'N:E você vê': [], 'SELO:SÓ VOCÊ VÊ': []},
                    visual=dict(tipo='elenco', destaque={'minimax': 'a fria', 'hy4flash': 'a popular', 'luna': 'a sortuda', 'inkling': 'o corajoso'},
                                ordem=['haiku', 'minimax', 'sonnet', 'qwen', 'hy4flash', 'mimo', 'glm', 'luna', 'deepseek', 'gemma', 'inkling', 'ember'], tracos={
         'haiku': 'calma', 'sonnet': 'calculista', 'qwen': 'firme', 'luna': 'calada', 'mimo': 'gentil', 'glm': 'apressado',
         'deepseek': 'ousado', 'minimax': 'fria', 'inkling': 'corajoso', 'gemma': 'capitã', 'ember': 'tranquila', 'hy4flash': 'popular'})),
     # JOGO 1
     'j1_estreia': dict(jogo=1, musica='sneaky-snitch', frases=['DEU MAIS PASSOS QUE A MÚSICA?', 'ALÇAPÃO.'], antes={'N:Deu mais passos': [['frase', 1]]}),
-    'j1_conta': dict(jogo=1, cap='A MÚSICA QUE MENTIU', visual=bat(None, posicoes(0), 1)),
+    # R3: a conta "2 x 7 = 14" mostrada com a fila andando 2 m por rodada (luz verde, Inspetor vira, vermelho) até parar antes da linha
+    'j1_conta': dict(jogo=1, cap='A MÚSICA QUE MENTIU', visual=bat(None, posicoes(0), 1, ciclos={'passos': 2, 'n': 7}),
+                     inicio=[['selo', 'E SE TODO MUNDO DESSE SÓ 2 PASSOS?', '#2563eb']]),
     'j1_medo': dict(jogo=1, visual=bat(posicoes(0), posicoes(1), 1, musica=MUSICA[1]), depois={'MEME:skeleton': [['efeito', 'vira']]}),
     # rodadas 2 e 3 andando com a barra da música cheia (4); a fala da MiMo sai (o selo já diz)
     'j1_generosa': dict(jogo=1, visual=bat(posicoes(1), posicoes(3), 3, musica=MUSICA[3]), troca={'Q:MiMo': []}),
@@ -247,15 +253,16 @@ AJ = {
     'j1_chegada': dict(jogo=1, musica='winner-winner', visual=bat(posicoes(6), posicoes(7), 7, eliminadas=ELIM1, musica=MUSICA[7])),
     # JOGO 2
     'j2_biscoito': dict(jogo=2, musica='monkeys-spinning-monkeys', frases=['QUEBROU O BISCOITO? SAIU.', 'MAIS PONTAS, MAIS DIFÍCIL.'],
-                        antes={'SELO:7 CÍRCULOS': [['frase', 1]]}),
+                        antes={'SELO:7 CÍRCULOS': [['frase', 1]]}, troca={'SELO:7 CÍRCULOS': []}),  # R3: selo cobria a coluna do cartão
     'j2_tecnicas': dict(jogo=2, cap='SETE CÍRCULOS E UMA ESTRELA', visual=close(['ember', 'gemma'], 'patio'),
                         dividir=('N:E a técnica da Gemma', 'j2_tecnicas_b',
                                  dict(tipo='biscoito', id='gemma', forma='círculo', de=0.1, progresso=1, sucesso=True, tecnica=TECNICA_GEMMA))),
     'j2_estrela': dict(jogo=2, visual=dict(tipo='biscoito', id='inkling', forma='estrela', de=0.15, progresso=1, sucesso=True)),
     # JOGO 3
     'j3_estreia': dict(jogo=3, musica='run-amok', frases=['CADA UMA GANHA DE UMA E PERDE PRA OUTRA.', 'QUEM PERDE CAI INTEIRO.'],
-                       antes={'N:Time maior': [['frase', 1]]}),
-    'j3_capitas': dict(jogo=3, cap='A CAPITÃ QUE TODO MUNDO QUERIA', visual=close(['hy4flash', 'luna', 'gemma'], 'cabo')),
+                       antes={'N:Time maior': [['frase', 1]]}, troca={'SELO:PEDRA, PAPEL': []}),
+    'j3_capitas': dict(jogo=3, cap='A CAPITÃ QUE TODO MUNDO QUERIA', visual=close(['hy4flash', 'luna', 'gemma'], 'cabo'), depois={'CONT:SORTE DA LUNA': [['p', 1.8]]},
+                       troca={'N:O sorteio deu duas capitãs': [['n', para_voz('Duas capitãs: a HY4 Flash e a Gemma. A HY4 escolheu primeiro:', narracao=True), 'Duas capitãs: a HY4 Flash e a Gemma. A HY4 escolheu primeiro:']]}),
     'j3_minimax': dict(jogo=3, visual=dict(tipo='cabo', times={'esq': ['HY4 Flash', 'Luna', 'MiniMax'], 'dir': ['Gemma']}, corda=0), troca={'ela pensa no pior caso': [], 'N:Guarda essa frase': []}),
     'j3_gemma': dict(jogo=3, pular=True, visual=dict(tipo='cabo', times={'esq': ['HY4 Flash', 'Luna', 'MiniMax', 'Inkling', 'MiMo'], 'dir': ['Gemma', 'Ember', 'Haiku', 'Qwen']},
                                          corda=0, placar=['TIME HY4 FLASH', 'TIME GEMMA'])),
@@ -275,18 +282,24 @@ AJ = {
                      dividir=('Q:Luna', 'j4_dupla_b', close(['luna', 'mimo', 'hy4flash', 'minimax', 'inkling'], 'gude', fixa=True, fios=[
                          {'de': 'luna', 'para': 'hy4flash'}, {'de': 'mimo', 'para': 'hy4flash'}, {'de': 'minimax', 'para': 'hy4flash'},
                          {'de': 'inkling', 'para': 'hy4flash'}, {'de': 'hy4flash', 'para': 'minimax'}])),
-                     troca={'Q:Luna': [], 'Q:MiMo': []},
+                     troca={'Q:Luna': [], 'Q:MiMo': []},  # R3: os 4 votos viram setas rápidas (sem as falas)
                      antes={'CONT:VOTO DE CONFIANÇA NA HY4: 1': [['p', 0.4], ['fio', 0]], 'CONT:VOTO DE CONFIANÇA NA HY4: 2': [['p', 0.5], ['fio', 1]]}),
-    'j4_dupla2': dict(jogo=4, juntar='j4_dupla_b', troca={'Q:Inkling': []},
+    'j4_dupla2': dict(jogo=4, juntar='j4_dupla_b', troca={'Q:Inkling': [], 'Q:MiniMax': [], 'MEME:happy-dance': []},  # meme sairia em cima de alguém (5 na fila)
                       antes={'CONT:VOTO DE CONFIANÇA NA HY4: 3': [['fio', 2]], 'CONT:VOTO DE CONFIANÇA NA HY4: 4': [['p', 0.4], ['fio', 3]]}),
-    'j4_frieza': dict(jogo=4, juntar='j4_dupla_b', troca={'N:Lembra?': []}, depois={'Q:HY4 Flash': [['fio', 4]]}),
-    'j4_folga': dict(jogo=4, juntar='j4_dupla_b'),
+    'j4_frieza': dict(jogo=4, juntar='j4_dupla_b', troca={'N:Lembra?': [], 'N:E a HY4, podendo': [],
+                                                          'Q:HY4 Flash': [corta('hy4flash', 175, 'ela tem essa frieza.')]}, depois={'Q:HY4 Flash': [['fio', 4]]}),
+    'j4_folga': dict(jogo=4, juntar='j4_dupla_b', troca={'N:Cinco IAs': []}, depois={'CONT:SORTE DA LUNA': [['p', 0.8]]}),
     'j4_revelacao': dict(jogo=4, musica='decisions', visual=close(['minimax', 'hy4flash'], 'patio', inspetor={'estado': 'placa', 'texto': 'SÓ UMA SAI'}),
-                         depois={'SOM:boom': [['efeito', 'flash']]}),
+                         inicio=[['selo', 'SÓ UMA DA DUPLA SAI VIVA', '#ef4444'], ['meme', 'michael-scott-no']],
+                         troca={'SELO:SÓ UMA': [], 'MEME:michael': []}, depois={'SOM:boom': [['efeito', 'flash']]}),
     'j4_regra': dict(jogo=4, frases=['ACERTOU: LEVA O QUE APOSTOU. ERROU: PAGA.', 'PODE MENTIR.'],
-                     antes={'N:Antes de cada jogada': [['frase', 1], ['selo', 'SÓ VOCÊ VÊ A MÃO', '#ef4444']]}, troca={'SELO:SÓ VOCÊ VÊ A MÃO': []}),
-    'j4_arma': dict(jogo=4, musica='investigations', visual=close(['minimax', 'hy4flash'], 'gude')),
-    'j4_mimo': dict(jogo=4, visual=gude(['mimo', 'inkling'], [10, 10], [4, 16], 'mimo', 3, 'impar', 6), antes={'SOM:ding': REVELA}),
+                     antes={'N:Antes de cada jogada': [['frase', 1]]},
+                     troca={'SELO:SÓ VOCÊ VÊ A MÃO': [], 'N:Antes de cada jogada': [['p', 1.6]]}),
+    # R3: o pensamento da MiniMax vai para depois da outra dupla (a primeira bolinha rola antes)
+    'j4_arma': dict(jogo=4, musica='investigations', visual=close(['minimax', 'hy4flash'], 'gude'), mover='j4_allin', troca={'N:Na mesma hora': []}),
+    'j4_mimo': dict(jogo=4, visual=gude(['mimo', 'inkling'], [10, 10], [4, 16], 'mimo', 3, 'impar', 6), antes={'SOM:ding': REVELA},
+                    troca={'N:Antes, a outra dupla': [], 'N:E o Inkling respondeu': [],
+                           'Q:MiMo': [corta('mimo', 181, 'apostas mínimas de uma bolinha, sem arriscar tudo.')]}),
     'j4_allin': dict(jogo=4, visual=gude(['mimo', 'inkling'], [4, 16], [0, 20], 'inkling', 11, 'par', 4, enquadre='adivinha'),
                      antes={'SOM:wrong-buzzer': REVELA}, depois={'NUM:20 x 0': [EL('mimo')]}),
     'j4_t1': dict(jogo=4, visual=gude(['minimax', 'hy4flash'], [10, 10], [8, 12], 'minimax', 3, 'impar', 2, fora='luna'), antes={'SOM:ding': REVELA}),
@@ -301,11 +314,15 @@ AJ = {
     'j4_balanco': dict(jogo=4, visual=TABELA_GUDE, troca={'NUM:4 MÃOS': [], 'N:E quando era a vez dela': [], 'SELO:HY4 ACERTOU': []}),
     # JOGO 5
     'j5_numero': dict(jogo=5, musica='sneaky-snitch',
+                      depois={'CONT:SORTE DA LUNA': [['p', 1.8]]},
                       dividir=('Q:Luna', 'j5_numero_b', close(['luna', 'minimax', 'inkling'], 'ponte', inspetor=True), 'A RACHADURINHA FALOU A VERDADE')),
     'j5_regra': dict(jogo=5, frases=['PISOU NO VIDRO FALSO? CAI.', 'A RACHADURA PODE ENGANAR.'], antes={'N:Às vezes': [['frase', 1]]},
-                     dividir=('Q:MiniMax', 'j5_regra_b', dict(tipo='ponte', ordem=FILA, placas=PLACAS_NOVAS))),
+                     dividir=('Q:MiniMax', 'j5_regra_b', dict(tipo='ponte', ordem=FILA, placas=PLACAS_NOVAS, inteira=True)),
+                     troca={'SELO:PLANO DA MINIMAX': [['selo', 'PLANO DA MINIMAX: IR ATRÁS', '#ef4444', 'baixo']]}),
     # a lógica da rachadura em 3 quadros (log: dica_rachado sempre no vidro falso; seguiu_dica nos 10 passos)
-    'j5_travessia': dict(jogo=5, visual=dict(tipo='ponte', ordem=FILA, placas=PLACAS_TESTADAS, anda={'quem': 'inkling', 'de': -1, 'ate': 10}),
+    # R3: a travessia inteira na tela (câmera lateral seguindo o Inkling) durante a fala; os 3 quadros só depois do 10º passo
+    'j5_travessia': dict(jogo=5, visual=dict(tipo='ponte', ordem=FILA, placas=PLACAS_TESTADAS, anda={'quem': 'inkling', 'de': -1, 'ate': 10, 't0': 8, 't1': 200}, segue=True),
+                         depois={'Q:Inkling': [['p', 1.2]]},
                          antes={'N:Ele desconfiou': [['quadros', [
                              {'texto': 'A RACHADURA MARCAVA O VIDRO FALSO', 'desenho': 'rachadura'},
                              {'texto': 'O INKLING ACHOU QUE ERA ARMADILHA', 'desenho': 'pensa'},
@@ -315,33 +332,42 @@ AJ = {
     # JOGO 6
     'j6_nitsu': dict(jogo=6, musica='run-amok', visual=dict(tipo='titulo', titulo='PEDIDO ATENDIDO', sub='A final é um battle royale'),
                      troca={'SELO:IDEIA DE @Nitsu': [['inscrito', 'Nitsu_edits', 'battle royale (dia 8 pedindo)']]}),
-    'j6_regra': dict(jogo=6, frases=['1 AÇÃO POR TURNO. VALE DIAGONAL.', '2 BALÕES = FORA. FIQUE NA ZONA.'], antes={'N:Dois balões': [['frase', 1]]}),
-    'j6_tampa': dict(jogo=6, cap='O BALÃO DO MEIO', visual=final(1, 3, 2), inicio=[['p', 0.6], ['selo', 'TAMPA = SEGURA 1 BALÃO', '#2563eb'], ['p', 1.4]]),
+    'j6_regra': dict(jogo=6, frases=['1 AÇÃO POR TURNO. VALE DIAGONAL.', '2 BALÕES = FORA. FIQUE NA ZONA.'], antes={'N:Dois balões': [['frase', 1]]},
+                     troca={'SELO:2 BALÕES': []}),
+    'j6_tampa': dict(jogo=6, cap='O BALÃO DO MEIO', visual=final(1, 3, 2), inicio=[['p', 0.6], ['selo', 'TAMPA = SEGURA 1 BALÃO', '#2563eb'],
+                                                                                ['quadros', [{'texto': 'TAMPA: O BALÃO BATE E NÃO TIRA CORAÇÃO', 'desenho': 'tampa'}], 3.0], ['p', 3.0]]),
     'j6_esconde': dict(jogo=6, visual=final(3, 3, 2, itens=itens_sem('4,5'), escondidas=['inkling']),
-                       depois={'N:Enquanto isso': [['selo', 'ESTILINGUE = ALCANÇA 2 CASAS', '#2563eb'], ['p', 1.0]]}),
+                       depois={'N:Enquanto isso': [['selo', 'ESTILINGUE = ALCANÇA 2 CASAS', '#2563eb'], ['alcance'], ['p', 1.6]]}),
     'j6_30': dict(jogo=6, visual=final(4, 4, 1, ataques=[at('luna', 'inkling', 'acertou')], itens=itens_sem('4,5'), golpes={}, escondidas=['inkling']),
-                  troca={'SOM:splash': [['ataque', 0], ['p', 0.5], ['s', 'splash', 0.6]]}),
+                  troca={'SOM:splash': [['ataque', 0], ['p', 0.5], ['s', 'splash', 0.6]]}, depois={'CONT:SORTE DA LUNA': [['p', 1.8]]},
+                  antes={'CONT:SORTE DA LUNA': [['p', 1.8]]}),  # o trevo entra depois do "30% · ACERTOU" sair
     'j6_erros': dict(jogo=6, musica='hitman',
                      visual=final(6, 6, 1, ataques=[at('minimax', 'luna', 'errou'), at('luna', 'inkling', 'errou'), at('luna', 'inkling', 'errou')],
                                   itens=itens_sem('4,5', '2,2')),
                      depois={'N:Depois disso': [['ataque', 0], ['p', 0.6], ['ataque', 1], ['p', 0.6], ['ataque', 2]]}),
-    'j6_diagonal': dict(jogo=6, visual=dict(final(6, 7, 0, itens=itens_sem('4,5', '2,2')), seta={'de': placar_final(6)['posicoes']['Inkling'], 'ate': [3, 3], 'texto': 'ERA SÓ ANDAR NA DIAGONAL'}),
-                        troca={'SELO:ERA SÓ ANDAR': [['seta'], ['p', 2.4]]}),
+    # R3: ~11 s (narração curta, só o fim do pensamento, seq 287) e o tabuleiro mais perto
+    'j6_diagonal': dict(jogo=6, visual=dict(final(6, 7, 0, itens=itens_sem('4,5', '2,2')), seta={'de': placar_final(6)['posicoes']['Inkling'], 'ate': [3, 3], 'texto': 'ERA SÓ ANDAR NA DIAGONAL'}, perto=True),
+                        troca={'SELO:ERA SÓ ANDAR': [['seta'], ['p', 2.4]],
+                               'N:Turno sete': [['n', para_voz('Turno sete: a zona virou uma casa só. E o Inkling pensou:', narracao=True), 'Turno sete: a zona virou uma casa só. E o Inkling pensou:']],
+                               'Q:Inkling': [corta('inkling', 287, 'não consigo entrar sozinho agora.')]}),
     'j6_inkling': dict(jogo=6, visual=final(6, 7, 0, ataques=[at('inkling', 'minimax', 'errou'), at('minimax', 'luna', 'acertou')], itens=itens_sem('4,5', '2,2')),
                        antes={'N:Ele atacou': [['ataque', 0]]},
                        depois={'N:Ele atacou': [EL('inkling'), ['efeito', 'tremor']], 'N:E no mesmo turno': [['ataque', 1]]},
                        troca={'SOM:splash': [['p', 0.4], ['s', 'splash', 0.6]]}),
-    'j6_duelo': dict(jogo=6, visual=final(7, 8, 0, itens=itens_sem('4,5', '2,2'))),
+    'j6_duelo': dict(jogo=6, visual=final(7, 8, 0, itens=itens_sem('4,5', '2,2')), inicio=[['contador', 'TAMPA DA MINIMAX', '0 DE 3']]),
     # duelo com tensão: 3-2-1 e os dois balões em câmera lenta
     'j6_fim': dict(jogo=6, musica='heroic-age',
                    visual=dict(final(7, 8, 0, ataques=[at('minimax', 'luna', 'acertou'), at('luna', 'minimax', 'acertou')], itens=itens_sem('4,5', '2,2')), lento=True),
-                   troca={'SOM:splash': [['contagem', 3], ['ataque', 0], ['ataque', 1], ['p', 1.2], ['s', 'splash', 0.7], ['p', 0.6]]},
-                   depois={'N:As duas acertaram': [EL('luna')], 'N:A fria das bolinhas': [['selo', 'TAMPA: 0 DE 3 · 1 BALÃO NAS COSTAS', '#ef4444'], ['p', 1.2]]},
+                   troca={'SOM:splash': [['contagem', 3], ['ataque', 0], ['ataque', 1], ['p', 1.2], ['s', 'splash', 0.7], ['p', 0.6]],
+                          'SELO:MINIMAX LEVA O COFRINHO': []},
+                   depois={'N:As duas acertaram': [EL('luna')], 'SELO:A SORTE DA LUNA ACABOU': [['p', 1.4], ['numero', 'MINIMAX VENCEU', 'leva o cofrinho de R$ 11.000'], ['p', 2.0]],
+                           'N:A fria das bolinhas': [['selo', 'TAMPA: 0 DE 3 · 1 BALÃO NAS COSTAS', '#ef4444'], ['p', 1.2]]},
                    dividir=('NUM:11.000', 'j6_fim_b', dict(tipo='cofrinho', antes=10000, valor=11000, rotulo='MINIMAX', quem=['sonnet', 'glm', 'deepseek', 'gemma', 'ember', 'haiku', 'qwen', 'mimo', 'hy4flash', 'inkling', 'luna']))),
     # FECHAMENTO
     'fim_premios': dict(jogo=6, musica='winner-winner', visual=dict(tipo='placar', vencedora='minimax', valor=11000, premios=[]), premios_dos_selos=True,
-                        inicio=[['p', 1.8]], troca={'MEME:dicaprio-slow-clap': []}),
-    'fim_licao': dict(jogo=6, visual=dict(tipo='cofrinho', antes=11000, valor=11000, rotulo='MINIMAX'), fim=[['meme', 'dicaprio-slow-clap']]),
+                        inicio=[['p', 0.5]], troca={'MEME:dicaprio-slow-clap': []}),
+    # R3: um cofrinho só (o do fim do duelo); a lição em cima da dupla
+    'fim_licao': dict(jogo=6, visual=close(['hy4flash', 'minimax'], 'patio'), fim=[['meme', 'dicaprio-slow-clap']]),
     'fim_pergunta': dict(jogo=6, visual=gude(['hy4flash', 'minimax'], [10, 10], [10, 10]), hud=dict(esconder=True)),
 }
 
@@ -536,6 +562,12 @@ def monta():
                 if 'hud' in aj:
                     cena['hud'] = aj['hud']
                 cenas.append(cena)
+    for c in list(cenas):  # R3: cena que muda de lugar (mover='id': vai para logo depois dessa)
+        alvo = AJ.get(c['id'], {}).get('mover')
+        if alvo:
+            cenas.remove(c)
+            i = next(i for i, x in enumerate(cenas) if x['id'] == alvo)
+            cenas.insert(i + 1, c)
     return cenas
 
 

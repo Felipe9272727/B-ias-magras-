@@ -33,6 +33,7 @@ export type VisualBatatinha = {
   rodadas?: number;
   musica?: number | null; // duração da música nesta rodada (barra "MÚSICA: N PASSOS" na tela)
   musicaSecreta?: boolean; // a barra ganha a etiqueta "SÓ VOCÊ VÊ"
+  ciclos?: {passos: number; n: number} | null; // simulação: todas andam `passos` m por rodada, n rodadas (luz verde, vira, vermelho)
 };
 export type VisualBiscoito = {
   tipo: 'biscoito';
@@ -76,6 +77,8 @@ export type VisualPonte = {
   quebrando?: {linha: number; lado: LadoPonte; quem?: string | null} | null;
   destaque?: number | null;
   anda?: {quem: string; de: number; ate: number; t0?: number; t1?: number} | null; // pula placa por placa de `de` até `ate` (-1 = fila, 10 = chegada) entre t0 e t1 (quadros)
+  segue?: boolean; // câmera lateral seguindo quem anda
+  inteira?: boolean; // câmera parada mostrando a ponte inteira (sem cortar placas)
 };
 export type VisualFinal = {
   tipo: 'final';
@@ -89,6 +92,8 @@ export type VisualFinal = {
   ataques?: AtaqueFinal[];
   seta?: {de: [number, number]; ate: [number, number]; texto?: string | null; at?: number | null} | null; // seta grande no tabuleiro ([linha, coluna] 1..5)
   lento?: boolean; // balões em câmera lenta (duelo final)
+  alcance?: {quem: string; casas?: number; at?: number | null} | null; // alcance do estilingue desenhado no tabuleiro
+  perto?: boolean; // câmera mais perto (em volta da seta)
 };
 export type FioJ = {de: string; para: string; at?: number | null}; // "fio" de quem escolheu quem (seta entre cabeças)
 export type VisualClose = {tipo: 'close'; cenario?: Cenario; atores?: AtorDefJ[]; inspetor?: boolean | {estado?: EstadoInspetor; texto?: string | null} | null; fios?: FioJ[]; fixa?: boolean};
@@ -121,7 +126,7 @@ export type MemeInfo = {file: string; width: number; height: number};
 
 type Base = {at: number; dur: number};
 export type OverFalaJ = Base & {tipo: 'fala' | 'pensa'; ia: string; texto: string};
-export type OverSeloJ = Base & {tipo: 'selo'; texto: string; cor?: string};
+export type OverSeloJ = Base & {tipo: 'selo'; texto: string; cor?: string; pos?: 'baixo' | null};
 export type OverMemeJ = Base & {tipo: 'meme'; id: string; info?: MemeInfo | null};
 export type OverNumeroJ = Base & {tipo: 'numero'; texto: string; sub?: string | null};
 export type OverSegredoJ = Base & {tipo: 'segredo'; texto: string};
@@ -206,7 +211,7 @@ export const ZONAS_HUD_J: Caixa[] = [
 export const MARGEM_J = 60;
 export const ZONA_SELO_J: Caixa = {left: 1130, top: 226, width: 760, height: 150};
 export const ZONA_MEME_J: Caixa = {left: 1300, top: 350, width: 580, height: 420};
-export const ZONA_CONTADOR: Caixa = {left: 128, top: 930, width: 640, height: 128};
+export const ZONA_CONTADOR: Caixa = {left: 128, top: 920, width: 820, height: 140};
 export const ZONA_PLACA: Caixa = {left: 1040, top: 560, width: 860, height: 500};
 // destino das moedas (cofrinho do HUD, canto de cima à direita)
 export const ALVO_MOEDAS = {x: 1700, y: 130};

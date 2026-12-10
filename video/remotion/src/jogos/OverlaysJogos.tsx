@@ -26,7 +26,7 @@ export const areaBalao = (c: Caixa): Caixa => ({left: c.left - 14, top: c.top - 
 export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[], acima = 66, duras: Caixa[] = []): CaixaBalao => {
   const livre = (c: Caixa) => !duras.some((z) => sobrepoe(areaBalao(c), z));
   if (!anc) {
-    for (const e of [1, 0.86, 0.74, 0.62]) {
+    for (const e of [1, 0.92, 0.85]) {
       const c = {left: 960 - (w * e) / 2, top: 1080 - 80 - h * e, width: w * e, height: h * e};
       if (livre(c)) return {...c, escala: e};
     }
@@ -36,7 +36,7 @@ export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[]
   const cabeca: Caixa = {left: anc.x - 105, top: anc.y - 90, width: 210, height: 230};
   let melhor: CaixaBalao | null = null;
   let custoMin = Infinity;
-  for (const e of [1, 0.86, 0.74, 0.62]) {
+  for (const e of [1, 0.92, 0.85]) {
     const W = Math.round(w * e);
     const H = Math.round(h * e);
     const topMin = 40 + CAB_BALAO;
@@ -64,16 +64,17 @@ export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[]
       }
   }
   if (melhor) return melhor;
-  const W = Math.round(w * 0.62);
-  const H = Math.round(h * 0.62);
+  const W = Math.round(w * 0.85);
+  const H = Math.round(h * 0.85);
   const baixo = duras.reduce((m, z) => Math.max(m, z.top + z.height), 0) + CAB_BALAO + 10;
-  return {left: anc.x < 960 ? 1880 - W : 40, top: clamp(baixo, 40, 1080 - H - 40), width: W, height: H, escala: 0.62};
+  return {left: anc.x < 960 ? 1880 - W : 40, top: clamp(baixo, 40, 1080 - H - 40), width: W, height: H, escala: 0.85};
 };
 
 const medidasFala = (texto: string) => {
   const len = texto.length;
-  const fs = len <= 70 ? 46 : len <= 140 ? 40 : len <= 220 ? 35 : 31;
-  const w = len <= 45 ? 620 : len <= 120 ? 780 : 900;
+  // R3: letra do balão >= 4% da altura (44 px) mesmo no menor tamanho
+  const fs = len <= 70 ? 56 : len <= 140 ? 52 : len <= 220 ? 48 : 46;
+  const w = len <= 32 ? 760 : len <= 120 ? 1000 : 1150;
   const pad = 30;
   const linhas = estimaLinhas(texto, w - pad * 2 - 12, fs);
   const h = Math.round(linhas * fs * 1.3 + pad * 2 + 8);
@@ -357,28 +358,28 @@ export const Meme: React.FC<{id: string; info?: MemeInfo | null; d: number; dur:
 };
 
 // ---------- NÚMERO-CHAVE ----------
-export const Numero: React.FC<{texto: string; sub?: string | null; d: number; dur: number}> = ({texto, sub, d, dur}) => {
+export const Numero: React.FC<{texto: string; sub?: string | null; d: number; dur: number; cx?: number; cy?: number; fsMax?: number}> = ({texto, sub, d, dur, cx = 960, cy = 560, fsMax = 300}) => {
   const p = pop(d, 10, 4);
   const vida = vidaOverlay(d, dur, 2, 7);
   const len = texto.length;
-  const fs = Math.min(len <= 3 ? 300 : len <= 6 ? 230 : len <= 10 ? 170 : 120, Math.floor(1700 / Math.max(1, len * 0.58))); // nunca estoura as bordas
+  const fs = Math.min(fsMax, len <= 3 ? 300 : len <= 6 ? 230 : len <= 10 ? 170 : 120, Math.floor(1700 / Math.max(1, len * 0.58))); // nunca estoura as bordas
   const treme = d < 14 ? (1 - d / 14) * 14 : 2;
   const tx = Math.sin(d * 2.3) * treme;
   const ty = Math.cos(d * 1.9) * treme;
   const onda = prog(d, 0, 18);
   return (
     <div style={{position: 'absolute', inset: 0, opacity: vida, pointerEvents: 'none'}}>
-      <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 900px 520px at 50% 55%, rgba(30,6,30,0.62), rgba(30,6,30,0.25) 60%, transparent 80%)'}} />
+      <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse ${fs * 3.2}px ${fs * 1.9}px at ${cx}px ${cy}px, rgba(30,6,30,0.62), rgba(30,6,30,0.25) 60%, transparent 80%)`}} />
       <svg width={1920} height={1080} style={{position: 'absolute', left: 0, top: 0}}>
-        <circle cx={960} cy={560} r={120 + onda * 700} fill="none" stroke="#ffc93c" strokeWidth={24 * (1 - onda)} opacity={1 - onda} />
+        <circle cx={cx} cy={cy} r={120 + onda * 700} fill="none" stroke="#ffc93c" strokeWidth={24 * (1 - onda)} opacity={1 - onda} />
         {Array.from({length: 12}).map((_, i) => {
           const a = (i / 12) * Math.PI * 2 + 0.2;
           const r0 = 200 + onda * 260;
           const r1 = r0 + 90 * (1 - onda);
-          return <line key={i} x1={960 + Math.cos(a) * r0} y1={560 + Math.sin(a) * r0 * 0.6} x2={960 + Math.cos(a) * r1} y2={560 + Math.sin(a) * r1 * 0.6} stroke="#fff1c4" strokeWidth={10 * (1 - onda)} strokeLinecap="round" />;
+          return <line key={i} x1={cx + Math.cos(a) * r0} y1={cy + Math.sin(a) * r0 * 0.6} x2={cx + Math.cos(a) * r1} y2={cy + Math.sin(a) * r1 * 0.6} stroke="#fff1c4" strokeWidth={10 * (1 - onda)} strokeLinecap="round" />;
         })}
       </svg>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 560 - fs * 0.62, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translate(${tx}px, ${ty}px)`}}>
+      <div style={{position: 'absolute', left: cx - 960, width: 1920, top: cy - fs * 0.62, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translate(${tx}px, ${ty}px)`}}>
         <div style={{fontFamily: FONTE_T, fontSize: fs, lineHeight: 1, color: '#ffc93c', letterSpacing: 6, WebkitTextStroke: `${fs * 0.05}px ${TINTA}`, paintOrder: 'stroke fill', textShadow: `0 ${fs * 0.05}px 0 ${TINTA}, 0 0 60px rgba(255,180,60,0.6)`, transform: `scale(${2.4 - 1.4 * p})`}}>
           {texto}
         </div>
@@ -589,11 +590,30 @@ export const Contador: React.FC<{texto: string; valor: number | string; d: numbe
   return (
     <div style={{position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, display: 'flex', alignItems: 'center', pointerEvents: 'none', transform: `translateY(${(1 - p) * 160 + sai * 160}px)`}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 14, background: '#2f4f3f', border: `6px solid #8a5530`, outline: `4px solid ${TINTA}`, borderRadius: 12, padding: '6px 10px 6px 20px', boxShadow: '0 8px 0 rgba(0,0,0,0.45)', maxWidth: c.width - 12}}>
-        <div style={{fontFamily: FONTE_T, fontSize: String(valor).length > 4 ? 40 : 46, letterSpacing: 1, color: '#fff6e0', lineHeight: 1.0, maxWidth: String(valor).length > 4 ? 330 : 440}}>{texto}</div>
-        <div style={{minWidth: 74, height: 66, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: String(valor).length > 6 ? 50 : 64, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
+        <div style={{fontFamily: FONTE_T, fontSize: String(valor).length > 4 ? 46 : 52, letterSpacing: 1, color: '#fff6e0', lineHeight: 1.0, maxWidth: String(valor).length > 4 ? 400 : 520}}>{texto}</div>
+        <div style={{minWidth: 84, height: 76, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: String(valor).length > 6 ? 56 : 72, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
           {mostra}
         </div>
       </div>
+      {/* a sorte da Luna: pop-up grande com trevo a cada sorte nova */}
+      {/sorte/i.test(texto) && d >= 8 && d < 64 ? (
+        <svg width={520} height={320} viewBox="0 0 520 320" style={{position: 'absolute', left: 120, top: -330, overflow: 'visible', opacity: 1 - prog(d, 54, 64)}}>
+          <g transform={`translate(150 170) scale(${pop(d - 8, 10, 4)}) rotate(${Math.sin(d / 5) * 6})`}>
+            {[0, 90, 180, 270].map((r) => (
+              <g key={r} transform={`rotate(${r + 45})`}>
+                <path d="M0 0 C-10 -30 -54 -40 -54 -80 C-54 -112 -14 -118 0 -88 C14 -118 54 -112 54 -80 C54 -40 10 -30 0 0 Z" fill="#3fb950" stroke={TINTA} strokeWidth={9} strokeLinejoin="round" />
+              </g>
+            ))}
+            <path d="M0 0 Q20 60 6 110" stroke={TINTA} strokeWidth={16} fill="none" strokeLinecap="round" />
+            <path d="M0 0 Q20 60 6 110" stroke="#2f8f3f" strokeWidth={8} fill="none" strokeLinecap="round" />
+            <circle r={18} fill="#ffe27a" stroke={TINTA} strokeWidth={6} />
+          </g>
+          <g transform={`translate(380 150) scale(${pop(d - 14, 10, 4)}) rotate(-6)`}>
+            <text fontFamily={FONTE_T} fontSize={110} textAnchor="middle" fill="#ffe27a" stroke={TINTA} strokeWidth={14} paintOrder="stroke">+1</text>
+            <text y={70} fontFamily={FONTE_T} fontSize={58} textAnchor="middle" fill="#ffffff" stroke={TINTA} strokeWidth={10} paintOrder="stroke" letterSpacing={2}>SORTE</text>
+          </g>
+        </svg>
+      ) : null}
     </div>
   );
 };

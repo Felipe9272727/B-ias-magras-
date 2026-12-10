@@ -19,7 +19,7 @@ export const PlacarDuelo: React.FC<{
   const T = ZONA_DUELO.top + 6;
   const W = 640;
   const adivinha = esconde ? (esconde === a ? b : a) : null;
-  const s = pulso !== null && pulso >= 0 && pulso < 20 ? 1 + 0.25 * Math.sin((pulso / 20) * Math.PI) : 1;
+  const s = pulso !== null && pulso >= 0 && pulso < 24 ? 1 + 0.45 * Math.sin((pulso / 24) * Math.PI) : 1;
   const lado = (id: string, n: number, i: 0 | 1) => {
     const X = (x: number) => (i === 0 ? x : W - x); // espelha o lado direito
     const papel = id === esconde ? 'ESCONDE' : id === adivinha ? 'ADIVINHA' : null;
@@ -109,7 +109,7 @@ export const BarraMusica: React.FC<{passos: number; secreta?: boolean; f: number
 };
 
 // ---------- CONTAGEM 3-2-1 ----------
-export const PASSO_CONTAGEM = 20;
+export const PASSO_CONTAGEM = 30;
 export const Contagem: React.FC<{d: number; de?: number}> = ({d, de = 3}) => {
   const k = Math.floor(d / PASSO_CONTAGEM);
   if (k >= de) return null;
@@ -119,10 +119,13 @@ export const Contagem: React.FC<{d: number; de?: number}> = ({d, de = 3}) => {
   const sai = prog(dd, PASSO_CONTAGEM - 5, PASSO_CONTAGEM);
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
-      <circle cx={960} cy={540} r={200 + dd * 6} fill="none" stroke="#ffc93c" strokeWidth={18} opacity={1 - prog(dd, 0, PASSO_CONTAGEM)} />
+      {/* tela escurece: a contagem é o centro de tudo */}
+      <rect width={1920} height={1080} fill="rgba(20,4,20,0.45)" />
+      <circle cx={960} cy={540} r={260 + dd * 9} fill="none" stroke="#ffc93c" strokeWidth={22} opacity={1 - prog(dd, 0, PASSO_CONTAGEM)} />
       <g transform={`translate(960 540) scale(${p * (1 + sai * 0.4)})`} opacity={1 - sai}>
-        <circle r={150} fill="rgba(30,6,30,0.6)" stroke={TINTA} strokeWidth={8} />
-        <text y={92} fontFamily={FONTE_T} fontSize={280} textAnchor="middle" fill="#ffe27a" stroke={TINTA} strokeWidth={16} paintOrder="stroke">{n}</text>
+        <circle r={250} fill="rgba(30,6,30,0.75)" stroke={TINTA} strokeWidth={12} />
+        <circle r={232} fill="none" stroke="#ffc93c" strokeWidth={8} />
+        <text y={160} fontFamily={FONTE_T} fontSize={460} textAnchor="middle" fill="#ffe27a" stroke={TINTA} strokeWidth={22} paintOrder="stroke">{n}</text>
       </g>
     </svg>
   );
@@ -146,6 +149,41 @@ const DesenhoQuadro: React.FC<{tipo: string; f: number}> = ({tipo, f}) => {
         {vidro(370, false, 'ok')}
         <text x={130} y={300} fontFamily={FONTE_T} fontSize={34} textAnchor="middle" fill="#e2403a">FALSO</text>
         <text x={370} y={300} fontFamily={FONTE_T} fontSize={34} textAnchor="middle" fill="#16a34a">FORTE</text>
+      </g>
+    );
+  }
+  if (tipo === 'tampa') {
+    // o balão d'água vem, bate na tampa e estoura; o coração fica
+    const t = (f % 60) / 60;
+    const voa = clamp(t / 0.45, 0, 1);
+    const bateu = t >= 0.45;
+    const sp = clamp((t - 0.45) / 0.3, 0, 1);
+    return (
+      <g>
+        <circle cx={330} cy={190} r={70} fill={corJogo('minimax')} stroke={TINTA} strokeWidth={6} />
+        <RostoJogo id="minimax" tam={124} x={268} y={128} estado={bateu ? 'sorriso' : 'susto'} frame={f} />
+        {/* coração que fica */}
+        <path d="M330 92 C318 74 290 80 292 102 C294 120 330 136 330 136 C330 136 366 120 368 102 C370 80 342 74 330 92 Z" fill="#e2403a" stroke={TINTA} strokeWidth={5} transform="translate(0 -40) scale(1)" />
+        {/* tampa (escudo) */}
+        <g transform="translate(230 190)">
+          <ellipse rx={30} ry={86} fill="#c9ced6" stroke={TINTA} strokeWidth={7} />
+          <ellipse rx={14} ry={50} fill="#e9edf2" stroke={TINTA} strokeWidth={4} />
+          <circle r={9} fill="#8b939e" stroke={TINTA} strokeWidth={3} />
+        </g>
+        {!bateu ? (
+          <g transform={`translate(${lerp(30, 190, voa)} ${190 - Math.sin(Math.PI * voa) * 70})`}>
+            <path d="M0 -34 C24 -34 30 -8 30 6 C30 26 16 36 0 36 C-16 36 -30 26 -30 6 C-30 -8 -24 -34 0 -34 Z" fill="#5ab4f0" stroke={TINTA} strokeWidth={5} />
+            <path d="M-12 -20 C-6 -26 2 -26 6 -24" stroke="#fff" strokeWidth={5} fill="none" strokeLinecap="round" />
+          </g>
+        ) : (
+          <g transform="translate(190 190)" opacity={1 - sp}>
+            {Array.from({length: 9}).map((_, i) => {
+              const a = (i / 9) * Math.PI * 2;
+              return <circle key={i} cx={Math.cos(a) * (14 + sp * 60) - 20} cy={Math.sin(a) * (14 + sp * 60)} r={9} fill="#5ab4f0" stroke={TINTA} strokeWidth={3} />;
+            })}
+          </g>
+        )}
+        {bateu ? <text x={110} y={320} fontFamily={FONTE_T} fontSize={40} fill="#16a34a" opacity={prog(t, 0.5, 0.6)}>BLOQUEOU!</text> : null}
       </g>
     );
   }
@@ -178,19 +216,19 @@ export const Quadros: React.FC<{quadros: {texto: string; desenho: string}[]; d: 
   const n = quadros.length;
   const W = 520;
   const gap = 40;
-  const x0 = (1920 - n * W - (n - 1) * gap) / 2;
+  const x0 = n === 1 ? 1300 : (1920 - n * W - (n - 1) * gap) / 2;
   const passo = Math.max(24, Math.min(60, Math.floor((dur - 30) / Math.max(1, n))));
   const sai = prog(d, dur - 8, dur);
   return (
     <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 1 - sai}}>
-      <div style={{position: 'absolute', inset: 0, background: 'rgba(30,6,30,0.55)', opacity: prog(d, 0, 8)}} />
+      {n > 1 ? <div style={{position: 'absolute', inset: 0, background: 'rgba(30,6,30,0.55)', opacity: prog(d, 0, 8)}} /> : null}
       {quadros.map((q, i) => {
         const p = pop(d - i * passo, 12, 4.5);
         return (
           <div
             key={i}
             style={{
-              position: 'absolute', left: x0 + i * (W + gap), top: 250, width: W, height: 560, background: '#fdf6e3', border: `7px solid ${TINTA}`, borderRadius: 14,
+              position: 'absolute', left: x0 + i * (W + gap), top: n === 1 ? 330 : 250, width: W, height: 560, background: '#fdf6e3', border: `7px solid ${TINTA}`, borderRadius: 14,
               boxShadow: '0 16px 0 rgba(0,0,0,0.4)', transform: `scale(${p}) rotate(${(i - 1) * 1.5}deg)`, opacity: p > 0.01 ? 1 : 0,
             }}
           >
