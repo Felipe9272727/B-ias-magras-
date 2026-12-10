@@ -43,7 +43,7 @@ const quad = (linha: number, lado: LadoPonte) => {
   return {xa, xb, yt, yb, sk, d: `M${xa + sk} ${yt} L${xb + sk} ${yt} L${xb + sk - SKEW} ${yb} L${xa + sk - SKEW} ${yb} Z`};
 };
 
-export const FundoPonte: React.FC<PropsPonte> = ({frame, placas, quebrando = null, destaque = null}) => {
+export const FundoPonte: React.FC<PropsPonte & {semAvisos?: boolean}> = ({frame, placas, quebrando = null, destaque = null, semAvisos = false}) => {
   const {F, ret} = fabricaForma('pon-f');
   const estado = (l: number, lado: LadoPonte): EstadoPlaca => (placas?.[l]?.[lado === 'esq' ? 0 : 1] ?? 'intacta');
   const placaEl = (l: number, lado: LadoPonte) => {
@@ -139,11 +139,14 @@ export const FundoPonte: React.FC<PropsPonte> = ({frame, placas, quebrando = nul
       <path d={`M1790 50 Q${1790 + Math.sin(frame / 30) * 14} 300 ${1784 + Math.sin(frame / 30) * 22} 520`} stroke="#d9b77a" strokeWidth={9} fill="none" strokeDasharray="8 6" strokeLinecap="round" />
       <Bandeirinhas x1={0} y1={60} x2={1920} y2={60} frame={frame} n={26} flecha={40} semente={11} />
       {/* faixa velha e prateleira de troféus empoeirados */}
+      {/* R4: as placas somem quando a câmera está perto (close / seguindo): cortadas pareciam erro */}
+      {!semAvisos ? (
       <g transform="translate(1440 560) rotate(3)">
         <path d="M-240 -40 L240 -40 L250 40 L60 40 L40 56 L20 40 L-250 40 Z" fill="#3c7ddc" stroke={TINTA} strokeWidth={6} strokeLinejoin="round" />
         <text y={14} fontFamily={FONTE_T} fontSize={42} textAnchor="middle" fill="#fff4d6" letterSpacing={2}>GINCANA DE 2009</text>
         <path d="M-250 -40 L-270 -70 M250 -40 L270 -70" stroke={TINTA} strokeWidth={4} />
       </g>
+      ) : null}
       <g transform="translate(470 560)">
         <rect x={-180} y={0} width={360} height={18} fill="#7a4a28" stroke={TINTA} strokeWidth={5} />
         {[-130, -50, 40, 120].map((tx, i) => (
@@ -158,11 +161,13 @@ export const FundoPonte: React.FC<PropsPonte> = ({frame, placas, quebrando = nul
         <path d="M-170 -4 q60 -6 120 0" stroke="#e8d8c8" strokeWidth={3} opacity={0.5} />
       </g>
       {/* placa de aviso */}
+      {!semAvisos ? (
       <g transform="translate(800 420) rotate(-2)">
         {F(ret(-260, -50, 520, 100, 10), '#ffc93c', {dx: 10, sw: 6, rim: 200})}
         <text y={-6} fontFamily={FONTE_T} fontSize={38} textAnchor="middle" fill="#7a1f1f">PROIBIDO CORRER NA PONTE</text>
         <text y={34} fontFamily={FONTE} fontWeight={800} fontSize={20} textAnchor="middle" fill="#3a2410">(e proibido cair também)</text>
       </g>
+      ) : null}
       {/* o vão */}
       <path d="M0 806 L1920 806 L1920 1080 L0 1080 Z" fill="url(#pon-f-vao)" />
       {/* paredes do buraco em perspectiva e o chão lá embaixo */}

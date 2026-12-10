@@ -384,7 +384,7 @@ export const Numero: React.FC<{texto: string; sub?: string | null; d: number; du
           {texto}
         </div>
         {sub ? (
-          <div style={{marginTop: 18, fontFamily: FONTE, fontWeight: 900, fontSize: 50, color: '#fff', WebkitTextStroke: `7px ${TINTA}`, paintOrder: 'stroke fill', opacity: prog(d, 6, 14), transform: `translateY(${(1 - prog(d, 6, 16)) * 40}px)`, textAlign: 'center', maxWidth: 1500}}>
+          <div style={{marginTop: 18, fontFamily: FONTE, fontWeight: 900, fontSize: 60, color: '#fff', WebkitTextStroke: `7px ${TINTA}`, paintOrder: 'stroke fill', opacity: prog(d, 6, 14), transform: `translateY(${(1 - prog(d, 6, 16)) * 40}px)`, textAlign: 'center', maxWidth: 1500}}>
             {sub}
           </div>
         ) : null}

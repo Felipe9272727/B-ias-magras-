@@ -75,7 +75,7 @@ export const BarraMusica: React.FC<{passos: number; secreta?: boolean; f: number
   const enche = prog(f, 8, 8 + passos * 14); // a música "toca" passo por passo e para no valor
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
-      <g transform={`translate(${L} ${T}) scale(${pop(f, 10)})`} style={{transformOrigin: `${L + 295}px ${T}px`}}>
+      <g transform={secreta ? `translate(1450 330) scale(${pop(f, 10) * 1.32}) translate(-295 0)` : `translate(${L + 295} ${T}) scale(${pop(f, 10)}) translate(-295 0)`}>
         <rect x={4} y={10} width={580} height={124} rx={16} fill="rgba(20,8,20,0.5)" />
         <rect x={0} y={0} width={580} height={124} rx={16} fill="#2b2f36" stroke={TINTA} strokeWidth={6} />
         {/* nota musical desenhada */}
@@ -98,9 +98,9 @@ export const BarraMusica: React.FC<{passos: number; secreta?: boolean; f: number
           );
         })}
         {secreta ? (
-          <g transform="translate(470 136) rotate(-4)">
-            <rect x={-104} y={-18} width={208} height={38} rx={19} fill="#7c3aed" stroke={TINTA} strokeWidth={4} />
-            <text y={10} fontFamily={FONTE_T} fontSize={28} textAnchor="middle" fill="#ffffff" letterSpacing={2}>SÓ VOCÊ VÊ</text>
+          <g transform={`translate(420 146) rotate(-4) scale(${pop(f - 14, 8)})`}>
+            <rect x={-150} y={-26} width={300} height={56} rx={28} fill="#7c3aed" stroke={TINTA} strokeWidth={5} />
+            <text y={14} fontFamily={FONTE_T} fontSize={40} textAnchor="middle" fill="#ffffff" letterSpacing={2}>SÓ VOCÊ VÊ</text>
           </g>
         ) : null}
       </g>
@@ -236,7 +236,7 @@ export const Quadros: React.FC<{quadros: {texto: string; desenho: string}[]; d: 
             <svg width={W - 14} height={340} viewBox="0 0 500 340" style={{position: 'absolute', left: 0, top: 20}}>
               <DesenhoQuadro tipo={q.desenho} f={Math.max(0, d - i * passo)} />
             </svg>
-            <div style={{position: 'absolute', left: 20, right: 20, top: 370, bottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: FONTE_T, fontSize: 46, lineHeight: 1.05, color: TINTA, letterSpacing: 1}}>
+            <div style={{position: 'absolute', left: 20, right: 20, top: 370, bottom: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', fontFamily: FONTE_T, fontSize: 52, lineHeight: 1.02, color: TINTA, letterSpacing: 1}}>
               {q.texto}
             </div>
           </div>

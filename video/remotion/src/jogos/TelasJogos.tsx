@@ -427,11 +427,11 @@ export const CofrinhoView: React.FC<{v: VisualCofrinho; f: number; dur: number; 
         </div>
       </div>
       {quem.length ? (
-        <div style={{position: 'absolute', left: 80, top: 330, display: 'flex', flexDirection: 'column', gap: 10, opacity: prog(f, 6, 14)}}>
-          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fff6e0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 2}}>QUEM PAGOU</div>
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(3, 104px)', gap: 10}}>
+        <div style={{position: 'absolute', left: 60, top: 250, display: 'flex', flexDirection: 'column', gap: 10, opacity: prog(f, 6, 14)}}>
+          <div style={{fontFamily: FONTE_T, fontSize: 52, color: '#fff6e0', WebkitTextStroke: `6px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 2}}>QUEM PAGOU</div>
+          <div style={{display: 'grid', gridTemplateColumns: 'repeat(3, 132px)', gap: 10}}>
             {quem.slice(0, 12).map((id, i) => (
-              <svg key={id} width={104} height={104} viewBox="0 0 96 96" style={{transform: `scale(${pop(f - 8 - i * 4, 10)})`}}>
+              <svg key={id} width={132} height={132} viewBox="0 0 96 96" style={{transform: `scale(${pop(f - 8 - i * 4, 10)})`}}>
                 <circle cx={48} cy={48} r={44} fill={corJogo(id)} stroke={TINTA} strokeWidth={5} />
                 <RostoJogo id={id} tam={82} x={7} y={7} estado="susto" frame={f} />
                 <path d="M62 62 L86 86 M86 62 L62 86" stroke={TINTA} strokeWidth={10} strokeLinecap="round" />
@@ -586,7 +586,7 @@ export const TabelaView: React.FC<{v: VisualTabela; f: number; dur: number; seed
                   const p = pop(d, 10, 4.5);
                   return (
                     <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16, height: 108, marginBottom: 10, padding: '0 18px', borderRadius: 12, background: 'rgba(255,255,255,0.08)', border: '3px solid rgba(255,255,255,0.25)', opacity: d >= 0 ? 1 : 0, transform: `translateX(${(1 - p) * -60}px)`}}>
-                      <div style={{flex: 1, fontFamily: FONTE_T, fontSize: 48, lineHeight: 1.0, color: '#fff6e0', letterSpacing: 1}}>{l.texto.toUpperCase()}</div>
+                      <div style={{flex: 1, fontFamily: FONTE_T, fontSize: 54, lineHeight: 1.0, color: '#fff6e0', letterSpacing: 1}}>{l.texto.toUpperCase()}</div>
                       <div style={{flex: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 30, background: l.ok ? '#16a34a' : '#e2403a', border: `4px solid ${TINTA}`, transform: `scale(${pop(d - 6, 10)}) rotate(-3deg)`}}>
                         <svg width={36} height={36} viewBox="0 0 36 36">
                           {l.ok ? <path d="M6 19 L15 28 L31 8" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M8 8 L28 28 M28 8 L8 28" stroke="#fff" strokeWidth={6} strokeLinecap="round" />}

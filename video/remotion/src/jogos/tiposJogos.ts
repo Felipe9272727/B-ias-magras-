@@ -33,6 +33,7 @@ export type VisualBatatinha = {
   rodadas?: number;
   musica?: number | null; // duração da música nesta rodada (barra "MÚSICA: N PASSOS" na tela)
   musicaSecreta?: boolean; // a barra ganha a etiqueta "SÓ VOCÊ VÊ"
+  pisca?: boolean; // R4: luz verde/vermelha em loop (o Inspetor vira e desvira); só anda com a luz verde
   ciclos?: {passos: number; n: number} | null; // simulação: todas andam `passos` m por rodada, n rodadas (luz verde, vira, vermelho)
 };
 export type VisualBiscoito = {
@@ -54,6 +55,7 @@ export type VisualCabo = {
   queda?: boolean; // o time perdedor cai no poço de bolinhas nesta cena
   placar?: [string, string] | null;
   estrategias?: {esq?: string | null; dir?: string | null} | null;
+  triangulo?: {de: number; ate: number; aceso?: number} | null; // R4: o triângulo das estratégias volta durante a luta (quadros)
 };
 export type VisualGude = {
   tipo: 'gude';

@@ -325,6 +325,18 @@ def main():
                           visual=visual, over=over, audio=audio, hud=hud_ini))
     tot = sum(c['dur'] for c in cenas) / FPS
     rep = sorted(m for m in set(memes_usados) if memes_usados.count(m) > 1)
+    # R4: também não repete a mesma pessoa/personagem com gifs diferentes (ex.: dois DiCaprio)
+    PESSOA = {'nazare-confusa': 'nazare', 'math-lady': 'nazare', 'shocked-patrick': 'patrick', 'big-brain-patrick': 'patrick',
+              'monkey-side-eye': 'macaco', 'monkey-puppet-awkward': 'macaco', 'michael-scott-no': 'michael-scott', 'michael-jackson-popcorn': 'michael-jackson'}
+    def pessoa(m):
+        if m in PESSOA:
+            return PESSOA[m]
+        for pre in ('dicaprio', 'gordon-ramsay', 'drake', 'silvio-santos', 'chaves', 'homer', 'sad-', 'spongebob', 'hacker'):
+            if m.startswith(pre):
+                return pre
+        return m
+    pes = [pessoa(m) for m in memes_usados]
+    rep += sorted({f'{p}*' for p in pes if pes.count(p) > 1})
     print(f'{len(cenas)} cenas, {int(tot // 60)}:{int(tot % 60):02d} ({tot:.0f} s); texto {total} chars; falta gerar {falta}; '
           f'memes {len(memes_usados)} (repetidos: {rep or "nenhum"}); overlays cortados: {cortados}; eliminadas {len(eliminadas)}')
     if CONTAR:

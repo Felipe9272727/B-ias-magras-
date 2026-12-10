@@ -200,8 +200,8 @@ export const estiloSaiJ = (tipo: TipoTransJ, t: number): EstiloTransJ => {
   }
 };
 
-// apagador de lousa (feltro + madeira)
-const Apagador: React.FC = () => (
+// apagador de lousa (feltro + madeira) — fora de uso desde a R4
+export const Apagador: React.FC = () => (
   <svg width={300} height={1300} viewBox="0 0 300 1300" style={{display: 'block'}}>
     <rect x={40} y={0} width={220} height={1300} rx={30} fill="#8a5530" stroke={TINTA} strokeWidth={12} />
     <rect x={60} y={20} width={60} height={1260} rx={20} fill="#a86d3c" opacity={0.7} />
@@ -225,9 +225,8 @@ export const TransicaoJ: React.FC<{tipo: TipoTransJ; d: number}> = ({tipo, d}) =
             return <circle key={i} cx={x - dir * dx} cy={y + Math.sin(d + i) * 10} r={4 + ruido(i + 8) * 10} fill="#fff6e0" opacity={0.55} />;
           })}
         </svg>
-        <div style={{position: 'absolute', left: x - 150, top: -110, transform: `rotate(${dir * 5}deg) scaleX(${dir})`}}>
-          <Apagador />
-        </div>
+        {/* R4: sem o apagador de madeira (parecia um poste cruzando a tela); só a borda de giz */}
+        <div style={{position: 'absolute', left: x - 70, top: 0, width: 140, height: 1080, opacity: pico, background: `linear-gradient(${dir > 0 ? 90 : 270}deg, rgba(255,246,224,0) 0%, rgba(255,246,224,0.85) 70%, rgba(255,246,224,0) 100%)`}} />
       </div>
     );
   }

@@ -112,7 +112,7 @@ const durasDe = (c: CenaJogos, over: OverJogos[], o: {at: number; dur: number}, 
   if (over.some((q) => q.tipo === 'elimina' && cruza({at: q.at, dur: Math.max(q.dur, DUR_PLACA)}, o))) r.push(ZONA_PLACA);
   if (lay?.zonas) r.push(...lay.zonas);
   if (c.visual?.tipo === 'gude' && !c.visual.semPlacar) r.push(ZONA_DUELO);
-  if (c.visual?.tipo === 'batatinha' && c.visual.musica) r.push(ZONA_MUSICA);
+  if (c.visual?.tipo === 'batatinha' && c.visual.musica) r.push(c.visual.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA);
   if (c.cap && c.visual?.tipo !== 'titulo' && o.at < Math.min(84, Number(c.dur) || 0)) r.push(ZONA_CAPITULO_J);
   return r;
 };
@@ -137,13 +137,13 @@ export const posNumeroJ = (c: CenaJogos, idx: number, over: OverJogos[], o: Over
   const len = o.texto.length;
   const fs = Math.min(fsMax, len <= 3 ? 300 : len <= 6 ? 230 : len <= 10 ? 170 : 120, Math.floor(1700 / Math.max(1, len * 0.58)));
   const w = len * fs * 0.6;
-  const h = fs * 1.1 + (o.sub ? 80 : 0);
+  const h = fs * 1.1 + (o.sub ? 96 : 0);
   const l = calcLayoutJ(c, over, Math.min(o.at + 10, dur - 1), dur, idx * 1.37 + 0.5);
   const cabecas = Object.values(l?.anc ?? {}).map((p) => ({left: p.x - 130, top: p.y - 150, width: 260, height: 300}));
   const duras: Caixa[] = [...(temHudJ(c) ? ZONAS_HUD_J : []), ...(gude && !v.semPlacar ? [ZONA_DUELO] : [])];
   if (gude) duras.push({left: 640, top: 640, width: 640, height: 440}); // a mão aberta
   const cands = gudeTopo ? [{cx: 960, cy: 365}] : [{cx: 960, cy: 560}, {cx: 960, cy: 430}, {cx: 560, cy: 470}, {cx: 1360, cy: 470}, {cx: 960, cy: 760}];
-  const sw = o.sub ? Math.min(1500, o.sub.length * 50 * 0.55) : 0;
+  const sw = o.sub ? Math.min(1500, o.sub.length * 60 * 0.62) : 0;
   const meia = Math.max(w, sw) / 2;
   cands.forEach((p) => (p.cx = clamp(p.cx, 40 + meia, 1880 - meia)));
   let melhor = cands[0];
@@ -222,7 +222,7 @@ export const caixaMemeJ = (c: CenaJogos, idx: number, over: OverJogos[], o: {at:
     if (v.esconde) add({left: 640, top: 560, width: 640, height: 480}, 2); // a mão no meio
     if (!v.semPlacar) add(ZONA_DUELO, 2);
   }
-  if (v?.tipo === 'batatinha' && v.musica) add(ZONA_MUSICA, 2);
+  if (v?.tipo === 'batatinha' && v.musica) add(v.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA, 2);
   if (v?.tipo === 'batatinha' && v.ciclos) add({left: 1350, top: 430, width: 420, height: 260}, 3); // placa da rodada
   if (v?.tipo === 'placar') add({left: 0, top: 120, width: 1920, height: 960}, 1);
   if (v?.tipo === 'cofrinho') add({left: 560, top: 60, width: 800, height: 1000}, 3);
@@ -385,7 +385,7 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
 
   const capAtivo = !!c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur);
   const zonasHud = temHud ? ZONAS_HUD_J : [];
-  const rotEvitar = [...zonasHud, ...textos, ...(capAtivo ? [ZONA_CAPITULO_J] : []), ...(cont ? [ZONA_CONTADOR] : []), ...(v?.tipo === 'gude' && !v.semPlacar ? [ZONA_DUELO] : []), ...(v?.tipo === 'batatinha' && v.musica ? [ZONA_MUSICA] : []), ...(v?.tipo === 'close' && v.fios?.length && lay ? [faixaFios(lay.anc)] : [])];
+  const rotEvitar = [...zonasHud, ...textos, ...(capAtivo ? [ZONA_CAPITULO_J] : []), ...(cont ? [ZONA_CONTADOR] : []), ...(v?.tipo === 'gude' && !v.semPlacar ? [ZONA_DUELO] : []), ...(v?.tipo === 'batatinha' && v.musica ? [v.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA] : []), ...(v?.tipo === 'close' && v.fios?.length && lay ? [faixaFios(lay.anc)] : [])];
   const fa = over.find((o) => (o.tipo === 'fala' || o.tipo === 'pensa') && ativo(o, f));
   const destaqueHud = fa && (fa.tipo === 'fala' || fa.tipo === 'pensa') ? fa.ia : null;
   const jogoN = c.jogo ?? c.hud?.jogo ?? 0;

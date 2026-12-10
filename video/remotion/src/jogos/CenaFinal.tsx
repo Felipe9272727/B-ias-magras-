@@ -98,12 +98,25 @@ const ItemEl: React.FC<{item: Item; frame: number}> = ({item, frame}) => {
   );
 };
 
+// R4: plaquinha do nome desenhada numa segunda passada (por cima de todos os pinos: nunca some atrás da cabeça de outra)
+const NomeMarcador: React.FC<{m: Marcador; frame: number; desce?: number}> = ({m, frame, desce = 0}) => {
+  const p = celula(m.c, m.l);
+  const pula = m.morto ? 0 : Math.abs(Math.sin(frame / 7 + m.c + m.l * 2)) * 6;
+  const n = nomeJogo(m.id);
+  return (
+    <g transform={`translate(${p.x} ${p.y + 30 + desce - pula})`} opacity={m.escondido ? 0.7 : 1}>
+      <rect x={-n.length * 13 - 12} y={-22} width={n.length * 26 + 24} height={40} rx={10} fill="#fff4d6" stroke={TINTA} strokeWidth={4} />
+      <text y={9} fontFamily={FONTE} fontWeight={900} fontSize={28} textAnchor="middle" fill="#24140a">{n}</text>
+    </g>
+  );
+};
 const MarcadorEl: React.FC<{m: Marcador; frame: number}> = ({m, frame}) => {
   const p = celula(m.c, m.l);
   const cor = corJogo(m.id);
   const pula = m.morto ? 0 : Math.abs(Math.sin(frame / 7 + m.c + m.l * 2)) * 6;
   const vida = m.vida ?? 2;
   return (
+    <>
     <g transform={`translate(${p.x} ${p.y})`} opacity={m.escondido ? 0.55 : 1}>
       <ellipse cx={0} cy={0} rx={46} ry={20} fill={TINTA} />
       <ellipse cx={0} cy={-4} rx={42} ry={17} fill={m.morto ? '#6b6b6b' : cor} />
@@ -119,10 +132,6 @@ const MarcadorEl: React.FC<{m: Marcador; frame: number}> = ({m, frame}) => {
             <path d="M0 10 C-22 -4 -14 -22 0 -12 C14 -22 22 -4 0 10 Z" fill={i < vida ? '#e2403a' : '#4b4f58'} stroke={TINTA} strokeWidth={4} strokeLinejoin="round" />
           </g>
         ))}
-        <g transform="translate(0 30)">
-          <rect x={-nomeJogo(m.id).length * 9 - 10} y={-18} width={nomeJogo(m.id).length * 18 + 20} height={30} rx={8} fill="#fff4d6" stroke={TINTA} strokeWidth={4} />
-          <text y={5} fontFamily={FONTE} fontWeight={800} fontSize={18} textAnchor="middle" fill="#24140a">{nomeJogo(m.id)}</text>
-        </g>
       </g>
       {m.escondido && (
         <g transform="translate(0 -40)">
@@ -132,6 +141,14 @@ const MarcadorEl: React.FC<{m: Marcador; frame: number}> = ({m, frame}) => {
         </g>
       )}
     </g>
+    {m.escondido && !m.morto ? (
+      // R4: quem está escondido fica meio apagado; a plaquinha explica
+      <g transform={`translate(${p.x} ${p.y - 222}) rotate(-5)`}>
+        <rect x={-118} y={-30} width={236} height={54} rx={12} fill="#2f4f3f" stroke={TINTA} strokeWidth={5} />
+        <text y={12} fontFamily={FONTE_T} fontSize={36} textAnchor="middle" fill="#c6f0a0" letterSpacing={2}>ESCONDIDO</text>
+      </g>
+    ) : null}
+    </>
   );
 };
 
@@ -290,6 +307,11 @@ export const FrenteFinal: React.FC<PropsFinal> = ({frame, zona = null, marcadore
         </g>
       )}
       {ordenados.map((m) => <MarcadorEl key={m.id} m={m} frame={frame} />)}
+      {ordenados.map((m, k) => {
+        // duas na mesma casa (ou coladas): a plaquinha da segunda desce um pouco
+        const junto = ordenados.slice(0, k).filter((o) => Math.abs(o.c - m.c) + Math.abs(o.l - m.l) < 1.1).length;
+        return <NomeMarcador key={`n${m.id}`} m={m} frame={frame} desce={junto * 46} />;
+      })}
       {ataques.map((a, i) => {
         const p0 = celula(a.de[0], a.de[1]);
         const p1 = celula(a.para[0], a.para[1]);
