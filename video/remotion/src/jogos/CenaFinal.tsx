@@ -201,17 +201,6 @@ export const FundoFinal: React.FC<PropsFinal> = ({frame, zona = null, itens = []
           </g>
         );
       })}
-      {/* coordenadas nas bordas */}
-      {Array.from({length: GRADE}, (_, i) => {
-        const a = pt(i + 0.5, -0.35);
-        const b = pt(-0.35, i + 0.5);
-        return (
-          <g key={i} fontFamily={FONTE_T} fontSize={30} textAnchor="middle" fill="#fff6e0">
-            <text x={a.x} y={a.y + 10}>{String.fromCharCode(65 + i)}</text>
-            <text x={b.x} y={b.y + 10}>{i + 1}</text>
-          </g>
-        );
-      })}
       {/* cantos: árvore, banco, escorregador pequeno, bebedouro */}
       {[[pt(-0.6, 2.5), '#5d8a3a'], [pt(5.6, 3.2), '#5d8a3a']].map(([p, cor], i) => {
         const q = p as {x: number; y: number};
@@ -273,6 +262,9 @@ export const FrenteFinal: React.FC<PropsFinal> = ({frame, zona = null, marcadore
               return <ellipse key={i} cx={nx + Math.sin(frame / 30 + i) * 20} cy={ny} rx={170 + ruido(i * 2) * 110} ry={70 + ruido(i * 3) * 40} fill="#e8dcf5" opacity={0.13 + 0.05 * Math.sin(frame / 20 + i)} />;
             })}
           </g>
+          {/* borda da zona pulsando (fica claro quem está dentro) */}
+          <ellipse cx={z.x} cy={z.y} rx={rx} ry={ry} fill="#ffe27a" opacity={0.1 + 0.06 * Math.sin(frame / 6)} />
+          <ellipse cx={z.x} cy={z.y} rx={rx + 8 + 6 * Math.sin(frame / 6)} ry={ry + 4 + 3 * Math.sin(frame / 6)} fill="none" stroke="#ffe27a" strokeWidth={8} opacity={0.75} />
           {/* fita de isolamento zebrada com postes */}
           <ellipse cx={z.x} cy={z.y - 40} rx={rx + 6} ry={ry + 3} fill="none" stroke={TINTA} strokeWidth={14} />
           <ellipse cx={z.x} cy={z.y - 40} rx={rx + 6} ry={ry + 3} fill="none" stroke="#ffd23f" strokeWidth={9} />
@@ -289,6 +281,12 @@ export const FrenteFinal: React.FC<PropsFinal> = ({frame, zona = null, marcadore
               </g>
             );
           })}
+        </g>
+      )}
+      {z && (
+        <g transform={`translate(${z.x} ${z.y + ry + 46}) rotate(-3)`}>
+          <rect x={-150} y={-36} width={300} height={72} rx={14} fill="#ffd23f" stroke={TINTA} strokeWidth={6} />
+          <text y={22} fontFamily={FONTE_T} fontSize={58} textAnchor="middle" fill="#24140a" letterSpacing={4}>ZONA</text>
         </g>
       )}
       {ordenados.map((m) => <MarcadorEl key={m.id} m={m} frame={frame} />)}

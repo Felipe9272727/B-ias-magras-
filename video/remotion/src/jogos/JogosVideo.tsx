@@ -12,7 +12,7 @@ import {fontsReady} from '../fonts';
 import {zKick} from '../porao/AtoresPorao';
 import {
   BatatinhaView, BiscoitoView, CaboView, CloseView, CtxCena, FinalView, GudeView, layoutBatatinha, layoutBiscoito, layoutCabo, layoutClose, layoutFinal, layoutGude, LayoutJ,
-  layoutPonte, linhaAnda, pontoDe, PonteView,
+  layoutPonte, linhaAnda, placarGude, pontoDe, PonteView,
 } from './CenasJogos';
 import {DUR_TRANS_J, EfeitoJ, estiloEntraJ, EstiloTransJ, estiloSaiJ, MEIA_TRANS_J, TipoTransJ, TransicaoJ, tremorCenaJ} from './EfeitosJogos';
 import {IDS_JOGOS} from './elenco';
@@ -21,9 +21,10 @@ import {
   areaBalao, BalaoFala, BalaoPensa, caixaBalao, CaixaBalao, Contador, DUR_PLACA, FaixaCapitulo, Meme, MoedasVoando, Narra, Numero, PlacaInspetor, Rotulos, Segredo, Selo, SeloInscrito,
   tamanhoFala, ZONA_CAPITULO_J,
 } from './OverlaysJogos';
-import {CofrinhoView, ElencoView, PlacarView, TituloView} from './TelasJogos';
+import {CofrinhoView, ElencoView, PlacarView, TabelaView, TituloView} from './TelasJogos';
+import {BarraMusica, Contagem, Fios, PlacarDuelo, Quadros, ZONA_DUELO, ZONA_MUSICA} from './ExtrasJogos';
 import {
-  Caixa, CenaJogos, HudJogos, idDe, MOEDAS_PADRAO, NOME_JOGO_HUD, OverEliminaJ, OverJogos, sobrepoe, TimelineJogos, ZONA_CONTADOR, ZONA_MEME_J, ZONA_PLACA, ZONA_SELO_J, ZONAS_HUD_J,
+  Caixa, CenaJogos, HudJogos, idDe, MOEDAS_PADRAO, NOME_JOGO_HUD, OverEliminaJ, OverJogos, sobrepoe, TimelineJogos, ZONA_CONTADOR, ZONA_PLACA, ZONA_SELO_J, ZONAS_HUD_J,
 } from './tiposJogos';
 
 export type JogosProps = {tl: TimelineJogos | null};
@@ -57,7 +58,7 @@ export const normalizaJ = (lista: unknown, durCena: number): OverJogos[] => {
     .filter((o) => o.at < durCena);
 };
 
-export const TELAS = ['titulo', 'placar', 'elenco', 'cofrinho'];
+export const TELAS = ['titulo', 'placar', 'elenco', 'cofrinho', 'tabela'];
 export const calcLayoutJ = (c: CenaJogos, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ | null => {
   const v = c.visual;
   switch (v?.tipo) {
@@ -110,12 +111,13 @@ const durasDe = (c: CenaJogos, over: OverJogos[], o: {at: number; dur: number}, 
   if (over.some((q) => q.tipo === 'contador' && cruza(q, o))) r.push(ZONA_CONTADOR);
   if (over.some((q) => q.tipo === 'elimina' && cruza({at: q.at, dur: Math.max(q.dur, DUR_PLACA)}, o))) r.push(ZONA_PLACA);
   if (lay?.zonas) r.push(...lay.zonas);
+  if (c.visual?.tipo === 'gude' && !c.visual.semPlacar) r.push(ZONA_DUELO);
+  if (c.visual?.tipo === 'batatinha' && c.visual.musica) r.push(ZONA_MUSICA);
   if (c.cap && c.visual?.tipo !== 'titulo' && o.at < Math.min(84, Number(c.dur) || 0)) r.push(ZONA_CAPITULO_J);
   return r;
 };
 const moles = (over: OverJogos[], o: {at: number; dur: number}): Caixa[] => {
   const r: Caixa[] = [];
-  if (over.some((q) => q.tipo === 'meme' && cruza(q, o))) r.push(ZONA_MEME_J);
   if (over.some((q) => (q.tipo === 'selo' || q.tipo === 'inscrito') && cruza(q, o))) r.push(ZONA_SELO_J);
   return r;
 };
@@ -129,6 +131,67 @@ export const caixaFalaCenaJ = (c: CenaJogos, idx: number, over: OverJogos[], o: 
   const tam = tamanhoFala(o.texto, o.tipo === 'pensa');
   const anc = l?.anc[o.ia] ?? null;
   return caixaBalao(anc, tam.w, tam.h, moles(over, o), o.tipo === 'pensa' ? 110 : 66, durasDe(c, over, o, l));
+};
+
+// faixa das setas dos "fios" acima das cabeças (os nomes vão para o peito)
+const faixaFios = (anc: Record<string, {x: number; y: number}>): Caixa => {
+  const ys = Object.values(anc).map((p) => p.y);
+  const y = ys.length ? Math.min(...ys) : 500;
+  return {left: 0, top: y - 260, width: 1920, height: 200};
+};
+
+// meme sempre num canto livre: nunca sobre rosto, número grande, placa, balão, prêmio ou placar
+const CANDIDATAS_MEME: Caixa[] = [
+  {left: 1370, top: 390, width: 520, height: 390},
+  {left: 30, top: 340, width: 520, height: 390},
+  {left: 1370, top: 650, width: 520, height: 390},
+  {left: 30, top: 560, width: 520, height: 390},
+  {left: 700, top: 300, width: 520, height: 390},
+  {left: 1400, top: 720, width: 490, height: 340},
+  {left: 700, top: 690, width: 520, height: 370},
+];
+const area = (a: Caixa, b: Caixa) => Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
+export const caixaMemeJ = (c: CenaJogos, idx: number, over: OverJogos[], o: {at: number; dur: number}): Caixa => {
+  const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+  const seed = idx * 1.37 + 0.5;
+  const v = c.visual;
+  const imp: {cx: Caixa; peso: number}[] = [];
+  const add = (cx: Caixa, peso = 1) => imp.push({cx, peso});
+  for (const fr of [o.at + 8, o.at + Math.floor(o.dur / 2)]) {
+    const l = calcLayoutJ(c, over, Math.min(fr, dur - 1), dur, seed);
+    for (const p of Object.values(l?.anc ?? {})) add({left: p.x - 150, top: p.y - 130, width: 300, height: 300}, 3);
+  }
+  for (const q of over) {
+    if (!cruza(q, o)) continue;
+    if (q.tipo === 'numero' || q.tipo === 'contagem') add({left: 460, top: 240, width: 1000, height: 600}, 3);
+    if (q.tipo === 'elimina') add(ZONA_PLACA, 3);
+    if (q.tipo === 'quadros') add({left: 100, top: 240, width: 1720, height: 580}, 3);
+    if (q.tipo === 'fala' || q.tipo === 'pensa') {
+      const b = caixaFalaCenaJ(c, idx, over, q);
+      add({left: b.left, top: b.top - 50, width: b.width, height: b.height + 50}, 2);
+    }
+    if (q.tipo === 'selo' || q.tipo === 'inscrito') add(ZONA_SELO_J, 2);
+    if (q.tipo === 'contador') add(ZONA_CONTADOR, 2);
+  }
+  if (temHudJ(c)) ZONAS_HUD_J.forEach((z) => add(z, 2));
+  if (v?.tipo === 'gude') {
+    add({left: 640, top: 560, width: 640, height: 480}, 2); // a mão no meio
+    if (!v.semPlacar) add(ZONA_DUELO, 2);
+  }
+  if (v?.tipo === 'batatinha' && v.musica) add(ZONA_MUSICA, 2);
+  if (v?.tipo === 'placar') add({left: 0, top: 120, width: 1920, height: 960}, 1);
+  if (v?.tipo === 'cofrinho') add({left: 560, top: 60, width: 800, height: 1000}, 3);
+  if (v?.tipo === 'titulo') add({left: 200, top: 300, width: 1520, height: 420}, 2);
+  let melhor = CANDIDATAS_MEME[0];
+  let menor = Infinity;
+  CANDIDATAS_MEME.forEach((cand, i) => {
+    const custo = imp.reduce((acc, x) => acc + area(cand, x.cx) * x.peso, 0) + i * 500;
+    if (custo < menor) {
+      menor = custo;
+      melhor = cand;
+    }
+  });
+  return melhor;
 };
 
 // grupos de eliminação (quem cai junto ganha uma placa só)
@@ -187,6 +250,16 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
   else if (v?.tipo === 'placar') visual = <PlacarView v={v} f={f} dur={dur} seed={seed} over={over} />;
   else if (v?.tipo === 'elenco') visual = <ElencoView v={v} f={f} dur={dur} seed={seed} over={over} />;
   else if (v?.tipo === 'cofrinho') visual = <CofrinhoView v={v} f={f} dur={dur} seed={seed} over={over} />;
+  else if (v?.tipo === 'tabela') visual = <TabelaView v={v} f={f} dur={dur} seed={seed} />;
+
+  // ---------- peças fixas da tela (fora do zoom): placar do duelo, barra da música, fios ----------
+  const fixas: React.ReactNode[] = [];
+  if (v?.tipo === 'gude' && !v.semPlacar) {
+    const pg = placarGude(v, over, f, dur);
+    fixas.push(<PlacarDuelo key="duelo" a={pg.a} b={pg.b} bol={pg.bol} esconde={pg.esconde} palpite={pg.palpite} aposta={pg.aposta} f={f} pulso={pg.pulso} />);
+  }
+  if (v?.tipo === 'batatinha' && v.musica) fixas.push(<BarraMusica key="musica" passos={v.musica} secreta={!!v.musicaSecreta} f={f} />);
+  if (v?.tipo === 'close' && v.fios?.length && lay) fixas.push(<Fios key="fios" fios={v.fios} anc={lay.anc} f={f} />);
 
   const camadas: React.ReactNode[] = [];
   const textos: Caixa[] = [];
@@ -212,6 +285,8 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
     if (!ativo(o, f)) return;
     const d = f - o.at;
     if (o.tipo === 'segredo') destaques.push(<Segredo key={`d${i}`} texto={o.texto} d={d} dur={o.dur} />);
+    else if (o.tipo === 'contagem') destaques.push(<Contagem key={`d${i}`} d={d} de={o.de ?? 3} />);
+    else if (o.tipo === 'quadros') destaques.push(<Quadros key={`d${i}`} quadros={o.quadros} d={d} dur={o.dur} />);
     else if (o.tipo === 'numero') destaques.push(<Numero key={`d${i}`} texto={o.texto} sub={o.sub} d={d} dur={o.dur} />);
   });
   // eliminação: moedas saindo de quem caiu até o cofrinho do HUD + a placa do Inspetor
@@ -230,10 +305,14 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
 
   const topo: React.ReactNode[] = [];
   over.forEach((o, i) => {
-    if (o.tipo === 'meme' && !semMeme) {
+    if (o.tipo === 'meme' && semMeme && ativo(o, f)) {
+      // folhas de teste (fora do Remotion): só a moldura de onde o meme fica
+      const cx = caixaMemeJ(c, idx, over, o);
+      topo.push(<div key={`m${i}`} style={{position: 'absolute', left: cx.left + 20, top: cx.top + 20, width: cx.width - 40, height: cx.height - 40, border: '8px dashed #ff00ff', background: 'rgba(255,0,255,0.15)', color: '#fff', fontSize: 40, fontFamily: 'sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>MEME {o.id}</div>);
+    } else if (o.tipo === 'meme' && !semMeme) {
       topo.push(
         <Sequence key={`m${i}`} from={o.at + desloc} durationInFrames={o.dur} layout="none">
-          {ativo(o, f) ? <Meme id={o.id} info={o.info} d={f - o.at} dur={o.dur} caixa={ZONA_MEME_J} /> : null}
+          {ativo(o, f) ? <Meme id={o.id} info={o.info} d={f - o.at} dur={o.dur} caixa={caixaMemeJ(c, idx, over, o)} /> : null}
         </Sequence>,
       );
     } else if (o.tipo === 'selo' && ativo(o, f)) topo.push(<Selo key={`s${i}`} texto={o.texto} cor={o.cor} d={f - o.at} dur={o.dur} caixa={ZONA_SELO_J} />);
@@ -256,7 +335,7 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
 
   const capAtivo = !!c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur);
   const zonasHud = temHud ? ZONAS_HUD_J : [];
-  const rotEvitar = [...zonasHud, ...textos, ...(capAtivo ? [ZONA_CAPITULO_J] : []), ...(cont ? [ZONA_CONTADOR] : [])];
+  const rotEvitar = [...zonasHud, ...textos, ...(capAtivo ? [ZONA_CAPITULO_J] : []), ...(cont ? [ZONA_CONTADOR] : []), ...(v?.tipo === 'gude' && !v.semPlacar ? [ZONA_DUELO] : []), ...(v?.tipo === 'batatinha' && v.musica ? [ZONA_MUSICA] : []), ...(v?.tipo === 'close' && v.fios?.length && lay ? [faixaFios(lay.anc)] : [])];
   const fa = over.find((o) => (o.tipo === 'fala' || o.tipo === 'pensa') && ativo(o, f));
   const destaqueHud = fa && (fa.tipo === 'fala' || fa.tipo === 'pensa') ? fa.ia : null;
   const jogoN = c.jogo ?? c.hud?.jogo ?? 0;
@@ -265,7 +344,8 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
     <AbsoluteFill style={{overflow: 'hidden', ...estilo?.fora}}>
       <AbsoluteFill style={{background: '#2a1240', ...estilo?.dentro}}>
         <AbsoluteFill style={{transform: `translate(${tremor.x}px, ${tremor.y}px) scale(${kick})`}}>{visual}</AbsoluteFill>
-        {lay?.rotulos?.length ? <Rotulos lista={lay.rotulos.filter((r) => !falando.has(r.id))} evitar={rotEvitar} fs={v?.tipo === 'batatinha' ? 30 : 34} /> : null}
+        {fixas}
+        {lay?.rotulos?.length ? <Rotulos lista={lay.rotulos.filter((r) => !falando.has(r.id))} evitar={rotEvitar} fs={v?.tipo === 'batatinha' ? 40 : 44} /> : null}
         {camadas}
         {destaques}
         {topo}

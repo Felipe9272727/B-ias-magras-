@@ -6,8 +6,9 @@ import {Mundo} from '../porao/AtoresPorao';
 import {ruido} from '../porao/estilo';
 import {camFinal, falaAtiva, zExtraJ} from './AtoresJogos';
 import {
-  BatatinhaView, BiscoitoView, CaboView, CtxCena, FinalView, FundoPatio, GudeView, layoutBatatinha, layoutBiscoito, layoutCabo, layoutFinal, layoutGude, layoutPonte, PonteView,
+  BatatinhaView, BiscoitoView, CaboView, CtxCena, FinalView, FundoPatio, GudeView, layoutBatatinha, layoutBiscoito, layoutCabo, layoutFinal, layoutGude, layoutPonte, placarGude, PonteView,
 } from './CenasJogos';
+import {BarraMusica, PlacarDuelo, TrianguloCabo} from './ExtrasJogos';
 import {Cofrinho, formataValor} from './Cofrinho';
 import {corJogo, IDS_JOGOS, nomeJogo} from './elenco';
 import {Vinheta} from './Escola';
@@ -15,7 +16,7 @@ import {Jogador, larguraJogador, RostoJogo} from './Jogador';
 import {Carimbo} from './OverlaysJogos';
 import {
   clamp, estimaLinhas, FONTE_J, FONTE_TJ, idDe, lerp, NOME_JOGO_LONGO, OverJogos, pop, prog, saida, suave, TINTA_J, VisualBatatinha, VisualBiscoito, VisualCabo, VisualCofrinho,
-  VisualElenco, VisualFinal, VisualGude, VisualPlacar, VisualPonte, VisualTitulo,
+  VisualElenco, VisualFinal, VisualGude, VisualPlacar, VisualPonte, VisualTabela, VisualTitulo,
 } from './tiposJogos';
 
 const TINTA = TINTA_J;
@@ -66,10 +67,16 @@ const exemplo = (jogo: number, fl: number, volta: number, pre: string): React.Re
   const outros = (ids: string[]) => IDS_JOGOS.filter((id) => !ids.includes(id));
   if (jogo === 1) {
     const ids = ['haiku', 'sonnet', 'qwen'];
-    const v: VisualBatatinha = {tipo: 'batatinha', posicoes: {haiku: 9, sonnet: 9, qwen: 8}, antes: {haiku: 5, sonnet: 5, qwen: 5}, eliminadas: outros(ids), rodada: 3, foco: ids};
+    // música = 3: quem deu 2 ou 3 fica, quem deu 4 cai
+    const v: VisualBatatinha = {tipo: 'batatinha', posicoes: {haiku: 7, sonnet: 9, qwen: 8}, antes: {haiku: 5, sonnet: 5, qwen: 5}, eliminadas: outros(ids), rodada: 3, foco: ids, musica: 3};
     const over: OverJogos[] = [{tipo: 'efeito', nome: 'vira', at: 66, dur: 30}, {tipo: 'elimina', ia: 'sonnet', at: 80, dur: 60}];
     const lay = layoutBatatinha(v, over, fl, dur, seed);
-    return <BatatinhaView v={v} lay={lay} over={over} f={fl} ctx={ctx} />;
+    return (
+      <>
+        <BatatinhaView v={v} lay={lay} over={over} f={fl} ctx={ctx} />
+        <BarraMusica passos={3} f={fl} />
+      </>
+    );
   }
   if (jogo === 2) {
     const ok = volta % 2 === 0;
@@ -78,6 +85,14 @@ const exemplo = (jogo: number, fl: number, volta: number, pre: string): React.Re
     const lay = layoutBiscoito(v, over, fl, dur, seed);
     return <BiscoitoView v={v} lay={lay} over={over} f={fl} dur={dur} />;
   }
+  if (jogo === 3 && volta < 2) {
+    return (
+      <>
+        <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, #3d6650 0%, #233d31 100%)'}} />
+        <TrianguloCabo f={fl + volta * L_EX} aceso={Math.floor((fl + volta * L_EX) / 100) % 3} />
+      </>
+    );
+  }
   if (jogo === 3) {
     const v: VisualCabo = {tipo: 'cabo', times: {esq: ['haiku', 'luna', 'ember'], dir: ['glm', 'gemma', 'deepseek']}, perdedor: 'dir', queda: true};
     const over: OverJogos[] = [{tipo: 'efeito', nome: 'queda', at: 96, dur: 30}];
@@ -85,10 +100,17 @@ const exemplo = (jogo: number, fl: number, volta: number, pre: string): React.Re
     return <CaboView v={v} lay={lay} over={over} f={fl} dur={dur} ctx={ctx} />;
   }
   if (jogo === 4) {
-    const v: VisualGude = {tipo: 'gude', par: ['sonnet', 'qwen'], antes: [10, 10], bolinhas: [13, 7], esconde: 'sonnet', escondidas: 3, palpite: 'par', aposta: 3};
+    // mão fecha com 5 -> aposta "3 no ímpar" -> abre: 5 é ímpar -> 3 bolinhas rolam para quem apostou (10 x 10 vira 7 x 13)
+    const v: VisualGude = {tipo: 'gude', par: ['sonnet', 'qwen'], antes: [10, 10], bolinhas: [7, 13], esconde: 'sonnet', escondidas: 5, palpite: 'impar', aposta: 3, enquadre: 'mao'};
     const over: OverJogos[] = [{tipo: 'efeito', nome: 'revela', at: 70, dur: 30}];
     const lay = layoutGude(v, over, fl, dur, seed);
-    return <GudeView v={v} lay={lay} over={over} f={fl} dur={dur} ctx={ctx} />;
+    const pg = placarGude(v, over, fl, dur);
+    return (
+      <>
+        <GudeView v={v} lay={lay} over={over} f={fl} dur={dur} ctx={ctx} />
+        <PlacarDuelo a={pg.a} b={pg.b} bol={pg.bol} esconde={pg.esconde} palpite={pg.palpite} aposta={pg.aposta} f={fl} pulso={pg.pulso} />
+      </>
+    );
   }
   if (jogo === 5) {
     const v: VisualPonte = {
@@ -193,54 +215,77 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
     );
   }
   const regra = v.regra ?? '';
-  const fsNome = fonteQueCabe(nome, 860, 130, 60, 2, 0.5);
-  const fsRegra = regra.length <= 70 ? 48 : regra.length <= 120 ? 42 : 36;
-  const tRegra = 12 + nome.length * 0.5;
-  const tEx = tRegra + 10;
   const comEx = v.exemplo !== false;
+  if (!comEx) {
+    // cartão-mistério ("???"): o jogo ainda não foi revelado; 1 frase grande no meio
+    const fsR = fonteQueCabe(regra.toUpperCase(), 1400, 92, 52, 3, 0.55);
+    return (
+      <>
+        <FundoTela f={f} dur={dur} seed={seed} />
+        <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - entra) * -900 + sai * -200}px)`, opacity: 1 - sai}}>
+          <Lousa f={f}>
+            <div style={{position: 'absolute', left: 60, top: 40, display: 'flex', alignItems: 'center', gap: 22}}>
+              <div style={{width: 100, height: 100, borderRadius: '50%', background: '#ffc93c', border: `7px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: 78, color: '#24140a'}}>{jogo}</div>
+              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 44, color: '#d9e6d0', letterSpacing: 6}}>JOGO {jogo} DE 6</div>
+            </div>
+            <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 120px'}}>
+              <div style={{fontFamily: FONTE_T, fontSize: 300, lineHeight: 0.9, color: '#ffc93c', transform: `scale(${pop(f - 2, 12)}) rotate(${Math.sin(f / 9) * 3}deg)`}}>???</div>
+              {v.sub ? <div style={{marginTop: 10, fontFamily: FONTE_T, fontSize: 56, letterSpacing: 2, color: '#d9e6d0'}}>“{v.sub.toUpperCase()}”</div> : null}
+              <div style={{marginTop: 24, fontFamily: FONTE_T, lineHeight: 1.05, letterSpacing: 3, maxWidth: 1400}}>
+                <Giz texto={regra.toUpperCase()} f={f} t0={10} fs={fsR} />
+              </div>
+            </div>
+          </Lousa>
+        </div>
+      </>
+    );
+  }
+  // cartão de regra: a DEMO animada ocupa ~70% do quadro; ao lado, 1 ou 2 frases curtas em letra grande
+  const fsNome = fonteQueCabe(nome, 1040, 96, 56, 1, 0.5);
+  const tEx = 6;
   const fl = Math.max(0, f - tEx);
   const volta = Math.floor(fl / L_EX);
+  const frases = (v.frases && v.frases.length ? v.frases : [LEGENDA_EX[jogo] ?? '']).slice(0, 2);
+  const tFr = (k: number) => v.tfrases?.[k] ?? (k === 0 ? 16 : Math.round(dur * 0.5));
+  const DW = 1300;
+  const DH = Math.round((DW * 9) / 16);
   return (
     <>
       <FundoTela f={f} dur={dur} seed={seed} />
       <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - entra) * -900 + sai * -200}px)`, opacity: 1 - sai}}>
         <Lousa f={f}>
-          {/* coluna da esquerda: JOGO n de 6, nome, regra */}
-          <div style={{position: 'absolute', left: 70, top: 60, width: comEx ? 880 : 1580}}>
-            <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
-              <div style={{width: 110, height: 110, borderRadius: '50%', background: '#ffc93c', border: `7px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: 86, color: '#24140a', transform: `scale(${pop(f - 2, 12)}) rotate(${-6 + Math.sin(f / 20) * 3}deg)`}}>{jogo}</div>
-              <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 40, color: '#d9e6d0', letterSpacing: 6}}>JOGO {jogo} DE 6</div>
-              <div style={{marginLeft: 10}}>
-                <Carimbo texto="ESTREIA" d={f - 18} cor="#ff5a4a" fs={48} rot={-8} />
-              </div>
+          {/* cabeçalho: número, nome do jogo e ESTREIA */}
+          <div style={{position: 'absolute', left: 36, top: 20, right: 36, height: 110, display: 'flex', alignItems: 'center', gap: 20}}>
+            <div style={{flex: 'none', width: 96, height: 96, borderRadius: '50%', background: '#ffc93c', border: `7px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: 74, color: '#24140a', transform: `scale(${pop(f - 2, 12)}) rotate(${-6 + Math.sin(f / 20) * 3}deg)`}}>{jogo}</div>
+            <div style={{flex: 'none', fontFamily: FONTE_T, lineHeight: 1, letterSpacing: 3, whiteSpace: 'nowrap'}}>
+              <Giz texto={nome} f={f} t0={2} fs={fsNome} ritmo={0.35} />
             </div>
-            <div style={{marginTop: 20, fontFamily: FONTE_T, lineHeight: 1.02, letterSpacing: 3}}>
-              <Giz texto={nome} f={f} t0={8} fs={fsNome} />
+            <div style={{marginLeft: 'auto', flex: 'none'}}>
+              <Carimbo texto="ESTREIA" d={f - 10} cor="#ff5a4a" fs={52} rot={-8} />
             </div>
+          </div>
+          {/* a demo grande */}
+          <div style={{position: 'absolute', left: 30, top: 136, width: DW, height: DH, border: `8px solid #fff6e0`, outline: `5px solid ${TINTA}`, borderRadius: 10, overflow: 'hidden', background: '#000', boxShadow: '0 16px 0 rgba(0,0,0,0.4)', transform: `scale(${0.85 + 0.15 * pop(f - 2, 14, 4.5)})`, transformOrigin: '50% 50%'}}>
+            <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${DW / 1920})`, transformOrigin: '0 0', overflow: 'hidden'}}>
+              {exemplo(jogo, fl % L_EX, volta, `${pre}-ex`)}
+            </div>
+          </div>
+          {/* frases grandes (legíveis no celular) */}
+          <div style={{position: 'absolute', left: 30 + DW + 26, top: 136, right: 26, bottom: 30, display: 'flex', flexDirection: 'column', gap: 26}}>
+            {frases.map((fr, k) => {
+              const d = f - tFr(k);
+              const p = pop(d, 12, 4.5);
+              const fsF = fonteQueCabe(fr.toUpperCase(), 330, 64, 40, 6, 0.52);
+              return (
+                <div key={k} style={{fontFamily: FONTE_T, fontSize: fsF, lineHeight: 1.04, letterSpacing: 1, color: '#fff6e0', opacity: d >= 0 ? 1 : 0, transform: `scale(${d >= 0 ? p : 0})`, transformOrigin: '0 50%', textShadow: '0 0 8px rgba(255,255,255,0.3)', borderLeft: '8px solid #ffc93c', paddingLeft: 14}}>
+                  {fr.toUpperCase()}
+                </div>
+              );
+            })}
             {v.sub ? (
-              <div style={{marginTop: 6, fontFamily: FONTE_T, fontSize: 50, letterSpacing: 2, color: '#ffc93c', opacity: prog(f, tRegra - 8, tRegra - 2), transform: `rotate(-1.5deg) scale(${pop(f - tRegra + 8, 10)})`, transformOrigin: '0 50%'}}>“{v.sub.toUpperCase()}”</div>
-            ) : null}
-            <svg width={700} height={26} style={{display: 'block', marginTop: 8, opacity: prog(f, tRegra - 6, tRegra)}}>
-              <path d={`M6 14 Q200 ${4 + Math.sin(f / 9) * 2} 420 14 T694 12`} stroke="#ffc93c" strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray="900" strokeDashoffset={900 * (1 - prog(f, tRegra - 6, tRegra + 6))} />
-            </svg>
-            {regra ? (
-              <div style={{marginTop: 22, fontFamily: FONTE, fontWeight: 800, fontSize: fsRegra, lineHeight: 1.3, color: '#fff6e0', opacity: prog(f, tRegra, tRegra + 10), transform: `translateY(${(1 - prog(f, tRegra, tRegra + 12)) * 30}px)`, textShadow: '0 0 6px rgba(255,255,255,0.25)'}}>
-                {regra}
-              </div>
+              <div style={{marginTop: 'auto', fontFamily: FONTE_T, fontSize: 38, lineHeight: 1.05, letterSpacing: 1, color: '#ffc93c', opacity: prog(f, 8, 16), transform: 'rotate(-1.5deg)'}}>“{v.sub.toUpperCase()}”</div>
             ) : null}
           </div>
-          {/* coluna da direita: o mini-exemplo animado */}
-          {comEx ? (
-            <div style={{position: 'absolute', left: 990, top: 120, width: 700, transform: `translateX(${(1 - pop(f - tEx + 10, 14, 4.5)) * 900}px) rotate(${2 + Math.sin(f / 35) * 0.6}deg)`}}>
-              <div style={{fontFamily: FONTE_T, fontSize: 46, color: '#ffc93c', letterSpacing: 3, marginBottom: 8}}>EXEMPLO</div>
-              <div style={{position: 'relative', width: 700, height: 394, border: `8px solid #fff6e0`, outline: `5px solid ${TINTA}`, borderRadius: 10, overflow: 'hidden', background: '#000', boxShadow: '0 16px 0 rgba(0,0,0,0.4)'}}>
-                <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${700 / 1920})`, transformOrigin: '0 0', overflow: 'hidden'}}>
-                  {exemplo(jogo, fl % L_EX, volta, `${pre}-ex`)}
-                </div>
-              </div>
-              <div style={{marginTop: 18, fontFamily: FONTE, fontWeight: 800, fontSize: 34, lineHeight: 1.25, color: '#fff6e0'}}>{LEGENDA_EX[jogo] ?? ''}</div>
-            </div>
-          ) : null}
         </Lousa>
       </div>
     </>
@@ -261,13 +306,18 @@ export const ElencoView: React.FC<{v: VisualElenco; f: number; dur: number; seed
   const tracos: Record<string, string> = {};
   for (const [k, t] of Object.entries(v.tracos ?? {})) tracos[idDe(k)] = t;
   const ALT = 300;
-  const ts = ordem.map((id, i) => tempoElenco(v, i, n, id, dur));
+  // com `destaque`: as 12 acendem rápido (1,5 s) e depois só as protagonistas ficam acesas, com o papel em placa grande
+  const dest: Record<string, string> = {};
+  for (const [k, t] of Object.entries(v.destaque ?? {})) dest[idDe(k)] = t;
+  const temDest = Object.keys(dest).length > 0;
+  const T_DEST = 54;
+  const ts = ordem.map((id, i) => (temDest ? 4 + i * 3 : tempoElenco(v, i, n, id, dur)));
   const atual = ts.reduce((m, t, i) => (f >= t ? i : m), -1);
   const fimTodos = (ts[n - 1] ?? 0) + 40;
   const fa = falaAtiva(over, f);
   const iFala = fa ? ordem.indexOf(fa.ia) : -1;
   const alvoI = iFala >= 0 ? iFala : atual;
-  const abre = suave(prog(f, fimTodos, fimTodos + 30));
+  const abre = temDest ? 1 : suave(prog(f, fimTodos, fimTodos + 30));
   const xFoco = alvoI >= 0 ? ELENCO_X(alvoI, n) : 960;
   const foco = {x: lerp(clamp(xFoco, 420, 1500), 960, abre), y: lerp(760, 560, abre), z: lerp(alvoI >= 0 ? 1.6 : 1.2, 1.0, abre)};
   // a câmera desliza suave de uma para a outra (sem pular)
@@ -295,9 +345,12 @@ export const ElencoView: React.FC<{v: VisualElenco; f: number; dur: number; seed
             const pulo = aceso && d < 24 ? -Math.sin((Math.PI * d) / 24) * 40 : 0;
             const w = larguraJogador(ALT);
             const falando = fa?.ia === id;
+            const apaga = temDest && f >= T_DEST && !dest[id] ? prog(f, T_DEST, T_DEST + 12) : 0;
+            const kd = Object.keys(dest).indexOf(id);
+            const dd = f - T_DEST - kd * 14;
             const estado = falando ? (fa?.tipo === 'pensa' ? 'pensando' : 'falando') : aceso ? (d < 30 ? 'sorriso' : 'normal') : 'normal';
             return (
-              <g key={id}>
+              <g key={id} opacity={1 - 0.6 * apaga}>
                 {aceso ? <ellipse cx={x} cy={chao} rx={w * 0.7} ry={22} fill={corJogo(id)} opacity={0.35 + 0.25 * Math.sin(f / 8 + i)} /> : null}
                 {aceso && d < 40 ? (
                   <polygon points={`${x - 30},-40 ${x + 30},-40 ${x + w * 0.9},${chao} ${x - w * 0.9},${chao}`} fill="#fff3c4" opacity={0.22 * (1 - prog(d, 20, 40))} />
@@ -306,7 +359,15 @@ export const ElencoView: React.FC<{v: VisualElenco; f: number; dur: number; seed
                   <Jogador id={id} frame={f} semente={i} estado={estado} fala={falando && fa?.tipo === 'fala'} altura={ALT} x={-w / 2} y={-ALT} cinza={!aceso} olhar={x < 960 ? 1 : -1} />
                 </g>
                 {/* plaquinha nome + traço */}
-                <g transform={`translate(${x} ${chao + 54}) scale(${aceso ? p : 0}) rotate(${(i % 2 ? 2 : -2) + Math.sin(f / 18 + i) * 1})`}>
+                {temDest && dest[id] && dd >= 0 ? (
+                  <g transform={`translate(${x} ${chao + 60}) scale(${pop(dd, 12, 4.5)}) rotate(${(i % 2 ? 3 : -3)})`}>
+                    <rect x={-150} y={-44} width={300} height={140} rx={12} fill="#fff4d6" stroke={TINTA} strokeWidth={6} />
+                    <rect x={-150} y={-44} width={300} height={16} rx={6} fill={corJogo(id)} />
+                    <text y={14} fontFamily={FONTE} fontWeight={900} fontSize={Math.min(46, 280 / Math.max(1, nomeJogo(id).length * 0.62))} textAnchor="middle" fill="#24140a">{nomeJogo(id)}</text>
+                    <text y={76} fontFamily={FONTE_T} fontSize={Math.min(56, 280 / Math.max(1, dest[id].length * 0.5))} textAnchor="middle" fill="#c81e1e" letterSpacing={2}>{dest[id].toUpperCase()}</text>
+                  </g>
+                ) : null}
+                <g opacity={temDest && f >= T_DEST ? 1 - prog(f, T_DEST, T_DEST + 8) : 1} transform={`translate(${x} ${chao + 54}) scale(${aceso ? p : 0}) rotate(${(i % 2 ? 2 : -2) + Math.sin(f / 18 + i) * 1})`}>
                   <rect x={-74} y={-30} width={148} height={tracos[id] ? 86 : 52} rx={8} fill="#fff4d6" stroke={TINTA} strokeWidth={4} />
                   <rect x={-74} y={-30} width={148} height={10} rx={4} fill={corJogo(id)} />
                   <text y={6} fontFamily={FONTE} fontWeight={900} fontSize={Math.min(26, 136 / Math.max(1, nomeJogo(id).length * 0.62))} textAnchor="middle" fill="#24140a">{nomeJogo(id)}</text>
@@ -323,7 +384,11 @@ export const ElencoView: React.FC<{v: VisualElenco; f: number; dur: number; seed
         </svg>
       </Mundo>
       <div style={{position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', fontFamily: FONTE_T, fontSize: 84, color: '#fff6e0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 4, transform: `scale(${pop(f, 12)}) rotate(-1.5deg)`}}>
-        A TURMA: <span style={{color: '#ffc93c'}}>{n} IAS</span>
+        {temDest && f >= T_DEST ? (
+          <>GUARDA ESSAS <span style={{color: '#ffc93c'}}>{Object.keys(dest).length}</span></>
+        ) : (
+          <>A TURMA: <span style={{color: '#ffc93c'}}>{n} IAS</span></>
+        )}
       </div>
     </>
   );
@@ -477,6 +542,59 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
           })()}
         </div>
       ) : null}
+    </>
+  );
+};
+
+// ---------- TABELA (balanço de um duelo: o que cada uma disse x o que tinha na mão) ----------
+export const TabelaView: React.FC<{v: VisualTabela; f: number; dur: number; seed: number}> = ({v, f, dur, seed}) => {
+  const cols = v.colunas.slice(0, 2);
+  const total = cols.reduce((m, c) => Math.max(m, c.linhas.length), 0);
+  const passo = Math.max(14, Math.min(36, Math.floor((dur * 0.55) / Math.max(1, total))));
+  const tLinha = (i: number, k: number) => v.tlinhas?.[k * total + i] ?? 30 + i * passo + k * Math.round(passo / 2);
+  const entra = pop(f, 14, 3.8);
+  const sai = prog(f, dur - 8, dur);
+  const fsT = fonteQueCabe(v.titulo.toUpperCase(), 1500, 110, 60, 1, 0.5);
+  return (
+    <>
+      <FundoTela f={f} dur={dur} seed={seed} />
+      <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - entra) * -900 + sai * -200}px)`, opacity: 1 - sai}}>
+        <Lousa f={f}>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 26, textAlign: 'center', fontFamily: FONTE_T, letterSpacing: 3, lineHeight: 1}}>
+            <Giz texto={v.titulo.toUpperCase()} f={f} t0={2} fs={fsT} ritmo={0.35} />
+          </div>
+          {cols.map((c, k) => {
+            const left = k === 0 ? 50 : 880;
+            const id = idDe(c.id);
+            return (
+              <div key={k} style={{position: 'absolute', left, top: 300, width: 790}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: 16, marginBottom: 14, transform: `scale(${pop(f - 10 - k * 6, 12)})`, transformOrigin: '0 50%'}}>
+                  <svg width={92} height={92} viewBox="0 0 96 96">
+                    <circle cx={48} cy={48} r={44} fill={corJogo(id)} stroke={TINTA} strokeWidth={5} />
+                    <RostoJogo id={id} tam={82} x={7} y={7} frame={f} />
+                  </svg>
+                  <div style={{fontFamily: FONTE_T, fontSize: 58, color: '#ffc93c', letterSpacing: 2}}>{c.titulo.toUpperCase()}</div>
+                </div>
+                {c.linhas.map((l, i) => {
+                  const d = f - tLinha(i, k);
+                  const p = pop(d, 10, 4.5);
+                  return (
+                    <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16, height: 108, marginBottom: 10, padding: '0 18px', borderRadius: 12, background: 'rgba(255,255,255,0.08)', border: '3px solid rgba(255,255,255,0.25)', opacity: d >= 0 ? 1 : 0, transform: `translateX(${(1 - p) * -60}px)`}}>
+                      <div style={{flex: 1, fontFamily: FONTE_T, fontSize: 48, lineHeight: 1.0, color: '#fff6e0', letterSpacing: 1}}>{l.texto.toUpperCase()}</div>
+                      <div style={{flex: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 30, background: l.ok ? '#16a34a' : '#e2403a', border: `4px solid ${TINTA}`, transform: `scale(${pop(d - 6, 10)}) rotate(-3deg)`}}>
+                        <svg width={36} height={36} viewBox="0 0 36 36">
+                          {l.ok ? <path d="M6 19 L15 28 L31 8" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M8 8 L28 28 M28 8 L8 28" stroke="#fff" strokeWidth={6} strokeLinecap="round" />}
+                        </svg>
+                        <span style={{fontFamily: FONTE_T, fontSize: 40, color: '#ffffff', letterSpacing: 2}}>{l.tag.toUpperCase()}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </Lousa>
+      </div>
     </>
   );
 };

@@ -31,6 +31,8 @@ export type VisualBatatinha = {
   pista?: number; // metros da pista no motor (padrão 15; a arte tem 18)
   rodada?: number;
   rodadas?: number;
+  musica?: number | null; // duração da música nesta rodada (barra "MÚSICA: N PASSOS" na tela)
+  musicaSecreta?: boolean; // a barra ganha a etiqueta "SÓ VOCÊ VÊ"
 };
 export type VisualBiscoito = {
   tipo: 'biscoito';
@@ -63,6 +65,8 @@ export type VisualGude = {
   aposta?: number | null;
   revelar?: boolean;
   fora?: string | null; // quem ficou de fora (banco do fundo)
+  enquadre?: 'geral' | 'mao' | 'esconde' | 'adivinha' | null; // câmera base do turno (variar entre turnos)
+  semPlacar?: boolean; // sem o placar fixo do duelo no topo
 };
 export type VisualPonte = {
   tipo: 'ponte';
@@ -83,12 +87,17 @@ export type VisualFinal = {
   mortas?: string[]; // caíram antes nesta final (pino cinza com X)
   itens?: Record<string, string> | ItemFinal[]; // {"l,c": "estilingue"} como no log, ou lista
   ataques?: AtaqueFinal[];
+  seta?: {de: [number, number]; ate: [number, number]; texto?: string | null; at?: number | null} | null; // seta grande no tabuleiro ([linha, coluna] 1..5)
+  lento?: boolean; // balões em câmera lenta (duelo final)
 };
-export type VisualClose = {tipo: 'close'; cenario?: Cenario; atores?: AtorDefJ[]; inspetor?: boolean | {estado?: EstadoInspetor; texto?: string | null} | null};
-export type VisualTitulo = {tipo: 'titulo'; jogo?: number | null; nome?: string | null; regra?: string | null; titulo?: string | null; sub?: string | null; exemplo?: boolean};
+export type FioJ = {de: string; para: string; at?: number | null}; // "fio" de quem escolheu quem (seta entre cabeças)
+export type VisualClose = {tipo: 'close'; cenario?: Cenario; atores?: AtorDefJ[]; inspetor?: boolean | {estado?: EstadoInspetor; texto?: string | null} | null; fios?: FioJ[]; fixa?: boolean};
+export type VisualTitulo = {tipo: 'titulo'; jogo?: number | null; nome?: string | null; regra?: string | null; titulo?: string | null; sub?: string | null; exemplo?: boolean; frases?: string[]; tfrases?: number[]};
 export type PremioJ = {titulo: string; id: string; numero?: string | number | null; at?: number | null}; // at: quadro em que o cartão entra
 export type VisualPlacar = {tipo: 'placar'; vencedora?: string | null; valor?: number | null; premios?: PremioJ[]; ordem?: string[]};
-export type VisualElenco = {tipo: 'elenco'; ordem?: string[]; tracos?: Record<string, string>; tempos?: Record<string, number>};
+export type VisualElenco = {tipo: 'elenco'; ordem?: string[]; tracos?: Record<string, string>; tempos?: Record<string, number>; destaque?: Record<string, string>}; // destaque: as protagonistas (id -> papel)
+export type LinhaTabelaJ = {texto: string; tag: string; ok: boolean};
+export type VisualTabela = {tipo: 'tabela'; titulo: string; colunas: {id: string; titulo: string; linhas: LinhaTabelaJ[]}[]; tlinhas?: number[]};
 export type VisualCofrinho = {tipo: 'cofrinho'; valor: number; antes?: number | null; rotulo?: string | null; quem?: string[]};
 
 export type VisualJogos =
@@ -102,7 +111,8 @@ export type VisualJogos =
   | VisualTitulo
   | VisualPlacar
   | VisualElenco
-  | VisualCofrinho;
+  | VisualCofrinho
+  | VisualTabela;
 
 // ---------- overlays ----------
 export type NomeEfeitoJ = 'tremor' | 'flash' | 'moedas' | 'apito' | 'vira' | 'desvira' | 'quebra' | 'revela' | 'queda';
@@ -121,6 +131,9 @@ export type OverEliminaJ = Base & {tipo: 'elimina'; ia: string; motivo?: string 
 export type OverContadorJ = Base & {tipo: 'contador'; texto: string; valor: number | string; de?: number | null}; // de: conta de 'de' até 'valor' seguindo o 'anda' da ponte
 export type OverInscritoJ = Base & {tipo: 'inscrito'; nome: string; texto?: string | null};
 export type OverNarraJ = Base & {tipo: 'narra'};
+export type OverContagemJ = Base & {tipo: 'contagem'; de?: number}; // 3-2-1 grande no meio
+export type QuadroJ = {texto: string; desenho: 'rachadura' | 'pensa' | 'pula' | string};
+export type OverQuadrosJ = Base & {tipo: 'quadros'; quadros: QuadroJ[]}; // tirinha de 3 quadros explicando uma lógica
 export type OverJogos =
   | OverFalaJ
   | OverSeloJ
@@ -132,7 +145,9 @@ export type OverJogos =
   | OverEliminaJ
   | OverContadorJ
   | OverInscritoJ
-  | OverNarraJ;
+  | OverNarraJ
+  | OverContagemJ
+  | OverQuadrosJ;
 
 export type HudJogos = {jogo?: number; nome?: string | null; vivas?: number; valor?: number; eliminadas?: string[]; esconder?: boolean; moedas?: number};
 export type AudioJogos = {src: string; at: number; vol?: number};
@@ -174,7 +189,7 @@ export const normalizaForma = (f: string): 'circulo' | 'triangulo' | 'estrela' |
   return 'circulo';
 };
 
-export const NOME_JOGO_HUD: Record<number, string> = {0: 'ABERTURA', 1: 'BATATINHA', 2: 'BISCOITO', 3: 'CABO DE GUERRA', 4: 'BOLINHAS DE GUDE', 5: 'PONTE DE VIDRO', 6: 'FINAL'};
+export const NOME_JOGO_HUD: Record<number, string> = {0: 'ABERTURA', 1: 'BATATINHA', 2: 'BISCOITO', 3: 'CABO DE GUERRA', 4: 'GUDE', 5: 'PONTE DE VIDRO', 6: 'FINAL'};
 export const NOME_JOGO_LONGO: Record<number, string> = {
   1: 'BATATINHA FRITA 1, 2, 3', 2: 'BISCOITO DE AÇÚCAR', 3: 'CABO DE GUERRA', 4: 'BOLINHAS DE GUDE', 5: 'PONTE DE VIDRO', 6: 'FINAL: BATTLE ROYALE',
 };
@@ -184,17 +199,17 @@ export const MOEDAS_PADRAO = 1000;
 // ---------- zonas fixas da tela (o HUD do Hud.tsx) ----------
 // placa do jogo (esquerda, até 860 px de largura), faixa de rostinhos (logo abaixo) e VIVAS + PRÊMIO (direita).
 export const ZONAS_HUD_J: Caixa[] = [
-  {left: 0, top: 0, width: 920, height: 160},
-  {left: 0, top: 150, width: 900, height: 128},
-  {left: 1330, top: 0, width: 590, height: 168},
+  {left: 0, top: 0, width: 920, height: 200},
+  {left: 0, top: 190, width: 900, height: 128},
+  {left: 1330, top: 0, width: 590, height: 208},
 ];
 export const MARGEM_J = 60;
-export const ZONA_SELO_J: Caixa = {left: 1130, top: 188, width: 760, height: 150};
+export const ZONA_SELO_J: Caixa = {left: 1130, top: 226, width: 760, height: 150};
 export const ZONA_MEME_J: Caixa = {left: 1300, top: 350, width: 580, height: 420};
-export const ZONA_CONTADOR: Caixa = {left: 128, top: 962, width: 560, height: 96};
+export const ZONA_CONTADOR: Caixa = {left: 128, top: 930, width: 640, height: 128};
 export const ZONA_PLACA: Caixa = {left: 1040, top: 560, width: 860, height: 500};
 // destino das moedas (cofrinho do HUD, canto de cima à direita)
-export const ALVO_MOEDAS = {x: 1700, y: 90};
+export const ALVO_MOEDAS = {x: 1700, y: 130};
 
 export const FONTE_TJ = 'Bangers, Poppins, sans-serif';
 export const FONTE_J = 'Poppins, sans-serif';

@@ -24,7 +24,8 @@ export type PropsHud = {
   semRostos?: boolean;
 };
 
-export const HUD_ALTURA = 250; // faixa ocupada no topo (para o compositor não pôr nada importante embaixo)
+export const HUD_DESCE = 40;
+export const HUD_ALTURA = 290; // faixa ocupada no topo (para o compositor não pôr nada importante embaixo)
 
 const pulo = (d: number | null | undefined) => (d === null || d === undefined || d < 0 || d > 24 ? 1 : 1 + 0.35 * (1 - elastico(d / 24)) + (d < 6 ? 0.25 * (d / 6) : 0));
 
@@ -59,6 +60,8 @@ export const Hud: React.FC<PropsHud> = ({frame, jogo, totalJogos = 6, nomeJogo: 
   const vivasCor = vivas <= 3 ? '#ff5a4a' : '#ffffff';
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+      {/* tudo 40 px para dentro da área segura (o topo cortava no celular) */}
+      <g transform={`translate(0 ${HUD_DESCE})`}>
       {/* ---------- placa do jogo ---------- */}
       <g transform={`translate(28 22) rotate(${balPlaca} 0 0)`}>
         <rect x={6} y={10} width={larg} height={124} rx={14} fill="rgba(20,8,20,0.45)" />
@@ -140,6 +143,7 @@ export const Hud: React.FC<PropsHud> = ({frame, jogo, totalJogos = 6, nomeJogo: 
           })}
         </g>
       )}
+      </g>
     </svg>
   );
 };

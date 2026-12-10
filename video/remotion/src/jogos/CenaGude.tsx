@@ -53,6 +53,7 @@ type PropsGude = {
   aposta?: number;
   peleMao?: string;
   mangaMao?: string;
+  semPlacas?: boolean; // contagem e aposta vão no placar fixo da tela (ExtrasJogos.PlacarDuelo)
 };
 
 export const FundoGude: React.FC<PropsGude> = ({frame}) => {
@@ -137,7 +138,7 @@ export const FundoGude: React.FC<PropsGude> = ({frame}) => {
   );
 };
 
-export const FrenteGude: React.FC<PropsGude> = ({frame, bolinhas = [10, 10], cores = ['#ec4899', '#10b981'], maos = false, lado = 'esq', escondidas = 0, revelar = false, palpite = null, aposta, peleMao = '#e8b48a', mangaMao = '#ec4899'}) => {
+export const FrenteGude: React.FC<PropsGude> = ({frame, bolinhas = [10, 10], cores = ['#ec4899', '#10b981'], maos = false, lado = 'esq', escondidas = 0, revelar = false, palpite = null, aposta, peleMao = '#e8b48a', mangaMao = '#ec4899', semPlacas = false}) => {
   const r = 20;
   const contador = (i: 0 | 1) => {
     const n = clamp(Math.round(bolinhas[i]), 0, 20);
@@ -151,13 +152,13 @@ export const FrenteGude: React.FC<PropsGude> = ({frame, bolinhas = [10, 10], cor
         <path d={`M${cx - 130} ${base - 40} Q${cx} ${base - 20} ${cx + 130} ${base - 40}`} stroke="#8a6a3a" strokeWidth={4} fill="none" strokeDasharray="12 8" />
         {pts.map((p) => <BolinhaGude key={p.i} x={p.x} y={p.y + Math.sin(frame / 18 + p.i) * 0.8} r={r} cor={CORES_GUDE[p.i % CORES_GUDE.length]} />)}
         {/* placa do contador */}
-        <g transform={`translate(${cx} ${base - 300}) rotate(${i === 0 ? -4 : 4})`}>
+        {semPlacas ? null : <g transform={`translate(${cx} ${base - 300}) rotate(${i === 0 ? -4 : 4})`}>
           <circle r={74} fill={cores[i]} stroke={TINTA} strokeWidth={7} />
           <circle r={60} fill="none" stroke="#ffffff" strokeWidth={4} opacity={0.55} />
           <text y={34} fontFamily={FONTE_T} fontSize={96} textAnchor="middle" fill="#ffffff" stroke={TINTA} strokeWidth={10} strokeLinejoin="round">{n}</text>
           <text y={34} fontFamily={FONTE_T} fontSize={96} textAnchor="middle" fill="#ffffff">{n}</text>
           <text y={-46} fontFamily={FONTE} fontWeight={800} fontSize={17} textAnchor="middle" fill="#ffffff" letterSpacing={2}>BOLINHAS</text>
-        </g>
+        </g>}
       </g>
     );
   };
@@ -213,7 +214,7 @@ export const FrenteGude: React.FC<PropsGude> = ({frame, bolinhas = [10, 10], cor
       )}
     </g>
   ) : null;
-  const placaPalpite = palpite ? (
+  const placaPalpite = palpite && !semPlacas ? (
     <g transform={`translate(960 ${150 + Math.sin(frame / 10) * 4}) rotate(${Math.sin(frame / 14) * 2})`}>
       <rect x={-220} y={-70} width={440} height={aposta !== undefined ? 150 : 110} rx={16} fill="#2f4f3f" stroke={TINTA} strokeWidth={8} />
       <rect x={-206} y={-56} width={412} height={aposta !== undefined ? 122 : 82} rx={10} fill="none" stroke="#e8d7a8" strokeWidth={3} strokeDasharray="12 6" />

@@ -361,7 +361,7 @@ export const Numero: React.FC<{texto: string; sub?: string | null; d: number; du
   const p = pop(d, 10, 4);
   const vida = vidaOverlay(d, dur, 2, 7);
   const len = texto.length;
-  const fs = len <= 3 ? 300 : len <= 6 ? 230 : len <= 10 ? 170 : 120;
+  const fs = Math.min(len <= 3 ? 300 : len <= 6 ? 230 : len <= 10 ? 170 : 120, Math.floor(1700 / Math.max(1, len * 0.58))); // nunca estoura as bordas
   const treme = d < 14 ? (1 - d / 14) * 14 : 2;
   const tx = Math.sin(d * 2.3) * treme;
   const ty = Math.cos(d * 1.9) * treme;
@@ -589,8 +589,8 @@ export const Contador: React.FC<{texto: string; valor: number | string; d: numbe
   return (
     <div style={{position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, display: 'flex', alignItems: 'center', pointerEvents: 'none', transform: `translateY(${(1 - p) * 160 + sai * 160}px)`}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 14, background: '#2f4f3f', border: `6px solid #8a5530`, outline: `4px solid ${TINTA}`, borderRadius: 12, padding: '6px 10px 6px 20px', boxShadow: '0 8px 0 rgba(0,0,0,0.45)', maxWidth: c.width - 12}}>
-        <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: String(valor).length > 4 ? 24 : 28, color: '#fff6e0', lineHeight: 1.1, maxWidth: String(valor).length > 4 ? 270 : 380}}>{texto}</div>
-        <div style={{minWidth: 74, height: 66, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: String(valor).length > 6 ? 44 : 56, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
+        <div style={{fontFamily: FONTE_T, fontSize: String(valor).length > 4 ? 40 : 46, letterSpacing: 1, color: '#fff6e0', lineHeight: 1.0, maxWidth: String(valor).length > 4 ? 330 : 440}}>{texto}</div>
+        <div style={{minWidth: 74, height: 66, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: String(valor).length > 6 ? 50 : 64, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
           {mostra}
         </div>
       </div>
