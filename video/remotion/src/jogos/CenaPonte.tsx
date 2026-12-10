@@ -162,7 +162,7 @@ export const FundoPonte: React.FC<PropsPonte & {semAvisos?: boolean}> = ({frame,
       </g>
       {/* placa de aviso */}
       {!semAvisos ? (
-      <g transform="translate(800 420) rotate(-2)">
+      <g data-chk="aviso" transform="translate(800 420) rotate(-2)">
         {F(ret(-260, -50, 520, 100, 10), '#ffc93c', {dx: 10, sw: 6, rim: 200})}
         <text y={-6} fontFamily={FONTE_T} fontSize={38} textAnchor="middle" fill="#7a1f1f">PROIBIDO CORRER NA PONTE</text>
         <text y={34} fontFamily={FONTE} fontWeight={800} fontSize={20} textAnchor="middle" fill="#3a2410">(e proibido cair também)</text>

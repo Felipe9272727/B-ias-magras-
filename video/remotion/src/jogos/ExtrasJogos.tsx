@@ -47,7 +47,7 @@ export const PlacarDuelo: React.FC<{
   };
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
-      <g transform={`translate(${L} ${T})`}>
+      <g data-chk="placar" transform={`translate(${L} ${T})`}>
         <rect x={4} y={10} width={W} height={160} rx={18} fill="rgba(20,8,20,0.5)" />
         <rect x={0} y={0} width={W} height={160} rx={18} fill="#2f4f3f" stroke={TINTA} strokeWidth={6} />
         <rect x={10} y={10} width={W - 20} height={140} rx={12} fill="none" stroke="#e8d7a8" strokeWidth={3} strokeDasharray="12 6" opacity={0.6} />
@@ -75,7 +75,7 @@ export const BarraMusica: React.FC<{passos: number; secreta?: boolean; f: number
   const enche = prog(f, 8, 8 + passos * 14); // a música "toca" passo por passo e para no valor
   return (
     <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
-      <g transform={secreta ? `translate(1450 330) scale(${pop(f, 10) * 1.32}) translate(-295 0)` : `translate(${L + 295} ${T}) scale(${pop(f, 10)}) translate(-295 0)`}>
+      <g data-chk="barra" transform={secreta ? `translate(1450 330) scale(${pop(f, 10) * 1.32}) translate(-295 0)` : `translate(${L + 295} ${T}) scale(${pop(f, 10)}) translate(-295 0)`}>
         <rect x={4} y={10} width={580} height={124} rx={16} fill="rgba(20,8,20,0.5)" />
         <rect x={0} y={0} width={580} height={124} rx={16} fill="#2b2f36" stroke={TINTA} strokeWidth={6} />
         {/* nota musical desenhada */}
@@ -227,6 +227,7 @@ export const Quadros: React.FC<{quadros: {texto: string; desenho: string}[]; d: 
         return (
           <div
             key={i}
+            data-chk="quadros"
             style={{
               position: 'absolute', left: x0 + i * (W + gap), top: n === 1 ? 330 : 250, width: W, height: 560, background: '#fdf6e3', border: `7px solid ${TINTA}`, borderRadius: 14,
               boxShadow: '0 16px 0 rgba(0,0,0,0.4)', transform: `scale(${p}) rotate(${(i - 1) * 1.5}deg)`, opacity: p > 0.01 ? 1 : 0,

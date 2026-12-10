@@ -10,8 +10,8 @@ import {fabricaForma} from './Forma';
 import {RostoJogo} from './Jogador';
 
 export const GRADE = 5;
-const CW = 262;
-const CH = 131;
+export const CW = 262;
+export const CH = 131;
 const OX = 960;
 const OY = 276;
 export const ALTURA_FINAL = 220; // altura dos jogadores em pé numa casa
@@ -104,7 +104,7 @@ const NomeMarcador: React.FC<{m: Marcador; frame: number; desce?: number}> = ({m
   const pula = m.morto ? 0 : Math.abs(Math.sin(frame / 7 + m.c + m.l * 2)) * 6;
   const n = nomeJogo(m.id);
   return (
-    <g transform={`translate(${p.x} ${p.y + 30 + desce - pula})`} opacity={m.escondido ? 0.7 : 1}>
+    <g data-chk="plaquinha" transform={`translate(${p.x} ${p.y + 30 + desce - pula})`} opacity={m.escondido ? 0.7 : 1}>
       <rect x={-n.length * 13 - 12} y={-22} width={n.length * 26 + 24} height={40} rx={10} fill="#fff4d6" stroke={TINTA} strokeWidth={4} />
       <text y={9} fontFamily={FONTE} fontWeight={900} fontSize={28} textAnchor="middle" fill="#24140a">{n}</text>
     </g>
@@ -301,7 +301,7 @@ export const FrenteFinal: React.FC<PropsFinal> = ({frame, zona = null, marcadore
         </g>
       )}
       {z && (
-        <g transform={`translate(${z.x} ${z.y + ry + 46}) rotate(-3)`}>
+        <g data-chk="zona" transform={`translate(${z.x} ${z.y + ry + 46}) rotate(-3)`}>
           <rect x={-150} y={-36} width={300} height={72} rx={14} fill="#ffd23f" stroke={TINTA} strokeWidth={6} />
           <text y={22} fontFamily={FONTE_T} fontSize={58} textAnchor="middle" fill="#24140a" letterSpacing={4}>ZONA</text>
         </g>

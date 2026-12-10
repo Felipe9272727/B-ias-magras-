@@ -185,7 +185,7 @@ export const FrenteGude: React.FC<PropsGude> = ({frame, bolinhas = [10, 10], cor
           ))}
           <ellipse cx={70} cy={30} rx={110} ry={56} fill="#000000" opacity={0.1} />
           {monte(nEsc, 70, 70, 19).map((p) => <BolinhaGude key={p.i} x={p.x} y={p.y} r={19} cor={CORES_GUDE[p.i % CORES_GUDE.length]} />)}
-          <g transform={`scale(${s} 1)`}>
+          <g data-chk="mao" transform={`scale(${s} 1)`}>
             <text x={70 * s} y={-150} fontFamily={FONTE_T} fontSize={120} textAnchor="middle" fill="#ffffff" stroke={TINTA} strokeWidth={14} strokeLinejoin="round">{nEsc}</text>
             <text x={70 * s} y={-150} fontFamily={FONTE_T} fontSize={120} textAnchor="middle" fill="#ffe27a">{nEsc}</text>
             <text x={70 * s} y={-96} fontFamily={FONTE_T} fontSize={48} textAnchor="middle" fill="#ffffff" stroke={TINTA} strokeWidth={8} strokeLinejoin="round">{nEsc % 2 === 0 ? 'PAR' : 'ÍMPAR'}</text>

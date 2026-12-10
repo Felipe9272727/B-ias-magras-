@@ -36,7 +36,11 @@ export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[]
   const cabeca: Caixa = {left: anc.x - 105, top: anc.y - 90, width: 210, height: 230};
   let melhor: CaixaBalao | null = null;
   let custoMin = Infinity;
-  for (const e of [1, 0.92, 0.85]) {
+  const ov = (a: Caixa, b: Caixa) => Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
+  // R5: 1ª volta só posições livres; se não houver, a 2ª aceita encostar no que é fixo, pagando pela área coberta
+  for (const duro of [true, false])
+  for (const e of duro ? [1, 0.92, 0.85] : [0.85, 0.75]) {
+    if (!duro && melhor) break;
     const W = Math.round(w * e);
     const H = Math.round(h * e);
     const topMin = 40 + CAB_BALAO;
@@ -52,10 +56,11 @@ export const caixaBalao = (anc: Pt | null, w: number, h: number, evitar: Caixa[]
     for (const t0 of tops)
       for (const l1 of lefts) {
         const c: Caixa = {left: clamp(l1, 40, 1880 - W), top: clamp(t0, topMin, topMax), width: W, height: H};
-        if (!livre(c)) continue;
+        if (duro && !livre(c)) continue;
         const area = areaBalao(c);
         const moles = evitar.filter((z) => sobrepoe(area, z)).length;
         const custo =
+          (duro ? 0 : duras.reduce((a, z) => a + ov(area, z) * 8, 0)) +
           Math.abs(c.left - l0) + 2 * Math.abs(c.top - top0) + moles * 3000 + (sobrepoe(c, cabeca) ? 4000 : 0) + (1 - e) * 5000 + (c.top + H > anc.y - 12 ? 600 : 0);
         if (custo < custoMin) {
           custoMin = custo;
@@ -240,14 +245,14 @@ export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: nu
             {bolhas.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r + 7} />)}
             <rect x={R} y={R} width={w - 2 * R} height={h - 2 * R} rx={10} />
           </g>
-          <g fill="#f3eeff">
+          <g fill="#ffffff">
             {bolhas.map((b, i) => <circle key={i} cx={b.x} cy={b.y} r={b.r} />)}
             <rect x={R * 0.6} y={R * 0.6} width={w - 1.2 * R} height={h - 1.2 * R} rx={20} />
           </g>
-          <rect x={R} y={R} width={w - 2 * R} height={h - 2 * R} rx={24} fill="none" stroke="#7c3aed" strokeWidth={3} strokeDasharray="10 10" opacity={0.55} />
+          <rect x={R} y={R} width={w - 2 * R} height={h - 2 * R} rx={24} fill="none" stroke="#7c3aed" strokeWidth={4} strokeDasharray="10 10" opacity={0.8} />
         </svg>
         <div style={{position: 'absolute', left: R + 8, top: R, width: w - 2 * R - 16, height: h - 2 * R, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-          <div style={{fontFamily: FONTE, fontWeight: 600, fontSize: fs, lineHeight: 1.3, color: '#33204f', textAlign: 'center', width: '100%'}}>
+          <div style={{fontFamily: FONTE, fontWeight: 700, fontSize: fs, lineHeight: 1.3, color: '#1f1230', textAlign: 'center', width: '100%'}}>
             <TextoRitmo texto={texto} d={d} dur={dur} marca={marcaTexto('#c4b5fd88')} />
           </div>
         </div>
@@ -266,7 +271,8 @@ export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: nu
 // ---------- SELO ----------
 export const Selo: React.FC<{texto: string; cor?: string; d: number; dur: number; caixa: Caixa}> = ({texto, cor = '#dc2626', d, dur, caixa: c}) => {
   const len = texto.length;
-  const fs = len <= 12 ? 84 : len <= 20 ? 68 : len <= 30 ? 54 : 44;
+  // R5: a letra encolhe até caber numa linha só (nada de "A ÚLTIMA LEV")
+  const fs = Math.min(len <= 12 ? 84 : len <= 20 ? 68 : len <= 30 ? 54 : 44, Math.floor((c.width - 20 - 74 - 2 * len) / (0.5 * len)));
   const p = pop(d, 12, 4);
   const vida = 1 - prog(d, dur - 6, dur);
   const brilho = ((d * 28) % 900) - 200;
@@ -274,11 +280,12 @@ export const Selo: React.FC<{texto: string; cor?: string; d: number; dur: number
   return (
     <div style={{position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', pointerEvents: 'none'}}>
       <div
+        data-chk="selo"
         style={{
           position: 'relative', transform: `scale(${p * vida}) rotate(${-5 - (1 - p) * 16 + Math.sin(d / 20) * 1.2}deg)`, transformOrigin: '50% 50%',
           background: cor, color: tx, fontFamily: FONTE_T, fontSize: fs, letterSpacing: 2, lineHeight: 1.05, padding: '10px 30px 6px',
           border: `7px solid ${TINTA}`, borderRadius: 16, boxShadow: `inset 0 0 0 5px rgba(255,255,255,0.75), 0 10px 0 rgba(0,0,0,0.45)`,
-          WebkitTextStroke: tx === '#ffffff' ? `2.5px ${TINTA}` : undefined, paintOrder: 'stroke fill', overflow: 'hidden', textAlign: 'center', maxWidth: c.width - 20,
+          WebkitTextStroke: tx === '#ffffff' ? `2.5px ${TINTA}` : undefined, paintOrder: 'stroke fill', overflow: 'hidden', textAlign: 'center', maxWidth: c.width - 20, whiteSpace: 'nowrap',
         }}
       >
         {texto}
@@ -358,7 +365,7 @@ export const Meme: React.FC<{id: string; info?: MemeInfo | null; d: number; dur:
 };
 
 // ---------- NÚMERO-CHAVE ----------
-export const Numero: React.FC<{texto: string; sub?: string | null; d: number; dur: number; cx?: number; cy?: number; fsMax?: number}> = ({texto, sub, d, dur, cx = 960, cy = 560, fsMax = 300}) => {
+export const Numero: React.FC<{texto: string; sub?: string | null; d: number; dur: number; cx?: number; cy?: number; fsMax?: number; largura?: number}> = ({texto, sub, d, dur, cx = 960, cy = 560, fsMax = 300, largura = 1500}) => {
   const p = pop(d, 10, 4);
   const vida = vidaOverlay(d, dur, 2, 7);
   const len = texto.length;
@@ -380,11 +387,11 @@ export const Numero: React.FC<{texto: string; sub?: string | null; d: number; du
         })}
       </svg>
       <div style={{position: 'absolute', left: cx - 960, width: 1920, top: cy - fs * 0.62, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translate(${tx}px, ${ty}px)`}}>
-        <div style={{fontFamily: FONTE_T, fontSize: fs, lineHeight: 1, color: '#ffc93c', letterSpacing: 6, WebkitTextStroke: `${fs * 0.05}px ${TINTA}`, paintOrder: 'stroke fill', textShadow: `0 ${fs * 0.05}px 0 ${TINTA}, 0 0 60px rgba(255,180,60,0.6)`, transform: `scale(${2.4 - 1.4 * p})`}}>
+        <div data-chk="numero" style={{fontFamily: FONTE_T, fontSize: fs, lineHeight: 1, color: '#ffc93c', letterSpacing: 6, WebkitTextStroke: `${fs * 0.05}px ${TINTA}`, paintOrder: 'stroke fill', textShadow: `0 ${fs * 0.05}px 0 ${TINTA}, 0 0 60px rgba(255,180,60,0.6)`, transform: `scale(${2.4 - 1.4 * p})`}}>
           {texto}
         </div>
         {sub ? (
-          <div style={{marginTop: 18, fontFamily: FONTE, fontWeight: 900, fontSize: 60, color: '#fff', WebkitTextStroke: `7px ${TINTA}`, paintOrder: 'stroke fill', opacity: prog(d, 6, 14), transform: `translateY(${(1 - prog(d, 6, 16)) * 40}px)`, textAlign: 'center', maxWidth: 1500}}>
+          <div data-chk="numero" style={{marginTop: 18, fontFamily: FONTE, fontWeight: 900, fontSize: 60, color: '#fff', WebkitTextStroke: `7px ${TINTA}`, paintOrder: 'stroke fill', opacity: prog(d, 6, 14), transform: `translateY(${(1 - prog(d, 6, 16)) * 40}px)`, textAlign: 'center', maxWidth: largura}}>
             {sub}
           </div>
         ) : null}
@@ -419,7 +426,7 @@ export const Segredo: React.FC<{texto: string; d: number; dur: number}> = ({text
     <div style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
       <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 55%, rgba(40,0,40,0.25), rgba(20,0,20,0.6) 75%)', opacity: Math.min(1, d / 6) * (1 - sai)}} />
       <div style={{position: 'absolute', left: 960 - 520, top: 320, width: 1040, transform: `translateY(${(1 - p) * 500 + sai * 600}px) rotate(${-3 + (1 - p) * 8}deg)`, opacity: 1 - sai}}>
-        <div style={{position: 'relative', background: '#f3e6c4', border: `6px solid ${TINTA}`, borderRadius: 10, padding: '74px 60px 46px 150px', boxShadow: '0 22px 0 rgba(0,0,0,0.45)', minHeight: 200, backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 46px, #9cc0e8 46px 49px)'}}>
+        <div data-chk="segredo" style={{position: 'relative', background: '#f3e6c4', border: `6px solid ${TINTA}`, borderRadius: 10, padding: '74px 60px 46px 150px', boxShadow: '0 22px 0 rgba(0,0,0,0.45)', minHeight: 200, backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 46px, #9cc0e8 46px 49px)'}}>
           <div style={{position: 'absolute', left: 30, top: -44, width: 300, height: 50, background: '#e2cf9f', border: `6px solid ${TINTA}`, borderBottom: 'none', borderRadius: '14px 14px 0 0', fontFamily: FONTE, fontWeight: 800, fontSize: 20, color: '#6b4b2a', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
             CADERNO DO INSPETOR
           </div>
@@ -462,7 +469,7 @@ export const FaixaCapitulo: React.FC<{texto: string; rotulo: string; d: number; 
   const fs = clamp(Math.floor(1340 / Math.max(6, texto.length * 0.54)), 40, 70);
   return (
     <div style={{position: 'absolute', left: MARGEM_J, right: MARGEM_J, top, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
-      <div style={{transform: `translateY(${-(1 - p) * 360 - sai * 460}px) rotate(${-1.5 + Math.sin(d / 10) * 1.2}deg)`, display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 1920 - 2 * MARGEM_J}}>
+      <div data-chk="capitulo" style={{transform: `translateY(${-(1 - p) * 360 - sai * 460}px) rotate(${-1.5 + Math.sin(d / 10) * 1.2}deg)`, display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: 1920 - 2 * MARGEM_J}}>
         <svg width={420} height={34} viewBox="0 0 420 34" style={{display: 'block'}}>
           <line x1={60} y1={0} x2={90} y2={34} stroke={TINTA} strokeWidth={6} />
           <line x1={360} y1={0} x2={330} y2={34} stroke={TINTA} strokeWidth={6} />
@@ -485,7 +492,7 @@ export const Rotulos: React.FC<{lista: RotuloPosJ[]; evitar?: Caixa[]; fs?: numb
   const M = 40;
   const colocadas: RotuloCaixa[] = [];
   const caixas = [...lista].sort((a, b) => a.x - b.x).map((r) => {
-    const w = Math.round(r.nome.length * fs * 0.62 + 2 * 12 + 16);
+    const w = Math.round(r.nome.length * fs * 0.68 + 2 * 12 + 40); // R5: medida real (nada de passar da borda)
     const h = Math.round(fs * 1.2 + 14);
     const left = clamp(r.x - w / 2, M, 1920 - M - w);
     const fora = Math.max(0, M - r.x - 40, r.x - (1920 - M) - 40);
@@ -510,13 +517,17 @@ export const Rotulos: React.FC<{lista: RotuloPosJ[]; evitar?: Caixa[]; fs?: numb
       if (custo === pena) break;
     }
     for (const z of evitar) if (sobrepoe({left: c.left, top, width: c.w, height: c.h}, z) && z.top <= 0) top = Math.max(top, z.top + z.height + 6);
+    // R5: se ainda fica embaixo de selo, número, balão ou outro nome, o nome some (nunca fica por baixo de nada)
+    const fim: Caixa = {left: c.left, top, width: c.w, height: c.h};
+    const resto = evitar.reduce((sm, z) => sm + cobre(fim, z), 0) + colocadas.reduce((sm, o) => sm + cobre(fim, {left: o.left, top: o.top, width: o.w, height: o.h}), 0);
+    if (resto > 0.08 * c.w * c.h) continue;
     colocadas.push({...c, top});
   }
   return (
     <>
       {colocadas.map((c) => (
         <div key={c.id} style={{position: 'absolute', left: c.left, top: c.top, width: c.w, display: 'flex', justifyContent: 'center', opacity: c.vis, pointerEvents: 'none'}}>
-          <div style={{background: '#fff4d6', border: `5px solid ${c.cor === '#e2e8f0' ? '#94a3b8' : c.cor}`, outline: `3px solid ${TINTA}`, borderRadius: 10, padding: '0px 12px', fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.2, color: '#24140a', whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(0,0,0,0.45)'}}>
+          <div data-chk="rotulo" style={{background: '#fff4d6', border: `5px solid ${c.cor === '#e2e8f0' ? '#94a3b8' : c.cor}`, outline: `3px solid ${TINTA}`, borderRadius: 10, padding: '0px 12px', fontFamily: FONTE, fontWeight: 800, fontSize: fs, lineHeight: 1.2, color: '#24140a', whiteSpace: 'nowrap', boxShadow: '0 5px 0 rgba(0,0,0,0.45)'}}>
             {c.nome}
           </div>
         </div>
@@ -528,12 +539,12 @@ export const Rotulos: React.FC<{lista: RotuloPosJ[]; evitar?: Caixa[]; fs?: numb
 // ---------- PLACA DO INSPETOR ("ELIMINADA · motivo") ----------
 // O Inspetor entra pela direita apitando e levanta a placa; fica o tempo de leitura e sai.
 export const DUR_PLACA = 84;
-export const PlacaInspetor: React.FC<{ias: string[]; motivo?: string | null; d: number; dur: number}> = ({ias, motivo, d, dur}) => {
+export const PlacaInspetor: React.FC<{ias: string[]; motivo?: string | null; d: number; dur: number; desloca?: number; desce?: number}> = ({ias, motivo, d, dur, desloca = 0, desce = 0}) => {
   const vida = Math.max(dur, DUR_PLACA);
   if (d >= vida || !ias.length) return null;
   const ent = pop(d, 12, 4.5);
   const sai = prog(d, vida - 10, vida);
-  const x = lerp(2300, 1730, ent) + sai * 600;
+  const x = lerp(2300, 1730 + desloca, ent) + sai * 600;
   const sobe = pop(d - 8, 12, 4);
   const mot = (motivo ?? '').trim();
   const fsM = mot.length <= 26 ? 34 : mot.length <= 50 ? 28 : 24;
@@ -550,13 +561,13 @@ export const PlacaInspetor: React.FC<{ias: string[]; motivo?: string | null; d: 
       <div
         style={{
           position: 'absolute', left: ZONA_PLACA.left + 10, top: ZONA_PLACA.top + 40, width: 560,
-          transform: `translate(${(x - 1730) * 0.9}px, ${(1 - sobe) * 420}px) rotate(${-4 + Math.sin(d / 9) * 1.5}deg)`, transformOrigin: '80% 100%',
+          transform: `translate(${(x - 1730) * 0.9}px, ${(1 - sobe) * 420 + desce}px) rotate(${-4 + Math.sin(d / 9) * 1.5}deg)`, transformOrigin: '80% 100%',
         }}
       >
         <svg width={40} height={400} style={{position: 'absolute', left: 460, top: 160}}>
           <rect x={12} y={0} width={16} height={400} rx={6} fill="#8a5530" stroke={TINTA} strokeWidth={4} />
         </svg>
-        <div style={{position: 'relative', background: '#fff6e0', border: `8px solid ${TINTA}`, borderRadius: 14, boxShadow: `inset 0 0 0 6px #e2403a, 0 14px 0 rgba(0,0,0,0.45)`, padding: '18px 22px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+        <div data-chk="placa" style={{position: 'relative', background: '#fff6e0', border: `8px solid ${TINTA}`, borderRadius: 14, boxShadow: `inset 0 0 0 6px #e2403a, 0 14px 0 rgba(0,0,0,0.45)`, padding: '18px 22px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
           <div style={{fontFamily: FONTE_T, fontSize: varias ? 66 : 74, lineHeight: 1, color: '#c81e1e', letterSpacing: 3}}>{varias ? 'ELIMINADAS' : 'ELIMINADA'}</div>
           <div style={{display: 'flex', gap: 6}}>
             {ias.slice(0, 6).map((id) => (
@@ -577,7 +588,8 @@ export const PlacaInspetor: React.FC<{ias: string[]; motivo?: string | null; d: 
 };
 
 // ---------- CONTADOR de piada recorrente (canto de baixo à esquerda, até o fim da cena) ----------
-export const Contador: React.FC<{texto: string; valor: number | string; d: number; dur: number; passo?: number | null}> = ({texto, valor, d, dur, passo = null}) => {
+export const ZONA_CONTADOR_TOPO: Caixa = {left: 40, top: 296, width: 1060, height: 130};
+export const Contador: React.FC<{texto: string; valor: number | string; d: number; dur: number; passo?: number | null; topo?: boolean}> = ({texto, valor, d, dur, passo = null, topo = false}) => {
   const p = pop(d, 12, 4.5);
   const sai = prog(d, dur - 6, dur);
   const num = typeof valor === 'number' ? valor : Number(valor);
@@ -586,18 +598,19 @@ export const Contador: React.FC<{texto: string; valor: number | string; d: numbe
   const vira = passo != null ? clamp(passo / 0.25, 0, 1) : prog(d, 10, 22);
   const mostra = passo != null ? String(valor) : vira < 0.5 && anterior !== '' && d < 22 ? anterior : String(valor);
   const giro = Math.sin(Math.PI * vira) * 90;
-  const c = ZONA_CONTADOR;
+  const c = topo ? ZONA_CONTADOR_TOPO : ZONA_CONTADOR;
+  const lv = String(valor).length;
   return (
-    <div style={{position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, display: 'flex', alignItems: 'center', pointerEvents: 'none', transform: `translateY(${(1 - p) * 160 + sai * 160}px)`}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 14, background: '#2f4f3f', border: `6px solid #8a5530`, outline: `4px solid ${TINTA}`, borderRadius: 12, padding: '6px 10px 6px 20px', boxShadow: '0 8px 0 rgba(0,0,0,0.45)', maxWidth: c.width - 12}}>
-        <div style={{fontFamily: FONTE_T, fontSize: String(valor).length > 4 ? 46 : 52, letterSpacing: 1, color: '#fff6e0', lineHeight: 1.0, maxWidth: String(valor).length > 4 ? 400 : 520}}>{texto}</div>
-        <div style={{minWidth: 84, height: 76, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: String(valor).length > 6 ? 56 : 72, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
+    <div style={{position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, display: 'flex', alignItems: 'center', pointerEvents: 'none', transform: `translateY(${(topo ? -1 : 1) * ((1 - p) * 160 + sai * 160)}px)`}}>
+      <div data-chk="contador" style={{display: 'flex', alignItems: 'center', gap: 14, background: '#2f4f3f', border: `6px solid #8a5530`, outline: `4px solid ${TINTA}`, borderRadius: 12, padding: '6px 10px 6px 20px', boxShadow: '0 8px 0 rgba(0,0,0,0.45)', maxWidth: c.width - 12}}>
+        <div style={{fontFamily: FONTE_T, fontSize: lv > 10 ? 44 : lv > 4 ? 46 : 52, letterSpacing: 1, color: '#fff6e0', lineHeight: 1.0, maxWidth: lv > 4 ? 420 : 520}}>{texto}</div>
+        <div style={{minWidth: 84, height: 76, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: lv > 12 ? 50 : lv > 6 ? 56 : 72, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
           {mostra}
         </div>
       </div>
       {/* a sorte da Luna: pop-up grande com trevo a cada sorte nova */}
       {/sorte/i.test(texto) && d >= 8 && d < 64 ? (
-        <svg width={520} height={320} viewBox="0 0 520 320" style={{position: 'absolute', left: 120, top: -330, overflow: 'visible', opacity: 1 - prog(d, 54, 64)}}>
+        <svg width={520} height={320} viewBox="0 0 520 320" style={{position: 'absolute', left: 120, top: topo ? 140 : -330, overflow: 'visible', opacity: 1 - prog(d, 54, 64)}}>
           <g transform={`translate(150 170) scale(${pop(d - 8, 10, 4)}) rotate(${Math.sin(d / 5) * 6})`}>
             {[0, 90, 180, 270].map((r) => (
               <g key={r} transform={`rotate(${r + 45})`}>

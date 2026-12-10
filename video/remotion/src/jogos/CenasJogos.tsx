@@ -4,11 +4,11 @@
 import React from 'react';
 import {Mundo} from '../porao/AtoresPorao';
 import {ruido} from '../porao/estilo';
-import {AtorJ, AtorSvg, animaAtores, BaseAtor, cabecaAtor, Cam, camFinal, camJogo, efeitoAt, elimDe, EventoFoco, Foco, focoEm, naTela, passeioEntre, rotulosDeJ, zExtraJ} from './AtoresJogos';
+import {AtorJ, AtorSvg, animaAtores, BaseAtor, cabecaAtor, topoAtor, Cam, camFinal, camJogo, efeitoAt, elimDe, EventoFoco, Foco, focoEm, naTela, passeioEntre, rotulosDeJ, zExtraJ} from './AtoresJogos';
 import {COFRINHO_BATATINHA, FrenteBatatinha, FundoBatatinha, INSPETOR_BATATINHA, PISTA_METROS, posPista} from './CenaBatatinha';
 import {CENTRO_BISCOITO, FrenteBiscoito, FundoBiscoito, NOME_FORMA, pontoAgulha} from './CenaBiscoito';
 import {ALTURA_CABO, FrenteCabo, FundoCabo, VAGAS_CABO, xFita} from './CenaCabo';
-import {FrenteFinal, FundoFinal, Ataque, celula, Item, Marcador} from './CenaFinal';
+import {FrenteFinal, FundoFinal, Ataque, celula, CH, Item, Marcador} from './CenaFinal';
 import {BolinhaGude as BolinhaGudeJ, FrenteGude, FundoGude, VAGA_FORA_GUDE, VAGAS_GUDE} from './CenaGude';
 import {ALTURA_PONTE, EstadoPlaca, FrentePonte, FundoPonte, LadoPonte, PASSOS_PONTE, posPlaca, VAGAS_CHEGADA_PONTE, VAGAS_FILA_PONTE} from './CenaPonte';
 import {Cofrinho} from './Cofrinho';
@@ -28,6 +28,22 @@ const TINTA = TINTA_J;
 export type LayoutJ = {cam: Cam; atores: AtorJ[]; anc: Record<string, Pt>; rotulos: RotuloPosJ[]; zonas?: Caixa[]};
 export type CtxCena = {valor: number; caindo: boolean; pre: string};
 
+// checagem automática: caixa do rosto de cada boneco visível (na tela)
+export const caixasRostoJ = (final: boolean, lay: LayoutJ): {id: string; cx: Caixa}[] =>
+  lay.atores
+    .filter((a) => a.visivel && (a.afunda ?? 0) <= 0)
+    .map((a) => {
+      if (final) {
+        const p0 = naTela(lay.cam, {x: a.x - 46, y: a.chao - 152});
+        const p1 = naTela(lay.cam, {x: a.x + 46, y: a.chao - 60});
+        return {id: a.id, cx: {left: p0.x, top: p0.y, width: p1.x - p0.x, height: p1.y - p0.y}};
+      }
+      const t = naTela(lay.cam, topoAtor(a));
+      const q = naTela(lay.cam, {x: a.x + (a.dx ?? 0), y: a.chao + (a.dy ?? 0) - a.altura * 0.6});
+      const q2 = naTela(lay.cam, {x: a.x + (a.dx ?? 0), y: a.chao + (a.dy ?? 0) - a.altura * 0.47}); // R5: até o queixo (boné e cabelo alongam o boneco)
+      const h = q.y - t.y;
+      return {id: a.id, cx: {left: t.x - h * 0.42, top: t.y, width: h * 0.84, height: q2.y - t.y}};
+    });
 const ancoras = (atores: AtorJ[], cam: Cam): Record<string, Pt> => {
   const r: Record<string, Pt> = {};
   for (const a of atores) if (a.visivel) r[a.id] = naTela(cam, cabecaAtor(a));
@@ -197,6 +213,16 @@ export const layoutBatatinha = (v: VisualBatatinha, over: OverJogos[], f: number
     posEm: (id, fr) => (ids.includes(id) ? baseEm(id, fr) : null),
   });
   const so = new Set<string>([...foco, ...over.filter((o) => o.tipo === 'elimina').map((o) => (o.tipo === 'elimina' ? o.ia : ''))]);
+  // R5: a fila inteira é a ação: balão nenhum em cima dela
+  const caixas = atores.filter((q) => q.visivel).map((q) => {
+    const t = naTela(cam, {x: q.x, y: q.chao - q.altura});
+    const b = naTela(cam, {x: q.x, y: q.chao});
+    return {x: t.x, y0: t.y, y1: b.y, w: (b.y - t.y) * 0.35};
+  });
+  const zonas: Caixa[] = caixas.length
+    ? [{left: Math.min(...caixas.map((q) => q.x - q.w)), top: Math.min(...caixas.map((q) => q.y0)), width: Math.max(...caixas.map((q) => q.x + q.w)) - Math.min(...caixas.map((q) => q.x - q.w)), height: Math.max(...caixas.map((q) => q.y1)) - Math.min(...caixas.map((q) => q.y0))}]
+    : [];
+  void zonas; // R5: a fila não é mais zona dura (o balão já foge de cada rosto); assim ele acha lugar acima das cabeças
   return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam, ids.length <= 6 ? undefined : so)};
 };
 
@@ -308,7 +334,7 @@ export const BiscoitoView: React.FC<{v: VisualBiscoito; lay: LayoutJ; over: Over
       {/* técnica (papel de caderno) e nota do juiz */}
       {v.tecnica ? (
         <div style={{position: 'absolute', left: 1250, top: 560, width: 640, transform: `rotate(${3 + Math.sin(f / 40) * 0.6}deg) translateY(${(1 - pop(f - 6, 14, 4.5)) * 500}px)`}}>
-          <div style={{background: '#fdf6e3', backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 38px, #9cc0e8 38px 40px)', border: `6px solid ${TINTA}`, borderRadius: 8, padding: '46px 26px 22px 40px', boxShadow: '0 12px 0 rgba(0,0,0,0.45)', position: 'relative'}}>
+          <div data-chk="tecnica" style={{background: '#fdf6e3', backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 38px, #9cc0e8 38px 40px)', border: `6px solid ${TINTA}`, borderRadius: 8, padding: '46px 26px 22px 40px', boxShadow: '0 12px 0 rgba(0,0,0,0.45)', position: 'relative'}}>
             <div style={{position: 'absolute', left: 18, top: 8, fontFamily: FONTE_TJ, fontSize: 34, color: '#b91c1c', letterSpacing: 2}}>TÉCNICA DE {nomeJogo(id).toUpperCase()}</div>
             <div style={{fontFamily: FONTE_J, fontWeight: 700, fontSize: v.tecnica.length > 150 ? 36 : 46, lineHeight: 1.2, color: '#24140a'}}>{v.tecnica}</div>
             {v.nota !== undefined && v.nota !== null ? (
@@ -414,11 +440,13 @@ export const CaboView: React.FC<{v: VisualCabo; lay: LayoutJ; over: OverJogos[];
       <FundoCabo frame={f} alcapao={tq !== null ? v.perdedor ?? null : null} abertura={abertura} respingo={respingo} placar={placar} cores={cores} />
       <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
       <FrenteCabo frame={f} corda={c} respingo={respingo} />
-      {est ? (
-        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+    </Mundo>
+    {/* R5: plaquinhas de estratégia na tela (fora do zoom), nos cantos de baixo: nunca cortadas */}
+      {est && (!v.triangulo || f < v.triangulo.ate) ? (
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, zIndex: 55, opacity: v.triangulo ? 1 - prog(f, v.triangulo.ate - 8, v.triangulo.ate) : 1}}>
           {(['esq', 'dir'] as const).map((lado) =>
             est[lado] ? (
-              <g key={lado} transform={`translate(${lado === 'esq' ? 430 : 1490} 760) rotate(${lado === 'esq' ? -3 : 3})`}>
+              <g key={lado} data-chk="placa" transform={`translate(${lado === 'esq' ? 300 : 1620} 958) rotate(${lado === 'esq' ? -3 : 3}) scale(${pop(f - 4, 10)})`}>
                 <rect x={-240} y={-58} width={480} height={116} rx={12} fill="#2f4f3f" stroke="#8a5530" strokeWidth={9} />
                 <text y={-14} fontFamily={FONTE_J} fontWeight={800} fontSize={32} textAnchor="middle" fill="#d9e6d0" letterSpacing={3}>ESTRATÉGIA</text>
                 <text y={40} fontFamily={FONTE_TJ} fontSize={54} textAnchor="middle" fill="#fff6e0" letterSpacing={2}>{String(est[lado]).toUpperCase()}</text>
@@ -427,20 +455,19 @@ export const CaboView: React.FC<{v: VisualCabo; lay: LayoutJ; over: OverJogos[];
           )}
         </svg>
       ) : null}
-    </Mundo>
     {v.triangulo && f >= v.triangulo.de && f < v.triangulo.ate ? (() => {
       const tr = v.triangulo;
       const d = f - tr.de;
       const sai = prog(f, tr.ate - 8, tr.ate);
-      const e = 0.56 * pop(d, 9) * (1 - sai * 0.3);
+      const e = 0.6 * pop(d, 9) * (1 - sai * 0.3);
       // R4: lousinha embaixo (em cima do poço de bolinhas): a corda e os times continuam à vista
       return (
         <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 1 - sai, zIndex: 60}}>
           <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
-            <rect x={560} y={640} width={800} height={428} rx={30} fill="#2f4f3f" stroke="#8a5530" strokeWidth={12} opacity={pop(d, 8)} />
-            <rect x={560} y={640} width={800} height={428} rx={30} fill="none" stroke="#24140a" strokeWidth={4} opacity={pop(d, 8)} />
+            <rect data-chk="quadros" x={548} y={626} width={824} height={430} rx={30} fill="#2f4f3f" stroke="#8a5530" strokeWidth={12} opacity={pop(d, 8)} />
+            <rect x={548} y={626} width={824} height={430} rx={30} fill="none" stroke="#24140a" strokeWidth={4} opacity={pop(d, 8)} />
           </svg>
-          <div style={{position: 'absolute', inset: 0, transform: `translate(0px, 336px) scale(${e})`, transformOrigin: '960px 540px'}}>
+          <div style={{position: 'absolute', inset: 0, transform: `translate(0px, 312px) scale(${e})`, transformOrigin: '960px 540px'}}>
             <TrianguloCabo f={f} aceso={tr.aceso ?? null} />
           </div>
         </div>
@@ -671,12 +698,49 @@ export const layoutPonte = (v: VisualPonte, over: OverJogos[], f: number, dur: n
     const p0 = pontoLinha(placas, i);
     const p1 = pontoLinha(placas, i + 1);
     const x = lerp(p0.x, p1.x, la - i);
-    return {x: clamp(x + 140, 560, 1360), y: 480, z: 1.45};
+    return {x: clamp(x + 140, 560, 1360), y: 590, z: 1.22}; // R5: mais aberta e mais baixa: os vidros aparecem inteiros
   };
   const base = v.segue && quemAnda ? baseSegue : v.inteira ? passeioEntre([{x: 960, y: 590, z: 1.0}, {x: 975, y: 600, z: 1.03}], seed, 120) : passeioEntre(geral, seed, 105);
   const ext = v.segue || v.inteira ? extras : [...extras, ...eventosSemCorte(atores, over, dur, 560)];
   const cam = camJogo({atores, over, f, dur, seed, base, alvoTela: 560, extras: ext, cy: 600, falas: false});
-  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
+  // R5: a placa "PROIBIDO CORRER NA PONTE" é texto do cenário: balão e meme não sentam em cima
+  const zonas: Caixa[] = [];
+  if (!v.segue) {
+    const p0 = naTela(cam, {x: 530, y: 360});
+    const p1 = naTela(cam, {x: 1070, y: 480});
+    zonas.push({left: p0.x, top: p0.y, width: p1.x - p0.x, height: p1.y - p0.y});
+  }
+  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam), zonas};
+};
+
+// R5: no próximo passo, o vidro com rachadura (a dica, que no log marca sempre o vidro falso) ganha a rachadura desenhada e a plaquinha;
+// o vidro forte onde o Inkling acabou de pisar acende
+const DicaPonte: React.FC<{placas: [EstadoPlaca, EstadoPlaca][]; la: number; f: number}> = ({placas, la, f}) => {
+  const atual = Math.floor(la + 0.02);
+  const prox = atual + 1;
+  const pulso = 0.5 + 0.5 * Math.sin(f / 4);
+  const el: React.ReactNode[] = [];
+  if (prox >= 0 && prox < PASSOS_PONTE) {
+    const seguro = ladoSeguro(placas, prox);
+    const falso: LadoPonte = seguro === 'esq' ? 'dir' : 'esq';
+    const p = posPlaca(prox, falso);
+    el.push(
+      <g key="r" transform={`translate(${p.x} ${p.y - 6})`}>
+        <path d="M-46 -8 L-16 4 L-4 -14 L14 6 L40 -6 M-4 -14 L2 -30 M14 6 L20 18" stroke={TINTA} strokeWidth={9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M-46 -8 L-16 4 L-4 -14 L14 6 L40 -6 M-4 -14 L2 -30 M14 6 L20 18" stroke="#ffffff" strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <g transform={`translate(150 ${falso === 'esq' ? -170 : -250})`}>
+          <path d={falso === 'esq' ? 'M-150 160 L-60 30' : 'M-150 240 L-60 30'} stroke={TINTA} strokeWidth={10} strokeLinecap="round" />
+          <rect data-chk="item" x={-128} y={-28} width={256} height={58} rx={12} fill="#ffc93c" stroke={TINTA} strokeWidth={6} />
+          <text y={16} fontFamily={FONTE_TJ} fontSize={40} textAnchor="middle" fill="#24140a" letterSpacing={2}>RACHADURA</text>
+        </g>
+      </g>,
+    );
+  }
+  if (atual >= 0 && atual < PASSOS_PONTE) {
+    const p = posPlaca(atual, ladoSeguro(placas, atual));
+    el.push(<ellipse key="b" cx={p.x} cy={p.y} rx={92} ry={30} fill="#7dff8a" opacity={0.35 + 0.3 * pulso} />);
+  }
+  return <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>{el}</svg>;
 };
 
 export const PonteView: React.FC<{v: VisualPonte; lay: LayoutJ; over: OverJogos[]; f: number; dur: number; ctx: CtxCena}> = ({v, lay, over, f, dur, ctx}) => {
@@ -702,6 +766,7 @@ export const PonteView: React.FC<{v: VisualPonte; lay: LayoutJ; over: OverJogos[
   return (
     <Mundo cam={lay.cam}>
       <FundoPonte frame={f} placas={placas} quebrando={quebrando} destaque={destaque} semAvisos={!!v.segue} />
+      {v.dica && la !== null && la > -0.95 ? <DicaPonte placas={base} la={la} f={f} /> : null}
       <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
       <FrentePonte frame={f} />
     </Mundo>
@@ -733,7 +798,7 @@ const posFinal = (v: VisualFinal): Record<string, {c: number; l: number}> => {
   for (const ids of Object.values(grupos)) {
     if (ids.length < 2) continue;
     ids.forEach((id, i) => {
-      const off = (i - (ids.length - 1) / 2) * (0.5 / Math.max(1, ids.length - 1));
+      const off = (i - (ids.length - 1) / 2) * (0.8 / Math.max(1, ids.length - 1)); // R5: mais separadas
       r[id] = {c: r[id].c + off, l: r[id].l - off};
     });
   }
@@ -768,30 +833,76 @@ export const layoutFinal = (v: VisualFinal, over: OverJogos[], f: number, dur: n
         const b = celula(v.seta.ate[1] - 1, v.seta.ate[0] - 1);
         const cx = (a.x + b.x) / 2 + 120;
         const cy = (a.y + b.y) / 2 - 40;
-        return [{x: cx, y: cy, z: 1.5}, {x: cx + 40, y: cy + 10, z: 1.58}];
+        return [{x: cx, y: cy + 60, z: 1.4}, {x: cx + 40, y: cy + 70, z: 1.46}];
       })()
     : [
-        {x: meio.x, y: meio.y - 20, z: 1.02},
-        {x: meio.x - 160, y: meio.y + 40, z: 1.2},
-        {x: meio.x + 160, y: meio.y - 40, z: 1.2},
+        {x: meio.x, y: meio.y + 30, z: 1.02},
+        {x: meio.x - 160, y: meio.y + 90, z: 1.16},
+        {x: meio.x + 160, y: meio.y + 20, z: 1.16},
       ];
   const tA = tempoAtaques(v, dur);
   const extras: EventoFoco[] = (v.ataques ?? []).flatMap((a, k) => {
     const pa = pos[idDe(a.alvo)];
     if (!pa) return [];
     const c = celula(pa.c, pa.l);
-    return [{at: Math.round(tA(k)) - 6, dur: v.lento ? 70 : 26, alvo: {x: c.x, y: c.y - 80, z: v.lento ? 1.6 : 1.45}, T: 12}];
+    return [{at: Math.round(tA(k)) - 6, dur: v.lento ? 70 : 26, alvo: {x: c.x, y: c.y + 10, z: v.lento ? 1.45 : 1.35}, T: 12}];
   });
   // R4: alvo mais alto na tela (o tabuleiro e a ZONA cabem embaixo de quem fala)
-  const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 120), alvoTela: 340, zMax: 1.9, extras, cy: 600, posEm: (id) => baseEm(id)});
+  const cam0 = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 120), alvoTela: 300, zMax: 1.6, extras, cy: 600, posEm: (id) => baseEm(id)});
+  // R5: tudo o que tem texto (pinos com plaquinha, placa ZONA, nome dos itens) fica dentro da tela, com folga
+  const caixasMundo: [number, number, number, number][] = atores.filter((a) => a.visivel).map((a) => [a.x - 80, a.chao - 150, a.x + 80, a.chao + 100]);
+  const za0 = zonaArte(v.zona);
+  if (za0) {
+    const z = celula(za0.c - 0.5, za0.l - 0.5);
+    const ry = (za0.r * CH) / Math.SQRT2;
+    caixasMundo.push([z.x - 160, z.y + ry + 4, z.x + 160, z.y + ry + 90]);
+  }
+  for (const it of itensFinal(v).filter((i) => !ARTE_ITENS.includes(i.tipo))) {
+    const p = celula(it.c, it.l);
+    caixasMundo.push([p.x + 56 - 130, p.y - 110, p.x + 56 + 130, p.y + 10]);
+  }
+  const cam = (() => {
+    if (!caixasMundo.length) return cam0;
+    const x0 = Math.min(...caixasMundo.map((b) => b[0]));
+    const y0 = Math.min(...caixasMundo.map((b) => b[1]));
+    const x1 = Math.max(...caixasMundo.map((b) => b[2]));
+    const y1 = Math.max(...caixasMundo.map((b) => b[3]));
+    // com contador no topo ou título por cima (abertura), o tabuleiro desce e deixa o terço de cima livre
+    // número grande ativo: o tabuleiro desce deslizando (o número fica no terço de cima)
+    const kTopo = over.some((o) => o.tipo === 'contador') ? 1 : over.reduce((m, o) => (o.tipo === 'numero' ? Math.max(m, prog(f, o.at - 14, o.at) * (1 - prog(f, o.at + o.dur, o.at + o.dur + 14))) : m), 0);
+    const livre = 70 + 400 * kTopo;
+    // placa do Inspetor (direita) ativa: o tabuleiro vai para a esquerda, deslizando
+    const kPlaca = over.reduce((m, o) => (o.tipo === 'elimina' ? Math.max(m, prog(f, o.at - 14, o.at) * (1 - prog(f, o.at + Math.max(o.dur, 84), o.at + Math.max(o.dur, 84) + 14))) : m), 0);
+    const xMax = 1870 - 850 * kPlaca;
+    const sc = Math.min(cam0.s, (xMax - 50) / Math.max(1, x1 - x0), (1040 - livre) / Math.max(1, y1 - y0));
+    const wx = (960 - cam0.tx) / cam0.s;
+    const wy = (540 - cam0.ty) / cam0.s;
+    let tx = 960 - sc * wx;
+    let ty = 540 - sc * wy;
+    tx = clamp(tx, xMax - sc * x1, 50 - sc * x0);
+    ty = clamp(ty, 1040 - sc * y1, livre - sc * y0);
+    return {...cam0, s: sc, tx, ty};
+  })();
   const anc: Record<string, Pt> = {};
   for (const a of atores) anc[a.id] = naTela(cam, {x: a.x, y: a.chao - 150});
   // R4: o balão evita os pinos (cabeça + plaquinha) de todo mundo no tabuleiro
-  const zonas: Caixa[] = atores.map((a) => {
-    const p0 = naTela(cam, {x: a.x - 70, y: a.chao - 140});
-    const p1 = naTela(cam, {x: a.x + 70, y: a.chao + 55});
+  const cx = (x0: number, y0: number, x1: number, y1: number): Caixa => {
+    const p0 = naTela(cam, {x: x0, y: y0});
+    const p1 = naTela(cam, {x: x1, y: y1});
     return {left: p0.x, top: p0.y, width: p1.x - p0.x, height: p1.y - p0.y};
-  });
+  };
+  // R5: pino + plaquinha do nome (que pode descer), a placa ZONA e o nome dos itens: nada cobre
+  const zonas: Caixa[] = atores.map((a) => cx(a.x - 80, a.chao - 140, a.x + 80, a.chao + 100));
+  const za = zonaArte(v.zona);
+  if (za) {
+    const z = celula(za.c - 0.5, za.l - 0.5);
+    const ry = (za.r * CH) / Math.SQRT2;
+    zonas.push(cx(z.x - 160, z.y + ry + 4, z.x + 160, z.y + ry + 90));
+  }
+  for (const it of itensFinal(v).filter((i) => !ARTE_ITENS.includes(i.tipo))) {
+    const p = celula(it.c, it.l);
+    zonas.push(cx(p.x + 56 - 130, p.y - 110, p.x + 56 + 130, p.y + 10));
+  }
   return {cam, atores, anc, rotulos: [], zonas};
 };
 
@@ -886,7 +997,7 @@ export const FinalView: React.FC<{v: VisualFinal; lay: LayoutJ; over: OverJogos[
             <g key={i} transform={`translate(${p.x + 56} ${p.y - 30 + bob})`}>
               <ellipse cx={0} cy={36 - bob} rx={34} ry={12} fill="#fff3a0" opacity={0.4 + 0.3 * Math.sin(f / 5 + i)} />
               {it.tipo === 'tampa' ? <Tampa /> : <Estilingue />}
-              <text x={empurra} y={-44} fontFamily={FONTE_TJ} fontSize={34} textAnchor="middle" fill="#fff6e0" stroke={TINTA} strokeWidth={7} paintOrder="stroke" letterSpacing={1}>{nome}</text>
+              <text data-chk="item" x={empurra} y={-44} fontFamily={FONTE_TJ} fontSize={34} textAnchor="middle" fill="#fff6e0" stroke={TINTA} strokeWidth={7} paintOrder="stroke" letterSpacing={1}>{nome}</text>
             </g>
           );
         })}
@@ -941,8 +1052,8 @@ export const FinalView: React.FC<{v: VisualFinal; lay: LayoutJ; over: OverJogos[
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
         {/* R4: sem faixas pretas (cortavam a ZONA); só a etiqueta */}
         <g transform={`translate(1580 ${1000 - 60 * lentoP})`} opacity={lentoP}>
-          <rect x={-200} y={-40} width={400} height={76} rx={12} fill="#e2403a" stroke={TINTA} strokeWidth={6} />
-          <text y={18} fontFamily={FONTE_TJ} fontSize={48} textAnchor="middle" fill="#fff" letterSpacing={3}>CÂMERA LENTA</text>
+          <rect x={-230} y={-46} width={460} height={88} rx={14} fill="#ffffff" stroke={TINTA} strokeWidth={8} />
+          <text y={20} fontFamily={FONTE_TJ} fontSize={60} textAnchor="middle" fill="#24140a" letterSpacing={3}>CÂMERA LENTA</text>
         </g>
       </svg>
     ) : null}

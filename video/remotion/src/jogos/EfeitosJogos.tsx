@@ -225,8 +225,7 @@ export const TransicaoJ: React.FC<{tipo: TipoTransJ; d: number}> = ({tipo, d}) =
             return <circle key={i} cx={x - dir * dx} cy={y + Math.sin(d + i) * 10} r={4 + ruido(i + 8) * 10} fill="#fff6e0" opacity={0.55} />;
           })}
         </svg>
-        {/* R4: sem o apagador de madeira (parecia um poste cruzando a tela); só a borda de giz */}
-        <div style={{position: 'absolute', left: x - 70, top: 0, width: 140, height: 1080, opacity: pico, background: `linear-gradient(${dir > 0 ? 90 : 270}deg, rgba(255,246,224,0) 0%, rgba(255,246,224,0.85) 70%, rgba(255,246,224,0) 100%)`}} />
+        {/* R5: só o pó de giz (o apagador e a faixa clara pareciam um poste) */}
       </div>
     );
   }

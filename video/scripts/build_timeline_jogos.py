@@ -117,7 +117,12 @@ def sfx(nome):
     raise SystemExit(f'efeito sonoro {nome} não existe')
 
 
-def dur_selo(texto, minimo=1.6, maximo=3.0):
+# R5 (ritmo): respiro entre vozes e segurada depois de virada/eliminação
+RESPIRO = 0.6
+SEGURA = 1.8
+
+
+def dur_selo(texto, minimo=2.5, maximo=3.4):  # R5: selo fica o tempo de ler (>= 2,5 s)
     return round(min(maximo, max(minimo, 0.9 + 0.3 * len(texto.split()))) * FPS)
 
 
@@ -161,27 +166,32 @@ def main():
         fim_selo = 0
         ultimo_selo = None
         ult = None
+        pend_elim = False
         visual = json.loads(json.dumps(c['visual']))
         hud_ini = dict(jogo=c['jogo'], vivas=12 - len(eliminadas), valor=MOEDAS * len(eliminadas), eliminadas=list(eliminadas))
         hud_ini.update(c.get('hud') or {})
         if c.get('cap'):
             audio.append(dict(src=sfx('whoosh'), at=0, vol=0.32))
-            t += 0.6
+            t += 1.0
         for it in c['itens']:
             k = it[0]
             if k not in ('s', 'p', 'meme'):
                 ult = k
             at = round(t * FPS)
+            if pend_elim and k in ('n', 'fala', 'pensa', 'voz'):  # R5: depois da eliminação, 1,2 s sem voz (placa, som, reação)
+                t += SEGURA - 0.3
+                at = round(t * FPS)
+                pend_elim = False
             if k == 'n':
                 src, d = tts(it[1], NARRADOR)
                 if src:
                     audio.append(dict(src=src, at=at, vol=1.0))
                 over.append(dict(tipo='narra', at=at, dur=round(d * FPS)))
-                t += d + 0.12
+                t += d + RESPIRO
             elif k in ('fala', 'pensa'):
                 ia, texto, falado = it[1], it[2], it[3]
                 num = next((o for o in reversed(over) if o['tipo'] == 'numero'), None)
-                if num and num['at'] + num['dur'] > at:  # o número grande cobre o meio da tela: o balão espera 1,5 s dele
+                if num and not num.get('fica') and num['at'] + num['dur'] > at:  # o número grande cobre o meio da tela: o balão espera 1,5 s dele
                     fim = num['at'] + 66
                     if at < fim:
                         t, at = fim / FPS, fim
@@ -195,13 +205,13 @@ def main():
                 if src:
                     audio.append(dict(src=src, at=at, vol=1.0))
                 over.append(dict(tipo=k, at=at, dur=round((d + 0.5) * FPS), ia=ia, texto=texto))
-                t += d + 0.25
+                t += d + RESPIRO + 0.1
             elif k == 'voz':  # só voz (ex.: a técnica escrita do biscoito, que já está na tela)
                 src, d = tts(it[2], VOZES[it[1]])
                 if src:
                     audio.append(dict(src=src, at=at, vol=1.0))
                 over.append(dict(tipo='acao', at=at, dur=round(d * FPS), ia=it[1], estado='falando'))
-                t += d + 0.2
+                t += d + RESPIRO
             elif k == 'selo':
                 d = dur_selo(it[1])
                 a = max(at, fim_selo)
@@ -223,10 +233,13 @@ def main():
             elif k == 'meme':
                 m = MEMES[it[1]]
                 memes_usados.append(it[1])
+                num_ativo = next((o for o in reversed(over) if o['tipo'] == 'numero' and o['at'] + o['dur'] > at), None)
                 if ult in ('selo', 'inscrito') and ultimo_selo is not None:
                     a, d = ultimo_selo['at'], ultimo_selo['dur']
                 else:
-                    a, d = at, 66
+                    a, d = at, 80  # R5: >= 2,5 s
+                if num_ativo and not num_ativo.get('fica'):  # R5: meme nunca em cima do número grande: entra quando ele sai
+                    a = max(a, num_ativo['at'] + num_ativo['dur'] - 6)
                 over.append(dict(tipo='meme', at=a, dur=d, id=it[1],
                                  info=dict(file=Path(m['file_gif']).name, width=m['width'], height=m['height'])))
             elif k == 'numero':
@@ -236,9 +249,14 @@ def main():
                 pl = next((o for o in reversed(over) if o['tipo'] == 'elimina'), None)
                 if pl:  # nem em cima da placa do Inspetor
                     at = max(at, pl['at'] + 84)
+                op = it[3] if len(it) > 3 and isinstance(it[3], dict) else {}
                 over.append(dict(tipo='numero', at=at, dur=75, texto=it[1], sub=it[2] if len(it) > 2 else None))
+                if op.get('grande'):
+                    over[-1]['grande'] = True  # no gude: número grande mesmo sendo um placar
+                if op.get('fica'):
+                    over[-1]['fica'] = True  # fica até o fim da cena
                 audio.append(dict(src=sfx('impact-epic'), at=at, vol=0.4))
-                t += 0.6
+                t = max(t, at / FPS) + SEGURA  # R5: a virada respira antes da próxima voz
             elif k == 'segredo':
                 d = dur_selo(it[1], 2.4, 4.0)
                 over.append(dict(tipo='segredo', at=at, dur=d, texto=it[1]))
@@ -256,6 +274,7 @@ def main():
                 if it[1] not in eliminadas:
                     eliminadas.append(it[1])
                 t += 0.3
+                pend_elim = True
             elif k == 'efeito':
                 if it[1] == 'revela':  # a mão abre: o balão anterior sai antes (nada translúcido por cima do número)
                     for ant in reversed(over):
@@ -313,9 +332,14 @@ def main():
                 t += float(it[1])
             else:
                 raise SystemExit(f"cena {c['id']}: item desconhecido {k}")
+        if pend_elim:
+            t += SEGURA - 0.3
         cur = round(t * FPS)
         fim_over = max((o['at'] + o['dur'] for o in over if o['tipo'] not in ('acao', 'contador')), default=0)
-        dur_c = max(45, cur + 12, fim_over + 6)
+        dur_c = max(45, cur + 22, fim_over + 8)  # R5: respiro no fim de cada cena
+        for o in over:
+            if o.get('fica'):
+                o['dur'] = dur_c - o['at']
         for o in over:
             if o['tipo'] in ('acao', 'contador') and o['dur'] == 1:
                 o['dur'] = dur_c - o['at']

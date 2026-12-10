@@ -80,6 +80,7 @@ export type VisualPonte = {
   destaque?: number | null;
   anda?: {quem: string; de: number; ate: number; t0?: number; t1?: number} | null; // pula placa por placa de `de` até `ate` (-1 = fila, 10 = chegada) entre t0 e t1 (quadros)
   segue?: boolean; // câmera lateral seguindo quem anda
+  dica?: boolean; // R5: a rachadura (dica do log, sempre no vidro falso) marcada no próximo passo de quem anda
   inteira?: boolean; // câmera parada mostrando a ponte inteira (sem cortar placas)
 };
 export type VisualFinal = {
@@ -130,7 +131,7 @@ type Base = {at: number; dur: number};
 export type OverFalaJ = Base & {tipo: 'fala' | 'pensa'; ia: string; texto: string};
 export type OverSeloJ = Base & {tipo: 'selo'; texto: string; cor?: string; pos?: 'baixo' | null};
 export type OverMemeJ = Base & {tipo: 'meme'; id: string; info?: MemeInfo | null};
-export type OverNumeroJ = Base & {tipo: 'numero'; texto: string; sub?: string | null};
+export type OverNumeroJ = Base & {tipo: 'numero'; texto: string; sub?: string | null; grande?: boolean; fica?: boolean};
 export type OverSegredoJ = Base & {tipo: 'segredo'; texto: string};
 export type OverAcaoJ = Base & {tipo: 'acao'; ia: string; estado: Estado};
 export type OverEfeitoJ = Base & {tipo: 'efeito'; nome: NomeEfeitoJ};

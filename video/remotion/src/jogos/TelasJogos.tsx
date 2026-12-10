@@ -247,44 +247,43 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
   const volta = Math.floor(fl / L_EX);
   const frases = (v.frases && v.frases.length ? v.frases : [LEGENDA_EX[jogo] ?? '']).slice(0, 2);
   const tFr = (k: number) => v.tfrases?.[k] ?? (k === 0 ? 16 : Math.round(dur * 0.5));
-  const DW = 1300;
-  const DH = Math.round((DW * 9) / 16);
+  // R5: a demo ocupa ~81% da largura e da altura do quadro; cabeçalho e frases vão por cima dela, em faixas escuras
+  const DH = 880;
+  const DW = Math.round((DH * 16) / 9);
+  const DL = Math.round((1720 - DW) / 2);
   return (
     <>
       <FundoTela f={f} dur={dur} seed={seed} />
       <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - entra) * -900 + sai * -200}px)`, opacity: 1 - sai}}>
         <Lousa f={f}>
-          {/* cabeçalho: número, nome do jogo e ESTREIA */}
-          <div style={{position: 'absolute', left: 36, top: 20, right: 36, height: 110, display: 'flex', alignItems: 'center', gap: 20}}>
-            <div style={{flex: 'none', width: 96, height: 96, borderRadius: '50%', background: '#ffc93c', border: `7px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: 74, color: '#24140a', transform: `scale(${pop(f - 2, 12)}) rotate(${-6 + Math.sin(f / 20) * 3}deg)`}}>{jogo}</div>
-            <div style={{flex: 'none', fontFamily: FONTE_T, lineHeight: 1, letterSpacing: 3, whiteSpace: 'nowrap'}}>
-              <Giz texto={nome} f={f} t0={2} fs={fsNome} ritmo={0.35} />
-            </div>
-            <div style={{marginLeft: 'auto', flex: 'none'}}>
-              <Carimbo texto="ESTREIA" d={f - 10} cor="#ff5a4a" fs={52} rot={-8} />
-            </div>
-          </div>
           {/* a demo grande */}
-          <div style={{position: 'absolute', left: 30, top: 136, width: DW, height: DH, border: `8px solid #fff6e0`, outline: `5px solid ${TINTA}`, borderRadius: 10, overflow: 'hidden', background: '#000', boxShadow: '0 16px 0 rgba(0,0,0,0.4)', transform: `scale(${0.85 + 0.15 * pop(f - 2, 14, 4.5)})`, transformOrigin: '50% 50%'}}>
+          <div style={{position: 'absolute', left: DL, top: 10, width: DW, height: DH, border: `8px solid #fff6e0`, outline: `5px solid ${TINTA}`, borderRadius: 10, overflow: 'hidden', background: '#000', transform: `scale(${0.9 + 0.1 * pop(f - 2, 14, 4.5)})`, transformOrigin: '50% 50%'}}>
             <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${DW / 1920})`, transformOrigin: '0 0', overflow: 'hidden'}}>
               {exemplo(jogo, fl % L_EX, volta, `${pre}-ex`)}
             </div>
           </div>
-          {/* frases grandes (legíveis no celular) */}
-          <div style={{position: 'absolute', left: 30 + DW + 26, top: 136, right: 26, bottom: 30, display: 'flex', flexDirection: 'column', gap: 26}}>
+          {/* cabeçalho: número, nome do jogo e ESTREIA (por cima da demo) */}
+          <div style={{position: 'absolute', left: DL + 24, top: 26, display: 'flex', alignItems: 'center', gap: 18, background: 'rgba(28,46,36,0.9)', border: `5px solid ${TINTA}`, borderRadius: 16, padding: '8px 22px 8px 10px'}}>
+            <div style={{flex: 'none', width: 84, height: 84, borderRadius: '50%', background: '#ffc93c', border: `6px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: 64, color: '#24140a', transform: `scale(${pop(f - 2, 12)}) rotate(${-6 + Math.sin(f / 20) * 3}deg)`}}>{jogo}</div>
+            <div style={{flex: 'none', fontFamily: FONTE_T, lineHeight: 1, letterSpacing: 3, whiteSpace: 'nowrap'}}>
+              <Giz texto={nome} f={f} t0={2} fs={Math.min(fsNome, 80)} ritmo={0.35} />
+            </div>
+          </div>
+          <div style={{position: 'absolute', right: DL + 30, top: 30}}>
+            <Carimbo texto="ESTREIA" d={f - 10} cor="#ff5a4a" fs={52} rot={-8} />
+          </div>
+          {/* frases grandes (legíveis no celular), numa faixa embaixo */}
+          <div style={{position: 'absolute', left: DL + 24, right: DL + 24, bottom: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12}}>
             {frases.map((fr, k) => {
               const d = f - tFr(k);
               const p = pop(d, 12, 4.5);
-              const fsF = fonteQueCabe(fr.toUpperCase(), 330, 64, 40, 6, 0.52);
+              const fsF = fonteQueCabe(fr.toUpperCase(), 1300, 64, 44, 1, 0.52);
               return (
-                <div key={k} style={{fontFamily: FONTE_T, fontSize: fsF, lineHeight: 1.04, letterSpacing: 1, color: '#fff6e0', opacity: d >= 0 ? 1 : 0, transform: `scale(${d >= 0 ? p : 0})`, transformOrigin: '0 50%', textShadow: '0 0 8px rgba(255,255,255,0.3)', borderLeft: '8px solid #ffc93c', paddingLeft: 14}}>
+                <div key={k} data-chk="frase" style={{fontFamily: FONTE_T, fontSize: fsF, lineHeight: 1.05, letterSpacing: 1, color: '#fff6e0', opacity: d >= 0 ? 1 : 0, transform: `scale(${d >= 0 ? p : 0})`, background: 'rgba(28,46,36,0.92)', border: `5px solid ${TINTA}`, borderLeft: '12px solid #ffc93c', borderRadius: 12, padding: '6px 22px 4px'}}>
                   {fr.toUpperCase()}
                 </div>
               );
             })}
-            {v.sub ? (
-              <div style={{marginTop: 'auto', fontFamily: FONTE_T, fontSize: 38, lineHeight: 1.05, letterSpacing: 1, color: '#ffc93c', opacity: prog(f, 8, 16), transform: 'rotate(-1.5deg)'}}>“{v.sub.toUpperCase()}”</div>
-            ) : null}
           </div>
         </Lousa>
       </div>
@@ -524,9 +523,10 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
               return (
                 <div
                   key={k}
+                  data-chk="premio"
                   style={{
                     position: 'absolute', left: Lm + col * (W + GAP), top: TOP + row * (H + GAP), width: W, height: H, boxSizing: 'border-box',
-                    transform: `translateY(${(1 - p) * 700}px) rotate(${(k % 2 ? 1.2 : -1.2) + Math.sin((f + k * 20) / 30) * 0.6}deg) scale(${(1 - sai * 0.2) * (vez ? 1.05 + 0.02 * Math.sin(f / 6) : 0.96)})`,
+                    transform: `translateY(${(1 - p) * 700}px) rotate(${(k % 2 ? 1.2 : -1.2) + Math.sin((f + k * 20) / 30) * 0.6}deg) scale(${(1 - sai * 0.2) * (vez ? 1.02 + 0.01 * Math.sin(f / 6) : 0.96)})`,
                     zIndex: vez ? 2 : 1, filter: vez || daVez < 0 ? 'none' : 'brightness(0.7)',
                     opacity: d < 0 ? 0 : 1 - sai, background: '#2f4f3f', border: `9px solid ${vez ? '#ffc93c' : '#8a5530'}`, outline: `4px solid ${TINTA}`, borderRadius: 18, boxShadow: vez ? '0 0 40px 10px rgba(255,201,60,0.6), 0 14px 0 rgba(0,0,0,0.5)' : '0 14px 0 rgba(0,0,0,0.5)',
                     display: 'flex', alignItems: 'center', gap: 26, padding: `0 ${PAD}px`, overflow: 'hidden',
@@ -586,7 +586,7 @@ export const TabelaView: React.FC<{v: VisualTabela; f: number; dur: number; seed
                   const p = pop(d, 10, 4.5);
                   return (
                     <div key={i} style={{display: 'flex', alignItems: 'center', gap: 16, height: 108, marginBottom: 10, padding: '0 18px', borderRadius: 12, background: 'rgba(255,255,255,0.08)', border: '3px solid rgba(255,255,255,0.25)', opacity: d >= 0 ? 1 : 0, transform: `translateX(${(1 - p) * -60}px)`}}>
-                      <div style={{flex: 1, fontFamily: FONTE_T, fontSize: 54, lineHeight: 1.0, color: '#fff6e0', letterSpacing: 1}}>{l.texto.toUpperCase()}</div>
+                      <div data-chk="tabela" style={{flex: 1, fontFamily: FONTE_T, fontSize: 54, lineHeight: 1.0, color: '#fff6e0', letterSpacing: 1}}>{l.texto.toUpperCase()}</div>
                       <div style={{flex: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: '6px 16px', borderRadius: 30, background: l.ok ? '#16a34a' : '#e2403a', border: `4px solid ${TINTA}`, transform: `scale(${pop(d - 6, 10)}) rotate(-3deg)`}}>
                         <svg width={36} height={36} viewBox="0 0 36 36">
                           {l.ok ? <path d="M6 19 L15 28 L31 8" stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M8 8 L28 28 M28 8 L8 28" stroke="#fff" strokeWidth={6} strokeLinecap="round" />}

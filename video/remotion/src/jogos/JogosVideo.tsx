@@ -12,13 +12,13 @@ import {fontsReady} from '../fonts';
 import {zKick} from '../porao/AtoresPorao';
 import {
   BatatinhaView, BiscoitoView, CaboView, CloseView, CtxCena, FinalView, GudeView, layoutBatatinha, layoutBiscoito, layoutCabo, layoutClose, layoutFinal, layoutGude, LayoutJ,
-  layoutPonte, linhaAnda, placarGude, placarNumero, pontoDe, PonteView,
+  caixasRostoJ, layoutPonte, linhaAnda, placarGude, placarNumero, pontoDe, PonteView,
 } from './CenasJogos';
 import {DUR_TRANS_J, EfeitoJ, estiloEntraJ, EstiloTransJ, estiloSaiJ, MEIA_TRANS_J, TipoTransJ, TransicaoJ, tremorCenaJ} from './EfeitosJogos';
 import {IDS_JOGOS} from './elenco';
 import {Hud} from './Hud';
 import {
-  areaBalao, BalaoFala, BalaoPensa, caixaBalao, CaixaBalao, Contador, DUR_PLACA, FaixaCapitulo, Meme, MoedasVoando, Narra, Numero, PlacaInspetor, Rotulos, Segredo, Selo, SeloInscrito,
+  areaBalao, BalaoFala, BalaoPensa, caixaBalao, CaixaBalao, Contador, ZONA_CONTADOR_TOPO, DUR_PLACA, FaixaCapitulo, Meme, MoedasVoando, Narra, Numero, PlacaInspetor, Rotulos, Segredo, Selo, SeloInscrito,
   tamanhoFala, ZONA_CAPITULO_J,
 } from './OverlaysJogos';
 import {CofrinhoView, ElencoView, PlacarView, TabelaView, TituloView} from './TelasJogos';
@@ -106,20 +106,79 @@ export const hudAgora = (c: CenaJogos, over: OverJogos[], f: number): HudAgora =
 };
 
 // zonas proibidas para balões durante a vida de um overlay
-const durasDe = (c: CenaJogos, over: OverJogos[], o: {at: number; dur: number}, lay: LayoutJ | null): Caixa[] => {
+// R5: a faixa de capítulo desce para baixo quando, em cima, ela taparia algum rosto
+const capTopJ = (c: CenaJogos, idx: number, over: OverJogos[]): number => {
+  const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+  const l = calcLayoutJ(c, over, Math.min(30, dur - 1), dur, idx * 1.37 + 0.5);
+  if (!l) return 290;
+  const rostos = [...caixasRostoJ(c.visual?.tipo === 'final', l).map((r) => r.cx), ...(l.zonas ?? []), ...l.rotulos.map(caixaRotulo)];
+  const custo = (top: number) => rostos.reduce((a, r) => a + area(r, {left: 200, top, width: 1520, height: 180}), 0);
+  return [290, 800, 560].reduce((m, t) => (custo(t) < custo(m) - 2000 ? t : m), 290);
+};
+const zonaCapJ = (top: number): Caixa => ({...ZONA_CAPITULO_J, top: top - 50});
+const durasDe = (c: CenaJogos, over: OverJogos[], o: {at: number; dur: number}, lay: LayoutJ | null, idx = 0): Caixa[] => {
   const r: Caixa[] = temHudJ(c) ? [...ZONAS_HUD_J] : [];
-  if (over.some((q) => q.tipo === 'contador' && cruza(q, o))) r.push(ZONA_CONTADOR);
+  if (over.some((q) => q.tipo === 'contador' && cruza(q, o))) r.push(c.visual?.tipo === 'final' ? ZONA_CONTADOR_TOPO : ZONA_CONTADOR);
   if (over.some((q) => q.tipo === 'elimina' && cruza({at: q.at, dur: Math.max(q.dur, DUR_PLACA)}, o))) r.push(ZONA_PLACA);
   if (lay?.zonas) r.push(...lay.zonas);
   if (c.visual?.tipo === 'gude' && !c.visual.semPlacar) r.push(ZONA_DUELO);
   if (c.visual?.tipo === 'batatinha' && c.visual.musica) r.push(c.visual.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA);
-  if (c.cap && c.visual?.tipo !== 'titulo' && o.at < Math.min(84, Number(c.dur) || 0)) r.push(ZONA_CAPITULO_J);
+  if (c.cap && c.visual?.tipo !== 'titulo' && o.at < Math.min(84, Number(c.dur) || 0)) r.push(zonaCapJ(capTopJ(c, idx, over)));
   return r;
 };
-const moles = (over: OverJogos[], o: {at: number; dur: number}): Caixa[] => {
+const moles = (c: CenaJogos, idx: number, over: OverJogos[], o: {at: number; dur: number}): Caixa[] => {
   const r: Caixa[] = [];
-  for (const q of over) if ((q.tipo === 'selo' || q.tipo === 'inscrito') && cruza(q, o)) r.push(zonaSelo(q));
+  for (const q of over) if ((q.tipo === 'selo' || q.tipo === 'inscrito') && cruza(q, o)) r.push(seloCaixaJ(c, idx, over, q));
   return r;
+};
+
+// R5: o selo escolhe o canto que não tapa rosto, nome, número grande, contador nem placa
+const caixaRotulo = (r: {x: number; y: number; nome: string}): Caixa => {
+  const w = r.nome.length * 44 * 0.62 + 40;
+  return {left: r.x - w / 2, top: r.y - 200, width: w, height: 200};
+};
+export const seloCaixaJ = (c: CenaJogos, idx: number, over: OverJogos[], q: OverJogos): Caixa => {
+  const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+  const v = c.visual;
+  const hud = temHudJ(c);
+  const cands: Caixa[] = [ZONA_SELO_J, ZONA_SELO_BAIXO, {left: 30, top: 880, width: 760, height: 150}, ...(hud ? [] : [{left: 30, top: 226, width: 760, height: 150}]), {left: 1130, top: 560, width: 760, height: 150}];
+  if (q.tipo === 'selo' && q.pos === 'baixo') cands.unshift(ZONA_SELO_BAIXO);
+  const imp: {cx: Caixa; peso: number}[] = [];
+  for (const fr of [q.at + 6, q.at + Math.floor(q.dur / 2)]) {
+    const l = calcLayoutJ(c, over, Math.min(fr, dur - 1), dur, idx * 1.37 + 0.5);
+    if (!l) continue;
+    caixasRostoJ(v?.tipo === 'final', l).forEach((r) => imp.push({cx: r.cx, peso: 6}));
+    for (const o of over) if ((o.tipo === 'fala' || o.tipo === 'pensa') && cruza(o, q) && l.anc[o.ia]) imp.push({cx: {left: l.anc[o.ia].x - 500, top: l.anc[o.ia].y - 420, width: 1000, height: 400}, peso: 3}); // onde o balão costuma ir
+    l.rotulos.forEach((r) => imp.push({cx: caixaRotulo(r), peso: 3}));
+    (l.zonas ?? []).forEach((z) => imp.push({cx: z, peso: 4}));
+  }
+  if (hud) ZONAS_HUD_J.forEach((z) => imp.push({cx: z, peso: 8}));
+  if (c.cap && v?.tipo !== 'titulo' && q.at < Math.min(84, dur)) imp.push({cx: zonaCapJ(capTopJ(c, idx, over)), peso: 10});
+  for (const o of over) {
+    if (!cruza(o, q)) continue;
+    if (o.tipo === 'contador') imp.push({cx: v?.tipo === 'final' ? ZONA_CONTADOR_TOPO : ZONA_CONTADOR, peso: 8});
+    if (o.tipo === 'elimina') imp.push({cx: ZONA_PLACA, peso: 8});
+    if (o.tipo === 'quadros') imp.push({cx: {left: 100, top: 240, width: 1720, height: 680}, peso: 8});
+    if (o.tipo === 'numero' && !(v?.tipo === 'gude' && !v.semPlacar && !o.sub && !o.grande && placarNumero(o.texto))) {
+      const pn = posNumeroJ(c, idx, over, o);
+      imp.push({cx: {left: pn.cx - 560, top: pn.cy - 230, width: 1120, height: 480}, peso: 6});
+    }
+  }
+  if (v?.tipo === 'gude') {
+    imp.push({cx: {left: 600, top: 400, width: 720, height: 680}, peso: 5});
+    if (!v.semPlacar) imp.push({cx: ZONA_DUELO, peso: 8});
+  }
+  if (v?.tipo === 'batatinha' && v.musica) imp.push({cx: v.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA, peso: 8});
+  let melhor = cands[0];
+  let menor = Infinity;
+  cands.forEach((cand, i) => {
+    const custo = imp.reduce((a, x) => a + area(cand, x.cx) * x.peso, 0) + i * 3000;
+    if (custo < menor) {
+      menor = custo;
+      melhor = cand;
+    }
+  });
+  return melhor;
 };
 
 // selo: canto de cima (padrão) ou de baixo (quando o canto de cima tem coisa do cenário)
@@ -127,36 +186,58 @@ const ZONA_SELO_BAIXO: Caixa = {left: 1130, top: 880, width: 760, height: 150};
 const zonaSelo = (q: OverJogos): Caixa => (q.tipo === 'selo' && q.pos === 'baixo' ? ZONA_SELO_BAIXO : ZONA_SELO_J);
 
 // número grande: no meio, ou onde não cobre rosto nem placar (ex.: "12 X 8" com a HY4 no centro)
-export const posNumeroJ = (c: CenaJogos, idx: number, over: OverJogos[], o: OverJogos & {tipo: 'numero'}): {cx: number; cy: number; fsMax: number} => {
+export const posNumeroJ = (c: CenaJogos, idx: number, over: OverJogos[], o: OverJogos & {tipo: 'numero'}): {cx: number; cy: number; fsMax: number; largura: number} => {
   const dur = Math.max(1, Math.round(Number(c.dur) || 1));
   const v = c.visual;
   const gude = v?.tipo === 'gude';
   // no gude (fora a abertura): número menor, logo abaixo do placar, longe da mão e dos rostos
-  const gudeTopo = gude && !String(c.id).startsWith('ab_');
+  const gudeTopo = gude && !String(c.id).startsWith('ab_') && !o.fica;
   const fsMax = gudeTopo ? 120 : gude ? 170 : 300;
   const len = o.texto.length;
   const fs = Math.min(fsMax, len <= 3 ? 300 : len <= 6 ? 230 : len <= 10 ? 170 : 120, Math.floor(1700 / Math.max(1, len * 0.58)));
   const w = len * fs * 0.6;
   const h = fs * 1.1 + (o.sub ? 96 : 0);
   const l = calcLayoutJ(c, over, Math.min(o.at + 10, dur - 1), dur, idx * 1.37 + 0.5);
-  const cabecas = Object.values(l?.anc ?? {}).map((p) => ({left: p.x - 130, top: p.y - 150, width: 260, height: 300}));
+  const cabecas = [...Object.values(l?.anc ?? {}).map((p) => ({left: p.x - 130, top: p.y - 150, width: 260, height: 300})), ...(l ? caixasRostoJ(v?.tipo === 'final', l).map((r) => r.cx) : [])];
+  const nomes = [...(l?.rotulos ?? []).map(caixaRotulo), ...(l?.zonas ?? [])];
   const duras: Caixa[] = [...(temHudJ(c) ? ZONAS_HUD_J : []), ...(gude && !v.semPlacar ? [ZONA_DUELO] : [])];
   if (gude) duras.push({left: 640, top: 640, width: 640, height: 440}); // a mão aberta
-  const cands = gudeTopo ? [{cx: 960, cy: 365}] : [{cx: 960, cy: 560}, {cx: 960, cy: 430}, {cx: 560, cy: 470}, {cx: 1360, cy: 470}, {cx: 960, cy: 760}];
-  const sw = o.sub ? Math.min(1500, o.sub.length * 60 * 0.62) : 0;
-  const meia = Math.max(w, sw) / 2;
-  cands.forEach((p) => (p.cx = clamp(p.cx, 40 + meia, 1880 - meia)));
-  let melhor = cands[0];
+  // R5: no final e na pergunta que fica, o número vai para o terço de cima (nunca sobre a ZONA nem sobre os rostos)
+  const cands = gudeTopo
+    ? [{cx: 960, cy: 365}]
+    : o.fica || v?.tipo === 'final'
+      ? [{cx: 960, cy: 300}, {cx: 960, cy: 360}, ...(o.fica ? [{cx: 960, cy: 850}] : [])]
+      : [{cx: 960, cy: 560}, {cx: 960, cy: 430}, {cx: 560, cy: 470}, {cx: 1360, cy: 470}, {cx: 960, cy: 760}, {cx: 960, cy: 880}, {cx: 960, cy: 300}];
+  // R5: também as laterais, com letra menor e a legenda quebrada em linhas (ex.: a fila da batatinha no meio da tela)
+  type CandN = {cx: number; cy: number; lw?: number; fm?: number};
+  const todas: CandN[] = gudeTopo || o.fica || v?.tipo === 'final' ? cands : [...cands, {cx: 1500, cy: 470, lw: 680, fm: 120}, {cx: 420, cy: 470, lw: 680, fm: 120}, {cx: 1500, cy: 700, lw: 680, fm: 120}, {cx: 420, cy: 700, lw: 680, fm: 120}];
+  const sw0 = o.sub ? Math.min(1500, o.sub.length * 60 * 0.62) : 0;
+  const geo = (p: CandN) => {
+    const fsC = Math.min(fs, p.fm ?? fs);
+    const wC = len * fsC * 0.6;
+    const linhas = p.lw && sw0 > p.lw ? Math.ceil(sw0 / p.lw) : 1;
+    const swC = p.lw ? Math.min(sw0, p.lw) : sw0;
+    const meia = Math.max(wC, swC) / 2;
+    const hC = fsC + (o.sub ? 100 + (linhas - 1) * 80 : 0);
+    return {meia, hC, topo: 0.62 * fsC};
+  };
+  todas.forEach((p) => {
+    const g = geo(p);
+    p.cx = clamp(p.cx, 40 + g.meia, 1880 - g.meia);
+    p.cy = clamp(p.cy, 40 + g.topo, 1040 - g.hC + g.topo); // nunca sai por cima nem por baixo
+  });
+  let melhor: CandN = todas[0];
   let menor = Infinity;
-  cands.forEach((p, i) => {
-    const bx: Caixa = {left: p.cx - w / 2, top: p.cy - h * 0.55, width: w, height: h};
-    const custo = cabecas.reduce((a, cb) => a + area(bx, cb) * 3, 0) + duras.reduce((a, z) => a + area(bx, z) * 2, 0) + i * 2000;
+  todas.forEach((p, i) => {
+    const {meia, hC, topo} = geo(p);
+    const bx: Caixa = {left: p.cx - meia, top: p.cy - topo, width: 2 * meia, height: hC};
+    const custo = cabecas.reduce((a, cb) => a + area(bx, cb) * 8, 0) + nomes.reduce((a, cb) => a + area(bx, cb) * 3, 0) + duras.reduce((a, z) => a + area(bx, z) * 2, 0) + i * 2000;
     if (custo < menor) {
       menor = custo;
       melhor = p;
     }
   });
-  return {...melhor, fsMax};
+  return {cx: melhor.cx, cy: melhor.cy, fsMax: Math.min(fsMax, melhor.fm ?? fsMax), largura: melhor.lw ?? 1500};
 };
 
 // caixa final de um balão (fixa durante o balão inteiro); também usada pelas varreduras de teste
@@ -167,7 +248,13 @@ export const caixaFalaCenaJ = (c: CenaJogos, idx: number, over: OverJogos[], o: 
   const l = calcLayoutJ(c, over, fr, dur, seed);
   const tam = tamanhoFala(o.texto, o.tipo === 'pensa');
   const anc = l?.anc[o.ia] ?? null;
-  return caixaBalao(anc, tam.w, tam.h, moles(over, o), o.tipo === 'pensa' ? 110 : 66, durasDe(c, over, o, l));
+  // R5: o balão foge dos rostos (de todo mundo em cena, inclusive de quem fala)
+  const rostos: Caixa[] = [];
+  for (const fq of [fr, o.at + Math.floor(o.dur / 2), o.at + o.dur - 8]) {
+    const lq = fq === fr ? l : calcLayoutJ(c, over, clamp(fq, 0, dur - 1), dur, seed);
+    if (lq) rostos.push(...caixasRostoJ(c.visual?.tipo === 'final', lq).map((r) => r.cx));
+  }
+  return caixaBalao(anc, tam.w, tam.h, [...moles(c, idx, over, o), ...rostos], o.tipo === 'pensa' ? 110 : 66, durasDe(c, over, o, l, idx));
 };
 
 // faixa das setas dos "fios" acima das cabeças (os nomes vão para o peito)
@@ -179,6 +266,7 @@ const faixaFios = (anc: Record<string, {x: number; y: number}>): Caixa => {
 
 // meme sempre num canto livre: nunca sobre rosto, número grande, placa, balão, prêmio ou placar
 const CANDIDATAS_MEME: Caixa[] = [
+  // R5: as grandes primeiro; as pequenas nos cantos só quando as grandes cobririam algo
   {left: 1370, top: 390, width: 520, height: 390},
   {left: 30, top: 340, width: 520, height: 390},
   {left: 1370, top: 650, width: 520, height: 390},
@@ -186,6 +274,11 @@ const CANDIDATAS_MEME: Caixa[] = [
   {left: 700, top: 300, width: 520, height: 390},
   {left: 1400, top: 720, width: 490, height: 340},
   {left: 700, top: 690, width: 520, height: 370},
+  {left: 1515, top: 330, width: 380, height: 290},
+  {left: 10, top: 330, width: 380, height: 290},
+  {left: 1515, top: 750, width: 380, height: 290},
+  {left: 10, top: 750, width: 380, height: 290},
+  {left: 760, top: 40, width: 400, height: 280},
 ];
 const area = (a: Caixa, b: Caixa) => Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
 export const caixaMemeJ = (c: CenaJogos, idx: number, over: OverJogos[], o: {at: number; dur: number}): Caixa => {
@@ -197,30 +290,31 @@ export const caixaMemeJ = (c: CenaJogos, idx: number, over: OverJogos[], o: {at:
   for (const fr of [o.at + 8, o.at + Math.floor(o.dur / 2)]) {
     const l = calcLayoutJ(c, over, Math.min(fr, dur - 1), dur, seed);
     for (const p of Object.values(l?.anc ?? {})) {
-      add({left: p.x - 160, top: p.y - 170, width: 320, height: 360}, 6); // rosto nunca
+      add({left: p.x - 160, top: p.y - 170, width: 320, height: 360}, 10); // rosto nunca
       add({left: p.x - 150, top: p.y + 190, width: 300, height: 420}, 2); // e de preferência nem o corpo
     }
+    for (const z of l?.zonas ?? []) add(z, 8); // R5: texto do cenário (técnica, pinos do final)
   }
   for (const q of over) {
     if (!cruza(q, o)) continue;
     if (q.tipo === 'contagem') add({left: 460, top: 240, width: 1000, height: 600}, 3);
-    if (q.tipo === 'numero' && !(v?.tipo === 'gude' && !v.semPlacar && !q.sub && placarNumero(q.texto))) {
+    if (q.tipo === 'numero' && !(v?.tipo === 'gude' && !v.semPlacar && !q.sub && !q.grande && placarNumero(q.texto))) {
       const pn = posNumeroJ(c, idx, over, q);
-      add({left: pn.cx - 520, top: pn.cy - 220, width: 1040, height: 440}, 3);
+      add({left: pn.cx - 560, top: pn.cy - 230, width: 1120, height: 480}, 10);
     }
-    if (q.tipo === 'elimina') add(ZONA_PLACA, 3);
-    if (q.tipo === 'quadros') add({left: 100, top: 240, width: 1720, height: 580}, 3);
+    if (q.tipo === 'elimina') add(ZONA_PLACA, 8);
+    if (q.tipo === 'quadros') add({left: 100, top: 240, width: 1720, height: 680}, 6);
     if (q.tipo === 'fala' || q.tipo === 'pensa') {
       const b = caixaFalaCenaJ(c, idx, over, q);
       add({left: b.left, top: b.top - 50, width: b.width, height: b.height + 50}, 2);
     }
-    if (q.tipo === 'selo' || q.tipo === 'inscrito') add(zonaSelo(q), 2);
-    if (q.tipo === 'contador') add(ZONA_CONTADOR, 2);
+    if (q.tipo === 'selo' || q.tipo === 'inscrito') add(seloCaixaJ(c, idx, over, q), 12);
+    if (q.tipo === 'contador') add(v?.tipo === 'final' ? ZONA_CONTADOR_TOPO : ZONA_CONTADOR, 10);
   }
   if (temHudJ(c)) ZONAS_HUD_J.forEach((z) => add(z, 2));
   if (v?.tipo === 'gude') {
-    if (v.esconde) add({left: 640, top: 560, width: 640, height: 480}, 2); // a mão no meio
-    if (!v.semPlacar) add(ZONA_DUELO, 2);
+    add({left: 600, top: 400, width: 720, height: 680}, 5); // R5: a mão (e o número revelado em cima dela), sempre
+    if (!v.semPlacar) add(ZONA_DUELO, 10);
   }
   if (v?.tipo === 'batatinha' && v.musica) add(v.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA, 2);
   if (v?.tipo === 'batatinha' && v.ciclos) add({left: 1350, top: 430, width: 420, height: 260}, 3); // placa da rodada
@@ -267,7 +361,7 @@ const CenaView: React.FC<PropsCena & {pre: number; pos: number; entra: TipoTrans
 };
 
 // conteúdo da cena como função pura do quadro (semMeme: só para testes fora do Remotion)
-export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; desloc?: number; estilo?: EstiloTransJ}> = ({c, idx, f, semMeme, desloc = 0, estilo}) => {
+export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; desloc?: number; estilo?: EstiloTransJ; chk?: boolean}> = ({c, idx, f, semMeme, desloc = 0, estilo, chk = false}) => {
   const dur = Math.max(1, Math.round(Number(c.dur) || 1));
   const over = useMemo(() => normalizaJ(c.over, dur), [c.over, dur]);
   const v = c.visual;
@@ -319,6 +413,7 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
       const anc = lay?.anc[o.ia] ?? calcLayoutJ(c, over, Math.min(o.at + 20, dur - 1), dur, seed)?.anc[o.ia] ?? null;
       textos.push({left: caixa.left, top: caixa.top - 50, width: caixa.width, height: caixa.height + 50});
       falando.add(o.ia);
+      if (chk) camadas.push(<div key={`k${k}`} data-chk="balao" data-id={o.ia} style={{position: 'absolute', left: caixa.left, top: caixa.top, width: caixa.width, height: caixa.height}} />);
       camadas.push(
         o.tipo === 'fala' ? <BalaoFala key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} /> : <BalaoPensa key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} />,
       );
@@ -332,11 +427,11 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
     if (o.tipo === 'segredo') destaques.push(<Segredo key={`d${i}`} texto={o.texto} d={d} dur={o.dur} />);
     else if (o.tipo === 'contagem') destaques.push(<Contagem key={`d${i}`} d={d} de={o.de ?? 3} />);
     else if (o.tipo === 'quadros') destaques.push(<Quadros key={`d${i}`} quadros={o.quadros} d={d} dur={o.dur} />);
-    else if (o.tipo === 'numero' && v?.tipo === 'gude' && !v.semPlacar && !o.sub && placarNumero(o.texto)) {
+    else if (o.tipo === 'numero' && v?.tipo === 'gude' && !v.semPlacar && !o.sub && !o.grande && placarNumero(o.texto)) {
       // placar novo do gude: pulsa no placar fixo (com brilho), sem número no meio cobrindo rosto e mão
     } else if (o.tipo === 'numero') {
       const pn = posNumeroJ(c, idx, over, o);
-      destaques.push(<Numero key={`d${i}`} texto={o.texto} sub={o.sub} d={d} dur={o.dur} cx={pn.cx} cy={pn.cy} fsMax={pn.fsMax} />);
+      destaques.push(<Numero key={`d${i}`} texto={o.texto} sub={o.sub} d={d} dur={o.dur} cx={pn.cx} cy={pn.cy} fsMax={pn.fsMax} largura={pn.largura} />);
     }
   });
   // eliminação: moedas saindo de quem caiu até o cofrinho do HUD + a placa do Inspetor
@@ -350,23 +445,24 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
   grupos.forEach((gq, i) => {
     const d = f - gq.at;
     if (d < 0 || d >= Math.max(gq.dur, DUR_PLACA)) return;
-    destaques.push(<PlacaInspetor key={`p${i}`} ias={gq.ias} motivo={gq.motivo} d={d} dur={gq.dur} />);
+    destaques.push(<PlacaInspetor key={`p${i}`} ias={gq.ias} motivo={gq.motivo} d={d} dur={gq.dur} desloca={v?.tipo === 'gude' ? 100 : 0} desce={v?.tipo === 'gude' ? 70 : 0} />);
   });
 
   const topo: React.ReactNode[] = [];
+  if (chk && lay) caixasRostoJ(v?.tipo === 'final', lay).forEach((r) => topo.push(<div key={`r${r.id}`} data-chk="rosto" data-id={r.id} style={{position: 'absolute', left: r.cx.left, top: r.cx.top, width: r.cx.width, height: r.cx.height}} />));
   over.forEach((o, i) => {
     if (o.tipo === 'meme' && semMeme && ativo(o, f)) {
       // folhas de teste (fora do Remotion): só a moldura de onde o meme fica
       const cx = caixaMemeJ(c, idx, over, o);
-      topo.push(<div key={`m${i}`} style={{position: 'absolute', left: cx.left + 20, top: cx.top + 20, width: cx.width - 40, height: cx.height - 40, border: '8px dashed #ff00ff', background: 'rgba(255,0,255,0.15)', color: '#fff', fontSize: 40, fontFamily: 'sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>MEME {o.id}</div>);
+      topo.push(<div key={`m${i}`} data-chk="meme" style={{position: 'absolute', left: cx.left + 20, top: cx.top + 20, width: cx.width - 40, height: cx.height - 40, border: '8px dashed #ff00ff', background: 'rgba(255,0,255,0.15)', color: '#fff', fontSize: 40, fontFamily: 'sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>MEME {o.id}</div>);
     } else if (o.tipo === 'meme' && !semMeme) {
       topo.push(
         <Sequence key={`m${i}`} from={o.at + desloc} durationInFrames={o.dur} layout="none">
           {ativo(o, f) ? <Meme id={o.id} info={o.info} d={f - o.at} dur={o.dur} caixa={caixaMemeJ(c, idx, over, o)} /> : null}
         </Sequence>,
       );
-    } else if (o.tipo === 'selo' && ativo(o, f)) topo.push(<Selo key={`s${i}`} texto={o.texto} cor={o.cor} d={f - o.at} dur={o.dur} caixa={zonaSelo(o)} />);
-    else if (o.tipo === 'inscrito' && ativo(o, f)) topo.push(<SeloInscrito key={`i${i}`} nome={o.nome} texto={o.texto} d={f - o.at} dur={o.dur} caixa={ZONA_SELO_J} />);
+    } else if (o.tipo === 'selo' && ativo(o, f)) topo.push(<Selo key={`s${i}`} texto={o.texto} cor={o.cor} d={f - o.at} dur={o.dur} caixa={seloCaixaJ(c, idx, over, o)} />);
+    else if (o.tipo === 'inscrito' && ativo(o, f)) topo.push(<SeloInscrito key={`i${i}`} nome={o.nome} texto={o.texto} d={f - o.at} dur={o.dur} caixa={seloCaixaJ(c, idx, over, o)} />);
     else if (o.tipo === 'narra' && ativo(o, f)) topo.push(<Narra key={`n${i}`} d={f - o.at} dur={o.dur} />);
   });
   // contador: só o último que começou fica na tela (até o fim da cena)
@@ -380,12 +476,24 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
       valor = Math.max(cont.de, Math.min(valor, Math.floor(linha) + 1));
       passo = linha - Math.floor(linha);
     }
-    topo.push(<Contador key="cont" texto={cont.texto} valor={valor} d={f - cont.at} dur={dur - cont.at} passo={passo} />);
+    topo.push(<Contador key="cont" texto={cont.texto} valor={valor} d={f - cont.at} dur={dur - cont.at} passo={passo} topo={v?.tipo === 'final'} />);
   }
 
   const capAtivo = !!c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur);
   const zonasHud = temHud ? ZONAS_HUD_J : [];
-  const rotEvitar = [...zonasHud, ...textos, ...(capAtivo ? [ZONA_CAPITULO_J] : []), ...(cont ? [ZONA_CONTADOR] : []), ...(v?.tipo === 'gude' && !v.semPlacar ? [ZONA_DUELO] : []), ...(v?.tipo === 'batatinha' && v.musica ? [v.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA] : []), ...(v?.tipo === 'close' && v.fios?.length && lay ? [faixaFios(lay.anc)] : [])];
+  // R5: os nomes também fogem dos selos, dos números grandes e dos memes ativos
+  const tampas: Caixa[] = [];
+  over.forEach((o) => {
+    if (!ativo(o, f)) return;
+    if (o.tipo === 'selo' || o.tipo === 'inscrito') tampas.push(seloCaixaJ(c, idx, over, o));
+    else if (o.tipo === 'meme') tampas.push(caixaMemeJ(c, idx, over, o));
+    else if (o.tipo === 'numero' && !(v?.tipo === 'gude' && !v.semPlacar && !o.sub && !o.grande && placarNumero(o.texto))) {
+      const pn = posNumeroJ(c, idx, over, o);
+      const len = Math.max(o.texto.length * 0.6 * Math.min(pn.fsMax, 170), (o.sub ?? '').length * 37);
+      tampas.push({left: pn.cx - len / 2, top: pn.cy - 140, width: len, height: o.sub ? 300 : 220});
+    } else if (o.tipo === 'quadros') tampas.push({left: 100, top: 240, width: 1720, height: 680});
+  });
+  const rotEvitar = [...zonasHud, ...textos, ...tampas, ...(capAtivo ? [zonaCapJ(capTopJ(c, idx, over))] : []), ...(cont ? [v?.tipo === 'final' ? ZONA_CONTADOR_TOPO : ZONA_CONTADOR] : []), ...(v?.tipo === 'gude' && !v.semPlacar ? [ZONA_DUELO] : []), ...(v?.tipo === 'batatinha' && v.musica ? [v.musicaSecreta ? {left: 1050, top: 320, width: 800, height: 250} : ZONA_MUSICA] : []), ...(v?.tipo === 'close' && v.fios?.length && lay ? [faixaFios(lay.anc)] : [])];
   const fa = over.find((o) => (o.tipo === 'fala' || o.tipo === 'pensa') && ativo(o, f));
   const destaqueHud = fa && (fa.tipo === 'fala' || fa.tipo === 'pensa') ? fa.ia : null;
   const jogoN = c.jogo ?? c.hud?.jogo ?? 0;
@@ -399,7 +507,7 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
         {camadas}
         {destaques}
         {topo}
-        {capAtivo && c.cap ? <FaixaCapitulo texto={c.cap} rotulo={jogoN > 0 ? (jogoN === 6 ? 'A FINAL' : `JOGO ${jogoN}`) : 'OS JOGOS DA INFÂNCIA'} d={f} dur={Math.min(84, dur)} /> : null}
+        {capAtivo && c.cap ? <FaixaCapitulo texto={c.cap} rotulo={jogoN > 0 ? (jogoN === 6 ? 'A FINAL' : `JOGO ${jogoN}`) : 'OS JOGOS DA INFÂNCIA'} d={f} dur={Math.min(84, dur)} top={capTopJ(c, idx, over)} /> : null}
       </AbsoluteFill>
       {temHud ? (
         <Hud
