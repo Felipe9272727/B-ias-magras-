@@ -51,6 +51,7 @@ export type VisualCabo = {
   tipo: 'cabo';
   times: {esq: string[]; dir: string[]};
   corda?: number; // -1 (esquerda puxou tudo) .. 1 (direita puxou tudo): onde a fita termina
+  cordaDe?: number; // R6: onde a fita começa a cena (puxada em etapas)
   perdedor?: 'esq' | 'dir' | null;
   queda?: boolean; // o time perdedor cai no poço de bolinhas nesta cena
   placar?: [string, string] | null;

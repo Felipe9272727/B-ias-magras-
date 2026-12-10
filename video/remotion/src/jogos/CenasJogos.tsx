@@ -372,7 +372,8 @@ const cordaEm = (v: VisualCabo, over: OverJogos[], f: number, dur: number) => {
   const p = prog(f, 6, tFim);
   // cabo-de-guerra de verdade: vai e volta antes de decidir
   const vai = Math.sin(f / 7) * 0.06 * (1 - p) + Math.sin(p * Math.PI * 2.5) * 0.18 * (1 - p);
-  return clamp(alvo * saida(p) + vai, -1, 1);
+  const de = v.cordaDe ?? 0;
+  return clamp(de + (alvo - de) * saida(p) + vai, -1, 1);
 };
 
 export const layoutCabo = (v: VisualCabo, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
@@ -464,10 +465,10 @@ export const CaboView: React.FC<{v: VisualCabo; lay: LayoutJ; over: OverJogos[];
       return (
         <div style={{position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 1 - sai, zIndex: 60}}>
           <svg width={1920} height={1080} style={{position: 'absolute', inset: 0}}>
-            <rect data-chk="quadros" x={548} y={626} width={824} height={430} rx={30} fill="#2f4f3f" stroke="#8a5530" strokeWidth={12} opacity={pop(d, 8)} />
-            <rect x={548} y={626} width={824} height={430} rx={30} fill="none" stroke="#24140a" strokeWidth={4} opacity={pop(d, 8)} />
+            <rect data-chk="quadros" x={548} y={584} width={824} height={430} rx={30} fill="#2f4f3f" stroke="#8a5530" strokeWidth={12} opacity={pop(d, 8)} />
+            <rect x={548} y={584} width={824} height={430} rx={30} fill="none" stroke="#24140a" strokeWidth={4} opacity={pop(d, 8)} />
           </svg>
-          <div style={{position: 'absolute', inset: 0, transform: `translate(0px, 312px) scale(${e})`, transformOrigin: '960px 540px'}}>
+          <div style={{position: 'absolute', inset: 0, transform: `translate(0px, 270px) scale(${e})`, transformOrigin: '960px 540px'}}>
             <TrianguloCabo f={f} aceso={tr.aceso ?? null} />
           </div>
         </div>
@@ -710,6 +711,19 @@ export const layoutPonte = (v: VisualPonte, over: OverJogos[], f: number, dur: n
     const p1 = naTela(cam, {x: 1070, y: 480});
     zonas.push({left: p0.x, top: p0.y, width: p1.x - p0.x, height: p1.y - p0.y});
   }
+  // R6: a plaquinha RACHADURA (próximo vidro) também é texto: balão não senta em cima
+  const laD = v.dica ? linhaAnda(v, f, dur) : null;
+  if (laD !== null && laD > -0.95) {
+    const prox = Math.floor(laD + 0.02) + 1;
+    if (prox >= 0 && prox < PASSOS_PONTE) {
+      const base = v.placas && v.placas.length ? v.placas : PLACAS_PADRAO();
+      const falso: LadoPonte = ladoSeguro(base, prox) === 'esq' ? 'dir' : 'esq';
+      const p = posPlaca(prox, falso);
+      const q0 = naTela(cam, {x: p.x + 150 - 140, y: p.y - 6 + (falso === 'esq' ? -170 : -250) - 40});
+      const q1 = naTela(cam, {x: p.x + 150 + 140, y: p.y - 6 + (falso === 'esq' ? -170 : -250) + 40});
+      zonas.push({left: q0.x, top: q0.y, width: q1.x - q0.x, height: q1.y - q0.y});
+    }
+  }
   return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam), zonas};
 };
 
@@ -867,20 +881,18 @@ export const layoutFinal = (v: VisualFinal, over: OverJogos[], f: number, dur: n
     const y0 = Math.min(...caixasMundo.map((b) => b[1]));
     const x1 = Math.max(...caixasMundo.map((b) => b[2]));
     const y1 = Math.max(...caixasMundo.map((b) => b[3]));
-    // com contador no topo ou título por cima (abertura), o tabuleiro desce e deixa o terço de cima livre
-    // número grande ativo: o tabuleiro desce deslizando (o número fica no terço de cima)
-    const kTopo = over.some((o) => o.tipo === 'contador') ? 1 : over.reduce((m, o) => (o.tipo === 'numero' ? Math.max(m, prog(f, o.at - 14, o.at) * (1 - prog(f, o.at + o.dur, o.at + o.dur + 14))) : m), 0);
-    const livre = 70 + 400 * kTopo;
-    // placa do Inspetor (direita) ativa: o tabuleiro vai para a esquerda, deslizando
-    const kPlaca = over.reduce((m, o) => (o.tipo === 'elimina' ? Math.max(m, prog(f, o.at - 14, o.at) * (1 - prog(f, o.at + Math.max(o.dur, 84), o.at + Math.max(o.dur, 84) + 14))) : m), 0);
-    const xMax = 1870 - 850 * kPlaca;
-    const sc = Math.min(cam0.s, (xMax - 50) / Math.max(1, x1 - x0), (1040 - livre) / Math.max(1, y1 - y0));
+    // R6: o mapa fica sempre em tela cheia (escala >= 1, o pátio cobre a tela toda); só o que tem texto é puxado para dentro
+    const livre = 70;
+    const xMax = 1870;
+    const sc = Math.max(1, Math.min(cam0.s, (xMax - 50) / Math.max(1, x1 - x0), (1040 - livre) / Math.max(1, y1 - y0)));
     const wx = (960 - cam0.tx) / cam0.s;
     const wy = (540 - cam0.ty) / cam0.s;
     let tx = 960 - sc * wx;
     let ty = 540 - sc * wy;
     tx = clamp(tx, xMax - sc * x1, 50 - sc * x0);
     ty = clamp(ty, 1040 - sc * y1, livre - sc * y0);
+    tx = clamp(tx, 1920 * (1 - sc), 0); // nunca aparece borda do mundo (nada de roxo vazio)
+    ty = clamp(ty, 1080 * (1 - sc), 0);
     return {...cam0, s: sc, tx, ty};
   })();
   const anc: Record<string, Pt> = {};

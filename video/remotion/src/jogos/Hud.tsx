@@ -73,7 +73,7 @@ export const Hud: React.FC<PropsHud> = ({frame, jogo, totalJogos = 6, nomeJogo: 
           <circle r={42} fill="#ffc93c" stroke={TINTA} strokeWidth={6} />
           <text y={24} fontFamily={FONTE_T} fontSize={70} textAnchor="middle" fill="#24140a">{jogo}</text>
         </g>
-        <text x={126} y={50} fontFamily={FONTE} fontWeight={800} fontSize={30} fill="#e8f0e0" letterSpacing={2}>{linha1}</text>
+        <text x={126} y={50} fontFamily={FONTE} fontWeight={800} fontSize={34} fill="#e8f0e0" letterSpacing={2}>{linha1}</text>
         <text x={124} y={102} fontFamily={FONTE_T} fontSize={58} fill="#fff6e0" letterSpacing={2}>{linha2}</text>
         {/* bolinhas de progresso dos jogos */}
         {Array.from({length: totalJogos}, (_, i) => (
@@ -89,7 +89,7 @@ export const Hud: React.FC<PropsHud> = ({frame, jogo, totalJogos = 6, nomeJogo: 
         {F(ret(-546, 0, 534, 124, 14), '#2b2f36', {dx: 10, sw: 6})}
         {/* vivas */}
         <g transform={`translate(-440 66) scale(${pv})`}>
-          <text y={-28} fontFamily={FONTE} fontWeight={800} fontSize={24} textAnchor="middle" fill="#c6ccd4" letterSpacing={3}>VIVAS</text>
+          <text y={-30} fontFamily={FONTE} fontWeight={800} fontSize={33} textAnchor="middle" fill="#c6ccd4" letterSpacing={2}>VIVAS</text>
           <text y={38} fontFamily={FONTE_T} fontSize={70} textAnchor="middle" fill={vivasCor} stroke={TINTA} strokeWidth={4}>
             {vivas}
             <tspan fontSize={40} fill="#9aa1ab">/{total}</tspan>
@@ -99,7 +99,7 @@ export const Hud: React.FC<PropsHud> = ({frame, jogo, totalJogos = 6, nomeJogo: 
         {/* cofrinho */}
         <PorquinhoMini x={-276} y={72} s={0.95} frame={frame} />
         <g transform={`translate(-120 66) scale(${pval})`}>
-          <text y={-28} fontFamily={FONTE} fontWeight={800} fontSize={22} textAnchor="middle" fill="#c6ccd4" letterSpacing={2}>PRÊMIO</text>
+          <text y={-30} fontFamily={FONTE} fontWeight={800} fontSize={33} textAnchor="middle" fill="#c6ccd4" letterSpacing={1}>PRÊMIO</text>
           <text y={30} fontFamily={FONTE_T} fontSize={valor >= 10000 ? 42 : 48} textAnchor="middle" fill="#ffe27a">R$ {formataValor(valor)}</text>
         </g>
         {pulsoValor !== null && pulsoValor !== undefined && pulsoValor >= 0 && pulsoValor < 30 && (
@@ -134,8 +134,8 @@ export const Hud: React.FC<PropsHud> = ({frame, jogo, totalJogos = 6, nomeJogo: 
                 )}
                 {dest && (
                   <g transform={`translate(${cx} ${cy + 52})`}>
-                    <rect x={-nomeJogo(id).length * 8 - 10} y={-16} width={nomeJogo(id).length * 16 + 20} height={28} rx={8} fill="#fff4d6" stroke={TINTA} strokeWidth={3} />
-                    <text y={5} fontFamily={FONTE} fontWeight={800} fontSize={17} textAnchor="middle" fill="#24140a">{nomeJogo(id)}</text>
+                    <rect x={-nomeJogo(id).length * 10.5 - 10} y={-20} width={nomeJogo(id).length * 21 + 20} height={36} rx={8} fill="#fff4d6" stroke={TINTA} strokeWidth={3} />
+                    <text y={8} fontFamily={FONTE} fontWeight={800} fontSize={33} textAnchor="middle" fill="#24140a">{nomeJogo(id)}</text>
                   </g>
                 )}
               </g>

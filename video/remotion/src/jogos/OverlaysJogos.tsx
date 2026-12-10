@@ -272,7 +272,7 @@ export const BalaoPensa: React.FC<{ia: string; texto: string; d: number; dur: nu
 export const Selo: React.FC<{texto: string; cor?: string; d: number; dur: number; caixa: Caixa}> = ({texto, cor = '#dc2626', d, dur, caixa: c}) => {
   const len = texto.length;
   // R5: a letra encolhe até caber numa linha só (nada de "A ÚLTIMA LEV")
-  const fs = Math.min(len <= 12 ? 84 : len <= 20 ? 68 : len <= 30 ? 54 : 44, Math.floor((c.width - 20 - 74 - 2 * len) / (0.5 * len)));
+  const fs = Math.min(len <= 12 ? 84 : len <= 20 ? 68 : len <= 30 ? 54 : 44, Math.floor((c.width - 20 - 74 - 2 * len) / (0.58 * len)));
   const p = pop(d, 12, 4);
   const vida = 1 - prog(d, dur - 6, dur);
   const brilho = ((d * 28) % 900) - 200;

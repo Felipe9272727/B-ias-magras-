@@ -60,9 +60,10 @@ const FundoTela: React.FC<{f: number; dur: number; seed: number; escuro?: number
 
 // ---------- mini-exemplo de cada jogo (a própria cena, com um estado de mentira em loop) ----------
 const L_EX = 150;
+const lexDe = (jogo: number) => (jogo === 2 ? 240 : L_EX); // R6: o QUEBROU! do biscoito fica tempo de ler
 const exemplo = (jogo: number, fl: number, volta: number, pre: string): React.ReactNode => {
   const ctx: CtxCena = {valor: 3000, caindo: false, pre};
-  const dur = L_EX;
+  const dur = lexDe(jogo);
   const seed = 3.1;
   const outros = (ids: string[]) => IDS_JOGOS.filter((id) => !ids.includes(id));
   if (jogo === 1) {
@@ -79,9 +80,9 @@ const exemplo = (jogo: number, fl: number, volta: number, pre: string): React.Re
     );
   }
   if (jogo === 2) {
-    const ok = volta % 2 === 0;
+    const ok = volta % 2 === 1; // R6: começa pelo que quebra, e o QUEBROU! fica ~4 s na tela
     const v: VisualBiscoito = {tipo: 'biscoito', id: ok ? 'haiku' : 'inkling', forma: ok ? 'circulo' : 'estrela', progresso: ok ? 1 : 0.7, sucesso: ok, quebrou: !ok};
-    const over: OverJogos[] = [];
+    const over: OverJogos[] = ok ? [] : [{tipo: 'efeito', nome: 'quebra', at: 110, dur: 30}];
     const lay = layoutBiscoito(v, over, fl, dur, seed);
     return <BiscoitoView v={v} lay={lay} over={over} f={fl} dur={dur} />;
   }
@@ -116,7 +117,7 @@ const exemplo = (jogo: number, fl: number, volta: number, pre: string): React.Re
     const v: VisualPonte = {
       tipo: 'ponte', ordem: ['hy4flash', 'gemma', 'luna'], posicao: {gemma: -1, luna: -1},
       placas: [['segura', 'quebrada'], ['quebrada', 'segura'], ['segura', 'intacta'], ['intacta', 'segura'], ['intacta', 'intacta'], ['intacta', 'intacta'], ['intacta', 'intacta'], ['intacta', 'intacta'], ['intacta', 'intacta'], ['intacta', 'intacta']],
-      quebrando: {linha: 4, lado: 'dir', quem: 'hy4flash'},
+      quebrando: {linha: 4, lado: 'dir', quem: 'hy4flash'}, inteira: true,
     };
     const over: OverJogos[] = [{tipo: 'efeito', nome: 'quebra', at: 84, dur: 30}];
     const lay = layoutPonte(v, over, fl, dur, seed);
@@ -244,7 +245,7 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
   const fsNome = fonteQueCabe(nome, 1040, 96, 56, 1, 0.5);
   const tEx = 6;
   const fl = Math.max(0, f - tEx);
-  const volta = Math.floor(fl / L_EX);
+  const volta = Math.floor(fl / lexDe(jogo));
   const frases = (v.frases && v.frases.length ? v.frases : [LEGENDA_EX[jogo] ?? '']).slice(0, 2);
   const tFr = (k: number) => v.tfrases?.[k] ?? (k === 0 ? 16 : Math.round(dur * 0.5));
   // R5: a demo ocupa ~81% da largura e da altura do quadro; cabeçalho e frases vão por cima dela, em faixas escuras
@@ -259,7 +260,7 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
           {/* a demo grande */}
           <div style={{position: 'absolute', left: DL, top: 10, width: DW, height: DH, border: `8px solid #fff6e0`, outline: `5px solid ${TINTA}`, borderRadius: 10, overflow: 'hidden', background: '#000', transform: `scale(${0.9 + 0.1 * pop(f - 2, 14, 4.5)})`, transformOrigin: '50% 50%'}}>
             <div style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transform: `scale(${DW / 1920})`, transformOrigin: '0 0', overflow: 'hidden'}}>
-              {exemplo(jogo, fl % L_EX, volta, `${pre}-ex`)}
+              {exemplo(jogo, fl % lexDe(jogo), volta, `${pre}-ex`)}
             </div>
           </div>
           {/* cabeçalho: número, nome do jogo e ESTREIA (por cima da demo) */}
@@ -273,7 +274,7 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
             <Carimbo texto="ESTREIA" d={f - 10} cor="#ff5a4a" fs={52} rot={-8} />
           </div>
           {/* frases grandes (legíveis no celular), numa faixa embaixo */}
-          <div style={{position: 'absolute', left: DL + 24, right: DL + 24, bottom: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12}}>
+          <div style={{position: 'absolute', left: DL + 24, right: DL + 24, ...(jogo === 5 ? {top: 140} : {bottom: 30}), display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12}}>
             {frases.map((fr, k) => {
               const d = f - tFr(k);
               const p = pop(d, 12, 4.5);
