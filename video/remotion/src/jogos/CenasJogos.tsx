@@ -1,0 +1,787 @@
+// Cenas com câmera de "OS JOGOS DA INFÂNCIA": um tipo de `visual` por jogo + o close de conversa.
+// Cada tipo tem um `layout*` puro (atores, câmera, âncoras na tela para os balões) e um `*View` que desenha a arte pronta
+// (src/jogos/Cena*.tsx) com o ESTADO vindo da timeline e animação contínua por cima.
+import React from 'react';
+import {Mundo} from '../porao/AtoresPorao';
+import {ruido} from '../porao/estilo';
+import {AtorJ, AtorSvg, animaAtores, BaseAtor, cabecaAtor, Cam, camFinal, camJogo, efeitoAt, elimDe, EventoFoco, Foco, focoEm, naTela, passeioEntre, rotulosDeJ, zExtraJ} from './AtoresJogos';
+import {COFRINHO_BATATINHA, FrenteBatatinha, FundoBatatinha, INSPETOR_BATATINHA, PISTA_METROS, posPista} from './CenaBatatinha';
+import {CENTRO_BISCOITO, FrenteBiscoito, FundoBiscoito, NOME_FORMA, pontoAgulha} from './CenaBiscoito';
+import {ALTURA_CABO, FrenteCabo, FundoCabo, VAGAS_CABO, xFita} from './CenaCabo';
+import {FrenteFinal, FundoFinal, Ataque, celula, Item, Marcador} from './CenaFinal';
+import {FrenteGude, FundoGude, VAGA_FORA_GUDE, VAGAS_GUDE} from './CenaGude';
+import {ALTURA_PONTE, EstadoPlaca, FrentePonte, FundoPonte, LadoPonte, PASSOS_PONTE, posPlaca, VAGAS_CHEGADA_PONTE, VAGAS_FILA_PONTE} from './CenaPonte';
+import {Cofrinho} from './Cofrinho';
+import {corJogo, IDS_JOGOS, membro, nomeJogo} from './elenco';
+import {Amarelinha, Arvore, Bandeirinhas, Bebedouro, CeuTarde, DesenhoCrianca, Escorregador, Folhas, Mato, Pneus, Pombo, PredioEscola, RaiosSol, Rachadura, Vinheta} from './Escola';
+import {EstadoInspetor, Inspetor} from './Inspetor';
+import {Jogador} from './Jogador';
+import {Carimbo, RotuloPosJ} from './OverlaysJogos';
+import {
+  Caixa, Cenario, clamp, Estado, FONTE_J, FONTE_TJ, idDe, lerp, normalizaForma, normalizaMapa, OverJogos, pop, prog, Pt, saida, suave, TINTA_J, VisualBatatinha, VisualBiscoito,
+  VisualCabo, VisualClose, VisualFinal, VisualGude, VisualPonte,
+} from './tiposJogos';
+
+const TINTA = TINTA_J;
+
+export type LayoutJ = {cam: Cam; atores: AtorJ[]; anc: Record<string, Pt>; rotulos: RotuloPosJ[]; zonas?: Caixa[]};
+export type CtxCena = {valor: number; caindo: boolean; pre: string};
+
+const ancoras = (atores: AtorJ[], cam: Cam): Record<string, Pt> => {
+  const r: Record<string, Pt> = {};
+  for (const a of atores) if (a.visivel) r[a.id] = naTela(cam, cabecaAtor(a));
+  return r;
+};
+
+// zoom (<= zAlvo) em que nenhuma cabeça fica cortada pela borda da tela (cópia da lógica do Porão)
+const DESLIZES = [0, -70, 70, -140, 140, -210, 210];
+export const semCorte = (cx: number, zAlvo: number, cabecas: {x: number; r: number}[], fator: number, zMin = 1): {z: number; dx: number} => {
+  for (let z = zAlvo; z >= zMin - 1e-6; z -= 0.025) {
+    const s = Math.max(1, z * fator);
+    const hw = 960 / s;
+    for (const dx of DESLIZES) {
+      if (Math.abs(dx) > hw * 0.3) continue;
+      const c = clamp(cx + dx, hw, 1920 - hw);
+      const L = c - hw < 1 ? -1e9 : c - hw + 36 / s;
+      const R = c + hw > 1919 ? 1e9 : c + hw - 36 / s;
+      if (!cabecas.some((h) => (h.x - h.r < L && h.x + h.r > L) || (h.x - h.r < R && h.x + h.r > R))) return {z, dx};
+    }
+  }
+  return {z: zMin, dx: 0};
+};
+// eventos de fala com zoom que não corta cabeça (cenas com até ~6 pessoas)
+const eventosSemCorte = (atores: AtorJ[], over: OverJogos[], dur: number, alvoTela: number, zMin = 1.06): EventoFoco[] => {
+  const ev: EventoFoco[] = [];
+  const cab = atores.filter((a) => a.visivel).map((a) => ({x: a.x, r: a.altura * 0.2}));
+  for (const o of over) {
+    if (o.tipo !== 'fala' && o.tipo !== 'pensa') continue;
+    const a = atores.find((q) => q.id === o.ia);
+    if (!a) continue;
+    const fz = focoEm(a, alvoTela);
+    const fr = Math.min(o.at + 12, dur - 1);
+    const sc = semCorte(fz.x, fz.z, cab, (zMin + 0.07 * (fr / Math.max(1, dur))) * 1.035, 1.04);
+    ev.push({at: o.at, dur: o.dur, alvo: {x: fz.x + sc.dx, y: fz.y, z: sc.z}});
+  }
+  return ev;
+};
+const semFalas = (over: OverJogos[]) => over.filter((o) => o.tipo !== 'fala' && o.tipo !== 'pensa');
+
+const CamadaAtores: React.FC<{atores: AtorJ[]; f: number; pre: string}> = ({atores, f, pre}) => (
+  <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+    {[...atores]
+      .sort((a, b) => a.chao - b.chao || Number(a.foco) - Number(b.foco))
+      .map((a) => <AtorSvg key={a.id} a={a} frame={f} pre={pre} />)}
+  </svg>
+);
+
+const listaFoco = (v: string | string[] | null | undefined) => (Array.isArray(v) ? v : v ? [v] : []).map(idDe);
+
+// ================= 1. BATATINHA =================
+const faixaDe = (id: string) => Math.max(0, IDS_JOGOS.indexOf(id));
+
+const luzEm = (v: VisualBatatinha, over: OverJogos[], f: number) => {
+  let giro = v.inspetorGiro ?? (v.luz === 'vermelho' ? 1 : 0);
+  let luz: 'verde' | 'vermelho' | 'apagada' = v.luz ?? 'verde';
+  const evs = over.filter((o) => o.tipo === 'efeito' && (o.nome === 'vira' || o.nome === 'desvira')).sort((a, b) => a.at - b.at);
+  for (const o of evs) {
+    if (o.tipo !== 'efeito' || f < o.at) continue;
+    const d = f - o.at;
+    const de = giro;
+    const para = o.nome === 'vira' ? 1 : 0;
+    giro = lerp(de, para, suave(prog(d, 0, 10)));
+    if (d >= 4) luz = o.nome === 'vira' ? 'vermelho' : 'verde';
+  }
+  return {giro, luz};
+};
+
+export const layoutBatatinha = (v: VisualBatatinha, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const escala = PISTA_METROS / Math.max(1, v.pista ?? 15);
+  const elim = new Set((v.eliminadas ?? []).map(idDe));
+  const pos = normalizaMapa(v.posicoes);
+  const antes = v.antes ? normalizaMapa(v.antes) : null;
+  const ids = Object.keys(pos).length ? Object.keys(pos).filter((id) => !elim.has(id)) : IDS_JOGOS.filter((id) => !elim.has(id));
+  const tVira = efeitoAt(over, 'vira');
+  const t0 = 6;
+  const t1 = Math.max(t0 + 20, tVira ?? Math.round(dur * 0.5));
+  const metrosEm = (id: string, fr: number) => {
+    const fim = (pos[id] ?? 0) * escala;
+    if (!antes || antes[id] === undefined) return fim;
+    const ini = antes[id] * escala;
+    return lerp(ini, fim, suave(prog(fr, t0, t1)));
+  };
+  const andando = (id: string, fr: number) => !!antes && antes[id] !== undefined && antes[id] !== pos[id] && fr > t0 && fr < t1;
+  const baseEm = (id: string, fr: number) => {
+    const p = posPista(faixaDe(id), clamp(metrosEm(id, fr), 0, PISTA_METROS));
+    return {x: p.x, chao: p.y, altura: p.altura};
+  };
+  const bases: BaseAtor[] = ids.map((id) => {
+    const b = baseEm(id, f);
+    return {id, ...b, olhar: 1};
+  });
+  const atores = animaAtores(bases, over, f, 'alcapao', 0.08).map((a, i) => {
+    if (!andando(a.id, f)) return a;
+    const passos = Math.max(2, Math.round((t1 - t0) / 8));
+    const p = prog(f, t0, t1);
+    return {...a, dy: a.dy - Math.abs(Math.sin(p * Math.PI * passos + i)) * 9 * (a.altura / 250), olhar: 1};
+  });
+  const foco = listaFoco(v.foco).filter((id) => ids.includes(id));
+  const geral: Foco[] = foco.length
+    ? foco.map((id) => {
+        const b = baseEm(id, 0);
+        return {x: b.x, y: b.chao - b.altura * 0.6, z: 1.55};
+      })
+    : [{x: 820, y: 620, z: 1.12}, {x: 1180, y: 640, z: 1.16}];
+  const extras: EventoFoco[] = [];
+  for (const o of over)
+    if (o.tipo === 'efeito' && o.nome === 'vira') {
+      const I = INSPETOR_BATATINHA;
+      extras.push({at: o.at - 2, dur: 34, alvo: {x: I.x - 120, y: I.y - I.altura * 0.62, z: 1.7}, T: 12});
+    }
+  const cam = camJogo({
+    atores, over, f, dur, seed, base: passeioEntre(geral, seed), alvoTela: 520, zMax: 2.4, extras, cy: 600,
+    posEm: (id, fr) => (ids.includes(id) ? baseEm(id, fr) : null),
+  });
+  const so = new Set<string>([...foco, ...over.filter((o) => o.tipo === 'elimina').map((o) => (o.tipo === 'elimina' ? o.ia : ''))]);
+  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam, ids.length <= 6 ? undefined : so)};
+};
+
+export const BatatinhaView: React.FC<{v: VisualBatatinha; lay: LayoutJ; over: OverJogos[]; f: number; ctx: CtxCena}> = ({v, lay, over, f, ctx}) => {
+  const {giro, luz} = luzEm(v, over, f);
+  const I = INSPETOR_BATATINHA;
+  const C = COFRINHO_BATATINHA;
+  return (
+    <Mundo cam={lay.cam}>
+      <FundoBatatinha frame={f} luz={luz} rodada={v.rodada ?? 1} rodadas={v.rodadas ?? 7} />
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        <Cofrinho frame={f} valor={ctx.valor} caindo={ctx.caindo} x={C.x} y={C.y} escala={C.escala} />
+        <Inspetor frame={f} estado="virando" giro={giro} cantando={giro < 0.35 && luz === 'verde'} olhoVermelho={giro > 0.6} x={I.x} y={I.y} altura={I.altura} />
+      </svg>
+      <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
+      <FrenteBatatinha frame={f} luz={luz} />
+    </Mundo>
+  );
+};
+
+// ================= 2. BISCOITO =================
+// O biscoito em close (a arte enche a tela) e o rosto de quem raspa numa "câmera de reação" redonda à esquerda.
+const PIP = {left: 40, top: 520, tam: 400};
+const tempoBiscoito = (v: VisualBiscoito, over: OverJogos[], dur: number) => {
+  const id = idDe(v.id);
+  const t = efeitoAt(over, 'quebra') ?? elimDe(id, over) ?? Math.round(dur * 0.78);
+  return clamp(t, 20, Math.max(20, dur - 6));
+};
+const progressoEm = (v: VisualBiscoito, over: OverJogos[], f: number, dur: number) => {
+  const tFim = tempoBiscoito(v, over, dur);
+  const de = clamp(v.de ?? 0, 0, 1);
+  const alvo = clamp(v.progresso ?? (v.sucesso ? 1 : 0.62), 0, 1);
+  // raspa em trancos (para, respira, raspa de novo)
+  const p = prog(f, 8, tFim);
+  const tranco = p + Math.sin(p * Math.PI * 6) * 0.035 * (1 - p);
+  return {pr: lerp(de, alvo, clamp(tranco, 0, 1)), tFim, depois: f >= tFim};
+};
+
+export const layoutBiscoito = (v: VisualBiscoito, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const id = idDe(v.id);
+  const forma = normalizaForma(v.forma);
+  const {tFim, depois} = progressoEm(v, over, f, dur);
+  // a câmera segue a agulha bem de perto; no fim abre para mostrar o biscoito inteiro
+  const zPerto = 1.42;
+  const fim = suave(prog(f, tFim - 4, tFim + 14));
+  const base = (fr: number): Foco => {
+    const q = progressoEm(v, over, fr, dur);
+    const p = pontoAgulha(forma, q.pr);
+    return {x: lerp(lerp(CENTRO_BISCOITO.x, p.x, 0.55), CENTRO_BISCOITO.x, fim), y: lerp(lerp(CENTRO_BISCOITO.y, p.y, 0.55), CENTRO_BISCOITO.y, fim), z: lerp(zPerto, 1.08, fim)};
+  };
+  const cam = camFinal(base(f), f, dur, seed, {zMin: 1.04, deriva: 0.05, extraZ: zExtraJ(semFalas(over), f), passeio: 14, respira: 0.01});
+  // o rosto (PIP) é um ator de tela: âncora fixa na cabeça dentro do círculo
+  const anc: Record<string, Pt> = {[id]: {x: PIP.left + PIP.tam * 0.5, y: PIP.top + PIP.tam * 0.18}};
+  const a: AtorJ[] = animaAtores([{id, x: 0, chao: 0, altura: 1, estado: depois ? (v.quebrou ? 'chorando' : v.sucesso ? 'sorriso' : 'pensando') : 'pensando'}], over, f, 'nada');
+  const zonas: Caixa[] = [{left: PIP.left - 10, top: PIP.top - 10, width: PIP.tam + 20, height: PIP.tam + 70}];
+  if (v.tecnica) zonas.push({left: 1290, top: 690, width: 600, height: 360});
+  return {cam, atores: a, anc, rotulos: [], zonas};
+};
+
+export const BiscoitoView: React.FC<{v: VisualBiscoito; lay: LayoutJ; over: OverJogos[]; f: number; dur: number}> = ({v, lay, over, f, dur}) => {
+  const id = idDe(v.id);
+  const m = membro(id);
+  const forma = normalizaForma(v.forma);
+  const {pr, tFim, depois} = progressoEm(v, over, f, dur);
+  const quebrou = !!v.quebrou && depois;
+  const sucesso = !!v.sucesso && depois;
+  const trincas = v.quebrou ? lerp(0.1, 1, prog(f, tFim * 0.5, tFim)) : 0.12 + 0.06 * Math.sin(f / 30);
+  const a = lay.atores[0];
+  const estado: Estado = a?.estado ?? 'pensando';
+  const cor = corJogo(id);
+  const dT = f - tFim;
+  return (
+    <>
+      <Mundo cam={lay.cam}>
+        <FundoBiscoito frame={f} forma={forma} progresso={pr} trincas={trincas} quebrou={quebrou} sucesso={sucesso} />
+        <FrenteBiscoito frame={f} forma={forma} progresso={pr} quebrou={quebrou} sucesso={sucesso} pele={m.visual.pele} manga={cor} semMao={quebrou && dT > 10} />
+      </Mundo>
+      {/* câmera de reação (tela) */}
+      <div style={{position: 'absolute', left: PIP.left, top: PIP.top + Math.sin(f / 20) * 4, width: PIP.tam, height: PIP.tam, transform: `rotate(${-3 + Math.sin(f / 33)}deg) scale(${1 + (quebrou ? 0.06 * Math.max(0, 1 - dT / 12) : 0)})`}}>
+        <div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', background: 'radial-gradient(circle at 50% 40%, #e8c48f, #b98d62)', border: `10px solid ${cor === '#e2e8f0' ? '#94a3b8' : cor}`, boxShadow: `0 0 0 6px ${TINTA}, 0 14px 0 rgba(0,0,0,0.45)`}}>
+          <svg width={PIP.tam} height={PIP.tam} viewBox={`0 0 ${PIP.tam} ${PIP.tam}`} style={{position: 'absolute', inset: 0}}>
+            <rect x={0} y={PIP.tam * 0.72} width={PIP.tam} height={PIP.tam} fill="#3f7f74" />
+            <Jogador id={id} estado={estado} frame={f} altura={PIP.tam * 1.9} x={PIP.tam * 0.5 - PIP.tam * 1.9 * 0.275} y={PIP.tam * 0.02} olhar={1} fala={!!a?.fala} />
+          </svg>
+        </div>
+        <div style={{position: 'absolute', left: '50%', bottom: -30, transform: 'translateX(-50%)', background: '#fff4d6', border: `5px solid ${cor === '#e2e8f0' ? '#94a3b8' : cor}`, outline: `3px solid ${TINTA}`, borderRadius: 10, padding: '0 14px', fontFamily: FONTE_J, fontWeight: 800, fontSize: 32, color: '#24140a', whiteSpace: 'nowrap'}}>
+          {nomeJogo(id)} · {NOME_FORMA[forma]}
+        </div>
+      </div>
+      {/* técnica (papel de caderno) e nota do juiz */}
+      {v.tecnica ? (
+        <div style={{position: 'absolute', left: 1300, top: 700, width: 580, transform: `rotate(${3 + Math.sin(f / 40) * 0.6}deg) translateY(${(1 - pop(f - 6, 14, 4.5)) * 500}px)`}}>
+          <div style={{background: '#fdf6e3', backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 38px, #9cc0e8 38px 40px)', border: `6px solid ${TINTA}`, borderRadius: 8, padding: '46px 26px 22px 40px', boxShadow: '0 12px 0 rgba(0,0,0,0.45)', position: 'relative'}}>
+            <div style={{position: 'absolute', left: 18, top: 8, fontFamily: FONTE_TJ, fontSize: 34, color: '#b91c1c', letterSpacing: 2}}>TÉCNICA DE {nomeJogo(id).toUpperCase()}</div>
+            <div style={{fontFamily: FONTE_J, fontWeight: 700, fontSize: v.tecnica.length > 150 ? 22 : 26, lineHeight: 1.45, color: '#24140a'}}>{v.tecnica}</div>
+            {v.nota !== undefined && v.nota !== null ? (
+              <div style={{position: 'absolute', right: -10, top: -40}}>
+                <Carimbo texto={`JUIZ: ${v.nota}/2`} d={f - 24} cor={v.nota >= 2 ? '#15803d' : v.nota === 1 ? '#b45309' : '#c81e1e'} fs={46} rot={8} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      {quebrou ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 360, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
+          <Carimbo texto="QUEBROU!" d={dT - 4} cor="#c81e1e" fs={120} rot={-8} />
+        </div>
+      ) : sucesso ? (
+        <div style={{position: 'absolute', left: 0, right: 0, top: 360, display: 'flex', justifyContent: 'center', pointerEvents: 'none'}}>
+          <Carimbo texto="INTEIRO!" d={dT - 4} cor="#15803d" fs={120} rot={-6} />
+        </div>
+      ) : null}
+    </>
+  );
+};
+
+// ================= 3. CABO DE GUERRA =================
+const tempoQueda = (v: VisualCabo, over: OverJogos[], dur: number): number | null => {
+  const perd = v.perdedor ? v.times[v.perdedor].map(idDe) : [];
+  const tq = efeitoAt(over, 'queda') ?? perd.map((id) => elimDe(id, over)).reduce<number | null>((m, t) => (t === null ? m : m === null ? t : Math.min(m, t)), null);
+  if (tq !== null) return tq;
+  return v.queda && v.perdedor ? Math.round(dur * 0.62) : null;
+};
+const cordaEm = (v: VisualCabo, over: OverJogos[], f: number, dur: number) => {
+  const tq = tempoQueda(v, over, dur);
+  const alvo = clamp(v.corda ?? (v.perdedor === 'esq' ? 0.92 : v.perdedor === 'dir' ? -0.92 : 0), -1, 1);
+  const tFim = tq ?? Math.round(dur * 0.8);
+  const p = prog(f, 6, tFim);
+  // cabo-de-guerra de verdade: vai e volta antes de decidir
+  const vai = Math.sin(f / 7) * 0.06 * (1 - p) + Math.sin(p * Math.PI * 2.5) * 0.18 * (1 - p);
+  return clamp(alvo * saida(p) + vai, -1, 1);
+};
+
+export const layoutCabo = (v: VisualCabo, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const esq = (v.times?.esq ?? []).map(idDe).slice(0, 6);
+  const dir = (v.times?.dir ?? []).map(idDe).slice(0, 6);
+  const c = cordaEm(v, over, f, dur);
+  const desl = (xFita(c) - 960) * 0.55;
+  const tq = tempoQueda(v, over, dur);
+  const perd = new Set(v.perdedor ? (v.perdedor === 'esq' ? esq : dir) : []);
+  const bases: BaseAtor[] = [
+    ...esq.map((id, i) => ({id, x: VAGAS_CABO.esq[i].x + desl, chao: VAGAS_CABO.esq[i].y, altura: ALTURA_CABO, estado: 'brava' as Estado, olhar: 1})),
+    ...dir.map((id, i) => ({id, x: VAGAS_CABO.dir[i].x + desl, chao: VAGAS_CABO.dir[i].y, altura: ALTURA_CABO, estado: 'brava' as Estado, olhar: -1})),
+  ];
+  const atores = animaAtores(bases, over, f, 'nada', 0.06).map((a, i) => {
+    const lado = esq.includes(a.id) ? -1 : 1;
+    // puxando: corpo inclinado para trás, tranco no ritmo
+    let rot = a.rot + lado * (7 + Math.sin(f / 5 + i) * 2);
+    let dy = a.dy;
+    let dx = a.dx + Math.sin(f / 4 + i * 1.3) * 3;
+    let visivel = a.visivel;
+    let estado = a.estado;
+    if (tq !== null && perd.has(a.id) && f >= tq) {
+      const d = f - tq;
+      dy += Math.pow(prog(d, 2, 22), 2) * 520;
+      rot += lado * prog(d, 0, 20) * 50;
+      estado = 'susto';
+      visivel = d < 30;
+    } else if (tq !== null && f >= tq + 6 && !perd.has(a.id)) {
+      estado = a.fala ? a.estado : 'sorriso';
+      rot = a.rot;
+      dy = a.dy - Math.abs(Math.sin((f - tq) / 5)) * 16 * (f - tq < 50 ? 1 : 0);
+    }
+    return {...a, rot, dy, dx, visivel, estado};
+  });
+  const meio = (ids: string[], lado: 'esq' | 'dir') => (ids.length ? VAGAS_CABO[lado].slice(0, ids.length).reduce((s, p) => s + p.x, 0) / ids.length : 960);
+  const geral: Foco[] = [
+    {x: 960, y: 470, z: 1.06},
+    {x: meio(esq, 'esq') + desl, y: 450, z: 1.3},
+    {x: 960, y: 470, z: 1.12},
+    {x: meio(dir, 'dir') + desl, y: 450, z: 1.3},
+  ];
+  const extras: EventoFoco[] = [];
+  if (tq !== null && v.perdedor) extras.push({at: tq - 6, dur: 50, alvo: {x: meio(v.perdedor === 'esq' ? esq : dir, v.perdedor), y: 640, z: 1.25}, T: 14});
+  const cam = camJogo({
+    atores, over, f, dur, seed, base: passeioEntre(geral, seed, 95), alvoTela: 560, extras: [...extras, ...eventosSemCorte(atores, over, dur, 560)], cy: 600, falas: false,
+  });
+  // 9 nomes na tela poluem: só as capitãs (a 1ª de cada time) e quem cai
+  const so = new Set<string>([esq[0], dir[0], ...over.filter((o) => o.tipo === 'elimina' && f >= o.at).map((o) => (o.tipo === 'elimina' ? o.ia : ''))].filter(Boolean));
+  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam, so)};
+};
+
+export const CaboView: React.FC<{v: VisualCabo; lay: LayoutJ; over: OverJogos[]; f: number; dur: number; ctx: CtxCena}> = ({v, lay, over, f, dur, ctx}) => {
+  const esq = (v.times?.esq ?? []).map(idDe);
+  const dir = (v.times?.dir ?? []).map(idDe);
+  const c = cordaEm(v, over, f, dur);
+  const tq = tempoQueda(v, over, dur);
+  const abertura = tq !== null ? suave(prog(f, tq, tq + 8)) : 0;
+  const respingo = tq !== null && f >= tq + 14 ? f - tq - 13 : 0;
+  const placar: [string, string] = v.placar ?? [`TIME ${(nomeJogo(esq[0] ?? 'haiku')).toUpperCase()}`, `TIME ${(nomeJogo(dir[0] ?? 'glm')).toUpperCase()}`];
+  const cores: [string, string] = [corJogo(esq[0] ?? 'haiku'), corJogo(dir[0] ?? 'glm')];
+  const est = v.estrategias;
+  return (
+    <Mundo cam={lay.cam}>
+      <FundoCabo frame={f} alcapao={tq !== null ? v.perdedor ?? null : null} abertura={abertura} respingo={respingo} placar={placar} cores={cores} />
+      <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
+      <FrenteCabo frame={f} corda={c} respingo={respingo} />
+      {est ? (
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+          {(['esq', 'dir'] as const).map((lado) =>
+            est[lado] ? (
+              <g key={lado} transform={`translate(${lado === 'esq' ? 430 : 1490} 740) rotate(${lado === 'esq' ? -3 : 3})`}>
+                <rect x={-190} y={-34} width={380} height={68} rx={10} fill="#2f4f3f" stroke="#8a5530" strokeWidth={8} />
+                <text y={-6} fontFamily={FONTE_J} fontWeight={800} fontSize={18} textAnchor="middle" fill="#d9e6d0" letterSpacing={3}>ESTRATÉGIA</text>
+                <text y={24} fontFamily={FONTE_TJ} fontSize={34} textAnchor="middle" fill="#fff6e0" letterSpacing={2}>{String(est[lado]).toUpperCase()}</text>
+              </g>
+            ) : null,
+          )}
+        </svg>
+      ) : null}
+    </Mundo>
+  );
+};
+
+// ================= 4. BOLINHAS DE GUDE =================
+const tempoRevela = (v: VisualGude, over: OverJogos[], dur: number) => efeitoAt(over, 'revela') ?? (v.revelar ? Math.round(dur * 0.55) : null);
+
+export const layoutGude = (v: VisualGude, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const [a, b] = (v.par ?? ['haiku', 'sonnet']).map(idDe);
+  const fora = v.fora ? idDe(v.fora) : null;
+  const bases: BaseAtor[] = [
+    {id: a, x: VAGAS_GUDE[0].x, chao: VAGAS_GUDE[0].y, altura: VAGAS_GUDE[0].altura, olhar: 1},
+    {id: b, x: VAGAS_GUDE[1].x, chao: VAGAS_GUDE[1].y, altura: VAGAS_GUDE[1].altura, olhar: -1},
+  ];
+  if (fora) bases.push({id: fora, x: VAGA_FORA_GUDE.x, chao: VAGA_FORA_GUDE.y, altura: VAGA_FORA_GUDE.altura, estado: 'desconfiada', olhar: -1});
+  const tr = tempoRevela(v, over, dur);
+  const atores = animaAtores(bases, over, f, 'cinza', 0.05).map((q) => {
+    if (tr === null || f < tr + 6 || q.fala || q.cinza) return q;
+    // depois da revelação: quem ganhou bolinhas sorri, quem perdeu leva susto
+    const antes: number[] = v.antes ?? v.bolinhas ?? [10, 10];
+    const depois: number[] = v.bolinhas ?? antes;
+    const k = q.id === a ? 0 : q.id === b ? 1 : -1;
+    if (k < 0) return q;
+    const ganho = depois[k] - antes[k];
+    return {...q, estado: (ganho > 0 ? 'sorriso' : ganho < 0 ? 'susto' : q.estado) as Estado};
+  });
+  const geral: Foco[] = [
+    {x: 960, y: 640, z: 1.08},
+    {x: VAGAS_GUDE[0].x + 120, y: 560, z: 1.3},
+    {x: 960, y: 700, z: 1.25},
+    {x: VAGAS_GUDE[1].x - 120, y: 560, z: 1.3},
+  ];
+  const extras: EventoFoco[] = tr !== null ? [{at: tr - 4, dur: 44, alvo: {x: 960, y: 700, z: 1.38}, T: 12}] : [];
+  const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 100), alvoTela: 700, extras: [...extras, ...eventosSemCorte(atores, over, dur, 700)], cy: 600, falas: false});
+  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
+};
+
+export const GudeView: React.FC<{v: VisualGude; lay: LayoutJ; over: OverJogos[]; f: number; dur: number; ctx: CtxCena}> = ({v, lay, over, f, dur, ctx}) => {
+  const [a, b] = (v.par ?? ['haiku', 'sonnet']).map(idDe);
+  const tr = tempoRevela(v, over, dur);
+  const revelou = tr !== null && f >= tr;
+  const antes = v.antes ?? v.bolinhas ?? [10, 10];
+  const bol = (revelou ? v.bolinhas ?? antes : antes).map((n) => clamp(Math.round(n), 0, 20)) as [number, number];
+  const quem = v.esconde ? idDe(v.esconde) : null;
+  const lado: 'esq' | 'dir' = quem === b ? 'dir' : 'esq';
+  const mm = membro(quem ?? a);
+  const props = {
+    frame: f, bolinhas: bol, cores: [corJogo(a), corJogo(b)] as [string, string], maos: v.escondidas !== undefined && v.escondidas !== null, lado,
+    escondidas: v.escondidas ?? 0, revelar: revelou, palpite: v.palpite ?? null, aposta: v.aposta ?? undefined, peleMao: mm.visual.pele, mangaMao: mm.cor,
+  };
+  return (
+    <Mundo cam={lay.cam}>
+      <FundoGude {...props} />
+      <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
+      <FrenteGude {...props} />
+    </Mundo>
+  );
+};
+
+// ================= 5. PONTE DE VIDRO =================
+const PLACAS_PADRAO = (): [EstadoPlaca, EstadoPlaca][] => Array.from({length: PASSOS_PONTE}, () => ['intacta', 'intacta'] as [EstadoPlaca, EstadoPlaca]);
+const ladoSeguro = (placas: [EstadoPlaca, EstadoPlaca][], linha: number): LadoPonte => {
+  const p = placas[linha];
+  if (!p) return 'dir';
+  if (p[0] === 'segura') return 'esq';
+  if (p[1] === 'segura') return 'dir';
+  if (p[0] === 'quebrada') return 'dir';
+  if (p[1] === 'quebrada') return 'esq';
+  return 'dir';
+};
+const tempoQuebra = (v: VisualPonte, over: OverJogos[], dur: number): number | null => {
+  if (!v.quebrando) return null;
+  const quem = v.quebrando.quem ? idDe(v.quebrando.quem) : null;
+  return efeitoAt(over, 'quebra') ?? (quem ? elimDe(quem, over) : null) ?? Math.round(dur * 0.5);
+};
+
+export const layoutPonte = (v: VisualPonte, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const placas = v.placas && v.placas.length ? v.placas : PLACAS_PADRAO();
+  const posicao = normalizaMapa(v.posicao);
+  const ordem = (v.ordem ?? Object.keys(posicao)).map(idDe);
+  const tq = tempoQuebra(v, over, dur);
+  const quemCai = v.quebrando?.quem ? idDe(v.quebrando.quem) : null;
+  const linhaDe = (id: string): {linha: number; lado: LadoPonte} | null => {
+    if (quemCai === id && v.quebrando) return {linha: v.quebrando.linha, lado: v.quebrando.lado};
+    const p = posicao[id];
+    if (p === undefined || p === null) return null;
+    if (typeof p === 'number') return p < 0 ? null : {linha: p, lado: p < PASSOS_PONTE ? ladoSeguro(placas, p) : 'dir'};
+    return p.linha < 0 ? null : {linha: p.linha, lado: p.lado ?? ladoSeguro(placas, p.linha)};
+  };
+  const fila = ordem.filter((id) => !linhaDe(id));
+  const chegaram = ordem.filter((id) => (linhaDe(id)?.linha ?? -1) >= PASSOS_PONTE);
+  const bases: BaseAtor[] = [];
+  ordem.forEach((id) => {
+    const l = linhaDe(id);
+    if (!l) {
+      const k = fila.indexOf(id);
+      if (k >= VAGAS_FILA_PONTE.length) return;
+      const q = VAGAS_FILA_PONTE[k];
+      bases.push({id, x: q.x, chao: q.y, altura: ALTURA_PONTE, olhar: 1});
+    } else if (l.linha >= PASSOS_PONTE) {
+      const k = chegaram.indexOf(id);
+      const q = VAGAS_CHEGADA_PONTE[Math.min(k, VAGAS_CHEGADA_PONTE.length - 1)];
+      bases.push({id, x: q.x, chao: q.y, altura: ALTURA_PONTE, estado: 'sorriso', olhar: -1});
+    } else {
+      const q = posPlaca(l.linha, l.lado);
+      bases.push({id, x: q.x, chao: q.y, altura: ALTURA_PONTE, olhar: 1});
+    }
+  });
+  const atores = animaAtores(bases, over, f, 'nada', 0.06).map((a) => {
+    if (a.id === quemCai && tq !== null) {
+      // pulinho até a placa (16 quadros antes do vidro quebrar) e a queda
+      const pulo = prog(f, tq - 18, tq - 4);
+      let dy = a.dy;
+      let dx = a.dx;
+      if (pulo > 0 && pulo < 1 && v.quebrando && v.quebrando.linha > 0) {
+        const de = posPlaca(v.quebrando.linha - 1, ladoSeguro(placas, v.quebrando.linha - 1));
+        dx += lerp(de.x - a.x, 0, pulo);
+        dy += lerp(de.y - a.chao, 0, pulo) - Math.sin(Math.PI * pulo) * 90;
+      } else if (pulo <= 0 && v.quebrando && v.quebrando.linha > 0) {
+        const de = posPlaca(v.quebrando.linha - 1, ladoSeguro(placas, v.quebrando.linha - 1));
+        dx += de.x - a.x;
+        dy += de.y - a.chao;
+      }
+      if (f >= tq) {
+        const d = f - tq;
+        dy += Math.pow(prog(d, 3, 24), 2) * 760;
+        return {...a, dy, dx, rot: prog(d, 3, 24) * 70, estado: 'susto' as Estado, visivel: d < 26};
+      }
+      return {...a, dy, dx};
+    }
+    return a;
+  });
+  const naPonte = atores.filter((a) => {
+    const l = linhaDe(a.id);
+    return l && l.linha < PASSOS_PONTE;
+  });
+  const frente = naPonte.sort((p, q) => q.x - p.x)[0];
+  const geral: Foco[] = [
+    {x: 960, y: 640, z: 1.06},
+    frente ? {x: frente.x, y: frente.chao - ALTURA_PONTE * 0.55, z: 1.55} : {x: 700, y: 620, z: 1.3},
+    {x: 330, y: 620, z: 1.4},
+  ];
+  const extras: EventoFoco[] = [];
+  if (tq !== null && v.quebrando) {
+    const p = posPlaca(v.quebrando.linha, v.quebrando.lado);
+    extras.push({at: tq - 20, dur: 48, alvo: {x: p.x, y: p.y - 80, z: 1.55}, T: 12});
+  }
+  const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 105), alvoTela: 560, extras: [...extras, ...eventosSemCorte(atores, over, dur, 560)], cy: 600, falas: false});
+  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
+};
+
+export const PonteView: React.FC<{v: VisualPonte; lay: LayoutJ; over: OverJogos[]; f: number; dur: number; ctx: CtxCena}> = ({v, lay, over, f, dur, ctx}) => {
+  const base = v.placas && v.placas.length ? v.placas : PLACAS_PADRAO();
+  const tq = tempoQuebra(v, over, dur);
+  const q = v.quebrando;
+  const placas = base.map((p, i) => {
+    if (!q || i !== q.linha) return p;
+    const r: [EstadoPlaca, EstadoPlaca] = [p[0], p[1]];
+    r[q.lado === 'esq' ? 0 : 1] = tq !== null && f >= tq ? 'quebrada' : 'intacta';
+    return r;
+  });
+  const quebrando = q && tq !== null && f >= tq ? {linha: q.linha, lado: q.lado, quadros: f - tq} : null;
+  const destaque = v.destaque ?? q?.linha ?? null;
+  return (
+    <Mundo cam={lay.cam}>
+      <FundoPonte frame={f} placas={placas} quebrando={quebrando} destaque={destaque} />
+      <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
+      <FrentePonte frame={f} />
+    </Mundo>
+  );
+};
+
+// ================= 6. FINAL =================
+const zonaArte = (z: VisualFinal['zona']): {c: number; l: number; r: number} | null => {
+  if (z === null || z === undefined) return null;
+  if (typeof z === 'number') return z >= 2 ? null : {c: 2.5, l: 2.5, r: z === 1 ? 1.62 : 0.78};
+  return z;
+};
+const ARTE_ITENS = ['bola', 'mochila', 'apito'];
+const itensFinal = (v: VisualFinal): {tipo: string; c: number; l: number}[] => {
+  const it = v.itens;
+  if (!it) return [];
+  if (Array.isArray(it)) return it.map((x) => ({tipo: x.tipo, c: x.c - 1, l: x.l - 1}));
+  return Object.entries(it).map(([k, tipo]) => {
+    const [l, c] = k.split(/[,;\s]+/).map(Number);
+    return {tipo, c: (c || 1) - 1, l: (l || 1) - 1};
+  });
+};
+const posFinal = (v: VisualFinal): Record<string, {c: number; l: number}> => {
+  const r: Record<string, {c: number; l: number}> = {};
+  for (const [k, p] of Object.entries(v.posicoes ?? {})) if (Array.isArray(p)) r[idDe(k)] = {l: clamp(p[0] - 1, 0, 4), c: clamp(p[1] - 1, 0, 4)};
+  // duas ou mais na mesma casa: lado a lado dentro da casa (o log permite, ex.: as duas finalistas no centro)
+  const grupos: Record<string, string[]> = {};
+  for (const [id, q] of Object.entries(r)) (grupos[`${q.c},${q.l}`] ??= []).push(id);
+  for (const ids of Object.values(grupos)) {
+    if (ids.length < 2) continue;
+    ids.forEach((id, i) => {
+      const off = (i - (ids.length - 1) / 2) * (0.5 / Math.max(1, ids.length - 1));
+      r[id] = {c: r[id].c + off, l: r[id].l - off};
+    });
+  }
+  return r;
+};
+const ALT_PINO = 190;
+const tempoAtaques = (v: VisualFinal, dur: number) => {
+  const n = (v.ataques ?? []).length;
+  const passo = n ? clamp((dur * 0.6) / n, 22, 54) : 0;
+  return (k: number) => 14 + k * passo;
+};
+
+export const layoutFinal = (v: VisualFinal, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const pos = posFinal(v);
+  const ids = Object.keys(pos);
+  const baseEm = (id: string) => {
+    const p = pos[id];
+    if (!p) return null;
+    const c = celula(p.c, p.l);
+    return {x: c.x, chao: c.y, altura: ALT_PINO};
+  };
+  const bases: BaseAtor[] = ids.map((id) => ({id, ...(baseEm(id) as {x: number; chao: number; altura: number})}));
+  const atores = animaAtores(bases, over, f, 'nada', 0);
+  const meio = celula(2, 2);
+  const geral: Foco[] = [
+    {x: meio.x, y: meio.y - 20, z: 1.02},
+    {x: meio.x - 160, y: meio.y + 40, z: 1.2},
+    {x: meio.x + 160, y: meio.y - 40, z: 1.2},
+  ];
+  const tA = tempoAtaques(v, dur);
+  const extras: EventoFoco[] = (v.ataques ?? []).flatMap((a, k) => {
+    const pa = pos[idDe(a.alvo)];
+    if (!pa) return [];
+    const c = celula(pa.c, pa.l);
+    return [{at: Math.round(tA(k)) - 6, dur: 26, alvo: {x: c.x, y: c.y - 80, z: 1.45}, T: 12}];
+  });
+  const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 120), alvoTela: 420, zMax: 2.1, extras, cy: 600, posEm: (id) => baseEm(id)});
+  const anc: Record<string, Pt> = {};
+  for (const a of atores) anc[a.id] = naTela(cam, {x: a.x, y: a.chao - 150});
+  return {cam, atores, anc, rotulos: []};
+};
+
+const Estilingue: React.FC = () => (
+  <g>
+    <path d="M0 30 L0 0 M0 0 L-18 -30 M0 0 L18 -30" stroke={TINTA} strokeWidth={14} strokeLinecap="round" fill="none" />
+    <path d="M0 30 L0 0 M0 0 L-18 -30 M0 0 L18 -30" stroke="#a86d3c" strokeWidth={8} strokeLinecap="round" fill="none" />
+    <path d="M-18 -30 Q0 -6 18 -30" stroke="#e2403a" strokeWidth={5} fill="none" />
+  </g>
+);
+const Tampa: React.FC = () => (
+  <g>
+    <ellipse cx={0} cy={0} rx={30} ry={30} fill="#cfd4da" stroke={TINTA} strokeWidth={5} />
+    <ellipse cx={0} cy={0} rx={20} ry={20} fill="none" stroke="#8b929c" strokeWidth={4} />
+    <rect x={-10} y={-5} width={20} height={10} rx={4} fill="#8b929c" stroke={TINTA} strokeWidth={3} />
+  </g>
+);
+
+export const FinalView: React.FC<{v: VisualFinal; lay: LayoutJ; over: OverJogos[]; f: number; dur: number}> = ({v, lay, over, f, dur}) => {
+  const pos = posFinal(v);
+  const golpes = normalizaMapa(v.golpes);
+  const esc = new Set((v.escondidas ?? []).map(idDe));
+  const mortas = new Set((v.mortas ?? []).map(idDe));
+  const zona = zonaArte(v.zona);
+  const its = itensFinal(v);
+  const arte: Item[] = its.filter((i) => ARTE_ITENS.includes(i.tipo)).map((i) => ({tipo: i.tipo as Item['tipo'], c: i.c, l: i.l}));
+  const proprios = its.filter((i) => !ARTE_ITENS.includes(i.tipo));
+  const tA = tempoAtaques(v, dur);
+  const ataquesVistos = (v.ataques ?? []).map((a, k) => ({a, k, t: tA(k)})).filter((x) => f >= x.t + 12);
+  // `golpes` = antes dos ataques da cena; cada balão que acerta nesta cena tira 1 vida quando chega
+  const golpesAgora = (id: string) => (golpes[id] ?? 0) + ataquesVistos.filter((x) => idDe(x.a.alvo) === id && x.a.resultado === 'acertou' && f >= x.t + 14).length;
+  const marcadores: Marcador[] = Object.entries(pos).map(([id, p]) => {
+    const tE = elimDe(id, over);
+    const morto = mortas.has(id) || (tE !== null && f >= tE + 8);
+    return {id, c: p.c, l: p.l, vida: clamp(2 - golpesAgora(id), 0, 2), escondido: esc.has(id), morto};
+  });
+  const ataques: Ataque[] = ataquesVistos.flatMap(({a}) => {
+    const de = pos[idDe(a.de)];
+    const para = pos[idDe(a.alvo)];
+    if (!de || !para) return [];
+    return [{de: [de.c, de.l] as [number, number], para: [para.c, para.l] as [number, number], acertou: a.resultado === 'acertou'}];
+  });
+  return (
+    <Mundo cam={lay.cam}>
+      <FundoFinal frame={f} zona={zona} itens={arte} turno={v.turno} />
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        {proprios.map((it, i) => {
+          const p = celula(it.c, it.l);
+          const bob = Math.sin(f / 8 + it.c * 2 + it.l) * 6;
+          return (
+            <g key={i} transform={`translate(${p.x + 56} ${p.y - 30 + bob})`}>
+              <ellipse cx={0} cy={36 - bob} rx={34} ry={12} fill="#fff3a0" opacity={0.4 + 0.3 * Math.sin(f / 5 + i)} />
+              {it.tipo === 'tampa' ? <Tampa /> : <Estilingue />}
+            </g>
+          );
+        })}
+      </svg>
+      <FrenteFinal frame={f} zona={zona} marcadores={marcadores} ataques={ataques} />
+      {/* balão d'água voando e o splash; resultado escrito em cima do alvo */}
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        {(v.ataques ?? []).map((a, k) => {
+          const de = pos[idDe(a.de)];
+          const para = pos[idDe(a.alvo)];
+          if (!de || !para) return null;
+          const t0 = tA(k);
+          const d = f - t0;
+          if (d < 0 || d > 60) return null;
+          const p0 = celula(de.c, de.l);
+          const p1 = celula(para.c, para.l);
+          const t = clamp(d / 14, 0, 1);
+          const x = lerp(p0.x, p1.x, t);
+          const y = lerp(p0.y - 140, p1.y - 120, t) - Math.sin(Math.PI * t) * 160;
+          const res = a.resultado ?? '';
+          const rotulo = res === 'acertou' ? 'SPLASH!' : res.startsWith('bloq') ? 'TAMPA!' : res.startsWith('longe') ? 'LONGE DEMAIS' : 'ERROU';
+          const corR = res === 'acertou' ? '#3c7ddc' : res.startsWith('bloq') ? '#9aa1ab' : '#ffc93c';
+          return (
+            <g key={k}>
+              {t < 1 ? (
+                <g transform={`translate(${x} ${y}) rotate(${d * 25})`}>
+                  <ellipse rx={20} ry={24} fill="#7cc4f2" stroke={TINTA} strokeWidth={5} />
+                  <ellipse cx={-6} cy={-8} rx={6} ry={8} fill="#fff" opacity={0.7} />
+                </g>
+              ) : (
+                <g transform={`translate(${p1.x} ${p1.y - 120})`} opacity={1 - prog(d, 40, 60)}>
+                  {res === 'acertou'
+                    ? Array.from({length: 10}, (_, i) => {
+                        const ang = (i / 10) * Math.PI * 2;
+                        const r = 20 + prog(d, 14, 30) * 90;
+                        return <circle key={i} cx={Math.cos(ang) * r} cy={Math.sin(ang) * r * 0.7} r={10 * (1 - prog(d, 14, 34)) + 2} fill="#7cc4f2" stroke={TINTA} strokeWidth={3} />;
+                      })
+                    : null}
+                  <g transform={`translate(0 -70) scale(${pop(d - 14, 9)}) rotate(-6)`}>
+                    <text fontFamily={FONTE_TJ} fontSize={rotulo.length > 8 ? 46 : 62} textAnchor="middle" fill={corR} stroke={TINTA} strokeWidth={9} paintOrder="stroke" letterSpacing={2}>{rotulo}</text>
+                  </g>
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </Mundo>
+  );
+};
+
+// ================= CLOSE (conversa no cenário de um jogo) =================
+export const FundoPatio: React.FC<{frame: number}> = ({frame}) => (
+  <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+    <CeuTarde frame={frame} horizonte={560} solX={1600} solY={340} />
+    <PredioEscola x={60} y={150} w={1300} h={410} frame={frame} janelas={6} />
+    <Arvore x={1580} y={600} s={1.25} frame={frame} />
+    <Bandeirinhas x1={-20} y1={150} x2={1940} y2={190} frame={frame} n={22} flecha={90} />
+    <rect x={0} y={560} width={1920} height={520} fill="#c9a27a" />
+    <path d="M0 560 L1920 560" stroke={TINTA} strokeWidth={6} />
+    {Array.from({length: 9}, (_, i) => <path key={i} d={`M${-200 + i * 280} 1080 L${200 + i * 200} 560`} stroke="#9b7656" strokeWidth={3} opacity={0.5} />)}
+    <Amarelinha x={540} y={820} s={1.1} />
+    <Escorregador x={1420} y={590} s={0.9} />
+    <Bebedouro x={180} y={600} s={1} frame={frame} />
+    <Pneus x={1680} y={720} s={0.8} />
+    <DesenhoCrianca x={300} y={470} tipo="arcoiris" s={0.6} rot={-5} />
+    <DesenhoCrianca x={900} y={470} tipo="gato" s={0.6} rot={4} />
+    <Rachadura x={1200} y={900} s={1.2} />
+    <Mato x={80} y={940} frame={frame} />
+    <Pombo x={1200} y={700} s={0.8} frame={frame} />
+  </svg>
+);
+
+const FundoDoCenario: React.FC<{cenario: Cenario; f: number}> = ({cenario, f}) => {
+  switch (cenario) {
+    case 'batatinha':
+      return <FundoBatatinha frame={f} />;
+    case 'cabo':
+      return <FundoCabo frame={f} placar={['', '']} />;
+    case 'gude':
+      return <FundoGude frame={f} />;
+    case 'ponte':
+      return <FundoPonte frame={f} />;
+    default:
+      return <FundoPatio frame={f} />;
+  }
+};
+
+const CHAO_CL = 1010;
+const ALT_CL = 600;
+const inspetorCfg = (v: VisualClose): {estado: EstadoInspetor; texto: string} | null => {
+  if (!v.inspetor) return null;
+  if (v.inspetor === true) return {estado: 'normal', texto: ''};
+  return {estado: v.inspetor.estado ?? (v.inspetor.texto ? 'placa' : 'normal'), texto: v.inspetor.texto ?? ''};
+};
+
+export const layoutClose = (v: VisualClose, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
+  const defs = (v.atores ?? []).filter((a) => a && typeof a.id === 'string').slice(0, 6);
+  const temI = !!inspetorCfg(v);
+  const n = defs.length;
+  const x0 = n <= 1 ? 960 : 300;
+  const x1 = temI ? 1380 : 1620;
+  const xs = defs.map((_, i) => (n <= 1 ? (temI ? 760 : 960) : lerp(x0, x1, i / (n - 1))));
+  const lot = n >= 5;
+  const alt = lot ? ALT_CL * 0.92 : ALT_CL;
+  const bases: BaseAtor[] = defs.map((d, i) => ({id: idDe(d.id), x: xs[i], chao: CHAO_CL, altura: alt, estado: d.estado, cinza: d.cinza, virada: d.virada}));
+  const atores = animaAtores(bases, over, f, 'alcapao', 0.05);
+  const geral: Foco[] = (xs.length >= 2 ? xs.map((x) => ({x: lerp(960, x, 0.5), y: 560, z: 1.12})) : [{x: (xs[0] ?? 960) - 150, y: 560, z: 1.12}, {x: (xs[0] ?? 960) + 150, y: 560, z: 1.12}]);
+  const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 100), extras: eventosSemCorte(atores, over, dur, 820), cy: 580, falas: false});
+  return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
+};
+
+export const CloseView: React.FC<{v: VisualClose; lay: LayoutJ; f: number; ctx: CtxCena}> = ({v, lay, f, ctx}) => {
+  const cen: Cenario = v.cenario ?? 'patio';
+  const ins = inspetorCfg(v);
+  return (
+    <Mundo cam={lay.cam}>
+      <div style={{position: 'absolute', inset: 0, filter: 'blur(3px) saturate(0.95) brightness(0.92)', transform: 'scale(1.04)', transformOrigin: '50% 60%'}}>
+        <FundoDoCenario cenario={cen} f={f} />
+      </div>
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+        <defs>
+          <linearGradient id={`${ctx.pre}-chao`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#2a1240" stopOpacity={0} />
+            <stop offset="100%" stopColor="#2a1240" stopOpacity={0.35} />
+          </linearGradient>
+        </defs>
+        <rect x={0} y={760} width={1920} height={320} fill={`url(#${ctx.pre}-chao)`} />
+        {ins ? <Inspetor frame={f} estado={ins.estado} texto={ins.texto} x={1690} y={CHAO_CL + 10} altura={660} /> : null}
+      </svg>
+      <CamadaAtores atores={lay.atores} f={f} pre={ctx.pre} />
+      <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', inset: 0}}>
+        <Folhas frame={f} n={6} y0={300} y1={1000} semente={3} />
+        <RaiosSol frame={f} x={1950} y={180} op={0.5} />
+        <Vinheta forca={0.45} />
+      </svg>
+    </Mundo>
+  );
+};
+
+// pontos na tela para efeitos que saem de um lugar (moedas da eliminação): a cabeça de quem caiu
+export const pontoDe = (lay: LayoutJ | null, id: string): Pt => lay?.anc[id] ?? {x: 960, y: 600};
+export {ruido};

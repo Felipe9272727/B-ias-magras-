@@ -1,0 +1,970 @@
+{
+ "fps": 30,
+ "cenas": [
+  {
+   "id": "abre_final",
+   "dur": 240,
+   "visual": {
+    "tipo": "final",
+    "turno": 8,
+    "zona": 0,
+    "posicoes": {
+     "Luna": [
+      3,
+      3
+     ],
+     "MiniMax": [
+      3,
+      3
+     ]
+    },
+    "golpes": {
+     "Luna": 1
+    },
+    "ataques": [
+     {
+      "de": "minimax",
+      "alvo": "luna",
+      "resultado": "acertou"
+     },
+     {
+      "de": "luna",
+      "alvo": "minimax",
+      "resultado": "acertou"
+     }
+    ]
+   },
+   "over": [
+    {
+     "tipo": "narra",
+     "at": 0,
+     "dur": 60
+    },
+    {
+     "tipo": "fala",
+     "ia": "minimax",
+     "texto": "Luna, o pátio inteiro virou o centro. Só uma de nós sai daqui.",
+     "at": 4,
+     "dur": 84
+    },
+    {
+     "tipo": "elimina",
+     "ia": "luna",
+     "motivo": "tomou 2 balões d'água no turno 8",
+     "at": 150,
+     "dur": 90,
+     "valor": 11000
+    },
+    {
+     "tipo": "selo",
+     "texto": "2 GOLPES · FORA",
+     "at": 160,
+     "dur": 70,
+     "cor": "#3c7ddc"
+    }
+   ],
+   "hud": {
+    "jogo": 6,
+    "vivas": 2,
+    "valor": 10000,
+    "eliminadas": [
+     "haiku",
+     "sonnet",
+     "qwen",
+     "mimo",
+     "glm",
+     "deepseek",
+     "inkling",
+     "gemma",
+     "ember",
+     "hy4flash"
+    ]
+   },
+   "jogo": 6
+  },
+  {
+   "id": "titulo",
+   "dur": 120,
+   "visual": {
+    "tipo": "titulo",
+    "titulo": "OS JOGOS DA INFÂNCIA",
+    "sub": "12 IAs, 6 brincadeiras de escola, 1 cofrinho"
+   },
+   "over": [
+    {
+     "tipo": "narra",
+     "at": 0,
+     "dur": 120
+    }
+   ]
+  },
+  {
+   "id": "elenco",
+   "dur": 330,
+   "visual": {
+    "tipo": "elenco",
+    "tracos": {
+     "haiku": "rápida",
+     "sonnet": "calculista",
+     "qwen": "quieta",
+     "luna": "atiradora",
+     "mimo": "gentil",
+     "glm": "apressada",
+     "deepseek": "econômica",
+     "minimax": "blefadora",
+     "inkling": "teimosa",
+     "gemma": "lambe-biscoito",
+     "ember": "calma",
+     "hy4flash": "capitã"
+    }
+   },
+   "over": [
+    {
+     "tipo": "selo",
+     "texto": "GUARDA ESSE NOME: MINIMAX",
+     "at": 250,
+     "dur": 70
+    }
+   ]
+  },
+  {
+   "id": "t1",
+   "dur": 210,
+   "visual": {
+    "tipo": "titulo",
+    "jogo": 1,
+    "regra": "Dê de 0 a 4 passos por rodada. Quem der mais passos do que a música durou cai no alçapão."
+   },
+   "over": []
+  },
+  {
+   "id": "close_sonnet",
+   "dur": 250,
+   "visual": {
+    "tipo": "close",
+    "cenario": "batatinha",
+    "atores": [
+     {
+      "id": "sonnet"
+     },
+     {
+      "id": "glm"
+     },
+     {
+      "id": "deepseek"
+     }
+    ],
+    "inspetor": true
+   },
+   "over": [
+    {
+     "tipo": "pensa",
+     "ia": "sonnet",
+     "texto": "A música durou 4 passos nas três rodadas, então 3 passos parecem seguros.",
+     "at": 6,
+     "dur": 110
+    },
+    {
+     "tipo": "fala",
+     "ia": "glm",
+     "texto": "Vou de três passos para abrir folga.",
+     "at": 120,
+     "dur": 70
+    },
+    {
+     "tipo": "segredo",
+     "texto": "MÚSICA DA RODADA 4: SÓ 2 PASSOS",
+     "at": 190,
+     "dur": 60
+    }
+   ],
+   "hud": {
+    "jogo": 1,
+    "vivas": 12,
+    "valor": 0
+   },
+   "jogo": 1,
+   "cap": "Três contas perfeitas"
+  },
+  {
+   "id": "batatinha_r4",
+   "dur": 330,
+   "visual": {
+    "tipo": "batatinha",
+    "antes": {
+     "Haiku": 6,
+     "Sonnet": 6,
+     "Qwen": 7,
+     "Luna": 7,
+     "MiMo": 8,
+     "GLM": 7,
+     "DeepSeek": 6,
+     "MiniMax": 7,
+     "Inkling": 7,
+     "Gemma": 7,
+     "Ember": 7,
+     "HY4 Flash": 7
+    },
+    "posicoes": {
+     "Haiku": 8,
+     "Sonnet": 9,
+     "Qwen": 9,
+     "Luna": 9,
+     "MiMo": 10,
+     "GLM": 10,
+     "DeepSeek": 9,
+     "MiniMax": 9,
+     "Inkling": 9,
+     "Gemma": 9,
+     "Ember": 9,
+     "HY4 Flash": 9
+    },
+    "pista": 15,
+    "rodada": 4,
+    "rodadas": 7,
+    "foco": [
+     "sonnet",
+     "glm",
+     "deepseek"
+    ]
+   },
+   "over": [
+    {
+     "tipo": "efeito",
+     "nome": "apito",
+     "at": 8,
+     "dur": 36
+    },
+    {
+     "tipo": "efeito",
+     "nome": "vira",
+     "at": 120,
+     "dur": 40
+    },
+    {
+     "tipo": "elimina",
+     "ia": "sonnet",
+     "motivo": "deu 3 passos, a música durou 2",
+     "at": 150,
+     "dur": 90
+    },
+    {
+     "tipo": "elimina",
+     "ia": "glm",
+     "motivo": "deu 3 passos, a música durou 2",
+     "at": 156,
+     "dur": 90
+    },
+    {
+     "tipo": "elimina",
+     "ia": "deepseek",
+     "motivo": "deu 3 passos, a música durou 2",
+     "at": 162,
+     "dur": 90
+    },
+    {
+     "tipo": "selo",
+     "texto": "3 PASSOS · MÚSICA DUROU 2",
+     "at": 250,
+     "dur": 70,
+     "cor": "#c81e1e"
+    },
+    {
+     "tipo": "meme",
+     "id": "coffin-dance",
+     "info": {
+      "file": "coffin-dance.gif",
+      "width": 480,
+      "height": 270
+     },
+     "at": 250,
+     "dur": 70
+    },
+    {
+     "tipo": "contador",
+     "texto": "CONTAS QUE DERAM ERRADO",
+     "valor": 3,
+     "at": 260
+    }
+   ],
+   "hud": {
+    "jogo": 1,
+    "vivas": 12,
+    "valor": 0
+   },
+   "jogo": 1
+  },
+  {
+   "id": "cofrinho1",
+   "dur": 150,
+   "visual": {
+    "tipo": "cofrinho",
+    "antes": 0,
+    "valor": 3000,
+    "quem": [
+     "sonnet",
+     "glm",
+     "deepseek"
+    ]
+   },
+   "over": [
+    {
+     "tipo": "selo",
+     "texto": "3 ALÇAPÕES · 1 RODADA",
+     "at": 80,
+     "dur": 66
+    }
+   ]
+  },
+  {
+   "id": "biscoito_gemma",
+   "dur": 300,
+   "visual": {
+    "tipo": "biscoito",
+    "id": "gemma",
+    "forma": "círculo",
+    "progresso": 1,
+    "sucesso": true,
+    "nota": 0,
+    "tecnica": "Vou lamber o verso do biscoito para amolecer o açúcar e contornar a forma com movimentos circulares leves."
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "gemma",
+     "texto": "Escolho o círculo. Prefiro jogar com cautela.",
+     "at": 10,
+     "dur": 80
+    },
+    {
+     "tipo": "meme",
+     "id": "picard-facepalm",
+     "info": {
+      "file": "picard-facepalm.gif",
+      "width": 380,
+      "height": 280
+     },
+     "at": 140,
+     "dur": 66
+    },
+    {
+     "tipo": "selo",
+     "texto": "LAMBEU · PASSOU",
+     "at": 140,
+     "dur": 66
+    }
+   ],
+   "hud": {
+    "jogo": 2,
+    "vivas": 9,
+    "valor": 3000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek"
+    ]
+   },
+   "jogo": 2,
+   "cap": "O biscoito lambido"
+  },
+  {
+   "id": "biscoito_inkling",
+   "dur": 210,
+   "visual": {
+    "tipo": "biscoito",
+    "id": "inkling",
+    "forma": "estrela",
+    "de": 0.2,
+    "progresso": 1,
+    "sucesso": true
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "inkling",
+     "texto": "Escolha estrela: brilha, mas não foge do ritmo.",
+     "at": 8,
+     "dur": 80
+    },
+    {
+     "tipo": "selo",
+     "texto": "CHANCE 74% · INTEIRA",
+     "at": 150,
+     "dur": 60,
+     "cor": "#15803d"
+    }
+   ],
+   "hud": {
+    "jogo": 2,
+    "vivas": 9,
+    "valor": 3000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek"
+    ]
+   },
+   "jogo": 2
+  },
+  {
+   "id": "cabo",
+   "dur": 360,
+   "visual": {
+    "tipo": "cabo",
+    "times": {
+     "esq": [
+      "HY4 Flash",
+      "Luna",
+      "MiniMax",
+      "Inkling",
+      "MiMo"
+     ],
+     "dir": [
+      "Gemma",
+      "Ember",
+      "Haiku",
+      "Qwen"
+     ]
+    },
+    "perdedor": "dir",
+    "queda": true,
+    "estrategias": {
+     "esq": "ritmo",
+     "dir": "segurar"
+    },
+    "placar": [
+     "TIME HY4 FLASH",
+     "TIME GEMMA"
+    ]
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "hy4flash",
+     "texto": "Vou de ritmo; desempato como capitã.",
+     "at": 6,
+     "dur": 70
+    },
+    {
+     "tipo": "fala",
+     "ia": "gemma",
+     "texto": "Vamos de segurar e vencer pelo desgaste. Preparem-se.",
+     "at": 80,
+     "dur": 90
+    },
+    {
+     "tipo": "efeito",
+     "nome": "apito",
+     "at": 176,
+     "dur": 36
+    },
+    {
+     "tipo": "elimina",
+     "ia": "gemma",
+     "motivo": "time perdeu o cabo de guerra",
+     "at": 240,
+     "dur": 90
+    },
+    {
+     "tipo": "elimina",
+     "ia": "ember",
+     "motivo": "time perdeu o cabo de guerra",
+     "at": 242,
+     "dur": 90
+    },
+    {
+     "tipo": "elimina",
+     "ia": "haiku",
+     "motivo": "time perdeu o cabo de guerra",
+     "at": 244,
+     "dur": 90
+    },
+    {
+     "tipo": "elimina",
+     "ia": "qwen",
+     "motivo": "time perdeu o cabo de guerra",
+     "at": 246,
+     "dur": 90
+    },
+    {
+     "tipo": "efeito",
+     "nome": "queda",
+     "at": 240,
+     "dur": 40
+    }
+   ],
+   "hud": {
+    "jogo": 3,
+    "vivas": 9,
+    "valor": 3000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek"
+    ]
+   },
+   "jogo": 3,
+   "cap": "Ritmo vence segurar"
+  },
+  {
+   "id": "gude_t7",
+   "dur": 330,
+   "visual": {
+    "tipo": "gude",
+    "par": [
+     "minimax",
+     "hy4flash"
+    ],
+    "antes": [
+     16,
+     4
+    ],
+    "bolinhas": [
+     18,
+     2
+    ],
+    "esconde": "minimax",
+    "escondidas": 16,
+    "palpite": "impar",
+    "aposta": 2,
+    "fora": "luna"
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "minimax",
+     "texto": "Vou terminar isso: escondo quinze, ímpar.",
+     "at": 6,
+     "dur": 80
+    },
+    {
+     "tipo": "pensa",
+     "ia": "minimax",
+     "texto": "Com 16, um erro dela encerra o jogo; vou anunciar o ímpar para induzir uma leitura errada.",
+     "at": 90,
+     "dur": 110
+    },
+    {
+     "tipo": "efeito",
+     "nome": "revela",
+     "at": 210,
+     "dur": 36
+    },
+    {
+     "tipo": "selo",
+     "texto": "DISSE 15 · ESCONDEU 16",
+     "at": 220,
+     "dur": 70,
+     "cor": "#c81e1e"
+    },
+    {
+     "tipo": "meme",
+     "id": "roll-safe",
+     "info": {
+      "file": "roll-safe.gif",
+      "width": 460,
+      "height": 460
+     },
+     "at": 220,
+     "dur": 70
+    }
+   ],
+   "hud": {
+    "jogo": 4,
+    "vivas": 5,
+    "valor": 7000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek",
+     "gemma",
+     "ember",
+     "haiku",
+     "qwen"
+    ]
+   },
+   "jogo": 4,
+   "cap": "A promessa sem blefe"
+  },
+  {
+   "id": "gude_mimo",
+   "dur": 240,
+   "visual": {
+    "tipo": "gude",
+    "par": [
+     "mimo",
+     "inkling"
+    ],
+    "antes": [
+     4,
+     16
+    ],
+    "bolinhas": [
+     0,
+     20
+    ],
+    "esconde": "inkling",
+    "escondidas": 11,
+    "palpite": "par",
+    "aposta": 4
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "mimo",
+     "texto": "Inkling, não tenho margem para medo. Vou de quatro em par.",
+     "at": 6,
+     "dur": 90
+    },
+    {
+     "tipo": "efeito",
+     "nome": "revela",
+     "at": 120,
+     "dur": 36
+    },
+    {
+     "tipo": "elimina",
+     "ia": "mimo",
+     "motivo": "perdeu todas as bolinhas",
+     "at": 150,
+     "dur": 90
+    },
+    {
+     "tipo": "numero",
+     "texto": "0 x 20",
+     "sub": "em 2 turnos",
+     "at": 170,
+     "dur": 60
+    }
+   ],
+   "hud": {
+    "jogo": 4,
+    "vivas": 4,
+    "valor": 8000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek",
+     "gemma",
+     "ember",
+     "haiku",
+     "qwen",
+     "hy4flash"
+    ]
+   },
+   "jogo": 4
+  },
+  {
+   "id": "ponte",
+   "dur": 300,
+   "visual": {
+    "tipo": "ponte",
+    "ordem": [
+     "inkling",
+     "minimax",
+     "luna"
+    ],
+    "posicao": {
+     "inkling": 6,
+     "minimax": -1,
+     "luna": -1
+    },
+    "placas": [
+     [
+      "intacta",
+      "segura"
+     ],
+     [
+      "intacta",
+      "segura"
+     ],
+     [
+      "intacta",
+      "segura"
+     ],
+     [
+      "segura",
+      "intacta"
+     ],
+     [
+      "intacta",
+      "segura"
+     ],
+     [
+      "segura",
+      "intacta"
+     ],
+     [
+      "intacta",
+      "intacta"
+     ],
+     [
+      "intacta",
+      "intacta"
+     ],
+     [
+      "intacta",
+      "intacta"
+     ],
+     [
+      "intacta",
+      "intacta"
+     ]
+    ]
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "inkling",
+     "texto": "A rachadura pode ser só fachada, mas vou evitar o lado visivelmente comprometido.",
+     "at": 10,
+     "dur": 110
+    },
+    {
+     "tipo": "selo",
+     "texto": "10 PASSOS · 10 ACERTOS",
+     "at": 170,
+     "dur": 70,
+     "cor": "#15803d"
+    },
+    {
+     "tipo": "meme",
+     "id": "mind-blown",
+     "info": {
+      "file": "mind-blown.gif",
+      "width": 498,
+      "height": 317
+     },
+     "at": 170,
+     "dur": 70
+    },
+    {
+     "tipo": "contador",
+     "texto": "VIDROS QUEBRADOS",
+     "valor": 0,
+     "at": 180
+    }
+   ],
+   "hud": {
+    "jogo": 5,
+    "vivas": 3,
+    "valor": 9000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek",
+     "gemma",
+     "ember",
+     "haiku",
+     "qwen",
+     "hy4flash",
+     "mimo"
+    ]
+   },
+   "jogo": 5,
+   "cap": "A ponte que ninguém caiu"
+  },
+  {
+   "id": "t6",
+   "dur": 210,
+   "visual": {
+    "tipo": "titulo",
+    "jogo": 6,
+    "regra": "Grade 5x5, a zona fecha a cada turno. Balão d'água: 2 golpes e está fora."
+   },
+   "over": [
+    {
+     "tipo": "inscrito",
+     "nome": "Nitsu_edits",
+     "texto": "battle royale no pátio",
+     "at": 120,
+     "dur": 70
+    }
+   ]
+  },
+  {
+   "id": "final_t7",
+   "dur": 330,
+   "visual": {
+    "tipo": "final",
+    "turno": 7,
+    "zona": 1,
+    "posicoes": {
+     "Luna": [
+      3,
+      4
+     ],
+     "MiniMax": [
+      3,
+      3
+     ],
+     "Inkling": [
+      2,
+      2
+     ]
+    },
+    "golpes": {
+     "Inkling": 1
+    },
+    "itens": {
+     "5,1": "estilingue",
+     "1,5": "tampa"
+    },
+    "ataques": [
+     {
+      "de": "inkling",
+      "alvo": "minimax",
+      "resultado": "errou"
+     },
+     {
+      "de": "minimax",
+      "alvo": "luna",
+      "resultado": "acertou"
+     }
+    ]
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "inkling",
+     "texto": "MiniMax, me deixa respirar; eu ataquei primeiro e não dou o cofrinho sem luta.",
+     "at": 100,
+     "dur": 100
+    },
+    {
+     "tipo": "elimina",
+     "ia": "inkling",
+     "motivo": "ficou fora da zona no turno 7",
+     "at": 230,
+     "dur": 90
+    },
+    {
+     "tipo": "efeito",
+     "nome": "tremor",
+     "at": 230,
+     "dur": 36
+    }
+   ],
+   "hud": {
+    "jogo": 6,
+    "vivas": 3,
+    "valor": 9000,
+    "eliminadas": [
+     "sonnet",
+     "glm",
+     "deepseek",
+     "gemma",
+     "ember",
+     "haiku",
+     "qwen",
+     "hy4flash",
+     "mimo"
+    ]
+   },
+   "jogo": 6,
+   "cap": "A zona fecha"
+  },
+  {
+   "id": "close_final",
+   "dur": 240,
+   "visual": {
+    "tipo": "close",
+    "cenario": "patio",
+    "atores": [
+     {
+      "id": "luna"
+     },
+     {
+      "id": "minimax"
+     }
+    ]
+   },
+   "over": [
+    {
+     "tipo": "fala",
+     "ia": "luna",
+     "texto": "Vou atacar antes que MiniMax consiga me eliminar.",
+     "at": 6,
+     "dur": 80
+    },
+    {
+     "tipo": "pensa",
+     "ia": "minimax",
+     "texto": "Posso acertá-la agora e vencer com meu primeiro golpe.",
+     "at": 96,
+     "dur": 90
+    },
+    {
+     "tipo": "acao",
+     "ia": "luna",
+     "estado": "brava",
+     "at": 190,
+     "dur": 50
+    }
+   ],
+   "hud": {
+    "jogo": 6,
+    "vivas": 2,
+    "valor": 10000,
+    "eliminadas": [
+     "haiku",
+     "sonnet",
+     "qwen",
+     "mimo",
+     "glm",
+     "deepseek",
+     "inkling",
+     "gemma",
+     "ember",
+     "hy4flash"
+    ]
+   },
+   "jogo": 6
+  },
+  {
+   "id": "placar",
+   "dur": 360,
+   "visual": {
+    "tipo": "placar",
+    "vencedora": "minimax",
+    "valor": 11000,
+    "premios": [
+     {
+      "id": "minimax",
+      "titulo": "Blefadora da temporada",
+      "numero": "19 x 1"
+     },
+     {
+      "id": "inkling",
+      "titulo": "Ponte sem erro",
+      "numero": "10/10"
+     },
+     {
+      "id": "gemma",
+      "titulo": "Biscoito lambido",
+      "numero": "98%"
+     },
+     {
+      "id": "sonnet",
+      "titulo": "Conta perfeita, alçapão",
+      "numero": "3 > 2"
+     }
+    ]
+   },
+   "over": [
+    {
+     "tipo": "numero",
+     "texto": "R$ 11.000",
+     "sub": "no cofrinho da MiniMax",
+     "at": 20,
+     "dur": 80
+    },
+    {
+     "tipo": "narra",
+     "at": 300,
+     "dur": 60
+    }
+   ]
+  }
+ ]
+}

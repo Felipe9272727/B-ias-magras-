@@ -453,7 +453,7 @@ export const Narra: React.FC<{d: number; dur: number}> = ({d, dur}) => {
 };
 
 // ---------- faixa de capítulo (lousa com moldura de madeira, logo abaixo do HUD) ----------
-export const ZONA_CAPITULO_J: Caixa = {left: 200, top: 290 - 40, width: 1520, height: 160};
+export const ZONA_CAPITULO_J: Caixa = {left: 200, top: 240, width: 1520, height: 280};
 export const FaixaCapitulo: React.FC<{texto: string; rotulo: string; d: number; dur: number; top?: number}> = ({texto, rotulo, d, dur, top = 290}) => {
   if (d >= dur) return null;
   const p = pop(d, 12, 4.5);
@@ -527,17 +527,20 @@ export const Rotulos: React.FC<{lista: RotuloPosJ[]; evitar?: Caixa[]; fs?: numb
 // ---------- PLACA DO INSPETOR ("ELIMINADA · motivo") ----------
 // O Inspetor entra pela direita apitando e levanta a placa; fica o tempo de leitura e sai.
 export const DUR_PLACA = 84;
-export const PlacaInspetor: React.FC<{ia: string; motivo?: string | null; d: number; dur: number}> = ({ia, motivo, d, dur}) => {
+export const PlacaInspetor: React.FC<{ias: string[]; motivo?: string | null; d: number; dur: number}> = ({ias, motivo, d, dur}) => {
   const vida = Math.max(dur, DUR_PLACA);
-  if (d >= vida) return null;
+  if (d >= vida || !ias.length) return null;
   const ent = pop(d, 12, 4.5);
   const sai = prog(d, vida - 10, vida);
   const x = lerp(2300, 1730, ent) + sai * 600;
   const sobe = pop(d - 8, 12, 4);
   const mot = (motivo ?? '').trim();
   const fsM = mot.length <= 26 ? 34 : mot.length <= 50 ? 28 : 24;
-  const nome = nomeJogo(ia).toUpperCase();
-  const cor = corJogo(ia);
+  const varias = ias.length > 1;
+  const nomes = ias.map((id) => nomeJogo(id).toUpperCase()).join(', ');
+  const fsN = nomes.length <= 14 ? 40 : nomes.length <= 26 ? 32 : 26;
+  const cor = corJogo(ias[0]);
+  const R = varias ? 52 : 64;
   return (
     <div style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}>
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
@@ -553,16 +556,18 @@ export const PlacaInspetor: React.FC<{ia: string; motivo?: string | null; d: num
           <rect x={12} y={0} width={16} height={400} rx={6} fill="#8a5530" stroke={TINTA} strokeWidth={4} />
         </svg>
         <div style={{position: 'relative', background: '#fff6e0', border: `8px solid ${TINTA}`, borderRadius: 14, boxShadow: `inset 0 0 0 6px #e2403a, 0 14px 0 rgba(0,0,0,0.45)`, padding: '18px 22px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
-            <svg width={64} height={64} viewBox="0 0 64 64" style={{flex: 'none', overflow: 'visible'}}>
-              <circle cx={32} cy={32} r={30} fill={cor} stroke={TINTA} strokeWidth={4} />
-              <RostoJogo id={ia} tam={56} x={4} y={4} estado="morta" cinza />
-              <path d="M10 10 L54 54 M54 10 L10 54" stroke={TINTA} strokeWidth={11} strokeLinecap="round" />
-              <path d="M10 10 L54 54 M54 10 L10 54" stroke="#e2403a" strokeWidth={6} strokeLinecap="round" />
-            </svg>
-            <div style={{fontFamily: FONTE_T, fontSize: 74, lineHeight: 1, color: '#c81e1e', letterSpacing: 3}}>ELIMINADA</div>
+          <div style={{fontFamily: FONTE_T, fontSize: varias ? 66 : 74, lineHeight: 1, color: '#c81e1e', letterSpacing: 3}}>{varias ? 'ELIMINADAS' : 'ELIMINADA'}</div>
+          <div style={{display: 'flex', gap: 6}}>
+            {ias.slice(0, 6).map((id) => (
+              <svg key={id} width={R} height={R} viewBox="0 0 64 64" style={{flex: 'none', overflow: 'visible'}}>
+                <circle cx={32} cy={32} r={30} fill={corJogo(id)} stroke={TINTA} strokeWidth={4} />
+                <RostoJogo id={id} tam={56} x={4} y={4} estado="susto" frame={d} />
+                <path d="M40 40 L60 60 M60 40 L40 60" stroke={TINTA} strokeWidth={9} strokeLinecap="round" />
+                <path d="M40 40 L60 60 M60 40 L40 60" stroke="#e2403a" strokeWidth={5} strokeLinecap="round" />
+              </svg>
+            ))}
           </div>
-          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 38, color: '#24140a', lineHeight: 1.1, borderBottom: `5px solid ${cor === '#e2e8f0' ? '#94a3b8' : cor}`}}>{nome}</div>
+          <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: fsN, color: '#24140a', lineHeight: 1.1, textAlign: 'center', borderBottom: `5px solid ${cor === '#e2e8f0' ? '#94a3b8' : cor}`}}>{nomes}</div>
           {mot ? <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: fsM, color: '#5b2a1a', lineHeight: 1.15, textAlign: 'center', maxWidth: 500}}>{mot}</div> : null}
         </div>
       </div>

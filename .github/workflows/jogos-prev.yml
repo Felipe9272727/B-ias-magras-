@@ -1,0 +1,41 @@
+name: Jogos previa (quadros soltos)
+on:
+  push:
+    branches: ["jogos-prev"]
+permissions:
+  contents: read
+jobs:
+  quadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+          COMP=$(cat jogos_comp.txt 2>/dev/null || echo JogosExemplo)
+          TL=timeline_jogos_exemplo.json; [ "$COMP" = "JogosVideo" ] && TL=timeline_jogos.json
+          if [ -f public/$TL ]; then JOGOS_TL=$TL python3 ../scripts/jogos_baixar_assets.py --gifs; fi
+          mkdir -p out/leve && for d in fonts jogos gifs timeline_jogos.json timeline_jogos_exemplo.json; do if [ -e public/$d ]; then cp -al public/$d out/leve/; fi; done
+      - name: Quadros
+        working-directory: video/remotion
+        run: |
+          set -eo pipefail
+          npx tsc --noEmit -p . 2>&1 | grep -i "src/jogos" && exit 1 || true
+          npx remotion bundle src/index.ts --out-dir=out/bundle --public-dir=out/leve --log=error
+          mkdir -p out/prev
+          COMP=$(cat jogos_comp.txt 2>/dev/null || echo JogosExemplo)
+          QUADROS=$(cat jogos_quadros.txt 2>/dev/null || echo "60 420 1000 1300 1700 2380 2720 3200 3700 4210")
+          for N in $QUADROS; do
+            npx remotion still out/bundle $COMP out/prev/q$N.jpg --frame=$N --scale=0.5 --image-format=jpeg --jpeg-quality=85 --log=error
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: previa-jogos, path: video/remotion/out/prev, retention-days: 3}

@@ -2,7 +2,7 @@
 
 Vídeo só de IAs (sem o Felipe jogando).
 - Ideia do inscrito @Susgetoesparaofelipexx ("Que tal Squid Game, Felipe?", com 3 likes e apoio de @Pursuer_M4 e @LorenzoAlves-b6b).
-- A FINAL é um battle royale: o @Nitsu_edits pede "Dia 10 pedindo pras IAs jogarem um battleroyal" e entra no vídeo como gag e selo "ideia de @Nitsu_edits".
+- A FINAL é um battle royale: o @Nitsu_edits pede "Dia 8 pedindo (battle royale)" e entra no vídeo como gag e selo "ideia de @Nitsu_edits".
 
 ## Regra em UMA frase (vai para a abertura)
 "12 IAs, 6 brincadeiras de criança: quem perde é eliminada, e a última que sobrar leva o cofrinho."

@@ -1,0 +1,335 @@
+// Composição principal de "OS JOGOS DA INFÂNCIA". Lê public/timeline_jogos.json (calcJogos) e renderiza as cenas
+// em sequência, SEM áudio (o render é --muted; o áudio é montado fora). Contrato: video/youtube/jogos/ESQUEMA.md.
+// Base: PoraoVideo (copiado e adaptado; o Porão não é editado).
+// - Câmera sempre com deriva, voando até quem fala; kick nos selos, punch-in nas falas, tremor nos impactos.
+// - Overlays: fala, pensa, selo, meme, numero, segredo, narra, acao, efeito, elimina (placa do Inspetor + moedas +
+//   HUD), contador (piada recorrente), inscrito ("ideia de @fulano").
+// - Transições de 14 quadros com as duas cenas juntas (nunca quadro preto): giz, zoom, bandeirinha, moeda.
+// - Rótulos, balões, selos e HUD na camada de tela (a câmera nunca corta); balão nunca por trás do HUD.
+import React, {useEffect, useMemo, useState} from 'react';
+import {AbsoluteFill, continueRender, delayRender, Sequence, staticFile, useCurrentFrame, type CalculateMetadataFunction} from 'remotion';
+import {fontsReady} from '../fonts';
+import {zKick} from '../porao/AtoresPorao';
+import {
+  BatatinhaView, BiscoitoView, CaboView, CloseView, CtxCena, FinalView, GudeView, layoutBatatinha, layoutBiscoito, layoutCabo, layoutClose, layoutFinal, layoutGude, LayoutJ,
+  layoutPonte, pontoDe, PonteView,
+} from './CenasJogos';
+import {DUR_TRANS_J, EfeitoJ, estiloEntraJ, EstiloTransJ, estiloSaiJ, MEIA_TRANS_J, TipoTransJ, TransicaoJ, tremorCenaJ} from './EfeitosJogos';
+import {IDS_JOGOS} from './elenco';
+import {Hud} from './Hud';
+import {
+  areaBalao, BalaoFala, BalaoPensa, caixaBalao, CaixaBalao, Contador, DUR_PLACA, FaixaCapitulo, Meme, MoedasVoando, Narra, Numero, PlacaInspetor, Rotulos, Segredo, Selo, SeloInscrito,
+  tamanhoFala, ZONA_CAPITULO_J,
+} from './OverlaysJogos';
+import {CofrinhoView, ElencoView, PlacarView, TituloView} from './TelasJogos';
+import {
+  Caixa, CenaJogos, HudJogos, idDe, MOEDAS_PADRAO, NOME_JOGO_HUD, OverEliminaJ, OverJogos, sobrepoe, TimelineJogos, ZONA_CONTADOR, ZONA_MEME_J, ZONA_PLACA, ZONA_SELO_J, ZONAS_HUD_J,
+} from './tiposJogos';
+
+export type JogosProps = {tl: TimelineJogos | null};
+
+const fazCalc = (arquivo: string): CalculateMetadataFunction<JogosProps> => async ({props}) => {
+  let tl = props.tl;
+  if (!tl) {
+    const res = await fetch(staticFile(arquivo));
+    tl = (await res.json()) as TimelineJogos;
+  }
+  const cenas = Array.isArray(tl?.cenas) ? tl.cenas : [];
+  const total = cenas.reduce((acc, c) => acc + Math.max(1, Math.round(Number(c?.dur) || 0)), 0);
+  return {durationInFrames: Math.max(30, total), fps: tl?.fps && tl.fps > 0 ? tl.fps : 30, props: {tl}};
+};
+export const calcJogos = fazCalc('timeline_jogos.json');
+export const calcJogosExemplo = fazCalc('timeline_jogos_exemplo.json');
+
+// overlays com ia normalizada (aceita nome do log), dur ausente = até o fim da cena, nada passa do fim da cena
+export const normalizaJ = (lista: unknown, durCena: number): OverJogos[] => {
+  if (!Array.isArray(lista)) return [];
+  return (lista as OverJogos[])
+    .filter((o) => o && typeof o.tipo === 'string' && typeof o.at === 'number')
+    .map((o) => {
+      const at = Math.max(0, Math.round(o.at));
+      const minimo = o.tipo === 'elimina' ? DUR_PLACA : 1;
+      const bruto = typeof o.dur === 'number' && o.dur > 0 ? Math.round(o.dur) : durCena - at;
+      const r = {...o, at, dur: Math.max(1, Math.min(Math.max(bruto, minimo), durCena - at))} as OverJogos;
+      if ('ia' in r && typeof r.ia === 'string') (r as {ia: string}).ia = idDe(r.ia);
+      return r;
+    })
+    .filter((o) => o.at < durCena);
+};
+
+export const TELAS = ['titulo', 'placar', 'elenco', 'cofrinho'];
+export const calcLayoutJ = (c: CenaJogos, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ | null => {
+  const v = c.visual;
+  switch (v?.tipo) {
+    case 'batatinha': return layoutBatatinha(v, over, f, dur, seed);
+    case 'biscoito': return layoutBiscoito(v, over, f, dur, seed);
+    case 'cabo': return layoutCabo(v, over, f, dur, seed);
+    case 'gude': return layoutGude(v, over, f, dur, seed);
+    case 'ponte': return layoutPonte(v, over, f, dur, seed);
+    case 'final': return layoutFinal(v, over, f, dur, seed);
+    case 'close': return layoutClose(v, over, f, dur, seed);
+    default: return null;
+  }
+};
+
+const ativo = (o: OverJogos, f: number) => f >= o.at && f < o.at + o.dur;
+const cruza = (a: {at: number; dur: number}, b: {at: number; dur: number}) => a.at < b.at + b.dur && b.at < a.at + a.dur;
+
+export const temHudJ = (c: CenaJogos) => !!c.hud && !c.hud.esconder && !TELAS.includes(c.visual?.tipo ?? '');
+
+// ---------- HUD no quadro (eliminações da cena atualizam vivas, rostos e o prêmio) ----------
+const T_ELIM = 10; // quadros depois do `elimina` em que a pessoa sai das VIVAS
+const T_MOEDA = 36; // as moedas chegam no cofrinho do HUD
+export type HudAgora = {jogo: number; nome: string; vivas: number; valor: number; eliminadas: string[]; pulsoValor: number | null; pulsoVivas: number | null};
+export const hudAgora = (c: CenaJogos, over: OverJogos[], f: number): HudAgora => {
+  const h: HudJogos = c.hud ?? {};
+  const jogo = h.jogo ?? c.jogo ?? 0;
+  const elim = (h.eliminadas ?? []).map(idDe);
+  let vivas = h.vivas ?? 12 - elim.length;
+  let valor = h.valor ?? elim.length * (h.moedas ?? MOEDAS_PADRAO);
+  let pulsoValor: number | null = null;
+  let pulsoVivas: number | null = null;
+  for (const o of over) {
+    if (o.tipo !== 'elimina' || elim.includes(o.ia) && f < o.at) continue;
+    if (f >= o.at + T_ELIM && !elim.includes(o.ia)) {
+      elim.push(o.ia);
+      vivas -= 1;
+      pulsoVivas = f - o.at - T_ELIM;
+    }
+    if (f >= o.at + T_MOEDA) {
+      valor = typeof o.valor === 'number' ? o.valor : valor + (h.moedas ?? MOEDAS_PADRAO);
+      pulsoValor = f - o.at - T_MOEDA;
+    }
+  }
+  return {jogo, nome: h.nome ?? NOME_JOGO_HUD[jogo] ?? '', vivas: Math.max(0, vivas), valor, eliminadas: elim, pulsoValor, pulsoVivas};
+};
+
+// zonas proibidas para balões durante a vida de um overlay
+const durasDe = (c: CenaJogos, over: OverJogos[], o: {at: number; dur: number}, lay: LayoutJ | null): Caixa[] => {
+  const r: Caixa[] = temHudJ(c) ? [...ZONAS_HUD_J] : [];
+  if (over.some((q) => q.tipo === 'contador' && cruza(q, o))) r.push(ZONA_CONTADOR);
+  if (over.some((q) => q.tipo === 'elimina' && cruza({at: q.at, dur: Math.max(q.dur, DUR_PLACA)}, o))) r.push(ZONA_PLACA);
+  if (lay?.zonas) r.push(...lay.zonas);
+  if (c.cap && c.visual?.tipo !== 'titulo' && o.at < Math.min(84, Number(c.dur) || 0)) r.push(ZONA_CAPITULO_J);
+  return r;
+};
+const moles = (over: OverJogos[], o: {at: number; dur: number}): Caixa[] => {
+  const r: Caixa[] = [];
+  if (over.some((q) => q.tipo === 'meme' && cruza(q, o))) r.push(ZONA_MEME_J);
+  if (over.some((q) => (q.tipo === 'selo' || q.tipo === 'inscrito') && cruza(q, o))) r.push(ZONA_SELO_J);
+  return r;
+};
+
+// caixa final de um balão (fixa durante o balão inteiro); também usada pelas varreduras de teste
+export const caixaFalaCenaJ = (c: CenaJogos, idx: number, over: OverJogos[], o: OverJogos & {tipo: 'fala' | 'pensa'}): CaixaBalao => {
+  const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+  const seed = idx * 1.37 + 0.5;
+  const fr = Math.min(o.at + 20, dur - 1);
+  const l = calcLayoutJ(c, over, fr, dur, seed);
+  const tam = tamanhoFala(o.texto, o.tipo === 'pensa');
+  const anc = l?.anc[o.ia] ?? null;
+  return caixaBalao(anc, tam.w, tam.h, moles(over, o), o.tipo === 'pensa' ? 110 : 66, durasDe(c, over, o, l));
+};
+
+// grupos de eliminação (quem cai junto ganha uma placa só)
+const gruposElim = (over: OverJogos[]): {at: number; dur: number; ias: string[]; motivo: string | null}[] => {
+  const els = over.filter((o): o is OverEliminaJ => o.tipo === 'elimina').sort((a, b) => a.at - b.at);
+  const g: {at: number; dur: number; ias: string[]; motivo: string | null}[] = [];
+  for (const e of els) {
+    const ult = g[g.length - 1];
+    if (ult && e.at - ult.at <= 24) {
+      ult.ias.push(e.ia);
+      ult.dur = Math.max(ult.dur, e.at + e.dur - ult.at);
+      if (!ult.motivo && e.motivo) ult.motivo = e.motivo;
+    } else g.push({at: e.at, dur: e.dur, ias: [e.ia], motivo: e.motivo ?? null});
+  }
+  return g;
+};
+
+type PropsCena = {c: CenaJogos; idx: number};
+
+const CenaView: React.FC<PropsCena & {pre: number; pos: number; entra: TipoTransJ | null; sai: TipoTransJ | null}> = ({pre, pos, entra, sai, ...p}) => {
+  const g = useCurrentFrame();
+  const dur = Math.max(1, Math.round(Number(p.c.dur) || 1));
+  const f = g - pre;
+  let estilo: EstiloTransJ = {};
+  if (entra && f < MEIA_TRANS_J) estilo = estiloEntraJ(entra, (f + MEIA_TRANS_J) / DUR_TRANS_J);
+  else if (sai && pos > 0 && f >= dur - MEIA_TRANS_J) estilo = estiloSaiJ(sai, (f - (dur - MEIA_TRANS_J)) / DUR_TRANS_J);
+  return <CenaConteudoJ {...p} f={f} desloc={pre} estilo={estilo} />;
+};
+
+// conteúdo da cena como função pura do quadro (semMeme: só para testes fora do Remotion)
+export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; desloc?: number; estilo?: EstiloTransJ}> = ({c, idx, f, semMeme, desloc = 0, estilo}) => {
+  const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+  const over = useMemo(() => normalizaJ(c.over, dur), [c.over, dur]);
+  const v = c.visual;
+  const seed = idx * 1.37 + 0.5;
+  const pre = `j${idx}`;
+  const lay = calcLayoutJ(c, over, f, dur, seed);
+  const tremor = tremorCenaJ(over, f);
+  const kick = lay ? 1 : TELAS.includes(v?.tipo ?? '') && v?.tipo !== 'titulo' ? 1 : zKick([], f);
+  const temHud = temHudJ(c);
+  const hud = hudAgora(c, over, f);
+  const grupos = gruposElim(over);
+  const caindo = over.some((o) => o.tipo === 'elimina' && f >= o.at + T_MOEDA - 6 && f < o.at + T_MOEDA + 26);
+  const ctx: CtxCena = {valor: hud.valor, caindo, pre};
+
+  // ---------- visual ----------
+  let visual: React.ReactNode = null;
+  if (v?.tipo === 'batatinha' && lay) visual = <BatatinhaView v={v} lay={lay} over={over} f={f} ctx={ctx} />;
+  else if (v?.tipo === 'biscoito' && lay) visual = <BiscoitoView v={v} lay={lay} over={over} f={f} dur={dur} />;
+  else if (v?.tipo === 'cabo' && lay) visual = <CaboView v={v} lay={lay} over={over} f={f} dur={dur} ctx={ctx} />;
+  else if (v?.tipo === 'gude' && lay) visual = <GudeView v={v} lay={lay} over={over} f={f} dur={dur} ctx={ctx} />;
+  else if (v?.tipo === 'ponte' && lay) visual = <PonteView v={v} lay={lay} over={over} f={f} dur={dur} ctx={ctx} />;
+  else if (v?.tipo === 'final' && lay) visual = <FinalView v={v} lay={lay} over={over} f={f} dur={dur} />;
+  else if (v?.tipo === 'close' && lay) visual = <CloseView v={v} lay={lay} f={f} ctx={ctx} />;
+  else if (v?.tipo === 'titulo') visual = <TituloView v={v} f={f} dur={dur} seed={seed} pre={pre} />;
+  else if (v?.tipo === 'placar') visual = <PlacarView v={v} f={f} dur={dur} seed={seed} over={over} />;
+  else if (v?.tipo === 'elenco') visual = <ElencoView v={v} f={f} dur={dur} seed={seed} over={over} />;
+  else if (v?.tipo === 'cofrinho') visual = <CofrinhoView v={v} f={f} dur={dur} seed={seed} over={over} />;
+
+  const camadas: React.ReactNode[] = [];
+  const textos: Caixa[] = [];
+  const falando = new Set<string>();
+  over.forEach((o, i) => {
+    if (!ativo(o, f)) return;
+    const d = f - o.at;
+    const k = `o${i}`;
+    if (o.tipo === 'efeito') camadas.push(<EfeitoJ key={k} nome={o.nome} d={d} dur={o.dur} />);
+    else if (o.tipo === 'fala' || o.tipo === 'pensa') {
+      const caixa = caixaFalaCenaJ(c, idx, over, o);
+      const anc = lay?.anc[o.ia] ?? calcLayoutJ(c, over, Math.min(o.at + 20, dur - 1), dur, seed)?.anc[o.ia] ?? null;
+      textos.push({left: caixa.left, top: caixa.top - 50, width: caixa.width, height: caixa.height + 50});
+      falando.add(o.ia);
+      camadas.push(
+        o.tipo === 'fala' ? <BalaoFala key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} /> : <BalaoPensa key={k} ia={o.ia} texto={o.texto} d={d} dur={o.dur} caixa={caixa} anc={anc} />,
+      );
+    }
+  });
+
+  const destaques: React.ReactNode[] = [];
+  over.forEach((o, i) => {
+    if (!ativo(o, f)) return;
+    const d = f - o.at;
+    if (o.tipo === 'segredo') destaques.push(<Segredo key={`d${i}`} texto={o.texto} d={d} dur={o.dur} />);
+    else if (o.tipo === 'numero') destaques.push(<Numero key={`d${i}`} texto={o.texto} sub={o.sub} d={d} dur={o.dur} />);
+  });
+  // eliminação: moedas saindo de quem caiu até o cofrinho do HUD + a placa do Inspetor
+  over.forEach((o, i) => {
+    if (o.tipo !== 'elimina') return;
+    const d = f - o.at - 12;
+    if (d < 0 || d > 46) return;
+    const l0 = calcLayoutJ(c, over, Math.min(o.at + 4, dur - 1), dur, seed);
+    destaques.push(<MoedasVoando key={`m${i}`} de={pontoDe(l0, o.ia)} d={d} />);
+  });
+  grupos.forEach((gq, i) => {
+    const d = f - gq.at;
+    if (d < 0 || d >= Math.max(gq.dur, DUR_PLACA)) return;
+    destaques.push(<PlacaInspetor key={`p${i}`} ias={gq.ias} motivo={gq.motivo} d={d} dur={gq.dur} />);
+  });
+
+  const topo: React.ReactNode[] = [];
+  over.forEach((o, i) => {
+    if (o.tipo === 'meme' && !semMeme) {
+      topo.push(
+        <Sequence key={`m${i}`} from={o.at + desloc} durationInFrames={o.dur} layout="none">
+          {ativo(o, f) ? <Meme id={o.id} info={o.info} d={f - o.at} dur={o.dur} caixa={ZONA_MEME_J} /> : null}
+        </Sequence>,
+      );
+    } else if (o.tipo === 'selo' && ativo(o, f)) topo.push(<Selo key={`s${i}`} texto={o.texto} cor={o.cor} d={f - o.at} dur={o.dur} caixa={ZONA_SELO_J} />);
+    else if (o.tipo === 'inscrito' && ativo(o, f)) topo.push(<SeloInscrito key={`i${i}`} nome={o.nome} texto={o.texto} d={f - o.at} dur={o.dur} caixa={ZONA_SELO_J} />);
+    else if (o.tipo === 'narra' && ativo(o, f)) topo.push(<Narra key={`n${i}`} d={f - o.at} dur={o.dur} />);
+  });
+  // contador: só o último que começou fica na tela (até o fim da cena)
+  const cont = over.filter((o) => o.tipo === 'contador' && f >= o.at).sort((a, b) => b.at - a.at)[0];
+  if (cont && cont.tipo === 'contador') topo.push(<Contador key="cont" texto={cont.texto} valor={cont.valor} d={f - cont.at} dur={dur - cont.at} />);
+
+  const capAtivo = !!c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur);
+  const zonasHud = temHud ? ZONAS_HUD_J : [];
+  const rotEvitar = [...zonasHud, ...textos, ...(capAtivo ? [ZONA_CAPITULO_J] : []), ...(cont ? [ZONA_CONTADOR] : [])];
+  const fa = over.find((o) => (o.tipo === 'fala' || o.tipo === 'pensa') && ativo(o, f));
+  const destaqueHud = fa && (fa.tipo === 'fala' || fa.tipo === 'pensa') ? fa.ia : null;
+  const jogoN = c.jogo ?? c.hud?.jogo ?? 0;
+
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', ...estilo?.fora}}>
+      <AbsoluteFill style={{background: '#2a1240', ...estilo?.dentro}}>
+        <AbsoluteFill style={{transform: `translate(${tremor.x}px, ${tremor.y}px) scale(${kick})`}}>{visual}</AbsoluteFill>
+        {lay?.rotulos?.length ? <Rotulos lista={lay.rotulos.filter((r) => !falando.has(r.id))} evitar={rotEvitar} fs={v?.tipo === 'batatinha' ? 30 : 34} /> : null}
+        {camadas}
+        {destaques}
+        {topo}
+        {capAtivo && c.cap ? <FaixaCapitulo texto={c.cap} rotulo={jogoN > 0 ? (jogoN === 6 ? 'A FINAL' : `JOGO ${jogoN}`) : 'OS JOGOS DA INFÂNCIA'} d={f} dur={Math.min(84, dur)} /> : null}
+      </AbsoluteFill>
+      {temHud ? (
+        <Hud
+          frame={f} jogo={Math.max(1, hud.jogo)} nomeJogo={hud.nome} vivas={hud.vivas} valor={hud.valor} ids={IDS_JOGOS} eliminadas={hud.eliminadas} destaque={destaqueHud}
+          pulsoValor={hud.pulsoValor} pulsoVivas={hud.pulsoVivas}
+        />
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+export const escolheTransJ = (a: CenaJogos, b: CenaJogos, i: number): TipoTransJ => {
+  const ta = a.visual?.tipo;
+  const tb = b.visual?.tipo;
+  const ent = b.entrada;
+  if (ent === 'giz' || ent === 'giz_esq' || ent === 'zoom' || ent === 'bandeirinha' || ent === 'moeda') return ent;
+  if (ta === 'cofrinho' || tb === 'cofrinho') return 'moeda';
+  if (tb === 'titulo' || ta === 'titulo' || tb === 'placar' || tb === 'elenco' || ta === 'elenco') return 'zoom';
+  const ja = a.jogo ?? a.hud?.jogo;
+  const jb = b.jogo ?? b.hud?.jogo;
+  if (ja !== undefined && jb !== undefined && ja !== jb) return 'bandeirinha';
+  return (['giz', 'zoom', 'giz_esq'] as TipoTransJ[])[i % 3];
+};
+
+const TransView: React.FC<{tipo: TipoTransJ}> = ({tipo}) => {
+  const f = useCurrentFrame();
+  return <TransicaoJ tipo={tipo} d={f} />;
+};
+
+export const JogosVideo: React.FC<JogosProps> = ({tl}) => {
+  const [h] = useState(() => delayRender('fontes jogos'));
+  useEffect(() => {
+    fontsReady.then(() => continueRender(h));
+  }, [h]);
+  const cenas = useMemo(() => (Array.isArray(tl?.cenas) ? tl.cenas.filter((c) => c && c.visual) : []), [tl]);
+  if (!tl || !cenas.length) {
+    return (
+      <AbsoluteFill style={{background: '#2a1240', alignItems: 'center', justifyContent: 'center', color: '#fff6e0', fontFamily: 'Poppins, sans-serif', fontSize: 30, fontWeight: 800}}>
+        Aguardando timeline_jogos.json
+      </AbsoluteFill>
+    );
+  }
+  const inicios: number[] = [];
+  let cursor = 0;
+  for (const c of cenas) {
+    inicios.push(cursor);
+    cursor += Math.max(1, Math.round(Number(c.dur) || 1));
+  }
+  return (
+    <AbsoluteFill style={{background: '#2a1240'}}>
+      {cenas.map((c, i) => {
+        const pre = i > 0 ? Math.min(MEIA_TRANS_J, inicios[i]) : 0;
+        const pos = i < cenas.length - 1 ? MEIA_TRANS_J : 0;
+        const dur = Math.max(1, Math.round(Number(c.dur) || 1));
+        return (
+          <Sequence key={`${c.id || 'cena'}_${i}`} from={inicios[i] - pre} durationInFrames={dur + pre + pos}>
+            <CenaView c={c} idx={i} pre={pre} pos={pos} entra={i > 0 ? escolheTransJ(cenas[i - 1], c, i) : null} sai={i < cenas.length - 1 ? escolheTransJ(c, cenas[i + 1], i + 1) : null} />
+          </Sequence>
+        );
+      })}
+      {cenas.map((c, i) =>
+        i > 0 ? (
+          <Sequence key={`tr_${i}`} from={Math.max(0, inicios[i] - MEIA_TRANS_J)} durationInFrames={DUR_TRANS_J}>
+            <TransView tipo={escolheTransJ(cenas[i - 1], c, i)} />
+          </Sequence>
+        ) : null,
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// sanidade para testes: nenhuma área de balão cruza o HUD
+export const balaoCruzaHud = (cx: CaixaBalao) => ZONAS_HUD_J.some((z) => sobrepoe(areaBalao(cx), z));

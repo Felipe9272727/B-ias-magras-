@@ -266,6 +266,7 @@ export type OptCam = {
   passeio?: number;
   cy?: number;
   posEm?: (id: string, fr: number) => {x: number; chao: number; altura: number} | null;
+  falas?: boolean; // false: a cena já mandou os eventos de fala (com zoom sem cortar cabeça) em `extras`
 };
 
 // alvo da câmera para alguém (cabeça um pouco acima do centro: sobra espaço para o balão em cima)
@@ -278,7 +279,7 @@ export const camJogo = (o: OptCam): Cam => {
   const pos = (id: string, fr: number) => (o.posEm ? o.posEm(id, fr) : atores.find((a) => a.id === id) ?? null);
   const ev: EventoFoco[] = [...(o.extras ?? [])];
   for (const q of over) {
-    if (q.tipo === 'fala' || q.tipo === 'pensa') {
+    if ((q.tipo === 'fala' || q.tipo === 'pensa') && o.falas !== false) {
       const p = pos(q.ia, Math.min(q.at + 12, dur - 1));
       if (p) ev.push({at: q.at, dur: q.dur, alvo: focoEm(p, o.alvoTela, o.zMax)});
     }

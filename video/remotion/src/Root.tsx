@@ -7,6 +7,7 @@ import {AU8Video, calcAU8} from './au8/AU8Video';
 import {ParedaoVideo, calcParedao} from './paredao/ParedaoVideo';
 import {PoraoTeste} from './porao/PoraoTeste';
 import {PoraoVideo, calcPorao, calcPoraoExemplo} from './porao/PoraoVideo';
+import {JogosVideo, calcJogos, calcJogosExemplo} from './jogos/JogosVideo';
 import {PokemonVideo, calcPokemon} from './pokemon/PokemonVideo';
 import {ShortAU7, calcShortAU7} from './au7/ShortAU7';
 import {ShortPokemon, calcShortPokemon} from './pokemon/ShortPokemon';
@@ -331,6 +332,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="PoraoTeste" component={PoraoTeste} durationInFrames={240} fps={30} width={1920} height={1080} />
       <Composition id="PoraoVideo" component={PoraoVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcPorao} />
       <Composition id="PoraoExemplo" component={PoraoVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcPoraoExemplo} />
+      <Composition id="JogosVideo" component={JogosVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcJogos} />
+      <Composition id="JogosExemplo" component={JogosVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcJogosExemplo} />
       <Composition id="ZumbiVideo" component={ZumbiVideo} durationInFrames={300} fps={30} width={1920} height={1080} defaultProps={{tl: null}} calculateMetadata={calcZumbi} />
       <Composition id="TesteSala" component={TesteSala} durationInFrames={30} fps={30} width={1920} height={1080} defaultProps={{sala: undefined}} />
       <Composition id="TesteMira" component={TesteMira} durationInFrames={90} fps={30} width={1920} height={1080} />
