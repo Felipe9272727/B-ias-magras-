@@ -622,7 +622,7 @@ EXTRAS = [
        corta('ember', 27, 'Vou acelerar um pouco agora, três passos')),
     _X('j1_r2b', 'j1_r2', 1, bat(posicoes(1), posicoes(2), 2, musica=MUSICA[2], pisca=True),
        _N('A música durou quatro de novo. Ninguém caiu.'),
-       ['numero', '6 FORAM DE 3', 'e a música aguentou 4'], ['meme', 'cat-ok-thumbs-up']),
+       ['numero', '6 FORAM DE 3', 'e a música aguentou 4'], ['meme', 'happy-dance']),
     _X('j1_r3', 'j1_r2b', 1, close(['glm', 'mimo'], 'batatinha'),
        _N('Rodada três. E duas leram a música do mesmo jeito:'),
        corta('glm', 36, 'Vou de três passos. A música anda generosa, mas sem exagero.'),
