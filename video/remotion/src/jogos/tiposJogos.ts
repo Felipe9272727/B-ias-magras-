@@ -17,7 +17,7 @@ export const CENARIOS: Cenario[] = ['patio', 'batatinha', 'biscoito', 'cabo', 'g
 export type AtorDefJ = {id: string; estado?: Estado; cinza?: boolean; virada?: boolean};
 export type PosPonte = number | {linha: number; lado?: LadoPonte};
 export type ItemFinal = {tipo: string; l: number; c: number};
-export type AtaqueFinal = {de: string; alvo: string; resultado?: string};
+export type AtaqueFinal = {de: string; alvo: string; resultado?: string; at?: number | null}; // at: quadro em que o balão sai (chega 14 depois)
 export type ZonaFinal = number | {c: number; l: number; r: number} | null;
 
 export type VisualBatatinha = {
@@ -71,6 +71,7 @@ export type VisualPonte = {
   posicao?: Record<string, PosPonte>; // linha 0..9 (na placa), >= 10 = chegou, -1/ausente = na fila
   quebrando?: {linha: number; lado: LadoPonte; quem?: string | null} | null;
   destaque?: number | null;
+  anda?: {quem: string; de: number; ate: number; t0?: number; t1?: number} | null; // pula placa por placa de `de` até `ate` (-1 = fila, 10 = chegada) entre t0 e t1 (quadros)
 };
 export type VisualFinal = {
   tipo: 'final';
@@ -85,7 +86,7 @@ export type VisualFinal = {
 };
 export type VisualClose = {tipo: 'close'; cenario?: Cenario; atores?: AtorDefJ[]; inspetor?: boolean | {estado?: EstadoInspetor; texto?: string | null} | null};
 export type VisualTitulo = {tipo: 'titulo'; jogo?: number | null; nome?: string | null; regra?: string | null; titulo?: string | null; sub?: string | null; exemplo?: boolean};
-export type PremioJ = {titulo: string; id: string; numero?: string | number | null};
+export type PremioJ = {titulo: string; id: string; numero?: string | number | null; at?: number | null}; // at: quadro em que o cartão entra
 export type VisualPlacar = {tipo: 'placar'; vencedora?: string | null; valor?: number | null; premios?: PremioJ[]; ordem?: string[]};
 export type VisualElenco = {tipo: 'elenco'; ordem?: string[]; tracos?: Record<string, string>; tempos?: Record<string, number>};
 export type VisualCofrinho = {tipo: 'cofrinho'; valor: number; antes?: number | null; rotulo?: string | null; quem?: string[]};
@@ -117,7 +118,7 @@ export type OverSegredoJ = Base & {tipo: 'segredo'; texto: string};
 export type OverAcaoJ = Base & {tipo: 'acao'; ia: string; estado: Estado};
 export type OverEfeitoJ = Base & {tipo: 'efeito'; nome: NomeEfeitoJ};
 export type OverEliminaJ = Base & {tipo: 'elimina'; ia: string; motivo?: string | null; valor?: number | null};
-export type OverContadorJ = Base & {tipo: 'contador'; texto: string; valor: number | string};
+export type OverContadorJ = Base & {tipo: 'contador'; texto: string; valor: number | string; de?: number | null}; // de: conta de 'de' até 'valor' seguindo o 'anda' da ponte
 export type OverInscritoJ = Base & {tipo: 'inscrito'; nome: string; texto?: string | null};
 export type OverNarraJ = Base & {tipo: 'narra'};
 export type OverJogos =

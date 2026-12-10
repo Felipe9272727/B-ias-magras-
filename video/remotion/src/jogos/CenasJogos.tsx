@@ -130,7 +130,20 @@ export const layoutBatatinha = (v: VisualBatatinha, over: OverJogos[], f: number
         const b = baseEm(id, 0);
         return {x: b.x, y: b.chao - b.altura * 0.6, z: 1.55};
       })
-    : [{x: 820, y: 620, z: 1.12}, {x: 1180, y: 640, z: 1.16}];
+    : (() => {
+        // sem foco: enquadra todas as que estão na pista (sem cortar cabeça), com passeio leve de um lado ao outro
+        const xs = bases.map((b) => b.x);
+        const ys = bases.flatMap((b) => [b.chao - b.altura * 1.05, b.chao + 10]);
+        if (!xs.length) return [{x: 960, y: 600, z: 1.08}, {x: 1060, y: 620, z: 1.1}];
+        const x0 = Math.min(...xs) - 120;
+        const x1 = Math.max(...xs) + 120;
+        const y0 = Math.min(...ys);
+        const y1 = Math.max(...ys);
+        const z = clamp(Math.min(1920 / Math.max(1, x1 - x0 + 500), 1080 / Math.max(1, y1 - y0 + 300)), 1.02, 1.5);
+        const cx = (x0 + x1) / 2;
+        const cy = (y0 + y1) / 2;
+        return [{x: cx - 60, y: cy, z}, {x: cx + 60, y: cy, z: z * 1.04}];
+      })();
   const extras: EventoFoco[] = [];
   for (const o of over)
     if (o.tipo === 'efeito' && o.nome === 'vira') {
@@ -428,6 +441,23 @@ const tempoQuebra = (v: VisualPonte, over: OverJogos[], dur: number): number | n
   return efeitoAt(over, 'quebra') ?? (quem ? elimDe(quem, over) : null) ?? Math.round(dur * 0.5);
 };
 
+// travessia animada (`anda`): linha fracionária no quadro f (fica parada ~55% do passo e pula no resto)
+export const linhaAnda = (v: VisualPonte, f: number, dur: number): number | null => {
+  const a = v.anda;
+  if (!a) return null;
+  const n = a.ate - a.de;
+  if (n <= 0) return a.ate;
+  const s = prog(f, a.t0 ?? 12, a.t1 ?? Math.round(dur * 0.85)) * n;
+  const i = Math.min(n - 1, Math.floor(s));
+  const fr = s >= n ? 1 : s - i;
+  return a.de + i + suave(clamp((fr - 0.55) / 0.45, 0, 1));
+};
+const pontoLinha = (placas: [EstadoPlaca, EstadoPlaca][], linha: number) => {
+  if (linha < 0) return {x: VAGAS_FILA_PONTE[0].x, y: VAGAS_FILA_PONTE[0].y};
+  if (linha >= PASSOS_PONTE) return {x: VAGAS_CHEGADA_PONTE[0].x, y: VAGAS_CHEGADA_PONTE[0].y};
+  return posPlaca(linha, ladoSeguro(placas, linha));
+};
+
 export const layoutPonte = (v: VisualPonte, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
   const placas = v.placas && v.placas.length ? v.placas : PLACAS_PADRAO();
   const posicao = normalizaMapa(v.posicao);
@@ -482,9 +512,20 @@ export const layoutPonte = (v: VisualPonte, over: OverJogos[], f: number, dur: n
       }
       return {...a, dy, dx};
     }
+    const la = a.id === (v.anda ? idDe(v.anda.quem) : '') ? linhaAnda(v, f, dur) : null;
+    if (la !== null) {
+      const i = Math.floor(la);
+      const fr = la - i;
+      const p0 = pontoLinha(placas, i);
+      const p1 = pontoLinha(placas, i + 1);
+      const x = lerp(p0.x, p1.x, fr);
+      const y = lerp(p0.y, p1.y, fr);
+      return {...a, x, chao: y, dy: a.dy - Math.sin(Math.PI * fr) * 110, estado: (fr > 0.05 && fr < 0.95 ? 'susto' : a.estado) as Estado, olhar: 1};
+    }
     return a;
   });
   const naPonte = atores.filter((a) => {
+    if (v.anda && a.id === idDe(v.anda.quem)) return true;
     const l = linhaDe(a.id);
     return l && l.linha < PASSOS_PONTE;
   });
@@ -513,8 +554,16 @@ export const PonteView: React.FC<{v: VisualPonte; lay: LayoutJ; over: OverJogos[
     r[q.lado === 'esq' ? 0 : 1] = tq !== null && f >= tq ? 'quebrada' : 'intacta';
     return r;
   });
+  const la = linhaAnda(v, f, dur);
+  if (la !== null) {
+    // na travessia, o vidro só fica marcado como seguro depois que alguém pisou nele
+    const pisou = Math.floor(la + 0.02);
+    placas.forEach((p, i) => {
+      if (i > pisou) placas[i] = [p[0] === 'segura' ? 'intacta' : p[0], p[1] === 'segura' ? 'intacta' : p[1]];
+    });
+  }
   const quebrando = q && tq !== null && f >= tq ? {linha: q.linha, lado: q.lado, quadros: f - tq} : null;
-  const destaque = v.destaque ?? q?.linha ?? null;
+  const destaque = v.destaque ?? q?.linha ?? (la !== null ? clamp(Math.round(la), 0, PASSOS_PONTE - 1) : null);
   return (
     <Mundo cam={lay.cam}>
       <FundoPonte frame={f} placas={placas} quebrando={quebrando} destaque={destaque} />
@@ -559,7 +608,10 @@ const ALT_PINO = 190;
 const tempoAtaques = (v: VisualFinal, dur: number) => {
   const n = (v.ataques ?? []).length;
   const passo = n ? clamp((dur * 0.6) / n, 22, 54) : 0;
-  return (k: number) => 14 + k * passo;
+  return (k: number) => {
+    const t = v.ataques?.[k]?.at;
+    return typeof t === 'number' ? t : 14 + k * passo;
+  };
 };
 
 export const layoutFinal = (v: VisualFinal, over: OverJogos[], f: number, dur: number, seed: number): LayoutJ => {
@@ -749,7 +801,9 @@ export const layoutClose = (v: VisualClose, over: OverJogos[], f: number, dur: n
   const alt = lot ? ALT_CL * 0.92 : ALT_CL;
   const bases: BaseAtor[] = defs.map((d, i) => ({id: idDe(d.id), x: xs[i], chao: CHAO_CL, altura: alt, estado: d.estado, cinza: d.cinza, virada: d.virada}));
   const atores = animaAtores(bases, over, f, 'alcapao', 0.05);
-  const geral: Foco[] = (xs.length >= 2 ? xs.map((x) => ({x: lerp(960, x, 0.5), y: 560, z: 1.12})) : [{x: (xs[0] ?? 960) - 150, y: 560, z: 1.12}, {x: (xs[0] ?? 960) + 150, y: 560, z: 1.12}]);
+  const geral: Foco[] = xs.length >= 3 || temI
+    ? [{x: 960, y: 560, z: 1.0}, ...xs.map((x) => ({x: lerp(960, x, 0.35), y: 560, z: 1.06})), {x: 960, y: 560, z: 1.02}] // geral com todas inteiras entre os closes
+    : xs.length === 2 ? xs.map((x) => ({x: lerp(960, x, 0.5), y: 560, z: 1.12})) : [{x: (xs[0] ?? 960) - 150, y: 560, z: 1.12}, {x: (xs[0] ?? 960) + 150, y: 560, z: 1.12}];
   const cam = camJogo({atores, over, f, dur, seed, base: passeioEntre(geral, seed, 100), extras: eventosSemCorte(atores, over, dur, 820), cy: 580, falas: false});
   return {cam, atores, anc: ancoras(atores, cam), rotulos: rotulosDeJ(atores, cam)};
 };

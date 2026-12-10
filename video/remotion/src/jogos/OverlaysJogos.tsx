@@ -576,20 +576,21 @@ export const PlacaInspetor: React.FC<{ias: string[]; motivo?: string | null; d: 
 };
 
 // ---------- CONTADOR de piada recorrente (canto de baixo à esquerda, até o fim da cena) ----------
-export const Contador: React.FC<{texto: string; valor: number | string; d: number; dur: number}> = ({texto, valor, d, dur}) => {
+export const Contador: React.FC<{texto: string; valor: number | string; d: number; dur: number; passo?: number | null}> = ({texto, valor, d, dur, passo = null}) => {
   const p = pop(d, 12, 4.5);
   const sai = prog(d, dur - 6, dur);
   const num = typeof valor === 'number' ? valor : Number(valor);
   const anterior = Number.isFinite(num) ? String(num - 1) : '';
-  const vira = prog(d, 10, 22);
-  const mostra = vira < 0.5 && anterior !== '' && d < 22 ? anterior : String(valor);
+  // passo (0..1 dentro do degrau atual): o número vira a cada vidro; sem passo, vira uma vez na entrada
+  const vira = passo != null ? clamp(passo / 0.25, 0, 1) : prog(d, 10, 22);
+  const mostra = passo != null ? String(valor) : vira < 0.5 && anterior !== '' && d < 22 ? anterior : String(valor);
   const giro = Math.sin(Math.PI * vira) * 90;
   const c = ZONA_CONTADOR;
   return (
     <div style={{position: 'absolute', left: c.left, top: c.top, width: c.width, height: c.height, display: 'flex', alignItems: 'center', pointerEvents: 'none', transform: `translateY(${(1 - p) * 160 + sai * 160}px)`}}>
       <div style={{display: 'flex', alignItems: 'center', gap: 14, background: '#2f4f3f', border: `6px solid #8a5530`, outline: `4px solid ${TINTA}`, borderRadius: 12, padding: '6px 10px 6px 20px', boxShadow: '0 8px 0 rgba(0,0,0,0.45)', maxWidth: c.width - 12}}>
-        <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: 28, color: '#fff6e0', lineHeight: 1.1, maxWidth: 380}}>{texto}</div>
-        <div style={{minWidth: 74, height: 66, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: 56, color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
+        <div style={{fontFamily: FONTE, fontWeight: 800, fontSize: String(valor).length > 4 ? 24 : 28, color: '#fff6e0', lineHeight: 1.1, maxWidth: String(valor).length > 4 ? 270 : 380}}>{texto}</div>
+        <div style={{minWidth: 74, height: 66, borderRadius: 10, background: '#ffc93c', border: `5px solid ${TINTA}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE_T, fontSize: String(valor).length > 6 ? 44 : 56, whiteSpace: 'nowrap', color: '#24140a', transform: `rotateX(${giro}deg) scale(${1 + 0.3 * Math.sin(Math.PI * vira)})`, padding: '0 10px'}}>
           {mostra}
         </div>
       </div>

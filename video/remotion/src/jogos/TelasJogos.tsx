@@ -217,6 +217,9 @@ export const TituloView: React.FC<{v: VisualTitulo; f: number; dur: number; seed
             <div style={{marginTop: 20, fontFamily: FONTE_T, lineHeight: 1.02, letterSpacing: 3}}>
               <Giz texto={nome} f={f} t0={8} fs={fsNome} />
             </div>
+            {v.sub ? (
+              <div style={{marginTop: 6, fontFamily: FONTE_T, fontSize: 50, letterSpacing: 2, color: '#ffc93c', opacity: prog(f, tRegra - 8, tRegra - 2), transform: `rotate(-1.5deg) scale(${pop(f - tRegra + 8, 10)})`, transformOrigin: '0 50%'}}>“{v.sub.toUpperCase()}”</div>
+            ) : null}
             <svg width={700} height={26} style={{display: 'block', marginTop: 8, opacity: prog(f, tRegra - 6, tRegra)}}>
               <path d={`M6 14 Q200 ${4 + Math.sin(f / 9) * 2} 420 14 T694 12`} stroke="#ffc93c" strokeWidth={8} fill="none" strokeLinecap="round" strokeDasharray="900" strokeDashoffset={900 * (1 - prog(f, tRegra - 6, tRegra + 6))} />
             </svg>
@@ -361,9 +364,9 @@ export const CofrinhoView: React.FC<{v: VisualCofrinho; f: number; dur: number; 
       {quem.length ? (
         <div style={{position: 'absolute', left: 80, top: 330, display: 'flex', flexDirection: 'column', gap: 10, opacity: prog(f, 6, 14)}}>
           <div style={{fontFamily: FONTE, fontWeight: 900, fontSize: 26, color: '#fff6e0', WebkitTextStroke: `5px ${TINTA}`, paintOrder: 'stroke fill', letterSpacing: 2}}>QUEM PAGOU</div>
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 110px)', gap: 10}}>
+          <div style={{display: 'grid', gridTemplateColumns: 'repeat(3, 104px)', gap: 10}}>
             {quem.slice(0, 12).map((id, i) => (
-              <svg key={id} width={110} height={110} viewBox="0 0 96 96" style={{transform: `scale(${pop(f - 8 - i * 4, 10)})`}}>
+              <svg key={id} width={104} height={104} viewBox="0 0 96 96" style={{transform: `scale(${pop(f - 8 - i * 4, 10)})`}}>
                 <circle cx={48} cy={48} r={44} fill={corJogo(id)} stroke={TINTA} strokeWidth={5} />
                 <RostoJogo id={id} tam={82} x={7} y={7} estado="susto" frame={f} />
                 <path d="M62 62 L86 86 M86 62 L62 86" stroke={TINTA} strokeWidth={10} strokeLinecap="round" />
@@ -383,7 +386,9 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
   const premios = (v.premios ?? []).slice(0, 6);
   const fimNumero = over.filter((o) => o.tipo === 'numero').reduce((m, o) => Math.max(m, o.at + o.dur), 0);
   const tA0 = venc ? (premios.length ? Math.max(70, Math.round(dur * 0.4)) : dur) : 0;
-  const tA = premios.length && fimNumero > tA0 - 4 ? clamp(fimNumero + 4, tA0, Math.max(tA0, dur - 100)) : tA0;
+  const ats = premios.map((p) => p.at).filter((x): x is number => typeof x === 'number');
+  const tA1 = premios.length && fimNumero > tA0 - 4 ? clamp(fimNumero + 4, tA0, Math.max(tA0, dur - 100)) : tA0;
+  const tA = ats.length ? Math.max(0, Math.min(...ats) - 10) : tA1;
   const passo = premios.length ? clamp((dur - tA - 30) / premios.length, 16, 60) : 0;
   const cam = camFinal({x: 960, y: 560, z: 1.02}, f, dur, seed, {deriva: 0.06, passeio: 14});
   const dimB = premios.length ? prog(f, tA - 6, tA + 8) : 0;
@@ -437,7 +442,7 @@ export const PlacarView: React.FC<{v: VisualPlacar; f: number; dur: number; seed
             const PAD = 24;
             const larg = W - 2 * PAD - rosto - 26;
             return premios.map((pr, k) => {
-              const d = f - tA - 10 - k * passo;
+              const d = typeof pr.at === 'number' ? f - pr.at : f - tA - 10 - k * passo;
               const p = pop(d, 13, 4.5);
               const sai = prog(f, dur - 8, dur);
               const col = k % cols;

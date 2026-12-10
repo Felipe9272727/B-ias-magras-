@@ -12,7 +12,7 @@ import {fontsReady} from '../fonts';
 import {zKick} from '../porao/AtoresPorao';
 import {
   BatatinhaView, BiscoitoView, CaboView, CloseView, CtxCena, FinalView, GudeView, layoutBatatinha, layoutBiscoito, layoutCabo, layoutClose, layoutFinal, layoutGude, LayoutJ,
-  layoutPonte, pontoDe, PonteView,
+  layoutPonte, linhaAnda, pontoDe, PonteView,
 } from './CenasJogos';
 import {DUR_TRANS_J, EfeitoJ, estiloEntraJ, EstiloTransJ, estiloSaiJ, MEIA_TRANS_J, TipoTransJ, TransicaoJ, tremorCenaJ} from './EfeitosJogos';
 import {IDS_JOGOS} from './elenco';
@@ -75,7 +75,7 @@ export const calcLayoutJ = (c: CenaJogos, over: OverJogos[], f: number, dur: num
 const ativo = (o: OverJogos, f: number) => f >= o.at && f < o.at + o.dur;
 const cruza = (a: {at: number; dur: number}, b: {at: number; dur: number}) => a.at < b.at + b.dur && b.at < a.at + a.dur;
 
-export const temHudJ = (c: CenaJogos) => !!c.hud && !c.hud.esconder && !TELAS.includes(c.visual?.tipo ?? '');
+export const temHudJ = (c: CenaJogos) => !!c.hud && !c.hud.esconder && (c.hud.jogo ?? c.jogo ?? 0) > 0 && !TELAS.includes(c.visual?.tipo ?? '');
 
 // ---------- HUD no quadro (eliminações da cena atualizam vivas, rostos e o prêmio) ----------
 const T_ELIM = 10; // quadros depois do `elimina` em que a pessoa sai das VIVAS
@@ -137,7 +137,7 @@ const gruposElim = (over: OverJogos[]): {at: number; dur: number; ias: string[];
   const g: {at: number; dur: number; ias: string[]; motivo: string | null}[] = [];
   for (const e of els) {
     const ult = g[g.length - 1];
-    if (ult && e.at - ult.at <= 24) {
+    if (ult && e.at - ult.at <= 40) {
       ult.ias.push(e.ia);
       ult.dur = Math.max(ult.dur, e.at + e.dur - ult.at);
       if (!ult.motivo && e.motivo) ult.motivo = e.motivo;
@@ -242,7 +242,17 @@ export const CenaConteudoJ: React.FC<PropsCena & {f: number; semMeme?: boolean; 
   });
   // contador: só o último que começou fica na tela (até o fim da cena)
   const cont = over.filter((o) => o.tipo === 'contador' && f >= o.at).sort((a, b) => b.at - a.at)[0];
-  if (cont && cont.tipo === 'contador') topo.push(<Contador key="cont" texto={cont.texto} valor={cont.valor} d={f - cont.at} dur={dur - cont.at} />);
+  if (cont && cont.tipo === 'contador') {
+    let valor = cont.valor;
+    let passo: number | null = null;
+    const v = c.visual;
+    if (cont.de != null && typeof valor === 'number' && v?.tipo === 'ponte' && v.anda) {
+      const linha = linhaAnda(v, f, dur) ?? -1; // -1 = fila, 0..9 = vidros
+      valor = Math.max(cont.de, Math.min(valor, Math.floor(linha) + 1));
+      passo = linha - Math.floor(linha);
+    }
+    topo.push(<Contador key="cont" texto={cont.texto} valor={valor} d={f - cont.at} dur={dur - cont.at} passo={passo} />);
+  }
 
   const capAtivo = !!c.cap && v?.tipo !== 'titulo' && f < Math.min(84, dur);
   const zonasHud = temHud ? ZONAS_HUD_J : [];

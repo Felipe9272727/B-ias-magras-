@@ -77,7 +77,7 @@ export const FundoGude: React.FC<PropsGude> = ({frame}) => {
         <path d="M600 420 q40 -30 90 -6 q40 20 90 -12" stroke="#ec4899" strokeWidth={8} fill="none" strokeLinecap="round" opacity={0.8} />
         <text x={860} y={330} fontFamily={FONTE_T} fontSize={40} fill="#ffc93c" opacity={0.85} transform="rotate(-8 860 330)">FECHADO</text>
         <rect x={680} y={196} width={220} height={52} rx={6} fill="#e2403a" stroke={TINTA} strokeWidth={5} />
-        <text x={790} y={236} fontFamily={FONTE_T} fontSize={42} textAnchor="middle" fill="#fff4d6" letterSpacing={4}>CANT NA</text>
+        <text x={790} y={236} fontFamily={FONTE_T} fontSize={42} textAnchor="middle" fill="#fff4d6" letterSpacing={4}>CANTINA</text>
         <rect x={700} y={444} width={180} height={18} fill="#3a3f47" stroke={TINTA} strokeWidth={3} />
         <rect x={770} y={448} width={40} height={30} rx={4} fill="#c99a3b" stroke={TINTA} strokeWidth={3} />
         {/* cardápio velho */}

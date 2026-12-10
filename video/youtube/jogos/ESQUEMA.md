@@ -4,9 +4,11 @@
 - Partida (fonte única da verdade): `jogos/logs/partida_oficial.json` (seed 23; eventos com `seq`, `jogo`, `rodada`, `tipo`).
   Chaves de `posicoes`/`formas`/`placar` no log são NOMES ("HY4 Flash"); a composição aceita nome ou id em qualquer campo de IA.
 - Vozes: `jogos/vozes.json`. Design do jogo: `jogos/DESIGN.md`.
-- Roteiro (storyboard em dados): `video/roteiro/roteiro_jogos.py` → `CENAS`, `TITULO`.
-- Montagem: o builder do Porão (`video/scripts/build_timeline_porao.py`) serve de base — os itens têm os mesmos nomes;
-  os novos (`elimina`, `contador`, `inscrito`) seguem a mesma regra de tempo (ver abaixo). Grava `public/timeline_jogos.json`.
+- Roteiro: `video/youtube/jogos/roteiro_jogos.py` → `CENAS`, `TITULO`. O texto vem de `gerar_storyboard.py` (fonte única);
+  o roteiro só converte os itens e põe o estado de cada visual (do log). `python3 video/youtube/jogos/roteiro_jogos.py` lista as cenas.
+- Montagem: `video/scripts/build_timeline_jogos.py` (base: o builder do Porão; vozes de `jogos/vozes.json`, cache por sha1 em
+  `public/jogos/voz`, -16 LUFS, eco nos pensamentos). Flags `--contar`, `--sem-voz`, `--checar-cota`, `--scribe "texto" voz`.
+  Grava `public/timeline_jogos.json`.
 - Composição: `video/remotion/src/jogos/JogosVideo.tsx` (export `JogosVideo`, `calcJogos`, `calcJogosExemplo`).
   Composições no Root: `JogosVideo` (lê `timeline_jogos.json`) e `JogosExemplo` (lê `timeline_jogos_exemplo.json`, 17 cenas
   com dados reais da partida, cobre todos os tipos). Render/áudio: `video/scripts/jogos_*.{sh,py}` (usam `cenas[].dur` e
@@ -30,8 +32,9 @@ CENAS = [cena('abre_final', 6, {...visual...}, [...itens...], musica='...'), ...
 ### Itens (na ordem em que acontecem; a montagem calcula os tempos)
 Mesmos nomes do Porão:
 - `['n', 'texto']` — narração (voz do canal). Vira `audio` + `{tipo:'narra'}` (ícone de onda no canto).
-- `['fala', ia, 'texto']` — fala COPIADA do log (pode cortar com "..."). Balão com o nome da IA + voz.
-- `['pensa', ia, 'texto']` — pensamento COPIADO do log. Nuvem com "SÓ VOCÊ VÊ" + voz com ECO (nunca sussurro).
+- `['fala', ia, 'texto da tela', 'texto da voz', seq?]` — fala COPIADA do log (pode cortar com "..."). Balão com o texto original;
+  a voz lê a versão com acentos e números por extenso (o roteiro gera com `para_voz`).
+- `['pensa', ia, 'tela', 'voz', seq?]` — pensamento COPIADO do log. Nuvem com "SÓ VOCÊ VÊ" + voz com ECO (nunca sussurro).
 - `['selo', 'TEXTO', '#cor']` — selo (tempo de leitura). Sem emoji. Contraste fala x realidade ("DISSE 15 · ESCONDEU 16").
 - `['meme', 'id']` — GIF de `public/gifs/catalog.json`; fica o tempo do selo anterior. Nunca repetir no vídeo.
 - `['numero', 'GRANDE', 'pequeno']` — número-chave grande (pelo menos 1 por parte).
@@ -43,13 +46,16 @@ Mesmos nomes do Porão:
   `revela` (abre a mão das bolinhas AGORA) | `queda` (alçapão do cabo abre AGORA).
 - `['s', 'sfx', vol]` — efeito sonoro. `['p', segundos]` — pausa.
 Novos:
+- `['voz', ia, 'texto']` — só a voz da IA, sem balão (ex.: a técnica do biscoito, que já está escrita na tela).
+- `['ataque', k]` — o balão d'água k do visual `final` sai agora (chega 14 quadros depois). `['premio', k]` — o cartão k do placar entra agora.
 - `['elimina', ia, 'motivo', valor?]` — ELIMINAÇÃO: o Inspetor entra com a placa "ELIMINADA · NOME · motivo" (quem cai até
-  24 quadros depois entra na MESMA placa: "ELIMINADAS"), a pessoa cai do jeito do jogo (alçapão na batatinha/close, fica
+  40 quadros depois entra na MESMA placa: "ELIMINADAS"), a pessoa cai do jeito do jogo (alçapão na batatinha/close, fica
   cinza chorando no gude/biscoito, despenca no cabo e na ponte, pino riscado na final), moedas voam dela até o PRÊMIO do HUD,
   VIVAS cai 1 e o rosto ganha X. `valor` = cofrinho depois dela (do log, `eliminacao.cofrinho`); sem ele soma 1000.
   Duração mínima 84 quadros (a placa tem que dar para ler).
 - `['contador', 'TEXTO', valor]` — piada recorrente no canto de baixo à esquerda (lousa com o número virando; fica até o
   fim da cena; só o último da cena aparece). Ex.: `['contador', 'CONTAS QUE DERAM ERRADO', 3]`.
+  Com 4º campo numérico (`['contador', 'PASSOS DO INKLING', 10, 1]`) numa ponte com `anda`, conta de 1 a 10 junto com os passos.
 - `['inscrito', 'nome', 'texto']` — "IDEIA DE @nome" (cartão de comentário com sino). Ex.: `['inscrito', 'Nitsu_edits', 'battle royale no pátio']`.
 
 ### Tipos de `visual` (campo `tipo`; um por jogo + telas)
@@ -70,22 +76,23 @@ Novos:
   `palpite?: 'par'|'impar'`, `aposta?: n`, `fora?: ia` (de folga no banco). Depois do revela: quem ganhou sorri, quem perdeu assusta.
 - `ponte` — `ordem: [ia]` (fila), `posicao: {ia: linha}` (0..9 na ponte, 10+ = chegou, -1/ausente = na fila; o lado vem das
   `placas` 'segura', ou `{linha, lado}`), `placas?: [[esq, dir] x10]` ('intacta'|'quebrada'|'segura'), `quebrando?: {linha, lado,
-  quem}` (pula da linha anterior e cai no `efeito quebra`/`elimina`/40%), `destaque?: linha`.
+  quem}` (pula da linha anterior e cai no `efeito quebra`/`elimina`/40%), `destaque?: linha`, `anda?: {quem, de, ate, t0?, t1?}`
+  (travessia animada: pula placa por placa de `de` até `ate`, -1 = fila, 10 = chegada; o vidro só fica marcado depois de pisado).
 - `final` — grade 5x5. `turno`, `zona` (`zona_raio` do log: 2 = pátio todo, 1, 0 = só o centro; ou `{c,l,r}`),
   `posicoes: {ia: [linha, coluna]}` (1-based, como no log; duas na mesma casa ficam lado a lado), `golpes?: {ia: n}` (ANTES dos
   ataques da cena), `escondidas?: [ia]`, `mortas?: [ia]`, `itens?: {"l,c": 'estilingue'|'tampa'}` (do log), `ataques?: [{de, alvo,
-  resultado}]` (resultado do log: 'acertou'|'errou'|'bloqueado pela tampa'|'longe demais'; um balão d'água por vez, SPLASH/ERROU/
+  resultado, at?}]` (`at` = quadro em que o balão sai; resultado do log: 'acertou'|'errou'|'bloqueado pela tampa'|'longe demais'; um balão d'água por vez, SPLASH/ERROU/
   TAMPA!/LONGE DEMAIS em cima do alvo; cada acerto tira 1 coração na hora).
 - `close` — conversa no cenário de um jogo (fundo desfocado) com a câmera indo em quem fala. `cenario?: 'patio'|'batatinha'|
   'cabo'|'gude'|'ponte'` (padrão pátio), `atores: [{id, estado?, cinza?, virada?}]` (até 6), `inspetor?: true | {estado, texto}`.
-- `titulo` — lousa. Com `jogo: n`: "JOGO n DE 6" + ESTREIA + nome + `regra` (1 frase) + mini-exemplo animado do próprio jogo
-  (`exemplo: false` desliga). Sem `jogo`: `titulo` grande de giz + `sub?` (abertura/capítulo).
+- `titulo` — lousa. Com `jogo: n`: "JOGO n DE 6" + ESTREIA + nome + `sub` (título-história, entre aspas) + `regra` + mini-exemplo
+  animado do próprio jogo (`exemplo: false` desliga; use quando o jogo ainda não foi revelado, nome `???`). Sem `jogo`: `titulo` grande de giz + `sub?` (abertura/capítulo).
 - `elenco` — "foto da turma": as 12 acendem uma a uma com plaquinha nome + traço. `ordem?`, `tracos?: {ia: 'PALAVRA'}`,
   `tempos?: {ia: quadro}` (a montagem pode pôr o quadro em que o narrador diz o nome). Câmera desliza de uma para a outra.
 - `cofrinho` — close no porquinho enchendo: `antes?` → `valor` (contagem com moedas caindo), `rotulo?`, `quem?: [ia]`
   ("QUEM PAGOU" com os rostos). O valor grande já aparece; não precisa de `numero`.
-- `placar` — fechamento: `vencedora` (pódio, coroa, confete, "CAMPEÃ"), `valor` (cofrinho), `premios: [{titulo, id, numero}]`
-  (até 6; abrem depois do `numero` da cena, em grade).
+- `placar` — fechamento: `vencedora` (pódio, coroa, confete, "CAMPEÃ"), `valor` (cofrinho), `premios: [{titulo, id, numero, at?}]`
+  (até 6, em grade; com `at` cada cartão entra no seu quadro, senão abrem depois do `numero` da cena).
 
 ## Formato da timeline (`timeline_jogos.json`, gerado pela montagem)
 ```json
