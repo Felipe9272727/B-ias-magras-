@@ -92,9 +92,10 @@ export const Selo: React.FC<{o: Over; c: Cena; t: number}> = ({o, c, t}) => {
   const alvo = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0];
   const vt = v.tipo === 'votos' && !!alvo;
   const col = vt ? slotX(ordemDe(v).indexOf(alvo)) : 0;
-  const livre = vt ? Math.max(col, 1920 - col) - 160 : 1340;
+  const mm = !vt && v.tipo !== 'duelo' ? c.over.find((m) => m.tipo === 'meme' && m.at < o.at + o.dur && m.at + m.dur > o.at) : undefined;
+  const livre = vt ? Math.max(col, 1920 - col) - 160 : mm ? 1330 : 1340;
   const tam = Math.min(88, (Math.min(1340, livre - 90) / larg(tx, 100, 0.47)) * 100);
-  const cx = vt ? (col > 960 ? (col - 130) / 2 : (col + 130 + 1920) / 2) : 960;
+  const cx = vt ? (col > 960 ? (col - 130) / 2 : (col + 130 + 1920) / 2) : mm ? (mm.lado === 'esq' ? 1205 : 715) : 960;
   const w = larg(tx, tam, 0.47) + 110;
   const k = prog(t, o.at, 7);
   return (

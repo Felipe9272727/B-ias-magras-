@@ -24,7 +24,7 @@ export type Visual = {
   passo?: number;
   abre?: boolean; // a cortina abre no começo da cena
   fecha?: boolean;
-  premios?: {titulo: string; ia: string; numero: string}[];
+  premios?: {titulo: string; ia: string; numero: string; estado?: Estado}[];
   esconde?: boolean; // não mostra a tarja "SÓ VOCÊ VÊ"
   fora?: string; // quem foi a mais votada (cinza)
   tempos?: number[];

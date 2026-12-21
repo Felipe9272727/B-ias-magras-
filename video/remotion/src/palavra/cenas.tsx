@@ -62,7 +62,7 @@ const camAlvo = (c: Cena, t: number, i: number): Cam => {
   if (!q) return {x: 960 + der.x, y: 540 + der.y, z: der.z};
   const k = ordemDe(v).indexOf(q);
   const r2 = c.over.some((o) => o.tipo === 'dica' && o.rodada === 2 && ativo(o, t));
-  return {x: slotX(k) + der.x, y: (r2 ? 652 : 585) + der.y, z: 1.56 + (der.z - 1) * 1.6};
+  return {x: slotX(k) + der.x, y: (r2 ? 630 : 580) + der.y, z: 1.5 + (der.z - 1) * 1.6};
 };
 export const camera = (c: Cena, t: number, i: number): Cam => {
   if (c.visual.tipo !== 'mesa') return {x: 960 + Math.sin(t / 90 + i) * 12, y: 540 + Math.cos(t / 110 + i) * 7, z: 1.005 + 0.035 * suave(t / Math.max(60, c.dur))};
@@ -380,7 +380,7 @@ export const PremiosView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}
           <g key={k} transform={`translate(${pos[k][0]} ${pos[k][1]}) rotate(${(rnd(k * 4) - 0.5) * 5}) scale(${kk * s})`}>
             <Papel d={recorteD(-236, -206, 472, 420, k + 2, 8)} cor="#fff4df" sombra={12} /><Fita x={0} y={-206} rot={-4} w={130} />
             {tl.map((l, j) => <Txt key={j} x={0} y={-150 + j * 42} tam={42} fonte={TITULO} cor="#c92f26">{l}</Txt>)}
-            <g transform="translate(-116 168) scale(0.56)"><Boneco id={p.ia} t={t + k * 7} estado="rindo" /></g>
+            <g transform="translate(-116 168) scale(0.56)"><Boneco id={p.ia} t={t + k * 7} estado={p.estado ?? 'rindo'} /></g>
             <Txt x={98} y={60} tam={Math.min(112, (210 / larg(p.numero.split('|')[0], 100, 0.5)) * 100)} fonte={TITULO} cor={cor(p.ia)} contorno={TINTA}>{p.numero.split('|')[0]}</Txt>
             <Txt x={98} y={110} tam={27}>{p.numero.split('|')[1] ?? ''}</Txt><Txt x={98} y={168} tam={48} fonte={TITULO}>{nome(p.ia)}</Txt>
           </g>

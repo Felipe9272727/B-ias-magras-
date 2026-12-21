@@ -156,9 +156,12 @@ def monta(cenas):
         t += 1.35 if vis.get('abre') else 0.35
         if vis.get('abre'):
             audio.append(dict(src=sfx('swoosh-air'), at=6, vol=0.45))
-        n_voto = 0
+        n_voto, voto_fim = 0, 0.0
         for it in c['itens']:
-            k, at = it[0], round(t * FPS)
+            k = it[0]
+            if vis['tipo'] == 'duelo' and k in ('fala', 'pensa'):  # no duelo o meme fica no meio: espera sair para abrir o balão
+                t = max([t] + [(o['at'] + o['dur']) / FPS for o in over if o['tipo'] == 'meme'])
+            at = round(t * FPS)
             op = it[-1] if isinstance(it[-1], dict) else {}
             if k == 'n':
                 src, d = tts(it[1], 'narrador')
@@ -170,8 +173,9 @@ def monta(cenas):
                 src, d = tts(it[3] if len(it) > 3 and it[3] else it[2], it[1], k == 'pensa')
                 if src:
                     audio.append(dict(src=src, at=at + 6, vol=1.0))
-                over.append(dict(tipo=k, at=at, dur=round((d + 0.7) * FPS), ia=it[1], texto=it[2]))
-                t += d + 0.95
+                rap = op.get('rapida')
+                over.append(dict(tipo=k, at=at, dur=round((d + (0.4 if rap else 0.7)) * FPS), ia=it[1], texto=it[2]))
+                t += d + (0.4 if rap else 0.95)
             elif k == 'dica':
                 src, d = tts(voz_dica(it), it[1])
                 seg = max(1.75 if op.get('palpite') else 1.2, d + 0.55)
@@ -213,14 +217,16 @@ def monta(cenas):
             elif k == 'votos':  # todas as cédulas restantes (ou n), uma a cada `passo` s
                 tot = len(vis['votos'])
                 q = it[1] if len(it) > 1 and it[1] else tot - n_voto
-                passo = it[2] if len(it) > 2 else 0.5
+                passo = it[2] if len(it) > 2 and not isinstance(it[2], dict) else 0.5
+                t = max(t, voto_fim)
                 for j in range(q):
                     a = round((t + j * passo) * FPS)
                     over.append(dict(tipo='voto', at=a, dur=0, k=n_voto))
                     audio.append(dict(src=sfx('pagina'), at=a, vol=0.4))
                     audio.append(dict(src=sfx('largar-item'), at=a + 14, vol=0.4))
                     n_voto += 1
-                t += q * passo + 0.45
+                voto_fim = t + q * passo + 0.2
+                t += 0.45 if op.get('solto') else q * passo + 0.45  # solto: a voz entra enquanto as cédulas caem
             elif k in ('palpite', 'vira', 'premio', 'passo'):
                 over.append(dict(tipo=k, at=at, dur=0, k=it[1]))
                 som = {'palpite': ('pop', 0.45), 'vira': ('pagina', 0.7), 'premio': ('tada' if it[1] == 99 else 'swish-triple', 0.4), 'passo': ('swoosh-fly', 0.4)}[k]
@@ -234,7 +240,7 @@ def monta(cenas):
                 raise SystemExit(f"{c['id']}: item desconhecido {k}")
             ult = k
         fim = max([o['at'] + o['dur'] for o in over], default=0)
-        d = max(50, round(t * FPS) + 8, fim + 6) + (24 if vis.get('fecha') else 0)
+        d = max(50, round(t * FPS) + 8, fim + 6, round(voto_fim * FPS) + 20) + (24 if vis.get('fecha') else 0)
         for o in over:
             if o['dur'] == 0:
                 o['dur'] = d - o['at'] + 20

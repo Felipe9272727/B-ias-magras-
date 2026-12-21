@@ -9,7 +9,7 @@ LOG = json.loads((REPO / 'palavra' / 'logs' / 'campeonato_21.json').read_text(en
 PS = {p['n']: p for p in (LOG['partidas'] if isinstance(LOG, dict) else LOG)}
 IDS = ['haiku', 'sonnet', 'qwen', 'luna', 'mimo', 'glm', 'deepseek', 'minimax']
 CENAS = []
-VOZ_DICA = {'Raio-X': 'Raio xis.', 'Festa': 'Festa!'}  # palavra solta que o TTS leu errado (conferido no Scribe)
+VOZ_DICA = {'Raio-X': 'Ráio-xís!', 'Festa': 'Festa!', 'Siso': 'Síso!', 'Flúor': 'Flúor!', 'Térreo': 'Térreo!', 'Paio': 'Páio!', 'Gol': 'Gol!', 'Pênalti': 'Pênalti!', 'Drible': 'Dríble!', 'Torresmo': 'Torresmo!', 'Romero': 'Romero!'}  # palavra solta que o TTS leu errado (conferido no Scribe)
 ERROS = []
 
 
@@ -67,6 +67,11 @@ def F(ia, t, v=None):
     return ('fala', ia, t, v or voz(t))
 
 
+def R(ia, t):
+    """fala emendada na próxima (sequência rápida)"""
+    return (*F(ia, t), dict(rapida=1))
+
+
 def P(ia, t, v=None):
     confere(ia, t)
     return ('pensa', ia, t, v or voz(t))
@@ -85,9 +90,9 @@ class Partida:
         if p['tipo'] == 'parecida':
             self.base['cartas'] = {p['impostora']: p['parecida']}
 
-    def ja(self, r):
+    def ja(self, r, so=None):
         """dicas da rodada r já estão na mesa quando a cena abre"""
-        self.feitas += [dict(ia=x['ia'], dica=x['dica'], rodada=r) for x in self.p['dicas'] if x['rodada'] == r]
+        self.feitas += [dict(ia=x['ia'], dica=x['dica'], rodada=r) for x in self.p['dicas'] if x['rodada'] == r and (not so or x['ia'] in so)]
 
     def d(self, ia, r=1, **op):
         x = next(x for x in self.p['dicas'] if x['ia'] == ia and x['rodada'] == r)
