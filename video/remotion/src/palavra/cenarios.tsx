@@ -157,7 +157,7 @@ export const CENARIOS: Record<string, {C: React.FC<C>; ceu: string; ceu2: string
 
 // cortina: abre 0 (fechada) .. 1 (aberta)
 export const Cortina: React.FC<{t: number; abre: number; cor?: string; y?: number}> = ({t, abre, cor = '#a3243a', y: yb = 760}) => {
-  const larg = 1010 - abre * 850;
+  const larg = 1010 - abre * 955;
   const lado = (l: number) => (
     <g key={l} transform={l > 0 ? `translate(${W} 0) scale(-1 1)` : ''}>
       {Array.from({length: 7}, (_, i) => {

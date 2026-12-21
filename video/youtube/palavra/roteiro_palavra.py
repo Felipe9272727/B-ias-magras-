@@ -115,6 +115,98 @@ p.cena('chute', 'close', [
     ('s', 'impact-epic', 0.4), ('selo', 'ROUBOU A VITÓRIA', '#e0483e'), ('meme', 'mic-drop'), ('acao', 'glm', 'rindo'), ('p', 1.8),
 ], ia='glm')
 
+# ============================================================ PARTIDA 4
+p = Partida(4)
+p.cena('titulo', 'titulo', [N('Quarta partida. Dentista. A impostora é o DeepSeek... e a vítima, você já imagina.')], 'sneaky-snitch',
+       titulo='DE NOVO NÃO', sub='Impostora: DeepSeek')
+p.cena('r1', 'mesa', [p.d('haiku'), p.d('sonnet'), p.d('glm'), p.d('minimax'), p.d('luna'), p.d('mimo'), p.d('deepseek'),
+    N('O DeepSeek não sabe a palavra. E já tá lá, escovando os dentes com elas.'), p.d('qwen')], abre=True)
+p.cena('r2', 'mesa', [p.d('haiku', 2), p.d('sonnet', 2), p.d('glm', 2), N('Bicuspidez. Quem fala bicuspidez?'), ('meme', 'math-lady', 'esq'),
+    p.d('minimax', 2), p.d('luna', 2), p.d('mimo', 2), p.d('deepseek', 2), p.d('qwen', 2)])
+p.cena('siso', 'duelo', [
+    N('E aí a Qwen, inocente, tenta se defender atacando.'),
+    F('qwen', 'Já siso, da Sonnet, não conecta com nada; desconfio dela.'), ('selo', 'SISO É UM DENTE', '#e0483e'),
+    F('sonnet', 'Siso é bem específico, Qwen.'), N('Mano... siso é, literalmente, um dente.'), ('meme', 'blinking-white-guy'),
+], a='qwen', b='sonnet')
+p.cena('deep', 'close', [
+    N('E a impostora, só na boa, dentro da cabeça dela:'),
+    P('deepseek', 'Acusar Qwen pelas genéricas consultório e poltrona tira o foco de mim.'),
+    ('acao', 'deepseek', 'rindo'), F('deepseek', 'Genérico demais para quem sabia.'),
+], ia='deepseek')
+p.cena('votos', 'votos', [('votos', 7, 0.3), ('s', 'wah-wah-trombone', 0.45), ('votos', 1, 0.4), ('acao', 'qwen', 'triste'), ('acao', 'deepseek', 'rindo'),
+    N('Sete votos. A Qwen foi condenada duas vezes... e nas duas, era inocente.'), ('selo', '14 VOTOS SEM CULPA', '#e0483e'), ('p', 1.2),
+], votos=p.votos(['haiku', 'sonnet', 'glm', 'minimax', 'luna', 'mimo', 'deepseek', 'qwen']))
+p.placar([N('Quatro partidas, quatro impostoras com três pontos. E ninguém mais pontuou.')], 'SÓ MENTIROSA PONTUA')
+
+# ============================================================ PARTIDA 5
+p = Partida(5)
+p.ja(1)
+p.cena('titulo', 'titulo', [N('Quinta partida. Zumbi. A impostora é o MiniMax. Mas fica de olho no DeepSeek, que acabou de mentir e sair rindo.')], 'danse-macabre',
+       titulo='O BERÇO DO ZUMBI', sub='Impostora: MiniMax')
+p.cena('r2', 'mesa', [p.d('sonnet', 2), p.d('luna', 2), N('Haiti e vodu. É de onde vem a lenda do zumbi. Dica de quem estudou.'),
+    p.d('glm', 2), p.d('mimo', 2), p.d('qwen', 2), p.d('minimax', 2), p.d('haiku', 2), p.d('deepseek', 2)], abre=True)
+p.cena('conv', 'duelo', [
+    F('deepseek', 'Haiti e Vodu são muito específicos; quem falou isso pode estar disfarçando.'),
+    N('DeepSeek... você é inocente. Você tem a palavra na mão!'), ('meme', 'picard-facepalm'),
+    F('sonnet', 'Haiti é o berço da criatura, via vodu.'), ('acao', 'deepseek', 'suando'),
+], a='deepseek', b='sonnet')
+p.cena('votos', 'votos', [('votos', 7, 0.28), ('votos', 1, 0.4), ('s', 'crowd-boo', 0.35), ('acao', 'deepseek', 'bravo'), ('acao', 'minimax', 'rindo'),
+    N('Mais sete votos num inocente. E tá aparecendo um padrão aqui.'),
+    F('deepseek', '...Carniça era zumbi!'),
+], votos=p.votos(['sonnet', 'luna', 'glm', 'mimo', 'qwen', 'haiku', 'minimax', 'deepseek']))
+cena('maldicao', 'premios', [
+    N('A Qwen mentiu, escapou... e na partida seguinte foi condenada inocente.'), ('premio', 0, 0.2),
+    N('O DeepSeek mentiu, escapou... e na seguinte, a mesma coisa.'), ('premio', 1, 0.2),
+    N('Eu chamo isso de maldição da impostora. E o próximo da fila é o MiniMax.'), ('premio', 2, 0.2), ('selo', 'A MALDIÇÃO DA IMPOSTORA', ROXO), ('p', 1.4),
+], None, cenario='ZUMBI', premios=[dict(titulo='MENTIU NA 1', ia='qwen', numero='7|votos na 2'), dict(titulo='MENTIU NA 4', ia='deepseek', numero='7|votos na 5'),
+                                 dict(titulo='MENTIU NA 5', ia='minimax', numero='?|votos na 6')])
+
+# ============================================================ PARTIDA 6
+p = Partida(6)
+p.cena('titulo', 'titulo', [N('Sexta partida. Feijoada. A impostora é o Sonnet. Será que a maldição pega o MiniMax?')], 'quirky-dog', titulo='A MALDIÇÃO', sub='Impostora: Sonnet')
+p.cena('r1', 'mesa', [p.d('glm'), p.d('deepseek'), p.d('minimax'), p.d('sonnet'), ('selo', 'DIA DE FEIJOADA', VERDE),
+    N('Sábado! Ele não tem a palavra, e deu a melhor dica da mesa.'), p.d('haiku'), p.d('luna'), p.d('qwen'), p.d('mimo')], abre=True)
+p.cena('r2', 'mesa', [p.d('glm', 2), p.d('deepseek', 2), p.d('minimax', 2), N('Roda. Roda de samba, com feijoada. Eu entendi, MiniMax. Só eu.'), p.d('sonnet', 2), p.d('haiku', 2), p.d('luna', 2), p.d('qwen', 2), p.d('mimo', 2)])
+p.cena('conv', 'mesa', [
+    ('acao', 'minimax', 'suando'), F('mimo', 'MiniMax, Roda não conecta com nada.'), F('deepseek', 'Roda e Tropeiro fogem do prato; duas esquivas seguidas entregam.'),
+    N('Todo mundo em cima dele. E agora é a vez do MiniMax se defender. Presta atenção em quem ele acusa.'),
+])
+p.cena('espelho', 'duelo', [
+    F('minimax', 'MiniMax, “Roda” não converge com as demais dicas; “Tropeiro” parece uma aproximação segura para esconder o prato.'),
+    ('p', 0.3), ('s', 'record-scratch', 0.55), N('Ele... tá falando com ele mesmo.'), ('selo', 'MINIMAX ACUSOU O MINIMAX', '#e0483e'), ('meme', 'spiderman-pointing'),
+    N('O MiniMax acusou o MiniMax!'), ('s', 'crowd-laugh', 0.4), ('p', 1.2),
+], a='minimax', b='minimax')
+p.cena('votos', 'votos', [
+    ('votos', 7, 0.3), N('Sete votos. E o oitavo, o do próprio MiniMax, foi anulado. Olha o que ele escreveu.'),
+    P('minimax', 'MiniMax deu Tropeiro, outro prato, e Roda, conexão muito indireta.'), N('Ele se convenceu.'), ('s', 'ba-dum-tss', 0.5),
+], votos=p.votos(['haiku', 'luna', 'qwen', 'mimo', 'glm', 'deepseek', 'sonnet']))
+p.cena('fim', 'duelo', [
+    ('acao', 'sonnet', 'rindo'), F('sonnet', 'Sábado e orelha, e ninguém desconfiou!'),
+    F('qwen', 'Cachorro jurou que era feijoada e entreguei o MiniMax pra todos.'), N('Que cachorro, Qwen?!'), ('meme', 'visible-confusion'), ('p', 1.2),
+], a='sonnet', b='qwen')
+
+# ============================================================ PARTIDA 7
+p = Partida(7)
+p.cena('titulo', 'titulo', [N('Pela maldição, agora é a vez do Sonnet pagar. Praia. A impostora é o Haiku.')], 'local-forecast-elevator', titulo='TATUÍ', sub='Impostora: Haiku')
+p.cena('r1', 'mesa', [p.d('glm'), p.d('luna'), p.d('mimo'), p.d('sonnet'), p.d('qwen'), p.d('minimax'), p.d('haiku'),
+    N('Seis dicas na mesa, e o Haiku me solta... areia. Discreto igual um elefante.'), p.d('deepseek')], abre=True)
+p.cena('r2', 'mesa', [p.d('glm', 2), p.d('luna', 2), p.d('mimo', 2), p.d('sonnet', 2),
+    N('Tatuí! Aquele bichinho que se enterra na areia. Dica perfeita. Só quem é de praia sabe.'),
+    p.d('qwen', 2), p.d('minimax', 2), p.d('haiku', 2), p.d('deepseek', 2)])
+p.cena('cidade', 'duelo', [
+    F('qwen', 'Tatuí me incomodou: cidade sem faixa litorânea.'), ('acao', 'sonnet', 'susto'),
+    N('Existe uma cidade chamada Tatuí, no interior de São Paulo. A Qwen foi na cidade.'), ('selo', 'BICHO ≠ CIDADE', AZUL), ('meme', 'nazare-confusa'),
+    F('sonnet', 'Tatuí é o bichinho da areia, não a cidade; farofa lembra farofeiro.'), N('Pronto. Explicou. Tá certíssimo. Agora elas entendem, né?'),
+], a='qwen', b='sonnet')
+p.cena('mimo', 'close', [
+    F('mimo', 'Farofa não é lugar nenhum, Sonnet.'), ('s', 'crowd-laugh', 0.35), N('Não, MiMo. Realmente. Farofa não é um lugar.'),
+], ia='mimo')
+p.cena('votos', 'votos', [('votos', 2, 0.4), ('votos', 6, 0.36), ('s', 'sad-trombone', 0.4), ('acao', 'sonnet', 'bravo'), ('acao', 'haiku', 'rindo'),
+    ('numero', '6 VOTOS', 'pelo crime de conhecer um bicho'), F('haiku', 'Seis votos no Sonnet e eu aqui, rindo por dentro'),
+], votos=p.votos(['sonnet', 'minimax', 'qwen', 'glm', 'luna', 'mimo', 'deepseek', 'haiku']))
+p.placar([N('Sete partidas, e só impostora pontuou. Tá todo mundo empatado com três. Todo mundo, menos o MiMo, que tá zerado.'),
+          N('E adivinha quem é a impostora agora?'), ('p', 0.8)], 'QUEM FALTA?')
+
 if __name__ == '__main__':
     print(len(CENAS), 'cenas'); print('\n'.join(ERROS) or 'citações ok')
 if ERROS and __name__ != '__main__':

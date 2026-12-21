@@ -13,14 +13,14 @@ export const calcPalavra: CalculateMetadataFunction<Props> = async ({props}) => 
   return {durationInFrames: Math.max(30, tl.cenas.reduce((a, c) => a + c.dur, 0)), fps: tl.fps || 30, props: {tl}};
 };
 
-const Meme: React.FC<{o: Over; t: number}> = ({o, t}) => {
+const Meme: React.FC<{o: Over; t: number; meio?: boolean}> = ({o, t, meio}) => {
   const inf = o.info ?? {file: '', width: 320, height: 240};
   const k = Math.min(430 / inf.width, 330 / inf.height);
   const w = inf.width * k; const h = inf.height * k;
   const e = pop(prog(t, o.at, 10)); const s = clamp((o.at + o.dur - t) / 7);
   const esq = o.lado === 'esq';
   return (
-    <div style={{position: 'absolute', top: 1040 - h - 70, [esq ? 'left' : 'right']: 60, padding: '18px 18px 46px', background: '#fffdf6', boxShadow: '10px 14px 0 rgba(18,10,28,.32)', transform: `rotate(${esq ? -5 : 5}deg) scale(${e})`, opacity: s}}>
+    <div style={{position: 'absolute', top: meio ? 300 : 1040 - h - 70, ...(meio ? {left: 960 - w / 2 - 18} : {[esq ? 'left' : 'right']: 60}), padding: '18px 18px 46px', background: '#fffdf6', boxShadow: '10px 14px 0 rgba(18,10,28,.32)', transform: `rotate(${esq ? -5 : 5}deg) scale(${e})`, opacity: s}}>
       <Sequence from={o.at} layout="none"><Gif src={staticFile(`gifs/${inf.file}`)} width={w} height={h} fit="cover" /></Sequence>
       <div style={{position: 'absolute', top: -16, left: '38%', width: 110, height: 32, background: '#ffe9a8', opacity: 0.85, transform: 'rotate(-4deg)'}} />
     </div>
@@ -36,7 +36,7 @@ const Folha: React.FC<{c: Cena; i: number; dur: number}> = ({c, i, dur}) => {
   return (
     <AbsoluteFill style={{transform: tf, outline: k < 1 ? `14px solid ${CREME}` : undefined, boxShadow: k < 1 ? '0 0 0 14px rgba(18,10,28,.25)' : undefined, background: '#2b2233', overflow: 'hidden'}}>
       <CenaSvg c={c} t={Math.min(t, dur - 1 + TR)} i={i} />
-      {c.over.filter((o) => o.tipo === 'meme' && visivel(o, t)).map((o, j) => <Meme key={`${o.id}${j}`} o={o} t={t} />)}
+      {c.over.filter((o) => o.tipo === 'meme' && visivel(o, t)).map((o, j) => <Meme key={`${o.id}${j}`} o={o} t={t} meio={c.visual.tipo === 'duelo'} />)}
     </AbsoluteFill>
   );
 };

@@ -12,6 +12,7 @@ const cor = (id?: string) => ELENCO[id ?? '']?.cor ?? '#888888';
 const cabeca = (c: Cena, ia: string, t: number, i: number) => {
   const v = c.visual;
   if (v.tipo === 'mesa') return naTela(camera(c, t, i), slotX(ordemDe(v).indexOf(ia)), BASE - 200);
+  if (v.tipo === 'votos') return {x: slotX(ordemDe(v).indexOf(ia)), y: 400};
   if (v.tipo === 'duelo') return ia === v.a ? {x: 400, y: 480} : {x: 1520, y: 480};
   if (v.tipo === 'cabeca') return {x: 430, y: 470};
   if (v.tipo === 'close') return {x: 500, y: 460};
@@ -82,13 +83,22 @@ export const DicaGrande: React.FC<{o: Over; c: Cena; t: number; i: number}> = ({
   );
 };
 
-export const Selo: React.FC<{o: Over; t: number}> = ({o, t}) => {
+export const Selo: React.FC<{o: Over; c: Cena; t: number}> = ({o, c, t}) => {
   const tx = o.texto ?? '';
-  const tam = Math.min(88, (1340 / larg(tx, 100, 0.47)) * 100);
+  // na votação o selo fica do lado oposto da pilha de cédulas
+  const v = c.visual;
+  const cont: Record<string, number> = {};
+  (v.votos ?? []).forEach((x) => { cont[x.em] = (cont[x.em] ?? 0) + 1; });
+  const alvo = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0];
+  const vt = v.tipo === 'votos' && !!alvo;
+  const col = vt ? slotX(ordemDe(v).indexOf(alvo)) : 0;
+  const livre = vt ? Math.max(col, 1920 - col) - 160 : 1340;
+  const tam = Math.min(88, (Math.min(1340, livre - 90) / larg(tx, 100, 0.47)) * 100);
+  const cx = vt ? (col > 960 ? (col - 130) / 2 : (col + 130 + 1920) / 2) : 960;
   const w = larg(tx, tam, 0.47) + 110;
   const k = prog(t, o.at, 7);
   return (
-    <g opacity={Math.min(clamp(k * 3), some(o, t, 7))} transform={`translate(960 948) rotate(-2.5) scale(${1 + (1 - k) * (1 - k) * 1.3})`}>
+    <g opacity={Math.min(clamp(k * 3), some(o, t, 7))} transform={`translate(${cx} ${vt ? 860 : 948}) rotate(-2.5) scale(${1 + (1 - k) * (1 - k) * 1.3})`}>
       <Papel d={recorteD(-w / 2, -66, w, 132, tx.length, 8)} cor={o.cor ?? '#e0483e'} borda={8} sombra={13} />
       <Txt x={0} y={tam * 0.35} tam={tam} fonte={TITULO} cor="#fff" contorno={TINTA} esp={1}>{tx}</Txt>
     </g>

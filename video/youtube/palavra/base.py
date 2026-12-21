@@ -9,6 +9,7 @@ LOG = json.loads((REPO / 'palavra' / 'logs' / 'campeonato_21.json').read_text(en
 PS = {p['n']: p for p in (LOG['partidas'] if isinstance(LOG, dict) else LOG)}
 IDS = ['haiku', 'sonnet', 'qwen', 'luna', 'mimo', 'glm', 'deepseek', 'minimax']
 CENAS = []
+VOZ_DICA = {'Raio-X': 'Raio xis.', 'Festa': 'Festa!'}  # palavra solta que o TTS leu errado (conferido no Scribe)
 ERROS = []
 
 
@@ -84,9 +85,15 @@ class Partida:
         if p['tipo'] == 'parecida':
             self.base['cartas'] = {p['impostora']: p['parecida']}
 
+    def ja(self, r):
+        """dicas da rodada r já estão na mesa quando a cena abre"""
+        self.feitas += [dict(ia=x['ia'], dica=x['dica'], rodada=r) for x in self.p['dicas'] if x['rodada'] == r]
+
     def d(self, ia, r=1, **op):
         x = next(x for x in self.p['dicas'] if x['ia'] == ia and x['rodada'] == r)
         o = dict(rodada=r, **op)
+        if x['dica'] in VOZ_DICA:
+            o['voz'] = VOZ_DICA[x['dica']]
         if x.get('palpite') and not op.get('sem_palpite'):
             pal = x['palpite']
             o['palpite'] = pal[0].upper() + pal[1:]

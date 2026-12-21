@@ -47,11 +47,14 @@ def contas():
     """[(reset, chave, restam)] da que zera antes para a que zera depois."""
     global _contas
     if _contas is None:
-        _contas = []
+        lista = []
         for m in re.finditer(r'^\s*eleven\s*labs[^:]*:\s*(\S+)', APIS.read_text(errors='ignore'), re.I | re.M):
             d = json.loads(api('https://api.elevenlabs.io/v1/user/subscription', m.group(1)))
-            _contas.append([d['next_character_count_reset_unix'], m.group(1), d['character_limit'] - d['character_count']])
-        _contas.sort(key=lambda c: c[0])
+            if d.get('status') in ('past_due', 'unpaid', 'incomplete'):
+                print('conta com pagamento pendente: pulada')
+                continue
+            lista.append([d['next_character_count_reset_unix'], m.group(1), d['character_limit'] - d['character_count']])
+        _contas = sorted(lista, key=lambda c: c[0])
     return _contas
 
 
@@ -65,6 +68,7 @@ def h_cru(texto, voz):
 
 def gera_cru(par):
     texto, voz = par
+    contas()
     arq = CRU / f'{h_cru(texto, voz)}.mp3'
     if arq.exists():
         return 0

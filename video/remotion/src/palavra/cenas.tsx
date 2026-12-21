@@ -61,7 +61,8 @@ const camAlvo = (c: Cena, t: number, i: number): Cam => {
   const der = {x: Math.sin(t / 95 + i) * 10, y: Math.cos(t / 120 + i * 2) * 7, z: 1.0 + 0.035 * suave(t / Math.max(60, c.dur))};
   if (!q) return {x: 960 + der.x, y: 540 + der.y, z: der.z};
   const k = ordemDe(v).indexOf(q);
-  return {x: slotX(k) + der.x, y: 535 + der.y, z: 1.56 + (der.z - 1) * 1.6};
+  const r2 = c.over.some((o) => o.tipo === 'dica' && o.rodada === 2 && ativo(o, t));
+  return {x: slotX(k) + der.x, y: (r2 ? 652 : 585) + der.y, z: 1.56 + (der.z - 1) * 1.6};
 };
 export const camera = (c: Cena, t: number, i: number): Cam => {
   if (c.visual.tipo !== 'mesa') return {x: 960 + Math.sin(t / 90 + i) * 12, y: 540 + Math.cos(t / 110 + i) * 7, z: 1.005 + 0.035 * suave(t / Math.max(60, c.dur))};
@@ -145,13 +146,13 @@ export const DueloView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}) 
       <g transform="translate(-480 -330) scale(1.5)"><Fundo cenario={v.cenario ?? 'VAZIO'} t={t} escuro={0.34} /></g>
       <path d="M975 -40L925 260L1000 470L930 720L970 1100" stroke={CREME} strokeWidth={14} fill="none" strokeLinejoin="round" opacity={0.75} />
       {[[A, 400, 1], [B, 1520, -1]].map(([id, x, l]) => (
-        <g key={id as string}>
+        <g key={x as number}>
           {q === id && <Holofote x={x as number} />}
           <g transform={`translate(${(x as number) + (q === id ? (l as number) * 26 : 0)} 905) scale(1.55)`}><Boneco id={id as string} t={t + (l as number) * 20} estado={estadoDe(c, id as string, t)} olhar={l as number} /></g>
         </g>
       ))}
       <Mesa y={890} />
-      {[[A, 400], [B, 1520]].map(([id, x], k) => <Carta key={id as string} x={x as number} y={876} s={1.25} id={id as string} palavra={palavraDe(v, id as string)} t={t} rot={k ? 3 : -3} diferente={!!v.cartas && (id as string) in v.cartas} />)}
+      {[[A, 400], [B, 1520]].map(([id, x], k) => <Carta key={x as number} x={x as number} y={876} s={1.25} id={id as string} palavra={palavraDe(v, id as string)} t={t} rot={k ? 3 : -3} diferente={!!v.cartas && (id as string) in v.cartas} />)}
     </ComCam>
   );
 };

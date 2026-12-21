@@ -18,7 +18,7 @@ export const CenaSvg: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}) =>
       {ov.filter((o) => o.tipo === 'fala' || o.tipo === 'pensa').map((o, k) => <Balao key={k} o={o} c={c} t={t} i={i} />)}
       {ov.filter((o) => o.tipo === 'comentario').map((o, k) => <Comentario key={k} o={o} t={t} />)}
       {ov.filter((o) => o.tipo === 'numero').map((o, k) => <Numero key={k} o={o} t={t} />)}
-      {ov.filter((o) => o.tipo === 'selo').map((o, k) => <Selo key={k} o={o} t={t} />)}
+      {ov.filter((o) => o.tipo === 'selo').map((o, k) => <Selo key={k} o={o} c={c} t={t} />)}
     </svg>
   );
 };
