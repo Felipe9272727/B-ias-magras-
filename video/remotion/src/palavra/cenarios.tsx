@@ -148,11 +148,28 @@ const Vazio: React.FC<C> = ({t}) => (
   </g>
 );
 
+// a palavra que não existia: elas mesmas inventaram o churrasco
+const Espeto: React.FC<{t: number; f: number}> = ({t, f}) => (
+  <g transform={`rotate(${Math.sin(t / 30 + f) * 1.5})`}>
+    <Papel d="M-430 -7H430V7H-430z" cor="#b7c2d6" borda={3} /><Papel d="M-560 -20H-430V20H-560z" cor="#7a4a2b" borda={4} />
+    {[-300, -120, 60, 240].map((x, i) => <g key={x}><Papel d={`M${x - 74} -46Q${x} -72 ${x + 74} -46Q${x + 92} 0 ${x + 74} 48Q${x} 70 ${x - 74} 48Q${x - 92} 0 ${x - 74} -46z`} cor={i % 2 ? '#8f3b24' : '#a8492b'} borda={5} /><path d={`M${x - 60} -40Q${x} -62 ${x + 60} -40`} stroke="#f4d9a0" strokeWidth={14} fill="none" strokeLinecap="round" /><path d={`M${x - 40} -6l24 34M${x} -10l24 34`} stroke="#5a2212" strokeWidth={7} strokeLinecap="round" /></g>)}
+  </g>
+);
+const Churrasco: React.FC<C> = ({t}) => (
+  <g>
+    {[0, 1, 2, 3].map((i) => { const k = ((t + i * 45) % 180) / 180; return <path key={i} d="M0 0q-60 -50 0 -110t0 -110" transform={`translate(${560 + i * 270 + Math.sin(t / 20 + i) * 16} ${330 - k * 190})`} stroke={CREME} strokeWidth={26} strokeLinecap="round" fill="none" opacity={0.42 * (1 - k)} />; })}
+    <Papel d="M330 470H1590L1530 760H390z" cor="#4d5663" />
+    {Array.from({length: 13}, (_, i) => { const h = 110 + Math.sin(t / 5 + i * 1.7) * 34; const x = 390 + i * 95; return <g key={i}><path d={`M${x - 46} 500Q${x - 52} ${500 - h * 0.6} ${x} ${500 - h}Q${x + 52} ${500 - h * 0.6} ${x + 46} 500z`} fill="#f2762e" stroke={CREME} strokeWidth={5} /><path d={`M${x - 24} 500Q${x - 26} ${500 - h * 0.35} ${x} ${500 - h * 0.6}Q${x + 26} ${500 - h * 0.35} ${x + 24} 500z`} fill="#ffd45e" /></g>; })}
+    <Papel d="M310 486H1610V524H310z" cor="#2b2233" />
+    <G x={1010} y={190} s={1.05} r={-2}><Espeto t={t} f={0} /></G><G x={930} y={330} s={1.05} r={2}><Espeto t={t} f={2} /></G>
+  </g>
+);
+
 export const CENARIOS: Record<string, {C: React.FC<C>; ceu: string; ceu2: string}> = {
   BRIGADEIRO: {C: Brigadeiro, ceu: '#7a3b63', ceu2: '#a8527c'}, CAPIVARA: {C: Capivara, ceu: '#2f7a86', ceu2: '#54a9a0'}, ELEVADOR: {C: Elevador, ceu: '#36405c', ceu2: '#4a5678'},
   DENTISTA: {C: Dentista, ceu: '#2f7f95', ceu2: '#58abbb'}, ZUMBI: {C: Zumbi, ceu: '#29234f', ceu2: '#4c3b75'}, FEIJOADA: {C: Feijoada, ceu: '#8a4a2a', ceu2: '#b8733c'},
   PRAIA: {C: Praia, ceu: '#3b86c6', ceu2: '#7cc0e4'}, FUTEBOL: {C: Futebol, ceu: '#28508f', ceu2: '#4b82c4'}, 'VIOLÃO': {C: Violao, ceu: '#5b2f68', ceu2: '#86508f'},
-  'CAFÉ': {C: Cafe, ceu: '#5f3a3a', ceu2: '#8b5a4c'}, VAZIO: {C: Vazio, ceu: '#3a2c44', ceu2: '#3a2c44'},
+  'CAFÉ': {C: Cafe, ceu: '#5f3a3a', ceu2: '#8b5a4c'}, CHURRASCO: {C: Churrasco, ceu: '#7c2f2a', ceu2: '#b9543a'}, VAZIO: {C: Vazio, ceu: '#3a2c44', ceu2: '#3a2c44'},
 };
 
 // cortina: abre 0 (fechada) .. 1 (aberta)

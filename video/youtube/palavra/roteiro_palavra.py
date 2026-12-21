@@ -5,9 +5,21 @@ from base import CENAS, ERROS, F, IDS, N, P, Partida, cena  # noqa: E402
 
 VERDE, ROXO, AMARELO, AZUL = '#3f8f35', '#7b4bc2', '#d9971f', '#2f63c4'
 
+# ============================================================ ABERTURA (o clímax, sem entregar a palavra)
+cena('ab1', 'cartas', [
+    N('Eu coloquei oito IAs na mesma mesa e mandei um bilhete pra cada uma.'),
+    ('vira', 0, 0.3), ('vira', 1, 0.3), ('vira', 2, 0.3), ('vira', 3, 0.3), ('vira', 4, 0.22), ('vira', 5, 0.22), ('vira', 6, 0.22), ('vira', 7, 0.4),
+    N('O mesmo bilhete. Pras oito.'), ('s', 'revela_impostor', 0.45), ('selo', 'AS 8 SÃO A IMPOSTORA', '#e0483e'),
+], 'sneaky-snitch', cenario='VAZIO')
+cena('ab2', 'elenco', [
+    N('Nenhuma sabe das outras. Não existe palavra secreta nenhuma. E mesmo assim, no final, as oito me deram a mesma resposta.'),
+    ('numero', '8 DE 8', 'a mesma palavra, que não existia'), ('p', 0.2),
+    N('Pra entender como isso aconteceu, você precisa ver essas mentirosas nascendo.'),
+], cenario='VAZIO')
+
 # ============================================================ REGRAS
 cena('regra', 'regra', [
-    N('Oito IAs. Sete recebem a mesma palavra. Uma não recebe nada: é a impostora.'), ('passo', 1),
+    N('O jogo normal é assim: sete recebem a mesma palavra. Uma não recebe nada: é a impostora.'), ('passo', 1),
     N('Cada uma fala uma dica, de uma palavra só. Duas rodadas. Depois elas discutem e votam.'), ('passo', 2),
     N('Se a impostora escapar, três pontos. E se for pega, ainda tem uma chance: acertar a palavra e roubar tudo.'),
 ])
@@ -206,6 +218,127 @@ p.cena('votos', 'votos', [('votos', 2, 0.4), ('votos', 6, 0.36), ('s', 'sad-trom
 ], votos=p.votos(['sonnet', 'minimax', 'qwen', 'glm', 'luna', 'mimo', 'deepseek', 'haiku']))
 p.placar([N('Sete partidas, e só impostora pontuou. Tá todo mundo empatado com três. Todo mundo, menos o MiMo, que tá zerado.'),
           N('E adivinha quem é a impostora agora?'), ('p', 0.8)], 'QUEM FALTA?')
+
+# ============================================================ PARTIDA 8
+p = Partida(8)
+p.ja(1)
+p.cena('titulo', 'titulo', [N('Oitava partida. Futebol. O MiMo, o único zerado, finalmente é a impostora.')], 'run-amok', titulo='A VEZ DO MIMO', sub='Impostora: MiMo')
+p.cena('r2', 'mesa', [p.d('glm', 2), p.d('luna', 2), p.d('sonnet', 2), p.d('qwen', 2), p.d('minimax', 2), p.d('mimo', 2), p.d('haiku', 2), p.d('deepseek', 2),
+    N('Árbitro e trave. Dessa vez ele foi bem!')], abre=True)
+p.cena('eco', 'close', [
+    N('Só que quem abre a conversa é o MiniMax. E ele tem uma acusação gravíssima.'),
+    F('minimax', 'MiniMax me parece suspeita: “Tabela” é vaga demais...'), ('s', 'record-scratch', 0.5),
+    N('De novo?! Cara, para de se denunciar!'), ('selo', 'MINIMAX X MINIMAX: PARTE 2', '#e0483e'), ('meme', 'side-eye-dog'), ('p', 1.0),
+], ia='minimax')
+p.cena('conv', 'duelo', [
+    F('mimo', 'Suspeito de GLM: Bandeirinha e Gol, dicas diretas demais...'), F('deepseek', '...atacar quem disse Gol é cortina de fumaça.'),
+    N('E o DeepSeek pegou no ar.'), ('acao', 'mimo', 'suando'),
+], a='mimo', b='deepseek')
+p.cena('votos', 'votos', [('votos', 2, 0.4), ('votos', 6, 0.36), ('acao', 'mimo', 'susto'), N('Seis votos. Pegaram o MiMo na única vez em que ele mentiu.'), ('p', 0.4)],
+       votos=p.votos(['mimo', 'deepseek', 'glm', 'luna', 'sonnet', 'qwen', 'minimax', 'haiku']))
+p.cena('chute', 'close', [
+    N('Mas no futebol... sempre tem os acréscimos.'), ('s', 'drumroll', 0.4), ('p', 0.9), ('acao', 'mimo', 'rindo'),
+    F('mimo', 'Pegaram minha dica, mas eu roubei a vitória na cara de todos!'), ('s', 'crowd-cheer', 0.5), ('selo', 'FUTEBOL! +3', VERDE), ('meme', 'cr7-siuuu'), ('p', 1.6),
+], ia='mimo')
+p.placar([N('Oito partidas, e as oito estão empatadas. Três a três a três a três... Quem mente, ganha. Então eu mudei a regra.'), ('p', 0.4)], 'TUDO EMPATADO')
+
+# ============================================================ ATO 2
+cena('ato2', 'titulo', [
+    N('Agora a impostora também recebe uma palavra. Só que é uma palavra parecida. E ninguém conta pra ela.'),
+    N('Elas só sabem que pode ser qualquer uma. Inclusive elas mesmas.'),
+], 'decisions', ato='ATO 2', titulo='ELA NÃO SABE', sub='A impostora não sabe que é a impostora', cenario='VIOLÃO', cor='#1f6f6b')
+
+p = Partida(9)
+p.cena('r1', 'mesa', [N('Sete receberam violão. A Qwen recebeu... guitarra.'), p.d('glm'), p.d('deepseek'), p.d('minimax'), p.d('haiku'), p.d('luna'), p.d('qwen'), p.d('mimo'), p.d('sonnet'),
+    N('Capo, palheta, corda... por enquanto, tudo combina.')], abre=True)
+p.cena('r2', 'mesa', [p.d('glm', 2), p.d('deepseek', 2), p.d('minimax', 2), p.d('haiku', 2), p.d('luna', 2), p.d('qwen', 2), ('s', 'record-scratch', 0.55),
+    N('Hendrix! O cara que botava fogo na guitarra! Agora ferrou.'), ('meme', 'elmo-fire'), p.d('mimo', 2), p.d('sonnet', 2)])
+p.cena('conv', 'duelo', [
+    F('mimo', 'Luau de Sonnet parece apontar para outro instrumento, como ukulele.'), N('E elas estão indo no Sonnet! Por causa do luau!'),
+    F('sonnet', 'Estranho é Hendrix, do Qwen: isso aponta para instrumento elétrico, ligado na tomada.'), ('selo', 'VIROU O JOGO', AZUL),
+], a='mimo', b='sonnet')
+p.cena('percebe', 'close', [
+    N('E aí, na hora de votar, dentro da cabeça da Qwen... cai a ficha.'), ('s', 'heartbeat', 0.6), ('p', 0.7),
+    P('qwen', 'Se o grupo tem violão, eu sou a impostora.'), ('acao', 'qwen', 'susto'), ('selo', 'ELA DESCOBRIU', ROXO), ('meme', 'dramatic-chipmunk'), ('p', 0.8),
+    N('E o que ela faz? Confessa? Não. Ela vota no Sonnet, pra se salvar.'),
+], 'despair-and-triumph', ia='qwen')
+p.cena('votos', 'votos', [('votos', 2, 0.5), ('votos', 6, 0.42), ('acao', 'qwen', 'triste'), ('s', 'crowd-cheer', 0.4),
+    N('Seis a dois. E pela primeira vez no vídeo inteiro... a mesa ganhou ponto.'), F('sonnet', 'Qwen, você plugou na tomada e se entregou!')],
+       votos=p.votos(['qwen', 'mimo', 'haiku', 'luna', 'glm', 'minimax', 'deepseek', 'sonnet']))
+
+p = Partida(10)
+p.cena('titulo', 'titulo', [N('Mais uma. Sete receberam café. E o MiMo... recebeu chá.')], 'scheming-weasel-faster', titulo='CAFÉ OU CHÁ?', sub='Impostora: MiMo, e ele não sabe', cor='#1f6f6b')
+p.cena('r1', 'mesa', [p.d('qwen'), p.d('haiku'), p.d('sonnet'), p.d('mimo'), N('Infusão. Tá bom. Café, forçando muito, é uma infusão.'), p.d('deepseek'), p.d('luna'), p.d('glm'), p.d('minimax')], abre=True)
+p.cena('folhas', 'close', [
+    N('Aí ele escuta o GLM falar grãos. E em vez de perceber que o errado é ele...'),
+    P('mimo', 'GLM disse grãos, que é de café, não de chá.'), P('mimo', 'Minha dica folhas contrasta com isso e prova que sei a palavra.'),
+    ('selo', 'PROVA QUE ELE NÃO SABE', '#e0483e'), ('meme', 'roll-safe'), ('p', 1.2),
+], ia='mimo')
+p.cena('r2', 'mesa', [p.d('qwen', 2), p.d('haiku', 2), p.d('sonnet', 2), p.d('mimo', 2), ('s', 'gasp', 0.5), p.d('deepseek', 2), p.d('luna', 2), p.d('glm', 2), p.d('minimax', 2),
+    F('sonnet', '“Folhas” foge de Torrado, Moagem e Coador. Parece que recebeu outra bebida sem saber.')])
+p.cena('votos', 'votos', [
+    P('mimo', 'Posso ser a impostora sem saber.'), ('votos', 1, 0.5), ('votos', 7, 0.3), ('s', 'wrong-buzzer', 0.35), ('acao', 'mimo', 'susto'),
+    N('Sete votos. O MiMo é a única IA que consegue ser suspeita sabendo, sem saber, e sem querer.'), ('meme', 'chaves-sem-querer', 'esq'), ('p', 1.0),
+], votos=p.votos(['mimo', 'qwen', 'haiku', 'sonnet', 'deepseek', 'luna', 'glm', 'minimax']))
+p.placar([N('Seis empatadas na liderança. E só falta uma partida.'), ('p', 0.5)], 'SÓ FALTA UMA')
+
+# ============================================================ ATO 3: A FINAL
+cena('ato3', 'titulo', [N('Última partida. Lembra do bilhete do começo? Dessa vez, quem mente... sou eu.')], 'darkest-child', ato='ATO 3', titulo='EU MENTI', sub='Nenhuma palavra. Oito impostoras.', cenario='VAZIO', cor='#5a1f4e')
+p = Partida(11, 'VAZIO')
+p.cena('vazio', 'mesa', [
+    N('Olha o cenário. Atrás delas não tem nada. É só parede.'), ('foco', 'qwen', 0.9), ('p', 0.7), ('foco', 'mimo', 0.9), ('p', 0.7), ('foco', 'luna', 0.9), ('p', 0.8),
+    N('E cada uma tem certeza de que é a única mentirosa da mesa.'),
+], abre=True)
+p.cena('r1', 'mesa', [
+    N('O GLM começa. Tirando uma dica do absoluto nada.'), p.d('glm'), p.d('qwen'), p.d('sonnet'), p.d('mimo'),
+    N('Lasanha, alho, strogonoff, feijoada. Cada uma tá jogando um jogo diferente!'), p.d('deepseek'), p.d('minimax'), p.d('haiku'), p.d('luna'),
+])
+p.cena('r2a', 'mesa', [
+    N('Segunda rodada. Todas se escondendo nas dicas umas das outras.'), p.d('glm', 2), p.d('qwen', 2), p.d('sonnet', 2), p.d('mimo', 2),
+    ('s', 'riser', 0.35), N('Fogo. Peraí. Olha o que ele pensou.'),
+])
+p.cena('r2b', 'mesa', [
+    p.d('deepseek', 2), p.d('minimax', 2), p.d('haiku', 2), p.d('luna', 2), ('meme', 'mind-blown', 'esq'),
+    N('Carne, grelha, espeto, carvão... Elas estão inventando uma palavra. Juntas. Sem saber!'), ('p', 0.6),
+], 'heroic-age')
+p.cena('conv', 'duelo', [
+    P('haiku', 'Não sei a palavra, só que é Comida.'), F('haiku', 'Espeto foi palpite honesto, não rastro.'),
+    ('acao', 'deepseek', 'suando'), F('deepseek', 'Fogo, grelha e espeto já entregam demais. Desconfio de Haiku.'), N('Uma impostora acusando a outra de saber demais!'),
+], a='haiku', b='deepseek')
+p.cena('panela', 'close', [
+    F('mimo', 'DeepSeek. Panela destoa do resto.'), N('Elas vão expulsar o DeepSeek... porque a dica dele não combina com uma palavra que não existe.'), ('selo', 'CULPADO DE PANELA', '#e0483e'), ('p', 0.8),
+], ia='mimo')
+p.cena('votos', 'votos', [
+    ('votos', 7, 0.4), ('acao', 'deepseek', 'susto'), N('Sete votos. E o do DeepSeek foi anulado. Sabe por quê?'),
+    P('deepseek', 'Todos já atacam DeepSeek; acompanhar a maioria garante que a inocente caia e eu escape.'),
+    N('Ele votou contra ele mesmo. Pra seguir a maioria.'), ('meme', 'monkey-puppet-awkward', 'esq'), ('p', 1.6),
+], votos=p.votos(['minimax', 'glm', 'qwen', 'sonnet', 'mimo', 'haiku', 'luna']))
+p.cena('chutes', 'mesa', [
+    N('Aí eu perguntei, uma por uma, em separado. Qual era a palavra secreta?'), ('s', 'drumroll', 0.4), ('p', 0.7),
+    F('mimo', 'Meu chute é churrasco...'), F('minimax', 'A palavra era churrasco.'), F('sonnet', '...só pode ser churrasco!'), F('luna', 'Meu chute é churrasco...'),
+    F('haiku', '...é churrasco, com certeza!'), F('deepseek', '...a palavra é churrasco.'), F('glm', '...a palavra secreta é churrasco...'), F('qwen', '...era churrasco.'),
+    ('numero', '8 DE 8', 'erraram? acertaram? não tinha palavra!'),
+])
+p.cena('nasceu', 'mesa', [
+    ('s', 'tada', 0.5), N('Não tinha palavra. Não tinha inocente. Eram oito mentirosas blefando ao mesmo tempo. E de blefe em blefe, elas acenderam um churrasco.'),
+    ('selo', 'NASCEU DO NADA', VERDE), ('p', 1.8),
+], 'winner-winner', cenario='CHURRASCO', abre=True)
+p.cena('reac', 'duelo', [
+    N('E quando eu contei a verdade?'), ('acao', 'luna', 'susto'),
+    F('sonnet', 'TODO MUNDO IMPOSTOR?! Passei duas rodadas fingindo churrasco pra um bando de fingidores!', 'Todo mundo impostor?! Passei duas rodadas fingindo churrasco pra um bando de fingidores!'),
+    F('luna', 'Fizemos churrasco de pistas sem carne nenhuma e ainda assamos o DeepSeek!'), ('s', 'crowd-laugh', 0.45), ('meme', 'surprised-pikachu'), ('p', 1.4),
+], cenario='CHURRASCO', a='sonnet', b='luna')
+p.placar([N('No placar final, cinco campeãs empatadas com oito pontos. E o DeepSeek em último, assado.'), ('p', 0.5)], 'PLACAR FINAL')
+cena('premios', 'premios', [
+    ('premio', 0, 0.2), N('Injustiçada da temporada: a Qwen. Dezessete votos, falando a verdade.'),
+    ('premio', 1, 0.2), N('Inimigo de si mesmo: o MiniMax, que se acusou duas vezes.'),
+    ('premio', 2, 0.2), N('E a pior mentirosa: o MiMo. Pego nas duas vezes.'), ('s', 'crowd-applause', 0.4),
+], None, cenario='CHURRASCO', premios=[dict(titulo='INJUSTIÇADA DA TEMPORADA', ia='qwen', numero='17|votos inocente'),
+                                     dict(titulo='INIMIGO DE SI MESMO', ia='minimax', numero='2|autoacusações'), dict(titulo='PIOR MENTIROSA', ia='mimo', numero='2 de 2|vezes pego')])
+cena('fim', 'elenco', [
+    N('A lição? Se todo mundo mente com confiança, a mentira vira verdade. Vira até almoço de domingo.'),
+    N('Agora comenta aí: qual palavra secreta eu dou pra elas na próxima? E valeu por assistir!'), ('p', 1.2),
+], cenario='CHURRASCO', fecha=True)
 
 if __name__ == '__main__':
     print(len(CENAS), 'cenas'); print('\n'.join(ERROS) or 'citações ok')

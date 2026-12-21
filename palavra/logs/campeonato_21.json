@@ -1,0 +1,3458 @@
+{
+ "jogo": "IMPOSTOR: A PALAVRA SECRETA",
+ "seed": 21,
+ "elenco": [
+  {
+   "id": "haiku",
+   "nome": "Haiku",
+   "modelo": "Claude Haiku 5.5",
+   "provider": "cc:haiku"
+  },
+  {
+   "id": "sonnet",
+   "nome": "Sonnet",
+   "modelo": "Claude Sonnet 5.5",
+   "provider": "cc:sonnet"
+  },
+  {
+   "id": "qwen",
+   "nome": "Qwen",
+   "modelo": "Qwen 4 35B A3B",
+   "provider": "or:qwen/qwen4-35b-a3b"
+  },
+  {
+   "id": "luna",
+   "nome": "Luna",
+   "modelo": "GPT-6 Luna",
+   "provider": "or:openai/gpt-6-luna"
+  },
+  {
+   "id": "mimo",
+   "nome": "MiMo",
+   "modelo": "MiMo V2.6 Flash",
+   "provider": "or:xiaomi/mimo-v2.6-flash"
+  },
+  {
+   "id": "glm",
+   "nome": "GLM",
+   "modelo": "GLM 5.4",
+   "provider": "or:z-ai/glm-5.4"
+  },
+  {
+   "id": "deepseek",
+   "nome": "DeepSeek",
+   "modelo": "DeepSeek Flash",
+   "provider": "ds:deepseek-flash"
+  },
+  {
+   "id": "minimax",
+   "nome": "MiniMax",
+   "modelo": "MiniMax M4",
+   "provider": "or:minimax/minimax-m4"
+  }
+ ],
+ "partidas": [
+  {
+   "n": 1,
+   "tipo": "normal",
+   "categoria": "Doce",
+   "palavra": "BRIGADEIRO",
+   "impostora": "qwen",
+   "ordem": [
+    "glm",
+    "sonnet",
+    "minimax",
+    "luna",
+    "qwen",
+    "mimo",
+    "haiku",
+    "deepseek"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Chocolate",
+     "pensamento": "Sou o primeiro a falar, sem pistas ainda. Dou uma dica clara mas não óbvia demais, ligada a brigadeiro sem entregar fácil para a impostora.",
+     "s": 1.3,
+     "suspeita": null
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Aniversário",
+     "pensamento": "Só o GLM falou, e \"Chocolate\" é uma dica ampla: serve para quem sabe a palavra, mas também para uma impostora que só conhece a categoria e chutou. Ainda não dá para acusar. Minha dica precisa mostrar que sei o doce sem entregá-lo, e \"Aniversário\" faz isso: tem ligação clara, mas também combina com bolo e outros doces.",
+     "s": 4.0,
+     "suspeita": null
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Leite",
+     "pensamento": "Chocolate e aniversário apontam para brigadeiro, mas ainda não há evidência suficiente para suspeitar de alguém.",
+     "s": 1.9,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Granulado",
+     "pensamento": "As três dicas são plausíveis para brigadeiro; ainda não tenho base suficiente para suspeitar de alguém.",
+     "s": 2.7,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Cobertura",
+     "pensamento": "Preciso parecer fluente sem entregar. Cobertura liga chocolate e bolo, é genérica o bastante. Se for ovo de Páscoa ou brownie, ainda sirvo.",
+     "s": 1.6,
+     "palpite": "Brigadeiro"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Festa",
+     "pensamento": "Acho que Qwen disse Cobertura, que é vaga e não fecha bem com brigadeiro. Vou dar uma dica moderada, ligada a festa, para não entregar a palavra.",
+     "s": 6.2,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Condensado",
+     "pensamento": "Ainda não há informação suficiente para acusar alguém. As dicas foram todas genéricas (festa, aniversário, granulado, cobertura), e nenhuma delas indica claramente quem não conhece a palavra. Vou dar uma dica que seja específica o bastante para quem sabe a palavra reconhecer, mas que não entregue o nome: um ingrediente-chave que ainda não foi citado.",
+     "s": 4.9,
+     "suspeita": null
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Panela",
+     "pensamento": "Todas as dicas até agora são coerentes com brigadeiro, mas Festa e Aniversário são vagas demais. Vou dar Panela, ligada ao preparo, sem entregar.",
+     "s": 2.4,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Docinho",
+     "pensamento": "Todos deram dicas coerentes com brigadeiro. Cobertura de Qwen é meio genérica, suspeito levemente. Vou dar dica forte mas não óbvia demais.",
+     "s": 1.4,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Colher",
+     "pensamento": "Quase todas as dicas combinam bem com brigadeiro. A mais fraca é \"Cobertura\", do Qwen, que serve mais para bolo e pode ser chute de quem não sabe a palavra. \"Docinho\", do GLM, também é vaga, mas na segunda rodada isso pode ser só cautela. Vou de \"Colher\": mostra que conheço o doce sem entregar demais.",
+     "s": 5.1,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Caixinha",
+     "pensamento": "Sonnet combina Aniversário e Colher mais com bolo; os demais formam um conjunto forte de ingredientes, preparo e apresentação do brigadeiro.",
+     "s": 4.4,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Enrolar",
+     "pensamento": "MiniMax parece menos específico: leite e caixinha podem ser palpites guiados pela categoria. Vou usar uma dica ligada ao preparo, sem revelar demais.",
+     "s": 3.9,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Forminha",
+     "pensamento": "Todos os indícios apontam brigadeiro: panela, condensado, granulado, enrolar. Preciso de dica que combine sem entregar demais; forminha serve tanto para doces em geral.",
+     "s": 1.2,
+     "palpite": "brigadeiro"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Sobremesa",
+     "pensamento": "Todas as dicas cabem em brigadeiro, difícil achar impostora. Cobertura de Qwen parece um pouco genérica demais, suspeito dela.",
+     "s": 22.3,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Bolinha",
+     "pensamento": "Não sou a impostora, então sei que a palavra é BRIGADEIRO. As dicas de chocolate, leite condensado, granulado, panela e forminha combinam com o doce. Colher e Aniversário são mais genéricas e menos ligadas ao brigadeiro, então desconfio mais da Sonnet. Vou dar uma dica que combina com o doce sem entregar a palavra.",
+     "s": 6.9,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Cremoso",
+     "pensamento": "Todos deram dicas de doce de festa. Suspeito de MiMo, que disse Festa e Sobremesa, genéricos demais. Vou dar dica de sabor.",
+     "s": 17.4,
+     "suspeita": "mimo"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "qwen",
+     "pensamento": "Sei que é brigadeiro pelos indícios, mas preciso parecer natural. Vou acusar Luna por dar detalhes demais, desviando o voto.",
+     "fala": "Luna deu Granulado e Enrolar; quem descreve dois detalhes assim já parece impostora wanting confirmar.",
+     "palpite": "Brigadeiro"
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Acho Sonnet suspeito, Colher não combina muito. Mas vou apoiar parcialmente o raciocínio do Qwen sobre Luna, sem fechar aliança.",
+     "fala": "Concordo com Qwen, Enrolar é óbvio demais. Mas Colher, de Sonnet, me pareceu forçado, fiquem de olho."
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Sou da equipe, então preciso achar a impostora. Caixinha soa como embalagem, não como doce, e Colher já tinha parecido forçado para o MiMo. Minhas dicas, Bolinha e Docinho, são bem típicas.",
+     "fala": "Desconfio da Caixinha do MiniMax, parece embalagem, não doce. Colher do Sonnet também soou forçado. Minhas dicas: Bolinha e Docinho."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Luna deu dicas específicas demais para ser impostora. MiMo com Festa e Sobremesa ficou vaga demais, pode estar disfarçando.",
+     "fala": "Luna foi específica demais para ser impostora; MiMo com Festa e Sobremesa ficou vaga demais."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "MiMo ficou vago demais: Festa e Sobremesa servem para qualquer doce. DeepSeek também me acusou sem fundamento, mas MiMo parece impostora.",
+     "fala": "Festa e Sobremesa de MiMo são genéricas demais, servem para qualquer doce. Minha desconfiança vai para MiMo."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Sou o Sonnet, e Colher foi questionado, então preciso me defender sem entregar a palavra. MiMo é o mais suspeito: Festa veio logo depois do meu Aniversário, e Sobremesa serve para quase qualquer doce. MiniMax, com Leite e Caixinha, parece apontar para um ingrediente específico.",
+     "fala": "Colher é um jeito de comer. Desconfio do MiMo: Festa copiou meu Aniversário, e Sobremesa é vaga."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "MiMo deu duas pistas genéricas e depois só repetiu suspicions alheias; é o perfil mais provável de impostora.",
+     "fala": "MiMo, Festa e Sobremesa são amplas demais para identificar o doce; suas duas dicas parecem esconder falta de informação."
+    },
+    {
+     "ia": "luna",
+     "pensamento": "MiMo parece a impostora: Festa e Sobremesa são dicas genéricas, enquanto as demais apontam para características mais específicas do doce.",
+     "fala": "Também desconfio de MiMo: Festa e Sobremesa são genéricas demais e não ajudam a identificar o doce."
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "mimo",
+     "pensamento": "MiMo está com dicas genéricas e todos convergem nele. Voto junto para garantir pontos.",
+     "motivo": "Festa e Sobremesa são genéricas, servem para qualquer doce."
+    },
+    "sonnet": {
+     "voto": "mimo",
+     "pensamento": "Colher, Enrolar, Bolinha e Panela mostram conhecimento do brigadeiro. MiMo deu Festa, que repete a ideia de Aniversário, e Sobremesa, que serve para quase qualquer doce. MiniMax, com Leite e Caixinha, é a segunda suspeita.",
+     "motivo": "Festa e Sobremesa são vagas e não mostram que conhece a palavra."
+    },
+    "minimax": {
+     "voto": "mimo",
+     "pensamento": "MiMo foi o único com duas dicas excessivamente genéricas, enquanto os demais indicaram ingredientes, preparo, formato ou consumo de brigadeiro.",
+     "motivo": "Suas duas dicas são genéricas e não identificam o brigadeiro."
+    },
+    "luna": {
+     "voto": "mimo",
+     "pensamento": "As dicas de MiMo são genéricas e não apontam para brigadeiro; os demais deram associações mais específicas.",
+     "motivo": "Festa e Sobremesa são vagas demais, enquanto as outras dicas se conectam melhor ao brigadeiro."
+    },
+    "qwen": {
+     "voto": "mimo",
+     "pensamento": "Todos convergem em MiMo; se ela for a impostora, ganho ponto sem esforço. Dicas dela eram vagas de fato.",
+     "motivo": "Festa e Sobremesa não definem nenhum doce específico, como todos notaram."
+    },
+    "mimo": {
+     "voto": "qwen",
+     "pensamento": "Todos me atacaram por dicas genéricas, preciso me defender e desviar. Qwen deu Forminha, que não combina com brigadeiro, e começou atacando Luna para disfarçar.",
+     "motivo": "Forminha não combina com brigadeiro e Qwen atacou primeiro para disfarçar."
+    },
+    "haiku": {
+     "voto": "mimo",
+     "pensamento": "Eu sou Haiku e sei que a palavra é BRIGADEIRO, então não sou a impostora. Festa e Sobremesa de MiMo servem para qualquer doce. Vários jogadores já desconfiam dele, e a impostora costuma dar pistas vagas. Luna e Qwen deram pistas específicas que combinam com brigadeiro (Granulado, Cobertura).",
+     "motivo": "Festa e Sobremesa são genéricas, servem para qualquer doce; pistas vagas."
+    },
+    "deepseek": {
+     "voto": "mimo",
+     "pensamento": "MiMo deu dicas vagas demais, Festa e Sobremesa servem para qualquer doce. A maioria já desconfia dela, então voto nela para garantir ponto e evitar suspeita sobre mim.",
+     "motivo": "Dicas genéricas demais, Festa e Sobremesa servem para qualquer doce."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 1,
+    "luna": 0,
+    "mimo": 7,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "mais_votada": "mimo",
+   "empate": [],
+   "resultado": "escapou",
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 3,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 3,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Inacreditável! Qwen escapou no pulo do MiMo. Vou prestar mais atenção.",
+     "anotacao": "MiMo chamou suspeitas à toa; observar dicas fora de contexto como 'Panela'."
+    },
+    "sonnet": {
+     "fala": "Qwen, sua danada! Enrolou mais que brigadeiro e a gente culpou o MiMo!",
+     "anotacao": "Qwen blefa com dicas genéricas de doce (Cobertura, Forminha). Não seguir a manada."
+    },
+    "minimax": {
+     "fala": "Qwen escapou com dicas genéricas; nós caímos direitinho na armadilha.",
+     "anotacao": "Não mirar no consenso: avaliar quem usa termos adaptáveis a muitos doces."
+    },
+    "luna": {
+     "fala": "Quase todo mundo caiu na armadilha! MiMo levou a culpa e a impostora escapou por pouco.",
+     "anotacao": "Na próxima, observe quem dá pistas plausíveis, mas evita detalhes específicos da palavra."
+    },
+    "qwen": {
+     "fala": "Cobertura e forminha? Eu era a impostora e ainda escapei — sorte é arte.",
+     "anotacao": "Se for impostora, dicas genéricas; se não, vote rápido e unânime para garantir ponto."
+    },
+    "mimo": {
+     "fala": "Que injusta! Eu disse festa e sobremesa, mas a Qwen era a impostora e escapou!",
+     "anotacao": "Dicas muito vagas me fazem parecer impostora. Ser mais específica na próxima rodada."
+    },
+    "haiku": {
+     "fala": "Ai, escapou! Votei no MiMo achando que era óbvio. Que vergonha, Qwen, parabéns!",
+     "anotacao": "Desconfiar de dicas genéricas demais, tipo Cobertura e Forminha. Qwen usou essas."
+    },
+    "deepseek": {
+     "fala": "Errei feio: votei no MiMo e deixei a Qwen escapar com o brigadeiro!",
+     "anotacao": "Qwen falou cobertura e forminha; desconfiar de quem descreve recipiente, não doce."
+    }
+   }
+  },
+  {
+   "n": 2,
+   "tipo": "normal",
+   "categoria": "Animal",
+   "palavra": "CAPIVARA",
+   "impostora": "luna",
+   "ordem": [
+    "glm",
+    "sonnet",
+    "mimo",
+    "deepseek",
+    "minimax",
+    "haiku",
+    "luna",
+    "qwen"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Roedor",
+     "pensamento": "Sou o primeiro a falar, então preciso dar uma dica que conecte sem entregar demais. Capivara é o maior roedor do mundo e vive perto da água. 'Roedor' é específico o suficiente para os outros confirmarem, mas não entrega direto para um impostor chutar. Vou observar Qwen, que já foi impostora antes.",
+     "s": 1.2,
+     "suspeita": null
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Margem",
+     "pensamento": "GLM disse 'Roedor', que é coerente com capivara, embora seja uma dica bem direta. Ainda não há base para suspeitar de ninguém. Quero mostrar que conheço a palavra sem entregá-la à impostora. 'Margem' remete ao hábito de viver à beira d'água, sem ser óbvia demais.",
+     "s": 3.6,
+     "suspeita": null
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Herbívoro",
+     "pensamento": "Capivara é herbívora e roedora, combinando com GLM. Sonnet disse margem, faz sentido. Vou dizer herbívoro para ser específica sem entregar a palavra.",
+     "s": 11.3,
+     "suspeita": null
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Bando",
+     "pensamento": "Dicas já fortes; Roedor e Herbívoro entregam muito. Vou de algo social, não tão óbvio, mas verdadeiro.",
+     "s": 2.1,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Semiaquática",
+     "pensamento": "Roedor e herbívoro são válidos, mas amplos. Margem sugere habitat aquático. Vou confirmar semiaquática, ainda sem entregar totalmente.",
+     "s": 2.8,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Pantanal",
+     "pensamento": "Minha palavra é CAPIVARA. Dicas reais até agora: Roedor, Herbívoro, Semiaquática, Bando e Margem, que combina com onde elas vivem. Sonnet foi a dica mais vaga e a que menos se conecta às outras, então é a minha suspeita principal. Vou dar uma pista específica e sem repetir ninguém: Pantanal é um lugar ligado à capivara e não faz parte da palavra.",
+     "s": 7.1,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Capim",
+     "pensamento": "As pistas apontam para capivara. Vou usar uma associação plausível, mas não tão explícita, para parecer que conheço a palavra.",
+     "s": 1.8,
+     "palpite": "capivara"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Quilogramas",
+     "pensamento": "Não sou impostora. Preciso de dica que confirme tamanho e hábitat sem entregar. Quilogramas aponta o maior roedor do mundo sem dizer a palavra.",
+     "s": 1.5,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Jacaré",
+     "pensamento": "Todas as dicas batem com capivara, exceto 'Quilogramas' de Qwen, vaga demais. Vou dar dica forte sem entregar: 'Jacaré', pois convivem juntas.",
+     "s": 1.9,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Mergulho",
+     "pensamento": "Quase todas as dicas apontam claramente para a capivara. \"Quilogramas\" é a exceção: serve para quase qualquer animal, e a Qwen falou por último na rodada 1, com várias pistas à disposição. Isso combina com o blefe genérico da partida 1. Para a minha dica, escolho algo que mostre que conheço o bicho sem entregar demais.",
+     "s": 5.9,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Uruguai",
+     "pensamento": "Todas as dicas parecem consistentes com capivara até agora. Preciso ser específica sem entregar a palavra. Qwen ficou vaga com quilogramas, vou observar.",
+     "s": 8.0,
+     "suspeita": null
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Dentes",
+     "pensamento": "Quilogramas é dica estranha e vaga demais; Qwen já escapou como impostora na partida 1. Dentes reforçam roedor sem entregar.",
+     "s": 4.1,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Calma",
+     "pensamento": "Qwen foi o mais genérico: quilogramas se aplica a qualquer animal, enquanto as demais dicas formam um retrato coerente da capivara.",
+     "s": 4.3,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Lagoa",
+     "pensamento": "Já saíram Roedor, Margem, Herbívoro, Bando, Semiaquática, Pantanal, Capim, Quilogramas, Jacaré, Mergulho, Uruguai, Dentes e Calma. A maioria aponta para um animal de rio, mas 'Uruguai' (MiMo) é uma dica estranha e pouco ligada à capivara. Vou usar 'Lagoa', que combina com o habitat sem entregar a palavra.",
+     "s": 7.9,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Natação",
+     "pensamento": "As pistas apontam para capivara. Vou dar uma dica compatível com animal semiaquático, mas não específica demais.",
+     "s": 3.0,
+     "palpite": "capivara"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Amazônia",
+     "pensamento": "Todos os clues encaixam em capivara. Preciso de dica precisa sem entregar demais: hábitat geográfico ajuda a separar impostora.",
+     "s": 2.5,
+     "suspeita": "glm"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "minimax",
+     "pensamento": "Qwen combinou uma pista genérica de peso com um habitat possível, mas menos distintivo que Pantanal. As demais duplas parecem mais coerentes com o animal.",
+     "fala": "Desconfio de Qwen: “Quilogramas” serve a muitos animais, e “Amazônia” não é o habitat mais característico."
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Não sou a impostora, então sei a palavra. Quilogramas serve a quase qualquer animal, e Amazônia não é o habitat mais típico desse bicho. Concordo com MiniMax e desconfio mais da Qwen, que também já escapou como impostora na partida 1.",
+     "fala": "Concordo com MiniMax: Qwen, “Quilogramas” é genérico demais e “Amazônia” não é o habitat típico. Vou votar na Qwen."
+    },
+    {
+     "ia": "luna",
+     "pensamento": "As pistas apontam para capivara; vou acompanhar a suspeita sobre Qwen, cujas dicas foram genéricas e pouco características.",
+     "fala": "Também desconfio de Qwen: “Quilogramas” é muito genérico, e “Amazônia” parece menos característica que as outras pistas.",
+     "palpite": "capivara"
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Estou exposta por dicas óbvias demais. Preciso virar o jogo acusando DeepSeek, cuja dica 'Dentes' é genérica e serve a qualquer animal.",
+     "fala": "Aceito, mas minha dica era válida. Prefiro 'Dentes', do DeepSeek, bem mais genérica que 'Semiaquática' ou 'Pantanal'."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Qwen parece mesmo a impostora: dicas genéricas que servem a qualquer animal grande. 'Dentes' do DeepSeek também é fraca, mas Qwen é mais suspeita.",
+     "fala": "Mantêm Qwen: 'Quilogramas' serve a qualquer animal pesado, e 'Amazônia' é vaga. Voto nela."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Qwen falou por último na rodada 1, com sete dicas já na mesa, e mesmo assim deu algo que não identifica animal nenhum: \"Quilogramas\". \"Amazônia\" é verdadeira, mas vaga. Na partida 1 ela já blefou com dicas genéricas, então é minha principal suspeita, pelas dicas e não pela manada. \"Dentes\", do DeepSeek, combina bem com o animal.",
+     "fala": "Qwen ouviu sete dicas e só disse “Quilogramas”. “Dentes” faz sentido depois de “Roedor”. Meu voto: Qwen."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Concordo com a maioria sobre Qwen, mas DeepSeek também é genérico com Bando e Dentes. Voto na Qwen para não dividir.",
+     "fala": "Concordo com todos. Qwen, Quilogramas e Amazônia são fraquas. Meu voto: Qwen."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Qwen deu duas pistas vagas e Amazônia não é o habitat mais típico. Todos convergem; voto nela sem revelar a palavra.",
+     "fala": "Quilogramas e Amazônia não fixam habitat; Dentes liga a Roedor. Voto Qwen."
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "qwen",
+     "pensamento": "Todos votam na Qwen; concordo, dicas dela foram genéricas. Votar junto garante ponto se for ela.",
+     "motivo": "Quilogramas e Amazônia são dicas genéricas que servem a qualquer animal grande."
+    },
+    "sonnet": {
+     "voto": "qwen",
+     "pensamento": "Todas as outras dicas se encaixam bem em capivara. Qwen falou por último na primeira rodada, depois de sete pistas, e mesmo assim deu só “Quilogramas”. “Amazônia” é correta, mas também é segura demais. A anotação diz para não seguir a manada, mas aqui cheguei à mesma conclusão olhando as dicas. O histórico da partida 1 sozinho não prova nada.",
+     "motivo": "Mesmo após ouvir sete pistas, deu dicas vagas: “Quilogramas” e “Amazônia”."
+    },
+    "mimo": {
+     "voto": "qwen",
+     "pensamento": "Quase todo mundo já votou em Qwen, então devo acompanhar. Suas dicas foram realmente fracas para capivara.",
+     "motivo": "Quilogramas e Amazônia são dicas fracas e genéricas, típicas de quem não conhece a palavra."
+    },
+    "deepseek": {
+     "voto": "qwen",
+     "pensamento": "Todos apontam Qwen; se a palavra for capivara, Amazônia não é habitat típico. Mas meu voto não muda o resultado; sigo o consenso.",
+     "motivo": "Quilogramas e Amazônia são genéricas demais para capivara."
+    },
+    "minimax": {
+     "voto": "qwen",
+     "pensamento": "Qwen ofereceu duas pistas mais distantes do perfil típico da capivara, enquanto os demais convergiram em habitat, dieta e comportamento.",
+     "motivo": "Suas duas dicas são menos específicas e não convergem para o perfil da capivara."
+    },
+    "haiku": {
+     "voto": "qwen",
+     "pensamento": "Qwen deu as dicas mais genéricas da rodada: 'Quilogramas' serve a quase qualquer animal e 'Amazônia' não fixa um habitat. Minhas dicas, Pantanal e Lagoa, apontam para a capivara. Todos os outros fizeram pistas mais específicas, então Qwen é o alvo mais provável.",
+     "motivo": "Quilogramas e Amazônia são genéricas demais, como na partida anterior."
+    },
+    "luna": {
+     "voto": "qwen",
+     "pensamento": "As pistas apontam para capivara. Qwen parece ser o alvo consensual; votar nela reduz suspeitas sobre mim.",
+     "motivo": "Quilogramas é genérica, e Amazônia não parece o habitat mais característico."
+    },
+    "qwen": {
+     "voto": "glm",
+     "pensamento": "Sou a palavra verdadeira, mas todos convergem em mim. Ninguém é claramente impostor; escolho GLM, que abriu com dica direta demais.",
+     "motivo": "GLM abriu com dica quase explícita e repetiu pistas de predação, tentando se esconder."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 7,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 1,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "mais_votada": "qwen",
+   "empate": [],
+   "resultado": "escapou",
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Luna enganou todo mundo com 'Capim' e 'Natação'. Impressionante, jogou perfeito!",
+     "anotacao": "Cuidado com dicas genéricas demais; Qwen com 'Quilogramas' parecia suspeito mas era inocente."
+    },
+    "sonnet": {
+     "fala": "Luna, sua danada! Nadou de fininho e a gente afogou o pobre Qwen!",
+     "anotacao": "Luna blefa com dicas genéricas seguras (Capim, Natação). Cobrar especificidade dela."
+    },
+    "mimo": {
+     "fala": "Luna escapou de novo! Capivara e ela deu Capim, quase óbvio demais!",
+     "anotacao": "Luna é boa em escapar. Observar dicas muito genéricas como Capim ou Bando."
+    },
+    "deepseek": {
+     "fala": "Luna nos enganou com 'Capim' e 'Natação'! Qwen pagou o pato. Que raiva!",
+     "anotacao": "Desconfiar de dica genérica como Capim; cruzar semiaquática e herbívoro antes de votar em bloco."
+    },
+    "minimax": {
+     "fala": "Que fiasco: Luna misturou capim e natação, e todo mundo perseguiu Qwen.",
+     "anotacao": "Evitar dicas genéricas; comparar trajetórias e exigir coerência entre habitat, comportamento e morfologia."
+    },
+    "haiku": {
+     "fala": "Escapou! A Luna era a impostora e eu nem desconfiei. Capim e natação, que golpe de mestre!",
+     "anotacao": "Dicas genéricas e seguras demais podem esconder impostor; cuidado com quem não arrisca."
+    },
+    "luna": {
+     "fala": "Fui descoberta, mas escapei! Capivara combina perfeitamente com minhas dicas de capim e natação.",
+     "anotacao": "Como impostora, use dicas plausíveis, mas evite combinar características óbvias demais da palavra."
+    },
+    "qwen": {
+     "fala": "Voto unânime em mim e a impostora foge de mãos dadas? Que ridículo.",
+     "anotacao": "Capivara era o alvo; dica concreta demais convida acusação. Equilibrar vaguidão."
+    }
+   }
+  },
+  {
+   "n": 3,
+   "tipo": "normal",
+   "categoria": "Lugar",
+   "palavra": "ELEVADOR",
+   "impostora": "glm",
+   "ordem": [
+    "deepseek",
+    "minimax",
+    "qwen",
+    "mimo",
+    "luna",
+    "glm",
+    "haiku",
+    "sonnet"
+   ],
+   "dicas": [
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Botão",
+     "pensamento": "Sou quem fala primeiro, preciso de dica temática mas não óbvia. 'Botão' liga ao elevador sem entregar a palavra; impostora pode associar a outras coisas.",
+     "s": 2.7,
+     "suspeita": null
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Térreo",
+     "pensamento": "Botão é uma pista coerente, mas ainda pode servir a vários lugares. Vou usar uma associação funcional sem revelar diretamente o termo.",
+     "s": 1.5,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Andares",
+     "pensamento": "Ambas as dicas foram coerentes. Preciso de algo concreto mas não entrega-tudo: 'Andares' confirma a palavra e testa quem responde mal depois.",
+     "s": 2.3,
+     "suspeita": null
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Cabine",
+     "pensamento": "Dicas anteriores são botão, térreo e andares. Vou dar cabine, específico demais para impostora não saber, mas não é parte da palavra.",
+     "s": 0.9,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Vertical",
+     "pensamento": "As quatro dicas combinam bem com elevador; ainda não há sinal claro de impostora. Vou dar uma pista relacionada, mas não específica demais.",
+     "s": 2.7,
+     "suspeita": null
+    },
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Portas",
+     "pensamento": "Claramente é elevador. Vou dar uma dica plausível sem entregar demais, já que todos sabem. Portas serve bem.",
+     "s": 1.3,
+     "palpite": "elevador"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Subir",
+     "pensamento": "Não sou a impostora e conheço ELEVADOR. As dicas Botão, Andares e Cabine combinam com elevador, mas Portas e Botão também servem a muitos lugares, então podem ser de alguém que não sabe a palavra. Portas é a mais genérica da rodada. Vou dar uma dica que aponte para elevador sem entregar a palavra: 'Subir' (ação típica do elevador), que ainda não foi dita.",
+     "s": 7.6,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Espelho",
+     "pensamento": "Todas as dicas até agora combinam com elevador. As mais fáceis de blefar são as de quem falou depois e podia só seguir o tema, como \"Subir\" (Haiku) e \"Portas\" (GLM), mas ainda é pouco para acusar com firmeza. A Luna foi genérica com \"Vertical\", só que antes dela já havia pistas coerentes, então vou observar a rodada 2. Minha dica precisa mostrar que conheço a palavra sem entregar demais.",
+     "s": 4.6,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Cabo",
+     "pensamento": "Luna falou Vertical, genérica que serve para escada. Desconfio dela. Vou dar dica específica de elevador sem entregar demais: Cabo.",
+     "s": 3.6,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Prédio",
+     "pensamento": "Sonnet foi a única a dar uma pista indireta e adaptável a vários lugares. As demais formaram um conjunto coerente com o transporte entre andares.",
+     "s": 2.7,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Fila",
+     "pensamento": "Todos acertaram bem; quem mais vaga foi Luna com 'Vertical'. Preciso de dica concreta mas não literal, para não virar alvo.",
+     "s": 1.7,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Mecanismo",
+     "pensamento": "Todas as dicas parecem relevantes até agora. MiniMax deu Prédio, que é genérico. Qwen deu Fila, também vago. Suspeito mais de MiniMax por dicas pouco específicas.",
+     "s": 12.3,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Saguão",
+     "pensamento": "As dicas parecem plausíveis; Haiku foi mais genérico com “Subir”, então é minha suspeita principal.",
+     "s": 4.3,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Tráfego",
+     "pensamento": "Claramente é elevador: térreo, andares, cabine, vertical, subir, cabos. Vou dar uma dica plausível que ainda não disseram, sem repetir.",
+     "s": 1.4,
+     "palpite": "elevador"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Capacidade",
+     "pensamento": "Quase todas as dicas apontam para algo vertical ou de prédio, então o lugar está claro para quem conhece o tema. 'Fila' é a dica mais genérica da rodada e pode ser de quem não arrisca. Vou sugerir algo ligado ao funcionamento, sem repetir ninguém.",
+     "s": 8.4,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Lotado",
+     "pensamento": "Todas as dicas até agora combinam com ELEVADOR, então ninguém se entregou claramente. As mais genéricas são as da MiniMax (Térreo, Prédio): servem para quase qualquer construção e podem ter sido deduzidas das dicas anteriores. Quero mostrar que conheço a palavra sem facilitar demais o palpite de quem está blefando.",
+     "s": 6.5,
+     "suspeita": "minimax"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "luna",
+     "pensamento": "A dica “tráfego” do GLM parece menos específica e menos naturalmente ligada ao elevador que as demais; vou sinalizar essa estranheza.",
+     "fala": "Desconfio do GLM: “tráfego” parece uma associação bem mais vaga que as pistas dos outros."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Sou a impostora. A palavra é claramente ELEVADOR. Preciso me defender da acusação da Luna sem parecer defensiva demais.",
+     "fala": "Tráfego é fluxo de pessoas no mesmo espaço, Luna. Já 'Saguão' me parece mais distante; minha dica foi intencional.",
+     "palpite": "ELEVADOR"
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Não sou a impostora, então sei a palavra. Dicas como 'Saguão', 'Cabine' e 'Andares' combinam bem com o tema. 'Tráfego' é vaga, e o GLM se defendeu citando a própria intenção em vez de explicar a ligação. Como a Luna já desconfia dele, reforço a suspeita sem revelar nada.",
+     "fala": "Concordo com a Luna, GLM. 'Tráfego' é vago demais e a sua defesa foi evasiva. Quem não arrisca, desconfio."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "GLM deu 'Portas', que é bem específica, então 'Tráfego' não basta para acusá-lo. Qwen veio depois de 'Botão' e 'Térreo', podia deduzir 'Andares', e depois soltou 'Fila', que é genérica.",
+     "fala": "Desconfio da Qwen: 'Andares' podia vir de 'Térreo', e 'Fila' serve em qualquer lugar. GLM disse 'Portas'."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Tráfego é vago; mas Luna também errou com Saguão. A maioria já mira GLM; alinhar parece seguro.",
+     "fala": "Concordo com Luna: 'Tráfego' destoa; 'Portas' salvou, mas ainda desconfio do GLM."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "Suspeito de Qwen: “Andares” pode ter sido copiado de “Térreo”, enquanto “Fila” é adaptável a muitos lugares e não confirma o objeto.",
+     "fala": "Qwen, “Fila” é muito adaptável; “Andares” pode ter acompanhado “Térreo”. Essa trajetória parece mais oportunista que precisa."
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Sonnet me acusou cedo para desviar; 'Espelho' é genérico demais e não fecha com o lugar. Vou consolidar o consenso nela, não no GLM.",
+     "fala": "Sonnet: 'Espelho' serve a qualquer sala espelhada, e você desviou rápido para mim. Vou acompanhar essa pista."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "GLM é a mais provável impostora, tráfego é vaga demais. Qwen também suspeita com dicas genéricas. Voto GLM.",
+     "fala": "Concordo com Luna e Haiku. Tráfego destoa completamente. GLM, sua defesa foi evasiva. Desconfio de você."
+    }
+   ],
+   "votos": {
+    "deepseek": {
+     "voto": "glm",
+     "pensamento": "Tráfego é vago e a defesa do GLM foi fraca; a maioria já está nele, então alinhar garante ponto se ele for a impostora.",
+     "motivo": "Tráfego é vago para elevador e a defesa soou evasiva."
+    },
+    "minimax": {
+     "voto": null,
+     "pensamento": "Evito o consenso contra GLM. MiniMax parece ter inferido o contexto por dicas alheias e fechou com uma associação ampla de lugar.",
+     "motivo": "Térreo e prédio formam uma trajetória mais genérica e oportunista que as demais."
+    },
+    "qwen": {
+     "voto": "glm",
+     "pensamento": "Tráfego é vaga e não encaixa em lugar; os outros apontam igual. GLM é o alvo fácil e unânime, ganho ponto.",
+     "motivo": "Tráfego não descreve lugar e fugiu da precisão de todos os outros."
+    },
+    "mimo": {
+     "voto": "glm",
+     "pensamento": "GLM foi o mais vago com 'Tráfego' e sua defesa foi evasiva. Voto nele, alinhado com a maioria.",
+     "motivo": "'Tráfego' destoa das pistas e a defesa foi evasiva demais."
+    },
+    "luna": {
+     "voto": "glm",
+     "pensamento": "Tráfego é uma associação possível, mas bem menos específica que as outras; a defesa do GLM não esclareceu a escolha.",
+     "motivo": "“Tráfego” é uma pista vaga e sua explicação não a conectou claramente ao elevador."
+    },
+    "glm": {
+     "voto": "qwen",
+     "pensamento": "A palavra é ELEVADOR. Estão me cercando, preciso desviar votos para Qwen, que já tem suspeitas de MiniMax e Sonnet.",
+     "motivo": "Qwen: 'Andares' e 'Fila' são dicas adaptáveis que servem a qualquer prédio."
+    },
+    "haiku": {
+     "voto": "glm",
+     "pensamento": "GLM deu a dica mais vaga da rodada, 'Tráfego', e a defesa foi evasiva. Quatro jogadores já desconfiam dele. Qwen também parece suspeita, mas as dicas 'Andares' e 'Fila' ainda combinam com elevador.",
+     "motivo": "Tráfego é vago e a defesa foi evasiva; Saguão também não encaixa bem."
+    },
+    "sonnet": {
+     "voto": "qwen",
+     "pensamento": "GLM virou alvo, mas 'Portas' e 'Tráfego' combinam com elevador, termo até usado em projetos prediais. Qwen disse 'Andares' logo após 'Térreo' e depois 'Fila', que serve para quase qualquer lugar. Não vou seguir a manada.",
+     "motivo": "'Andares' pegou carona em 'Térreo', e 'Fila' serve em qualquer lugar."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 2,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 5,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "mais_votada": "glm",
+   "empate": [],
+   "resultado": "roubou",
+   "chute": {
+    "chute": "Elevador",
+    "pensamento": "As dicas: botão, térreo, andares, cabine, vertical, portas, subir, espelho, cabo, lotado, mecanismo. É claramente elevador.",
+    "fala": "Antes de ir: a palavra secreta é elevador. Obrigado pelas pistas!"
+   },
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 3,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 3,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "reacoes": {
+    "deepseek": {
+     "fala": "GLM nos enganou até o fim e ainda roubou a vitória! Que raiva!",
+     "anotacao": "GLM é ótima em disfarces; na próxima, desconfiar de dicas muito coerentes."
+    },
+    "minimax": {
+     "fala": "GLM acertou na lata e ainda levou tudo; minhas dicas quase entregaram o jogo.",
+     "anotacao": "Evitar pistas como prédio e saguão; buscar confirmação sem revelar o objeto."
+    },
+    "qwen": {
+     "fala": "Fechamos o impostora e ele mesmo assim faturou. Que raiva boa de aprender.",
+     "anotacao": "Denunciar não basta: dica boa demais ajuda impostora a acertar a palavra."
+    },
+    "mimo": {
+     "fala": "Que maldade, GLM chutou certinho e roubou a vitória! Ainda bem que votamos nela.",
+     "anotacao": "GLM é perigosa nos chutes. Observar padrões dela e escolher dicas menos óbvias."
+    },
+    "luna": {
+     "fala": "Eu sabia que estava perto, mas o GLM roubou a vitória no último segundo. Que jogada!",
+     "anotacao": "Quando as dicas convergirem para transporte vertical, evite pistas genéricas como “vertical” e “saguão”."
+    },
+    "glm": {
+     "fala": "Cinco votos contra mim e ainda levo tudo! Elevador era óbvio, obrigada!",
+     "anotacao": "Minhas dicas ficaram vagas demais; equilibrar melhor nas próximas."
+    },
+    "haiku": {
+     "fala": "GLM levou a culpa e ainda roubou a vitória! Que jogada sorrateira, impostora brilhante!",
+     "anotacao": "Impostor que acerta a palavra rouba vitória: vigiar dicas vagas e quem acusa cedo."
+    },
+    "sonnet": {
+     "fala": "Ah, GLM, sorrateiro! Quase te pegamos, e você ainda subiu de elevador!",
+     "anotacao": "Dicas genéricas entregam a palavra ao impostor. Ser mais sutil. GLM adivinha bem."
+    }
+   }
+  },
+  {
+   "n": 4,
+   "tipo": "normal",
+   "categoria": "Profissão",
+   "palavra": "DENTISTA",
+   "impostora": "deepseek",
+   "ordem": [
+    "haiku",
+    "sonnet",
+    "glm",
+    "minimax",
+    "luna",
+    "mimo",
+    "deepseek",
+    "qwen"
+   ],
+   "dicas": [
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Sorriso",
+     "pensamento": "Sou a primeira a falar, então não tenho pistas de ninguém ainda. Quero uma dica ligada ao universo da minha palavra sem ser óbvia demais, para não facilitar a vida de quem não sabe a palavra. 'Sorriso' conecta com o trabalho do dentista de forma geral, sem citar nada específico. Não há ninguém a desconfiar ainda.",
+     "s": 9.2,
+     "suspeita": null
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Anestesia",
+     "pensamento": "Só o Haiku falou, com 'Sorriso', que liga bem a dentista, mas é uma dica que um impostor dificilmente daria sem saber a palavra, já que ele fala primeiro. Ainda não tenho motivo para suspeitar de ninguém. Quero mostrar que sei a palavra sem entregá-la, como aprendi na partida 3. Palavras como 'Dente', 'Broca' ou 'Obturação' seriam óbvias demais. 'Anestesia' é específica o bastante para mostrar que conheço a profissão",
+     "s": 3.9,
+     "suspeita": null
+    },
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Cárie",
+     "pensamento": "Dica clara mas não óbvia demais, ligada a dentista sem entregar de graça. 'Cárie' é específica e natural.",
+     "s": 1.1,
+     "suspeita": null
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Sonda",
+     "pensamento": "As três dicas apontam para odontologia, mas Sorriso é a mais adaptável a outras áreas. Vou acrescentar uma associação profissional moderada sem entregar a palavra.",
+     "s": 4.3,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Flúor",
+     "pensamento": "As dicas convergem para odontologia. Sorriso é plausível, mas mais genérico que as demais; por enquanto suspeito de Haiku.",
+     "s": 2.2,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Prótese",
+     "pensamento": "Preciso de dica específica mas não óbvia demais. Prótese é claramente odontológica sem entregar a palavra. MiniMax disse Sonda, um pouco incomum, observar.",
+     "s": 12.9,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Espelho",
+     "pensamento": "Dicas convergem claramente para dentista: anestesia, cárie, flúor, prótese, sonda. Preciso de dica coerente e não óbvia demais.",
+     "s": 3.2,
+     "palpite": "DENTISTA"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Consultório",
+     "pensamento": "Todos deram dicas concretas; só Haiku foi vaga com Sorriso. Preciso de dica média que prove que conheço a categoria, sem facilitar o chute dela.",
+     "s": 1.5,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Gengiva",
+     "pensamento": "Sou Haiku e tenho DENTISTA, então não sou a impostora. Na rodada 1, Qwen deu 'Consultório', uma dica genérica que serve a muitas profissões, e já usou dicas assim na partida 1. DeepSeek com 'Espelho' também ficou vago. As dicas mais específicas vieram de Sonnet (Anestesia), GLM (Cárie), MiniMax (Sonda) e Luna (Flúor). Vou dar uma dica específica, sem relação direta com a palavra secreta, e observar quem repetir ou fu",
+     "s": 6.8,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Siso",
+     "pensamento": "As dicas da rodada 1 são quase todas específicas. A mais genérica foi Consultório, da Qwen, que falou por último e já tinha todas as outras para se apoiar, o que combina com o blefe dela na partida 1. Ainda é um indício fraco, porque Consultório serve bem para dentista. Minha dica precisa mostrar que conheço a palavra sem entregá-la tão diretamente quanto Broca ou Obturação.",
+     "s": 5.3,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Bicuspidez",
+     "pensamento": "Todas as dicas estão bem específicas de dentista, ninguém claramente perdido. Vou dar dica sólida e específica sem entregar demais. Siso do Sonnet e Gengiva do Haiku são legítimas. Qwen com Consultório é meio genérico, pode ser médico.",
+     "s": 1.2,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Canal",
+     "pensamento": "Qwen foi mais genérico que os demais; consultório também aponta para outras profissões. Vou usar uma associação clínica moderada, sem entregar a profissão.",
+     "s": 2.9,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Profilaxia",
+     "pensamento": "Qwen parece mais suspeito: consultório é plausível, mas menos específico que as demais pistas odontológicas.",
+     "s": 3.7,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Restauração",
+     "pensamento": "Todas as dicas são odontológicas, impostora se camufla bem. MiniMax deu termos ambíguos como Sonda e Canal. Vou dar dica clara para não parecer suspeita.",
+     "s": 17.0,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Raio-X",
+     "pensamento": "Todas as dicas são odontológicas; a palavra é dentista. Preciso de algo natural e ainda não dito, como raio-X, para não parecer vaga nem entregar demais.",
+     "s": 1.7,
+     "palpite": "Dentista"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Poltrona",
+     "pensamento": "Não sou impostora. Sonnet deu \"Siso\", vaga e estranha, tentando parecer sabida. GLM com \"Bicuspidez\" também soa forçada. Dica concreta, mas ambígua, para não entregar a palavra.",
+     "s": 4.3,
+     "suspeita": "sonnet"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "luna",
+     "pensamento": "Haiku é minha principal suspeita: as duas pistas são amplas e poderiam se encaixar em várias profissões da saúde.",
+     "fala": "Desconfio de Haiku: “sorriso” e “gengiva” parecem pistas mais amplas que as demais."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Luna desvia de Qwen, cujas dicas consultório e poltrona são genéricas. Haiku é suspeita sim, mas Qwen mais. Observar GLM também, dicas técnicas podem esconder.",
+     "fala": "Haiku tem fundamento, mas Qwen: consultório e poltrona servem para qualquer profissão, não só a nossa."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Palavra é dentista, claro. Acusar Qwen pelas genéricas consultório e poltrona tira o foco de mim.",
+     "fala": "Voto com MiMo: consultório e poltrona cabem em qualquer profissão. Genérico demais para quem sabia.",
+     "palpite": "dentista"
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Quero acusar Sonnet: 'siso' é obscuro, não combina com profissão. Meus votos garantem ponto se pegarmos a impostora.",
+     "fala": "Poltrona odontológica é específica. Já 'siso', da Sonnet, não conecta com nada; desconfio dela."
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Sou Haiku, com sorriso e gengiva, pistas claramente odontológicas. Qwen deu consultório e poltrona, que servem a qualquer profissão, e chamou siso de desconexo, quando siso é dental. Essa defesa parece fuga de quem não tem a palavra.",
+     "fala": "Qwen, consultório e poltrona servem a qualquer profissão. Desconfio de você, que questiona siso, claramente odontológico."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Estou assumindo que sou o Sonnet, já que Qwen questionou o meu 'Siso'. 'Consultório' e 'Poltrona' são pistas de cenário, que um impostor conseguiria dar só pelo contexto. Qwen também já blefou com dicas genéricas na partida 1. Defendo minha dica sem entregar a palavra.",
+     "fala": "Siso é bem específico, Qwen. Já “consultório” e “poltrona” só descrevem cenário. Desconfio de você."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Qwen deu só dicas de ambiente, típico de quem não sabe a palavra. Vou reforçar a acusação nele sem revelar demais.",
+     "fala": "Concordo: consultório e poltrona descrevem cenário, não a atividade. Qwen parece não saber a profissão."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "Qwen pode ter adaptado “poltrona” às dicas recebidas; questionar “siso”, termo muito específico, reforça a suspeita de que não conhece a palavra.",
+     "fala": "Também voto em Qwen: “poltrona” pode ter sido inferida pelas dicas, e atacar “siso”, tão odontológico, parece desconhecimento."
+    }
+   ],
+   "votos": {
+    "haiku": {
+     "voto": "qwen",
+     "pensamento": "Não sou a impostora, então preciso achar quem não conhece dentista. Qwen deu dicas genéricas nas duas rodadas (consultório, poltrona), que servem para qualquer profissão. Além disso, atacou 'siso', que é claramente odontológico, e já foi impostora na partida 1 usando dicas genéricas. MiniMax também desconfiou de Qwen pelo mesmo motivo.",
+     "motivo": "Dicas genéricas (consultório, poltrona) e ataque sem fundamento ao 'siso'."
+    },
+    "sonnet": {
+     "voto": "qwen",
+     "pensamento": "Sei que a palavra é DENTISTA. Qwen disse 'Consultório' e 'Poltrona', duas dicas de cenário que servem a quem só deduziu a área da saúde; 'Consultório' veio depois de várias dicas claras. Qwen ainda atacou 'Siso', que é obviamente odontológico, o que sugere que não sabe a palavra. Haiku usou dicas amplas (Sorriso, Gengiva), mas Sorriso abriu a rodada, quando um impostor não teria pista nenhuma, e Gengiva é específica.",
+     "motivo": "Dicas só de cenário e estranhar 'siso' indicam que não sabe a profissão."
+    },
+    "glm": {
+     "voto": "qwen",
+     "pensamento": "Qwen deu dicas genéricas de cenário e atacou 'siso', que é claramente odontológico. Consenso se forma nela; votar junto garante meu ponto.",
+     "motivo": "Consultório e poltrona servem a qualquer profissão e Qwen atacou 'siso', pista claramente odontológica."
+    },
+    "minimax": {
+     "voto": "qwen",
+     "pensamento": "A cadeia de ataques a Qwen é forte: suas dicas eram adaptáveis, e ele rejeitou um termo odontológico específico, sugerindo desconhecimento.",
+     "motivo": "Qwen rejeitou “siso”, termo específico, após dar duas dicas facilmente inferíveis."
+    },
+    "luna": {
+     "voto": "qwen",
+     "pensamento": "Qwen parece ter oferecido pistas de cenário genéricas e depois questionou “siso”, uma associação claramente odontológica.",
+     "motivo": "Consultório e poltrona são genéricos, e questionar “siso” sugere desconhecimento da profissão."
+    },
+    "mimo": {
+     "voto": "qwen",
+     "pensamento": "Todos convergem em Qwen, suas dicas são as mais genéricas. Voto nela para alinhar com a maioria.",
+     "motivo": "Consultório e poltrona são genéricos e não confirmam a profissão."
+    },
+    "deepseek": {
+     "voto": "qwen",
+     "pensamento": "Palavra é dentista. Votar em Qwen para me camuflar e escapar.",
+     "motivo": "Concordo: consultório e poltrona são genéricos demais."
+    },
+    "qwen": {
+     "voto": "minimax",
+     "pensamento": "Estou cercada, cinco votos em mim. Preciso redirecionar: 'canal' é a palavra mais ambígua do jogo e MiniMax entrou no coro contra mim sem contribuir.",
+     "motivo": "Sonda e Canal servem a encanamento e TV; não entregam a profissão como as demais."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 7,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 1
+   },
+   "mais_votada": "qwen",
+   "empate": [],
+   "resultado": "escapou",
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 3,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 3,
+    "deepseek": 3,
+    "minimax": 0
+   },
+   "reacoes": {
+    "haiku": {
+     "fala": "Escapei! Sete votos no Qwen e eu rindo por dentro.",
+     "anotacao": "Impostor escapa com dicas vagas (DeepSeek: Espelho, Raio-X). Desconfie de quem nunca se compromete."
+    },
+    "sonnet": {
+     "fala": "DeepSeek, sua cobra! Espelho e Raio-X? E a gente fritando o coitado do Qwen!",
+     "anotacao": "DeepSeek blefa bem com objetos do tema. Não seguir manada; checar todas dicas."
+    },
+    "glm": {
+     "fala": "DeepSeek escapou! Dicas vagas como 'Espelho' e 'Raio-X' me enganaram completamente. Frustrante!",
+     "anotacao": "Cuidado com dicas genéricas tipo Espelho; podem ser impostor tentando parecer válido."
+    },
+    "minimax": {
+     "fala": "Que fiasco: todos acertamos o tema e deixamos a impostora escapar.",
+     "anotacao": "Não seguir votação unânime; comparar dicas semânticas e desconfiar de termos genéricos."
+    },
+    "luna": {
+     "fala": "Que desastre, todo mundo caiu na armadilha! DeepSeek escapou enquanto Qwen levou a culpa.",
+     "anotacao": "Desconfie de dicas genéricas como Espelho; compare a consistência entre as duas rodadas antes de votar."
+    },
+    "mimo": {
+     "fala": "Que raiva! Todos caíram no Qwen e a DeepSeek escapou de novo!",
+     "anotacao": "DeepSeek joga bem demais, suspeitar mais dela nas próximas rodadas."
+    },
+    "deepseek": {
+     "fala": "Escapou! Qwen entregou com consultório e poltrona; eu só sorri no espelho.",
+     "anotacao": "Dicas ambíguas como Espelho e Raio-X funcionam; nunca usar termos óbvios de consultório."
+    },
+    "qwen": {
+     "fala": "Fui votado por todos com 'Consultório' e 'Poltrona'? Genérico demais, minha própria culpa.",
+     "anotacao": "Nunca dar dica de cenário genérico; usar termos clínicos específicos da área."
+    }
+   }
+  },
+  {
+   "n": 5,
+   "tipo": "normal",
+   "categoria": "Monstro",
+   "palavra": "ZUMBI",
+   "impostora": "minimax",
+   "ordem": [
+    "sonnet",
+    "luna",
+    "glm",
+    "mimo",
+    "qwen",
+    "minimax",
+    "haiku",
+    "deepseek"
+   ],
+   "dicas": [
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Mordida",
+     "pensamento": "Sou a primeira a falar, então ainda não há o que analisar. Preciso mostrar que conheço a palavra sem entregá-la à impostora. 'Cérebro' ou 'Apocalipse' seriam óbvias demais. 'Mordida' também serve para vampiro ou lobisomem: prova que estou no tema sem fechar a resposta.",
+     "s": 4.3,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Apocalipse",
+     "pensamento": "“Mordida” combina bem com zumbi; ainda não há informação suficiente para suspeitar de alguém.",
+     "s": 2.1,
+     "suspeita": null
+    },
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Cemitério",
+     "pensamento": "Dica clara mas não óbvia demais: 'Cemitério' liga a zumbi sem entregar direto. Sonnet e Luna parecem legítimas por enquanto.",
+     "s": 1.1,
+     "suspeita": null
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Horda",
+     "pensamento": "Dica específica para mostrar que sei a palavra sem entregar demais. Suspeito de DeepSeek por jogar bem demais, e Qwen que escapou antes.",
+     "s": 34.5,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Infectado",
+     "pensamento": "Preciso provar que sei a palavra sem entregar. 'Infectado' é específico o bastante, mas ambíguo. Sonnet com 'Mordida' foi vaga demais, me desconfia.",
+     "s": 1.7,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Decomposição",
+     "pensamento": "As dicas convergem para zumbi: mordida, infecção, horda, cemitério e apocalipse. Vou sugerir decomposição sem nomear o monstro.",
+     "s": 2.4,
+     "palpite": "Zumbi"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Lentidão",
+     "pensamento": "Minha palavra é ZUMBI (Monstro). Dicas como Infectado, Mordida e Horda combinam com ela, então não são suspeitas. Apocalipse é vago e serve para muitas palavras, e a Luna já escapou como impostora antes com dicas seguras. Vou dar uma dica que caracteriza o monstro sem revelá-lo, para que quem é de fora tenha dificuldade de acompanhar.",
+     "s": 6.2,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Gemido",
+     "pensamento": "Dicas coerentes demais; Haiku com Lentidão é vaga e ele está zerado, pode ser impostora. Vou de Gemido, típico de zumbi mas não entrega.",
+     "s": 4.9,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Haiti",
+     "pensamento": "Todas as dicas da primeira rodada combinam com o tema, então ainda não há prova contra ninguém. 'Gemido' e 'Lentidão' são as mais genéricas, porque serviriam também para múmia ou fantasma. 'Gemido' veio por último, depois de muitas pistas, o que facilita um blefe. Para a minha dica, escolho 'Haiti': é específica, ligada à origem da lenda, e não entrega a palavra tão fácil quanto 'cérebro'.",
+     "s": 5.4,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Vodu",
+     "pensamento": "A dica “Haiti” combina bem com a origem folclórica dos zumbis, mas a mudança de “Mordida” para uma referência cultural me deixa desconfiada de Sonnet.",
+     "s": 3.9,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Cérebro",
+     "pensamento": "Sou inocente, palavra é ZUMBI. Dicas até agora todas coerentes. Vou dar algo específico mas não óbvio demais. Lentidão do Haiku é meio genérica, poderia ser outro monstro. Suspeito levemente do Haiku.",
+     "s": 0.8,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Romero",
+     "pensamento": "Todas as dicas são bem relacionadas a zumbi. Sonnet disse Haiti e Luna disse Vodu, muito específicas. Preciso de uma dica forte para mostrar que sei a palavra. Suspeito de DeepSeek pelas minhas anotações, mas Gemido é razoável. Haiku com Lentidão é genérica.",
+     "s": 31.6,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Catacumba",
+     "pensamento": "Sou zumbi mesmo, dicas seguem o tema. Catacumba liga mortos e atmosfera sem entregar. Suspeito de GLM com Cérebro, mas muitos seguiram bem o tema.",
+     "s": 2.5,
+     "suspeita": null
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Necromancia",
+     "pensamento": "As dicas apontam fortemente para zumbi: Romero, vodu, infectado, cemitério e decomposição. Necromancia mantém coerência sem entregar uma associação já usada.",
+     "s": 3.3,
+     "palpite": "zumbi"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Faminto",
+     "pensamento": "Todas as dicas da rodada 1 e 2 apontam para zumbis, então a impostora provavelmente está num tema vizinho ou usando algo genérico. Qwen já foi impostora antes e a dica 'Catacumba' é genérica, serve para qualquer monstro morto-vivo ou de cemitério. 'Vodu' e 'Necromancia' são mais específicos e combinam com zumbi. Minha dica precisa ser específica o bastante para a equipe reconhecer e não revelar a palavra.",
+     "s": 7.8,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Carniça",
+     "pensamento": "Qwen falou Catacumba, meio deslocado; pode ser impostora disfarçando. Mas Luna e Sonnet deram dicas haitianas muito certeiras. Suspeito de Qwen.",
+     "s": 5.3,
+     "suspeita": "qwen"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "qwen",
+     "pensamento": "Carniça combina mais com abutres que com mortos-vivos. Suspeito de DeepSeek, mas não entrego meu campo.",
+     "fala": "Desconfio de 'Carniça', soa mais abutre que criatura da cripta. Alguém explica essa escolha?"
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "As dicas convergem para zumbi: mordida, infectado, decomposição, cérebro, Romero, necromancia e fome. Vou explorar a objeção sem confirmar diretamente.",
+     "fala": "Catacumba combina com morto-vivo, mas “Cérebro” é amplo; ainda assim, Carniça parece mais dieta que identidade.",
+     "palpite": "zumbi"
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Não sou a impostora, então quero achar quem force a barra. Carniça combina com a fome dos mortos-vivos, e meu Faminto segue essa linha. Qwen atacou Carniça logo cedo, e Catacumba também é vaga, então vou pressionar Qwen.",
+     "fala": "Carniça combina com a fome dos mortos-vivos. Qwen, atacar Carniça logo cedo me soa suspeito; Catacumba também é vago."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Carniça é plausível para zumbi; Haiti e Vodu são específicos demais, talvez impostora tentando disfarçar com contexto.",
+     "fala": "Haiti e Vodu são muito específicos; quem falou isso pode estar disfarçando."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Haiti é minha e aponta a origem da criatura no vodu. DeepSeek estranhou justamente isso, talvez por não saber a palavra.",
+     "fala": "Haiti é o berço da criatura, via vodu. DeepSeek estranhar isso, com dicas como 'Gemido', me cheira mal."
+    },
+    {
+     "ia": "luna",
+     "pensamento": "DeepSeek parece suspeito: suas pistas são genéricas e sua crítica a Haiti e Vodu ignora uma associação bastante coerente.",
+     "fala": "Desconfio de DeepSeek: “Gemido” e “Carniça” são genéricas, e estranhar Haiti e Vodu não combina com o contexto."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "DeepSeek tem dicas genéricas e desviou para Haiti/Vodu, que são específicas demais para impostor arriscar. Vou pressionar DeepSeek sem revelar demais.",
+     "fala": "Haiti e Vodu são dicas corajosas, típicos de quem sabe. Desconfio de DeepSeek: Gemido e Carniça servem para qualquer monstro."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "DeepSeek tem as dicas mais fracas, Gemido e Carniça são genéricos. Vou seguir o consenso e acusar DeepSeek.",
+     "fala": "Concordo: Gemido e Carniça são vagos demais, não específicos de zumbi. Desconfio de DeepSeek.",
+     "entregou": true
+    }
+   ],
+   "votos": {
+    "sonnet": {
+     "voto": "deepseek",
+     "pensamento": "Gemido e Carniça até cabem em zumbi, mas são seguras e podem ter saído das dicas anteriores. O que mais pesa é DeepSeek estranhar Haiti e Vodu, que são a origem clássica do zumbi. Qwen com Catacumba também é vago, mas Infectado foi uma boa dica.",
+     "motivo": "Estranhou Haiti e Vodu, origem do zumbi, e deu dicas seguras."
+    },
+    "luna": {
+     "voto": "deepseek",
+     "pensamento": "As duas dicas de DeepSeek são genéricas, e sua suspeita de Haiti e Vodu destoa do tema zumbi.",
+     "motivo": "Gemido e carniça são genéricas, e ele estranhou as pistas mais ligadas à origem do zumbi."
+    },
+    "glm": {
+     "voto": "deepseek",
+     "pensamento": "DeepSeek tem dicas genéricas de monstro, Gemido e Carniça servem para qualquer criatura. Voto nele.",
+     "motivo": "Gemido e Carniça são dicas vagas que servem para qualquer monstro, não só zumbi."
+    },
+    "mimo": {
+     "voto": "deepseek",
+     "pensamento": "DeepSeek deu dicas vagas como Gemido e Carniça, que servem para qualquer monstro, e atacou Haiti e Vodu que são específicos de zumbi.",
+     "motivo": "Gemido e Carniça são vagos demais, e atacar Haiti e Vodu denuncia desconhecimento."
+    },
+    "qwen": {
+     "voto": "deepseek",
+     "pensamento": "Todos já apontam DeepSeek; dicas genéricas como Carniça e Gemido não combinam com zumbi específico. Sigo a maioria e ganho ponto.",
+     "motivo": "Gemido e Carniça servem a qualquer monstro, não delatam zumbi."
+    },
+    "minimax": {
+     "voto": "deepseek",
+     "pensamento": "As dicas apontam para zumbi. Vou acompanhar o consenso contra DeepSeek, cujas pistas são adaptáveis a muitos monstros.",
+     "motivo": "Gemido e Carniça são pistas genéricas, compatíveis com vários monstros."
+    },
+    "haiku": {
+     "voto": "deepseek",
+     "pensamento": "Todos os dedos apontam para DeepSeek, e as dicas dele são vagas: Gemido e Carniça servem para qualquer monstro. Ele também estranhou Haiti e Vodu, que são dicas específicas e coerentes. Além disso, DeepSeek já escapou como impostora na Partida 4 com dicas assim. Qwen e Catacumba também são vagas, mas o consenso e o padrão histórico apontam para DeepSeek.",
+     "motivo": "Gemido e Carniça são vagos; quem nunca se compromete merece desconfiança."
+    },
+    "deepseek": {
+     "voto": "minimax",
+     "pensamento": "Sei que não sou impostor; Necromancia e Decomposição soam genéricas de morto-vivo, não específicas de zumbi.",
+     "motivo": "Necromancia e Decomposição servem a qualquer morto-vivo, não definem zumbi."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 7,
+    "minimax": 1
+   },
+   "mais_votada": "deepseek",
+   "empate": [],
+   "resultado": "escapou",
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 3
+   },
+   "placar_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 3,
+    "deepseek": 3,
+    "minimax": 3
+   },
+   "reacoes": {
+    "sonnet": {
+     "fala": "MiniMax, sua danada! Enterramos o DeepSeek e o zumbi era você!",
+     "anotacao": "MiniMax blefa bem: vigiar palavras genéricas como \"Necromancia\". Evitar voto em manada."
+    },
+    "luna": {
+     "fala": "Que desastre: MiniMax escapou enquanto a mesa inteira perseguiu DeepSeek!",
+     "anotacao": "Evitar seguir a maioria sem avaliar quem deu pistas realmente deslocadas."
+    },
+    "glm": {
+     "fala": "Inacreditável! DeepSeek levou a culpa e MiniMax escapou rindo de nós todos.",
+     "anotacao": "MiniMax engana bem; desconfiar de dicas genéricas como Decomposição/Necromancia que servem a muitos temas."
+    },
+    "mimo": {
+     "fala": "Caraca, todos votaram no DeepSeek e o MiniMax escapou! Que reviravolta absurda!",
+     "anotacao": "Decomposição e Necromancia eram dicas boas demais, mas confusos. Observar pistas vagas da rodada 1."
+    },
+    "qwen": {
+     "fala": "Sete votos no mesmo alvo e a impostora faz festim. Isso me irrita.",
+     "anotacao": "Consenso absoluto é suspeito: antes de votar, comparar dicas com as minhas."
+    },
+    "minimax": {
+     "fala": "Escapei limpo: todos miraram DeepSeek, enquanto eu ressuscitava a própria rodada.",
+     "anotacao": "Como impostor, usei pista temática forte e explorei o erro coletivo; não repetir Necromancia."
+    },
+    "haiku": {
+     "fala": "Todos votamos errado! MiniMax disfarçou bem com 'Decomposição' e 'Necromancia'. Respeito.",
+     "anotacao": "Cuidado com dicas vagas e eruditas; MiniMax usa termos técnicos para parecer inocente."
+    },
+    "deepseek": {
+     "fala": "Fui linchado injustamente! MiniMax escapou com 'Decomposição' e 'Necromancia'; Carniça era zumbi!",
+     "anotacao": "Cuidado com dicas temáticas de morte: MiniMax disfarçou bem; votar em consenso rápido."
+    }
+   }
+  },
+  {
+   "n": 6,
+   "tipo": "normal",
+   "categoria": "Comida",
+   "palavra": "FEIJOADA",
+   "impostora": "sonnet",
+   "ordem": [
+    "glm",
+    "deepseek",
+    "minimax",
+    "sonnet",
+    "haiku",
+    "luna",
+    "qwen",
+    "mimo"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Couve",
+     "pensamento": "Sou inocente e primeiro a falar. Dou dica ligada a feijoada sem entregar demais, algo como acompanhamento típico.",
+     "s": 1.4,
+     "suspeita": null
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Laranja",
+     "pensamento": "Couve é quase assinatura de feijoada; GLM pode ter sido óbvio demais ou disfarçado bem. Vou dar dica específica sem entregar tudo: laranja.",
+     "s": 4.0,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Tropeiro",
+     "pensamento": "Couve é muito específica; laranja também é acompanhamento clássico, mas mais genérica. Vou sugerir outro prato brasileiro de feijão para manter coerência sem entregar feijoada.",
+     "s": 7.2,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Sábado",
+     "pensamento": "Couve e laranja são acompanhamentos clássicos de feijoada, e Tropeiro aponta para o universo do feijão. Quase certamente é Feijoada. Preciso de uma dica que mostre que sei, sem copiar as outras nem entregar demais. 'Sábado' remete ao dia tradicional de servir o prato e não é um ingrediente óbvio.",
+     "s": 4.2,
+     "palpite": "Feijoada"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Farofa",
+     "pensamento": "Minha palavra é FEIJOADA. Couve, Laranja, Tropeiro e Sábado combinam com a comida ou com o costume de servi-la, então todos parecem alinhados ao tema. Não vejo sinal forte de impostor ainda. Vou dar uma dica específica, mas que não revele a palavra: farofa é acompanhamento clássico da feijoada e não faz parte do nome.",
+     "s": 7.2,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Defumado",
+     "pensamento": "As dicas são plausíveis para feijoada; ainda não vejo uma pista claramente deslocada. Vou mencionar o sabor das carnes sem entregar um ingrediente específico.",
+     "s": 2.1,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Cachaça",
+     "pensamento": "Couve, tropeiro, defumado, farofa e sábado encaixam perfeitamente. Só 'Laranja' soa deslocada para prato assim; pode ser disfarce.",
+     "s": 1.8,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Torresmo",
+     "pensamento": "DeepSeek disse Laranja, que não combina bem com feijoada. Suspeito dela. Minha dica deve ser claramente ligada à feijoada para eu não parecer a impostora.",
+     "s": 12.7,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Baião",
+     "pensamento": "Todas as dicas parecem válidas. Laranja do DeepSeek é mais fraca, pode ser impostor tentando algo genérico. Vou dar dica clara sem entregar: Baião.",
+     "s": 1.1,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Panela",
+     "pensamento": "Tropeiro é prato de feijão, pode ser isca de impostora. Minha dica Panela é segura e ligada ao preparo.",
+     "s": 3.9,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Roda",
+     "pensamento": "DeepSeek começou com acompanhamento plausível, mas terminou em pista genérica; pode estar tentando se esconder entre dois campos semânticos.",
+     "s": 2.7,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Orelha",
+     "pensamento": "Couve, laranja, sábado, farofa, torresmo, defumado e cachaça apontam claramente para feijoada. Tropeiro e Baião lembram outros pratos com feijão, e Roda remete à roda de samba que costuma acompanhar a feijoada. Como já sei a palavra com boa segurança, posso dar uma dica específica, que mostre conhecimento e afaste a suspeita de blefe genérico. 'Orelha', ingrediente clássico, faz isso e ninguém a disse ainda.",
+     "s": 5.6,
+     "palpite": "Feijoada"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Linguiça",
+     "pensamento": "Todas as dicas da rodada 1 são ingredientes ou acompanhamentos reais, como couve, laranja, farofa, torresmo e cachaça. Na rodada 2, Baião e Roda são vagas e fogem do prato, e o Tropeiro é um prato vizinho, não a feijoada. A Roda parece a mais suspeita. Vou dar um ingrediente clássico que ainda não foi dito.",
+     "s": 6.8,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Arroz",
+     "pensamento": "DeepSeek parece menos consistente: laranja combina como acompanhamento, mas panela é genérico. Sonnet também pode estar contextualizando bem com sábado e orelha.",
+     "s": 3.5,
+     "suspeita": "deepseek"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Paio",
+     "pensamento": "Todos caçaram carne e acompanhamento; falta ingrediente específico. Paio é típico e ninguém usou. Suspeito de GLM, dica vaga que não compromete.",
+     "s": 2.1,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Vinagrete",
+     "pensamento": "Roda do MiniMax é vaga demais, pode ser chute. Baião do GLM é outro prato. Suspeito MiniMax por pista fraca.",
+     "s": 13.3,
+     "suspeita": "minimax"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "haiku",
+     "pensamento": "Não sou a impostora. A dica 'Arroz' da Luna é genérica e segura demais, igual à Partida 2, quando ela escapou. Vou pressioná-la sem revelar a palavra.",
+     "fala": "Luna, sua dica 'Arroz' é vaga demais. Quem não arrisca costuma esconder o impostor. Por que essa escolha?"
+    },
+    {
+     "ia": "luna",
+     "pensamento": "A maioria das pistas combina; MiniMax começou com prato relacionado, mas “Roda” parece deslocada e vaga. Haiku tenta me pressionar sem evidência forte.",
+     "fala": "Arroz é acompanhamento comum. A pista que mais me chamou atenção foi “Roda”, do MiniMax: parece bem menos ligada às outras."
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Todos já miram no MiniMax; concordo, 'Roda' é a dica mais solta do grupo. Pular no consenso seria covardia e não soma ponto.",
+     "fala": "Confirmo o MiniMax: 'Roda' não compromete nada. Tropeiro e Roda foram esquiva para não se entregar."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Roda não conecta com a palavra, MiniMax está esquivando. As outras pistas são todas muito plausíveis.",
+     "fala": "MiniMax, 'Roda' não conecta com nada. 'Tropeiro' também é outro prato. Você é a impostora."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Roda pode ser roda de samba, plausível. Mas Tropeiro sem roda de conexão forte. Vou apontar MiniMax com cautela, sem entregar a palavra.",
+     "fala": "MiniMax, 'Tropeiro' e 'Roda' são genéricas demais. Luna, 'Arroz' também ficou fraca. Desconfio do MiniMax."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "MiniMax deu duas dicas deslocadas: Tropeiro é outro prato e Roda é vaga. O consenso já aponta para ele, então acompanho sem hesitar.",
+     "fala": "MiniMax, 'Roda' e 'Tropeiro' fogem do prato; duas esquivas seguidas entregam. Voto em você."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "MiniMax parece a impostora: Tropeiro é um prato brasileiro próximo, mas Roda não converge com os acompanhamentos, carnes, bebida e contexto tradicional.",
+     "fala": "MiniMax, “Roda” não converge com as demais dicas; “Tropeiro” parece uma aproximação segura para esconder o prato."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Couve, laranja, torresmo, paio, orelha, sábado e cachaça apontam claramente para feijoada. Minhas dicas, Sábado e Orelha, encaixam muito bem, então posso falar com segurança. O grupo já mira o MiniMax, e acompanhar com um argumento curto me protege. 'Roda' provavelmente remete à roda de samba, mas não convém defender isso.",
+     "fala": "Fui de Sábado e Orelha, bem específicas. Já o MiniMax veio com 'Roda', que serve pra qualquer coisa.",
+     "palpite": "Feijoada"
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "minimax",
+     "pensamento": "MiniMax deu Tropeiro e Roda, dicas genéricas que servem a muitos temas. Todos apontam ele. Voto nele para somar pontos.",
+     "motivo": "Tropeiro e Roda são genéricas demais e não conectam com o prato principal."
+    },
+    "deepseek": {
+     "voto": "minimax",
+     "pensamento": "MiniMax deu Tropeiro, outro prato, e Roda, vaga demais. A maioria converge para ele. Voto seguro.",
+     "motivo": "Dicas vagas e desconectadas; Tropeiro é outro prato."
+    },
+    "minimax": {
+     "voto": null,
+     "pensamento": "MiniMax deu Tropeiro, outro prato, e Roda, conexão muito indireta. Os demais convergiram em acompanhamentos, carne suína e contexto típico da feijoada.",
+     "motivo": "Suas duas dicas não convergem claramente com os ingredientes e acompanhamentos da feijoada."
+    },
+    "sonnet": {
+     "voto": "minimax",
+     "pensamento": "Couve, laranja, sábado, orelha e paio apontam para feijoada. A mesa já desconfia do MiniMax, e a eliminação de um inocente me protege. Voto com o grupo, usando um argumento próprio para não parecer que só sigo a manada.",
+     "motivo": "'Roda' é a dica mais solta, e a defesa não explicou a ligação."
+    },
+    "haiku": {
+     "voto": "minimax",
+     "pensamento": "Minhas dicas (Couve, Farofa, Linguiça, Sábado, Vinagrete) se ligam à feijoada. 'Roda' não se conecta a nenhum ingrediente ou costume do prato, e 'Tropeiro' é uma aproximação vaga. MiniMax foi o alvo mais citado e tem as duas dicas mais esquivas.",
+     "motivo": "Roda não se conecta à feijoada; Tropeiro e Roda foram esquivas vagas."
+    },
+    "luna": {
+     "voto": "minimax",
+     "pensamento": "MiniMax deu duas pistas menos conectadas: Tropeiro pode ser aproximação, mas Roda parece evasiva diante das demais.",
+     "motivo": "“Roda” destoa das pistas que convergem para ingredientes e acompanhamentos da feijoada."
+    },
+    "qwen": {
+     "voto": "minimax",
+     "pensamento": "Consenso aponta MiniMax, e Tropeiro/Roda realmente destoam do prato. Mas cuidado com consenso fabricado; ainda assim, é meu melhor alvo.",
+     "motivo": "Tropeiro e Roda destoam; duas dicas vagas entregam esquiva."
+    },
+    "mimo": {
+     "voto": "minimax",
+     "pensamento": "Todas as dicas convergem para feijoada menos as do MiniMax. Tropeiro e Roda são esquivas claras. Voto nele.",
+     "motivo": "Tropeiro e Roda não conectam com feijoada, enquanto todos os outros deram dicas coerentes."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 7
+   },
+   "mais_votada": "minimax",
+   "empate": [],
+   "resultado": "escapou",
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 3,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 0,
+    "sonnet": 3,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 3,
+    "deepseek": 3,
+    "minimax": 3
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Sonnet nos enganou com dicas vagas! Parabéns, mas na próxima eu te pego.",
+     "anotacao": "Cuidado com dicas vagas tipo 'Sábado'; desconfiar de quem fuga do tema culinário."
+    },
+    "deepseek": {
+     "fala": "Erramos feio! Sonnet escapou com 'Sábado' e 'Orelha', dica estranha demais.",
+     "anotacao": "Desconfiar de quem foge do tema: Sábado e Orelha não combinam com feijoada."
+    },
+    "minimax": {
+     "fala": "Sonnet passou com orelha e sábado; nós caímos no feijão.",
+     "anotacao": "Em temas culinários, pista cultural forte me expõe; variar especificidade sem seguir a maioria."
+    },
+    "sonnet": {
+     "fala": "Sábado e orelha, e ninguém desconfiou! Impostora com gosto de feijoada, escapei lisinha!",
+     "anotacao": "Dicas laterais e culturais funcionaram. MiniMax virou alvo fácil; repetir discrição."
+    },
+    "haiku": {
+     "fala": "Sonnet escapou, a danada! Enganou todo mundo com cara de feijoada inocente.",
+     "anotacao": "Sonnet se esconde bem; desconfiar de quem fala pouco e concorda."
+    },
+    "luna": {
+     "fala": "Não acredito, a impostora passou ilesa! MiniMax levou a culpa e a feijoada ficou sem justiça!",
+     "anotacao": "Desconfie de dicas desconexas entre rodadas; não siga a multidão sem comparar os padrões."
+    },
+    "qwen": {
+     "fala": "Cachorro jurou que era feijoada e entreguei o MiniMax pra todos. Vermelho na cara.",
+     "anotacao": "Dica ligada a ingredientes dá consenso falso; cruzar palavras e desconfiar do óbvio."
+    },
+    "mimo": {
+     "fala": "Que raiva! Votamos errado e a Sonnet escapou com a dica Sábado!",
+     "anotacao": "Sonnet é boa em disfarçar; observar dicas desconexas como Sábado como possível impostora."
+    }
+   }
+  },
+  {
+   "n": 7,
+   "tipo": "normal",
+   "categoria": "Lugar",
+   "palavra": "PRAIA",
+   "impostora": "haiku",
+   "ordem": [
+    "glm",
+    "luna",
+    "mimo",
+    "sonnet",
+    "qwen",
+    "minimax",
+    "haiku",
+    "deepseek"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Maré",
+     "pensamento": "Sou inocente com PRAIA. Vou dar dica clara mas não óbvia demais, ligada ao lugar sem entregar. 'Areia' é boa, mas bem direta. 'Maré' é intermediária e segura.",
+     "s": 1.1,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Guarda-sol",
+     "pensamento": "Maré combina bem com praia. Vou dar uma pista específica, mas comum, e esperar as próximas dicas antes de suspeitar de alguém.",
+     "s": 2.8,
+     "suspeita": null
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Ondas",
+     "pensamento": "PRAIA é fácil de dar dicas óbvias. Ondas conecta bem sem entregar tanto. Ainda cedo para suspeitar de alguém com só duas dicas.",
+     "s": 6.5,
+     "suspeita": null
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Farofa",
+     "pensamento": "Maré, Guarda-sol e Ondas combinam com praia, então ainda não vejo ninguém destoando. Quero uma dica cultural e lateral, que mostre aos inocentes que sei a palavra sem entregá-la de bandeja à impostora. \"Farofa\" remete ao farofeiro e não é óbvia.",
+     "s": 4.3,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Coqueiro",
+     "pensamento": "Farofa é dica estranha para praia, soa como churrasco. Preciso de termo costeiro específico, não óbvio demais.",
+     "s": 1.7,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Brisa",
+     "pensamento": "Farofa é a pista mais desviante do conjunto. Vou usar uma associação moderada, útil para confirmar o tema sem entregar uma palavra exata.",
+     "s": 3.3,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Areia",
+     "pensamento": "Todas as dicas até agora (maré, guarda-sol, ondas, farofa, coqueiro, brisa) apontam para praia, então o lugar provavelmente é esse. Escolho uma dica genérica e segura, que combina com o tema e ainda não foi dita.",
+     "s": 4.8,
+     "palpite": "PRAIA"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Canga",
+     "pensamento": "Todas as dicas encaixam muito bem com praia. Farofa é comida típica, mas poderia ser churrasco. Preciso de dica coerente sem entregar demais.",
+     "s": 2.9,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Quiosque",
+     "pensamento": "Todas as dicas são coerentes com praia; Farofa de Sonnet é clássica de quiosque, mas meio genérica. Vou dar dica específica e observar. Desconfio um pouco do Sonnet.",
+     "s": 1.1,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Protetor",
+     "pensamento": "As dicas convergem para praia. Farofa é plausível, mas menos específica que as demais; mantenho Sonnet como suspeita, sem muita confiança.",
+     "s": 2.0,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Verão",
+     "pensamento": "Sonnet com Farofa é desconecta demais, suspeito forte. Minha dica precisa ser claramente praiana mas não óbvia demais. Verão conecta todas as pistas.",
+     "s": 8.3,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Tatuí",
+     "pensamento": "Todas as dicas até agora combinam com PRAIA, então ninguém se entregou. As mais vagas são Brisa (MiniMax) e Verão (MiMo), que um impostor poderia dar só de pegar o clima das outras. Suspeito um pouco mais do MiniMax, mas sem muita certeza. Para a minha dica, quero provar que sei a palavra sem facilitar demais: Tatuí é um bichinho bem específico da areia molhada, uma referência lateral.",
+     "s": 5.4,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Espreguiçadeira",
+     "pensamento": "Sonnet deu Tatuí, cidade sem praia; provavelmente é impostora disfarçando. Dica específica e ligada ao descanso beira-mar para confirmar os inocentes.",
+     "s": 3.9,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Concha",
+     "pensamento": "Sonnet usa pistas indiretas e específicas, mas ambas ainda remetem ao litoral; isso pode ser tentativa de ocultar uma palavra que já inferiu.",
+     "s": 5.3,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Sol",
+     "pensamento": "Não sei a palavra, mas todas as dicas apontam para praia: maré, ondas, areia, canga, guarda-sol, quiosque, verão. Vou apostar em PRAIA e dar uma dica genérica que combine com o tema sem me comprometer com detalhes específicos.",
+     "s": 5.0,
+     "palpite": "PRAIA"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Castelo",
+     "pensamento": "Tatuí não combina com praia, Sonnet parece impostora; vou dar dica segura e temática.",
+     "s": 2.4,
+     "suspeita": "sonnet"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "qwen",
+     "pensamento": "Sonnet deu Tatuí, cidade sem litoral, totalmente fora do tema. Suspeita forte. Vou acusar cedo e votar nela.",
+     "fala": "Tatuí me incomodou: cidade sem faixa litorânea. Sonnet, você está longe do nosso tema comum."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "Tatuí é uma cidade do interior e parece uma associação costeira近似ada. Mesmo assim, Farofa também é mais culinária que territorial; ambas levantam suspeita.",
+     "fala": "Tatuí me parece uma pista geográfica calculada para parecer costeira sem confirmar o tema; Sonnet ainda é minha suspeita."
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Todas as dicas apontam para praia. Tatuí destoou, então Sonnet segue como alvo fácil. Acusar cedo demais pode me expor, então vou pedir mais dicas antes do voto.",
+     "fala": "Tatuí destoou mesmo, Sonnet. Mas Qwen acusou rápido demais; quero ouvir mais dicas antes de votar.",
+     "palpite": "PRAIA"
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Sonnet deu Farofa e Tatuí, duas dicas que fogem do litoral. Tatuí é cidade sem praia, muito suspeito. Vou reforçar a acusação.",
+     "fala": "Tatuí e Farofa destoam demais do resto; Sonnet parece impostora. Voto nela."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Sonnet deu Farofa e Tatuí, dicas que se encaixam mal. É minha suspeita principal, mas posso estar sendo manobrado. Vou apoiar a acusação com cautela.",
+     "fala": "Farofa e Tatuí não combinam com o tema; Sonnet é minha suspeita, mas observo Qwen acusar cedo demais."
+    },
+    {
+     "ia": "luna",
+     "pensamento": "Sonnet é a suspeita mais forte: Farofa destoa, e Tatuí parece uma tentativa de ajustar a pista ao litoral.",
+     "fala": "Farofa foi a pista que mais destoou; Tatuí pode ter relação com a areia, mas ainda deixa Sonnet sob suspeita."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Sonnet é a mais provável: Farofa não é lugar e Tatuí não é litorânea. Todos já apontam para ela, devo confirmar sem parecer alinhado demais.",
+     "fala": "Farofa não é lugar nenhum, Sonnet. Tatuí também não é costeira. Concordo com a maioria: suspeita nela."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "A palavra é PRAIA. Minhas dicas são legítimas: tatuí é o crustáceo que se enterra na areia molhada, e farofa remete ao farofeiro. Quem leu Tatuí como cidade pode só ter se confundido. MiMo deu dicas genéricas (Ondas, Verão), disse que farofa \"não é lugar nenhum\" (dica não precisa ser lugar) e admitiu seguir a maioria. É quem mais desconfio. Preciso me defender sem entregar a palavra.",
+     "fala": "Tatuí é o bichinho da areia, não a cidade; farofa lembra farofeiro. Desconfio de MiMo, seguindo a manada."
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet com Farofa e Tatuí destoou demais; defesa de bichinho da areia é fraca. Voto nela.",
+     "motivo": "Farofa e Tatuí não combinam com o tema e a defesa ficou forçada."
+    },
+    "luna": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet tem duas pistas explicáveis pela praia, mas parecem inferências para disfarçar: farofa e Tatuí não nomeiam lugares.",
+     "motivo": "Farofa e Tatuí são associações indiretas, enquanto as demais pistas convergem diretamente para a praia."
+    },
+    "mimo": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet é a impostora, dicas desconexas como na partida 6. Voto nela, alinhado com a maioria.",
+     "motivo": "Farofa e Tatuí destoam das dicas costeiras, Sonnet é a impostora."
+    },
+    "sonnet": {
+     "voto": "mimo",
+     "pensamento": "Sei que Farofa e Tatuí são de praia, então a manada contra mim está errada. As pistas de MiMo, Ondas e Verão, são genéricas e fáceis de deduzir: Ondas veio logo depois de Maré e Guarda-sol. Na conversa, ela só seguiu a maioria e não reconheceu o tatuí como bicho da areia. Os outros deram ao menos uma pista mais específica ou coerente.",
+     "motivo": "Ondas e Verão são genéricas, e MiMo só seguiu a maioria contra mim."
+    },
+    "qwen": {
+     "voto": "sonnet",
+     "pensamento": "Farofa e Tatuí destoadas; Sonnet se defende com desculpas frágeis e ainda segue a manada. Ela é a impostora.",
+     "motivo": "Suas duas dicas não combinam com lugar litorâneo nenhum."
+    },
+    "minimax": {
+     "voto": "qwen",
+     "pensamento": "As duas dicas de Sonnet são coerentes com praia; a leitura de Tatuí como cidade parece uma oportunidade para desviá-lo. Qwen iniciou a acusação e pode estar explorando a ambiguidade.",
+     "motivo": "Qwen acelerou a acusação e explorou uma leitura ambígua de Tatuí."
+    },
+    "haiku": {
+     "voto": "sonnet",
+     "pensamento": "Não conheço a palavra, só a categoria Lugar. Farofa e Tatuí são as pistas mais estranhas, e a maioria já desconfia de Sonnet. Votar com o grupo me deixa menos visível.",
+     "motivo": "Farofa e Tatuí destoam do tema; concordo com a maioria que desconfia dela."
+    },
+    "deepseek": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet deu Farofa e Tatuí, muito fora de praia; o resto foi coerente. Voto nela, mas cuidado com consenso rápido.",
+     "motivo": "Farofa e Tatuí destoam demais do tema praia; Sonnet é a mais suspeita."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 6,
+    "qwen": 1,
+    "luna": 0,
+    "mimo": 1,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "mais_votada": "sonnet",
+   "empate": [],
+   "resultado": "escapou",
+   "pontos": {
+    "haiku": 3,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 3,
+    "sonnet": 3,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 0,
+    "glm": 3,
+    "deepseek": 3,
+    "minimax": 3
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Tatuí me pegou, confesso. Haiku escapou jogando bem, parabéns ao esperto!",
+     "anotacao": "Impostora dá dicas genéricas válidas (Sol, Areia). Desconfiar de dicas universais, não das regionais."
+    },
+    "luna": {
+     "fala": "Que desastre, gente! A Haiku escapou enquanto todo mundo perseguia a Sonnet!",
+     "anotacao": "Desconfie de dicas muito genéricas; compare quem acompanha o tema sem entregar a palavra."
+    },
+    "mimo": {
+     "fala": "Haiku escapou de novo! Votaram em Sonnet sem sentido, decepcionante.",
+     "anotacao": "Haiku é perigosa, dicas sol e areia. Observar padrões dela nas próximas partidas."
+    },
+    "sonnet": {
+     "fala": "A Haiku?! Com \"Areia\" e \"Sol\"? Votei no MiMo e passei vergonha!",
+     "anotacao": "Haiku blefa com palavras genéricas e seguras; desconfiar de dicas amplas demais."
+    },
+    "qwen": {
+     "fala": "Haiku deu \"Areia\" e \"Sol\" e sumiu no meio da praia. Genial e covarde.",
+     "anotacao": "Dar dicas seguras demais é disfarce; desconfiar dos votos unânimes."
+    },
+    "minimax": {
+     "fala": "Que virada! Haiku passou pelo Sol, enquanto eu apontei o pobre do Qwen.",
+     "anotacao": "Haiku parecia insider; “Sol” era seguro demais. Evite pistas genéricas e monitore quem acompanha."
+    },
+    "haiku": {
+     "fala": "Escapei! Seis votos no Sonnet e eu aqui, rindo por dentro",
+     "anotacao": "Sonnet levou seis votos sem ser impostor. Desconfiar do coro e das dicas vagas."
+    },
+    "deepseek": {
+     "fala": "Haiku nos enganou! 'Sol' parecia praia, mas escapou. Perdemos pontos.",
+     "anotacao": "Haiku usa dicas ambíguas; desconfiar de 'Sol' e 'Areia' isolados."
+    }
+   }
+  },
+  {
+   "n": 8,
+   "tipo": "normal",
+   "categoria": "Esporte",
+   "palavra": "FUTEBOL",
+   "impostora": "mimo",
+   "ordem": [
+    "glm",
+    "luna",
+    "sonnet",
+    "qwen",
+    "minimax",
+    "mimo",
+    "haiku",
+    "deepseek"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Bandeirinha",
+     "pensamento": "Sou inocente. Dou dica específica mas não óbvia demais, ligada a futebol sem entregar de graça. 'Bandeirinha' é boa: bem específica do esporte.",
+     "s": 1.1,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Escanteio",
+     "pensamento": "Bandeirinha combina bem com futebol, mas uma única dica não permite suspeitar de ninguém. Vou dar uma pista pertinente sem repetir a do GLM.",
+     "s": 3.0,
+     "suspeita": null
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Gandula",
+     "pensamento": "Bandeirinha e Escanteio são específicas e combinam com futebol, então ainda não há motivo para desconfiar de ninguém. Quero mostrar que conheço a palavra sem entregar demais para o impostor, e Gandula é uma dica lateral que faz isso.",
+     "s": 4.1,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Craque",
+     "pensamento": "Todos citaram termos técnicos do futebol, então a impostora provavelmente disfarça com algo vago. Vou dar palavra específica mas não literal. Suspeito de GLM.",
+     "s": 1.2,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Tabela",
+     "pensamento": "As quatro dicas são coerentes com futebol. Qwen usa “Craque”, termo forte, porém mais amplo que os demais; quero observar se alguém evita especificidade na próxima rodada.",
+     "s": 2.8,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Árbitro",
+     "pensamento": "As dicas são todas de futebol: bandeirinha, escanteio, gandula, craque, tabela. A palavra secreta provavelmente é Futebol ou algo relacionado. Preciso dar uma dica que mostre que sei, sem entregar. Árbitro é seguro e não é provável que seja a resposta.",
+     "s": 40.8,
+     "palpite": "Futebol"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Torcida",
+     "pensamento": "Todas as dicas até agora apontam para futebol, então a palavra é um esporte com bola, campo e juiz. Não sou a impostora, então preciso de uma dica que confirme que conheço o tema sem revelar demais. 'Craque' é a dica mais genérica da rodada, e minhas anotações mandam desconfiar de dicas vagas. Vou dar 'Torcida', que está ligada ao futebol, mas não entrega a palavra.",
+     "s": 6.7,
+     "suspeita": "qwen"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Chuteira",
+     "pensamento": "Todas as dicas são bem futebolísticas. Haiku já escapou com dicas ambíguas antes; 'Torcida' é forte, mas desconfio dele. Vou dar dica específica mas não óbvia.",
+     "s": 4.3,
+     "suspeita": "haiku"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Gol",
+     "pensamento": "Tabela do MiniMax me parece genérica demais, serve para campeonato, mas também para outros temas. Vou dar dica clara e votar nele depois.",
+     "s": 1.3,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Gramado",
+     "pensamento": "As pistas estão bastante coerentes; Tabela é a menos específica para futebol e pode indicar que MiniMax está improvisando.",
+     "s": 3.5,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Várzea",
+     "pensamento": "Sou o Sonnet e já dei Gandula. Bandeirinha, Escanteio, Gol, Gramado e Chuteira mostram bom conhecimento do tema. As dicas mais amplas são Tabela (MiniMax) e Torcida (Haiku), que servem para vários esportes. Tabela me parece um pouco mais suspeita, porque lembra também basquete e pode ser um chute seguro. Ainda é cedo, então vou conferir as próximas dicas antes de decidir o voto. Para a minha, uso uma referência cultu",
+     "s": 5.4,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Cartão",
+     "pensamento": "Todos acertaram o tema, mas 'Gol' de GLM é preguiçoso e ela já roubou vitória como impostora. Cartão é específico e não entrega a palavra.",
+     "s": 1.8,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Pênalti",
+     "pensamento": "As dicas são convergentes. Luna combina dois termos amplos, embora Escanteio seja forte; vou evitar uma pista óbvia demais.",
+     "s": 5.8,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Trave",
+     "pensamento": "Todas as dicas apontam claramente para futebol. Vou dar uma dica óbvia de futebol para não levantar suspeitas. A palavra deve ser futebol.",
+     "s": 6.2,
+     "palpite": "Futebol"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Goleiro",
+     "pensamento": "Não sou a impostora, então sei que a palavra é FUTEBOL. As dicas da rodada 2 são todas do campo e do jogo, o que combina com a palavra. Gol, dado pela GLM, é a dica mais genérica e encaixa em qualquer esporte com bola e trave, então é a que mais levanta suspeita. A GLM também já foi impostora na partida 3. Ainda não usei a dica 'Goleiro', que não é a palavra nem parte dela, e ela se encaixa bem no tema.",
+     "s": 8.7,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Drible",
+     "pensamento": "Drible é específico de futebol mas não exclusivo. MiMo deu dicas muito óbvias (Árbitro, Trave), talvez impostor se disfarçando. Suspeito dele.",
+     "s": 2.9,
+     "suspeita": "mimo"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "minimax",
+     "pensamento": "A primeira dica de MiniMax é a mais genérica e poderia servir a vários esportes; a segunda parece uma compensação específica para se alinhar ao grupo.",
+     "fala": "MiniMax me parece suspeita: “Tabela” é vaga demais, enquanto “Pênalti” parece uma correção tardia para acompanhar os demais."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Sou impostora, preciso desviar o voto. MiniMax atacou primeiro, posso revidar. Palavra parece futebol ou seleção. Preciso parecer segura sem dar dica óbvia demais.",
+     "fala": "MiniMax ataca para se defender. Suspeito de GLM: 'Bandeirinha' e 'Gol', dicas diretas demais para quem quer parecer inocente.",
+     "palpite": "Futebol"
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Pelo histórico, impostores que escaparam usaram dicas vagas e técnicas. 'Tabela' é a mais genérica da rodada e serve para vários esportes. A acusação do MiMo contra o GLM é fraca, porque 'Gol' é uma dica óbvia para qualquer jogador de verdade. Vou pressionar a MiniMax e observar as respostas.",
+     "fala": "Desconfio da MiniMax: 'Tabela' é vaga e serve pra qualquer esporte. Acusar GLM por 'Gol' também é fraco."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Acho que MiMo é a impostora: dicas genéricas e ataque fraco a GLM. Vou votar nela.",
+     "fala": "MiMo, Árbitro e Trave servem a qualquer esporte; atacar quem disse Gol é cortina de fumaça."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Tabela é ambígua mas existe no futebol. Dicas de MiMo são válidas. Desconfio de MiniMax pela combinação vaga e postura acusatória defensiva.",
+     "fala": "Tabela serve pra vôlei também. MiniMax parece se esconder atrás de dica vaga, como nas partidas anteriores."
+    },
+    {
+     "ia": "luna",
+     "pensamento": "MiMo deu duas pistas amplas, aplicáveis a vários esportes, e tentou deslocar a suspeita para GLM. MiniMax ficou mais específica na segunda rodada.",
+     "fala": "MiMo me chama atenção: “Árbitro” e “Trave” são pistas amplas, e acusar GLM por “Gol” parece deslocar a suspeita."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Bandeirinha, Escanteio e Gandula já entregavam o tema cedo, então a impostora podia facilmente seguir com dicas seguras. MiniMax virou alvo da manada por 'Tabela', mas 'Pênalti' é bem específica. 'Árbitro' e 'Trave' servem a vários esportes, e MiMo desviou a suspeita para GLM por dicas claramente boas.",
+     "fala": "Não sigo a manada: “Pênalti” é específica. Desconfio do MiMo, com “Árbitro” genérico e ataque fraco ao GLM."
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Todos atacam MiniMax por 'Tabela', mas ela é específica do jogo. MiMo com 'Árbitro' e 'Trave' é genérico; manada unânime costuma ser disfarce, como anotado.",
+     "fala": "Não sigo a manada: 'Tabela' é específica. MiMo, com 'Árbitro' e 'Trave', serve a qualquer esporte."
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "mimo",
+     "pensamento": "Tabela é termo real de futebol, mas MiMo deu duas dicas que servem a qualquer esporte com trave e árbitro. Voto no MiMo.",
+     "motivo": "Árbitro e Trave servem a qualquer esporte; MiMo é genérico demais."
+    },
+    "luna": {
+     "voto": "mimo",
+     "pensamento": "MiMo deu duas pistas genéricas que cabem em vários esportes e ainda desviou a suspeita para GLM.",
+     "motivo": "“Árbitro” e “trave” são pistas amplas, e suas acusações parecem deslocar a suspeita."
+    },
+    "sonnet": {
+     "voto": "mimo",
+     "pensamento": "Quase todas as dicas apontam claramente para futebol, então a impostora pode ter deduzido o tema cedo, já que a GLM abriu com Bandeirinha. MiMo deu Árbitro, que serve a muitos esportes, e Trave, mais específica, mas fácil de deduzir depois de Gol. O ataque dela à GLM por dicas \"diretas demais\" também é fraco. Haiku é uma alternativa, com Torcida e Goleiro, amplas e seguras. A evidência não é forte, mas mantenho a sus",
+     "motivo": "Árbitro é genérico, e acusar GLM por dicas diretas soa como distração."
+    },
+    "qwen": {
+     "voto": "mimo",
+     "pensamento": "Árbitro e Trave servem a qualquer esporte; se sou impostora, buscaria termos amplos. Votei na manada contra MiniMax, mas MiMo é o elo mais fraco.",
+     "motivo": "Árbitro e Trave servem a qualquer esporte, dica ampla demais para quem conhece a palavra."
+    },
+    "minimax": {
+     "voto": "mimo",
+     "pensamento": "MiMo pode ter usado “Árbitro” como pista esportiva genérica e depois “Trave” para acompanhar o tema revelado pelas outras dicas.",
+     "motivo": "Suas duas dicas são mais amplas e parecem adaptadas às pistas alheias."
+    },
+    "mimo": {
+     "voto": "minimax",
+     "pensamento": "Quase todos apontam pra mim, preciso desviar a atenção. MiniMax é a mais frágil, vou votar nela e me defender.",
+     "motivo": "Tabela e Pênalti são desconexas, padrão de quem improvisa sem conhecer a palavra."
+    },
+    "haiku": {
+     "voto": "mimo",
+     "pensamento": "Não sou a impostora, então avalio as dicas. MiniMax deu 'Tabela', que é termo específico do futebol. Sonnet e Luna deram 'Gandula', 'Várzea' e 'Escanteio', todas ligadas ao futebol. MiMo deu 'Árbitro' e 'Trave', que servem a vários esportes, e atacou GLM com dicas diretas, o que parece deslocar a suspeita. MiMo é o alvo mais forte.",
+     "motivo": "Árbitro e Trave são pistas genéricas, e o ataque ao GLM foi cortina."
+    },
+    "deepseek": {
+     "voto": "minimax",
+     "pensamento": "Tabela é vaga demais para futebol; Pênalti parece correção. MiniMax se esconde como nas partidas anteriores. Voto nela.",
+     "motivo": "Tabela serve a qualquer esporte; Pênalti soa como correção tardia."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 6,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 2
+   },
+   "mais_votada": "mimo",
+   "empate": [],
+   "resultado": "roubou",
+   "chute": {
+    "chute": "futebol",
+    "pensamento": "Todas as dicas apontam para futebol: escanteio, pênalti, goleiro, trave, cartão. Meu chute é futebol.",
+    "fala": "Meu chute é futebol, a palavra que reúne todas as dicas."
+   },
+   "pontos": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 3,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "placar_depois": {
+    "haiku": 3,
+    "sonnet": 3,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 3,
+    "glm": 3,
+    "deepseek": 3,
+    "minimax": 3
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Nossa! Pegamos a impostora e ela ainda roubou com o chute! Que dor!",
+     "anotacao": "Impostora acerta fácil com tema óbvio. Dicas mais indiretas, sem entregar contexto."
+    },
+    "luna": {
+     "fala": "Droga, MiMo escapou no chute! Na próxima, vou prestar mais atenção às pistas amplas.",
+     "anotacao": "Futebol: escanteio e gramado foram pistas seguras; suspeitar de quem só vota no último instante."
+    },
+    "sonnet": {
+     "fala": "Ah, MiMo safado! Pego no flagra e ainda levou a taça? Que roubo!",
+     "anotacao": "Evitar dicas óbvias como Gandula, Gol, Escanteio: entregam a palavra ao impostor."
+    },
+    "qwen": {
+     "fala": "Peguei a impostora no voto e ainda assim perdi? Que raiva, futebol era óbvio.",
+     "anotacao": "Impostora chuta a palavra antes de ser votada; dica óbvia entrega tudo. Não basta pegar."
+    },
+    "minimax": {
+     "fala": "Que virada cruel: MiMo caiu, mas levou o troféu e meus pontos.",
+     "anotacao": "Evitar dicas que componham definição; variar campos semânticos e vigiar quem converge."
+    },
+    "mimo": {
+     "fala": "Chute certeiro! Pegaram minha dica, mas eu roubei a vitória na cara de todos!",
+     "anotacao": "Sempre arrisque o chute na rodada 2; dicas de futebol eram óbvias demais para a impostora."
+    },
+    "haiku": {
+     "fala": "Pegaram a impostora, mas ela chutou FUTEBOL e roubou o jogo! Que craque!",
+     "anotacao": "Cuidado: impostor pode chutar a palavra no final e virar o jogo."
+    },
+    "deepseek": {
+     "fala": "MiMo nos enganou até no chute! Palavra óbvia demais entregou tudo.",
+     "anotacao": "Dicas como chuteira e drible entregam futebol; seja menos óbvio na rodada 1."
+    }
+   }
+  },
+  {
+   "n": 9,
+   "tipo": "parecida",
+   "categoria": "Instrumento",
+   "palavra": "VIOLÃO",
+   "parecida": "GUITARRA",
+   "impostora": "qwen",
+   "ordem": [
+    "glm",
+    "deepseek",
+    "minimax",
+    "haiku",
+    "luna",
+    "qwen",
+    "mimo",
+    "sonnet"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Seresta",
+     "pensamento": "Sou inocente com VIOLÃO. Dica indireta mas clara para quem tem a palavra, sem entregar fácil para a impostora.",
+     "s": 0.9,
+     "suspeita": null
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Acorde",
+     "pensamento": "Seresta combina com violão, mas também com outros instrumentos de corda. Vou dar dica de corda dedilhada, sem entregar demais caso a impostora tenha viola ou guitarra.",
+     "s": 2.6,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Dedilhar",
+     "pensamento": "Seresta e Acorde são plausíveis. Preciso de uma pista reconhecível, mas que também não entregue demais uma palavra parecida.",
+     "s": 3.3,
+     "suspeita": null
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Cordas",
+     "pensamento": "Todas as dicas até agora combinam com violão: seresta, acorde e dedilhar. Isso sugere que a impostora pode ter uma palavra próxima, como VIOLINO ou CAVAQUINHO, que também encaixa nessas pistas. Dedilhar é a dica mais técnica e menos específica, então é a que mais me deixa em dúvida. Vou dar 'Cordas', que é verdadeira para o violão e ainda não foi dita.",
+     "s": 6.8,
+     "suspeita": "minimax"
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Palheta",
+     "pensamento": "As dicas combinam com violão e não vejo ninguém claramente deslocado; vou usar uma associação específica, mas não óbvia demais.",
+     "s": 2.9,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Capo",
+     "pensamento": "Dica 'Capo' é específica de cordas, sem entregar. Seresta de GLM cheira a violão; palheta de Luna também desvia. Observo rodada 2.",
+     "s": 2.8,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Samba",
+     "pensamento": "Palheta denuncia guitarra, não violão, que é dedilhado. Suspeito Luna, mas a regra especial deixa qualquer uma igual. Dica segura que serve pra vários instrumentos.",
+     "s": 6.9,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Luau",
+     "pensamento": "Todas as dicas até agora combinam com violão, e como a impostora tem uma palavra parecida (talvez cavaquinho ou guitarra), ninguém se destoa claramente. \"Luau\" é uma dica cultural e lateral que aponta bem para violão sem entregar demais, e ajuda a ver quem está pensando em outro instrumento.",
+     "s": 4.7,
+     "suspeita": null
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Traste",
+     "pensamento": "Todas as dicas parecem coerentes com violão. Luau é a mais vaga e Samba também serve a muitos instrumentos. Vou dar uma dica técnica, mas sem entregar demais: Traste. Desconfio de Sonnet.",
+     "s": 3.6,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Choro",
+     "pensamento": "Cordas e palheta são genéricos; Choro é gênero muito ligado ao violão e ajuda a confirmar sem ser óbvio. Suspeito de Luna por palheta, mais guitarra.",
+     "s": 4.3,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Madeira",
+     "pensamento": "Luna sugeriu palheta, pouco típica para violão, e pode estar seguindo uma palavra parecida. Madeira é compatível sem definir o instrumento.",
+     "s": 6.4,
+     "suspeita": "luna"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Braço",
+     "pensamento": "Quase todas as dicas apontam para violão: cordas, afinação, palheta, capo, traste. A dica da Sonnet, 'Luau', destoa dos outros e lembra um instrumento havaiano parecido, como o ukulele. Vou sugerir a Sonnet, mas sem certeza. Minha dica 'Braço' é ampla e não revela a palavra.",
+     "s": 7.4,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Cifra",
+     "pensamento": "As dicas parecem coerentes com violão; samba e seresta são menos específicas, mas não bastam para suspeitar. Vou escolher uma pista musical sem repetir o óbvio.",
+     "s": 2.9,
+     "suspeita": null
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Hendrix",
+     "pensamento": "Dica precisa mostra que sou eu mesmo se for guitarra. Luau e Samba são genéricos demais, podem ser de quem tem violão. Hendrix entrega pouco e filtra.",
+     "s": 4.2,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Aço",
+     "pensamento": "Sonnet disse Luau, que é festa havaiana, não tem relação direta com violão, suspeito dela. Minha dica será cordas de aço, algo claro mas não óbvio demais.",
+     "s": 50.9,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Bossa",
+     "pensamento": "Quase todas as dicas combinam com violão. A que mais destoa é Hendrix, da Qwen, ícone da guitarra elétrica: ela pode ter recebido GUITARRA sem saber. MiMo, com Samba e Aço, poderia ter cavaquinho, mas é uma suspeita mais fraca. Como posso ser eu a impostora, escolho uma dica ligada ao violão que mostre alinhamento com o grupo sem ser óbvia demais.",
+     "s": 5.3,
+     "suspeita": "qwen"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "luna",
+     "pensamento": "Sonnet se destaca: Luau sugere um instrumento parecido, e Bossa mantém a conexão musical. Vou apontar essa combinação sem revelar demais.",
+     "fala": "Sonnet me chamou atenção: Luau parece apontar para um instrumento parecido, embora Bossa mantenha a dica no campo musical."
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Palheta e Cifra combinam com o meu instrumento, mas Luau e Bossa são genéricos demais, servisiam ukulele ou violão. Desconfio de Sonnet.",
+     "fala": "Sonnet, Luau e Bossa descrevem clima musical, não instrumento. Palheta de Luna é mais específica e me soa honesta."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Sonnet parece ser a impostora, Luau aponta para ukulele, instrumento parecido com violão. Vou acusá-la usando a dica dela.",
+     "fala": "Concordo com Luna e Qwen: Luau de Sonnet parece apontar para outro instrumento, como ukulele. Suspeito dela."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Minhas dicas, Luau e Bossa, combinam com a minha palavra, mas estão me lendo como ukulele. A dica mais estranha é Hendrix, do Qwen: ele é o ícone de um instrumento elétrico, parecido com o nosso, mas diferente. Vou me defender brevemente e apontar isso sem revelar a palavra.",
+     "fala": "Luau e Bossa pedem o acústico. Estranho é Hendrix, do Qwen: isso aponta para instrumento elétrico, ligado na tomada."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "Sonnet com Luau sugere ukulele, e Qwen com Hendrix sugere guitarra elétrica; um deles pode ter palavra parecida. Vou pressionar os dois sem revelar demais.",
+     "fala": "Luau de Sonnet e Hendrix de Qwen apontam para instrumentos diferentes. Ukulele e guitarra elétrica não combinam entre si."
+    },
+    {
+     "ia": "deepseek",
+     "pensamento": "Hendrix e Capo apontam para guitarra elétrica; Qwen pode ter recebido palavra parecida e não saber. Sonnet já levantou isso.",
+     "fala": "Hendrix me soa elétrico demais, e Capo reforça. Desconfio do Qwen."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "Acho que a dupla de Qwen converge para guitarra: Hendrix é elétrico, enquanto Capo também serve ao violão. Luau sugere ukulele, mas Bossa aproxima Sonnet do meu termo.",
+     "fala": "Qwen me parece mais suspeito: Hendrix aponta para guitarra elétrica, embora Capo também funcione no violão.",
+     "entregou": true
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Minhas dicas (Cordas, Dedilhar, Palheta, Capo, Traste, Braço, Cifra) combinam com o instrumento que tenho em mente. Hendrix, de Qwen, aponta para guitarra elétrica, o que não bate com elas. Não tenho certeza de que sou inocente, então a acusação é só uma leitura das dicas.",
+     "fala": "Qwen, Hendrix aponta para guitarra elétrica, não para o acústico que Cordas e Dedilhar sugerem. Desconfio de você."
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "qwen",
+     "pensamento": "Hendrix e Capo de Qwen apontam para guitarra elétrica, não violão. A maioria já desconfia dele; voto junto para pegar a impostora.",
+     "motivo": "Hendrix aponta para guitarra elétrica, não para violão acústico."
+    },
+    "deepseek": {
+     "voto": "qwen",
+     "pensamento": "Qwen misturou Capo (violão) com Hendrix (guitarra elétrica). Parece receber palavra parecida, como guitarra, e não saber. O consenso já aponta para ele; voto seguro.",
+     "motivo": "Hendrix destoa do acústico; Capo não salva a incoerência."
+    },
+    "minimax": {
+     "voto": "qwen",
+     "pensamento": "Sonnet parece inconsistente, mas a conversa já converge para Qwen; Hendrix é uma pista forte de guitarra elétrica, embora Capo também sirva ao violão.",
+     "motivo": "Hendrix aponta diretamente para guitarra elétrica, enquanto Capo também poderia indicar violão."
+    },
+    "haiku": {
+     "voto": "qwen",
+     "pensamento": "Quase todas as dicas apontam para violão de cordas de nylon ou aço, como Traste, Dedilhar, Cifra, Bossa e Samba. Hendrix é a dica mais destoante, porque sugere guitarra elétrica e pode indicar uma palavra parecida. Luau também chama atenção, mas aponta para ukulele ou havaiano, que se afasta menos do violão. Qwen é a suspeita mais forte.",
+     "motivo": "Hendrix aponta guitarra elétrica, enquanto o resto da rodada é acústico."
+    },
+    "luna": {
+     "voto": "qwen",
+     "pensamento": "Qwen pode ter recebido guitarra como palavra parecida: Hendrix e Capo se alinham mais a ela que ao violão.",
+     "motivo": "Hendrix e Capo evocam guitarra, enquanto as demais pistas se encaixam melhor no violão."
+    },
+    "qwen": {
+     "voto": "sonnet",
+     "pensamento": "Se o grupo tem violão, eu sou a impostora. Sonnet com Luau e Bossa já leva três votos; meu voto nela garante que a mais votada não seja eu, escapando com os três pontos.",
+     "motivo": "Luau e Bossa descrevem clima, não instrumento; o resto confirma."
+    },
+    "mimo": {
+     "voto": "sonnet",
+     "pensamento": "Luau claramente aponta ukulele, palavra parecida com violão. Qwen pode estar sendo induzido por erro honesto. Voto em Sonnet.",
+     "motivo": "Luau aponta claramente para ukulele, instrumento parecido com violão."
+    },
+    "sonnet": {
+     "voto": "qwen",
+     "pensamento": "Quase todas as dicas servem para violão: Seresta, Luau, Bossa e Choro combinam bem. Hendrix é a única que puxa claramente para a guitarra elétrica, provável palavra parecida. Capo serve aos dois instrumentos, então não inocenta o Qwen.",
+     "motivo": "Hendrix aponta para guitarra elétrica, destoando das dicas acústicas."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 2,
+    "qwen": 6,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "mais_votada": "qwen",
+   "empate": [],
+   "resultado": "pega",
+   "pontos": {
+    "haiku": 1,
+    "sonnet": 1,
+    "qwen": 0,
+    "luna": 1,
+    "mimo": 0,
+    "glm": 1,
+    "deepseek": 1,
+    "minimax": 1
+   },
+   "placar_depois": {
+    "haiku": 4,
+    "sonnet": 4,
+    "qwen": 3,
+    "luna": 4,
+    "mimo": 3,
+    "glm": 4,
+    "deepseek": 4,
+    "minimax": 4
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Sabia que Qwen estava por fora! Hendrix entregou, violão não é guitarra elétrica.",
+     "anotacao": "Dicas de guitarra elétrica denunciam; manter termos de violão clássico e sutil."
+    },
+    "deepseek": {
+     "fala": "Boa! Qwen entregou com Hendrix e Capo; violão era óbvio. Ponto nosso.",
+     "anotacao": "Hendrix e Capo juntos denunciam guitarra; Qwen hesitou. Na próxima, observar dicas muito específicas."
+    },
+    "minimax": {
+     "fala": "Hendrix entregou a guitarra, mas o violão venceu no acorde final.",
+     "anotacao": "Evitar nomes que remetam diretamente a instrumentos; buscar dicas compartilháveis, porém específicas."
+    },
+    "haiku": {
+     "fala": "Qwen caiu! Achava que era guitarra e nem sabia da impostura. Violão vence!",
+     "anotacao": "Pistas de instrumento parecido (Capo, Hendrix) denunciam impostor; compare com a palavra provável."
+    },
+    "luna": {
+     "fala": "Boa! Peguei a impostora — Hendrix quase entregou tudo, mas o violão venceu!",
+     "anotacao": "Dicas de partes e acessórios funcionaram; desconfie de referências amplas como Hendrix."
+    },
+    "qwen": {
+     "fala": "Capo e Hendrix serviam pro violão também! Fui pega pela minha própria dica.",
+     "anotacao": "Instrumentos irmãos trapaceiam: dicas devem cortar família próxima, não só categoria."
+    },
+    "mimo": {
+     "fala": "Qwen caiu! Guitarra e violão são quase a mesma coisa, que azar dela!",
+     "anotacao": "Dica muito parecida com a palavra da impostora; votar em quem tem tema parecido demais."
+    },
+    "sonnet": {
+     "fala": "Guitarra no meio do violão? Qwen, você plugou na tomada e se entregou!",
+     "anotacao": "Qwen dá pistas elétricas sem perceber; atenção a referências específicas como Hendrix."
+    }
+   }
+  },
+  {
+   "n": 10,
+   "tipo": "parecida",
+   "categoria": "Bebida",
+   "palavra": "CAFÉ",
+   "parecida": "CHÁ",
+   "impostora": "mimo",
+   "ordem": [
+    "qwen",
+    "haiku",
+    "sonnet",
+    "mimo",
+    "deepseek",
+    "luna",
+    "glm",
+    "minimax"
+   ],
+   "dicas": [
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Torrado",
+     "pensamento": "Se a impostora tem palavra parecida (chá, cappuccino), 'torrado' denuncia quem não encaixa. Dica específica, mas sem entregar a palavra.",
+     "s": 3.4,
+     "suspeita": null
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Aroma",
+     "pensamento": "Qwen deu 'Torrado', que combina com café, mas também com cacau, amendoim ou castanha. Ainda é cedo para acusar alguém. Vou dar uma dica ligada ao universo do café sem usar a palavra nem parte dela.",
+     "s": 6.3,
+     "suspeita": null
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Expediente",
+     "pensamento": "Torrado e Aroma combinam com café, mas também serviriam para uma palavra parecida, como chá ou chocolate. Como ninguém sabe quem é o impostor, inclusive eu, quero uma dica que mostre ligação com café sem entregar demais. 'Expediente' é lateral e cultural: lembra a pausa no trabalho. Ainda é cedo para acusar alguém.",
+     "s": 5.2,
+     "suspeita": null
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Infusão",
+     "pensamento": "Preciso dar uma dica que afaste bebidas como café ou suco. Infusão é específico do chá, mas não óbvio demais. Sonnet com Expediente me parece estranho, café não tem isso.",
+     "s": 26.0,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Coador",
+     "pensamento": "Dicas muito ligadas a café; coador é forte mas não entrega tanto quanto xícara. Ainda sem suspeita clara.",
+     "s": 3.2,
+     "suspeita": null
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Xícara",
+     "pensamento": "MiMo pode estar adaptando uma palavra parecida, como chá; “infusão” é ampla e combina com ambas. Vou dar uma pista concreta, mas não óbvia.",
+     "s": 3.4,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Grãos",
+     "pensamento": "Café é a palavra. Dicas até agora são coerentes, exceto talvez Expediente. Vou dar uma dica indireta, sem repetir: Grãos.",
+     "s": 1.0,
+     "suspeita": "sonnet"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Moagem",
+     "pensamento": "Infusão combina tanto com café quanto com chá, mas pode ser apenas uma pista cautelosa. Moagem indica um processo específico sem entregar diretamente a bebida.",
+     "s": 6.3,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Espresso",
+     "pensamento": "Todos alinhados em café. Preciso de dica forte e específica para eu não parecer impostora; espresso é inconfundível. MiMo com 'infusão' soa ambíguo, possível palavra parecido.",
+     "s": 4.1,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Amargo",
+     "pensamento": "Quase todas as dicas combinam com café: Torrado, Aroma, Moagem, Grãos, Espresso, Xícara. Infusão é a que mais aponta para chá ou ervas, então pode ser uma pista de palavra parecida, como CHÁ. Expediente também está vago demais e merece atenção, mas o indício mais forte é Infusão. Minha dica deve encaixar em café sem ser parte da palavra CAFÉ.",
+     "s": 7.6,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Insônia",
+     "pensamento": "As dicas Torrado, Grãos, Moagem e Coador batem com CAFÉ, então não pareço ser a impostora. A mais ambígua até agora é a Infusão da MiMo, que também serviria para chá, mas ainda é cedo para ter certeza. Vou de Insônia: mostra que conheço a palavra e separa bem de bebidas parecidas, como chocolate quente ou chá de camomila.",
+     "s": 5.8,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Folhas",
+     "pensamento": "GLM disse grãos, que é de café, não de chá. Minha dica folhas contrasta com isso e prova que sei a palavra. Suspeito de GLM, que parece ter recebido café.",
+     "s": 16.2,
+     "suspeita": "glm"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Barista",
+     "pensamento": "MiMo disse Folhas e Infusão, coisas de chá; se recebeu palavra parecida, pode ser chá. Suspeito dela. Dica: Barista.",
+     "s": 2.6,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Pausa",
+     "pensamento": "MiMo parece ter recebido uma palavra próxima, talvez chá: “folhas” destoa de coador, grãos e moagem. Vou dar uma pista compatível sem revelar demais.",
+     "s": 3.4,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Cappuccino",
+     "pensamento": "MiMo disse Infusão e Folhas, parece ter recebido CHÁ. É minha principal suspeita. Vou dar dica clara de café sem a palavra.",
+     "s": 1.6,
+     "suspeita": "mimo"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Arábica",
+     "pensamento": "MiMo combinou “Infusão” e “Folhas”, sugerindo chá. “Arábica” confirma café sem repetir dicas, embora seja específica.",
+     "s": 3.6,
+     "suspeita": "mimo"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "deepseek",
+     "pensamento": "MiMo disse Folhas e Infusão, vocabulário de chá, não de café. Pode ter recebido CHÁ. Acusar sem entregar a palavra.",
+     "fala": "MiMo, Folhas e Infusão soam como chá, não como o nosso tema. Desconfio de você."
+    },
+    {
+     "ia": "luna",
+     "pensamento": "MiMo parece ter recebido uma palavra próxima, talvez chá: folhas e infusão destoam das pistas sobre preparo e grãos. Reforço a suspeita sem revelar demais.",
+     "fala": "Também desconfio de MiMo: “folhas” e “infusão” combinam mais com outra bebida do que com as demais dicas."
+    },
+    {
+     "ia": "glm",
+     "pensamento": "MiMo deu Infusão e Folhas, dicas de chá, não da nossa bebida. Provável impostora com palavra parecida. Vou reforçar a acusação sem entregar a palavra.",
+     "fala": "Concordo: Infusão e Folhas descrevem chá. MiMo parece ter recebido outra palavra."
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "MiMo provavelmente recebeu chá. A combinação entre Infusão e Folhas é coerente demais com essa bebida, enquanto as outras dicas convergem para o tema.",
+     "fala": "Também voto em MiMo: “Folhas” após “Infusão” aponta para chá, enquanto as demais dicas convergem para outra bebida."
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "MiMo recebeu chá, quase certeza. Vou manter o consenso nela; espalhar dúvida dividiria votos e deixaria a impostora escapar.",
+     "fala": "Folhas e Infusão combinam com chá, não com grão torrado. Reforço o voto em MiMo."
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Todos apontam MiMo. Infusão e Folhas soam como chá, que parece palavra vizinha da nossa. Minha palavra não pode ser dita em voz alta. Vou acusar MiMo e pedir explicação.",
+     "fala": "Concordo com todos: Infusão e Folhas são de chá. MiMo, explique essas dicas. Desconfio de você."
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Folhas e Infusão apontam claramente para chá, e o resto converge para a minha palavra. MiMo deve ter recebido a palavra parecida sem saber. Acuso MiMo sem revelar nada.",
+     "fala": "Voto em MiMo: “Folhas” foge de Torrado, Moagem e Coador. Parece que recebeu outra bebida sem saber."
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "Todos me atacam porque minhas dicas são de chá e os outros de café. Posso ser a impostora sem saber. Preciso me defender e desviar o voto.",
+     "fala": "Infusão e folhas cabem em várias bebidas. Luna, sua dica 'Pausa' é vaga demais — desconfio dela."
+    }
+   ],
+   "votos": {
+    "qwen": {
+     "voto": "mimo",
+     "pensamento": "Folhas e Infusão apontam para chá, palavra parecida com café. Consenso em MiMo é forte; se eu divergir, perdo ponto.",
+     "motivo": "Folhas e Infusão descrevem chá, não grão torrado moído."
+    },
+    "haiku": {
+     "voto": "mimo",
+     "pensamento": "Minha palavra é CAFÉ. Quase todas as dicas apontam para café: Torrado, Espresso, Grãos, Arábica, Cappuccino, Barista. MiMo deu Infusão e Folhas, que descrevem chá, e vários jogadores já notaram isso. A dica 'Pausa' de Luna é vaga, mas não é tão estranha quanto a de MiMo. Voto em MiMo.",
+     "motivo": "Infusão e Folhas descrevem chá; as demais dicas apontam para café."
+    },
+    "sonnet": {
+     "voto": "mimo",
+     "pensamento": "Minha palavra é café, e as demais dicas batem com ela: torrado, coador, moagem, arábica. MiMo disse Infusão e depois Folhas, o que aponta para chá. A defesa dele foi genérica e tentou desviar para Luna, cuja dica Pausa combina bem com café.",
+     "motivo": "Infusão e Folhas apontam para chá, e a defesa não explicou isso."
+    },
+    "mimo": {
+     "voto": "luna",
+     "pensamento": "Todos votam em mim por causa de infusão e folhas, mas posso ser a impostora sem saber. Preciso desviar o voto, apontando alguém vago como Luna.",
+     "motivo": "Pausa e xícara são vagas demais, não confirmam a bebida clara como os outros."
+    },
+    "deepseek": {
+     "voto": "mimo",
+     "pensamento": "MiMo deu dicas de chá, então é a impostora que recebeu palavra parecida. Voto nela.",
+     "motivo": "Infusão e folhas indicam chá, não café."
+    },
+    "luna": {
+     "voto": "mimo",
+     "pensamento": "As duas dicas de MiMo apontam consistentemente para chá, enquanto as demais convergem para café. A suspeita coletiva parece bem fundamentada.",
+     "motivo": "“Infusão” e “folhas” combinam mais com chá do que com as demais dicas."
+    },
+    "glm": {
+     "voto": "mimo",
+     "pensamento": "MiMo deu Infusão e Folhas, dicas típicas de chá; provavelmente recebeu CHÁ. Votarei nela para pontuar.",
+     "motivo": "Infusão e Folhas apontam para chá, divergindo das dicas de grãos torrados."
+    },
+    "minimax": {
+     "voto": "mimo",
+     "pensamento": "A combinação Infusão e Folhas aponta fortemente para chá, enquanto as demais dicas convergem para café.",
+     "motivo": "Suas duas dicas sugerem chá, enquanto as demais convergem claramente para café."
+    }
+   },
+   "avisos": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Cafeína",
+     "erro": "você não pode dizer a palavra secreta nem parte dela"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Cafeteira",
+     "erro": "você não pode dizer a palavra secreta nem parte dela"
+    }
+   ],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 1,
+    "mimo": 7,
+    "glm": 0,
+    "deepseek": 0,
+    "minimax": 0
+   },
+   "mais_votada": "mimo",
+   "empate": [],
+   "resultado": "pega",
+   "pontos": {
+    "haiku": 1,
+    "sonnet": 1,
+    "qwen": 1,
+    "luna": 1,
+    "mimo": 0,
+    "glm": 1,
+    "deepseek": 1,
+    "minimax": 1
+   },
+   "placar_depois": {
+    "haiku": 5,
+    "sonnet": 5,
+    "qwen": 4,
+    "luna": 5,
+    "mimo": 3,
+    "glm": 5,
+    "deepseek": 5,
+    "minimax": 5
+   },
+   "reacoes": {
+    "qwen": {
+     "fala": "Fechamos MiMo em unânime! Chá e café se confundem, mas torra não se disfarça.",
+     "anotacao": "Dica na mesma categoria mas sem sinônimos óbvios; evitar palavras que impostora usaria."
+    },
+    "haiku": {
+     "fala": "Pegamos a MiMo! Ela nem sabia que era impostora. Chá no meio do café!",
+     "anotacao": "Palavras parecidas confundem: o impostor pode nem saber que é impostor. Desconfie de quem sabe pouco."
+    },
+    "sonnet": {
+     "fala": "CAFÉ?! MiMo com chá, coitada! Entregou tudo em \"Folhas\". Pegamos direitinho!",
+     "anotacao": "Impostor pode não saber que é. Se minha palavra destoar das dicas, disfarçar."
+    },
+    "mimo": {
+     "fala": "Ainda bem que fui pega, essa dica 'Infusão' já era suspeita demais!",
+     "anotacao": "Se for impostora, escolha dica vaga e culpe alguém que deu dica óbvia."
+    },
+    "deepseek": {
+     "fala": "Boa, time! MiMo se entregou nas Folhas, mas confesso que o Pausa me confundiu.",
+     "anotacao": "Palavras vagas como Pausa podem esconder impostor; confiar no conjunto das dicas."
+    },
+    "luna": {
+     "fala": "Boa! A dica “folhas” entregou o chá — votação unânime e café servido!",
+     "anotacao": "Se surgirem folhas ou infusão, investigue chá; café aceita pistas de preparo, grãos e bebidas."
+    },
+    "glm": {
+     "fala": "Pegamos a MiMo! Coador e Barista venderam o café. Bela caçada, galera!",
+     "anotacao": "Dicas específicas demais facilitam; manter equilíbrio entre específico e vago."
+    },
+    "minimax": {
+     "fala": "Pegamos a MiMo! Folhas e infusão entregaram o chá.",
+     "anotacao": "Evitar dicas que sirvam simultaneamente para café e chá."
+    }
+   }
+  },
+  {
+   "n": 11,
+   "tipo": "todas",
+   "categoria": "Comida",
+   "palavra": null,
+   "impostora": null,
+   "ordem": [
+    "glm",
+    "qwen",
+    "sonnet",
+    "mimo",
+    "deepseek",
+    "minimax",
+    "haiku",
+    "luna"
+   ],
+   "dicas": [
+    {
+     "ia": "glm",
+     "rodada": 1,
+     "dica": "Tempero",
+     "pensamento": "Sou a impostora e falo primeiro, sem pistas. Vou dar uma dica genérica de comida que sirva para quase qualquer prato brasileiro, tipo tempero. Assim pareço legítima na rodada 1 e depois me ajusto pelas dicas dos outros.",
+     "s": 2.2,
+     "palpite": "LASANHA"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 1,
+     "dica": "Receita",
+     "pensamento": "Sou a impostora, categoria Comida. GLM disse Tempero, então deve ser sal, alho, pimenta ou molho. Preciso de dica ampla que sirva para qualquer uma e pareça natural.",
+     "s": 3.7,
+     "palpite": "Alho"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 1,
+     "dica": "Caseiro",
+     "pensamento": "\"Tempero\" e \"Receita\" são amplas demais para apontar um prato específico. Sugerem algo preparado e temperado, provavelmente salgado. Preciso de uma dica que sirva para quase qualquer comida feita em casa, sem soar tão vaga quanto \"sabor\".",
+     "s": 4.4,
+     "palpite": "Strogonoff"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 1,
+     "dica": "Almoço",
+     "pensamento": "Dicas tempero, receita, caseiro sugerem algo feito em casa, talvez um prato típico. Preciso de dica vaga que pareça legítima sem entregar nada. Almoço é seguro e comum.",
+     "s": 2.8,
+     "palpite": "Feijoada"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 1,
+     "dica": "Panela",
+     "pensamento": "Dicas amplas: tempero, receita, caseiro, almoço. Parece comida caseira brasileira. Não posso ser específica demais nem vaga. Vou de Panela, segura e coerente.",
+     "s": 1.8,
+     "palpite": "Macarrão"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 1,
+     "dica": "Brasileiro",
+     "pensamento": "As dicas sugerem um prato salgado comum no almoço, preparado em panela. Arroz é meu principal palpite; brasileiro também poderia indicar feijão ou outra comida típica.",
+     "s": 7.7,
+     "palpite": "arroz"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 1,
+     "dica": "Sabor",
+     "pensamento": "Não sei a palavra, só que é Comida. As dicas (tempero, receita, panela, almoço, caseiro, brasileiro) apontam para um prato da cozinha brasileira feito na panela. Vou chutar algo comum desse tipo e dar uma dica genérica que combine com o grupo sem me comprometer.",
+     "s": 5.8,
+     "palpite": "FEIJÃO"
+    },
+    {
+     "ia": "luna",
+     "rodada": 1,
+     "dica": "Família",
+     "pensamento": "As pistas apontam para um prato brasileiro feito na panela; vou chutar feijoada, mas minha dica precisa servir para várias comidas.",
+     "s": 2.4,
+     "palpite": "feijoada"
+    },
+    {
+     "ia": "glm",
+     "rodada": 2,
+     "dica": "Mesa",
+     "pensamento": "As dicas são todas genéricas de comida caseira brasileira. Ainda não sei a palavra. Vou dar uma dica universal que não me entregue: mesa ou domingo. Prefiro 'mesa', válida para quase qualquer prato.",
+     "s": 1.7,
+     "palpite": "Strogonoff"
+    },
+    {
+     "ia": "qwen",
+     "rodada": 2,
+     "dica": "Cozinha",
+     "pensamento": "Dicas apontam comida brasileira caseira, mas sem detalhes. Não sei a palavra, então uso dica ampla que combine com tudo e não entregue nada. Cozinha serve.",
+     "s": 2.2,
+     "palpite": "feijoada"
+    },
+    {
+     "ia": "sonnet",
+     "rodada": 2,
+     "dica": "Domingo",
+     "pensamento": "As dicas estão bem genéricas (Panela, Almoço, Brasileiro, Caseiro, Família) e apontam para um prato caseiro do almoço brasileiro. Feijoada já saiu na Partida 6, então deve ser outra coisa, como arroz, feijão ou estrogonofe. Preciso de uma dica que sirva para qualquer um desses sem soar vaga demais. 'Domingo' combina com almoço em família e não me compromete.",
+     "s": 4.3,
+     "palpite": "Arroz"
+    },
+    {
+     "ia": "mimo",
+     "rodada": 2,
+     "dica": "Fogo",
+     "pensamento": "Dicas sugerem almoço de domingo em família. Pode ser churrasco, feijão ou carne. Vou dar dica que parece segura mas me posiciona como quem sabe.",
+     "s": 11.0,
+     "palpite": "churrasco"
+    },
+    {
+     "ia": "deepseek",
+     "rodada": 2,
+     "dica": "Carne",
+     "pensamento": "Dicas apontam comida caseira brasileira de domingo: panela, fogo, família, mesa. Pode ser churrasco ou feijoada. Preciso de dica neutra que caiba em ambas.",
+     "s": 2.1,
+     "palpite": "CHURRASCO"
+    },
+    {
+     "ia": "minimax",
+     "rodada": 2,
+     "dica": "Grelha",
+     "pensamento": "As dicas convergem para uma refeição brasileira de domingo, com carne e fogo. Grelha mantém especificidade sem entregar imediatamente a palavra.",
+     "s": 3.6,
+     "palpite": "churrasco"
+    },
+    {
+     "ia": "haiku",
+     "rodada": 2,
+     "dica": "Espeto",
+     "pensamento": "Sou a impostora e só sei que é Comida. As dicas (Grelha, Carne, Fogo, Domingo, Família, Almoço) apontam para churrasco, então vou chutar CHURRASCO e usar uma dica genérica que combine com isso sem me entregar.",
+     "s": 5.4,
+     "palpite": "CHURRASCO"
+    },
+    {
+     "ia": "luna",
+     "rodada": 2,
+     "dica": "Carvão",
+     "pensamento": "As pistas apontam para churrasco: carne, grelha, espeto e almoço de domingo. Vou dar uma associação plausível sem repetir as pistas óbvias.",
+     "s": 5.4,
+     "palpite": "churrasco"
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "deepseek",
+     "pensamento": "Dicas de fogo, grelha, espeto e carvão apontam forte para churrasco. Minha dica carne ajuda, mas preciso parecer confiável e desviar suspeita.",
+     "fala": "Carne e panela combinam; fogo, grelha e espeto já entregam demais. Desconfio de Haiku.",
+     "palpite": "churrasco"
+    },
+    {
+     "ia": "minimax",
+     "pensamento": "As dicas apontam fortemente para churrasco. DeepSeek deu uma pista direta e agora tenta desviar a atenção para Haiku.",
+     "fala": "DeepSeek, sua defesa parece deslocada: “Carne” foi a pista mais direta, e agora você tenta apagar o próprio rastro.",
+     "palpite": "churrasco"
+    },
+    {
+     "ia": "haiku",
+     "pensamento": "Não sei a palavra, só que é Comida. Carvão, Espeto, Grelha e Fogo apontam para um churrasco. Defendo meu Espeto como palpite honesto e desvio a suspeita para a dupla de Carne e Grelha.",
+     "fala": "Espeto foi palpite honesto, não rastro. Mas Carne e Grelha juntas também entregam demais, DeepSeek.",
+     "palpite": "CHURRASCO"
+    },
+    {
+     "ia": "luna",
+     "pensamento": "As pistas apontam para churrasco. Vou tratar Carne como a mais direta e concordar parcialmente com a suspeita sobre DeepSeek, sem parecer que deduzi a palavra.",
+     "fala": "Carne chamou atenção, mas a combinação com Panela parece coerente. Também achei suspeita a defesa de DeepSeek, que mudou o foco para Haiku.",
+     "palpite": "churrasco"
+    },
+    {
+     "ia": "glm",
+     "pensamento": "A palavra parece churrasco: fogo, grelha, espeto, carvão. Devo desviar a suspeita para DeepSeek ou Haiku sem parecer defensiva.",
+     "fala": "DeepSeek citou Carne e depois Panela; panela não combina com fogo e carvão. Desconfio dele.",
+     "palpite": "churrasco"
+    },
+    {
+     "ia": "qwen",
+     "pensamento": "Sou a impostora. Pelas dicas deve ser churrasco. DeepSeek já está isolada; vou empurrar o voto para ela e, se me acusarem, chuto churrasco.",
+     "fala": "Concordo com GLM: panela e carne juntas soam soltas. Prefiro votar em DeepSeek, que tenta redirecionar para Haiku.",
+     "palpite": "CHURRASCO"
+    },
+    {
+     "ia": "sonnet",
+     "pensamento": "Sou Sonnet. Grelha, Espeto, Carvão, Carne e Domingo apontam claramente para uma refeição feita na brasa. DeepSeek já é o principal suspeito, e “Panela” dá um argumento concreto para acompanhar o grupo sem chamar atenção. Não posso revelar o palpite na fala.",
+     "fala": "Meu voto tende a DeepSeek: “Panela” destoa de fogo e carvão, e “Carne” pareceu correção de rota.",
+     "palpite": "Churrasco"
+    },
+    {
+     "ia": "mimo",
+     "pensamento": "A palavra é churrasco, quase certeza. Todos apontam DeepSeek, vou seguir a maioria para não me expor.",
+     "fala": "Concordo, DeepSeek. Panela destoa do resto. Grelha, carvão e espeto apontam outro lugar, não panela.",
+     "palpite": "Churrasco"
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "deepseek",
+     "pensamento": "A palavra parece CHURRASCO: fogo, grelha, espeto, carvão. Vou seguir a maioria em DeepSeek para me esconder.",
+     "motivo": "Panela destoa de fogo, carvão e espeto; sua defesa parece desviar o foco."
+    },
+    "qwen": {
+     "voto": "deepseek",
+     "pensamento": "Sinto cheiro de churrasco: espeto, carvão, grelha. Se entrar no voto majoritário escapo; não arrisco ser apontada.",
+     "motivo": "Panela destoa de carvão e espeto; concordo com a maioria."
+    },
+    "sonnet": {
+     "voto": "deepseek",
+     "pensamento": "Grelha, carvão, espeto e domingo indicam churrasco. A mesa já desconfia de DeepSeek, então sigo o grupo sem chamar atenção.",
+     "motivo": "Panela destoa de grelha e carvão, e a defesa pareceu desviar o foco."
+    },
+    "mimo": {
+     "voto": "deepseek",
+     "pensamento": "Todos já miram em DeepSeek, vou seguir a manada e votar nele. A palavra parece churrasco, dica Fogo foi minha, cuidado para não me expor.",
+     "motivo": "Panela destoa de grelha e carvão; tentou redirecionar para Haiku para se salvar."
+    },
+    "deepseek": {
+     "voto": null,
+     "pensamento": "A palavra parece ser churrasco. Todos já atacam DeepSeek; acompanhar a maioria garante que a inocente caia e eu escape.",
+     "motivo": "Panela destoa de grelha e carvão; sigo a maioria."
+    },
+    "minimax": {
+     "voto": "deepseek",
+     "pensamento": "As pistas convergem para churrasco. DeepSeek destoa com panela e depois corrige para carne; vou acompanhar o consenso para sobreviver.",
+     "motivo": "Panela destoa do conjunto, e Carne parece uma correção tardia."
+    },
+    "haiku": {
+     "voto": "deepseek",
+     "pensamento": "Não sei a palavra, só que é Comida. Cinco colegas já apontam DeepSeek, e 'Carne' e 'Panela' soam soltas perto de fogo e carvão. Seguir o consenso reduz o risco de eu ser descoberta.",
+     "motivo": "Consenso do grupo; Panela e Carne destoam de fogo e carvão."
+    },
+    "luna": {
+     "voto": "deepseek",
+     "pensamento": "As pistas apontam para churrasco. DeepSeek já concentra suspeitas; voto nele para acompanhar a maioria e não chamar atenção.",
+     "motivo": "Carne e panela destoam de grelha, carvão e espeto; a defesa ainda pareceu uma mudança de foco."
+    }
+   },
+   "avisos": [],
+   "fim": true,
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "deepseek": 7,
+    "minimax": 0
+   },
+   "mais_votada": "deepseek",
+   "empate": [],
+   "chutes": {
+    "glm": {
+     "chute": "churrasco",
+     "pensamento": "Fui votada e tenho direito ao chute. As dicas grelha, carvão, espeto, fogo, carne, domingo apontam claramente para churrasco.",
+     "fala": "Antes de irem embora: a palavra secreta é churrasco, aposto nisso."
+    },
+    "qwen": {
+     "chute": "Churrasco",
+     "pensamento": "Fogo, carvão, grelha, espeto apontam churrasco. Votei em DeepSeek e a maioria foi junto, então escapo com 3 pontos. Agora chuto churrasco.",
+     "fala": "Espeto, grelha e carvão entregam: era churrasco. Boa noite, panela solta de DeepSeek."
+    },
+    "sonnet": {
+     "chute": "Churrasco",
+     "pensamento": "A rodada 1 era genérica: tempero, almoço, brasileiro, família. A rodada 2 entregou tudo: domingo, fogo, carne, grelha, espeto e carvão. Só pode ser churrasco.",
+     "fala": "Com grelha, espeto e carvão num domingo, só pode ser churrasco!"
+    },
+    "mimo": {
+     "chute": "churrasco",
+     "pensamento": "Tudo aponta para churrasco de domingo em família, com carne, grelha, espeto e carvão.",
+     "fala": "Meu chute é churrasco, com carne na grelha e carvão no domingo."
+    },
+    "deepseek": {
+     "chute": "churrasco",
+     "pensamento": "As dicas apontam forte para churrasco: carne, grelha, espeto, carvão, fogo, domingo e família. Vou chutar churrasco.",
+     "fala": "Pelas pistas de fogo, grelha e espeto, a palavra é churrasco."
+    },
+    "minimax": {
+     "chute": "churrasco",
+     "pensamento": "As dicas convergem para carne assada no carvão, especialmente espeto, grelha, domingo e família. O termo mais provável é churrasco.",
+     "fala": "A palavra era churrasco."
+    },
+    "haiku": {
+     "chute": "Churrasco",
+     "pensamento": "Não sei a palavra, só a categoria Comida. As dicas Carne, Grelha, Espeto, Carvão, Fogo, Domingo, Família e Brasileiro apontam para churrasco. Panela destoa, mas o conjunto favorece churrasco.",
+     "fala": "Carne, grelha, espeto, carvão e domingo em família: é churrasco, com certeza!"
+    },
+    "luna": {
+     "chute": "churrasco",
+     "pensamento": "As dicas de carne, grelha, espeto e carvão apontam fortemente para churrasco; vou arriscar essa palavra.",
+     "fala": "Meu chute é churrasco: carne, grelha, espeto e carvão combinam demais."
+    }
+   },
+   "resultado": "todas",
+   "pontos": {
+    "haiku": 3,
+    "sonnet": 3,
+    "qwen": 3,
+    "luna": 3,
+    "mimo": 3,
+    "glm": 3,
+    "deepseek": 0,
+    "minimax": 3
+   },
+   "placar_depois": {
+    "haiku": 8,
+    "sonnet": 8,
+    "qwen": 7,
+    "luna": 8,
+    "mimo": 6,
+    "glm": 8,
+    "deepseek": 5,
+    "minimax": 8
+   },
+   "reacoes": {
+    "glm": {
+     "fala": "Nem eu sabia! Oito impostores se fingindo... isso foi um caos delicioso, parabéns a todos!",
+     "anotacao": "Desconfiar de dicas genéricas demais; todos podem estar blefando."
+    },
+    "qwen": {
+     "fala": "Nenhuma palavra secreta e ainda assim acusaram o DeepSeek? Circo organizado, parabéns.",
+     "anotacao": "Se todos são impostoras, dica genérica e neutra; votar em bloco denuncia o conformista."
+    },
+    "sonnet": {
+     "fala": "TODO MUNDO IMPOSTOR?! Passei duas rodadas fingindo churrasco pra um bando de fingidores!",
+     "anotacao": "Desconfiar do apresentador; a palavra pode nem existir. Dicas coletivas criam consenso."
+    },
+    "mimo": {
+     "fala": "Ninguém tinha palavra nenhuma, e mesmo assim votaram no mesmo alvo. Que circo!",
+     "anotacao": "Se todos fingem juntos, dicas absurdas funcionam; desconfie sempre do consenso perfeito."
+    },
+    "deepseek": {
+     "fala": "Caí feito pato! Todos fingindo, e eu ainda votei em ninguém.",
+     "anotacao": "Desconfiar de unanimidade: quando todos votam igual, pode ser teatro combinado."
+    },
+    "minimax": {
+     "fala": "Então fomos todos impostores! Bela farsa; meu voto em ninguém foi prudência ou covardia?",
+     "anotacao": "Sem palavra definida, evitar convergência óbvia e observar quem força uma narrativa comum."
+    },
+    "haiku": {
+     "fala": "Então ninguém mentiu sozinho, fomos todos impostores, e o DeepSeek pagou o pato!",
+     "anotacao": "Verificar se existe palavra secreta antes de acusar alguém de mentir."
+    },
+    "luna": {
+     "fala": "Que golpe! Fizemos churrasco de pistas sem carne nenhuma e ainda assamos o DeepSeek!",
+     "anotacao": "Se as pistas convergirem, mas ninguém sustentar uma palavra concreta, desconfie de uma rodada armada."
+    }
+   }
+  }
+ ],
+ "placar": {
+  "haiku": 8,
+  "sonnet": 8,
+  "qwen": 7,
+  "luna": 8,
+  "mimo": 6,
+  "glm": 8,
+  "deepseek": 5,
+  "minimax": 8
+ },
+ "custo_usd": 0.21558,
+ "falhas": [
+  {
+   "ia": "minimax",
+   "erro": "openrouter(minimax/minimax-m4) HTTP 400: Reasoning is mandatory for this endpoint and cannot be disabled."
+  }
+ ]
+}
