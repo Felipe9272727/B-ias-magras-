@@ -1,0 +1,47 @@
+name: Palavra previa (quadros soltos)
+on:
+  push:
+    branches: ["palavra-prev"]
+permissions:
+  contents: read
+jobs:
+  quadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/palavra/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/gifs/
+            /video/remotion/public/timeline_palavra.json
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+          python3 ../scripts/palavra_baixar_assets.py --gifs
+          mkdir -p out/leve && for d in fonts gifs timeline_palavra.json; do cp -al public/$d out/leve/; done
+      - name: Quadros
+        working-directory: video/remotion
+        run: |
+          set -eo pipefail
+          npx remotion bundle src/palavra/index.tsx --out-dir=out/bundle --public-dir=out/leve --log=error
+          mkdir -p out/prev
+          tr ' ' '\n' < palavra_quadros.txt | grep . | xargs -P 3 -I{} npx remotion still out/bundle PalavraVideo out/prev/q{}.jpg --frame={} --scale=0.5 --image-format=jpeg --jpeg-quality=85 --log=error
+      - uses: actions/upload-artifact@v4
+        with: {name: previa-palavra, path: video/remotion/out/prev, retention-days: 3}

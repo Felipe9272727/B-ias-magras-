@@ -1,0 +1,112 @@
+name: A Palavra Secreta — Render 16 partes em paralelo (com checkpoint)
+
+on:
+  push:
+    branches: ["palavra-render"]
+    paths:
+      - "video/remotion/public/palavra_pedido.json"
+  workflow_dispatch:
+    inputs:
+      force_render:
+        description: "Ignorar checkpoints"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Parte ${{ matrix.p }} / 16
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        p: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/palavra/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/palavra/
+            /video/remotion/public/fonts/
+            /video/remotion/public/gifs/
+            /video/remotion/public/timeline_palavra.json
+            /video/remotion/public/palavra_pedido.json
+            /video/scripts/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+
+      - name: Dependencias Remotion
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Renderiza parte ${{ matrix.p }} (checkpoint em branch)
+        env:
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          FORCE_RENDER: ${{ inputs.force_render == true && '1' || '0' }}
+          CONC: "4"
+        run: bash video/scripts/palavra_render_parte.sh ${{ matrix.p }} 16
+
+      - name: Upload artefato da parte
+        uses: actions/upload-artifact@v4
+        with:
+          name: palavra-v1-parte-${{ matrix.p }}
+          path: video/remotion/out/palavra_p*.mkv
+          retention-days: 7
+
+  final:
+    name: Etapa final (juntar + audio + 1080p)
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            /video/remotion/public/palavra/
+            /video/remotion/public/sfx/
+            /video/remotion/public/sfx_au2/
+            /video/remotion/public/sfx_au4/
+            /video/remotion/public/sfx_jogo/
+            /video/remotion/public/music/
+            /video/remotion/public/timeline_palavra.json
+            /video/remotion/public/palavra_pedido.json
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Dependencias
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 -m pip install -q numpy
+          ffmpeg -version | head -1
+      - name: Juntar, mixar e 1080p
+        env:
+          PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: bash video/scripts/palavra_juntar_partes.sh 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palavra-final
+          path: video/remotion/out/a_palavra_secreta_1080p.mp4
+          retention-days: 7
+          compression-level: 0
