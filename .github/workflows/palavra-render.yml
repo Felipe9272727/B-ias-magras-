@@ -66,12 +66,13 @@ jobs:
       - name: Upload artefato da parte
         uses: actions/upload-artifact@v4
         with:
-          name: palavra-v1-parte-${{ matrix.p }}
-          path: video/remotion/out/palavra_p*.mkv
+          name: palavra-hd-${{ matrix.p }}
+          path: video/remotion/out/palavra_hd*.mp4
           retention-days: 7
+          compression-level: 0
 
   final:
-    name: Etapa final (juntar + audio + 1080p)
+    name: Etapa final (juntar + audio)
     needs: render
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -100,7 +101,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           python3 -m pip install -q numpy
           ffmpeg -version | head -1
-      - name: Juntar, mixar e 1080p
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: palavra-hd-*
+          merge-multiple: true
+          path: video/remotion/out
+      - name: Juntar e mixar
         env:
           PUSH_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
         run: bash video/scripts/palavra_juntar_partes.sh 16

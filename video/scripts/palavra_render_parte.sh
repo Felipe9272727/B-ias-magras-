@@ -19,6 +19,15 @@ BR="${BR_PREFIX}-${NN}"
 OUT="out/palavra_p${NN}.mkv"
 R="${PUSH_URL:-$(git remote get-url origin)}"
 
+# 540p -> 1080p Lanczos aqui mesmo, em paralelo com as outras partes. O -r 60 na entrada refaz os tempos (o mkv arredonda em ms)
+HD="out/palavra_hd${NN}.mp4"
+sobe() {
+  ffmpeg -v error -y -r 60 -i "$OUT" -an -vf "scale=1920:1080:flags=lanczos,eq=contrast=1.04:saturation=1.08,unsharp=3:3:0.25" \
+    -c:v libx264 -preset medium -tune animation -crf 18 -maxrate 18M -bufsize 36M -pix_fmt yuv420p -profile:v high \
+    -g 120 -video_track_timescale 60000 "$HD"
+  ls -lh "$OUT" "$HD"
+}
+
 # Checkpoint: reaproveita branch ja concluido se FORCE_RENDER != 1
 if [ "${FORCE_RENDER:-0}" != "1" ] && git ls-remote --heads "$R" "$BR" | grep -q "refs/heads/$BR"; then
   echo "CHECKPOINT: branch $BR ja existe - baixando parte_${NN}.mkv sem re-renderizar"
@@ -26,7 +35,7 @@ if [ "${FORCE_RENDER:-0}" != "1" ] && git ls-remote --heads "$R" "$BR" | grep -q
   git clone --depth 1 --branch "$BR" "$R" "$D"
   cp "$D/parte_${NN}.mkv" "$OUT"
   rm -rf "$D"
-  ls -lh "$OUT"
+  sobe
   exit 0
 fi
 
@@ -42,7 +51,7 @@ if [ ! -d "$LEVE" ]; then
   done
 fi
 
-TOT=$(python3 -c "import json;print(sum(c['dur'] for c in json.load(open('public/timeline_palavra.json'))['cenas']))")
+TOT=$(python3 -c "import json;print(sum(c['dur'] for c in json.load(open('public/timeline_palavra.json'))['cenas'])*2)")  # 60 fps
 CH=$(( (TOT + N - 1) / N ))
 A=$(( I * CH ))
 B=$(( A + CH - 1 ))
@@ -77,3 +86,4 @@ D=$(mktemp -d)
 )
 rm -rf "$D"
 echo "PARTE $NN ENTREGUE ($BR)"
+sobe

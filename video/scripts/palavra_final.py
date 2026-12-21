@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""A PALAVRA SECRETA: render 540p com voz -> vídeo final 1080p.
+"""A PALAVRA SECRETA: vídeo mudo 1080p60 + voz -> vídeo final.
 
 Monta a trilha UMA MÚSICA POR VEZ, porque um filtro com muitas entradas e -stream_loop travava o ffmpeg 6.1 do CI.
 Cada bloco vira um wav já cortado e com fade; os blocos são concatenados num único wav, e só então vem o passo final.
-O passo final tem 2 entradas de áudio: sidechain sob a voz, loudnorm -14 LUFS e upscale Lanczos 1080p.
-Uso (de video/remotion): python3 ../scripts/palavra_final.py <render_com_voz.mkv> <saida.mp4>
+O passo final tem 2 entradas de áudio: sidechain sob a voz e loudnorm -14 LUFS (o upscale já veio de cada parte).
+Uso (de video/remotion): python3 ../scripts/palavra_final.py <mudo_1080p.mp4> <voz.flac> <saida.mp4>
 """
 import json
 import subprocess
@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ent, sai = sys.argv[1:3]
+ent, voz, sai = sys.argv[1:4]
 PUB = Path('public')
 tl = json.loads((PUB / 'timeline_palavra.json').read_text(encoding='utf-8'))
 info = {m['id']: m for m in json.loads((PUB / 'music' / 'music.json').read_text(encoding='utf-8'))}
@@ -55,13 +55,11 @@ trilha = tmp / 'trilha.wav'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(lista), '-c', 'copy', str(trilha)], check=True)
 
 fil = ';'.join([
-    '[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voz][chave]',
-    '[1:a]aformat=sample_rates=48000:channel_layouts=stereo[mus]',
+    '[1:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[voz][chave]',
+    '[2:a]aformat=sample_rates=48000:channel_layouts=stereo[mus]',
     '[mus][chave]sidechaincompress=threshold=0.015:ratio=9:attack=25:release=450:makeup=1[md]',
     '[voz][md]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.79:level=false[a]',
-    '[0:v]scale=1920:1080:flags=lanczos,eq=contrast=1.04:saturation=1.08,unsharp=3:3:0.25[v]',
 ])
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', ent, '-i', str(trilha), '-filter_complex', fil, '-map', '[v]', '-map', '[a]',
-                '-c:v', 'libx264', '-preset', 'medium', '-tune', 'animation', '-crf', '17', '-maxrate', '18M', '-bufsize', '36M',
-                '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', sai], check=True)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', ent, '-i', voz, '-i', str(trilha), '-filter_complex', fil, '-map', '0:v', '-map', '[a]',
+                '-c:v', 'copy', '-video_track_timescale', '60000', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', sai], check=True)
 print('ok', sai)

@@ -7,6 +7,6 @@ for c in json.load(open(R / 'public/timeline_palavra.json'))['cenas']:
         o = [x for x in c['over'] if x['tipo'] in ('selo', 'meme', 'fala', 'pensa', 'numero', 'dica')]
         m = next((x for t in ('meme', 'numero', 'selo', 'pensa', 'fala', 'dica') for x in reversed(o) if x['tipo'] == t), None)
         f = min(c['dur'] - 3, m['at'] + m['dur'] // 2) if m else c['dur'] * 3 // 4
-        out.append(ini + f); print(ini + f, c['id'], m and m['tipo'])
+        out.append((ini + f) * 2); print(ini + f, c['id'], m and m['tipo'])
     ini += c['dur']
 (R / 'palavra_quadros.txt').write_text(' '.join(map(str, out)) + '\n')
