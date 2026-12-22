@@ -168,7 +168,7 @@ CENAS = [
         F(GLM, 'Gente de Osasco chama feira pelo nome, sim. Tá estranho isso.', alvo=SON, cara='desconfiado', gesto='aponta'), W(0.4),
         M('voto'), MUS('silencio'), O('voto', 3.4, rod=5), S('drumroll', 0.4), W(2.1), F(GLM, 'Osasco tem nome pra tudo, fia!', alvo=SON, cara='bravo', gesto='aponta', tom='shouting', de='voto'), W(0.1),
         M('splash'), S('swoosh-fly', 0.5), W(1.0), E(fora=[DEE, HAI, MIN, QWE, LUN, SON]), W(1.5),
-        M('verdade'), R(SON, 'Então era todo mundo IA? E eu sofrendo por um calcanhar que nem tenho!', cara='susto', tom='shocked'), W(0.3), N('Ela sabia. Na primeira rodada, ela sabia.'), O('quantas1', 3.4, 0.1, na='primeira', q=SON, de=6, para=1), W(1.5),
+        M('verdade'), R(SON, 'Então era todo mundo IA? E eu sofrendo por um calcanhar que nem tenho!', cara='susto', tom='shocked'), W(0.3), N('Ela sabia. Na primeira rodada, ela sabia.'), O('quantas1', 3.4, 0.1, na='primeira', q=SON, para=6), W(1.5),
     ]),
     # ------------------------------------------------------------------ 7. a final
     ('final', [

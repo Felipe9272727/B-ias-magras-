@@ -13,7 +13,7 @@ const R0: Rosto = {ps: 0.14, pi: 0, sh: 0, sa: 0, sd: 0, pup: 1, abre: 0, larg: 
 export const CARAS: Record<string, Rosto> = {
   normal: R0,
   feliz: {...R0, pi: 0.3, sh: 0.35, larg: 0.72, curva: 0.9, abre: 0.18},
-  rindo: {...R0, ps: 0.5, pi: 0.52, sh: 0.6, larg: 0.85, curva: 1, abre: 0.8, dente: 1},
+  rindo: {...R0, ps: 0.3, pi: 0.42, sh: 0.6, larg: 0.85, curva: 1, abre: 0.8, dente: 1},
   susto: {...R0, ps: -0.12, sh: 1, sa: 0.25, pup: 0.55, abre: 0.85, larg: 0.32, curva: 0},
   bravo: {...R0, ps: 0.3, pi: 0.14, sh: -0.45, sa: -0.85, larg: 0.5, curva: -0.75},
   desconfiado: {...R0, ps: 0.42, pi: 0.26, sh: 0, sa: -0.2, sd: 0.9, larg: 0.36, curva: -0.25},
@@ -22,7 +22,7 @@ export const CARAS: Record<string, Rosto> = {
   cheio: {...R0, ps: 0.1, sh: 0.55, sa: 0.3, larg: 0.3, curva: 0.05, boch: 1},
   safado: {...R0, ps: 0.4, pi: 0.3, sh: 0.1, sa: -0.45, larg: 0.7, curva: 0.85},
   emocao: {...R0, ps: 0.12, pi: 0.24, sh: 0.4, sa: 0.7, larg: 0.5, curva: 0.75, pup: 1.18},
-  tedio: {...R0, ps: 0.52, pi: 0.1, larg: 0.36, curva: -0.15},
+  tedio: {...R0, ps: 0.43, pi: 0.1, larg: 0.36, curva: -0.15},
   dorme: {...R0, ps: 1, larg: 0.3, curva: 0.2},
   choro: {...R0, ps: 0.3, pi: 0.3, sh: 0.5, sa: 1, larg: 0.62, curva: -0.5, abre: 0.36, pup: 1.12, choro: 1},
 };
@@ -38,15 +38,15 @@ export class Olho {
   /** troca a sobrancelha solta por uma de massinha que acompanha a curva da cabeça */
   assenta(id: string, corSob: string, corIris: string | null, cab: THREE.Group, p: Vec, giro: number) { this.cr = CRANIO[id] ?? null; if (this.cr) { this.sob.visible = false; this.sobM = new Membro(mat(corSob, {rug: 0.75})); this.sobM.mesh.castShadow = false; cab.add(this.sobM.mesh); this.px = p; this.giro = giro; } if (corIris) { const i = esf(this.r * 0.7, mat(corIris, {rug: 0.25, relevo: 0, verniz: 0.8}), [0, 0, this.r * 0.76], [1, 1.1, 0.42], [0, 0, 0], 24); i.castShadow = false; this.pup.add(i); } }
   px: Vec = [0, 0, 0]; giro = 0;
-  g: THREE.Group; olho: THREE.Group; pup: THREE.Group; ps: THREE.Mesh; pi: THREE.Mesh; tampa: THREE.Group; sob: THREE.Mesh; reflexo: THREE.Mesh; brilho: THREE.MeshBasicMaterial;
+  g: THREE.Group; olho: THREE.Group; pup: THREE.Group; ps: THREE.Mesh; pi: THREE.Mesh; tampa: THREE.Group; sob: THREE.Mesh; reflexo: THREE.Mesh; r2: THREE.Mesh; brilho: THREE.MeshBasicMaterial;
   constructor(public lado: number, public r: number, pele: THREE.Material, corSob: string, p: Vec, giro = 0) {
     this.olho = grupo(esf(r, BRANCO(), [0, 0, 0], [1, 1, 1], [0, 0, 0], 28));
     this.pup = grupo(); const d = esf(r * 0.56, PRETO(), [0, 0, r * 0.86], [1, 1.12, 0.42], [0, 0, 0], 24);
     this.brilho = new THREE.MeshBasicMaterial({color: '#ffffff'});
     this.reflexo = malha(new THREE.SphereGeometry(r * 0.17, 12, 8), this.brilho, [-r * 0.2, r * 0.24, r * 1.06]); this.reflexo.castShadow = false;
     const r2 = malha(new THREE.SphereGeometry(r * 0.08, 10, 6), this.brilho, [r * 0.2, -r * 0.2, r * 1.05]); r2.castShadow = false;
-    this.pup.add(d, this.reflexo, r2); this.olho.add(this.pup);
-    const casca = (baixo: boolean) => malha(new THREE.SphereGeometry(r * 1.07, 28, 14, 0, Math.PI * 2, baixo ? Math.PI / 2 : 0, Math.PI / 2), pele);
+    this.r2 = r2; this.pup.add(d, this.reflexo, r2); this.olho.add(this.pup);
+    const casca = (baixo: boolean) => malha(new THREE.SphereGeometry(r * 1.118, 28, 14, 0, Math.PI * 2, baixo ? Math.PI / 2 : 0, Math.PI / 2), pele);
     this.ps = casca(false); this.pi = casca(true); this.tampa = grupo(this.ps, this.pi); this.olho.add(this.tampa);
     this.olho.scale.set(1, 1.16, 0.62);
     this.sob = caps(r * 0.17, r * 1.0, mat(corSob, {rug: 0.75}), [0, r * 1.62, r * 0.34], [0, 0, Math.PI / 2]);
@@ -57,6 +57,8 @@ export class Olho {
     this.ps.rotation.x = lerp(-1.25, 1.2, ps); this.pi.rotation.x = lerp(1.3, -1.15, pi);
     this.tampa.rotation.z = -this.lado * clamp(f.sa, -1, 1) * 0.3;
     this.pup.rotation.set(-olhar[1] * 0.5, olhar[0] * 0.62, 0); this.pup.scale.set(f.pup, f.pup, 1);
+    /* o brilho do olho some quando a palpebra passa por cima dele */
+    { const cima = -this.ps.rotation.x, baixo = -this.pi.rotation.x, vis = (e: number, m: number) => clamp(Math.min(cima - e, e - baixo) / m); const g1 = vis(0.22 + olhar[1] * 0.5, 0.16), g2 = vis(-0.19 + olhar[1] * 0.5, 0.1); this.reflexo.visible = g1 > 0.02; this.r2.visible = g2 > 0.02; this.reflexo.scale.setScalar(Math.max(0.02, g1)); this.r2.scale.setScalar(Math.max(0.02, g2)); }
     const r = this.r; const alt = f.sh + (this.lado > 0 ? f.sd : -f.sd * 0.55);
     this.sob.position.y = r * (1.62 + alt * 0.42 - Math.max(0, ps - 0.2) * 0.35);
     this.sob.rotation.z = Math.PI / 2 - this.lado * f.sa * 0.55 + (this.lado > 0 ? f.sd * 0.18 : 0);
