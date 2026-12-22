@@ -17,7 +17,7 @@ export const GERAL: Record<string, [Camera, Camera]> = {
   frente: [cam([X + 0.5, 1.75, 5.2], [X, 1.0, -1], 36, {abertura: 0.6}), cam([X - 0.2, 1.6, 4.5], [X, 1.0, -1], 36, {abertura: 0.6})], tudo: [cam([1.5, 2.7, 7.9], [0.5, 1.0, -1.2], 38, {abertura: 0.4}), cam([0.7, 2.4, 7.0], [0.35, 1.02, -1.2], 38, {abertura: 0.4})],
   esquerda: [cam([-4.5, 1.7, 3.1], [-0.3, 0.95, -1.0], 38, {abertura: 0.7}), cam([-3.9, 1.55, 3.4], [-0.5, 0.97, -1.0], 38, {abertura: 0.7})], direita: [cam([2.2, 1.75, 4.0], [-1.3, 0.95, -0.9], 38, {abertura: 0.7}), cam([1.6, 1.6, 4.1], [-1.2, 0.97, -0.9], 38, {abertura: 0.7})],
   alto: [cam([2.6, 4.6, 6.4], [0.3, 0.5, -0.7], 42, {abertura: 0.3}), cam([1.4, 4.1, 6.2], [0.2, 0.55, -0.7], 42, {abertura: 0.3})], piscina: [cam([3.1, 2.25, 3.5], [3.55, 0.66, -0.7], 38, {abertura: 0.6}), cam([3.35, 2.05, 3.0], [3.58, 0.7, -0.7], 38, {abertura: 0.6})],
-  detector: [cam([X + 0.9, 1.5, 1.5], [X, 1.82, -2.6], 34, {abertura: 0.7}), cam([X + 0.4, 1.6, 0.9], [X, 1.86, -2.6], 34, {abertura: 0.7})], grelha: [cam([-2.35, 1.62, 1.35], [-4.05, 1.16, -1.45], 32, {abertura: 0.8}), cam([-2.75, 1.55, 0.8], [-4.1, 1.18, -1.45], 32, {abertura: 0.8})],
+  detector: [cam([X + 0.9, 1.5, 1.5], [X, 1.82, -2.6], 34, {abertura: 0.7}), cam([X + 0.4, 1.6, 0.9], [X, 1.86, -2.6], 34, {abertura: 0.7})], grelha: [cam([-3.42, 1.64, 0.22], [-4.13, 1.17, -1.4], 41, {abertura: 0.6}), cam([-3.58, 1.5, -0.08], [-4.15, 1.17, -1.4], 40, {abertura: 0.6})],
 };
 export const geral = (c: Ctx, t: number, k: string, d = 5) => c.D.viaja(t, GERAL[k][0], GERAL[k][1], d);
 /** quem está na festa: na partida 2 o Felipe senta no lugar do DeepSeek */

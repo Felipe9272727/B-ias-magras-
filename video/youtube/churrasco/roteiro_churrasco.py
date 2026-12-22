@@ -34,9 +34,9 @@ CENAS = [
     ('abertura', [
         E(hora=3, fora=[DEE, HAI, MIN, QWE, LUN, SON]), MUS('suspense', 1.0), M('ini'), W(0.25),
         F(MIM, 'Cê é a máquina, juro pela minha mãe.', alvo=GLM, cara='bravo', gesto='aponta', tom='angry'), W(0.15), M('mae'),
-        N('Ela não tem mãe.'), *selo('NÃO TEM MÃE', na='mãe', dt=0.15, dur=1.7), W(0.7),
+        N('Ela não tem mãe.'), *selo('NÃO TEM MÃE', na='não', dt=0.02, dur=1.5), W(0.7),
         F(GLM, 'Sou gente, tô com azia da picanha.', alvo=MIM, cara='bravo', gesto='peito', tom='indignant'), W(0.15), M('azia'),
-        N('Ele não tem estômago.'), *selo('NÃO TEM ESTÔMAGO', na='estômago', dt=0.15, dur=1.7), W(0.7), MUS('silencio'), M('abre'),
+        N('Ele não tem estômago.'), *selo('NÃO TEM ESTÔMAGO', na='não', dt=0.17, dur=1.8), W(0.7), MUS('silencio'), M('abre'),
         N('Os dois são iás. E os seis na piscina também. Só que ninguém avisou.', legenda='Os dois são IAs. E os seis na piscina também. Só que ninguém avisou.'), W(0.5),
         M('titulo'), MUS('samba', 1.0), S('impact-epic', 0.5), O('titulo', 3.6), W(3.6),
     ]),
@@ -227,6 +227,6 @@ CENAS = [
         E(hora=2.2, fora=['felipe', MIN]), MUS('vitoria', 1.0), M('ini'), N('Prêmio detetive do churrasco: Sueli, a Sonnet. Contou seis, depois sete. E não avisou ninguém.'), O('premio', 5.6, 0.3, na='Prêmio', tx='DETETIVE DO CHURRASCO', sub='Sueli (Sonnet) · contou 6, depois 7', q=SON), S('tada', 0.4, 0.3, na='Prêmio'), W(0.8),
         M('mentira'), N('Prêmio pior mentira: Marliene, a Mimo. Papel higiênico a nove e cinquenta.', legenda='Prêmio pior mentira: Marliene, a MiMo. Papel higiênico a nove e cinquenta.'), O('premio', 4.8, 0.3, na='Prêmio', tx='PIOR MENTIRA', sub='Marliene (MiMo) · R$ 9,50 o rolo', q=MIM), S('tada', 0.4, 0.3, na='Prêmio'), W(0.8),
         M('moral'), N('E a moral da história: pra parecer gente, não basta ser gente. Tem que ter bairro.'), *selo('TEM QUE TER BAIRRO', na='Tem', cor='verde', som='correct-ding'), W(0.9),
-        M('pergunta'), O('pergunta', 7.0), N('Agora é com você: o que você falaria nessa roda pra provar que é humano? Comenta aí. E cuidado, que elas leem.', fala='Agora é com você. O que você falaria nessa roda, pra provar que é humano? Comenta aí. E cuidado... que elas leem.'), W(3.2),
+        M('pergunta'), O('pergunta', 8.0, 1.1), N('Agora é com você: o que você falaria nessa roda pra provar que é humano? Comenta aí. E cuidado, que elas leem.', fala='Agora é com você. O que você falaria nessa roda, pra provar que é humano? Comenta aí. E cuidado... que elas leem.'), W(3.2),
     ]),
 ]
