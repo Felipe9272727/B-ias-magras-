@@ -82,7 +82,7 @@ export class Palco {
     this.L = L; this.A = A; const r = (this.r = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'}));
     r.setPixelRatio(1); r.setSize(L, A, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
     this.cam = new THREE.PerspectiveCamera(30, L / A, 0.12, 40); const c = this.cena; c.background = new THREE.Color('#0a0d1c');
-    const pm = new THREE.PMREMGenerator(r); c.environment = pm.fromScene(new RoomEnvironment(), 0.05).texture; pm.dispose();
+    const pm = new THREE.PMREMGenerator(r); c.environment = pm.fromScene(new RoomEnvironment(), 0.035).texture; pm.dispose();
     this.ceu = new THREE.HemisphereLight('#ffe9c9', '#8a4a3a', 0.6); this.chave = new THREE.SpotLight('#ffd9a0', 120, 0, 0.82, 0.75, 2); this.chave.position.set(-1.6, 5.4, 4.6); this.chave.target.position.set(0, 0.5, -0.5);
     const sh = (l: THREE.SpotLight | THREE.DirectionalLight, n: number, raio: number, vies = -0.0006) => { l.castShadow = true; l.shadow.mapSize.set(n, n); l.shadow.radius = raio; l.shadow.bias = vies; l.shadow.normalBias = 0.018; };
     sh(this.chave, sombra, 5.5); this.chave.shadow.camera.near = 1; this.chave.shadow.camera.far = 12;
