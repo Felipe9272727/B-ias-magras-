@@ -2,7 +2,7 @@
 import {angulo, clamp, COLO, GENTE, lerp, onda, PI, rnd, suave, Vec} from './direcao';
 import {PISCINA, RODA} from './laje';
 import {Fala} from './tempo';
-import {arremessa, automatica, cam, chama, Ctx, danca, elenco, emPe, geral, mostra, roda, treme, viradaPara, vivos, votar} from './pecas';
+import {arremessa, automatica, cam, chama, Ctx, danca, elenco, emPe, geral, mostra, respiro, roda, treme, viradaPara, vivos, votar} from './pecas';
 
 const X = RODA.x; const agua = (c: Ctx, ...o: string[]) => o;
 /** voto + voo: a mesma mecânica em toda rodada, com quem caiu tirado do log */
@@ -45,6 +45,7 @@ export const conversa1 = (c: Ctx) => {
 };
 export const audio = (c: Ctx) => {
   roda(c, c.t0); automatica(c, ['direita', 'frente']); const {D} = c; for (const [m, q] of [['sueli', 'sonnet'], ['geraldo', 'glm'], ['helio', 'haiku']]) { const t = c.m(m); D.retrato(t - 0.05, q, {dist: 1.8, ang: q === 'haiku' ? 0.35 : -0.25, alto: 0.02, fov: 32, mira: [0.16 * (q === 'haiku' ? 1 : -1), -0.08, 0], empurra: 0.018}); }
+  { const f = c.ia('sonnet'), u = quando(f, 'pote') - 0.35, s = c.A.sonnet; s.segura(u, 'E', 'pote').mao(u, 'E', [0.3, 0.56, 0.36], 0.4).cara(u + 0.6, 'culpado', 0.3).olha(u, 'camera', 0.3); D.retrato(respiro(f, 0.33) - 0.05, 'sonnet', {dist: 1.5, ang: 0.22, alto: 0.03, fov: 30, mira: [0.05, -0.05, 0], empurra: 0.03}); D.retrato(u - 0.05, 'sonnet', {dist: 2.0, ang: -0.18, alto: 0.0, fov: 32, mira: [0.06, -0.14, 0], empurra: 0.05}); s.mao(f.t + f.d + 0.8, 'E', COLO, 0.4); s.segura(f.t + f.d + 1.0, 'E', null); }
   const p = c.m('pausa'); D.viaja(p, cam([X + 0.3, 1.7, 4.4], [X - 0.4, 1, -0.6], 36), cam([-2.2, 1.35, 2.2], [-2.9, 1.0, -0.2], 32), 4.4, 0, 'suave'); for (const q of vivos(c, p)) if (q !== 'haiku') { c.A[q].olha(p + 0.3 + rnd(q.length) * 1.5, 'haiku', 0.3).cara(p + 0.6 + rnd(q.length) * 1.5, 'desconfiado', 0.3); } c.A.haiku.cara(p + 1.6, 'culpado', 0.3).olha(p + 0.4, 'camera', 0.4);
 };
 export const conversa2 = (c: Ctx) => {

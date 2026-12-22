@@ -55,12 +55,17 @@ export const atua = (c: Ctx, f: Fala, plateia: string[] = GENTE) => {
 export const viradaPara = (c: Ctx, q: string, al: string, t: number) => { const s = c.A[q].lugar.em(t), l = c.A[al].lugar.em(t); return giroCab(angulo(Math.atan2(l[0] - s[0], l[2] - s[2]) - s[3])); };
 export const angRosto = (v: number, f = 0.34) => (Math.abs(v) < 0.12 ? (v < 0 ? -0.24 : 0.24) : v - Math.sign(v) * f);
 export const dupla = (c: Ctx, t: number, q: string, al: string, d = 4) => { const s = c.A[q].lugar.em(t + 0.1), l = c.A[al].lugar.em(t + 0.1); const x = (s[0] + l[0]) / 2, z = Math.max(s[2], l[2]), y = (s[1] + l[1]) / 2 + 0.84; const w = Math.abs(s[0] - l[0]) + 1.15, k = Math.max(1.95, w / 2 / (Math.tan((33 * PI) / 360) * 1.778)); const la = Math.sign(s[0] - l[0]) || 1; c.D.viaja(t, cam([x + la * 0.24, y + 0.22, z + k + 0.14], [x + la * 0.05, y, z], 33, {abertura: 0.8}), cam([x + la * 0.1, y + 0.15, z + k * 0.93], [x + la * 0.09, y + 0.01, z], 33, {abertura: 0.8}), d); };
+/** onde uma fala longa respira: o começo da frase mais perto de `k` da duração */
+export const respiro = (f: Fala, k = 0.55) => { const W = f.tx.split(/\s+/).filter(Boolean); let m = f.d * k, d = 9; W.forEach((w, i) => { if (!i || !f.pal) return; const p = f.pal[i], ant = W[i - 1], c = Math.abs(p / f.d - k) + (/[.!?…]$/.test(ant) ? 0 : /[,:;]$/.test(ant) ? 0.09 : 0.3); if (p > 1.6 && f.d - p > 1.5 && c < d) { d = c; m = p; } }); return f.t + m; };
 /** câmera de uma fala: varia o plano, corta para a reação no meio das falas longas */
 export const camFala = (c: Ctx, f: Fala, i: number, reacao = true) => {
   const {D} = c, q = f.q!, t = f.t - 0.06, s = c.A[q].lugar.em(f.t), agua = naAgua(c, q, f.t); const al = f.alvo && vis(c, f.alvo, f.t) ? f.alvo : null, la = al ? c.A[al].lugar.em(f.t) : null; const vq = al ? viradaPara(c, q, al, f.t) : rnd(f.t) > 0.5 ? 0.1 : -0.1; const an = angRosto(vq), lado = Math.sign(an) || 1, v = i % 4;
   if (f.k === 'P') { D.retrato(t, q, {dist: 1.5, ang: lado * 0.18, alto: 0.02, fov: 28, empurra: 0.035}); if (f.d > 5.2) D.retrato(t + f.d * 0.54, q, {dist: 1.75, ang: -lado * 0.34, alto: 0.12, fov: 30, empurra: 0.04}); return; }
-  if (agua) { D.retrato(t, q, {dist: v % 2 ? 1.7 : 2.0, ang: an * 0.7, alto: 0.2, fov: 33, mira: [0, -0.1, 0]}); return; }
+  // fala longa sem alvo na laje: um segundo plano, mais perto, no começo da frase do meio
+  const longa = !al && f.d > 5.4;
+  if (agua) { D.retrato(t, q, {dist: v % 2 ? 1.7 : 2.0, ang: an * 0.7, alto: 0.2, fov: 33, mira: [0, -0.1, 0]}); if (longa) D.retrato(respiro(f) - 0.05, q, {dist: 1.45, ang: -an * 0.6, alto: 0.12, fov: 31, mira: [0, -0.06, 0]}); return; }
   if (v === 0) D.retrato(t, q, {dist: 1.75, ang: an, alto: 0.05, fov: 31}); else if (v === 1 && la && Math.abs(la[0] - s[0]) < 1.25 && !naAgua(c, al!, f.t)) dupla(c, t, q, al!, f.d + 0.4); else if (v === 2) D.retrato(t, q, {dist: 2.0, ang: an, alto: -0.22, fov: 32, mira: [0, 0, 0], rola: lado * 0.025}); else D.retrato(t, q, {dist: 1.5, ang: an, alto: 0.08, fov: 30});
+  if (longa) D.retrato(respiro(f) - 0.05, q, {dist: v === 3 ? 1.95 : 1.42, ang: -an, alto: 0.03, fov: 30, empurra: 0.03});
   if (reacao && al && f.d > 4.1) { const r = f.t + f.d * 0.55; D.retrato(r, al, {dist: 1.5, ang: angRosto(viradaPara(c, al, q, f.t)), alto: 0.04, fov: 30, quando: 0.1}); D.retrato(r + 1.3, q, {dist: 1.35, ang: angRosto(vq, 0.2), alto: 0, fov: 30}); }
 };
 /** a cena inteira no automático: falas com atuação e câmera, narração com planos abertos que nunca se repetem em sequência. As gags entram por cima */
