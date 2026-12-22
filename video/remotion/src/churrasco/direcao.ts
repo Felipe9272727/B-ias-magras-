@@ -109,7 +109,7 @@ export class AtorD {
 export type Est = {p: Vec; r?: Vec; s?: number | Vec};
 export type Coisa = {nome: string; id: string; t0: number; t1: number; f: (s: number, t: number) => Est | null};
 export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number; fumo?: number; gota?: number};
-export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number};
+export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number; q?: string};
 // telas que ocupam um lado do quadro: a câmera anda de lado para o rosto não ficar embaixo delas
 const LADO: Record<string, number> = {ficha: 0.15, quantas: 0.16, quantas1: 0.15, voto: 0.14, conta: 0.17, lag: 0.16, preco: 0.17, selo: -0.14, zap: -0.15};
 const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.onde === 'baixo' ? 0 : x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } return clamp(v, -0.18, 0.18); };
@@ -155,7 +155,7 @@ export class Direcao {
   /** retrato de alguém: dist, ang (0 = de frente para o boneco), alto = quanto acima da cabeça fica a lente */
   retrato(t: number, q: string, o: {dist?: number; ang?: number; alto?: number; fov?: number; mira?: Vec; empurra?: number; gira?: number; abertura?: number; segue?: number; quando?: number; rola?: number; liga?: number; livre?: boolean} = {}) {
     const a = this.A[q]; const {dist = 1.75, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0} = o; const t0 = t + quando; let ang = o.ang ?? 0.25, alto = o.alto ?? 0.05, visto = false;
-    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; [ang, alto] = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga);
+    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; [ang, alto] = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga); this.planos[this.planos.length - 1].q = q;
   }
   /** quanto de uma cabeça está tapado por outra e quanto do quadro uma cabeça mais perto ocupa */
   tapado(pos: Vec, alvo: Vec, fov: number, q: string, t: number) {
@@ -183,6 +183,20 @@ export class Direcao {
   amacia() {
     let n = 0; const pl = this.planos.filter((p) => p.liga <= 0).map((p) => p.t); for (const a of Object.values(this.A)) { const muda = a.lugar.cortes().filter((t) => { const p = a.lugar.em(t - 2e-3), q = a.lugar.em(t + 2e-3); return p[1] < -5 || q[1] < -5 || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.05; }); const pode = (t: number) => t < 0.05 || pl.some((x) => Math.abs(x - t) < 0.02) || muda.some((x) => Math.abs(x - t) < 0.004); const cola = (t: number) => { for (const x of pl) if (t > x && t - x <= 0.07) return x; return t; }; for (const k of [a.mE, a.mD, a.agacha, a.frente, a.lado, a.vira, a.cab]) n += k.amacia(pode, cola); a.rosto.amacia(pode, cola, 0.12); a.olhar.amacia(pode, cola, 0.34, true); for (const e of a.extras) { e.t0 = cola(e.t0); const d = Math.min(0.24, (e.t1 - e.t0) / 3); if (!pode(e.t0)) e.entra = d; if (!pode(e.t1)) e.sai = d; } }
     return n;
+  }
+  /** corte entre dois planos quase iguais do mesmo assunto parece defeito: o segundo chega bem mais perto, ou abre, como um corte de verdade */
+  casa() {
+    const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const feito: string[] = []; this.camera(0);
+    for (let i = 1; i < this.planos.length; i++) {
+      const p = this.planos[i], t = p.t; if (p.liga > 0 || t >= TL.dur) continue; const a = this.camera(t - 0.02), b = this.camera(t + 0.02), va = sub(a.alvo, a.pos), vb = sub(b.alvo, b.pos), la = Math.hypot(...va), lb = Math.hypot(...vb);
+      const g = (Math.acos(clamp((va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2]) / (la * lb), -1, 1)) * 180) / PI, ha = 2 * la * Math.tan((a.fov * PI) / 360), hb = 2 * lb * Math.tan((b.fov * PI) / 360), r = hb / ha; if (g > 17 || Math.hypot(...sub(a.alvo, b.alvo)) > 0.4 * Math.min(ha, hb) || r < 0.74 || r > 1.34) continue;
+      const q = p.q, esc = q ? this.A[q].escala : 1, minimo = q ? 0.68 * esc : 0.95, perto = 0.66 / r, longe = 1.5 / r; let k = 0;
+      const livre = (m: number) => { const pos: Vec = [b.alvo[0] - vb[0] * m, b.alvo[1] - vb[1] * m, b.alvo[2] - vb[2] * m]; if (Math.abs(pos[0]) > 5.2 || pos[2] < -2.2) return false; if (!q) return true; const {tapa, quadro} = this.tapado(pos, b.alvo, b.fov, q, t + 0.4); return tapa < 0.12 && quadro < 0.16; };
+      if (r <= 1.06 && hb * perto >= minimo) k = perto; else if (livre(longe)) k = longe; else if (hb * perto >= minimo * 0.94) k = perto; else if (minimo / hb / 1 <= 0.8) k = minimo / hb; if (!k) { feito.push(`${t.toFixed(2)} ficou`); continue; }
+      const f = p.f, h = q ? this.A[q].cabeca(t + 0.35) : null; p.f = (s, tt) => { const c = f(s, tt); const al: Vec = h && k < 1 ? [c.alvo[0], lerp(c.alvo[1], h[1] - 0.05, 0.75), c.alvo[2]] : k > 1 ? [c.alvo[0], c.alvo[1] - 0.05, c.alvo[2]] : c.alvo; return {...c, alvo: al, pos: [al[0] + (c.pos[0] - c.alvo[0]) * k, al[1] + (c.pos[1] - c.alvo[1]) * k, al[2] + (c.pos[2] - c.alvo[2]) * k], foco: c.foco ? c.foco * k : undefined}; };
+      this.mc = {t: -1, c: null as unknown as Camera}; feito.push(`${t.toFixed(2)} x${k.toFixed(2)}`);
+    }
+    return feito;
   }
   /** último corte seco de câmera até t */
   ultimoPlano(t: number) { let r = 0; for (const p of this.planos) if (p.liga <= 0 && p.t <= t && p.t > r) r = p.t; return r; }

@@ -19,6 +19,11 @@ def agua():
     for k in range(9): i = int(r.uniform(0.25, 1.3) * SR); m = int(0.05 * SR); u = np.arange(m) / SR; b[i:i + m] += (np.sin(2 * np.pi * (r.uniform(380, 900) * u + 4200 * u * u)) * np.hanning(m) * 0.16)[:n - i]
     return ((x + b[:, None]) * 0.8).astype(np.float32)
 cache[PUB / 'sfx/splash.mp3'] = agua()
+def servo(f0, f1):
+    """motorzinho de robô virando de um lado para o outro: zumbido que escorrega e um estalo seco na parada"""
+    n = int(0.3 * SR); m = int(0.23 * SR); u = np.clip(np.arange(n) / m, 0, 1); f = f0 + (f1 - f0) * (0.5 - 0.5 * np.cos(np.pi * u)); p = 2 * np.pi * np.cumsum(f) / SR; x = (np.sign(np.sin(p)) * 0.4 + np.sin(2.01 * p) * 0.35 + np.sin(7 * p) * 0.16) * np.sin(np.pi * u) ** 0.6
+    k = int(0.012 * SR); x[m:m + k] += np.random.default_rng(9).normal(size=k) * np.exp(-np.arange(k) / k * 5) * 0.9; W = np.fft.rfft(x); w = np.fft.rfftfreq(n, 1 / SR); W *= (w > 120) / (1 + (w / 3400) ** 4); x = np.fft.irfft(W, n); return np.repeat((x / np.abs(x).max() * 0.5)[:, None], 2, 1).astype(np.float32)
+cache[PUB / 'sfx/servo1.mp3'] = servo(190, 330); cache[PUB / 'sfx/servo2.mp3'] = servo(330, 190)
 def laco(seg, lo, hi, semente, queda=0.0):
     """ruído filtrado que emenda nele mesmo (feito na frequência), estéreo, com RMS 1"""
     r = np.random.default_rng(semente); n = int(seg * SR); f = np.fft.rfftfreq(n, 1 / SR); g = np.where((f > lo) & (f < hi), 1.0, 0.0); b = f > 0; g[b] *= (f[b] / max(lo, 1)) ** -queda; W = (r.normal(size=(2, len(f))) + 1j * r.normal(size=(2, len(f)))) * g; x = np.fft.irfft(W, n).T; return (x / np.sqrt((x ** 2).mean())).astype(np.float32)

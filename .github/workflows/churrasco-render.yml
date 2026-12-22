@@ -3,7 +3,7 @@ on:
   push:
     branches: ["churrasco-render"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   parte:
     runs-on: ubuntu-latest
@@ -40,13 +40,14 @@ jobs:
         env: {I: "${{ matrix.i }}"}
         run: |
           set -eo pipefail
-          # churrasco_render.txt: composicao (Previa 30 q/s, Filme 60 q/s), escala, crf, quadros no total
-          read C E Q TOT < churrasco_render.txt; NN=$(printf %02d $I); mkdir -p out/partes
+          # churrasco_render.txt: composicao (Previa 30 q/s, Filme 60 q/s), escala, crf, quadros no total, largura interna do 3D, amostras de borda
+          read C E Q TOT IN AM < churrasco_render.txt; NN=$(printf %02d $I); mkdir -p out/partes
           CH=$(( (TOT + 19) / 20 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 ))
           npx remotion bundle src/churrasco/index.tsx --out-dir=out/bundle --public-dir=public --log=error; date
-          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/p.mkv --codec=h264-mkv --muted --frames=$A-$B --scale=$E --crf=$Q --image-format=jpeg --jpeg-quality=92 --concurrency=1 --gl=vulkan --log=error --timeout=240000; date
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/p.mkv --codec=h264-mkv --muted --frames=$A-$B --scale=$E --crf=$Q --image-format=jpeg --jpeg-quality=92 --concurrency=1 --gl=vulkan --log=error --timeout=240000 --props="{\"guia\":false,\"interno\":${IN:-960},\"amostras\":${AM:-0}}"; date
           F=$([ $C = Previa ] && echo 30 || echo 60); N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 out/p.mkv); [ "$N" = $(( B - A + 1 )) ] || { echo "quadros $N, esperado $(( B - A + 1 ))"; exit 1; }
-          # so refaz os tempos (o mkv arredonda em milissegundos), sem recodificar
+          # tamanho final: so acerta faixa e matriz de cor e grava em qualidade alta; tamanho menor: so refaz os tempos, sem recodificar
+          if [ $E = 1 ]; then ffmpeg -v error -y -r $F -i out/p.mkv -an -vf "scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -g 120 -video_track_timescale 60000 out/partes/parte_$NN.mp4; M=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 out/partes/parte_$NN.mp4); [ "$M" = "$N" ] || { echo "recodificou $M de $N"; exit 1; }; ls -la out/partes; exit 0; fi
           ffmpeg -v error -y -i out/p.mkv -an -c:v copy -bsf:v "setts=ts=N/$F/TB:duration=1/$F/TB" -video_track_timescale 60000 out/partes/parte_$NN.mp4 || ffmpeg -v error -y -r $F -i out/p.mkv -an -c:v libx264 -preset medium -crf $Q -pix_fmt yuv420p -video_track_timescale 60000 out/partes/parte_$NN.mp4
           ls -la out/partes
       - uses: actions/upload-artifact@v4
@@ -62,13 +63,21 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: "parte-*", path: p}
       - name: Emenda
+        env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           set -eo pipefail
           (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
-          read C E Q TOT < video/remotion/churrasco_render.txt; mkdir -p v; ls p/*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | awk '{print "file \x27"$2"\x27"}' > l.txt; [ $(wc -l < l.txt) = 20 ]
+          read C E Q TOT IN AM < video/remotion/churrasco_render.txt; mkdir -p v; ls p/*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | awk '{print "file \x27"$2"\x27"}' > l.txt; [ $(wc -l < l.txt) = 20 ]
           ffmpeg -v error -y -f concat -safe 0 -i l.txt -map 0:v -c copy -movflags +faststart v/video.mp4
           N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 v/video.mp4); ffprobe -v error -show_entries stream=width,height,avg_frame_rate,duration -of csv=p=0 v/video.mp4 | tee v/conferencia.txt; echo "quadros $N de $TOT" | tee -a v/conferencia.txt; [ "$N" = "$TOT" ]
           ffmpeg -hide_banner -i v/video.mp4 -vf "scale=480:-2,blackdetect=d=0.5:pix_th=0.06,freezedetect=n=0.0005:d=1.0" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" >> v/conferencia.txt || true
-          cat v/conferencia.txt; ls -la v
+          if [ $E = 1 ]; then  # tamanho final: ja sai com o som
+            gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p audio.flac; ffmpeg -v error -y -i v/video.mp4 -i audio.flac -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 -movflags +faststart v/final.mp4
+            N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 v/final.mp4); [ "$N" = "$TOT" ]; rm v/video.mp4; ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration -of csv=p=0 v/final.mp4 >> v/conferencia.txt
+            ffmpeg -hide_banner -nostats -i v/final.mp4 -vn -af "silencedetect=n=-45dB:d=1,ebur128=peak=true" -f null - 2> bruto.txt || true; grep -oE "silence_(start|end).*" bruto.txt >> v/conferencia.txt || true; tail -14 bruto.txt >> v/conferencia.txt
+          fi
+          mkdir -p m; cp v/conferencia.txt m/; cat v/conferencia.txt; ls -la v
+      - uses: actions/upload-artifact@v4
+        with: {name: conferencia, path: m, retention-days: 5}
       - uses: actions/upload-artifact@v4
         with: {name: video, path: v, retention-days: 5, compression-level: 0}

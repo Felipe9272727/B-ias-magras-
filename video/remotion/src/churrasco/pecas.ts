@@ -75,7 +75,7 @@ export const automatica = (c: Ctx, abertos: string[] = ['frente', 'esquerda', 't
     geral(c, f.t - 0.05, abertos[k++ % abertos.length], f.d + 1.2); if (f.d < 2.6) continue;
     // o narrador citou alguém? a câmera vai para ele na hora do nome; se não citou, no meio da fala ela procura uma reação
     const W = f.tx.split(' '), limpo = (x: string) => x.replace(/[^\p{L}]/gu, ''), E = elenco(c.parte).filter((q) => vis(c, q, f.t)); let achou = false; W.forEach((w, j) => { const q = E.find((x) => limpo(w) === quem(x, c.parte).nome || (limpo(w).length > 3 && limpo(w) === NOMES[x])); const t = f.t + (f.pal?.[j] ?? (f.d * j) / W.length); if (!q || achou || t < f.t + 0.9 || t > f.t + f.d - 0.7) return; achou = true; c.D.retrato(t - 0.1, q, {dist: 1.85, ang: k % 2 ? 0.24 : -0.24, alto: 0.05, fov: 31, empurra: 0.03}); c.D.opcional(f.t); });
-    if (!achou && f.d > 4.2 && E.length) { const q = E[Math.floor(rnd(f.t) * E.length)]; c.D.retrato(f.t + f.d * 0.52, q, {dist: 1.95, ang: k % 2 ? 0.22 : -0.22, alto: 0.04, fov: 32, empurra: 0.03}); c.D.opcional(f.t); }
+    if (!achou && f.d > 4.2 && E.length) { /* a reação nunca é de quem acabou de falar nem de quem vai falar */ const n = c.fs.indexOf(f), viz = [c.fs[n - 1]?.q, c.fs[n + 1]?.q], L = E.filter((x) => !viz.includes(x)); let q = E[Math.floor(rnd(f.t) * E.length)]; if (viz.includes(q) && L.length) q = L[Math.floor(rnd(f.t + 1) * L.length)]; c.D.retrato(f.t + f.d * 0.52, q, {dist: 1.95, ang: k % 2 ? 0.22 : -0.22, alto: 0.04, fov: 32, empurra: 0.03}); c.D.opcional(f.t); }
   } else { atua(c, f, plateia); camFala(c, f, i++); } };
 
 // ---------------------------------------------------------------- votação e voo até a piscina

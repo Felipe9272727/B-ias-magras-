@@ -80,14 +80,19 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: /video/scripts/}
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/scripts/
+            /video/remotion/public/sfx/
       - uses: actions/download-artifact@v4
         with: {name: tempo, path: t}
       - name: Mixagem
         run: |
           set -eo pipefail
           (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)); pip install -q numpy
-          mkdir -p voz mus out pub/churrasco pub/sfx; for f in vozes.tar.gz vozes2.tar.gz; do gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p $f; tar xzf $f -C voz; done; cp voz/sfx/* pub/sfx/; cp t/timeline.json pub/churrasco/; cp t/mixagem.json voz/mixagem.json
+          mkdir -p voz mus out pub/churrasco pub/sfx; for f in vozes.tar.gz vozes2.tar.gz; do gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p $f; tar xzf $f -C voz; done; cp video/remotion/public/sfx/*.mp3 pub/sfx/; cp voz/sfx/* pub/sfx/; cp t/timeline.json pub/churrasco/; cp t/mixagem.json voz/mixagem.json
           python3 - <<'P' > lista.txt
           import re
           s = open('video/scripts/churrasco_audio.py').read()
