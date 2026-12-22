@@ -1,0 +1,102 @@
+name: Churrasco folha de contato
+on:
+  push:
+    branches: ["churrasco-contato"]
+permissions:
+  contents: read
+jobs:
+  folhas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 19
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/churrasco/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/churrasco/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 ffmpeg > /dev/null) || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+      - name: Folha
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}"}
+        run: |
+          set -o pipefail
+          mkdir -p out/q out/folhas; npx remotion bundle src/churrasco/index.tsx --out-dir=out/bundle --public-dir=public --log=error
+          # churrasco_contato.txt: "Contato1 a b" (1 quadro/s), "Contato a b" (2 quadros/s) ou "Lista escala t1 t2 ..." (quadros soltos)
+          read C A B < churrasco_contato.txt
+          if [ "$C" = Lista ]; then
+            python3 -c "import json,os; v=open('churrasco_contato.txt').read().split(); i=int(os.environ['I']); t=[float(x) for x in v[2:]][i::16]; json.dump({'guia':False,'tempos':t},open('out/lista.json','w')); open('out/lista.txt','w').write(' '.join('%.2f'%x for x in t))"
+            [ -s out/lista.txt ] || exit 0
+            LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Lista out/q --sequence --image-format=jpeg --jpeg-quality=88 --props=out/lista.json --scale=$A --concurrency=1 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
+            set -- $(cat out/lista.txt); for f in $(ls out/q/*.jp* | sort -V); do cp "$f" "out/folhas/t$(printf %07.2f $1).jpg"; shift; done; ls -la out/folhas; exit 0
+          fi
+          N=$(( (B - A + 16) / 16 )); a=$(( A + I * N )); b=$(( a + N - 1 )); [ $b -gt $B ] && b=$B; [ $a -gt $B ] && exit 0
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/q --sequence --image-format=jpeg --jpeg-quality=84 --frames=$a-$b --scale=0.25 --concurrency=2 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
+          mkdir -p out/s; j=0; for f in $(ls out/q/*.jp* | sort -V); do cp "$f" out/s/$(printf %05d $j).jpg; j=$((j+1)); done; echo "$j quadros"
+          ffmpeg -loglevel error -y -framerate 1 -i out/s/%05d.jpg -vf "tile=4x5:padding=4:color=white" -q:v 3 "out/folhas/f$(printf %02d $I)_%02d.jpg"; ls -la out/folhas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "folha-${{ matrix.i }}", path: video/remotion/out/folhas, retention-days: 2}
+  # o celular nao aguenta: tipos, medicoes e pranchas sao feitas aqui
+  medidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/churrasco/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/churrasco/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Medir
+        working-directory: video/remotion
+        run: |
+          npm ci --no-audit --no-fund > /dev/null; mkdir -p out/med; M=out/med
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/churrasco/index.tsx > $M/tipos.txt 2>&1 || true
+          node medir/natal_transpila.mjs src/churrasco out/js
+          node medir/mundo_ok.mjs > $M/mundo.txt 2>&1 & node medir/visto.mjs > $M/visto.txt 2>&1 & node medir/sons.mjs > $M/sons.json 2>&1 & wait
+          for i in 0 1 2 3; do node medir/bracos.mjs out/js $i 4 > out/br_$i.txt 2> out/bre_$i.txt & done; wait; cat out/br_?.txt | sort -n > $M/bracos.txt; cat out/bre_?.txt > $M/erros.txt
+          for i in 0 1 2 3; do node medir/corpos.mjs $i 4 > out/co_$i.txt 2>&1 & done; wait; cat out/co_?.txt | sort -n > $M/corpos.txt
+          node medir/estalo.mjs out/js $M/bracos.txt | sort -n > $M/estalos.txt; wc -l $M/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: medidas, path: video/remotion/out/med, retention-days: 2}
+  pranchas:
+    needs: folhas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: /video/remotion/medir/}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "folha-*", path: f}
+      - run: pip install -q pillow && mkdir -p p && python3 video/remotion/medir/grade.py f p/g && ls -la p
+      - uses: actions/upload-artifact@v4
+        with: {name: pranchas, path: p, retention-days: 2}

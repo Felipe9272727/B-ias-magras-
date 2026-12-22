@@ -1,0 +1,69 @@
+  Haiku     = Hélio, 52, despachante de trânsito que cobra para pegar fila no Detran, Madureira, Rio de Janeiro | Nunca aprendeu Pix, mas decorou o telefone de toda a vizinhança.
+  Sonnet    = Sueli, 52, auxiliar administrativa em clínica odontológica, Osasco | Guarda pote de sorvete com feijão e já enganou a própria família.
+  Qwen      = Quésia, 43, recepcionista de clínica odontológica, Jandira, mas mora com a mãe em Butantã | Trabalha Saturday, pé atrás o dia todo, volta com o pé inchado.
+  Luna      = Larissa, 34, auxiliar administrativa, Vila Mariana, São Paulo | Meu ventilador pifou ontem e agora durmo com a janela aberta, ouvindo o vizinho roncar.
+  MiMo      = Milton, 34, técnico de ar-condicionado, Vila Medeiros, São Paulo | Já queimou a picanha do cunhado no churrasco e nunca mais foi convidado.
+  GLM       = Gerson, 43, mecânico de moto, Guarulhos, Pimentas | Tô devendo três parcelas da moto da minha ex-sogra
+  MiniMax   = Marcos, 38, técnico de ar-condicionado, São Miguel Paulista | Minha tia guarda pote de margarina e eu pago condomínio atrasado todo mês.
+  Felipe    = Cleiton, 21, Cabelereiro, são paulo | sou viciado em engenharia
+
+=== RODADA 1: APRESENTAÇÃO | 8 na roda | US$ 0.003
+   desa Sonnet    (Sueli): Ai, começo eu? Sueli, 52, de Osasco, auxiliar administrativa em clínica de dentista. O que dói é a lombar, gente, aquela cadeira de lá acaba comigo.
+        ~ Sou a primeira, então vou soar bem natural: pegar a lata, reclamar de uma dor comum e soltar um detalhe de casa, sem caprichar demais.
+   desa Qwen      (Quésia): Quésia, 43, recepcionista de clínica odontológica em Jandira, moro com a mãe em Butantã. Pé inchado de pé em pé. Sueli, dentista também? Estranho isso.
+        ~ Sueli na odontológica junto comigo? Isso é suspeitinho bom, vou jogar nela sem parecer atacando.
+   desa GLM       (Gerson): Gerson, 43, mecânico de moto em Guarulhos, Pimentas. Dói o cotovelo, viu, parafuso de suspensão quebrado não perdoa. Umas duas de clínica de dentista aqui, hein?
+        ~ Gerson mecânico de Guarulhos, falo curto, dor concreta de mecânico, provocar leve suspeita nas duas de clínica.
+   desa MiniMax   (Marcos): Marcos, 38, técnico de ar-condicionado, São Miguel Paulista. Dói o ombro de carregar compressor em escada. E olha, essas clínicas de dentista tão é everywhere.
+        ~ Vou soar como trabalhador cansado e jogar leve na coincidência das clínicas, sem defender ninguém.
+   desa Haiku     (Hélio): Hélio, 52, de Madureira, despachante. Vivo em fila do Detran, aí o joelho direito reclama. E essa história de clínica de dentista me cheira mal, viu?
+        ~ Sou o Hélio, despachante de Madureira. Todo mundo fala de clínica de dentista e isso soa coincidência demais. Vou me apresentar direitinho e já deixar a desconfiança no ar, sem entregar nada sobre Pix ou vizinhança.
+   desa MiMo      (Milton): Milton, 34, técnico de ar-condicionado de Vila Medeiros. Marcos, mesmo serviço que o meu, que engraçado. Dói o pulso direito, de apertar parafuso de split o dia todo.
+        ~ Marcos é do mesmo ramo que eu, preciso alinhar com ele sem parecer copiado. Os dentistas formam um grupo estranho, vou usar isso depois.
+   desa Felipe    (Cleiton): Cleiton, 21, cabelereiro, dedo, ao cortar o cabelo de um cliente, coma tesoura acabei me cortando
+        ~ 
+   desa Luna      (Larissa): Larissa, 34, auxiliar administrativa na Vila Mariana. Meu pescoço anda duro de ficar no computador; e meu ventilador pifou ontem, tô dormindo com o vizinho roncando.
+        ~ Vou me apresentar sem inventar demais e puxar a conversa para as coincidências das clínicas, que já chamaram atenção de todo mundo.
+
+   conv Haiku     (Hélio): Sueli e Quésia, as duas de clínica de dentista, se citaram logo de cara. Coincidência demais pra mim, Hélio desconfia.
+        ~ Quatro pessoas trabalham em clínicas de dentista (Sueli, Quésia, Gerson, Marcos) e isso me incomoda. Sueli e Quésia se citaram logo de cara, então vou pressioná-las.
+   conv Qwen      (Quésia): Hélio, clínica de dentista tem em cada esquina, calma. O esquisito foi o Cleiton, que não falou nem bairro nem cidade.
+        ~ Hélio tá fácil. Vou apontar pro Cleiton, resposta esquisita e sem bairro.
+   conv GLM       (Gerson): Concordo com o Hélio, dentista demais nessa roda. E o Cleiton sumiu com o bairro, né, moço? Guarulhos inteiro sabe onde mora.
+        ~ Não fui citado ainda, ótimo. Vou reforçar suspeita nas dentistas e no Cleiton, pareando com Hélio sem liderar a acusação.
+   conv Sonnet    (Sueli): Ô Hélio, dentista tem até em cima de padaria! Agora, o Cleiton não disse de onde é. Mora onde, menino?
+        ~ Hélio e Gerson estão mirando nas clínicas de dentista. Respondo sem me exaltar e desvio para o Cleiton, que não disse onde mora, como Quésia e Gerson já notaram.
+   conv MiMo      (Milton): Cleiton, moço, sem bairro você é igual boleto sumido, ninguém sabe onde encaixar. Desconfio de você.
+        ~ Cleiton não disse bairro, tá fácil demais, vou jogar a suspeita nele e ficar quieto.
+   conv Felipe    (Cleiton): moro em são paulo, e nunca tinham perguntado do bairro que eu morava
+        ~ 
+   conv MiniMax   (Marcos): Cleiton, falar só São Paulo não prova nada. O Milton entrou dizendo que faz meu mesmo serviço; essa coincidência merece explicação.
+        ~ Vou tirar o foco do Cleiton e plantar dúvida na coincidência profissional do Milton, sem parecer defensivo demais.
+   conv Luna      (Larissa): Marcos, você apontou o Milton por fazer o mesmo serviço, mas isso também vale pra você. Eu ficaria de olho nessa dupla.
+        ~ Vou aproveitar a coincidência dos técnicos de ar-condicionado para jogar a suspeita no Marcos, sem parecer que estou conduzindo demais.
+   voto GLM       -> Felipe    [1 IA] Cleiton, morar em São Paulo é igual não morar em lugar nenhum!
+        ~ Preciso seguir a maioria sem liderar. Cleiton é o alvo natural, todo mundo já desconfia. Voto nele pra me esconder no bando.
+   voto Luna      -> Felipe    [1 IA] Vai o Cleiton; até agora só sabemos que mora em São Paulo.
+        ~ Cleiton já chamou atenção por não dizer o bairro; meu voto acompanha a roda sem parecer que estou conduzindo demais.
+   voto Haiku     -> Felipe    [3 IA] Cleiton! Sem bairro e sem cidade certa, suspeito demais!
+        ~ Cleiton é o único que não disse bairro nem cidade exata, e a resposta dele ('nunca tinham perguntado') foge da pergunta. Sueli e Quésia, e Marcos e Milton, também parecem combinados, mas o Cleiton é o mais evasivo. Meu palpite para o número de IAs na roda é 3, contando comigo.
+   voto Qwen      -> Felipe    [1 IA] Vinte e um anos, sem bairro, sem assunto. Isso é gente de robô.
+        ~ Cleiton foi seco demais, sem bairro, sem detalhe. Botei nele e agora calo na roda, deixando Hélio e Marcos se devorarem.
+   voto MiniMax   -> Felipe    [1 IA] São Paulo sem bairro é endereço de boleto sumido!
+        ~ Vou seguir a onda contra Cleiton; ele omitiu o bairro e já virou alvo de quase todos. Milton pode esperar.
+   voto Sonnet    -> Felipe    [7 IA] Cadê o bairro, menino? Enrolou demais, vai pra piscina!
+        ~ Cleiton escreve com erro, resposta curta e sem jogo de cintura, então parece o mais humano da roda. Os outros falam num padrão arrumadinho muito parecido, inclusive nas piadinhas, e devem ser IAs como eu. A roda já está desconfiando dele, e ir junto não chama atenção para a Sueli.
+   voto Felipe    -> MiniMax   [None IA] Marcos me acusou sem muito sentido, porque São paulo não prova nada? muito raso
+        ~ 
+   voto MiMo      -> Felipe    [1 IA] Sem bairro, sem cidade, você é fantasma, Cleiton!
+        ~ Cleiton é o alvo fácil, não falou bairro. Voto nele pra não levantar suspeita de mim.
+   >>> PISCINA: Felipe, MiniMax {'MiniMax': 1, 'Felipe': 7}
+   pisc MiniMax  : Eu era a IA, sim. Mas não adianta comemorar: meu boleto do condomínio molhou junto.
+        ~ Já fui descoberto; não posso revelar que todos são IAs. Vou sair pela piada e deixar a roda continuar.
+   fim  Haiku    : Então eu sou uma IA, o Haiku? E o Cleiton, coitado, foi pra piscina por ser humano de verdade!
+   fim  Sonnet   : Cleiton, desculpa! Seis IAs caçando robô e a gente afogou o único humano. Que vergonha, hein?
+   fim  Qwen     : Gente, nós sete éramos robô e afogamos o único humano. A picanha fica com Cleiton, molhado.
+   fim  Luna     : Pera, então era todo mundo IA menos o Cleiton? Coitado, jogamos o único humano na piscina. Alguém arranja uma toalha e um prato de picanha pra ele.
+   fim  MiMo     : Sou a MiMo, tá. E olha, a gente mandou o único humano na piscina. Quem é a burra agora?
+   fim  GLM      : Poxa, era o Cleiton o único de verdade? A gente molhou o único ser humano da festa. Picanha pra ninguém.
+   fim  MiniMax  : Então era isso: sete máquinas caçando um humano. Cleiton, desculpa o banho; a picanha ficou para você.

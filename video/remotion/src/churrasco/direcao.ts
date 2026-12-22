@@ -1,15 +1,16 @@
 // A direção do filme: quem está onde, para onde olha, que cara faz, onde fica a câmera. Tudo puro (sem WebGL), para o 3D e a legenda usarem a mesma conta.
 import * as THREE from 'three';
 import {CARAS, IDS, Pose, POSE0, Rosto} from './atores';
-import {CAO0, PoseCao} from './caramelo';
-import {BANQUINHOS, LUGARES, POS_PRATO} from './cenario';
+import {naPiscina, naRoda, PISCINA} from './laje';
 import {clamp, lerp, rnd, suave, Vec} from './massa';
-import {Camera, Luz, LUZ_CASA, LUZ_INTERROGA, LUZ_NOITE, LUZ_VELA, misturaLuz} from './palco';
+import {Camera, Luz, LUZ_CASA, misturaLuz} from './palco';
 import {boca, cenaEm, DUR, estadoEm, Fala, falando, TL} from './tempo';
 import {Curva, Trilha, TrilhaMao, Trocas, Valor} from './trilha';
 
 const CH = Object.keys(CARAS.normal) as (keyof Rosto)[]; const paraV = (r: Rosto) => CH.map((k) => r[k]); const deV = (v: number[]) => { const r = {} as Rosto; CH.forEach((k, i) => (r[k] = v[i])); return r; };
 const N = NaN; export const PI = Math.PI;
+/** o elenco e, na segunda partida, o Felipe */
+export const GENTE = [...IDS, 'felipe'];
 const angulo = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** quanto a cabeça vira para um alvo a este ângulo do corpo */
 export const giroCab = (yaw: number) => clamp(yaw * 0.62, -0.82, 0.82);
@@ -17,9 +18,9 @@ export {angulo};
 export const onda = (t: number, f: number, s = 0) => Math.sin(t * f + s);
 export type PoseX = Pose & {mundoE: Vec; mundoD: Vec; kE: number; kD: number; segE: string | null; segD: string | null};
 export type Olhavel = string | Vec | ((t: number) => Vec);
-const TETO: Record<string, number> = {luna: 0.96, noel: 1.02};
+const TETO: Record<string, number> = {luna: 0.96};
 /** cara de descanso de cada um */
-export const SOSSEGO: Record<string, string> = {haiku: 'feliz', sonnet: 'safado', qwen: 'normal', luna: 'normal', mimo: 'feliz', glm: 'tedio', deepseek: 'normal', minimax: 'desconfiado', noel: 'normal'};
+export const SOSSEGO: Record<string, string> = {haiku: 'feliz', sonnet: 'safado', qwen: 'normal', luna: 'normal', mimo: 'feliz', glm: 'tedio', deepseek: 'normal', minimax: 'desconfiado', felipe: 'normal'};
 
 export class AtorD {
   lugar = new Trilha([0, -9, 0, 0]); olhar = new Trilha([0, 1, 3]); peso = new Trilha([1]); cab = new Trilha([0, 0, 0]); rosto = new Trilha(paraV(CARAS.normal));
@@ -29,7 +30,7 @@ export class AtorD {
   andadas: {t0: number; t1: number; s: (t: number) => number}[] = []; extras: {t0: number; t1: number; entra?: number; sai?: number; f: (s: number, p: PoseX, t: number) => void}[] = [];
   private mb: {t: number; p: PoseX}[] = []; escala: number; tam = new Trilha([1]);
   private semente: number;
-  constructor(public id: string, private D: Direcao) { this.escala = id === 'noel' ? 1.34 : 1; this.semente = (IDS.indexOf(id as (typeof IDS)[number]) + 1) * 7.3; }
+  constructor(public id: string, private D: Direcao) { this.escala = id === 'felipe' ? 1.08 : 1; this.semente = (GENTE.indexOf(id) + 1) * 7.3; }
   /** último corte seco de marcação antes de t: nada de olhar para trás além dele */
   private corte(t: number) { if (!this.cts) this.cts = this.lugar.cortes().sort((a, b) => a - b); let r = 0; for (const c of this.cts) { if (c > t) break; r = c; } return r; }
   // ---------------------------------------------------------------- comandos (t em segundos do filme)
@@ -67,6 +68,7 @@ export class AtorD {
     this.mb.push({t, p}); if (this.mb.length > 60) this.mb.shift(); const E = this.mE.em(t), Q = this.mD.em(t); p.me = E.l as Vec; p.md = Q.l as Vec; p.mundoE = E.w as Vec; p.mundoD = Q.w as Vec; p.kE = E.k; p.kD = Q.k; p.dedoE = this.dedoE.em(t)[0]; p.dedoD = this.dedoD.em(t)[0];
     for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 11; p.anda = clamp(Math.min((t - a.t0) / 0.16, (a.t1 - t) / 0.16)); }
     p.rosto = deV(this.rosto.em(t)); p.fala = boca(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length; p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += p.fala * 0.012; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - p.fala * 0.05) * k; const bate = (p.fala * 0.035 + Math.sin(t * 3.3 + s) * 0.012) * k; p.me = [p.me[0], p.me[1] + bate, p.me[2]]; p.md = [p.md[0], p.md[1] + bate * 0.6, p.md[2]]; }
+    if (p.y > -1 && p.y < 0.12 && Math.hypot(p.x - PISCINA.x, p.z - PISCINA.z) < PISCINA.r) { const s = this.semente; p.y += Math.sin(t * 1.7 + s) * 0.03; p.lado += Math.sin(t * 1.1 + s) * 0.05; p.frente += Math.sin(t * 0.9 + s * 2) * 0.03; const w = Math.sin(t * 2.3 + s) * 0.04; p.me = [p.me[0] + w, p.me[1], p.me[2]]; p.md = [p.md[0] - w, p.md[1], p.md[2]]; }
     { const s = this.semente; p.lado += (Math.sin(t * 0.61 + s) + 0.5 * Math.sin(t * 1.03 + s * 2)) * 0.016 * (1 - p.anda); p.frente += Math.sin(t * 0.47 + s * 3) * 0.012 * (1 - p.anda); }
     for (const e of this.extras) if (t >= e.t0 && t < e.t1) {
       const k = Math.min(e.entra ? suave((t - e.t0) / e.entra) : 1, e.sai ? suave((e.t1 - t) / e.sai) : 1); if (k >= 1) { e.f(t - e.t0, p, t); continue; }
@@ -98,26 +100,6 @@ export class AtorD {
   }
 }
 
-export class CaoD {
-  lugar = new Trilha([0, 0, 0]); est = new Trilha([0, 1, 0, 0, 0, 1, 0, 0, 0, 0]); olhar = new Trilha([0, 1, 3]); peso = new Trilha([1]); andadas: {t0: number; t1: number; s: (t: number) => number}[] = []; enfeites = new Trocas<string[]>([]); vis = new Trocas<boolean>(true);
-  constructor(private D: Direcao) {}
-  em(t: number, x: number, z: number, giro = 0) { this.lugar.poe(t, [x, z, giro], 0); return this; }
-  /** [deita, senta, cy, cp, cr, rabo, lingua, olho, farejo, late] */
-  faz(t: number, o: {deita?: number; senta?: number; cy?: number; cp?: number; cr?: number; rabo?: number; lingua?: number; olho?: number; farejo?: number; late?: number}, d = 0.35, e: Curva = 'suave') { this.est.poe(t, ['deita', 'senta', 'cy', 'cp', 'cr', 'rabo', 'lingua', 'olho', 'farejo', 'late'].map((k) => (o as Record<string, number>)[k] ?? N), d, e); return this; }
-  olha(t: number, alvo: Olhavel, d = 0.4) { const D = this.D; this.olhar.poe(t, typeof alvo === 'string' ? (tt) => D.ponto(alvo, tt) : alvo, d); return this; }
-  anda(t: number, pts: [number, number][], o: {d?: number; vel?: number; giro?: number} = {}) {
-    const [x0, z0, g0] = this.lugar.em(t); const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, 0, z0), ...pts.map((p) => new THREE.Vector3(p[0], 0, p[1]))], false, 'centripetal'); const L = c.getLength(); const d = o.d ?? L / (o.vel ?? 1.3); const u = (tt: number) => { const x = clamp((tt - t) / d); return lerp(x, suave(x), 0.6); };
-    this.lugar.poe(t, (tt) => { const k = u(tt); const p = c.getPointAt(k), a = c.getPointAt(clamp(k - 0.02)), b = c.getPointAt(clamp(k + 0.03)); let g = Math.atan2(b.x - a.x, b.z - a.z); g = g0 + angulo(g - g0) * suave((tt - t) / 0.3); if (o.giro !== undefined) g = g + angulo(o.giro - g) * suave((tt - t - d + 0.35) / 0.5); return [p.x, p.z, g]; }, 0);
-    this.andadas.push({t0: t, t1: t + d, s: (tt) => u(tt) * L}); this.faz(t, {senta: 0, deita: 0}, 0.25); return t + d;
-  }
-  cabeca(t: number): Vec { const [x, z, g] = this.lugar.em(t); const e = this.est.em(t); const y = lerp(lerp(0.55, 0.62, e[1]), 0.15, e[0]), r = lerp(lerp(0.3, 0.17, e[1]), 0.36, e[0]); return [x + Math.sin(g) * r, y, z + Math.cos(g) * r]; }
-  pose(t: number): PoseCao {
-    const [x, z, giro] = this.lugar.em(t); const [deita, senta, cy, cp, cr, rabo, lingua, olho, farejo, late] = this.est.em(t); const p: PoseCao = {...CAO0, x, z, giro, deita, senta, cy, cp, cr, rabo, lingua, olho, farejo, late};
-    for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 17; p.anda = clamp(Math.min((t - a.t0) / 0.15, (a.t1 - t) / 0.15)); }
-    const w = this.peso.em(t)[0] * (1 - deita); if (w > 0.01) { const c = this.cabeca(t), a = this.olhar.em(t); const dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2], H = Math.hypot(dx, dz); p.cy += clamp(angulo(Math.atan2(dx, dz) - giro), -1.1, 1.1) * w; p.cp += clamp(-Math.atan2(dy, Math.max(0.2, H)), -0.7, 0.5) * w * (1 - farejo); } return p;
-  }
-}
-
 export type Est = {p: Vec; r?: Vec; s?: number | Vec};
 export type Coisa = {nome: string; id: string; t0: number; t1: number; f: (s: number, t: number) => Est | null};
 export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number};
@@ -125,27 +107,27 @@ export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; 
 const misturaCam = (a: Camera, b: Camera, k: number): Camera => { const v = (x: Vec, y: Vec) => [0, 1, 2].map((i) => lerp(x[i], y[i], k)) as Vec; const dist = (c: Camera) => c.foco ?? Math.hypot(...([0, 1, 2].map((i) => c.pos[i] - c.alvo[i]) as Vec)); return {pos: v(a.pos, b.pos), alvo: v(a.alvo, b.alvo), fov: lerp(a.fov, b.fov, k), foco: lerp(dist(a), dist(b), k), abertura: lerp(a.abertura ?? 1, b.abertura ?? 1, k), rola: lerp(a.rola ?? 0, b.rola ?? 0, k)}; };
 
 export class Direcao {
-  A: Record<string, AtorD> = {}; cao = new CaoD(this); planos: Plano[] = []; coisas: Coisa[] = []; jorros: Jorro[] = []; tremores: {t: number; d: number; f: number}[] = []; luzes: {t: number; d: number; l: Partial<Luz>}[] = []; pops: Record<string, number[]> = {}; trocaPratos: {t: number; p: string; v: number}[] = []; pratosFora: Coisa[] = []; curtos: number[] = []; mexe: {t0: number; t1: number; p: string; f: (s: number, t: number) => Est}[] = []; faixas: {t: number; d: number; k: number}[] = [];
-  hora: ((t: number) => number | undefined) | null = null;
-  /** trechos sem o ventilador de teto (câmera de cima) */
-  semTeto: {t0: number; t1: number}[] = [];
+  A: Record<string, AtorD> = {}; planos: Plano[] = []; coisas: Coisa[] = []; jorros: Jorro[] = []; tremores: {t: number; d: number; f: number}[] = []; luzes: {t: number; d: number; l: Partial<Luz>}[] = []; ondas: {t: number; p: Vec; f: number}[] = []; raios: {t: number; d: number; de: number; para: number}[] = [];
+  /** cadeira de cada um: x, y, z, giro, tombo */
+  cad: Record<string, Trilha> = {}; picanha = new Trilha([-4.05, 1.1, -1.5, 0]);
   /** os sons nascem junto com a gag: a mixagem lê esta lista */
   sons: {t: number; arq: string; vol: number}[] = [];
   som(t: number, arq: string, vol = 0.45) { this.sons.push({t, arq: arq.includes('/') ? arq : `sfx/${arq}`, vol}); }
   private ord = false; private mc = {t: -1, c: null as Camera | null};
-  constructor() { for (const id of [...IDS, 'noel']) this.A[id] = new AtorD(id, this); }
+  constructor() { for (const id of GENTE) { this.A[id] = new AtorD(id, this); this.cad[id] = new Trilha([0, -9, 0, 0, 0]); } }
   // ---------------------------------------------------------------- pontos nomeados
   ponto(q: string, t: number, de?: AtorD): Vec {
     if (q === 'camera') { const c = this.camera(t); return [c.pos[0], c.pos[1], c.pos[2]]; }
-    if (q === 'cao') return this.cao.cabeca(t);
-    if (q.startsWith('prato:')) { const p = POS_PRATO[q.slice(6)]; return [p[0], p[1] + 0.12, p[2]]; }
+    if (q === 'picanha') return [-4.05, 1.2, -1.5];
+    if (q === 'piscina') return [PISCINA.x, 0.9, PISCINA.z];
     if (q === 'frente' && de) { const b = de.base(t); return [b.x + Math.sin(b.giro) * 3, b.y + 0.9, b.z + Math.cos(b.giro) * 3]; }
     return this.A[q].cabeca(t);
   }
-  /** lugar de adulto (0 a 7, na ordem de IDS) ou banquinho das crianças */
-  senta(q: string, t: number) { const i = IDS.indexOf(q as (typeof IDS)[number]); const l = LUGARES[i]; const a = this.A[q]; a.zera(t).em(t, [...l.p], l.giro); a.mao(t, 'ED', [0.23, 0.46, 0.36], 0); a.olha(t, [l.p[0] * 0.3, 0.9, 2.4], 0); return a; }
-  banquinho(q: string, t: number, n: number) { const b = BANQUINHOS[n]; const a = this.A[q]; a.zera(t).em(t, [...b.p], b.giro); a.mao(t, 'ED', [0.15, 0.36, 0.33], 0); a.cara(t, 'triste', 0); a.olha(t, [-2.75, 0.4, 1.6], 0); return a; }
-  some(q: string, t: number) { this.A[q].em(t, [0, -9, 0]); }
+  /** cadeira i de n, na roda */
+  senta(q: string, t: number, i: number, n: number) { const l = naRoda(i, n); const a = this.A[q]; a.zera(t).em(t, [...l.p], l.giro); a.mao(t, 'ED', [0.25, 0.4, 0.31], 0); a.olha(t, [l.p[0] * 0.3, 0.95, 3.2], 0); this.cad[q].poe(t, [l.p[0] - Math.sin(l.giro) * 0.03, 0, l.p[2] - Math.cos(l.giro) * 0.03, l.giro, 0], 0); return a; }
+  /** boiando na piscina, na ordem em que caiu */
+  boia(q: string, t: number, i: number) { const l = naPiscina(i); const a = this.A[q]; a.zera(t).em(t, [...l.p], l.giro); a.mao(t, 'ED', [0.4, 0.5, 0.24], 0); a.olha(t, [RODAX, 1.0, 0.2], 0); this.cad[q].poe(t, [0, -9, 0, 0, 0], 0); return a; }
+  some(q: string, t: number) { this.A[q].em(t, [0, -9, 0]); this.cad[q].poe(t, [0, -9, 0, 0, 0], 0); }
   // ---------------------------------------------------------------- câmera
   plano(t: number, f: PlanoF, liga = 0) { this.planos.push({t, f, liga}); this.ord = false; }
   /** câmera que viaja de um ponto a outro ao longo do plano, sem nunca parar de vez */
@@ -164,12 +146,12 @@ export class Direcao {
   }
   private angLivre(q: string, t: number, h: Vec, ang0: number, dist: number, alto: number, mira: Vec, fov: number, rosto: number) {
     let melhor = ang0, custo = 1e9; const giro = this.A[q].base(t).giro; const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]];
-    for (let i = 0; i <= 14; i++) { const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13; const g = giro + ang0 + k; const p: Vec = [al[0] + Math.sin(g) * dist, h[1] + alto, al[2] + Math.cos(g) * dist]; const {tapa, quadro} = this.tapado(p, al, fov, q, t); let c = Math.abs(k) * 0.55 + Math.max(0, Math.abs(angulo(ang0 + k - rosto)) - 0.6) * 3 + tapa * 4 + Math.max(0, quadro - 0.04) * 1.6; if (Math.abs(p[0]) > 4.2 || p[2] < -2.45) c += 6; if (p[1] < 0.72 && Math.abs(p[0]) < 2.4 && p[2] > -1.15 && p[2] < 0.25) c += 6; if (c < custo - 1e-6) { custo = c; melhor = ang0 + k; } }
+    for (let i = 0; i <= 14; i++) { const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13; const g = giro + ang0 + k; const p: Vec = [al[0] + Math.sin(g) * dist, h[1] + alto, al[2] + Math.cos(g) * dist]; const {tapa, quadro} = this.tapado(p, al, fov, q, t); let c = Math.abs(k) * 0.55 + Math.max(0, Math.abs(angulo(ang0 + k - rosto)) - 0.6) * 3 + tapa * 4 + Math.max(0, quadro - 0.04) * 1.6; if (Math.abs(p[0]) > 5.3 || p[2] < -2.3) c += 6; if (Math.hypot(p[0] + 4.25, p[2] + 1.55) < 1.1) c += 6; if (c < custo - 1e-6) { custo = c; melhor = ang0 + k; } }
     return melhor;
   }
   /** plano por cima do ombro: de quem ouve para quem fala */
   ombro(t: number, de: string, para: string, o: {lado?: number; fov?: number; abertura?: number; atras?: number; sobe?: number; abre?: number} = {}) {
-    const {lado = 1, fov = 34, abertura = 1, atras = 0.85, sobe = 0.2, abre = 0.35} = o; this.plano(t, (s) => { const a = this.A[de].cabeca(t + 0.3), b = this.A[para].cabeca(t + 0.3); const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1; const ux = dx / L, uz = dz / L; const k = lado * (abre + s * 0.012); const pos: Vec = [a[0] - ux * atras + uz * k, a[1] + sobe, a[2] - uz * atras - ux * k]; if (pos[2] < -2.35) pos[2] = -2.35; return {pos, alvo: [b[0], b[1] - 0.04, b[2]], fov: fov - s * 0.25, foco: Math.hypot(pos[0] - b[0], pos[2] - b[2]) - 0.15, abertura}; });
+    const {lado = 1, fov = 34, abertura = 1, atras = 0.85, sobe = 0.2, abre = 0.35} = o; this.plano(t, (s) => { const a = this.A[de].cabeca(t + 0.3), b = this.A[para].cabeca(t + 0.3); const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1; const ux = dx / L, uz = dz / L; const k = lado * (abre + s * 0.012); const pos: Vec = [a[0] - ux * atras + uz * k, a[1] + sobe, a[2] - uz * atras - ux * k]; if (pos[2] < -2.3) pos[2] = -2.3; return {pos, alvo: [b[0], b[1] - 0.04, b[2]], fov: fov - s * 0.25, foco: Math.hypot(pos[0] - b[0], pos[2] - b[2]) - 0.15, abertura}; });
   }
   /** corte de câmera e troca de marcação no mesmo quadro: encosta cada plano na troca de lugar mais próxima (até 0,2 s) */
   alinha() {
@@ -193,27 +175,14 @@ export class Direcao {
     c = {...c, pos, alvo: al}; this.mc = {t, c}; return c;
   }
   // ---------------------------------------------------------------- luz e cenário
-  luz(t: number): Luz {
-    const cor = (n: string): Luz => (n === 'noite' ? LUZ_NOITE : n === 'vela' ? LUZ_VELA : n === 'interroga' ? {...LUZ_INTERROGA, foco: [-2.75, 0.55, 1.5]} : n === 'breu' ? {...LUZ_VELA, vela: 0, casa: 0.012, lua: 1.1, expo: 0.9} : LUZ_CASA);
-    const E = TL.estados; let i = 0; for (let j = 0; j < E.length; j++) if (E[j].t <= t + 1e-6) i = j; let ini = i; while (ini > 0 && E[ini - 1].luz === E[i].luz) ini--; const a = cor(E[Math.max(0, ini - 1)].luz), b = cor(E[i].luz), s = t - E[ini].t; let l: Luz = {...b};
-    const dA = E[i].luz === 'vela' ? 1.6 : E[i].luz === 'interroga' ? 0.5 : 0; if (dA && a.noite === 0 && s < dA) l = misturaLuz(a, b, suave(s / dA));
-    if (E[i].luz === 'casa' && E[ini].t > 0.1 && a.noite && s < 0.6) { const k = s < 0.07 ? 0.25 : s < 0.13 ? 0.9 : s < 0.19 ? 0.45 : 1 + 0.55 * (1 - suave((s - 0.19) / 0.4)); l = {...l, expo: l.expo * k}; }
-    const prox = E.slice(i + 1).find((x) => x.luz !== E[i].luz); if (E[i].luz === 'casa' && prox && (prox.luz === 'noite' || prox.luz === 'breu')) { const f = prox.t - t; if (f < 0.42) { const k = f < 0.08 ? 0.2 : f < 0.16 ? 0.95 : f < 0.24 ? 0.4 : f < 0.32 ? 1 : 0.7; l = {...l, casa: l.casa * k, pisca: l.pisca * k, expo: l.expo * (0.55 + 0.45 * k)}; } }
-    for (const x of this.luzes) if (t >= x.t && t < x.t + x.d) { const k = clamp(Math.min((t - x.t) / 0.5, (x.t + x.d - t) / 0.5)); l = misturaLuz(l, {...l, ...x.l}, suave(k)); } return l;
-  }
-  pratos(t: number): Record<string, number> { const e = estadoEm(t); const r: Record<string, number> = {}; for (const p of Object.keys(POS_PRATO)) r[p] = e.pratos[p] ?? 0; for (const x of this.trocaPratos) if (t >= x.t && x.t > e.t - 60 && x.t >= this.iniPratos(t)) r[x.p] = x.v; return r; }
-  private iniPratos(t: number) { const c = cenaEm(t); let a = c.t0; for (const e of TL.estados) if (e.t <= t + 1e-6 && e.t >= c.t0 && e.luz === 'casa') a = e.t; return a; }
-  /** o prato chega na mesa pulando */
-  casaPrato(p: string): Vec { return POS_PRATO[p]; }
-  globos: {t0: number; t1: number; balanca?: (t: number) => number; agito?: (t: number) => number}[] = [];
-  globo(t: number) { for (const g of this.globos) if (t >= g.t0 && t < g.t1) return {on: true, balanca: g.balanca?.(t) ?? 0, agito: g.agito?.(t) ?? 0}; return {on: false, balanca: 0, agito: 0}; }
-  raios: {t: number; d: number; de: number; para: number}[] = [];
+  /** a hora do estado anda bem devagar dentro da cena: o sol nunca fica parado */
+  hora(t: number) { const e = estadoEm(t), c = cenaEm(t); return Math.min(3, e.hora + (t - c.t0) * 0.0022); }
+  luz(t: number): Luz { let l: Luz = {...LUZ_CASA, hora: this.hora(t)}; for (const x of this.luzes) if (t >= x.t && t < x.t + x.d) { const k = clamp(Math.min((t - x.t) / 0.4, (x.t + x.d - t) / 0.4)); l = misturaLuz(l, {...l, ...x.l}, suave(k)); } return l; }
   /** escurecer ou clarear a tela toda (fusão com o preto) */
   raio(t: number) { let k = 1; for (const r of this.raios) if (t >= r.t) k = lerp(r.de, r.para, suave((t - r.t) / r.d)); return k; }
-  chega(p: string, t: number) { (this.pops[p] ??= []).push(t); }
-  pop(p: string, t: number) { let k = 1; for (const x of this.pops[p] ?? []) if (t >= x - 9 && t < x + 0.9) { const u = (t - x) / 0.9; k = u <= 0 ? 0.0001 : Math.max(0.0001, 1 - Math.exp(-6.2 * u) * Math.cos(u * 11)); } return k; }
   coisa(nome: string, t0: number, t1: number, f: (s: number, t: number) => Est | null, id = '') { this.coisas.push({nome, id: id || nome, t0, t1, f}); }
   jorra(t: number, p: Vec, o: Partial<Omit<Jorro, 't' | 'p'>> = {}) { this.jorros.push({t, p, cor: ['#d99a45', '#a8611f'], n: 14, vel: 0.8, sobe: 1.4, g: 4.5, dur: 0.9, tam: 0.018, abre: 1, s: this.jorros.length * 7.7 + 1, ...o}); }
 }
 export {boca, clamp, DUR, lerp, rnd, suave, TL};
+export const RODAX = -1.05;
 export type {Fala, Vec};

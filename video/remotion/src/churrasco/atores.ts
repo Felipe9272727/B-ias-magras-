@@ -4,8 +4,8 @@ import {caixa, caps, cil, clamp, esf, estrela, funde, grupo, lerp, malha, mat, M
 
 export const IDS = ['haiku', 'sonnet', 'qwen', 'luna', 'mimo', 'glm', 'deepseek', 'minimax'] as const;
 export type Id = (typeof IDS)[number];
-export const CORES: Record<string, string> = {haiku: '#f08a3c', sonnet: '#9b6bd6', qwen: '#2fb5a8', luna: '#f0c23a', mimo: '#f07ba8', glm: '#5fae4b', deepseek: '#3f7fe0', minimax: '#e0483e'};
-export const NOMES: Record<string, string> = {haiku: 'Haiku', sonnet: 'Sonnet', qwen: 'Qwen', luna: 'Luna', mimo: 'MiMo', glm: 'GLM', deepseek: 'DeepSeek', minimax: 'MiniMax'};
+export const CORES: Record<string, string> = {haiku: '#f08a3c', sonnet: '#9b6bd6', qwen: '#2fb5a8', luna: '#f0c23a', mimo: '#f07ba8', glm: '#5fae4b', deepseek: '#3f7fe0', minimax: '#e0483e', felipe: '#ffd23c'};
+export const NOMES: Record<string, string> = {haiku: 'Haiku', sonnet: 'Sonnet', qwen: 'Qwen', luna: 'Luna', mimo: 'MiMo', glm: 'GLM', deepseek: 'DeepSeek', minimax: 'MiniMax', felipe: 'Felipe'};
 
 // ---------------------------------------------------------------- expressão do rosto (tudo número, para dar para misturar)
 export type Rosto = {ps: number; pi: number; sh: number; sa: number; sd: number; pup: number; abre: number; larg: number; curva: number; dente: number; boch: number; suor: number; pisc: number};
@@ -31,7 +31,7 @@ export const mistura = (a: Rosto, b: Rosto, k: number) => { const r = {} as Rost
 const BRANCO = () => mat('#fffdf8', {rug: 0.22, relevo: 0, verniz: 0.8});
 const PRETO = () => mat('#17111f', {rug: 0.18, relevo: 0, verniz: 0.9});
 /** crânio de cada um (centro e raios) para a sobrancelha assentar na pele, no boné ou na franja */
-export const CRANIO: Record<string, number[]> = {haiku: [0, 0.27, 0, 0.292, 0.29, 0.276], sonnet: [0, 0.285, -0.02, 0.322, 0.322, 0.318], qwen: [0, 0.275, 0, 0.32, 0.296, 0.296], luna: [0, 0.27, 0.02, 0.278, 0.278, 0.262], mimo: [0, 0.27, 0, 0.326, 0.284, 0.287], glm: [0, 0.272, -0.006, 0.345, 0.305, 0.308], deepseek: [0, 0.285, 0.055, 0.246, 0.246, 0.227], minimax: [0, 0.27, 0, 0.313, 0.278, 0.278], noel: [0, 0.29, 0, 0.31, 0.33, 0.31]};
+export const CRANIO: Record<string, number[]> = {haiku: [0, 0.27, 0, 0.292, 0.29, 0.276], sonnet: [0, 0.285, -0.02, 0.322, 0.322, 0.318], qwen: [0, 0.275, 0, 0.32, 0.296, 0.296], luna: [0, 0.27, 0.02, 0.278, 0.278, 0.262], mimo: [0, 0.27, 0, 0.326, 0.284, 0.287], glm: [0, 0.272, -0.006, 0.345, 0.305, 0.308], deepseek: [0, 0.285, 0.055, 0.246, 0.246, 0.227], minimax: [0, 0.27, 0, 0.313, 0.278, 0.278], noel: [0, 0.29, 0, 0.31, 0.33, 0.31], felipe: [0, 0.275, 0, 0.29, 0.29, 0.278]};
 export class Olho {
   sobM: Membro | null = null; cr: number[] | null = null;
   /** troca a sobrancelha solta por uma de massinha que acompanha a curva da cabeça */
@@ -121,12 +121,12 @@ export class Boneco {
   /** peça que balança com o movimento (orelha, topete, chapéu) */
   mole(o: THREE.Object3D, f = 1, y = 0) { this.soltos.push(o); this.moles.push({o, r: o.rotation.clone(), f, y}); return o; }
   constructor(public id: string) {
-    this.semente = Math.max(0, IDS.indexOf(id as Id)) * 7.3 + 1;
+    this.semente = (id === 'felipe' ? 8 : Math.max(0, IDS.indexOf(id as Id))) * 7.3 + 1;
     const cfg = MONTA[id] ?? MONTA.qwen; const c = cfg(this);
     const mb = mat(c.braco, {pano: 0.5, rug: 0.8}), mp = mat(c.perna, {pano: 0.4, rug: 0.8});
     this.bE = new Membro(mb); this.bD = new Membro(mb); this.pE = new Membro(mp); this.pD = new Membro(mp);
     const mm = mat(c.mao, {rug: 0.6, pano: 0.25}), pata = id === 'qwen' || id === 'mimo' || id === 'minimax' ? mat(id === 'minimax' ? '#3a2a34' : '#ff9fb8', {rug: 0.6}) : null, papel = id === 'haiku' ? mat(c.mao, {rug: 0.9, chapado: true, relevo: 0.4}) : null;
-    const punho = id === 'deepseek' ? mat('#d79a3c', {rug: 0.34, metal: 0.82, relevo: 0.5}) : id === 'haiku' || id === 'mimo' ? null : mat(id === 'noel' ? '#fffaf2' : new THREE.Color(c.braco).offsetHSL(0, 0.02, 0.09).getStyle(), {rug: 0.9, pano: 0.8});
+    const punho = id === 'deepseek' ? mat('#d79a3c', {rug: 0.34, metal: 0.82, relevo: 0.5}) : id === 'haiku' || id === 'mimo' || id === 'felipe' ? null : mat(id === 'noel' ? '#fffaf2' : new THREE.Color(c.braco).offsetHSL(0, 0.02, 0.09).getStyle(), {rug: 0.9, pano: 0.8});
     const mao = (l: number) => {
       const g = grupo(esf(0.058, mm, [0, -0.004, 0], [1.06, 1.05, 0.74], [0, 0, 0], 22)); if (pata) g.add(esf(0.026, pata, [0, -0.008, -0.032], [1.15, 0.95, 0.5], [0, 0, 0], 14)); if (punho) g.add(toro(this.rBraco * 0.98, 0.019, punho, [0, 0.052, 0], [Math.PI / 2, 0, 0]));
       const seg = (r: number, h: number) => (papel ? malha(new THREE.ConeGeometry(r * 1.15, h + r * 2, 4), papel, [0, -h / 2 - r * 0.4, 0], [Math.PI, 0.78, 0], [1, 1, 0.55]) : caps(r, h, mm, [0, -h / 2, 0]));
@@ -138,7 +138,7 @@ export class Boneco {
     const pe = () => grupo(esf(0.105, mat(c.pe, {rug: 0.55}), [0, 0.052, 0.045], [0.86, 0.5, 1.28], [0, 0, 0], 24), id === 'noel' || id === 'haiku' ? grupo() : cil(0.1, 0.104, 0.024, mat(new THREE.Color(c.pe).multiplyScalar(0.6).getStyle(), {rug: 0.8}), [0, 0.013, 0.045], [0, 0, 0], 26)); const solado = (g: THREE.Group) => { const q = g.children[1] as THREE.Mesh; if (q.isMesh) q.scale.set(0.88, 1, 1.3); return g; }; this.peE = solado(pe()); this.peD = solado(pe());
     for (const s of [1, -1]) { const b = esf(0.1, c.pele, [s * c.boch[0], c.boch[1], c.boch[2]], [1, 0.95, 0.9], [0, 0, 0], 22); b.scale.setScalar(0.001); this.boch.push(b); this.cab.add(b); }
     for (let i = 0; i < 3; i++) { const g = malha(new THREE.SphereGeometry(0.022, 12, 10), mat('#9fd8ff', {rug: 0.05, relevo: 0, verniz: 1}), [0, 0, 0], [0, 0, 0], [0.8, 1.4, 0.7]); g.visible = false; this.gotas.push(g); this.cab.add(g); }
-    this.raioCab = id === 'deepseek' ? 0.335 : id === 'mimo' || id === 'qwen' || id === 'glm' ? 0.315 : 0.3; const IRIS: Record<string, string> = {haiku: '#a8480f', sonnet: '#7a45c9', qwen: '#0f7f74', luna: '#a8701a', mimo: '#c23a72', glm: '#3f8a2c', deepseek: '#2a6fd0', minimax: '#a8331f', noel: '#3f78c0'}; for (const o of this.olhos) o.assenta(id, SOB[id], IRIS[id], this.cab, [o.g.position.x, o.g.position.y, o.g.position.z], o.g.rotation.y);
+    this.raioCab = id === 'deepseek' ? 0.335 : id === 'mimo' || id === 'qwen' || id === 'glm' ? 0.315 : 0.3; const IRIS: Record<string, string> = {haiku: '#a8480f', sonnet: '#7a45c9', qwen: '#0f7f74', luna: '#a8701a', mimo: '#c23a72', glm: '#3f8a2c', deepseek: '#2a6fd0', minimax: '#a8331f', noel: '#3f78c0', felipe: '#6b3f1f'}; for (const o of this.olhos) o.assenta(id, SOB[id], IRIS[id], this.cab, [o.g.position.x, o.g.position.y, o.g.position.z], o.g.rotation.y);
     this.cab.position.y = PESCOCO; this.corpo.add(this.tronco, this.cab, this.maoE, this.maoD, this.bE.mesh, this.bD.mesh); this.tomba.add(this.corpo, this.peE, this.peD, this.pE.mesh, this.pD.mesh); this.raiz.add(this.tomba); this.raiz.scale.setScalar(this.escala);
     if (id === 'noel') for (const q of [this.peE, this.peD]) q.add(caixa(0.17, 0.02, 0.29, mat('#2f7fe0', {rug: 0.6}), [0, 0.006, 0.05], [0, 0, 0], 0.009), tuboCurvo([[-0.06, 0.03, 0.06], [0, 0.085, 0.12], [0.06, 0.03, 0.06]], [0.013, 0.013], mat('#ffd23c', {rug: 0.5}), 18, 8));
   }
@@ -199,7 +199,7 @@ export class Boneco {
   }
 }
 
-const SOB: Record<string, string> = {haiku: '#8a3d0c', sonnet: '#2f1756', qwen: '#0f4a45', luna: '#8a5a12', mimo: '#7a2348', glm: '#2c5c22', deepseek: '#1f4a86', minimax: '#5e1a12', noel: '#fffaf2'};
+const SOB: Record<string, string> = {haiku: '#8a3d0c', sonnet: '#2f1756', qwen: '#0f4a45', luna: '#8a5a12', mimo: '#7a2348', glm: '#2c5c22', deepseek: '#1f4a86', minimax: '#5e1a12', noel: '#fffaf2', felipe: '#2a1a16'};
 type Cfg = {braco: string; perna: string; mao: string; pe: string; pele: THREE.Material; boch: Vec};
 const feijao = (m: THREE.Material, larg = 1, prof = 0.9) => torno([[0.001, 0.13], [0.13, 0.145], [0.215, 0.23], [0.228, 0.36], [0.19, 0.5], [0.12, 0.605], [0.075, 0.655], [0.001, 0.67]], m, [0, 0, 0], [0, 0, 0], [larg, 1, prof]);
 const doisOlhos = (b: Boneco, x: number, y: number, z: number, r: number, pele: THREE.Material, sob: string, giro = 0.28) => { for (const l of [1, -1]) { const o = new Olho(l, r, pele, sob, [l * x, y, z], giro); b.olhos.push(o); b.cab.add(o.g); } };
@@ -324,5 +324,16 @@ MONTA.noel = (b) => {
   for (const l of [1, -1]) b.tronco.add(cil(0.108, 0.118, 0.15, R, [l * 0.115, 0.135, 0]), toro(0.114, 0.024, W, [l * 0.115, 0.068, 0], [Math.PI / 2, 0, 0]));
   doisOlhos(b, 0.1, 0.32, 0.222, 0.07, P, '#fffaf2', 0.26); const bo = new Boca(0.29, [1, 1, 1], [0, 0.275, 0.026], 0.62, 0.72); b.boca = bo; b.cab.add(bo.mesh); bo.mesh.visible = false; b.vivo.push((t, p) => { bf.position.y = -clamp(p.fala) * 0.035; bf.position.z = clamp(p.fala) * 0.012; void t; });
   b.rBraco = 0.064; b.larguraOmbro = 0.225; b.escala = 1.34; return {braco: '#cf2430', perna: '#f2b28e', mao: '#fffaf2', pe: '#f2b28e', pele: P, boch: [0.18, 0.18, 0.18]};
+};
+// o Felipe (Cleiton): o único humano da laje. Regata, corrente, cabelo descolorido na ponta e óculos na testa
+MONTA.felipe = (b) => {
+  const P = mat('#d99b6c', {rug: 0.55}), H = mat('#2a1a16', {rug: 0.7, relevo: 2.2}), D = mat('#e9c25a', {rug: 0.7, relevo: 2}), R = mat('#ffd23c', {rug: 0.85, pano: 0.8}), V = mat('#2f9a45', {rug: 0.85, pano: 0.8}), O = mat('#e8b23c', {rug: 0.22, metal: 0.85, relevo: 0}), S = mat('#2f6fd0', {rug: 0.85, pano: 0.7});
+  b.cab.add(esf(0.288, P, [0, 0.275, 0], [1, 1, 0.96]), esf(0.042, mat('#c98458', {rug: 0.5}), [0, 0.236, 0.283], [1.1, 0.9, 0.9])); for (const l of [1, -1]) b.cab.add(esf(0.062, P, [l * 0.285, 0.25, 0], [0.5, 1, 0.8]), esf(0.032, mat('#c98458', {rug: 0.6}), [l * 0.3, 0.25, 0.012], [0.4, 1, 0.8]), esf(0.046, mat('#e08a70', {rug: 0.7}), [l * 0.178, 0.185, 0.212], [1, 0.7, 0.4], [0, l * 0.6, 0], 18));
+  b.cab.add(malha(new THREE.SphereGeometry(0.306, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.42), H, [0, 0.285, -0.03], [-0.3, 0, 0], [1.01, 1, 1])); const top = grupo(); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.2 * Math.sqrt((i + 0.5) / 26); top.add(caps(0.034, 0.07, i % 3 ? D : H, [Math.cos(a) * r, 0.055 - r * 0.32, Math.sin(a) * r * 0.9 - 0.02], [Math.sin(a) * 0.7 + 0.25, 0, -Math.cos(a) * 0.7])); } b.cab.add(b.mole(noLugar(funde(top), [0, 0.545, 0.0]), 0.35, 0.3));
+  for (const l of [1, -1]) b.cab.add(noLugar(esf(0.07, mat('#1b1826', {rug: 0.12, verniz: 1, relevo: 0}), [0, 0, 0], [1.15, 0.72, 0.34]), [l * 0.092, 0.475, 0.225], [-0.6, l * 0.3, 0])); b.cab.add(caps(0.009, 0.05, mat('#1b1826', {rug: 0.3}), [0, 0.482, 0.246], [0, 0, Math.PI / 2])); b.cab.add(esf(0.017, O, [0.31, 0.195, 0.02]));
+  b.tronco.add(feijao(P), malha(new THREE.CylinderGeometry(0.205, 0.236, 0.26, 40, 1, true), mat('#ffd23c', {rug: 0.85, pano: 0.8, dupla: true}), [0, 0.365, 0], [0, 0, 0], [1.02, 1, 0.98]), torno([[0.001, 0.12], [0.13, 0.13], [0.222, 0.2], [0.238, 0.26], [0.001, 0.26]], S)); for (const l of [1, -1]) b.tronco.add(tuboCurvo([[l * 0.12, 0.48, 0.165], [l * 0.115, 0.6, 0.075], [l * 0.12, 0.5, -0.17]], [0.028, 0.03, 0.028], V, 20, 10)); b.tronco.add(toro(0.212, 0.013, V, [0, 0.492, 0], [Math.PI / 2, 0, 0])); b.tronco.children[b.tronco.children.length - 1].scale.set(0.98, 0.93, 1); b.tronco.add(tuboCurvo([[-0.1, 0.6, 0.08], [-0.05, 0.52, 0.185], [0, 0.49, 0.212], [0.05, 0.52, 0.185], [0.1, 0.6, 0.08]], [0.011, 0.011], O, 26, 8), esf(0.024, O, [0, 0.468, 0.222], [1, 1.2, 0.5]));
+  for (const l of [1, -1]) b.tronco.add(cil(0.1, 0.112, 0.13, S, [l * 0.105, 0.135, 0]));
+  doisOlhos(b, 0.104, 0.3, 0.226, 0.076, P, '#2a1a16'); const bo = new Boca(0.288, [1, 1, 0.96], [0, 0.275, 0], 0.5); b.boca = bo; b.cab.add(bo.mesh);
+  return {braco: '#d99b6c', perna: '#d99b6c', mao: '#d99b6c', pe: '#2f7fe0', pele: P, boch: [0.185, 0.175, 0.17]};
 };
 export const FACES = Object.keys(CARAS);

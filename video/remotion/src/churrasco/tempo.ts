@@ -1,10 +1,10 @@
-// A linha do tempo do filme (gerada por natal_tempo.py a partir do roteiro e das vozes) e as consultas que todo mundo usa.
-import dados from '../../public/natal/timeline.json';
+// A linha do tempo do filme (gerada por churrasco_tempo.py a partir do roteiro e das vozes) e as consultas que todo mundo usa.
+import dados from '../../public/churrasco/timeline.json';
 import {clamp, lerp} from './massa';
 
-export type Fala = {t: number; d: number; k: 'N' | 'F' | 'P'; tx: string; boca: string; cena: string; q?: string; alvo?: string; cara?: string; gesto?: string; carta?: number; pal?: number[]};
-export type TelaT = {tipo: string; t: number; dur: number; cena: string; tx?: string; sub?: string; q?: string; hora?: string; alvo?: string; votos?: number; outros?: [string, number][]; empate?: number; quem?: Record<string, string>; ok?: number; pontos?: [number, number]};
-export type Estado = {t: number; luz: string; hora: number; pratos: Record<string, number>; kids: string[]; cracha: string; placar: number};
+export type Fala = {t: number; d: number; k: 'N' | 'F' | 'P'; tx: string; boca: string; cena: string; q?: string; alvo?: string; cara?: string; gesto?: string; curto?: number; de?: string; pal?: number[]};
+export type TelaT = {tipo: string; t: number; dur: number; cena: string; tx?: string; sub?: string; q?: string; hora?: string; alvo?: string; quem?: Record<string, string | number | null>; caiu?: string[]; rod?: number; ok?: number; n?: number; cor?: string; id?: string; de?: number; para?: number};
+export type Estado = {t: number; hora: number; fora: string[]; alarme: number; parte: number};
 export type Linha = {fps: number; dur: number; cenas: {nome: string; t0: number; t1: number}[]; falas: Fala[]; marcas: Record<string, number>; telas: TelaT[]; estados: Estado[]; sons: [number, string][]};
 export const TL = dados as unknown as Linha;
 export const DUR = TL.dur;

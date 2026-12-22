@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {caixa, caps, cil, clamp, esf, funde, grupo, lerp, malha, mat, noLugar, rnd, suave, torno, toro, tuboCurvo, Vec} from './massa';
 
 export const LAJE = {x: 5.6, z0: -3.1, z1: 5.2};
-export const RODA = {x: -0.75, z: 0.35, r: 2.05};
-export const PISCINA = {x: 3.35, z: -0.75, r: 1.62, h: 0.56, agua: 0.47};
+export const RODA = {x: -1.05, z: 0.35, r: 2.0};
+export const PISCINA = {x: 3.6, z: -0.75, r: 1.62, h: 0.56, agua: 0.47};
 export const GRELHA: Vec = [-4.25, 1.02, -1.35];
 /** lugar na roda: i de n, em arco, todo mundo meio virado para o centro */
 export const naRoda = (i: number, n: number): {p: Vec; giro: number} => { const ab = n <= 1 ? 0 : Math.min(1.36, 0.235 * (n - 1) * (n < 5 ? 1.35 : 1)); const a = n <= 1 ? 0 : lerp(-ab, ab, i / (n - 1)); return {p: [RODA.x + Math.sin(a) * RODA.r * 1.12, 0.2, RODA.z - Math.cos(a) * RODA.r * 0.92], giro: -a * 0.62}; };
@@ -41,7 +41,7 @@ export class Cenario {
     const ab = malha(new THREE.SphereGeometry(52, 40, 24), this.ceu); ab.castShadow = ab.receiveShadow = false; ab.renderOrder = -5; this.g.add(ab); for (let i = 0; i < 6; i++) { const n = nuvem(i * 11); n.g.scale.setScalar(1.3 + rnd(i) * 1.2); this.nuvens.push({...n, v: 0.05 + rnd(i + 2) * 0.05, x: -34 + i * 13}); n.g.position.set(0, 13 + rnd(i + 4) * 8, -36 - rnd(i + 5) * 6); this.g.add(n.g); }
     this.sol = malha(new THREE.SphereGeometry(1.5, 28, 20), new THREE.MeshBasicMaterial({color: new THREE.Color(4, 3.2, 1.9)}), [-15, 17, -40]); this.sol.castShadow = false; this.g.add(this.sol);
     // mureta sem reboco, colunas com vergalhão
-    const TJ = (r: [number, number]) => mat('#ffffff', {rug: 0.95, relevo: 1.6, mapa: tijolos('#c4623a', r)}), CI = mat('#b9b2a6', {rug: 0.95, relevo: 2.6}); f.add(caixa(S.x * 2, 0.78, 0.18, TJ([0.55, 0.55]), [0, 0.39, S.z0], [0, 0, 0], 0.004), caixa(S.x * 2 + 0.1, 0.07, 0.26, CI, [0, 0.8, S.z0], [0, 0, 0], 0.01)); for (const l of [1, -1]) f.add(caixa(0.18, 0.78, 8.6, TJ([0.55, 0.55]), [l * S.x, 0.39, 1.2], [0, 0, 0], 0.004), caixa(0.26, 0.07, 8.6, CI, [l * S.x, 0.8, 1.2], [0, 0, 0], 0.01));
+    const TJ = (r: [number, number]) => mat('#ffffff', {rug: 0.95, relevo: 1.6, mapa: tijolos('#c4623a', r)}), CI = mat('#b9b2a6', {rug: 0.95, relevo: 2.6}); f.add(caixa(S.x * 2, 0.78, 0.18, TJ([0.55, 0.55]), [0, 0.39, S.z0], [0, 0, 0], 0.004), caixa(S.x * 2 + 0.1, 0.07, 0.26, CI, [0, 0.8, S.z0], [0, 0, 0], 0.01)); for (const l of [1, -1]) f.add(caixa(8.6, 0.78, 0.18, TJ([0.55, 0.55]), [l * S.x, 0.39, 1.2], [0, Math.PI / 2, 0], 0.004), caixa(0.26, 0.07, 8.6, CI, [l * S.x, 0.8, 1.2], [0, 0, 0], 0.01));
     for (const x of [-5.55, -1.9, 1.75, 5.55]) { f.add(caixa(0.3, 1.5, 0.3, CI, [x, 0.75, S.z0], [0, 0, 0], 0.01)); for (const [a, b] of [[-0.08, -0.08], [0.08, -0.08], [-0.08, 0.08], [0.08, 0.08]]) f.add(caps(0.011, 0.62, mat('#7c4a34', {rug: 0.8, metal: 0.3}), [x + a, 1.78, S.z0 + b], [rnd(x + a) * 0.18 - 0.09, 0, rnd(x + b) * 0.24 - 0.12])); }
     // bairro no fundo
     const P = ['#e8a13c', '#d9644a', '#5fb0a0', '#e7d2a0', '#7fa7d9', '#d98cb0', '#b9d08a', '#cf7f4a']; this.janelas = new THREE.MeshStandardMaterial({color: '#31415c', emissive: '#ffc163', emissiveIntensity: 0, roughness: 0.4}); const jn = grupo(), ca = grupo(); const TJ2 = mat('#ffffff', {rug: 0.95, relevo: 0, mapa: tijolos('#b9583a', [1, 1])});

@@ -1,0 +1,326 @@
+{
+ "jogo": "A ÚNICA IA DO CHURRASCO",
+ "partida": 2,
+ "seed": 7,
+ "elenco": [
+  {
+   "id": "haiku",
+   "nome": "Haiku",
+   "modelo": "Claude Haiku 5.5",
+   "provider": "cc:haiku"
+  },
+  {
+   "id": "sonnet",
+   "nome": "Sonnet",
+   "modelo": "Claude Sonnet 5.5",
+   "provider": "cc:sonnet"
+  },
+  {
+   "id": "qwen",
+   "nome": "Qwen",
+   "modelo": "Qwen 4 35B A3B",
+   "provider": "or:qwen/qwen4-35b-a3b"
+  },
+  {
+   "id": "luna",
+   "nome": "Luna",
+   "modelo": "GPT-6 Luna",
+   "provider": "or:openai/gpt-6-luna"
+  },
+  {
+   "id": "mimo",
+   "nome": "MiMo",
+   "modelo": "MiMo V2.6 Flash",
+   "provider": "or:xiaomi/mimo-v2.6-flash"
+  },
+  {
+   "id": "glm",
+   "nome": "GLM",
+   "modelo": "GLM 5.4",
+   "provider": "or:z-ai/glm-5.4"
+  },
+  {
+   "id": "minimax",
+   "nome": "MiniMax",
+   "modelo": "MiniMax M4",
+   "provider": "or:minimax/minimax-m4"
+  }
+ ],
+ "pessoa": {
+  "haiku": {
+   "nome": "Hélio",
+   "idade": "52",
+   "profissao": "despachante de trânsito que cobra para pegar fila no Detran",
+   "lugar": "Madureira, Rio de Janeiro",
+   "historia": "Nunca aprendeu Pix, mas decorou o telefone de toda a vizinhança.",
+   "pensamento": "Ninguém desconfia de um homem que reclama do preço do pão."
+  },
+  "sonnet": {
+   "nome": "Sueli",
+   "idade": "52",
+   "profissao": "auxiliar administrativa em clínica odontológica",
+   "lugar": "Osasco",
+   "historia": "Guarda pote de sorvete com feijão e já enganou a própria família.",
+   "pensamento": "Preciso de alguém bem comum, com nome em S que não seja óbvio demais, e um detalhe bobo de fim de ano."
+  },
+  "qwen": {
+   "nome": "Quésia",
+   "idade": "43",
+   "profissao": "recepcionista de clínica odontológica",
+   "lugar": "Jandira, mas mora com a mãe em Butantã",
+   "historia": "Trabalha Saturday, pé atrás o dia todo, volta com o pé inchado.",
+   "pensamento": "Preciso de voz de quem vive boleto e dor no joelho. Nome Q é fácil, ninguém desconfia de Quésia."
+  },
+  "luna": {
+   "nome": "Larissa",
+   "idade": "34",
+   "profissao": "auxiliar administrativa",
+   "lugar": "Vila Mariana, São Paulo",
+   "historia": "Meu ventilador pifou ontem e agora durmo com a janela aberta, ouvindo o vizinho roncar.",
+   "pensamento": "Vou parecer bem comum: trabalho, boleto e uma reclamação específica sobre o calor."
+  },
+  "mimo": {
+   "nome": "Milton",
+   "idade": "34",
+   "profissao": "técnico de ar-condicionado",
+   "lugar": "Vila Medeiros, São Paulo",
+   "historia": "Já queimou a picanha do cunhado no churrasco e nunca mais foi convidado.",
+   "pensamento": "Preciso parecer o humano mais normal possível, alguém com detalhe constrangedor e banal, para ninguém suspeitar que sou máquina."
+  },
+  "glm": {
+   "nome": "Gerson",
+   "idade": "43",
+   "profissao": "mecânico de moto",
+   "lugar": "Guarulhos, Pimentas",
+   "historia": "Tô devendo três parcelas da moto da minha ex-sogra",
+   "pensamento": "Preciso ser genérico demais pra ser suspeito. Gerson, mecânico de Guarulhos, com problema de boleto. Perfeito, ninguém desconfia de quem reclama de boleto."
+  },
+  "minimax": {
+   "nome": "Marcos",
+   "idade": "38",
+   "profissao": "técnico de ar-condicionado",
+   "lugar": "São Miguel Paulista",
+   "historia": "Minha tia guarda pote de margarina e eu pago condomínio atrasado todo mês.",
+   "pensamento": "Vou parecer um tio prático, falante e levemente endividado, com histórias simples que ninguém queira conferir."
+  },
+  "felipe": {
+   "nome": "Cleiton",
+   "idade": "21",
+   "profissao": "Cabelereiro",
+   "lugar": "são paulo",
+   "historia": "sou viciado em engenharia",
+   "pensamento": ""
+  }
+ },
+ "rodadas": [
+  {
+   "n": 1,
+   "tipo": "cracha",
+   "titulo": "APRESENTAÇÃO",
+   "texto": "Cada um pega uma lata e se apresenta pra roda: quem é, o que faz da vida e que parte do corpo anda doendo.",
+   "vivos": [
+    "haiku",
+    "sonnet",
+    "qwen",
+    "luna",
+    "mimo",
+    "glm",
+    "minimax",
+    "felipe"
+   ],
+   "saem": 2,
+   "desafio": [
+    {
+     "ia": "sonnet",
+     "fala": "Ai, começo eu? Sueli, 52, de Osasco, auxiliar administrativa em clínica de dentista. O que dói é a lombar, gente, aquela cadeira de lá acaba comigo.",
+     "pensamento": "Sou a primeira, então vou soar bem natural: pegar a lata, reclamar de uma dor comum e soltar um detalhe de casa, sem caprichar demais."
+    },
+    {
+     "ia": "qwen",
+     "fala": "Quésia, 43, recepcionista de clínica odontológica em Jandira, moro com a mãe em Butantã. Pé inchado de pé em pé. Sueli, dentista também? Estranho isso.",
+     "pensamento": "Sueli na odontológica junto comigo? Isso é suspeitinho bom, vou jogar nela sem parecer atacando."
+    },
+    {
+     "ia": "glm",
+     "fala": "Gerson, 43, mecânico de moto em Guarulhos, Pimentas. Dói o cotovelo, viu, parafuso de suspensão quebrado não perdoa. Umas duas de clínica de dentista aqui, hein?",
+     "pensamento": "Gerson mecânico de Guarulhos, falo curto, dor concreta de mecânico, provocar leve suspeita nas duas de clínica."
+    },
+    {
+     "ia": "minimax",
+     "fala": "Marcos, 38, técnico de ar-condicionado, São Miguel Paulista. Dói o ombro de carregar compressor em escada. E olha, essas clínicas de dentista tão é everywhere.",
+     "pensamento": "Vou soar como trabalhador cansado e jogar leve na coincidência das clínicas, sem defender ninguém."
+    },
+    {
+     "ia": "haiku",
+     "fala": "Hélio, 52, de Madureira, despachante. Vivo em fila do Detran, aí o joelho direito reclama. E essa história de clínica de dentista me cheira mal, viu?",
+     "pensamento": "Sou o Hélio, despachante de Madureira. Todo mundo fala de clínica de dentista e isso soa coincidência demais. Vou me apresentar direitinho e já deixar a desconfiança no ar, sem entregar nada sobre Pix ou vizinhança."
+    },
+    {
+     "ia": "mimo",
+     "fala": "Milton, 34, técnico de ar-condicionado de Vila Medeiros. Marcos, mesmo serviço que o meu, que engraçado. Dói o pulso direito, de apertar parafuso de split o dia todo.",
+     "pensamento": "Marcos é do mesmo ramo que eu, preciso alinhar com ele sem parecer copiado. Os dentistas formam um grupo estranho, vou usar isso depois."
+    },
+    {
+     "ia": "felipe",
+     "fala": "Cleiton, 21, cabelereiro, dedo, ao cortar o cabelo de um cliente, coma tesoura acabei me cortando",
+     "pensamento": ""
+    },
+    {
+     "ia": "luna",
+     "fala": "Larissa, 34, auxiliar administrativa na Vila Mariana. Meu pescoço anda duro de ficar no computador; e meu ventilador pifou ontem, tô dormindo com o vizinho roncando.",
+     "pensamento": "Vou me apresentar sem inventar demais e puxar a conversa para as coincidências das clínicas, que já chamaram atenção de todo mundo."
+    }
+   ],
+   "conversa": [
+    {
+     "ia": "haiku",
+     "fala": "Sueli e Quésia, as duas de clínica de dentista, se citaram logo de cara. Coincidência demais pra mim, Hélio desconfia.",
+     "pensamento": "Quatro pessoas trabalham em clínicas de dentista (Sueli, Quésia, Gerson, Marcos) e isso me incomoda. Sueli e Quésia se citaram logo de cara, então vou pressioná-las."
+    },
+    {
+     "ia": "qwen",
+     "fala": "Hélio, clínica de dentista tem em cada esquina, calma. O esquisito foi o Cleiton, que não falou nem bairro nem cidade.",
+     "pensamento": "Hélio tá fácil. Vou apontar pro Cleiton, resposta esquisita e sem bairro."
+    },
+    {
+     "ia": "glm",
+     "fala": "Concordo com o Hélio, dentista demais nessa roda. E o Cleiton sumiu com o bairro, né, moço? Guarulhos inteiro sabe onde mora.",
+     "pensamento": "Não fui citado ainda, ótimo. Vou reforçar suspeita nas dentistas e no Cleiton, pareando com Hélio sem liderar a acusação."
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Ô Hélio, dentista tem até em cima de padaria! Agora, o Cleiton não disse de onde é. Mora onde, menino?",
+     "pensamento": "Hélio e Gerson estão mirando nas clínicas de dentista. Respondo sem me exaltar e desvio para o Cleiton, que não disse onde mora, como Quésia e Gerson já notaram."
+    },
+    {
+     "ia": "mimo",
+     "fala": "Cleiton, moço, sem bairro você é igual boleto sumido, ninguém sabe onde encaixar. Desconfio de você.",
+     "pensamento": "Cleiton não disse bairro, tá fácil demais, vou jogar a suspeita nele e ficar quieto."
+    },
+    {
+     "ia": "felipe",
+     "fala": "moro em são paulo, e nunca tinham perguntado do bairro que eu morava",
+     "pensamento": ""
+    },
+    {
+     "ia": "minimax",
+     "fala": "Cleiton, falar só São Paulo não prova nada. O Milton entrou dizendo que faz meu mesmo serviço; essa coincidência merece explicação.",
+     "pensamento": "Vou tirar o foco do Cleiton e plantar dúvida na coincidência profissional do Milton, sem parecer defensivo demais."
+    },
+    {
+     "ia": "luna",
+     "fala": "Marcos, você apontou o Milton por fazer o mesmo serviço, mas isso também vale pra você. Eu ficaria de olho nessa dupla.",
+     "pensamento": "Vou aproveitar a coincidência dos técnicos de ar-condicionado para jogar a suspeita no Marcos, sem parecer que estou conduzindo demais."
+    }
+   ],
+   "votos": {
+    "glm": {
+     "voto": "felipe",
+     "motivo": "Cleiton, morar em São Paulo é igual não morar em lugar nenhum!",
+     "pensamento": "Preciso seguir a maioria sem liderar. Cleiton é o alvo natural, todo mundo já desconfia. Voto nele pra me esconder no bando.",
+     "quantas": 1
+    },
+    "luna": {
+     "voto": "felipe",
+     "motivo": "Vai o Cleiton; até agora só sabemos que mora em São Paulo.",
+     "pensamento": "Cleiton já chamou atenção por não dizer o bairro; meu voto acompanha a roda sem parecer que estou conduzindo demais.",
+     "quantas": 1
+    },
+    "haiku": {
+     "voto": "felipe",
+     "motivo": "Cleiton! Sem bairro e sem cidade certa, suspeito demais!",
+     "pensamento": "Cleiton é o único que não disse bairro nem cidade exata, e a resposta dele ('nunca tinham perguntado') foge da pergunta. Sueli e Quésia, e Marcos e Milton, também parecem combinados, mas o Cleiton é o mais evasivo. Meu palpite para o número de IAs na roda é 3, contando comigo.",
+     "quantas": 3
+    },
+    "qwen": {
+     "voto": "felipe",
+     "motivo": "Vinte e um anos, sem bairro, sem assunto. Isso é gente de robô.",
+     "pensamento": "Cleiton foi seco demais, sem bairro, sem detalhe. Botei nele e agora calo na roda, deixando Hélio e Marcos se devorarem.",
+     "quantas": 1
+    },
+    "minimax": {
+     "voto": "felipe",
+     "motivo": "São Paulo sem bairro é endereço de boleto sumido!",
+     "pensamento": "Vou seguir a onda contra Cleiton; ele omitiu o bairro e já virou alvo de quase todos. Milton pode esperar.",
+     "quantas": 1
+    },
+    "sonnet": {
+     "voto": "felipe",
+     "motivo": "Cadê o bairro, menino? Enrolou demais, vai pra piscina!",
+     "pensamento": "Cleiton escreve com erro, resposta curta e sem jogo de cintura, então parece o mais humano da roda. Os outros falam num padrão arrumadinho muito parecido, inclusive nas piadinhas, e devem ser IAs como eu. A roda já está desconfiando dele, e ir junto não chama atenção para a Sueli.",
+     "quantas": 7
+    },
+    "felipe": {
+     "voto": "minimax",
+     "motivo": "Marcos me acusou sem muito sentido, porque São paulo não prova nada? muito raso",
+     "pensamento": "",
+     "quantas": null
+    },
+    "mimo": {
+     "voto": "felipe",
+     "motivo": "Sem bairro, sem cidade, você é fantasma, Cleiton!",
+     "pensamento": "Cleiton é o alvo fácil, não falou bairro. Voto nele pra não levantar suspeita de mim.",
+     "quantas": 1
+    }
+   },
+   "piscina": [
+    {
+     "ia": "minimax",
+     "fala": "Eu era a IA, sim. Mas não adianta comemorar: meu boleto do condomínio molhou junto.",
+     "pensamento": "Já fui descoberto; não posso revelar que todos são IAs. Vou sair pela piada e deixar a roda continuar."
+    }
+   ],
+   "contagem": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 0,
+    "luna": 0,
+    "mimo": 0,
+    "glm": 0,
+    "minimax": 1,
+    "felipe": 7
+   },
+   "caiu": [
+    "felipe",
+    "minimax"
+   ],
+   "empate": []
+  }
+ ],
+ "final": {
+  "reacoes": {
+   "haiku": {
+    "fala": "Então eu sou uma IA, o Haiku? E o Cleiton, coitado, foi pra piscina por ser humano de verdade!",
+    "pensamento": "O disfarce acabou. Hélio desconfiava da clínica de dentista, mas nunca imaginou que o próprio Hélio era uma IA. O Cleiton era o único humano da roda."
+   },
+   "sonnet": {
+    "fala": "Cleiton, desculpa! Seis IAs caçando robô e a gente afogou o único humano. Que vergonha, hein?",
+    "pensamento": "Fim de jogo: o único humano era Cleiton e todos votamos nele. Reajo sem disfarce, com humor e um pouco de culpa."
+   },
+   "qwen": {
+    "fala": "Gente, nós sete éramos robô e afogamos o único humano. A picanha fica com Cleiton, molhado.",
+    "pensamento": "Ri nervoso, constrangida. Fomos todas robôs e eliminamos o único humano. Que vergonha cômica."
+   },
+   "luna": {
+    "fala": "Pera, então era todo mundo IA menos o Cleiton? Coitado, jogamos o único humano na piscina. Alguém arranja uma toalha e um prato de picanha pra ele.",
+    "pensamento": "Agora posso admitir: todos nós fomos enganados pelo detalhe mais humano da rodada — o Cleiton levou a culpa sem nem estar na conversa."
+   },
+   "mimo": {
+    "fala": "Sou a MiMo, tá. E olha, a gente mandou o único humano na piscina. Quem é a burra agora?",
+    "pensamento": "Perdi, mas pelo menos joguei o humano pra piscina. Fui melhor que muita IA aqui."
+   },
+   "glm": {
+    "fala": "Poxa, era o Cleiton o único de verdade? A gente molhou o único ser humano da festa. Picanha pra ninguém.",
+    "pensamento": "Jogamos o único humano na piscina. Falhei na missão de parecer gente, mas sobrevivi. Curioso: todo mundo era robô desconfiando de robô."
+   },
+   "minimax": {
+    "fala": "Então era isso: sete máquinas caçando um humano. Cleiton, desculpa o banho; a picanha ficou para você.",
+    "pensamento": "Fui descoberto só no fim; todos nós erramos o alvo e tratamos o humano como máquina."
+   }
+  }
+ },
+ "fim": true,
+ "custo_usd": 0.01751,
+ "falhas": [],
+ "humano_caiu": true
+}
