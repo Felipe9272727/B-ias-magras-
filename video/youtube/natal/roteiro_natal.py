@@ -164,7 +164,7 @@ CENAS = [
     ]),
     # ------------------------------------------------------------------ 8. meia-noite
     ('meianoite', [
-        E(luz='casa', hora=24.0, kids=[], cracha='MURILO'), MUS('sinos', 1.0), M('ini'), S('sfx/tada.mp3', 0.4), O('hora', 2.8, tx='00:00', sub='a ceia está servida'), W(1.0), N('Meia-noite. Finalmente, a grande ceia de Natal.'), W(0.4), M('pan'), W(4.2), MUS('silencio'), S('sfx/record-scratch.mp3', 0.45), M('arroz'), W(1.8),
+        E(placar=4, luz='casa', hora=24.0, kids=[], cracha='MURILO'), MUS('sinos', 1.0), M('ini'), S('sfx/tada.mp3', 0.4), O('hora', 2.8, tx='00:00', sub='a ceia está servida'), W(1.0), N('Meia-noite. Finalmente, a grande ceia de Natal.'), W(0.4), M('pan'), W(4.2), MUS('silencio'), S('sfx/record-scratch.mp3', 0.45), M('arroz'), W(1.8),
         N('Quatro apagões. Oito ladrões. E o arroz com passas... intacto.'), W(1.6), M('festa'),
         F(MIM, 'Olha a mesa, família: arroz com passas e salpicão, que festa!', tom='cheerful', alvo='prato:arroz', cara='feliz', gesto='abre'), W(1.0),
         F(LUN, 'Arroz com passas e salpicão? Eu sabia que vocês não tinham comido direito.', tom='sarcastic', alvo='prato:arroz', cara='bravo', gesto='colher'), W(0.4), M('barulho'), S('sfx/explosion.mp3', 0.35), W(1.6),
@@ -196,7 +196,7 @@ CENAS = [
     ]),
     # ------------------------------------------------------------------ 11. as cartas
     ('cartas', [
-        M('apaga'), S('sfx/system-breakdown.mp3', 0.4), MUS('silencio'), E(luz='breu', kids=[], cracha='MURILO'), W(1.2), N('Aí a luz caiu de vez.'), W(0.3), M('velas'), E(luz='vela'), S('sfx_au4/fogo.mp3', 0.25), W(1.0), MUS('cartas', 0.9), N('E dessa vez, ninguém roubou nada.'), W(0.9), M('serve'),
+        M('apaga'), S('sfx/system-breakdown.mp3', 0.4), MUS('silencio'), E(placar=5, luz='breu', kids=[], cracha='MURILO'), W(1.2), N('Aí a luz caiu de vez.'), W(0.3), M('velas'), E(luz='vela'), S('sfx_au4/fogo.mp3', 0.25), W(1.0), MUS('cartas', 0.9), N('E dessa vez, ninguém roubou nada.'), W(0.9), M('serve'),
         F(GLM, 'Nem preciso ganhar, basta sentar nessa mesa.', tom='warmly', cara='feliz'), W(0.7),
         F(QWE, 'Vocês são minha família preferida. Ano que vem eu como junto, sem roubar nada.', tom='warmly', cara='emocao'), W(1.0),
         M('antes'), N('Antes do filme, eu pedi outra coisa pra cada uma. Sem personagem, sem jogo: uma carta de verdade pro Papai Noel.'), W(0.8),

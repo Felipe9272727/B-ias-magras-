@@ -6,7 +6,7 @@ import {BANQUINHOS, LUGARES, POS_PRATO} from './cenario';
 import {clamp, lerp, rnd, suave, Vec} from './massa';
 import {Camera, Luz, LUZ_CASA, LUZ_INTERROGA, LUZ_NOITE, LUZ_VELA, misturaLuz} from './palco';
 import {boca, cenaEm, DUR, estadoEm, Fala, falando, TL} from './tempo';
-import {Curva, Trilha, Trocas, Valor} from './trilha';
+import {Curva, Trilha, TrilhaMao, Trocas, Valor} from './trilha';
 
 const CH = Object.keys(CARAS.normal) as (keyof Rosto)[]; const paraV = (r: Rosto) => CH.map((k) => r[k]); const deV = (v: number[]) => { const r = {} as Rosto; CH.forEach((k, i) => (r[k] = v[i])); return r; };
 const N = NaN; export const PI = Math.PI;
@@ -24,11 +24,14 @@ export const SOSSEGO: Record<string, string> = {haiku: 'feliz', sonnet: 'safado'
 export class AtorD {
   lugar = new Trilha([0, -9, 0, 0]); olhar = new Trilha([0, 1, 3]); peso = new Trilha([1]); cab = new Trilha([0, 0, 0]); rosto = new Trilha(paraV(CARAS.normal));
   agacha = new Trilha([0]); frente = new Trilha([0]); lado = new Trilha([0]); vira = new Trilha([0]); pula = new Trilha([0]);
-  mE = new Trilha([0.34, 0.27, 0.1, 0, 0, 0, 0]); mD = new Trilha([-0.34, 0.27, 0.1, 0, 0, 0, 0]);
+  mE = new TrilhaMao([0.34, 0.27, 0.1]); mD = new TrilhaMao([-0.34, 0.27, 0.1]); dedoE = new Trilha([0]); dedoD = new Trilha([0]); private cts: number[] | null = null;
   segE = new Trocas<string | null>(null); segD = new Trocas<string | null>(null); enfeites = new Trocas<string[]>([]);
   andadas: {t0: number; t1: number; s: (t: number) => number}[] = []; extras: {t0: number; t1: number; f: (s: number, p: PoseX, t: number) => void}[] = [];
   private mb: {t: number; p: PoseX}[] = []; escala: number; tam = new Trilha([1]);
-  constructor(public id: string, private D: Direcao) { this.escala = id === 'noel' ? 1.34 : 1; }
+  private semente: number;
+  constructor(public id: string, private D: Direcao) { this.escala = id === 'noel' ? 1.34 : 1; this.semente = (IDS.indexOf(id as (typeof IDS)[number]) + 1) * 7.3; }
+  /** último corte seco de marcação antes de t: nada de olhar para trás além dele */
+  private corte(t: number) { if (!this.cts) this.cts = this.lugar.cortes().sort((a, b) => a - b); let r = 0; for (const c of this.cts) { if (c > t) break; r = c; } return r; }
   // ---------------------------------------------------------------- comandos (t em segundos do filme)
   em(t: number, p: Vec, giro = 0) { this.lugar.poe(t, [...p, giro], 0); return this; }
   vai(t: number, p: (number | null)[], giro: number | null = null, d = 0.6, e: Curva = 'suave') { this.lugar.poe(t, [...p.map((x) => x ?? N), giro ?? N], d, e); return this; }
@@ -40,24 +43,35 @@ export class AtorD {
   }
   olha(t: number, alvo: Olhavel, d = 0.42) { const D = this.D; this.olhar.poe(t, typeof alvo === 'string' ? (tt) => D.ponto(alvo, tt, this) : alvo, d); return this; }
   cara(t: number, c: string | Partial<Rosto>, d = 0.24) { this.rosto.poe(t, paraV(typeof c === 'string' ? CARAS[c] ?? CARAS.normal : {...CARAS.normal, ...c}), d); return this; }
-  mao(t: number, l: 'E' | 'D' | 'ED', p: Vec, d = 0.4, e: Curva = 'suave') { if (l.includes('E')) this.mE.poe(t, [p[0], p[1], p[2], N, N, N, 0], d, e); if (l.includes('D')) this.mD.poe(t, [l === 'ED' ? -p[0] : p[0], p[1], p[2], N, N, N, 0], d, e); return this; }
+  mao(t: number, l: 'E' | 'D' | 'ED', p: Vec, d = 0.4, e: Curva = 'suave') { if (l.includes('E')) { this.mE.poe(t, p, false, d, e); this.dedoE.poe(t, 0, Math.min(d, 0.3)); } if (l.includes('D')) { this.mD.poe(t, [l === 'ED' ? -p[0] : p[0], p[1], p[2]], false, d, e); this.dedoD.poe(t, 0, Math.min(d, 0.3)); } return this; }
   /** mão num ponto do mundo (o braço estica o quanto precisar) */
-  pega(t: number, l: 'E' | 'D', p: Valor, d = 0.5, e: Curva = 'suave') { const v: Valor = typeof p === 'function' ? (tt) => [N, N, N, ...p(tt), 1] : [N, N, N, ...p, 1]; (l === 'E' ? this.mE : this.mD).poe(t, v, d, e); return this; }
+  pega(t: number, l: 'E' | 'D', p: Valor, d = 0.5, e: Curva = 'suave') { (l === 'E' ? this.mE : this.mD).poe(t, p, true, d, e); return this; }
+  /** aponta de verdade: braço esticado no tamanho certo, dedo na direção do alvo e o corpo vira junto. Devolve o ator */
+  aponta(t: number, alvo: Olhavel, o: {l?: 'E' | 'D'; d?: number; ate?: number; vira?: number; sacode?: number} = {}) {
+    const D = this.D, {l = 'E', d = 0.32, ate = t + 60, vira = 0.55, sacode = 1} = o; const P = (tt: number): Vec => (typeof alvo === 'string' ? D.ponto(alvo, tt, this) : typeof alvo === 'function' ? alvo(tt) : alvo); const L = l === 'E' ? 1 : -1;
+    this.pega(t, l, (tt) => { const om = this.no(tt, [L * 0.2, 0.56, 0]), h = P(tt); const v = [h[0] - om[0], h[1] - 0.06 - om[1], h[2] - om[2]], m = Math.hypot(...v) || 1; const s = 0.53 * this.escala + Math.sin((tt - t) * 9) * 0.022 * sacode; return [0, 1, 2].map((i) => om[i] + (v[i] / m) * s); }, d, 'mola'); (l === 'E' ? this.dedoE : this.dedoD).poe(t, 1, 0.16);
+    if (vira > 0) this.extra(t - 0.12, ate + 0.45, (s, p, tt) => { const h = P(tt); const yaw = angulo(Math.atan2(h[0] - p.x, h[2] - p.z) - p.giro); const k = suave(s / 0.36) * suave((ate + 0.45 - tt) / 0.45); p.giro += clamp(yaw * 0.6 - L * 0.12, -vira, vira) * k; p.frente += 0.1 * k; });
+    return this;
+  }
   segura(t: number, l: 'E' | 'D', o: string | null) { (l === 'E' ? this.segE : this.segD).poe(t, o); return this; }
   enfeita(t: number, ...o: string[]) { this.enfeites.poe(t, o); return this; }
   corpo(t: number, c: {agacha?: number; frente?: number; lado?: number; vira?: number; pula?: number}, d = 0.4, e: Curva = 'suave') { for (const k of Object.keys(c) as ('agacha' | 'frente' | 'lado' | 'vira' | 'pula')[]) this[k].poe(t, c[k]!, d, e); return this; }
   extra(t0: number, t1: number, f: (s: number, p: PoseX, t: number) => void) { this.extras.push({t0, t1, f}); return this; }
   /** zera o corpo no começo de uma cena ou plano */
-  zera(t: number) { this.corpo(t, {agacha: 0, frente: 0, lado: 0, vira: 0, pula: 0}, 0); this.peso.poe(t, 1, 0); this.cab.poe(t, [0, 0, 0], 0); this.mE.poe(t, [0.34, 0.27, 0.1, 0, 0, 0, 0], 0); this.mD.poe(t, [-0.34, 0.27, 0.1, 0, 0, 0, 0], 0); this.segura(t, 'E', null); this.segura(t, 'D', null); this.enfeita(t); this.cara(t, SOSSEGO[this.id] ?? 'normal', 0); return this; }
+  zera(t: number) { this.corpo(t, {agacha: 0, frente: 0, lado: 0, vira: 0, pula: 0}, 0); this.peso.poe(t, 1, 0); this.cab.poe(t, [0, 0, 0], 0); this.mE.poe(t, [0.34, 0.27, 0.1], false, 0); this.mD.poe(t, [-0.34, 0.27, 0.1], false, 0); this.dedoE.poe(t, 0, 0); this.dedoD.poe(t, 0, 0); this.segura(t, 'E', null); this.segura(t, 'D', null); this.enfeita(t); this.cara(t, SOSSEGO[this.id] ?? 'normal', 0); return this; }
   // ---------------------------------------------------------------- avaliação
   base(t: number): PoseX {
     for (const m of this.mb) if (m.t === t) return m.p;
     const [x, y, z, giro] = this.lugar.em(t); const p: PoseX = {...POSE0, x, y, z, giro, agacha: this.agacha.em(t)[0], frente: this.frente.em(t)[0], lado: this.lado.em(t)[0], vira: this.vira.em(t)[0], pula: this.pula.em(t)[0], mundoE: [0, 0, 0], mundoD: [0, 0, 0], kE: 0, kD: 0, segE: this.segE.em(t), segD: this.segD.em(t)};
     // o corpo entra na memória antes das mãos: uma mão pode perguntar onde está o próprio corpo (ou o de quem aponta de volta)
-    this.mb.push({t, p}); if (this.mb.length > 24) this.mb.shift(); const E = this.mE.em(t), Q = this.mD.em(t); p.me = [E[0], E[1], E[2]]; p.md = [Q[0], Q[1], Q[2]]; p.mundoE = [E[3], E[4], E[5]]; p.mundoD = [Q[3], Q[4], Q[5]]; p.kE = E[6]; p.kD = Q[6];
+    this.mb.push({t, p}); if (this.mb.length > 60) this.mb.shift(); const E = this.mE.em(t), Q = this.mD.em(t); p.me = E.l as Vec; p.md = Q.l as Vec; p.mundoE = E.w as Vec; p.mundoD = Q.w as Vec; p.kE = E.k; p.kD = Q.k; p.dedoE = this.dedoE.em(t)[0]; p.dedoD = this.dedoD.em(t)[0];
     for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 11; p.anda = clamp(Math.min((t - a.t0) / 0.16, (a.t1 - t) / 0.16)); }
-    p.rosto = deV(this.rosto.em(t)); p.fala = boca(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length; p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += p.fala * 0.012; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - p.fala * 0.05) * k; }
+    p.rosto = deV(this.rosto.em(t)); p.fala = boca(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length; p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += p.fala * 0.012; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - p.fala * 0.05) * k; const bate = (p.fala * 0.035 + Math.sin(t * 3.3 + s) * 0.012) * k; p.me = [p.me[0], p.me[1] + bate, p.me[2]]; p.md = [p.md[0], p.md[1] + bate * 0.6, p.md[2]]; }
+    { const s = this.semente; p.lado += (Math.sin(t * 0.61 + s) + 0.5 * Math.sin(t * 1.03 + s * 2)) * 0.016 * (1 - p.anda); p.frente += Math.sin(t * 0.47 + s * 3) * 0.012 * (1 - p.anda); }
     for (const e of this.extras) if (t >= e.t0 && t < e.t1) e.f(t - e.t0, p, t);
+    // comida longe: o corpo vai junto (inclina e avança) até a mão alcançar
+    if (p.vira < 0.3 && p.vira > -0.3) { let ax = 0, az = 0, ex = 0; for (const [w, k, L] of [[p.mundoE, p.kE, 1], [p.mundoD, p.kD, -1]] as [Vec, number, number][]) { const q = clamp(k); if (q < 0.01) continue; const S = this.escala * this.tam.em(t)[0]; const c = Math.cos(p.giro), s = Math.sin(p.giro), f = Math.sin(p.frente) * 0.56; const ox = p.x + (c * L * 0.2 + s * f) * S, oy = p.y + p.pula + (0.56 * Math.cos(p.frente) - p.agacha * 0.13) * S, oz = p.z + (-s * L * 0.2 + c * f) * S; const dx = w[0] - ox, dy = w[1] - oy, dz = w[2] - oz, H = Math.hypot(dx, dz) || 1; const m = 0.6 * S, quer = Math.sqrt(Math.max(0.01, m * m - Math.min(Math.abs(dy), m * 0.97) ** 2)); const falta = Math.max(0, H - quer) * q; if (falta > 0) { ax += (dx / H) * falta; az += (dz / H) * falta; ex++; } }
+      if (ex) { ax /= ex; az /= ex; const F = Math.hypot(ax, az), lim = 0.62 * (1 - Math.exp(-F / 0.62)), g = F > 1e-4 ? lim / F : 0; ax *= g; az *= g; const c = Math.cos(p.giro), s = Math.sin(p.giro); const fr = ax * s + az * c, la = ax * c - az * s; const inc = clamp(fr / 0.6, -0.2, 0.42), inl = clamp(la / 0.6, -0.3, 0.3); p.frente += inc; p.lado -= inl; const rf = fr - inc * 0.56, rl = la - inl * 0.56; p.x += s * rf + c * rl; p.z += c * rf - s * rl; } }
     return p;
   }
   /** ponto do corpo em coordenadas do mundo (0,0.9,0 é o meio da cabeça) */
@@ -66,9 +80,18 @@ export class AtorD {
   }
   cabeca(t: number): Vec { return this.no(t, [0, TETO[this.id] ?? 0.92, 0.04]); }
   pose(t: number): PoseX {
-    const b = this.base(t); const p = {...b}; const c = this.cabeca(t); const w = this.peso.em(t)[0]; const [ey, ep, er] = this.cab.em(t); const a = this.olhar.em(t); const dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2]; const H = Math.hypot(dx, dz);
-    let yaw = H < 0.05 ? 0 : angulo(Math.atan2(dx, dz) - b.giro); if (Math.abs(yaw) > 2.5) yaw = Math.sign(yaw) * (PI - Math.abs(yaw)) * 2.4; yaw = clamp(yaw, -1.7, 1.7); const pit = clamp(Math.atan2(dy, Math.max(H, 0.12)), -0.95, 0.95);
-    const vira = giroCab(yaw); p.cy = b.cy + vira * w + ey; p.cp = b.cp - pit * 0.55 * w + ep; p.cr = b.cr + er; p.ox = b.ox + clamp((yaw - vira) / 0.55, -1, 1) * w; p.oy = b.oy + clamp((pit * 0.45) / 0.45, -1, 1) * w; return p;
+    const b = this.base(t); const p = {...b}; const ini = this.corte(t); const c = this.cabeca(t); const w = this.peso.em(t)[0]; const [ey, ep, er] = this.cab.em(t);
+    const mira = (a: number[]) => { const dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2], H = Math.hypot(dx, dz); let yaw = H < 0.05 ? 0 : angulo(Math.atan2(dx, dz) - b.giro); if (Math.abs(yaw) > 2.5) yaw = Math.sign(yaw) * (PI - Math.abs(yaw)) * 2.4; return [clamp(yaw, -1.7, 1.7), clamp(Math.atan2(dy, Math.max(H, 0.12)), -0.95, 0.95)]; };
+    // os olhos chegam primeiro e a cabeça vem atrás; numa virada grande a pálpebra pisca no caminho
+    const [yaw, pit] = mira(this.olhar.em(t)), [yc, pc] = mira(this.olhar.em(Math.max(ini, t - 0.09))); const vira = giroCab(yc);
+    p.cy = b.cy + vira * w + ey; p.cp = b.cp - pc * 0.55 * w + ep; p.cr = b.cr + er - clamp((yaw - yc) * 0.22, -0.12, 0.12) * w; p.ox = b.ox + clamp((yaw - vira) / 0.55, -1, 1) * w; p.oy = b.oy + clamp((pit * 0.45) / 0.45, -1, 1) * w; p.piscaX = suave((Math.hypot(yaw - yc, pit - pc) - 0.16) / 0.3) * w;
+    // arrasto: orelha, chapéu, cabelo e rabo reagem ao que o corpo acabou de fazer (mola amortecida sobre o passado)
+    let ax = 0, az = 0, ay = 0; const mede = (tt: number) => { const q = this.base(tt), o = mira(this.olhar.em(tt)); return [q.giro + giroCab(o[0]) * w, q.frente - o[1] * 0.4 * w + q.cp, q.lado + q.cr, q.y + q.pula - q.agacha * 0.16, q.x * Math.cos(b.giro) - q.z * Math.sin(b.giro), q.x * Math.sin(b.giro) + q.z * Math.cos(b.giro)]; };
+    let v0 = mede(t); for (let i = 1; i <= 7; i++) { const tt = t - i * 0.045; if (tt < ini) break; const v1 = mede(tt), h = Math.exp(-i * 0.34) * Math.cos(i * 0.8); const d = (j: number) => v0[j] - v1[j]; az += h * (angulo(d(0)) * 0.9 - d(2) * 0.8 + d(4) * 1.5); ax += h * (d(1) * 0.9 + d(5) * 1.5); ay += h * d(3) * 3; v0 = v1; }
+    p.obst = []; if (b.y > -5) for (const o of Object.values(this.D.A)) { if (o === this) continue; const h = o.lugar.em(t); if (h[1] < -5 || Math.hypot(h[0] - b.x, h[2] - b.z) > 1.5) continue; const cb = o.cabeca(t); p.obst.push([cb[0], cb[1] - 0.02, cb[2] - 0.02, 0.33 * o.escala]); }
+    p.arrX = clamp(ax, -0.5, 0.5); p.arrZ = clamp(az, -0.5, 0.5); p.arrY = clamp(ay, -0.5, 0.5);
+    const mv = Math.max(ini, t - 0.05); if (t - mv > 0.02) { const q = this.base(mv); const f = 1 / (t - mv); p.vE = [0, 1, 2].map((j) => (b.me[j] - q.me[j]) * f) as Vec; p.vD = [0, 1, 2].map((j) => (b.md[j] - q.md[j]) * f) as Vec; }
+    return p;
   }
 }
 
@@ -149,6 +172,11 @@ export class Direcao {
   alinha() {
     const V: number[] = []; for (const q of Object.keys(this.A)) { const L = this.A[q].lugar; for (const t of L.cortes()) { const a = L.em(t - 1e-3), b = L.em(t + 1e-3); if (Math.max(a[1], b[1]) < -5) continue; if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > 0.05) V.push(t); } }
     let n = 0; for (const p of this.planos) { let m = 0.2, x = p.t; for (const t of V) if (Math.abs(t - p.t) < m) { m = Math.abs(t - p.t); x = t; } if (x !== p.t) { p.t = x; n++; } } this.ord = false; return n;
+  }
+  /** ninguém troca de pose de uma vez no meio de um plano: só no corte de câmera, ao entrar em cena ou ao trocar de lugar */
+  amacia() {
+    let n = 0; const pl = this.planos.filter((p) => p.liga <= 0).map((p) => p.t); for (const a of Object.values(this.A)) { const muda = a.lugar.cortes().filter((t) => { const p = a.lugar.em(t - 2e-3), q = a.lugar.em(t + 2e-3); return p[1] < -5 || q[1] < -5 || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.05; }); const pode = (t: number) => t < 0.05 || pl.some((x) => Math.abs(x - t) < 0.02) || muda.some((x) => Math.abs(x - t) < 0.004); for (const k of [a.mE, a.mD, a.agacha, a.frente, a.lado, a.vira, a.cab]) n += k.amacia(pode); a.rosto.amacia(pode, 0.12); a.olhar.amacia(pode, 0.3); }
+    return n;
   }
   treme(t: number, d = 0.4, f = 1) { this.tremores.push({t, d, f}); }
   camera(t: number): Camera {

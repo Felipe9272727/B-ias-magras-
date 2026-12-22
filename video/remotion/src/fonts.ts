@@ -21,6 +21,8 @@ const ROBOTO = ['latin', 'latin-ext'].map((sub) =>
 );
 
 export const fontsReady = Promise.all([
+  // só os três caracteres de "chocolate" em chinês (Noto Sans SC, licença OFL)
+  loadFont({family: 'Ceia ZH', weight: '800', url: staticFile('fonts/NotoSansSC-800-chocolate.woff2'), unicodeRange: 'U+514B, U+529B, U+5DE7', display: 'block', format: 'woff2'}),
   ...ROBOTO,
   ...FILES.flatMap(([family, weight, base]) => [
     loadFont({family, weight, url: staticFile(`fonts/${base}-latin.woff2`), unicodeRange: LATIN, display: 'block', format: 'woff2'}),

@@ -30,7 +30,13 @@ export const mistura = (a: Rosto, b: Rosto, k: number) => { const r = {} as Rost
 // ---------------------------------------------------------------- olhos
 const BRANCO = () => mat('#fffdf8', {rug: 0.22, relevo: 0, verniz: 0.8});
 const PRETO = () => mat('#17111f', {rug: 0.18, relevo: 0, verniz: 0.9});
+/** crânio de cada um (centro e raios) para a sobrancelha assentar na pele, no boné ou na franja */
+export const CRANIO: Record<string, number[]> = {haiku: [0, 0.27, 0, 0.292, 0.29, 0.276], sonnet: [0, 0.285, -0.02, 0.322, 0.322, 0.318], qwen: [0, 0.275, 0, 0.32, 0.296, 0.296], luna: [0, 0.27, 0.02, 0.278, 0.278, 0.262], mimo: [0, 0.27, 0, 0.326, 0.284, 0.287], glm: [0, 0.272, -0.006, 0.345, 0.305, 0.308], deepseek: [0, 0.285, 0.055, 0.246, 0.246, 0.227], minimax: [0, 0.27, 0, 0.313, 0.278, 0.278], noel: [0, 0.29, 0, 0.31, 0.33, 0.31]};
 export class Olho {
+  sobM: Membro | null = null; cr: number[] | null = null;
+  /** troca a sobrancelha solta por uma de massinha que acompanha a curva da cabeça */
+  assenta(id: string, corSob: string, corIris: string | null, cab: THREE.Group, p: Vec, giro: number) { this.cr = CRANIO[id] ?? null; if (this.cr) { this.sob.visible = false; this.sobM = new Membro(mat(corSob, {rug: 0.75})); this.sobM.mesh.castShadow = false; cab.add(this.sobM.mesh); this.px = p; this.giro = giro; } if (corIris) { const i = esf(this.r * 0.7, mat(corIris, {rug: 0.25, relevo: 0, verniz: 0.8}), [0, 0, this.r * 0.76], [1, 1.1, 0.42], [0, 0, 0], 24); i.castShadow = false; this.pup.add(i); } }
+  px: Vec = [0, 0, 0]; giro = 0;
   g: THREE.Group; olho: THREE.Group; pup: THREE.Group; ps: THREE.Mesh; pi: THREE.Mesh; tampa: THREE.Group; sob: THREE.Mesh; reflexo: THREE.Mesh; brilho: THREE.MeshBasicMaterial;
   constructor(public lado: number, public r: number, pele: THREE.Material, corSob: string, p: Vec, giro = 0) {
     this.olho = grupo(esf(r, BRANCO(), [0, 0, 0], [1, 1, 1], [0, 0, 0], 28));
@@ -53,6 +59,7 @@ export class Olho {
     const r = this.r; const alt = f.sh + (this.lado > 0 ? f.sd : -f.sd * 0.55);
     this.sob.position.y = r * (1.62 + alt * 0.42 - Math.max(0, ps - 0.2) * 0.35);
     this.sob.rotation.z = Math.PI / 2 - this.lado * f.sa * 0.55 + (this.lado > 0 ? f.sd * 0.18 : 0);
+    if (this.sobM && this.cr) { const [cx, cy, cz, rx, ry, rz] = this.cr; const inc = -this.lado * f.sa * 0.55 + (this.lado > 0 ? f.sd * 0.18 : 0), y0 = this.px[1] + this.sob.position.y, x0 = this.px[0] + this.lado * r * 0.06; const V = (k: number, arco: number) => { const x = x0 + Math.cos(inc) * k * r * 0.78, y = Math.min(cy + ry * 0.86, y0 + Math.sin(inc) * k * r * 0.78 + arco * r); const q = 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2; return new THREE.Vector3(x, y, cz + rz * Math.sqrt(Math.max(0.06, q)) + r * 0.1); }; const a = V(-1, 0), c = V(1, 0), m = V(0, 0.16); this.sobM.set(a, m.multiplyScalar(2).addScaledVector(a, -0.5).addScaledVector(c, -0.5), c, r * 0.15, r * 0.15); }
   }
 }
 
@@ -102,6 +109,7 @@ export type Pose = {
   x: number; y: number; z: number; giro: number; agacha: number; frente: number; lado: number;
   cy: number; cp: number; cr: number; ox: number; oy: number; rosto: Rosto; fala: number;
   me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; semSinal?: boolean; mundoE?: Vec; mundoD?: Vec; kE?: number; kD?: number; tam?: number;
+  dedoE?: number; dedoD?: number; piscaX?: number; arrX?: number; arrZ?: number; arrY?: number; vE?: Vec; vD?: Vec; obst?: [number, number, number, number][]; segE?: string | null; segD?: string | null;
 };
 export const POSE0: Pose = {x: 0, y: 0, z: 0, giro: 0, agacha: 0, frente: 0, lado: 0, cy: 0, cp: 0, cr: 0, ox: 0, oy: 0, rosto: R0, fala: 0, me: [0.34, 0.27, 0.1], md: [-0.34, 0.27, 0.1], passo: 0, anda: 0, pula: 0, vira: 0};
 
@@ -109,58 +117,89 @@ const QUADRIL = 0.2, OMBRO = 0.56, PESCOCO = 0.63;
 export class Boneco {
   raiz = new THREE.Group(); tomba = new THREE.Group(); corpo = new THREE.Group(); tronco = new THREE.Group(); cab = new THREE.Group();
   maoE = new THREE.Group(); maoD = new THREE.Group(); peE!: THREE.Group; peD!: THREE.Group; olhos: Olho[] = []; boca!: Boca | Bico; boch: THREE.Mesh[] = []; gotas: THREE.Mesh[] = [];
-  bE: Membro; bD: Membro; pE: Membro; pD: Membro; vivo: ((t: number, p: Pose) => void)[] = []; semente: number; rBraco = 0.05; larguraOmbro = 0.2; ombroY = OMBRO; ombros: [THREE.Mesh, number][] = []; escala = 1; soltos: THREE.Object3D[] = []; cracha?: (nome: string, k: number) => void;
+  bE: Membro; bD: Membro; pE: Membro; pD: Membro; vivo: ((t: number, p: Pose) => void)[] = []; semente: number; rBraco = 0.05; larguraOmbro = 0.2; ombroY = OMBRO; ombros: [THREE.Mesh, number][] = []; escala = 1; soltos: THREE.Object3D[] = []; cracha?: (nome: string, k: number) => void; moles: {o: THREE.Object3D; r: THREE.Euler; f: number; y: number}[] = []; private dedos: {l: number; prox: THREE.Group; dist: THREE.Group; iprox: THREE.Group; idist: THREE.Group; pol: THREE.Group}[] = []; raioCab = 0.3; cheia: Record<string, boolean> = {};
+  /** peça que balança com o movimento (orelha, topete, chapéu) */
+  mole(o: THREE.Object3D, f = 1, y = 0) { this.soltos.push(o); this.moles.push({o, r: o.rotation.clone(), f, y}); return o; }
   constructor(public id: string) {
     this.semente = Math.max(0, IDS.indexOf(id as Id)) * 7.3 + 1;
     const cfg = MONTA[id] ?? MONTA.qwen; const c = cfg(this);
     const mb = mat(c.braco, {pano: 0.5, rug: 0.8}), mp = mat(c.perna, {pano: 0.4, rug: 0.8});
     this.bE = new Membro(mb); this.bD = new Membro(mb); this.pE = new Membro(mp); this.pD = new Membro(mp);
-    const mao = (l: number) => { const m = mat(c.mao, {rug: 0.6}); return grupo(esf(0.066, m, [0, 0, 0], [1, 1.05, 0.86], [0, 0, 0], 22), esf(0.03, m, [-l * 0.045, 0.03, 0.03], [1, 1.35, 1], [0, 0, l * 0.5], 14)); };
+    const mm = mat(c.mao, {rug: 0.6, pano: 0.25}), pata = id === 'qwen' || id === 'mimo' || id === 'minimax' ? mat(id === 'minimax' ? '#3a2a34' : '#ff9fb8', {rug: 0.6}) : null, papel = id === 'haiku' ? mat(c.mao, {rug: 0.9, chapado: true, relevo: 0.4}) : null;
+    const punho = id === 'deepseek' ? mat('#d79a3c', {rug: 0.34, metal: 0.82, relevo: 0.5}) : id === 'haiku' || id === 'mimo' ? null : mat(id === 'noel' ? '#fffaf2' : new THREE.Color(c.braco).offsetHSL(0, 0.02, 0.09).getStyle(), {rug: 0.9, pano: 0.8});
+    const mao = (l: number) => {
+      const g = grupo(esf(0.058, mm, [0, -0.004, 0], [1.06, 1.05, 0.74], [0, 0, 0], 22)); if (pata) g.add(esf(0.026, pata, [0, -0.008, -0.032], [1.15, 0.95, 0.5], [0, 0, 0], 14)); if (punho) g.add(toro(this.rBraco * 0.98, 0.019, punho, [0, 0.052, 0], [Math.PI / 2, 0, 0]));
+      const seg = (r: number, h: number) => (papel ? malha(new THREE.ConeGeometry(r * 1.15, h + r * 2, 4), papel, [0, -h / 2 - r * 0.4, 0], [Math.PI, 0.78, 0], [1, 1, 0.55]) : caps(r, h, mm, [0, -h / 2, 0]));
+      const dedo = (xs: number[]) => { const prox = grupo(...xs.map((x) => { const q = seg(0.0215, 0.03); q.position.x = x; return q; })); prox.position.set(0, -0.04, 0); const dist = grupo(...xs.map((x) => { const q = seg(0.0195, 0.024); q.position.x = x; return q; }), ...(pata ? xs.map((x) => esf(0.0125, pata, [x, -0.02, -0.013], [1, 1.1, 0.6], [0, 0, 0], 10)) : [])); dist.position.set(0, -0.032, 0); prox.add(dist); return [prox, dist]; };
+      const [prox, dist] = dedo([l * 0.0, l * 0.037]), [iprox, idist] = dedo([-l * 0.037]); const pol = grupo(seg(0.0215, 0.034)); pol.position.set(-l * 0.046, 0.004, -0.006); g.add(prox, iprox, pol); for (const q of [prox, iprox, pol]) q.traverse((o) => { o.castShadow = false; }); this.dedos.push({l, prox, dist, iprox, idist, pol}); return g;
+    };
     this.maoE.add(mao(1)); this.maoD.add(mao(-1));
     for (const l of [1, -1]) { const o = esf(this.rBraco * 1.14, mb, [0, 0, 0], [1, 1, 1], [0, 0, 0], 18); this.ombros.push([o, l]); this.corpo.add(o); }
-    const pe = () => grupo(esf(0.105, mat(c.pe, {rug: 0.55}), [0, 0.045, 0.045], [0.86, 0.52, 1.28], [0, 0, 0], 24)); this.peE = pe(); this.peD = pe();
+    const pe = () => grupo(esf(0.105, mat(c.pe, {rug: 0.55}), [0, 0.052, 0.045], [0.86, 0.5, 1.28], [0, 0, 0], 24), id === 'noel' || id === 'haiku' ? grupo() : cil(0.1, 0.104, 0.024, mat(new THREE.Color(c.pe).multiplyScalar(0.6).getStyle(), {rug: 0.8}), [0, 0.013, 0.045], [0, 0, 0], 26)); const solado = (g: THREE.Group) => { const q = g.children[1] as THREE.Mesh; if (q.isMesh) q.scale.set(0.88, 1, 1.3); return g; }; this.peE = solado(pe()); this.peD = solado(pe());
     for (const s of [1, -1]) { const b = esf(0.1, c.pele, [s * c.boch[0], c.boch[1], c.boch[2]], [1, 0.95, 0.9], [0, 0, 0], 22); b.scale.setScalar(0.001); this.boch.push(b); this.cab.add(b); }
     for (let i = 0; i < 3; i++) { const g = malha(new THREE.SphereGeometry(0.022, 12, 10), mat('#9fd8ff', {rug: 0.05, relevo: 0, verniz: 1}), [0, 0, 0], [0, 0, 0], [0.8, 1.4, 0.7]); g.visible = false; this.gotas.push(g); this.cab.add(g); }
+    this.raioCab = id === 'deepseek' ? 0.335 : id === 'mimo' || id === 'qwen' || id === 'glm' ? 0.315 : 0.3; const IRIS: Record<string, string> = {haiku: '#a8480f', sonnet: '#7a45c9', qwen: '#0f7f74', luna: '#a8701a', mimo: '#c23a72', glm: '#3f8a2c', deepseek: '#2a6fd0', minimax: '#a8331f', noel: '#3f78c0'}; for (const o of this.olhos) o.assenta(id, SOB[id], IRIS[id], this.cab, [o.g.position.x, o.g.position.y, o.g.position.z], o.g.rotation.y);
     this.cab.position.y = PESCOCO; this.corpo.add(this.tronco, this.cab, this.maoE, this.maoD, this.bE.mesh, this.bD.mesh); this.tomba.add(this.corpo, this.peE, this.peD, this.pE.mesh, this.pD.mesh); this.raiz.add(this.tomba); this.raiz.scale.setScalar(this.escala);
     if (id === 'noel') for (const q of [this.peE, this.peD]) q.add(caixa(0.17, 0.02, 0.29, mat('#2f7fe0', {rug: 0.6}), [0, 0.006, 0.05], [0, 0, 0], 0.009), tuboCurvo([[-0.06, 0.03, 0.06], [0, 0.085, 0.12], [0.06, 0.03, 0.06]], [0.013, 0.013], mat('#ffd23c', {rug: 0.5}), 18, 8));
   }
   /** junta tudo que não se mexe sozinho na cabeça e no tronco (menos chamadas de desenho) */
   compacta() {
-    const fora = new Set<THREE.Object3D>([...this.soltos, ...this.boch, ...this.gotas, ...this.olhos.map((o) => o.g), this.boca instanceof Boca ? this.boca.mesh : this.boca.g]);
+    const fora = new Set<THREE.Object3D>([...this.soltos, ...this.boch, ...this.gotas, ...this.olhos.map((o) => o.g), ...this.olhos.filter((o) => o.sobM).map((o) => o.sobM!.mesh), this.boca instanceof Boca ? this.boca.mesh : this.boca.g]);
     for (const g of [this.cab, this.tronco]) { const fixos = g.children.filter((o) => !fora.has(o)); if (fixos.length < 2) continue; const q = new THREE.Group(); q.add(...fixos); g.add(funde(q)); }
     return this;
   }
   aplica(p: Pose, t: number) {
-    const s = this.semente; const resp = Math.sin(t * 1.9 + s); const pas = Math.sin(p.passo), k = p.anda;
+    const s = this.semente; const resp = Math.sin(t * 1.9 + s) + 0.25 * Math.sin(t * 3.8 + s); const pas = Math.sin(p.passo), k = p.anda;
     this.raiz.position.set(p.x, p.y + p.pula, p.z); this.raiz.rotation.y = p.giro; this.raiz.scale.setScalar(this.escala * (p.tam ?? 1)); this.tomba.rotation.set(p.vira, 0, 0);
-    const baixa = p.agacha * 0.24 + Math.abs(Math.cos(p.passo)) * 0.03 * k; const estica = 1 + resp * 0.012 - p.agacha * 0.16 + clamp(p.pula, 0, 0.4) * 0.35;
-    this.corpo.position.set(0, -baixa * 0.55, 0); this.corpo.scale.set(1 / Math.sqrt(estica), estica, 1 / Math.sqrt(estica));
-    this.corpo.rotation.set(p.frente, pas * 0.1 * k, p.lado + pas * 0.07 * k);
+    const baixa = p.agacha * 0.24 + Math.abs(Math.cos(p.passo)) * 0.03 * k; const estica = 1 + resp * 0.014 + (p.arrY ?? 0) * 0.09 - p.agacha * 0.16 + clamp(p.pula, 0, 0.4) * 0.35;
+    this.corpo.position.set(-Math.sin(p.passo) * 0.022 * k, -baixa * 0.55, 0); this.corpo.scale.set(1 / Math.sqrt(estica), estica, 1 / Math.sqrt(estica));
+    this.corpo.rotation.set(p.frente + 0.05 * k, pas * 0.13 * k, p.lado + pas * 0.075 * k);
     this.cab.rotation.set(p.cp + Math.sin(t * 0.9 + s) * 0.015 - p.frente * 0.55, p.cy + Math.sin(t * 0.53 + s * 2) * 0.03, p.cr - p.lado * 0.5 + Math.sin(t * 0.71 + s) * 0.014, 'YXZ');
     // olhos: piscada curta, a cada 3 a 5 s, diferente para cada um
     const ciclo = 3.1 + rnd(s) * 1.9; const fase = (t + s * 3.7) % ciclo; const pisca = fase < 0.16 ? Math.sin((fase / 0.16) * Math.PI) : 0;
     const mx = Math.sin(t * 0.37 + s * 5) * 0.06, my = Math.sin(t * 0.29 + s * 3) * 0.05;
-    for (const o of this.olhos) o.aplica(p.rosto, [p.ox + mx, p.oy + my], o.lado > 0 ? Math.max(pisca, p.rosto.pisc) : pisca * (1 - p.rosto.pisc)); // pisc = piscadela de um olho só
+    for (const o of this.olhos) o.aplica(p.rosto, [p.ox + mx, p.oy + my], o.lado > 0 ? Math.max(pisca, p.piscaX ?? 0, p.rosto.pisc) : Math.max(pisca, p.piscaX ?? 0) * (1 - p.rosto.pisc)); // pisc = piscadela de um olho só
     this.boca.desenha(p.rosto, p.fala);
     for (const b of this.boch) b.scale.setScalar(Math.max(0.001, p.rosto.boch * (1 + Math.sin(t * 9 + s) * 0.05 * p.rosto.boch)));
+    for (const m of this.moles) m.o.rotation.set(m.r.x - (p.arrX ?? 0) * m.f * 1.1 - (p.arrY ?? 0) * m.y, m.r.y, m.r.z + (p.arrZ ?? 0) * m.f * 1.1 + Math.sin(t * 1.3 + s + m.f) * 0.012 * m.f);
     this.gotas.forEach((g, i) => { const u = (t * 0.55 + i * 0.37 + s) % 1; g.visible = p.rosto.suor > 0.4; g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); const q = Math.sin(u * Math.PI); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); });
-    // braços e pernas (a mão pode estar presa a um ponto do mundo: o braço estica até lá)
-    if ((p.kE ?? 0) > 0.001 || (p.kD ?? 0) > 0.001) { this.corpo.updateWorldMatrix(true, false); const M = (l: Vec, w: Vec, q: number): Vec => { const v = this.corpo.worldToLocal(new THREE.Vector3(...w)); return [lerp(l[0], v.x, q), lerp(l[1], v.y, q), lerp(l[2], v.z, q)]; }; p = {...p, me: p.kE && p.mundoE ? M(p.me, p.mundoE, p.kE) : p.me, md: p.kD && p.mundoD ? M(p.md, p.mundoD, p.kD) : p.md}; }
-    const lo = this.larguraOmbro; for (const [o, l] of this.ombros) o.position.set(l * lo, this.ombroY, 0);
-    for (const [m, alvo, mao, l] of [[this.bE, p.me, this.maoE, 1], [this.bD, p.md, this.maoD, -1]] as [Membro, Vec, THREE.Group, number][]) {
-      const A = new THREE.Vector3(l * lo, this.ombroY, 0); const H = new THREE.Vector3(alvo[0], alvo[1] + resp * 0.006, alvo[2] - l * pas * 0.1 * k);
-      const d = H.distanceTo(A); const folga = clamp(0.5 - d * 0.62, 0.03, 0.4); const Q = A.clone().lerp(H, 0.5).add(new THREE.Vector3(l * folga * 0.62, -folga * 0.6, -folga * 0.22));
-      const fino = clamp(1.12 - d * 0.16, 0.7, 1); m.set(A, Q, H, this.rBraco * 1.12 * fino, this.rBraco * 0.86 * fino); mao.position.copy(H); const dir = H.clone().sub(Q).normalize(); mao.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+    // ---- braços: mão no alvo (perto do corpo ou num ponto da sala), cotovelo resolvido, sem atravessar cabeça, tronco nem mesa
+    this.raiz.updateMatrix(); this.tomba.updateMatrix(); this.corpo.updateMatrix(); const X = new THREE.Matrix4().multiplyMatrices(this.raiz.matrix, this.tomba.matrix).multiply(this.corpo.matrix), Xi = X.clone().invert(); const esc = this.escala * (p.tam ?? 1);
+    const lo = this.larguraOmbro, rb = this.rBraco; for (const [o, l] of this.ombros) o.position.set(l * lo, this.ombroY, 0); const LISO = (x: number) => { const q = clamp(x); return q * q * (3 - 2 * q); };
+    const cc = new THREE.Vector3(0, 0.272, 0).applyEuler(this.cab.rotation).add(this.cab.position);
+    const larguraY = (y: number) => (y < 0.1 || y > 0.66 ? 0 : (id0 === 'noel' ? 0.3 : 0.228) * Math.sqrt(Math.max(0, 1 - ((y - 0.35) / 0.32) ** 2)));
+    const id0 = this.id; const forade = (v: THREE.Vector3, folga: number) => { const R = this.raioCab + folga; const d = v.clone().sub(cc); const m = d.length(); if (m < R) { if (m < 1e-3) d.set(0, 0, 1); v.copy(cc).addScaledVector(d.normalize(), R); } const L = larguraY(v.y) + folga * 0.8, h = Math.hypot(v.x, v.z); if (L > folga && h < L) { const q = h < 1e-3 ? 1 : L / h; if (h < 1e-3) v.z = L; else { v.x *= q; v.z *= q; } } };
+    const acima = LISO((new THREE.Vector3(0, this.ombroY, 0).applyMatrix4(X).y - 0.62) / 0.1);
+    const outras = (p.obst ?? []).map((o) => ({c: new THREE.Vector3(o[0], o[1], o[2]).applyMatrix4(Xi), r: o[3] / esc})); const vizinho = (v: THREE.Vector3, folga: number, k: number) => { if (k <= 0) return; for (const o of outras) { const d = v.clone().sub(o.c), m = d.length(), R = o.r + folga; if (m < R && m > 1e-3) v.addScaledVector(d, ((R - m) / m) * k); } };
+    const foraMesa = (v: THREE.Vector3, r: number) => { const w = v.clone().applyMatrix4(X); const dx = 2.28 - Math.abs(w.x), dz = 0.63 - Math.abs(w.z + 0.45), b = Math.min(dx, dz); if (b <= 0 || w.y > 0.6 + r || acima <= 0) return; w.y = lerp(w.y, 0.6 + r, LISO(b / 0.07) * acima); v.copy(w.applyMatrix4(Xi)); };
+    let n = 0; for (const [m, alvo, mundo, kk, vel, mao, l, seg, aponta] of [[this.bE, p.me, p.mundoE, p.kE ?? 0, p.vE, this.maoE, 1, p.segE, p.dedoE ?? 0], [this.bD, p.md, p.mundoD, p.kD ?? 0, p.vD, this.maoD, -1, p.segD, p.dedoD ?? 0]] as [Membro, Vec, Vec | undefined, number, Vec | undefined, THREE.Group, number, string | null | undefined, number][]) {
+      const A = new THREE.Vector3(l * lo, this.ombroY, 0); const H = new THREE.Vector3(alvo[0], alvo[1] + resp * 0.006 + Math.abs(pas) * 0.05 * k, alvo[2] - l * pas * 0.17 * k); const perto = 1 - clamp(kk);
+      // mão perto do rosto: fica no queixo, a comida é que chega na boca (nunca tapa os olhos)
+      const naCara = LISO((0.27 - Math.abs(H.x)) / 0.1) * LISO((H.z - 0.08) / 0.12) * LISO((1.16 - H.y) / 0.12); if (H.y > 0.72) H.y = lerp(H.y, 0.72 + (H.y - 0.72) * 0.18, naCara * perto);
+      if (Math.abs(kk) > 0.001 && mundo) H.lerp(new THREE.Vector3(...mundo).applyMatrix4(Xi), 1).lerp(new THREE.Vector3(alvo[0], alvo[1], alvo[2]), 1 - kk);
+      // alcance: passou do tamanho do braço, a mão para ali em vez de o braço virar mangueira
+      const max = lerp(0.56, 0.72, clamp(kk)); { const D = H.clone().sub(A), d = D.length(), s0 = max * 0.88; if (d > s0) H.copy(A).addScaledVector(D, (s0 + (max - s0) * (1 - Math.exp(-(d - s0) / (max - s0)))) / d); }
+      const livre = Math.max(perto, clamp(aponta)); vizinho(H, 0.075, livre); { const M = H.clone().sub(A).multiplyScalar(0.72).add(A), M0 = M.clone(); vizinho(M, 0.06, livre); H.add(M.sub(M0).multiplyScalar(1.1)); } forade(H, 0.055); foraMesa(H, 0.055);
+      const D = H.clone().sub(A), d = Math.max(0.02, D.length()), dir = D.clone().divideScalar(d); const alto = LISO((dir.y + 0.35) / 0.8); const polo = new THREE.Vector3(l * lerp(0.85, 0.7, alto), lerp(-0.12, -0.7, alto), lerp(-0.5, 0.1, alto)); polo.addScaledVector(dir, -polo.dot(dir)).normalize();
+      const L = Math.sqrt(0.43 * 0.43 + (d * 1.02) ** 2 - Math.min(0.43, d * 1.02) ** 2 + 0.0004), h = Math.sqrt(Math.max(0.0006, (L / 2) ** 2 - (d / 2) ** 2)); const C = A.clone().addScaledVector(D, 0.48).addScaledVector(polo, h); vizinho(C, 0.06, 1); forade(C, 0.045); foraMesa(C, 0.045);
+      const eixo = new THREE.Vector3().crossVectors(dir, polo).normalize(); const fino = clamp(1.1 - Math.max(0, d - 0.42) * 0.6, 0.86, 1.1); m.dobra(A, C, H, eixo, rb * 1.12 * fino, rb * 1.0 * fino, rb * 0.84 * fino); mao.position.copy(H);
+      // punho: segue o antebraço, atrasa um pouco com a velocidade e dobra até 40 graus para o objeto ficar na direção certa
+      const ante = H.clone().sub(C).normalize(); const folga = clamp(0.5 - d * 0.62, 0.03, 0.4); const Qv = A.clone().lerp(H, 0.5).add(new THREE.Vector3(l * folga * 0.62, -folga * 0.6, -folga * 0.22)); const dv = H.clone().sub(Qv).normalize(); if (vel && !aponta) dv.addScaledVector(new THREE.Vector3(clamp(vel[0], -3, 3), clamp(vel[1], -3, 3), clamp(vel[2], -3, 3)), -0.07 * perto).normalize(); if (aponta > 0) dv.lerp(dir, aponta).normalize();
+      const an = ante.angleTo(dv); if (an > 0.7) dv.lerp(ante, 1 - 0.7 / an).normalize();
+      const y = dv.clone().negate(); const xr = new THREE.Vector3(1, l * 0.35, -l * 0.45); xr.addScaledVector(y, -xr.dot(y)).normalize(); const z = new THREE.Vector3().crossVectors(xr, y); mao.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr, y, z));
+      const G = this.dedos[n++]; const cheia = !!seg || !!this.cheia[l > 0 ? 'E' : 'D']; const c0 = cheia ? 1 : lerp(0.42 + Math.sin(t * 0.9 + s + l) * 0.05, 0.22, clamp(kk)), ci = lerp(c0, 0.02, aponta), cd = lerp(c0, 1, aponta); G.prox.rotation.x = 0.12 + cd * 1.35; G.dist.rotation.x = 0.12 + cd * 1.45; G.iprox.rotation.x = 0.1 + ci * 1.35; G.idist.rotation.x = 0.08 + ci * 1.45; G.pol.rotation.set(0.25 + cd * 0.75, 0, -l * lerp(0.95, 0.25, cd));
     }
+    // pernas: o pé que está no chão anda para trás na mesma velocidade em que o corpo vai para a frente (não desliza)
     for (const [m, pe, l] of [[this.pE, this.peE, 1], [this.pD, this.peD, -1]] as [Membro, THREE.Group, number][]) {
-      const f = p.passo + (l > 0 ? 0 : Math.PI); const pz = Math.sin(f) * 0.15 * k, py = Math.max(0, Math.cos(f)) * 0.09 * k;
-      const F = new THREE.Vector3(l * (0.105 + p.agacha * 0.05), py + 0.03, pz); pe.position.set(F.x, py, pz); pe.rotation.set(Math.max(0, -Math.sin(f)) * 0.35 * k, l * 0.16, 0);
-      const Q0 = new THREE.Vector3(l * 0.095, QUADRIL + 0.05 - baixa, 0); m.set(Q0, Q0.clone().lerp(F, 0.5).add(new THREE.Vector3(l * p.agacha * 0.1, 0, p.agacha * 0.13)), F.clone().add(new THREE.Vector3(0, 0.02, 0)), 0.06, 0.052);
+      let f = (p.passo + (l > 0 ? 0 : Math.PI)) % (Math.PI * 2); if (f < 0) f += Math.PI * 2; const ps = Math.PI / 11 / 2 / esc; const chao = f > Math.PI / 2 && f < Math.PI * 1.5; const u = chao ? (f - Math.PI / 2) / Math.PI : ((f + Math.PI / 2) % (Math.PI * 2)) / Math.PI; const pz = (chao ? ps * (1 - 2 * u) : -ps * Math.cos(u * Math.PI)) * k, py = chao ? 0 : Math.sin(u * Math.PI) ** 1.2 * 0.085 * k; const ponta = chao ? LISO((u - 0.72) / 0.28) * 0.5 - LISO((0.16 - u) / 0.16) * 0.28 : lerp(0.5, -0.28, LISO(u));
+      const F = new THREE.Vector3(l * (0.105 + p.agacha * 0.05 - 0.025 * k), py + 0.03, pz); pe.position.set(F.x, py + Math.max(0, ponta) * 0.03 * k, pz); pe.rotation.set(ponta * k, l * 0.16 * (1 - k * 0.6), 0);
+      const Q0 = new THREE.Vector3(l * 0.095 - Math.sin(p.passo) * 0.022 * k, QUADRIL + 0.05 - baixa, 0); m.set(Q0, Q0.clone().lerp(F, 0.5).add(new THREE.Vector3(l * p.agacha * 0.1, 0, p.agacha * 0.13 + py * 0.9)), F.clone().add(new THREE.Vector3(0, 0.02, 0)), 0.064, 0.054);
     }
     for (const f of this.vivo) f(t, p);
   }
 }
 
+const SOB: Record<string, string> = {haiku: '#8a3d0c', sonnet: '#2f1756', qwen: '#0f4a45', luna: '#8a5a12', mimo: '#7a2348', glm: '#2c5c22', deepseek: '#1f4a86', minimax: '#5e1a12', noel: '#fffaf2'};
 type Cfg = {braco: string; perna: string; mao: string; pe: string; pele: THREE.Material; boch: Vec};
 const feijao = (m: THREE.Material, larg = 1, prof = 0.9) => torno([[0.001, 0.13], [0.13, 0.145], [0.215, 0.23], [0.228, 0.36], [0.19, 0.5], [0.12, 0.605], [0.075, 0.655], [0.001, 0.67]], m, [0, 0, 0], [0, 0, 0], [larg, 1, prof]);
 const doisOlhos = (b: Boneco, x: number, y: number, z: number, r: number, pele: THREE.Material, sob: string, giro = 0.28) => { for (const l of [1, -1]) { const o = new Olho(l, r, pele, sob, [l * x, y, z], giro); b.olhos.push(o); b.cab.add(o.g); } };
@@ -171,7 +210,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     const L = mat('#f28b3a', {rug: 0.9, chapado: true, relevo: 0.5}), E = mat('#d96f22', {rug: 0.9, chapado: true, relevo: 0.5}), C = mat('#ffb877', {rug: 0.9, chapado: true, relevo: 0.5});
     const vinco = (m: THREE.Mesh) => { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 12), new THREE.LineBasicMaterial({color: '#ffe3c2', transparent: true, opacity: 0.75})); e.scale.setScalar(1.002); m.add(e); return m; };
     const cab = vinco(malha(new THREE.IcosahedronGeometry(0.3, 1), L, [0, 0.27, 0], [0.2, 0.31, 0], [1, 0.98, 0.94])); b.cab.add(cab);
-    for (const [x, h, r, m] of [[0, 0.34, 0, C], [0.09, 0.24, -0.45, L], [-0.09, 0.24, 0.45, E]] as [number, number, number, THREE.Material][]) b.cab.add(vinco(malha(new THREE.ConeGeometry(0.085, h, 4), m, [x, 0.55 + h * 0.18, -0.05], [-0.25, Math.PI / 4, r], [1, 1, 0.35])));
+    for (const [x, h, r, m] of [[0, 0.34, 0, C], [0.09, 0.24, -0.45, L], [-0.09, 0.24, 0.45, E]] as [number, number, number, THREE.Material][]) { const g = grupo(vinco(malha(new THREE.ConeGeometry(0.085, h, 4), m, [0, h * 0.42, 0], [0, Math.PI / 4, 0], [1, 1, 0.35]))); g.position.set(x * 0.8, 0.5, -0.03); g.rotation.set(-0.25, 0, r); b.cab.add(b.mole(g, 1.2, 0.6)); }
     b.tronco.add(vinco(malha(new THREE.CylinderGeometry(0.1, 0.25, 0.42, 6, 1), L, [0, 0.38, 0])), vinco(malha(new THREE.ConeGeometry(0.25, 0.13, 6), E, [0, 0.12, 0], [Math.PI, 0, 0])), vinco(malha(new THREE.ConeGeometry(0.15, 0.3, 3), C, [0, 0.4, 0.13], [0.24, Math.PI, 0], [1, 1, 0.3])));
     b.tronco.add(vinco(malha(new THREE.ConeGeometry(0.16, 0.5, 4), E, [0, 0.34, -0.3], [-1.1, Math.PI / 4, 0], [1, 1, 0.25])));
     const bico = new Bico('#ffd35e', [0, 0.2, 0.25], 0.075, 0.2, 4, true); b.boca = bico; b.cab.add(bico.g);
@@ -193,9 +232,9 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     b.cab.add(esf(0.292, P, [0, 0.28, 0.015], [1, 1, 0.96]));
     b.cab.add(malha(new THREE.SphereGeometry(0.318, 40, 28, 0, Math.PI * 2, 0, Math.PI * 0.44), H, [0, 0.285, -0.028], [-0.34, 0, 0], [1.02, 1.02, 1])); // franja/topo
     b.cab.add(malha(new THREE.SphereGeometry(0.325, 40, 28, Math.PI * 1.0, Math.PI, 0, Math.PI * 0.74), H, [0, 0.275, -0.012], [0, 0, 0], [1.03, 1.04, 0.95])); // nuca
-    for (const l of [1, -1]) b.cab.add(esf(0.12, H, [l * 0.262, 0.14, 0.02], [0.62, 1.35, 1.05], [0, 0, l * 0.12], 24));
+    for (const l of [1, -1]) { const g = grupo(esf(0.12, H, [0, -0.13, 0], [0.62, 1.35, 1.05], [0, 0, 0], 24)); g.position.set(l * 0.272, 0.27, 0.02); g.rotation.z = l * 0.1; b.cab.add(b.mole(g, 0.7)); }
     const boina = grupo(esf(0.27, B, [0, 0, 0], [1.12, 0.42, 1.08]), cil(0.215, 0.225, 0.05, mat('#7a49bf', {rug: 0.9, pano: 0.9}), [0, -0.075, 0]), esf(0.022, B, [0, 0.12, 0]));
-    b.cab.add(noLugar(boina, [0.045, 0.565, -0.03], [-0.16, 0, -0.2]));
+    b.cab.add(b.mole(funde(noLugar(grupo(boina), [0, 0, 0])), 0.28, 0.2)); { const g = b.moles[b.moles.length - 1]; g.o.position.set(0.045, 0.565, -0.03); g.r.set(-0.16, 0, -0.2); }
     const pena = tuboCurvo([[0, 0, 0], [0.05, 0.13, -0.01], [0.13, 0.25, -0.04], [0.25, 0.33, -0.09]], [0.012, 0.05, 0.045, 0.006], mat('#fff7ea', {rug: 0.8}), 26, 10); pena.scale.z = 0.35; b.cab.add(noLugar(pena, [0.2, 0.55, 0.05], [0, 0.2, -0.25], 1.1)); b.soltos.push(pena);
     b.vivo.push((t) => { pena.rotation.z = -0.25 + Math.sin(t * 2.1) * 0.05; });
     b.tronco.add(feijao(J)); for (let i = 0; i < 3; i++) b.tronco.add(esf(0.019, mat('#ffe08a', {rug: 0.3, metal: 0.5}), [0, 0.44 - i * 0.085, 0.2 + i * 0.006 - (i === 0 ? 0.03 : 0)], [1, 1, 0.6], [0, 0, 0], 14));
@@ -231,7 +270,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
   mimo: (b) => {
     const P = mat('#fb93bb', {rug: 0.85, pano: 0.9}), I = mat('#ffd0e0', {rug: 0.8}), C = mat('#3f83e8', {rug: 0.95, pano: 1});
     b.cab.add(esf(0.296, P, [0, 0.27, 0], [1.1, 0.96, 0.97]));
-    for (const l of [1, -1]) { const o = torno([[0.001, 0.26], [0.03, 0.235], [0.075, 0.13], [0.115, 0.0], [0.001, -0.02]], P, [0, 0, 0], [0, 0, 0], [1, 1, 0.5], 28), q = torno([[0.001, 0.2], [0.02, 0.18], [0.05, 0.09], [0.075, 0.0], [0.001, -0.01]], I, [0, 0.01, 0.036], [0, 0, 0], [1, 1, 0.4], 24); b.cab.add(noLugar(grupo(o, q), [l * 0.2, 0.455, -0.01], [0, l * 0.12, -l * 0.3])); for (let k = 0; k < 3; k++) b.cab.add(caps(0.0045, 0.2, mat('#5a2540', {relevo: 0}), [l * 0.315, 0.225 - k * 0.032, 0.16], [0, l * 0.55, Math.PI / 2 + l * (0.16 - k * 0.15)])); }
+    for (const l of [1, -1]) { const o = torno([[0.001, 0.26], [0.03, 0.235], [0.075, 0.13], [0.115, 0.0], [0.001, -0.02]], P, [0, 0, 0], [0, 0, 0], [1, 1, 0.5], 28), q = torno([[0.001, 0.2], [0.02, 0.18], [0.05, 0.09], [0.075, 0.0], [0.001, -0.01]], I, [0, 0.01, 0.036], [0, 0, 0], [1, 1, 0.4], 24); b.cab.add(noLugar(grupo(o, q), [l * 0.2, 0.455, -0.01], [0, l * 0.12, -l * 0.3])); b.mole(b.cab.children[b.cab.children.length - 1], 0.8, 0.5); for (let k = 0; k < 3; k++) b.cab.add(caps(0.0045, 0.2, mat('#5a2540', {relevo: 0}), [l * 0.315, 0.225 - k * 0.032, 0.16], [0, l * 0.55, Math.PI / 2 + l * (0.16 - k * 0.15)])); }
     b.cab.add(esf(0.026, mat('#c43c6e', {rug: 0.35}), [0, 0.232, 0.291], [1.3, 0.85, 0.7], [0, 0, 0], 16));
     b.tronco.add(feijao(P), esf(0.16, I, [0, 0.31, 0.118], [0.92, 1.12, 0.62])); b.tronco.add(toro(0.128, 0.055, C, [0, 0.605, 0], [Math.PI / 2, 0, 0]), caixa(0.1, 0.24, 0.04, C, [0.1, 0.47, 0.168], [-0.18, 0.12, 0.08], 0.018), caixa(0.104, 0.03, 0.042, mat('#cfe2ff', {rug: 0.95}), [0.106, 0.385, 0.187], [-0.18, 0.12, 0.08], 0.012));
     const rabo = new Membro(P); b.corpo.add(rabo.mesh); const pt = esf(0.036, I, [0, 0, 0], [1, 1, 1], [0, 0, 0], 16); b.corpo.add(pt); b.vivo.push((t) => { const w = Math.sin(t * 1.7) * 0.14; const F = new THREE.Vector3(0.26 + w * 0.6, 0.66, -0.3); rabo.set(new THREE.Vector3(0, 0.24, -0.18), new THREE.Vector3(0.34 - w, 0.16, -0.42), F, 0.042, 0.034); pt.position.copy(F); });
@@ -242,7 +281,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
   glm: (b) => {
     const P = mat('#62b34d', {rug: 0.9, pano: 0.8}), E = mat('#3f8232', {rug: 0.9, pano: 0.8}), C = mat('#eaf7c9', {rug: 0.85}), A = mat('#8a5a2c', {rug: 0.4, verniz: 0.5});
     b.cab.add(esf(0.3, P, [0, 0.265, 0], [1.1, 0.95, 0.94]));
-    for (const l of [1, -1]) { b.cab.add(noLugar(torno([[0.001, 0.2], [0.022, 0.17], [0.065, 0.06], [0.1, -0.03], [0.001, -0.05]], E, [0, 0, 0], [0, 0, 0], [1, 1, 0.6], 24), [l * 0.215, 0.47, 0], [0, 0, -l * 0.42])); b.cab.add(esf(0.13, C, [l * 0.122, 0.3, 0.176], [1, 1.02, 0.4], [0, l * 0.3, 0], 28), toro(0.125, 0.0165, A, [l * 0.126, 0.302, 0.262], [0, l * 0.26, 0])); }
+    for (const l of [1, -1]) { b.cab.add(noLugar(torno([[0.001, 0.2], [0.022, 0.17], [0.065, 0.06], [0.1, -0.03], [0.001, -0.05]], E, [0, 0, 0], [0, 0, 0], [1, 1, 0.6], 24), [l * 0.215, 0.47, 0], [0, 0, -l * 0.42])); b.mole(b.cab.children[b.cab.children.length - 1], 0.8, 0.5); b.cab.add(esf(0.13, C, [l * 0.122, 0.3, 0.176], [1, 1.02, 0.4], [0, l * 0.3, 0], 28), toro(0.125, 0.0165, A, [l * 0.126, 0.302, 0.262], [0, l * 0.26, 0])); }
     b.cab.add(caps(0.011, 0.03, A, [0, 0.315, 0.292], [0, 0, Math.PI / 2]));
     b.tronco.add(feijao(P, 1.1, 1), esf(0.165, C, [0, 0.33, 0.128], [0.98, 1.12, 0.68])); for (let l = 0; l < 3; l++) for (let i = -1 - (l % 2 ? 0 : 0); i <= 1; i++) { const x = (i + (l % 2 ? 0.5 : 0)) * 0.085; if (Math.abs(x) > 0.11) continue; b.tronco.add(toro(0.034, 0.0075, mat('#a7cf7d', {rug: 0.9}), [x, 0.43 - l * 0.075, 0.226 + (l === 1 ? 0.014 : 0) - Math.abs(x) * 0.3], [0, 0, Math.PI], Math.PI)); }
     const bico = new Bico('#ffae3b', [0, 0.232, 0.26], 0.052, 0.13); b.boca = bico; b.cab.add(bico.g);
@@ -268,7 +307,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     const P = mat('#ea5a34', {rug: 0.85, pano: 0.8}), W = mat('#fff3e6', {rug: 0.85, pano: 0.5}), J = mat('#c62f34', {rug: 0.85, pano: 0.9}), K = mat('#221a2c', {rug: 0.55, pano: 0.6});
     b.cab.add(esf(0.29, P, [0, 0.27, 0], [1.08, 0.96, 0.96])); for (const l of [1, -1]) b.cab.add(esf(0.15, W, [l * 0.145, 0.175, 0.13], [1.02, 0.86, 0.94], [0, 0, -l * 0.2], 28));
     b.cab.add(noLugar(torno([[0.001, 0.215], [0.03, 0.2], [0.075, 0.11], [0.125, 0.0], [0.001, -0.02]], W, [0, 0, 0], [0, 0, 0], [1, 1, 0.82], 32), [0, 0.198, 0.2], [Math.PI / 2 + 0.06, 0, 0]), esf(0.036, PRETO(), [0, 0.212, 0.408], [1.15, 0.9, 0.9], [0, 0, 0], 18));
-    for (const l of [1, -1]) b.cab.add(noLugar(grupo(torno([[0.001, 0.25], [0.025, 0.225], [0.07, 0.12], [0.105, 0], [0.001, -0.02]], P, [0, 0, 0], [0, 0, 0], [1, 1, 0.5], 24), torno([[0.001, 0.19], [0.018, 0.17], [0.045, 0.09], [0.065, 0], [0.001, -0.01]], K, [0, 0.012, 0.034], [0, 0, 0], [1, 1, 0.4], 20)), [l * 0.225, 0.42, -0.01], [0, l * 0.15, -l * 0.42]));
+    for (const l of [1, -1]) b.cab.add(noLugar(grupo(torno([[0.001, 0.25], [0.025, 0.225], [0.07, 0.12], [0.105, 0], [0.001, -0.02]], P, [0, 0, 0], [0, 0, 0], [1, 1, 0.5], 24), torno([[0.001, 0.19], [0.018, 0.17], [0.045, 0.09], [0.065, 0], [0.001, -0.01]], K, [0, 0.012, 0.034], [0, 0, 0], [1, 1, 0.4], 20)), [l * 0.225, 0.42, -0.01], [0, l * 0.15, -l * 0.42])); for (const l of [1, 2]) b.mole(b.cab.children[b.cab.children.length - l], 0.8, 0.5);
     const cart = grupo(cil(0.155, 0.145, 0.27, K, [0, 0.15, 0]), cil(0.255, 0.255, 0.022, K, [0, 0.015, 0]), cil(0.151, 0.15, 0.062, mat('#f3b92f', {rug: 0.6, pano: 0.6}), [0, 0.062, 0])); b.cab.add(noLugar(cart, [0.02, 0.51, -0.015], [-0.1, 0, -0.1]));
     b.tronco.add(feijao(J, 1.02, 0.95), esf(0.13, W, [0, 0.4, 0.105], [0.72, 1.35, 0.55]), esf(0.026, K, [0, 0.555, 0.17], [1, 1, 0.8], [0, 0, 0], 14)); for (const l of [1, -1]) b.tronco.add(noLugar(malha(new THREE.ConeGeometry(0.046, 0.085, 20), K), [l * 0.052, 0.555, 0.165], [0, 0, l * Math.PI / 2], [1, 1, 0.6]), esf(0.017, mat('#f3b92f', {rug: 0.3, metal: 0.6}), [l * 0.115, 0.34, 0.182], [1, 1, 0.6], [0, 0, 0], 12));
     const rabo = grupo(tuboCurvo([[0, 0, 0], [0.12, 0.02, -0.16], [0.27, 0.16, -0.24], [0.32, 0.34, -0.22]], [0.04, 0.09, 0.125, 0.09], P, 30, 18), tuboCurvo([[0.318, 0.32, -0.222], [0.325, 0.42, -0.21], [0.31, 0.52, -0.18]], [0.094, 0.066, 0.012], W, 16, 18)); b.corpo.add(noLugar(rabo, [0, 0.2, -0.16])); b.vivo.push((t) => { rabo.rotation.y = Math.sin(t * 1.5) * 0.2; rabo.rotation.z = Math.sin(t * 1.1) * 0.06; });

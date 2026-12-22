@@ -110,6 +110,17 @@ export class Membro {
     g.setAttribute('position', this.pos); g.setAttribute('normal', this.nor); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     this.mesh = pronta(g, m); this.mesh.frustumCulled = false;
   }
+  /** ombro, cotovelo e mão: dois trechos retos com a dobra arredondada; o eixo da dobra vem de fora, então o braço nunca torce */
+  dobra(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, eixo: THREE.Vector3, r0: number, r1: number, r2: number) {
+    const {N, M} = this; const P = new THREE.Vector3(), T = new THREE.Vector3(), Q = new THREE.Vector3(), d = new THREE.Vector3(); const u1 = new THREE.Vector3().subVectors(b, a), u2 = new THREE.Vector3().subVectors(c, b); const l1 = u1.length() || 1e-6, l2 = u2.length() || 1e-6; u1.divideScalar(l1); u2.divideScalar(l2);
+    const f = Math.min(l1, l2) * 0.72; const p1 = b.clone().addScaledVector(u1, -f), p2 = b.clone().addScaledVector(u2, f);
+    for (let i = 0; i <= N; i++) {
+      const u = i / N; if (u < 0.25) { P.lerpVectors(a, p1, u / 0.25); T.copy(u1); } else if (u > 0.75) { P.lerpVectors(p2, c, (u - 0.75) / 0.25); T.copy(u2); } else { const k = (u - 0.25) / 0.5, w = 1 - k; P.set(0, 0, 0).addScaledVector(p1, w * w).addScaledVector(b, 2 * w * k).addScaledVector(p2, k * k); T.set(0, 0, 0).addScaledVector(u1, w).addScaledVector(u2, k).normalize(); }
+      Q.crossVectors(eixo, T).normalize(); const r = u < 0.5 ? lerp(r0, r1, u * 2) : lerp(r1, r2, u * 2 - 1);
+      for (let j = 0; j <= M; j++) { const g = (j / M) * Math.PI * 2; d.set(0, 0, 0).addScaledVector(eixo, Math.cos(g)).addScaledVector(Q, Math.sin(g)); const k = i * (M + 1) + j; this.pos.setXYZ(k, P.x + d.x * r, P.y + d.y * r, P.z + d.z * r); this.nor.setXYZ(k, d.x, d.y, d.z); }
+    }
+    this.pos.needsUpdate = this.nor.needsUpdate = true;
+  }
   set(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, r0: number, r1: number) {
     const {N, M} = this; const P = new THREE.Vector3(), T = new THREE.Vector3(), B = new THREE.Vector3(), Q = new THREE.Vector3(), ref = new THREE.Vector3(), d = new THREE.Vector3();
     ref.crossVectors(new THREE.Vector3().subVectors(b, a), new THREE.Vector3().subVectors(c, b)); if (ref.lengthSq() < 1e-8) ref.set(0.01, 0.02, 1); ref.normalize();
