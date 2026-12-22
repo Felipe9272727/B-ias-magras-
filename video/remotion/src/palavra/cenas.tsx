@@ -13,6 +13,11 @@ export const ordemDe = (v: Visual) => (v.ordem && v.ordem.length ? v.ordem : IDS
 const ativo = (o: Over, t: number) => t >= o.at && t < o.at + o.dur;
 const ehImp = (v: Visual, id: string) => v.impostora === 'todas' || v.impostora === id;
 
+// força do balanço de quem fala: entra e sai em 7 quadros, sem tranco
+export const forcaDe = (c: Cena, id: string, t: number) => {
+  const o = c.over.find((x) => ['fala', 'dica'].includes(x.tipo) && x.ia === id && ativo(x, t));
+  return o ? suave(Math.min((t - o.at) / 7, (o.at + o.dur - 12 - t) / 7)) : 1;
+};
 export const estadoDe = (c: Cena, id: string, t: number): Estado => {
   const fala = c.over.find((o) => ['fala', 'dica'].includes(o.tipo) && o.ia === id && ativo(o, t));
   if (fala && t < fala.at + fala.dur - 12) return 'falando';
@@ -55,27 +60,52 @@ const Bilhete: React.FC<{x: number; y: number; texto: string; ia: string; k: num
 
 // ---------------------------------------------------------------- câmera
 export type Cam = {x: number; y: number; z: number};
-const camAlvo = (c: Cena, t: number, i: number): Cam => {
-  const q = quemFala(c, t);
-  const v = c.visual;
-  const der = {x: Math.sin(t / 95 + i) * 10, y: Math.cos(t / 120 + i * 2) * 7, z: 1.0 + 0.035 * suave(t / Math.max(60, c.dur))};
-  if (!q) return {x: 960 + der.x, y: 540 + der.y, z: der.z};
-  const k = ordemDe(v).indexOf(q);
-  const r2 = c.over.some((o) => o.tipo === 'dica' && o.rodada === 2 && ativo(o, t));
-  return {x: slotX(k) + der.x, y: (r2 ? 630 : 580) + der.y, z: 1.5 + (der.z - 1) * 1.6};
+// Trechos de foco da cena: quem a câmera olha em cada intervalo [de, ate). Buraco curto entre duas falas segura o foco.
+type Trecho = {de: number; ate: number; q: string | null; r2: boolean};
+const memo = new WeakMap<Cena, Trecho[]>();
+export const trechos = (c: Cena): Trecho[] => {
+  const pronto = memo.get(c);
+  if (pronto) return pronto;
+  const cortes = [...new Set([0, c.dur, ...c.over.flatMap((o) => [o.at, o.at + o.dur])])].filter((x) => x >= 0 && x <= c.dur).sort((x, y) => x - y);
+  let ts: Trecho[] = [];
+  for (let k = 0; k + 1 < cortes.length; k++) {
+    const m = (cortes[k] + cortes[k + 1]) / 2;
+    const r2 = c.over.some((o) => o.tipo === 'dica' && o.rodada === 2 && ativo(o, m));
+    ts.push({de: cortes[k], ate: cortes[k + 1], q: quemFala(c, m), r2});
+  }
+  const junta = () => { ts = ts.reduce<Trecho[]>((r, x) => { const u = r[r.length - 1]; if (u && u.q === x.q && u.r2 === x.r2) u.ate = x.ate; else r.push({...x}); return r; }, []); };
+  junta();
+  ts.forEach((x, k) => { if (!x.q && k > 0 && k + 1 < ts.length && x.ate - x.de < 24) { x.q = ts[k - 1].q; x.r2 = ts[k - 1].r2; } });
+  junta();
+  memo.set(c, ts);
+  return ts;
+};
+// peso contínuo de cada trecho no instante t (somam 1): janela suave de `jan` quadros, adiantada em `adi`. Sem amostras = sem degraus.
+const passa = (x: number) => { const k = clamp(x + 0.5); return k * k * k * (k * (k * 6 - 15) + 10); };
+export const pesos = (c: Cena, t: number, jan: number, adi: number) => {
+  const ts = trechos(c); const u = t + adi;
+  return ts.map((x, k) => ({x, w: (k === ts.length - 1 ? 1 : passa((x.ate - u) / jan)) - (k === 0 ? 0 : passa((x.de - u) / jan))})).filter((p) => p.w > 0);
+};
+// 0..1: quanto o foco está em cada personagem (luz, fundo e tamanho entram e saem junto com a câmera)
+export const focoEm = (c: Cena, t: number) => {
+  const r: Record<string, number> = {};
+  pesos(c, t, 16, 4).forEach(({x, w}) => { if (x.q) r[x.q] = (r[x.q] ?? 0) + w; });
+  return r;
 };
 export const camera = (c: Cena, t: number, i: number): Cam => {
-  if (c.visual.tipo !== 'mesa') return {x: 960 + Math.sin(t / 90 + i) * 12, y: 540 + Math.cos(t / 110 + i) * 7, z: 1.005 + 0.035 * suave(t / Math.max(60, c.dur))};
-  // média com janela suave: a câmera voa entre os alvos, nunca pula
-  let sx = 0; let sy = 0; let sz = 0; let sw = 0;
-  for (let d = -14; d <= 14; d += 2) {
-    const w = Math.exp(-(d * d) / 90);
-    const a = camAlvo(c, clamp(t + d + 5, 0, c.dur - 1), i);
-    sx += a.x * w; sy += a.y * w; sz += a.z * w; sw += w;
-  }
-  const z = sz / sw;
-  const mx = W / 2 / z; const my = H / 2 / z;
-  return {z, x: clamp(sx / sw, mx - 30, W - mx + 30), y: clamp(sy / sw, my - 20, H - my + 20)};
+  const av = suave(t / Math.max(60, c.dur));
+  if (c.visual.tipo !== 'mesa') return {x: 960 + Math.sin(t / 90 + i) * 12, y: 540 + Math.cos(t / 110 + i) * 7, z: 1.005 + 0.035 * av};
+  let x = 0; let y = 0; let z = 0;
+  const ordem = ordemDe(c.visual);
+  pesos(c, t, 38, 6).forEach(({x: tr, w}) => {
+    const zz = tr.q ? 1.5 + 0.056 * av : 1 + 0.035 * av;
+    const mx = W / 2 / zz; const my = H / 2 / zz;
+    // o limite da borda vale no alvo (antes da mistura), para a viagem não bater na parede no meio do caminho
+    x += w * clamp(tr.q ? slotX(ordem.indexOf(tr.q)) : 960, mx - 20, W - mx + 20);
+    y += w * clamp(tr.q ? (tr.r2 ? 630 : 580) : 540, my - 13, H - my + 13);
+    z += w * zz;
+  });
+  return {x: x + Math.sin(t / 95 + i) * 10, y: y + Math.cos(t / 120 + i * 2) * 7, z};
 };
 export const naTela = (cam: Cam, x: number, y: number) => ({x: (x - cam.x) * cam.z + W / 2, y: (y - cam.y) * cam.z + H / 2});
 const ComCam: React.FC<{cam: Cam; children: React.ReactNode}> = ({cam, children}) => <g transform={`translate(${W / 2} ${H / 2}) scale(${cam.z}) translate(${-cam.x} ${-cam.y})`}>{children}</g>;
@@ -95,16 +125,17 @@ export const MesaView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}) =
   const v = c.visual;
   const ordem = ordemDe(v);
   const cam = camera(c, t, i);
-  const q = quemFala(c, t);
-  const xq = q ? slotX(ordem.indexOf(q)) : 960;
+  const foco = focoEm(c, t);
+  const tot = clamp(Object.values(foco).reduce((s, w) => s + w, 0));
+  const xq = tot > 0 ? Object.entries(foco).reduce((s, [id, w]) => s + slotX(ordem.indexOf(id)) * w, 0) / tot : 960;
   const novas = c.over.filter((o) => o.tipo === 'dica');
   return (
     <ComCam cam={cam}>
-      <Fundo cenario={v.cenario ?? 'VAZIO'} t={t} escuro={q ? 0.16 * suave(prog(t, 0, 10)) : 0.05} />
-      {q && <Holofote x={xq} />}
+      <Fundo cenario={v.cenario ?? 'VAZIO'} t={t} escuro={0.05 + 0.11 * tot} />
+      {Object.entries(foco).map(([id, w]) => <g key={id} opacity={w}><Holofote x={slotX(ordem.indexOf(id))} /></g>)}
       {ordem.map((id, k) => {
-        const olhar = q && q !== id ? clamp((xq - slotX(k)) / 420, -1, 1) : 0;
-        return <g key={id} transform={`translate(${slotX(k)} ${BASE + 8}) scale(${0.86 * (q === id ? 1.06 : 1)})`}><Boneco id={id} t={t + k * 13} estado={estadoDe(c, id, t)} olhar={olhar} cinza={v.fora === id} /></g>;
+        const olhar = clamp((xq - slotX(k)) / 420, -1, 1) * clamp(tot - (foco[id] ?? 0));
+        return <g key={id} transform={`translate(${slotX(k)} ${BASE + 8}) scale(${0.86 * (1 + 0.06 * (foco[id] ?? 0))})`}><Boneco id={id} t={t + k * 13} estado={estadoDe(c, id, t)} forca={forcaDe(c, id, t)} olhar={olhar} cinza={v.fora === id} /></g>;
       })}
       <Cortina t={t} abre={abertura(v, t, c.dur)} />
       <Mesa y={BASE} />
@@ -130,7 +161,7 @@ export const CloseView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}) 
     <ComCam cam={camera(c, t, i)}>
       <g transform="translate(-480 -330) scale(1.5)"><Fundo cenario={v.cenario ?? 'VAZIO'} t={t} escuro={0.3} /></g>
       <Holofote x={500} />
-      <g transform="translate(500 905) scale(1.78)"><Boneco id={id} t={t} estado={estadoDe(c, id, t)} olhar={0.5} /></g>
+      <g transform="translate(500 905) scale(1.78)"><Boneco id={id} t={t} estado={estadoDe(c, id, t)} forca={forcaDe(c, id, t)} olhar={0.5} /></g>
       <Mesa y={890} />
       <Carta x={500} y={870} s={1.32} id={id} palavra={palavraDe(v, id)} t={t} rot={-3} diferente={!!v.cartas && id in v.cartas} />
       {imp && <g transform={`translate(1000 ${-6})`} />}
@@ -140,15 +171,15 @@ export const CloseView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}) 
 export const DueloView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i}) => {
   const v = c.visual;
   const A = v.a ?? 'mimo'; const B = v.b ?? 'glm';
-  const q = quemFala(c, t);
+  const foco = focoEm(c, t);
   return (
     <ComCam cam={camera(c, t, i)}>
       <g transform="translate(-480 -330) scale(1.5)"><Fundo cenario={v.cenario ?? 'VAZIO'} t={t} escuro={0.34} /></g>
       <path d="M975 -40L925 260L1000 470L930 720L970 1100" stroke={CREME} strokeWidth={14} fill="none" strokeLinejoin="round" opacity={0.75} />
       {[[A, 400, 1], [B, 1520, -1]].map(([id, x, l]) => (
         <g key={x as number}>
-          {q === id && <Holofote x={x as number} />}
-          <g transform={`translate(${(x as number) + (q === id ? (l as number) * 26 : 0)} 905) scale(1.55)`}><Boneco id={id as string} t={t + (l as number) * 20} estado={estadoDe(c, id as string, t)} olhar={l as number} /></g>
+          {(foco[id as string] ?? 0) > 0 && <g opacity={foco[id as string]}><Holofote x={x as number} /></g>}
+          <g transform={`translate(${(x as number) + (foco[id as string] ?? 0) * (l as number) * 26} 905) scale(1.55)`}><Boneco id={id as string} t={t + (l as number) * 20} estado={estadoDe(c, id as string, t)} forca={forcaDe(c, id as string, t)} olhar={l as number} /></g>
         </g>
       ))}
       <Mesa y={890} />
@@ -209,7 +240,7 @@ export const CabecaView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i})
     <ComCam cam={camera(c, t, i)}>
       <rect x={-80} y={-80} width={2100} height={1260} fill={escurece(cor(id), 0.55)} />
       {Array.from({length: 16}, (_, k) => <path key={k} d="M960 560L2700 420L2700 700z" fill={escurece(cor(id), 0.44)} transform={`rotate(${k * 22.5 + t * 0.12} 480 640)`} />)}
-      <g transform="translate(430 960) scale(2.05)"><Boneco id={id} t={t} estado={estadoDe(c, id, t)} olhar={0.8} /></g>
+      <g transform="translate(430 960) scale(2.05)"><Boneco id={id} t={t} estado={estadoDe(c, id, t)} forca={forcaDe(c, id, t)} olhar={0.8} /></g>
       <Papel d={rasgadoD(860, 176, 960, 820, 5)} cor="#fff4df" borda={0} sombra={14} />
       <Txt x={1340} y={246} tam={56} fonte={TITULO} cor="#c92f26">DENTRO DA CABEÇA DA IMPOSTORA</Txt>
       {ps.map((p, k) => {
@@ -333,7 +364,7 @@ export const CartasView: React.FC<{c: Cena; t: number; i: number}> = ({c, t, i})
         const x = 270 + (k % 4) * 460; const y = 300 + Math.floor(k / 4) * 500;
         return (
           <g key={id}>
-            <g transform={`translate(${x} ${y + 26}) scale(0.72)`}><Boneco id={id} t={t + k * 8} estado={estadoDe(c, id, t)} /></g>
+            <g transform={`translate(${x} ${y + 26}) scale(0.72)`}><Boneco id={id} t={t + k * 8} estado={estadoDe(c, id, t)} forca={forcaDe(c, id, t)} /></g>
             <g transform={`translate(${x} ${y + 118}) rotate(${(rnd(k * 2.2) - 0.5) * 5}) scale(${Math.max(0.03, sx)} 1)`}>
               <Papel d={recorteD(-186, -102, 372, 214, k + 4, 6)} cor={frente ? '#ffdfd6' : cor(id)} borda={7} sombra={11} bordaCor={frente ? '#e0483e' : CREME} />
               {frente ? <g><Txt x={0} y={-36} tam={40} peso={800}>VOCÊ É A</Txt><Txt x={0} y={42} tam={82} fonte={TITULO} cor="#c92f26">IMPOSTORA</Txt><Txt x={0} y={88} tam={34} fonte={TITULO} cor={escurece(cor(id), 0.25)}>{nome(id)}</Txt></g>

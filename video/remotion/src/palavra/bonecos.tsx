@@ -227,12 +227,12 @@ const Minimax: React.FC<P> = (p) => (
 
 const MAPA: Record<string, React.FC<P>> = {haiku: Haiku, sonnet: Sonnet, qwen: Qwen, luna: Luna, mimo: Mimo, glm: Glm, deepseek: Deepseek, minimax: Minimax};
 
-export const Boneco: React.FC<{id: string; t: number; estado?: Estado; olhar?: number; cinza?: boolean}> = ({id, t, estado = 'normal', olhar = 0, cinza}) => {
+export const Boneco: React.FC<{id: string; t: number; estado?: Estado; olhar?: number; cinza?: boolean; forca?: number}> = ({id, t, estado = 'normal', olhar = 0, cinza, forca = 1}) => {
   const C = MAPA[id] ?? Haiku;
   const s = IDS.indexOf(id) + 1;
   const resp = Math.sin(t / 21 + s * 1.7);
-  const gir = Math.sin(t / 47 + s * 2.3) * 1.6 + (estado === 'falando' ? Math.sin(t / 6.5 + s) * 2.6 : estado === 'rindo' ? Math.sin(t / 2.6) * 3 : estado === 'suando' ? Math.sin(t / 1.7) * 0.7 : estado === 'bravo' ? Math.sin(t / 2.2) * 0.9 : 0);
-  const pulo = estado === 'falando' ? Math.abs(Math.sin(t / 6.5 + s)) * 9 : estado === 'rindo' ? Math.abs(Math.sin(t / 4)) * 14 : estado === 'susto' ? 10 : 0;
+  const gir = Math.sin(t / 47 + s * 2.3) * 1.6 + (estado === 'falando' ? Math.sin(t / 6.5 + s) * 2.6 * forca : estado === 'rindo' ? Math.sin(t / 2.6) * 3 : estado === 'suando' ? Math.sin(t / 1.7) * 0.7 : estado === 'bravo' ? Math.sin(t / 2.2) * 0.9 : 0);
+  const pulo = estado === 'falando' ? Math.abs(Math.sin(t / 6.5 + s)) * 9 * forca : estado === 'rindo' ? Math.abs(Math.sin(t / 4)) * 14 : estado === 'susto' ? 10 : 0;
   return (
     <g transform={`translate(0 ${-pulo}) rotate(${gir}) scale(${1 + resp * 0.006} ${1 + resp * 0.014})`} opacity={cinza ? 0.55 : 1}>
       <rect x={-6} y={0} width={12} height={150} fill="#c9a06a" />
