@@ -8,8 +8,8 @@ export const CORES: Record<string, string> = {haiku: '#f08a3c', sonnet: '#9b6bd6
 export const NOMES: Record<string, string> = {haiku: 'Haiku', sonnet: 'Sonnet', qwen: 'Qwen', luna: 'Luna', mimo: 'MiMo', glm: 'GLM', deepseek: 'DeepSeek', minimax: 'MiniMax', felipe: 'Felipe'};
 
 // ---------------------------------------------------------------- expressão do rosto (tudo número, para dar para misturar)
-export type Rosto = {ps: number; pi: number; sh: number; sa: number; sd: number; pup: number; abre: number; larg: number; curva: number; dente: number; boch: number; suor: number; pisc: number};
-const R0: Rosto = {ps: 0.14, pi: 0, sh: 0, sa: 0, sd: 0, pup: 1, abre: 0, larg: 0.5, curva: 0.45, dente: 0, boch: 0, suor: 0, pisc: 0};
+export type Rosto = {ps: number; pi: number; sh: number; sa: number; sd: number; pup: number; abre: number; larg: number; curva: number; dente: number; boch: number; suor: number; pisc: number; choro: number};
+const R0: Rosto = {ps: 0.14, pi: 0, sh: 0, sa: 0, sd: 0, pup: 1, abre: 0, larg: 0.5, curva: 0.45, dente: 0, boch: 0, suor: 0, pisc: 0, choro: 0};
 export const CARAS: Record<string, Rosto> = {
   normal: R0,
   feliz: {...R0, pi: 0.3, sh: 0.35, larg: 0.72, curva: 0.9, abre: 0.18},
@@ -24,6 +24,7 @@ export const CARAS: Record<string, Rosto> = {
   emocao: {...R0, ps: 0.12, pi: 0.24, sh: 0.4, sa: 0.7, larg: 0.5, curva: 0.75, pup: 1.18},
   tedio: {...R0, ps: 0.52, pi: 0.1, larg: 0.36, curva: -0.15},
   dorme: {...R0, ps: 1, larg: 0.3, curva: 0.2},
+  choro: {...R0, ps: 0.3, pi: 0.3, sh: 0.5, sa: 1, larg: 0.62, curva: -0.5, abre: 0.36, pup: 1.12, choro: 1},
 };
 export const mistura = (a: Rosto, b: Rosto, k: number) => { const r = {} as Rosto; for (const c of Object.keys(a) as (keyof Rosto)[]) r[c] = lerp(a[c], b[c], k); return r; };
 
@@ -67,7 +68,7 @@ export class Olho {
 class Boca {
   cv = document.createElement('canvas'); tex: THREE.CanvasTexture; mesh: THREE.Mesh; ultimo = '';
   constructor(raio: number, esc: Vec, centro: Vec, alt: number, tam = 1, public tinta = '#2a1626') {
-    this.cv.width = 320; this.cv.height = 256; this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
+    this.cv.width = 640; this.cv.height = 512; this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
     const lar = 1.5 * tam, h = 1.2 * tam; // aberturas em radianos sobre a esfera do rosto
     const g = new THREE.SphereGeometry(raio * 1.006, 28, 22, Math.PI / 2 - lar / 2, lar, Math.PI / 2 + alt - h / 2, h);
     const p = g.attributes.uv; for (let i = 0; i < p.count; i++) p.setX(i, 1 - p.getX(i));
@@ -77,7 +78,7 @@ class Boca {
   desenha(f: Rosto, fala: number) {
     const abre = clamp(Math.max(f.abre, fala * 0.95)), larg = f.larg - fala * 0.1 + (f.abre > 0.6 ? 0 : fala * 0.08), curva = f.curva;
     const k = [abre, larg, curva, f.dente].map((x) => x.toFixed(2)).join(); if (k === this.ultimo) return; this.ultimo = k;
-    const x = this.cv.getContext('2d')!; x.clearRect(0, 0, 320, 256); x.lineCap = x.lineJoin = 'round';
+    const x = this.cv.getContext('2d')!; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 320, 256); x.lineCap = x.lineJoin = 'round';
     const L = 26 + larg * 104, cx = 160, cy = 112, c = curva * (18 + larg * 26);
     if (abre < 0.07) { x.strokeStyle = this.tinta; x.lineWidth = 13; x.beginPath(); x.moveTo(cx - L, cy - c * 0.55); x.quadraticCurveTo(cx, cy + c * 1.25, cx + L, cy - c * 0.55); x.stroke(); }
     else {
@@ -162,7 +163,7 @@ export class Boneco {
     this.boca.desenha(p.rosto, p.fala);
     for (const b of this.boch) b.scale.setScalar(Math.max(0.001, p.rosto.boch * (1 + Math.sin(t * 9 + s) * 0.05 * p.rosto.boch)));
     for (const m of this.moles) m.o.rotation.set(m.r.x - (p.arrX ?? 0) * m.f * 1.1 - (p.arrY ?? 0) * m.y, m.r.y, m.r.z + (p.arrZ ?? 0) * m.f * 1.1 + Math.sin(t * 1.3 + s + m.f) * 0.012 * m.f);
-    this.gotas.forEach((g, i) => { const u = (t * 0.55 + i * 0.37 + s) % 1; g.visible = p.rosto.suor > 0.4; g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); const q = Math.sin(u * Math.PI); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); });
+    this.gotas.forEach((g, i) => { const ch = p.rosto.choro > 0.4 && this.olhos.length > 0, u = (t * (ch ? 0.85 : 0.55) + i * 0.37 + s) % 1, q = Math.sin(u * Math.PI); g.visible = p.rosto.suor > 0.4 || ch; if (ch) { const o = this.olhos[i % this.olhos.length], e = o.g.position, [cx, cy, cz, rx, ry, rz] = CRANIO[this.id] ?? CRANIO.mimo, x = e.x + Math.sign(e.x) * (i > 1 ? 0.035 : -0.005), y = e.y - o.r * 1.0 - u * 0.17; g.position.set(x, y, cz + rz * Math.sqrt(Math.max(0.05, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)) + 0.014); g.scale.set(1.05 * q, 1.8 * q, 0.8 * q); } else { g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); } });
     // ---- braços: mão no alvo (perto do corpo ou num ponto da sala), cotovelo resolvido, sem atravessar cabeça, tronco nem mesa
     this.raiz.updateMatrix(); this.tomba.updateMatrix(); this.corpo.updateMatrix(); const X = new THREE.Matrix4().multiplyMatrices(this.raiz.matrix, this.tomba.matrix).multiply(this.corpo.matrix), Xi = X.clone().invert(); const esc = this.escala * (p.tam ?? 1);
     const lo = this.larguraOmbro, rb = this.rBraco; for (const [o, l] of this.ombros) o.position.set(l * lo, this.ombroY, 0); const LISO = (x: number) => { const q = clamp(x); return q * q * (3 - 2 * q); };

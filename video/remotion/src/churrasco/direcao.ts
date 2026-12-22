@@ -21,6 +21,8 @@ export type Olhavel = string | Vec | ((t: number) => Vec);
 const TETO: Record<string, number> = {luna: 0.96}; const ASSENTO = 0.2;
 /** mãos de quem está sentado: na ponta do braço da cadeira, sem tapar o crachá */
 export const COLO: Vec = [0.272, 0.415, 0.2];
+/** quanto o focinho, o bico ou o nariz sai do meio da cabeça */
+const FOCINHO: Record<string, number> = {minimax: 0.52, qwen: 0.42, haiku: 0.44, glm: 0.42, felipe: 0.38, mimo: 0.36};
 /** cara de descanso de cada um */
 export const SOSSEGO: Record<string, string> = {haiku: 'feliz', sonnet: 'safado', qwen: 'normal', luna: 'normal', mimo: 'feliz', glm: 'tedio', deepseek: 'normal', minimax: 'desconfiado', felipe: 'normal'};
 
@@ -51,7 +53,7 @@ export class AtorD {
   pega(t: number, l: 'E' | 'D', p: Valor, d = 0.5, e: Curva = 'suave') { (l === 'E' ? this.mE : this.mD).poe(t, p, true, d, e); return this; }
   /** aponta de verdade: braço esticado no tamanho certo, dedo na direção do alvo e o corpo vira junto. Devolve o ator */
   aponta(t: number, alvo: Olhavel, o: {l?: 'E' | 'D'; d?: number; ate?: number; vira?: number; sacode?: number} = {}) {
-    const D = this.D, {l = 'E', d = 0.32, ate = t + 60, vira = 0.55, sacode = 1} = o; const P = (tt: number): Vec => (typeof alvo === 'string' ? D.ponto(alvo, tt, this) : typeof alvo === 'function' ? alvo(tt) : alvo); const L = l === 'E' ? 1 : -1;
+    const D = this.D, {l = 'E', d = 0.32, ate = t + 60, vira = 0.55, sacode = 1} = o; const P = (tt: number): Vec => { const h = typeof alvo === 'string' ? D.ponto(alvo, tt, this) : typeof alvo === 'function' ? alvo(tt) : alvo; const v = typeof alvo === 'string' ? D.A[alvo] : undefined; if (!v) return h; const b = v.base(tt), eu = this.base(tt), k = suave((1.3 - Math.hypot(b.x - eu.x, b.z - eu.z)) / 0.35); return k > 0 ? [h[0] + Math.sin(b.giro) * 0.36 * k, h[1] - 0.27 * k, h[2] + Math.cos(b.giro) * 0.36 * k] : h; }; const L = l === 'E' ? 1 : -1;
     this.pega(t, l, (tt) => { const om = this.no(tt, [L * 0.2, 0.56, 0]), h = P(tt); const v = [h[0] - om[0], h[1] - 0.06 - om[1], h[2] - om[2]], m = Math.hypot(...v) || 1; const s = 0.53 * this.escala + Math.sin((tt - t) * 9) * 0.022 * sacode; return [0, 1, 2].map((i) => om[i] + (v[i] / m) * s); }, d, 'mola'); (l === 'E' ? this.dedoE : this.dedoD).poe(t, 1, 0.16);
     if (vira > 0) this.extra(t - 0.12, ate + 0.45, (s, p, tt) => { const h = P(tt); const yaw = angulo(Math.atan2(h[0] - p.x, h[2] - p.z) - p.giro); const k = suave(s / 0.36) * suave((ate + 0.45 - tt) / 0.45); p.giro += clamp(yaw * 0.6 - L * 0.12, -vira, vira) * k; p.frente += 0.1 * k; });
     return this;
@@ -97,6 +99,7 @@ export class AtorD {
     let ax = 0, az = 0, ay = 0; const mede = (tt: number) => { const q = this.base(tt), o = this.olhar.em(tt, mira); return [q.giro + giroCab(o[0]) * w, q.frente - o[1] * 0.4 * w + q.cp, q.lado + q.cr, q.y + q.pula - q.agacha * 0.16, q.x * Math.cos(b.giro) - q.z * Math.sin(b.giro), q.x * Math.sin(b.giro) + q.z * Math.cos(b.giro)]; };
     let v0 = mede(t); for (let i = 1; i <= 7; i++) { const tt = t - i * 0.045; if (tt < ini) break; const v1 = mede(tt), h = Math.exp(-i * 0.34) * Math.cos(i * 0.8); const d = (j: number) => v0[j] - v1[j]; az += h * (angulo(d(0)) * 0.9 - d(2) * 0.8 + d(4) * 1.5); ax += h * (d(1) * 0.9 + d(5) * 1.5); ay += h * d(3) * 3; v0 = v1; }
     p.obst = []; if (b.y > -5) for (const o of Object.values(this.D.A)) { if (o === this) continue; const h = o.lugar.em(t); if (h[1] < -5 || Math.hypot(h[0] - b.x, h[2] - b.z) > 1.5) continue; const cb = o.cabeca(t); p.obst.push([cb[0], cb[1] - 0.02, cb[2] - 0.02, 0.33 * o.escala]); }
+    { const F = (FOCINHO[this.id] ?? 0.34) * this.escala; for (const o of p.obst) { const dx = o[0] - c[0], dz = o[2] - c[2], q = Math.hypot(dx, dz), R = o[3] + 0.07; if (q > F + R || q < 0.25 || Math.abs(o[1] - c[1]) > 0.35) continue; const m = Math.acos(clamp((q * q + F * F - R * R) / (2 * q * F), -1, 1)), aN = angulo(Math.atan2(dx, dz) - b.giro), la = Math.sign(aN) || 1, lim = aN - la * m, passa = la * (p.cy - lim); if (passa > 0) { p.cy = lim; p.ox = clamp(p.ox + (la * passa) / 0.55, -1, 1); } } }
     p.arrX = clamp(ax, -0.5, 0.5); p.arrZ = clamp(az, -0.5, 0.5); p.arrY = clamp(ay, -0.5, 0.5);
     const mv = Math.max(ini, t - 0.05); if (t - mv > 0.02) { const q = this.base(mv); const f = 1 / (t - mv); p.vE = [0, 1, 2].map((j) => (b.me[j] - q.me[j]) * f) as Vec; p.vD = [0, 1, 2].map((j) => (b.md[j] - q.md[j]) * f) as Vec; }
     return p;
@@ -105,11 +108,11 @@ export class AtorD {
 
 export type Est = {p: Vec; r?: Vec; s?: number | Vec};
 export type Coisa = {nome: string; id: string; t0: number; t1: number; f: (s: number, t: number) => Est | null};
-export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number; fumo?: number};
+export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number; fumo?: number; gota?: number};
 export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number};
 // telas que ocupam um lado do quadro: a câmera anda de lado para o rosto não ficar embaixo delas
 const LADO: Record<string, number> = {ficha: 0.15, quantas: 0.16, quantas1: 0.15, voto: 0.14, conta: 0.17, lag: 0.16, preco: 0.17, selo: -0.14, zap: -0.15};
-const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } return clamp(v, -0.18, 0.18); };
+const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.onde === 'baixo' ? 0 : x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } return clamp(v, -0.18, 0.18); };
 const misturaCam = (a: Camera, b: Camera, k: number): Camera => { const v = (x: Vec, y: Vec) => [0, 1, 2].map((i) => lerp(x[i], y[i], k)) as Vec; const dist = (c: Camera) => c.foco ?? Math.hypot(...([0, 1, 2].map((i) => c.pos[i] - c.alvo[i]) as Vec)); return {pos: v(a.pos, b.pos), alvo: v(a.alvo, b.alvo), fov: lerp(a.fov, b.fov, k), foco: lerp(dist(a), dist(b), k), abertura: lerp(a.abertura ?? 1, b.abertura ?? 1, k), rola: lerp(a.rola ?? 0, b.rola ?? 0, k)}; };
 
 export class Direcao {

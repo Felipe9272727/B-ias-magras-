@@ -3,7 +3,7 @@ import dados from '../../public/churrasco/timeline.json';
 import {clamp, lerp} from './massa';
 
 export type Fala = {t: number; d: number; k: 'N' | 'F' | 'P'; tx: string; boca: string; cena: string; q?: string; alvo?: string; cara?: string; gesto?: string; curto?: number; de?: string; pal?: number[]};
-export type TelaT = {tipo: string; t: number; dur: number; cena: string; tx?: string; sub?: string; q?: string; hora?: string; alvo?: string; quem?: Record<string, string | number | null>; caiu?: string[]; rod?: number; ok?: number; n?: number; cor?: string; id?: string; de?: number; para?: number};
+export type TelaT = {tipo: string; t: number; dur: number; cena: string; tx?: string; sub?: string; q?: string; hora?: string; alvo?: string; quem?: Record<string, string | number | null>; caiu?: string[]; rod?: number; ok?: number; n?: number; cor?: string; id?: string; de?: number; para?: number; onde?: string};
 export type Estado = {t: number; hora: number; fora: string[]; alarme: number; parte: number};
 export type Linha = {fps: number; dur: number; cenas: {nome: string; t0: number; t1: number}[]; falas: Fala[]; marcas: Record<string, number>; telas: TelaT[]; estados: Estado[]; sons: [number, string][]};
 export const TL = dados as unknown as Linha;

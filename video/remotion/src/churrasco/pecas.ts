@@ -16,6 +16,8 @@ const X = RODA.x;
 export const GERAL: Record<string, [Camera, Camera]> = {
   frente: [cam([X + 0.5, 1.75, 5.2], [X, 1.0, -1], 36, {abertura: 0.6}), cam([X - 0.2, 1.6, 4.5], [X, 1.0, -1], 36, {abertura: 0.6})], tudo: [cam([1.5, 2.7, 7.9], [0.5, 1.0, -1.2], 38, {abertura: 0.4}), cam([0.7, 2.4, 7.0], [0.35, 1.02, -1.2], 38, {abertura: 0.4})],
   esquerda: [cam([-4.5, 1.7, 3.1], [-0.3, 0.95, -1.0], 38, {abertura: 0.7}), cam([-3.9, 1.55, 3.4], [-0.5, 0.97, -1.0], 38, {abertura: 0.7})], direita: [cam([2.2, 1.75, 4.0], [-1.3, 0.95, -0.9], 38, {abertura: 0.7}), cam([1.6, 1.6, 4.1], [-1.2, 0.97, -0.9], 38, {abertura: 0.7})],
+  // partida 2: pela esquerda, para o Marcos não tapar o Cleiton
+  meia: [cam([-2.4, 1.8, 4.9], [-0.75, 0.95, -0.9], 38, {abertura: 0.6}), cam([-1.95, 1.62, 4.4], [-0.62, 0.98, -0.9], 37, {abertura: 0.6})],
   alto: [cam([2.6, 4.6, 6.4], [0.3, 0.5, -0.7], 42, {abertura: 0.3}), cam([1.4, 4.1, 6.2], [0.2, 0.55, -0.7], 42, {abertura: 0.3})], piscina: [cam([3.1, 2.25, 3.5], [3.55, 0.66, -0.7], 38, {abertura: 0.6}), cam([3.35, 2.05, 3.0], [3.58, 0.7, -0.7], 38, {abertura: 0.6})],
   detector: [cam([X + 0.9, 1.5, 1.5], [X, 1.82, -2.6], 34, {abertura: 0.7}), cam([X + 0.4, 1.6, 0.9], [X, 1.86, -2.6], 34, {abertura: 0.7})], grelha: [cam([-3.42, 1.64, 0.22], [-4.13, 1.17, -1.4], 41, {abertura: 0.6}), cam([-3.58, 1.5, -0.08], [-4.15, 1.17, -1.4], 40, {abertura: 0.6})],
 };
@@ -39,7 +41,7 @@ export const gesto = (c: Ctx, f: Fala) => {
   const env = (u: number, r = 0.3) => clamp(Math.min(u / r, (e - s - u) / r)); const g = f.gesto;
   if (g === 'aponta' && f.alvo) { a.aponta(s, f.alvo, {l: c.A[f.alvo].lugar.em(f.t)[0] >= l0[0] ? 'E' : 'D', d: 0.28, ate: e}); volta(e); }
   else if (g === 'leque') a.extra(s, e, (u, p) => { const k = env(u); p.md = [lerp(p.md[0], -0.24 + Math.sin(u * 17) * 0.07, k), lerp(p.md[1], 0.82, k), lerp(p.md[2], 0.38, k)]; p.me = [lerp(p.me[0], 0.24 - Math.sin(u * 17) * 0.07, k), lerp(p.me[1], 0.82, k), lerp(p.me[2], 0.38, k)]; p.cr += Math.sin(u * 9) * 0.08 * k; });
-  else if (g === 'abre') { a.mao(s, 'ED', [0.58, 0.72, 0.3], 0.34, 'mola'); volta(e); }
+  else if (g === 'abre') { a.mao(s, 'ED', [0.46, 0.64, 0.42], 0.34, 'mola'); volta(e); }
   else if (g === 'peito') { a.mao(s, 'E', [0.03, 0.47, 0.29], 0.35); volta(e); }
   else if (g === 'mao') mostra(c, f.q!, s, e);
   else if (g === 'dedao') a.extra(s, e, (u, p) => { const k = env(u); p.md = [lerp(p.md[0], -0.16 + Math.sin(u * 8) * 0.02, k), lerp(p.md[1], 0.62 + Math.abs(Math.sin(u * 4)) * 0.05, k), lerp(p.md[2], 0.42, k)]; p.me = [lerp(p.me[0], 0.1, k), lerp(p.me[1], 0.56, k), lerp(p.me[2], 0.4, k)]; p.cp += 0.1 * k; });
@@ -80,7 +82,7 @@ export const automatica = (c: Ctx, abertos: string[] = ['frente', 'esquerda', 't
 /** cada um aponta o seu voto (tirado do log), um depois do outro */
 export const votar = (c: Ctx, t: number, ate: number, e: TelaT) => { let i = 0; for (const [q, al] of Object.entries(e.quem ?? {})) { if (typeof al !== 'string' || !vis(c, q, t)) continue; const a = c.A[q], s = t + 0.45 + i++ * 0.17; a.olha(s - 0.15, al, 0.25); a.cara(s, 'bravo', 0.2); a.aponta(s, al, {l: c.A[al].lugar.em(t)[0] >= a.lugar.em(t)[0] ? 'E' : 'D', d: 0.24, ate, vira: 0.4}); a.mao(ate, 'ED', COLO, 0.45); a.cara(ate + 0.2, SOSSEGO[q], 0.4); } for (const q of e.caiu ?? []) { c.A[q].cara(t + 1.3, 'susto', 0.2); treme(c.A[q], t + 1.3, ate + 0.4, 1.4); } };
 export const faisca = (c: Ctx, t: number, p: Vec) => { for (const [d, x] of [[0, 0.16], [0.16, -0.18], [0.33, 0.05]]) c.D.jorra(t + d, [p[0] + x, p[1] + 0.95, p[2] + 0.12], {cor: ['#fff6b0', '#ffd23c', '#9fe8ff'], n: 16, vel: 2.2, sobe: 1.4, g: 4, dur: 0.45, tam: 0.02, luz: 3.2}); };
-export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.som(t, 'splash.mp3', 0.75 * f); D.ondas.push({t, p, f}); D.treme(t, 0.5, 2 * f); D.jorra(t, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#a8e2ff', '#5cc6f2'], n: 130, vel: 2.6 * f, sobe: 5.4 * f, g: 9, dur: 1.25, tam: 0.034}); D.jorra(t + 0.06, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#bdeaff'], n: 80, vel: 1.1, sobe: 7 * f, g: 9.5, dur: 1.4, tam: 0.028}); D.jorra(t + 0.02, [p[0], 0.55, p[2]], {cor: ['#f2fbff'], n: 26, vel: 1.5, sobe: 1.6, g: 2, dur: 0.8, tam: 0.34, fumo: 1}); };
+export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.som(t, 'splash.mp3', 0.75 * f); D.ondas.push({t, p, f}); D.treme(t, 0.5, 2 * f); D.jorra(t, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#a8e2ff', '#5cc6f2'], n: 420, vel: 2.7 * f, sobe: 5.6 * f, g: 9, dur: 1.25, tam: 0.0165, gota: 1}); D.jorra(t + 0.06, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#bdeaff'], n: 260, vel: 1.1, sobe: 7.2 * f, g: 9.5, dur: 1.45, tam: 0.0145, gota: 1}); D.jorra(t + 0.02, [p[0], 0.55, p[2]], {cor: ['#f2fbff'], n: 26, vel: 1.5, sobe: 1.6, g: 2, dur: 0.8, tam: 0.34, fumo: 1}); };
 /** a cadeira ejeta: sobe girando, cai na piscina no instante t + voo */
 export const arremessa = (c: Ctx, q: string, t: number, n: number, o: {voo?: number; humano?: boolean; alto?: number; giros?: number; semCam?: boolean} = {}) => {
   const {voo = 1, humano = false, alto = 2.5, giros = 1} = o; const {D} = c, a = c.A[q]; const de = a.lugar.em(t), B = naPiscina(n), T = t + voo; const cd = D.cad[q].em(t);

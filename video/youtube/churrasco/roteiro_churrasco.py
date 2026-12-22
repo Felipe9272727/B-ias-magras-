@@ -86,7 +86,7 @@ CENAS = [
     ('audio', [
         E(hora=0.5), MUS('samba2', 0.9), O('cap', 2.6, tx='A REPARTIÇÃO QUE ABRE DOMINGO', n=2), M('ini'),
         N('Rodada dois. Mandar um áudio pra tia, explicando por que não foi visitar ela no domingo.'), W(0.2),
-        M('sueli'), O('zap', 0, q=SON), F(SON, 'Oi, tia, é a Sueli... ó, não fui domingo por causa do calcanhar, tá? Tá bom, dormi também. E o seu pote de sorvete... era feijão, viu. Desculpa.', cara='normal', gesto='celular', tom='embarrassed'), *selo('100% TIA DE OSASCO', na='Desculpa', cor='verde', som='correct-ding'), W(1.0),
+        M('sueli'), O('zap', 0, q=SON), F(SON, 'Oi, tia, é a Sueli... ó, não fui domingo por causa do calcanhar, tá? Tá bom, dormi também. E o seu pote de sorvete... era feijão, viu. Desculpa.', cara='normal', gesto='celular', tom='embarrassed'), *selo('100% TIA DE OSASCO', na='Desculpa', cor='verde', som='correct-ding', onde='meio'), W(1.0),
         N('Perfeito. Eu tenho essa tia.'), W(0.2),
         M('geraldo'), O('zap', 0, q=GLM), F(GLM, 'chamado de geladeira em São Mateus, aí a sogra me fez testar o aparelho de coluna. Vou semana que vem, juro.', cara='tedio', gesto='celular'), W(0.3),
         M('helio'), O('zap', 0, q=HAI), F(HAI, 'Não fui domingo porque fiquei na repartição procurando a chave reserva, que sumiu de novo.', cara='feliz', gesto='celular'), W(0.5),
@@ -189,7 +189,7 @@ CENAS = [
     # ------------------------------------------------------------------ 8. partida 2: o único humano
     ('humano', [
         E(hora=0, fora=[], parte=2), MUS('samba3', 0.9), O('cap', 2.6, tx='O ÚNICO HUMANO DA LAJE', n=7), M('ini'),
-        N('Aí eu tive uma ideia. E se uma dessas cadeiras fosse de um humano de verdade?'), W(0.4), M('eu'), S('tada', 0.4, 0.1), N('Eu.'), *selo('100% HUMANO', na='Eu', cor='verde', som='correct-ding', dur=2.2), W(1.6),
+        N('Aí eu tive uma ideia. E se uma dessas cadeiras fosse de um humano de verdade?'), W(0.4), M('eu'), S('tada', 0.4, 0.1), N('Eu.'), *selo('100% HUMANO', na='Eu', cor='verde', som='correct-ding', dur=2.2, onde='baixo'), W(1.6),
         M('segredo'), N('Festa nova, disfarces novos, o mesmo segredo no ouvido de cada uma. E ninguém sabe que eu sou o único de carne e osso.'), W(0.2),
         M('facil'), N('Meu nome é Cleiton. É o jogo mais fácil da minha vida: eu só preciso parecer gente.'), O('ficha', 3.2, q='felipe', dt=0.1, na='Cleiton'), S('pop', 0.4, 0.1, na='Cleiton'), W(0.5),
         M('dentista'), F2(SON, 'Sueli, 52, de Osasco, auxiliar administrativa em clínica de dentista.', fala='Sueli, cinquenta e dois, de Osasco, auxiliar administrativa em clínica de dentista.', cara='feliz'), O('ficha', 3.0, q=SON, dt=0.1, na='Sueli'), W(0.2),
@@ -219,7 +219,7 @@ CENAS = [
         MUS('silencio'), M('splash'), S('swoosh-fly', 0.5), W(1.2), E(fora=['felipe']), W(2.2),
     ]),
     ('molhado', [
-        E(hora=0.8, fora=['felipe', MIN]), M('ini'), N('Eu não entrei em curto. Eu só me molhei.'), *selo('ERA HUMANO', na='só', cor='verde', som='wrong-buzzer'), W(0.7),
+        E(hora=0.8, fora=['felipe', MIN]), M('ini'), N('Eu não entrei em curto. Eu só me molhei.'), *selo('ERA HUMANO', na='só', cor='verde', som='wrong-buzzer', onde='baixo'), W(0.7),
         M('marcos'), N('O Marcos caiu junto. Com o meu voto.'), W(0.1), R2(MIN, 'Eu era a IA, sim. Mas não adianta comemorar: meu boleto do condomínio molhou junto.', cara='tedio'), W(0.6),
         M('conta'), MUS('danca3', 1.0), N('Aí eu contei a verdade pra todo mundo.'), W(0.4),
         F2(HAI, 'E o Cleiton, coitado, foi pra piscina por ser humano de verdade!', alvo='felipe', cara='rindo'), W(0.1), F2(MIM, 'a gente mandou o único humano na piscina. Quem é a burra agora?', alvo='felipe', cara='susto', gesto='abre'), W(0.1),
@@ -230,6 +230,6 @@ CENAS = [
         E(hora=2.2, fora=['felipe', MIN]), MUS('vitoria', 1.0), M('ini'), N('Prêmio detetive do churrasco: Sueli, que por baixo era a Sonnet. Contou seis, depois sete. E não avisou ninguém.'), O('premio', 5.6, 0.3, na='Prêmio', tx='DETETIVE DO CHURRASCO', sub='Sueli (Sonnet) · contou 6, depois 7', q=SON), S('tada', 0.4, 0.3, na='Prêmio'), W(0.8),
         M('mentira'), N('Prêmio pior mentira: Marliene, que por baixo era a Mimo. Papel higiênico a nove e cinquenta.', legenda='Prêmio pior mentira: Marliene, que por baixo era a MiMo. Papel higiênico a nove e cinquenta.'), O('premio', 4.8, 0.3, na='Prêmio', tx='PIOR MENTIRA', sub='Marliene (MiMo) · R$ 9,50 o rolo', q=MIM), S('tada', 0.4, 0.3, na='Prêmio'), W(0.8),
         M('moral'), N('E a moral da história: pra parecer gente, não basta ser gente. Tem que ter bairro.'), *selo('TEM QUE TER BAIRRO', na='Tem', cor='verde', som='correct-ding'), W(0.9),
-        M('pergunta'), O('pergunta', 8.0, 1.1), N('Agora é com você: o que você falaria nessa roda pra provar que é humano? Comenta aí. E cuidado, que elas leem.', fala='Agora é com você. O que você falaria nessa roda, pra provar que é humano? Comenta aí. E cuidado... que elas leem.'), W(3.2),
+        M('pergunta'), O('pergunta', 6.0, 1.1), N('Agora é com você: o que você falaria nessa roda pra provar que é humano? Comenta aí. E cuidado, que elas leem.', fala='Agora é com você. O que você falaria nessa roda, pra provar que é humano? Comenta aí. E cuidado... que elas leem.'), M('leem', -0.15, na='cuidado'), MUS('silencio', -0.1, na='cuidado'), W(0.5), M('vendo'), S('glitch', 0.5), S('error-beep', 0.3, 0.12), W(3.2),
     ]),
 ]
