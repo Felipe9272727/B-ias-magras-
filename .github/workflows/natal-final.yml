@@ -22,7 +22,7 @@ jobs:
           set -eo pipefail
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
           F=$(ls p/*.mp4); mkdir -p s; O=s/$(basename $F); n() { ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 $1; }
-          ffmpeg -v error -y -i $F -an -vf "scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int:in_range=pc:out_range=tv:in_color_matrix=bt470bg:out_color_matrix=bt709,unsharp=5:5:0.45:5:5:0,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -g 120 -fps_mode passthrough -video_track_timescale 60000 $O
+          ffmpeg -v error -y -i $F -an -vf "scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int:in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,unsharp=5:5:0.45:5:5:0,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -g 120 -fps_mode passthrough -video_track_timescale 60000 $O
           echo "$(n $F) $(n $O)"; [ "$(n $F)" = "$(n $O)" ]; ls -la s
       - uses: actions/upload-artifact@v4
         with: {name: "alta-${{ matrix.i }}", path: s, retention-days: 2, compression-level: 0}
