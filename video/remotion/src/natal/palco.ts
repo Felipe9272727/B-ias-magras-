@@ -8,7 +8,7 @@ export type Camera = {pos: Vec; alvo: Vec; fov: number; foco?: number; abertura?
 export type Luz = {casa: number; noite: number; vela: number; lua: number; pisca: number; expo: number; foco: Vec; focoF: number; contra: number; sepia: number};
 export const LUZ_CASA: Luz = {casa: 1, noite: 0, vela: 0, lua: 1, pisca: 1, expo: 1, foco: [0, 0.8, -0.8], focoF: 0, contra: 1, sepia: 0};
 export const LUZ_NOITE: Luz = {casa: 0, noite: 1, vela: 0, lua: 1, pisca: 0, expo: 1, foco: [0, 0.8, 0], focoF: 0, contra: 0.3, sepia: 0};
-export const LUZ_VELA: Luz = {casa: 0.17, noite: 0, vela: 0.8, lua: 1.5, pisca: 0.25, expo: 1.12, foco: [0, 0.8, -0.6], focoF: 0, contra: 0.8, sepia: 0};
+export const LUZ_VELA: Luz = {casa: 0.08, noite: 0, vela: 0.85, lua: 1.6, pisca: 0.2, expo: 1.1, foco: [0, 0.8, -0.6], focoF: 0, contra: 0.8, sepia: 0};
 export const LUZ_INTERROGA: Luz = {casa: 0.15, noite: 0, vela: 0, lua: 1, pisca: 0.4, expo: 1.22, foco: [0, 0.6, 0], focoF: 0.3, contra: 0.7, sepia: 0};
 export const misturaLuz = (a: Luz, b: Luz, k: number): Luz => {
   const n = (x: keyof Luz) => lerp(a[x] as number, b[x] as number, k);
