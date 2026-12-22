@@ -51,3 +51,24 @@ jobs:
           ls -la out/partes
       - uses: actions/upload-artifact@v4
         with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 3, compression-level: 0}
+  # emenda e confere aqui: o celular so recebe o arquivo pronto
+  junta:
+    needs: parte
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: /video/remotion/natal_render.txt}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "parte-*", path: p}
+      - name: Emenda
+        run: |
+          set -eo pipefail
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
+          read C E Q TOT < video/remotion/natal_render.txt; mkdir -p v; ls p/*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | awk '{print "file \x27"$2"\x27"}' > l.txt; [ $(wc -l < l.txt) = 20 ]
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -map 0:v -c copy -movflags +faststart v/video.mp4
+          N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 v/video.mp4); ffprobe -v error -show_entries stream=width,height,avg_frame_rate,duration -of csv=p=0 v/video.mp4 | tee v/conferencia.txt; echo "quadros $N de $TOT" | tee -a v/conferencia.txt; [ "$N" = "$TOT" ]
+          ffmpeg -hide_banner -i v/video.mp4 -vf "scale=480:-2,blackdetect=d=0.5:pix_th=0.06,freezedetect=n=0.0005:d=1.0" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" >> v/conferencia.txt || true
+          cat v/conferencia.txt; ls -la v
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: v, retention-days: 5, compression-level: 0}
