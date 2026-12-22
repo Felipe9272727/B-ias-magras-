@@ -5,7 +5,7 @@ on:
 permissions:
   contents: write
   actions: read
-env: {ORIGEM: "50982638107", TOT: "56015"}
+env: {ORIGEM: "50982638107", TOT: "51656"}
 jobs:
   sobe:
     runs-on: ubuntu-latest
