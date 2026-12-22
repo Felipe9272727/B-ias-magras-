@@ -1,0 +1,51 @@
+name: Natal folha de contato
+on:
+  push:
+    branches: ["natal-contato"]
+permissions:
+  contents: read
+jobs:
+  folhas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 19
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/natal/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/natal/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 ffmpeg > /dev/null) || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+      - name: Folha
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}"}
+        run: |
+          set -o pipefail
+          mkdir -p out/q out/folhas; npx remotion bundle src/natal/index.tsx --out-dir=out/bundle --public-dir=public --log=error
+          # natal_contato.txt: composicao (Contato1 = 1 quadro/s, Contato = 2 quadros/s), primeiro e ultimo quadro
+          read C A B < natal_contato.txt; N=$(( (B - A + 16) / 16 )); a=$(( A + I * N )); b=$(( a + N - 1 )); [ $b -gt $B ] && b=$B; [ $a -gt $B ] && exit 0
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/q --sequence --image-format=jpeg --jpeg-quality=84 --frames=$a-$b --scale=0.25 --concurrency=2 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
+          mkdir -p out/s; j=0; for f in $(ls out/q/*.jp* | sort -V); do cp "$f" out/s/$(printf %05d $j).jpg; j=$((j+1)); done; echo "$j quadros"
+          ffmpeg -loglevel error -y -framerate 1 -i out/s/%05d.jpg -vf "tile=4x5:padding=4:color=white" -q:v 3 "out/folhas/f$(printf %02d $I)_%02d.jpg"; ls -la out/folhas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "folha-${{ matrix.i }}", path: video/remotion/out/folhas, retention-days: 2}

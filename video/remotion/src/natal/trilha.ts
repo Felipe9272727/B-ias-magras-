@@ -1,0 +1,31 @@
+// Trilhas de animação: chaves no tempo que se misturam sem degrau. Tudo é função do tempo (nenhum quadro depende do anterior).
+import {clamp, suave} from './massa';
+
+export type Curva = 'suave' | 'linear' | 'mola' | 'entra' | 'sai';
+export const CURVA: Record<Curva, (u: number) => number> = {suave, linear: (u) => clamp(u), mola: (u) => (u >= 1 ? 1 : u <= 0 ? 0 : 1 - Math.exp(-6.2 * u) * Math.cos(u * 11)), entra: (u) => clamp(u) ** 3, sai: (u) => 1 - (1 - clamp(u)) ** 3};
+export type Valor = number[] | ((t: number) => number[]);
+type Chave = {t: number; v: Valor; d: number; e: Curva; n: number};
+/** NaN num componente quer dizer "deixa como está"; d = 0 é corte seco */
+export class Trilha {
+  private ks: Chave[] = []; private ok = true; private n = 0;
+  constructor(public v0: number[]) {}
+  poe(t: number, v: Valor | number, d = 0.5, e: Curva = 'suave') { this.ks.push({t, v: typeof v === 'number' ? [v] : v, d, e, n: this.n++}); this.ok = false; return this; }
+  /** instantes de corte seco */
+  cortes() { return this.ks.filter((k) => k.d <= 0).map((k) => k.t); }
+  em(t: number): number[] {
+    if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; }
+    const k = this.ks; let hi = k.length; let lo = 0; while (lo < hi) { const m = (lo + hi) >> 1; if (k[m].t <= t) lo = m + 1; else hi = m; } // lo = quantas já começaram
+    let i0 = lo - 1; while (i0 >= 0 && !(k[i0].d <= 0 && (typeof k[i0].v === 'function' || !(k[i0].v as number[]).some(Number.isNaN)))) i0--;
+    let v = i0 >= 0 ? this.v0 : this.v0; let r = v.slice();
+    for (let i = Math.max(0, i0); i < lo; i++) { const c = k[i]; const a = typeof c.v === 'function' ? c.v(t) : c.v; const u = c.d <= 0 ? 1 : CURVA[c.e](clamp((t - c.t) / c.d)); if (u === 0) continue; for (let j = 0; j < r.length; j++) if (!Number.isNaN(a[j]) && a[j] !== undefined) r[j] += (a[j] - r[j]) * u; }
+    return r;
+  }
+}
+/** lista de trocas secas: o último valor cujo tempo já passou */
+export class Trocas<T> {
+  private ks: {t: number; v: T; n: number}[] = []; private ok = true;
+  constructor(public v0: T) {}
+  poe(t: number, v: T) { this.ks.push({t, v, n: this.ks.length}); this.ok = false; return this; }
+  em(t: number): T { if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; } let r = this.v0; for (const k of this.ks) { if (k.t > t) break; r = k.v; } return r; }
+  desde(t: number): number { this.em(t); let r = -1e9; for (const k of this.ks) { if (k.t > t) break; r = k.t; } return r; }
+}

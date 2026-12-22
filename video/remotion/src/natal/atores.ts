@@ -101,7 +101,7 @@ class Bico {
 export type Pose = {
   x: number; y: number; z: number; giro: number; agacha: number; frente: number; lado: number;
   cy: number; cp: number; cr: number; ox: number; oy: number; rosto: Rosto; fala: number;
-  me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; semSinal?: boolean;
+  me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; semSinal?: boolean; mundoE?: Vec; mundoD?: Vec; kE?: number; kD?: number; tam?: number;
 };
 export const POSE0: Pose = {x: 0, y: 0, z: 0, giro: 0, agacha: 0, frente: 0, lado: 0, cy: 0, cp: 0, cr: 0, ox: 0, oy: 0, rosto: R0, fala: 0, me: [0.34, 0.27, 0.1], md: [-0.34, 0.27, 0.1], passo: 0, anda: 0, pula: 0, vira: 0};
 
@@ -109,7 +109,7 @@ const QUADRIL = 0.2, OMBRO = 0.56, PESCOCO = 0.63;
 export class Boneco {
   raiz = new THREE.Group(); tomba = new THREE.Group(); corpo = new THREE.Group(); tronco = new THREE.Group(); cab = new THREE.Group();
   maoE = new THREE.Group(); maoD = new THREE.Group(); peE!: THREE.Group; peD!: THREE.Group; olhos: Olho[] = []; boca!: Boca | Bico; boch: THREE.Mesh[] = []; gotas: THREE.Mesh[] = [];
-  bE: Membro; bD: Membro; pE: Membro; pD: Membro; vivo: ((t: number, p: Pose) => void)[] = []; semente: number; rBraco = 0.05; larguraOmbro = 0.2; ombroY = OMBRO; ombros: [THREE.Mesh, number][] = []; escala = 1; soltos: THREE.Object3D[] = [];
+  bE: Membro; bD: Membro; pE: Membro; pD: Membro; vivo: ((t: number, p: Pose) => void)[] = []; semente: number; rBraco = 0.05; larguraOmbro = 0.2; ombroY = OMBRO; ombros: [THREE.Mesh, number][] = []; escala = 1; soltos: THREE.Object3D[] = []; cracha?: (nome: string, k: number) => void;
   constructor(public id: string) {
     this.semente = Math.max(0, IDS.indexOf(id as Id)) * 7.3 + 1;
     const cfg = MONTA[id] ?? MONTA.qwen; const c = cfg(this);
@@ -132,7 +132,7 @@ export class Boneco {
   }
   aplica(p: Pose, t: number) {
     const s = this.semente; const resp = Math.sin(t * 1.9 + s); const pas = Math.sin(p.passo), k = p.anda;
-    this.raiz.position.set(p.x, p.y + p.pula, p.z); this.raiz.rotation.y = p.giro; this.tomba.rotation.set(p.vira, 0, 0);
+    this.raiz.position.set(p.x, p.y + p.pula, p.z); this.raiz.rotation.y = p.giro; this.raiz.scale.setScalar(this.escala * (p.tam ?? 1)); this.tomba.rotation.set(p.vira, 0, 0);
     const baixa = p.agacha * 0.24 + Math.abs(Math.cos(p.passo)) * 0.03 * k; const estica = 1 + resp * 0.012 - p.agacha * 0.16 + clamp(p.pula, 0, 0.4) * 0.35;
     this.corpo.position.set(0, -baixa * 0.55, 0); this.corpo.scale.set(1 / Math.sqrt(estica), estica, 1 / Math.sqrt(estica));
     this.corpo.rotation.set(p.frente, pas * 0.1 * k, p.lado + pas * 0.07 * k);
@@ -144,12 +144,13 @@ export class Boneco {
     this.boca.desenha(p.rosto, p.fala);
     for (const b of this.boch) b.scale.setScalar(Math.max(0.001, p.rosto.boch * (1 + Math.sin(t * 9 + s) * 0.05 * p.rosto.boch)));
     this.gotas.forEach((g, i) => { const u = (t * 0.55 + i * 0.37 + s) % 1; g.visible = p.rosto.suor > 0.4; g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); const q = Math.sin(u * Math.PI); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); });
-    // braços e pernas
+    // braços e pernas (a mão pode estar presa a um ponto do mundo: o braço estica até lá)
+    if ((p.kE ?? 0) > 0.001 || (p.kD ?? 0) > 0.001) { this.corpo.updateWorldMatrix(true, false); const M = (l: Vec, w: Vec, q: number): Vec => { const v = this.corpo.worldToLocal(new THREE.Vector3(...w)); return [lerp(l[0], v.x, q), lerp(l[1], v.y, q), lerp(l[2], v.z, q)]; }; p = {...p, me: p.kE && p.mundoE ? M(p.me, p.mundoE, p.kE) : p.me, md: p.kD && p.mundoD ? M(p.md, p.mundoD, p.kD) : p.md}; }
     const lo = this.larguraOmbro; for (const [o, l] of this.ombros) o.position.set(l * lo, this.ombroY, 0);
     for (const [m, alvo, mao, l] of [[this.bE, p.me, this.maoE, 1], [this.bD, p.md, this.maoD, -1]] as [Membro, Vec, THREE.Group, number][]) {
       const A = new THREE.Vector3(l * lo, this.ombroY, 0); const H = new THREE.Vector3(alvo[0], alvo[1] + resp * 0.006, alvo[2] - l * pas * 0.1 * k);
       const d = H.distanceTo(A); const folga = clamp(0.5 - d * 0.62, 0.03, 0.4); const Q = A.clone().lerp(H, 0.5).add(new THREE.Vector3(l * folga * 0.62, -folga * 0.6, -folga * 0.22));
-      m.set(A, Q, H, this.rBraco * 1.12, this.rBraco * 0.86); mao.position.copy(H); const dir = H.clone().sub(Q).normalize(); mao.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+      const fino = clamp(1.12 - d * 0.16, 0.7, 1); m.set(A, Q, H, this.rBraco * 1.12 * fino, this.rBraco * 0.86 * fino); mao.position.copy(H); const dir = H.clone().sub(Q).normalize(); mao.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
     }
     for (const [m, pe, l] of [[this.pE, this.peE, 1], [this.pD, this.peD, -1]] as [Membro, THREE.Group, number][]) {
       const f = p.passo + (l > 0 ? 0 : Math.PI); const pz = Math.sin(f) * 0.15 * k, py = Math.max(0, Math.cos(f)) * 0.09 * k;
@@ -241,11 +242,11 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
   glm: (b) => {
     const P = mat('#62b34d', {rug: 0.9, pano: 0.8}), E = mat('#3f8232', {rug: 0.9, pano: 0.8}), C = mat('#eaf7c9', {rug: 0.85}), A = mat('#8a5a2c', {rug: 0.4, verniz: 0.5});
     b.cab.add(esf(0.3, P, [0, 0.265, 0], [1.1, 0.95, 0.94]));
-    for (const l of [1, -1]) { b.cab.add(noLugar(torno([[0.001, 0.2], [0.022, 0.17], [0.065, 0.06], [0.1, -0.03], [0.001, -0.05]], E, [0, 0, 0], [0, 0, 0], [1, 1, 0.6], 24), [l * 0.215, 0.47, 0], [0, 0, -l * 0.42])); b.cab.add(esf(0.13, C, [l * 0.122, 0.3, 0.185], [1, 1.02, 0.42], [0, l * 0.3, 0], 28), toro(0.125, 0.0165, A, [l * 0.126, 0.302, 0.262], [0, l * 0.26, 0])); }
+    for (const l of [1, -1]) { b.cab.add(noLugar(torno([[0.001, 0.2], [0.022, 0.17], [0.065, 0.06], [0.1, -0.03], [0.001, -0.05]], E, [0, 0, 0], [0, 0, 0], [1, 1, 0.6], 24), [l * 0.215, 0.47, 0], [0, 0, -l * 0.42])); b.cab.add(esf(0.13, C, [l * 0.122, 0.3, 0.176], [1, 1.02, 0.4], [0, l * 0.3, 0], 28), toro(0.125, 0.0165, A, [l * 0.126, 0.302, 0.262], [0, l * 0.26, 0])); }
     b.cab.add(caps(0.011, 0.03, A, [0, 0.315, 0.292], [0, 0, Math.PI / 2]));
     b.tronco.add(feijao(P, 1.1, 1), esf(0.165, C, [0, 0.33, 0.128], [0.98, 1.12, 0.68])); for (let l = 0; l < 3; l++) for (let i = -1 - (l % 2 ? 0 : 0); i <= 1; i++) { const x = (i + (l % 2 ? 0.5 : 0)) * 0.085; if (Math.abs(x) > 0.11) continue; b.tronco.add(toro(0.034, 0.0075, mat('#a7cf7d', {rug: 0.9}), [x, 0.43 - l * 0.075, 0.226 + (l === 1 ? 0.014 : 0) - Math.abs(x) * 0.3], [0, 0, Math.PI], Math.PI)); }
     const bico = new Bico('#ffae3b', [0, 0.232, 0.26], 0.052, 0.13); b.boca = bico; b.cab.add(bico.g);
-    doisOlhos(b, 0.122, 0.3, 0.24, 0.078, C, '#2c5c22', 0.24);
+    doisOlhos(b, 0.122, 0.3, 0.248, 0.078, mat('#d9ecae', {rug: 0.8}), '#2c5c22', 0.24);
     return {braco: '#3f8232', perna: '#ffae3b', mao: '#62b34d', pe: '#ffae3b', pele: P, boch: [0.22, 0.15, 0.16]};
   },
   // mergulhador de escafandro de latão

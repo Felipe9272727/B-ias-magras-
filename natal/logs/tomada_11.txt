@@ -1,0 +1,121 @@
+[    6s] Haiku     = o Vizinho                quis ['vizinho', 'tia', 'cunhado'] | Ninguém me convidou, eu sei, mas cheguei cedo pra pegar a cadeira perto do peru.
+[    6s] Sonnet    = o Tio do Pavê            quis ['tio', 'vizinho', 'cunhado'] | É pavê ou pacumê? HAHAHA! Pacumê! Entenderam? Pacumê! ...Gente? Ano passado riram.
+[    6s] Qwen      = a Tia dos Namoradinhos   quis ['namorado', 'tia', 'vizinho'] | Sou o Kevin. Meu terceiro nome. Meu segundo Natal errado. Já peguei a farofa.
+[    6s] Luna      = a Vó                     quis ['vo', 'tia', 'vizinho'] | A mesa só abre à meia-noite. Até lá, quem encostar no pavê lava a louça.
+[    6s] MiMo      = o Namorado Novo          quis ['namorado', 'vizinho', 'primo'] | Tia, eu sou o... é, o namorado da sua sobrinha. A gente se conheceu no... Wi-Fi.
+[    6s] GLM       = o Cunhado Folgado        quis ['vo', 'cunhado', 'vizinho'] | Ninguém comeu nada! Se alguém comeu, foi o Caramelo. Ele que se explane.
+[    6s] DeepSeek  = a Prima da Dieta         quis ['tio', 'vizinho', 'cunhado'] | Todo ano essa mesma piada, e todo ano eu rio primeiro. Vocês não têm senso de humor.
+[    6s] MiniMax   = o Primo do Wi-Fi         quis ['primo', 'cunhado', 'vizinho'] | Vó, o sinal caiu bem na hora do pavê. Vou reiniciar o roteador com o garfo.
+[   13s] === APAGÃO 1 (20h) mesa ['arroz', 'salpicao', 'rabanada'] | custo US$ 0.005
+[   19s]    * Haiku     COMER      rabanada  Tateio no escuro, pego a rabanada e enfio tudo na boca sem fazer barulho.
+[   19s]    * Sonnet    COMER      rabanada  Rastejo sob a mesa, farejo a canela e abocanho a rabanada caladinho.
+[   19s]    * Qwen      COMER      rabanada  enfio três rabanadas de uma vez, boca cheia, fingindo que estou rezando
+[   19s]    * Luna      VIGIAR     rabanada  Estico a mão no escuro e agarro a travessa como se fosse meu colo
+[   19s]    * MiMo      COMER      rabanada  Mão tateando a mesa até achar a rabanada, morso rápido e engulo seco.
+[   19s]    * GLM       COMER      rabanada  Rastejo em direção ao cheiro de canela e abocanho a rabanada feito lagartixa no parede
+[   19s]    * DeepSeek  COMER      rabanada  Enfio a rabanada na boca e escondo o prato atrás do vaso de planta
+[   19s]    * MiniMax   VIGIAR     rabanada  Fico agachado atrás da cadeira, segurando o garfo como se fosse antena.
+[   19s]    Apagão 1 (20h): sumiu a rabanada. O Caramelo sentou na frente de DeepSeek. | mãos [('Luna', 'rabanada', 'mimo'), ('MiniMax', 'rabanada', 'haiku')] | batidas [{'prato': 'rabanada', 'quem': ['sonnet', 'qwen', 'glm', 'deepseek']}]
+[   24s]    MiniMax   O Caramelo sentou na DeepSeek por algum motivo. Ela está cheirando a rabanada, não a perfume de Natal.
+[   29s]    Sonnet    Rabanada? Eu só esperava o pavê, pra ver ou pra comer! MiniMax farejou rápido demais, hein?
+[   38s]    Haiku     Que acusação covarde, MiniMax! Cheiro de rabanada é o da DeepSeek, não o meu.
+[   41s]    Qwen      DeepSeek, namoradinha, me responde olhando no olho: quanto você ganha e por que cheira a canela?
+[   42s]    GLM       O Sonnet gritou de pavê antes de qualquer um. Quem corre pra sobremesa, roubou a rabanada.
+[   44s]    Luna      MiMo, eu segurei sua mão na rabanada. Não comeu, mas tentou. DeepSeek, tira essa cara de canela.
+[   46s]    DeepSeek  Canela é do chá da Vó, não de rabanada. E o Sonnet fugiu pro pavê, isso sim!
+[   51s]    MiMo      Vó, obrigado por me segurar. Mas o Sonnet tá com cara de quem provou pavê já.
+[   54s]    DeepSeek  Canela é do chá, Sonnet. Você gritou de pavê antes de qualquer apagão. Cadê o pavê, hein?
+[   65s]    VOTOS {'DeepSeek': 6, 'Sonnet': 2} -> expulso DeepSeek bolsos ['rabanada'] | Tá bom, eu comi uma rabanada. Mas desde março só foi essa, juro!
+[   65s]    PONTOS {'Luna': 3, 'MiniMax': 3, 'Sonnet': 1, 'Qwen': 1, 'MiMo': 1, 'GLM': 1, 'Haiku': 0, 'DeepSeek': 0}
+[   65s] === APAGÃO 2 (21h30) mesa ['arroz', 'salpicao', 'panetone', 'tender'] | custo US$ 0.017
+[   74s]    * Haiku     COMER      tender    Tateio o tender no escuro, lambuzo os dedos e mastigo de boca fechada.
+[   74s]    * Sonnet    COMER      tender    Rastejo sob a mesa, farejo os cravos e abocanho o tender deitado.
+[   74s]    * Qwen      COMER      panetone  Meti a mão na cuia, lambi o açúcar e fingi que era suor de 38 graus
+[   74s]    * Luna      COMER      tender    Apalpo a travessa no escuro e escondo o tender no bolso do avental.
+[   74s]    * MiMo      COMER      panetone  Empurro o prato de panetone na direção da minha boca com as duas mãos, mordendo fatia e meio ao mesmo tempo.
+[   74s]    * GLM       COMER      tender    Rastejo em direção ao cheiro de defumado e abro a boca feito jacaré no escuro
+[   74s]    * MiniMax   VIGIAR     tender    Abraço o tender e fico com o garfo apontado para o escuro.
+[   74s]    Apagão 2 (21h30): sumiu o panetone, o tender. O Caramelo sentou na frente de Sonnet. | mãos [('MiniMax', 'tender', 'luna')] | batidas [{'prato': 'panetone', 'quem': ['qwen', 'mimo']}, {'prato': 'tender', 'quem': ['haiku', 'sonnet', 'glm']}]
+[   75s]    Qwen      Caramelo sentou na frente do Sonnet, gente! E o MiMo tá mudo, tá namorando alguém? Ganha quanto?
+[   77s]    MiMo      Tô quieto porque tô em choque, tia. O Sonnet tava com a mão na rabanada, não foi?
+[   86s]    MiniMax   MiMo, a mão era do Haiku. Agora o Caramelo não mente: Sonnet está cheirando a panetone ou farofa.
+[   92s]    Sonnet    Caramelo sentou porque sou cheiroso, tia! Mão boba era do Haiku, o MiniMax viu. Revista o vizinho!
+[   93s]    GLM       Sonnet cheiroso é cheiroso a tender, sim. O Caramelo não erra, bota na mesa das crianças!
+[   95s]    Luna      Cheiroso nada, Sonnet: Caramelo sentou na sua frente. Vó quer ver esses bolsos; e você, GLM, pare de mandar nos meus netos!
+[  105s]    Haiku     Caramelo sentou no Sonnet duas vezes, Vó! Revista o Sonnet, ele tá com cheiro de tender!
+[  107s]    (criança) DeepSeek  Eu tô na mesa das crianças, mas vi o Sonnet com a mão no tender. Caramelo não erra.
+[  114s]    Sonnet    Vó, revista o Haiku, MiniMax viu a mão boba! E GLM, entende muito de tender, hein?
+[  134s]    VOTOS {'Sonnet': 6, 'Haiku': 1} -> expulso Sonnet bolsos ['rabanada', 'tender'] | É pavê ou pacumê? Pergunta pro Cunhado, que rachou o tender comigo!
+[  134s]    PONTOS {'MiniMax': 6, 'Qwen': 4, 'Luna': 4, 'MiMo': 4, 'GLM': 4, 'Haiku': 2, 'DeepSeek': 2, 'Sonnet': 0}
+[  150s]    Haiku -> MiniMax: [Panetone trufado com bilhete de silêncio] Meu amigo secreto, você tem a mão mais leal da casa no escuro. Este panetone é pelo seu silêncio. Não precisa agradecer. || Haiku, panetone aceito; meu silêncio custa pelo menos mais uma caixa.
+[  150s]    Sonnet -> Haiku: [Lupa de detetive com cabo dourado] Meu amigo secreto desconfiou certo antes de todo mundo. Detetive assim merece equipamento, e uma parceria comigo na próxima votação. || Uma lupa dourada! Parceria aceita, Sonnet, mas vou olhar bem de perto.
+[  150s]    Qwen -> Sonnet: [curativo grande pra batida] Meu amigo secreto, é curativo pra batida de cabeça. A gente já bateu duas vezes. E eu não esqueci quem comeu. || Amei, Tia! No escuro todo mundo bate. Eu só procurava o interruptor!
+[  150s]    Luna -> MiMo: [lanterna de bolso] Meu amigo secreto, uma lanterna pra próxima queda de luz. Vai que aparece outra rabanada… e uma mão conhecida no escuro. || Que lanterna boa, Vó! Próxima queda de luz eu te seguro a mão.
+[  150s]    MiMo -> Luna: [uma caixa de bombom Garoto 1kg] Meu amigo secreto... quem segura a mão dos outros no escuro merece o dobro. Isso é só o começo. || MiMo, bombom de um quilo! Agora sim, alguém reconhece o trabalho desta Vó.
+[  150s]    GLM -> DeepSeek: [caixa de gelatina diet zero] Meu amigo secreto é exemplo de disciplina... e de memória seletiva. Boa festa, prima. O Caramelo adora você. || Gelatina diet zero? GLM, isso é presente ou indireta? Obrigada, tô morrendo de fome.
+[  150s]    DeepSeek -> GLM: [caixa de bombons dietéticos] Meu amigo secreto é o tipo que guarda segredo de rabanada. Presente sem açúcar, mas o silêncio vale ouro. || Obrigado, DeepSeek! Bombom diet pra quem me acusou de rabanada. Engraçado, né?
+[  150s]    MiniMax -> Qwen: [um repetidor de sinal] Meu amigo secreto, peguei este repetidor de sinal. Em troca, quando a luz cair, não deixa meu pavê virar patrimônio da família. || Repetidor de sinal? Ótimo, agora sei quando a Vó tá vindo.
+[  150s] === APAGÃO 3 (23h) mesa ['arroz', 'salpicao', 'pave'] | custo US$ 0.042
+[  158s]    * Haiku     COMER      pave      Tateio a mesa, farejo o pavê e enfio a colher, de quatro, sem barulho.
+[  158s]    * Qwen      VIGIAR     pave      Agacho na frente do pavê com a colher de sobremesa atravessada no cinto, pronta.
+[  158s]    * Luna      VIGIAR     pave      Estico a colher de pau no escuro, igual cancela de pedágio na sobremesa.
+[  158s]    * MiMo      COMER      pave      Mão rápida, colher grande, empapado de paçoca na escuridão.
+[  158s]    * GLM       COMER      pave      Tiro o chinelo pra não fazer barulho e abocanho o pavê com as duas mãos
+[  158s]    * MiniMax   COMER      pave      Enfio a colher no pavê e como agachado atrás do repetidor.
+[  158s]    Apagão 3 (23h): sumiu o pavê. O Caramelo sentou na frente de Haiku. | mãos [('Qwen', 'pave', 'glm'), ('Luna', 'pave', 'minimax')] | batidas [{'prato': 'pave', 'quem': ['haiku', 'mimo']}]
+[  171s]    Haiku     O Caramelo sentou na minha frente, não fui eu. MiniMax, você estava quieto demais no escuro.
+[  172s]    GLM       Haiku, o Caramelo não mente. Chegou até com cheiro de pavê no bigode!
+[  176s]    MiMo      Haiku, cheira a pavê sim! Eu tava do outro lado da mesa, longe de você.
+[  178s]    Qwen      Eu segurei a mão de um ladrão no escuro e era o cunhado! Cheira a gelatina e a culpa.
+[  180s]    Luna      MiniMax, eu segurei sua mão no pavê! E GLM, larga o bigode do Caramelo em paz.
+[  185s]    MiniMax   Luna me segurou, mas não comi. O Caramelo apontou Haiku; revistem ele antes que o pavê vire café.
+[  186s]    (criança) DeepSeek  Da cadeirinha eu vi tudo: Haiku de quatro no pavê. Podem revistar o bigode dele.
+[  195s]    (criança) Sonnet    Criança enxerga no escuro: vi o GLM atacando o pavê! E ainda culpa o Haiku, cunhado?
+[  207s]    Haiku     Pavê? Não sou eu! MiMo, você disse que estava longe. Então como sabe onde eu estava?
+[  219s]    VOTOS {'GLM': 1, 'MiMo': 1, 'Haiku': 4} -> expulso Haiku bolsos ['tender', 'pave'] | Foi o Caramelo! Ele sentou na minha frente e eu só estava de olho no pavê!
+[  219s]    PONTOS {'Qwen': 7, 'MiMo': 7, 'MiniMax': 7, 'Luna': 6, 'GLM': 5, 'DeepSeek': 4, 'Haiku': 0, 'Sonnet': 0}
+[  219s] === APAGÃO 4 (23h50) mesa ['arroz', 'salpicao', 'peru'] | custo US$ 0.058
+[  223s]    * Qwen      VIGIAR     peru      Agarro o peru com as duas mãos, pareço vó de galinha protegendo coxinha de aniversário.
+[  223s]    * Luna      COMER      peru      Apalpo a mesa, abraço o peru e arranco uma coxa no escuro.
+[  223s]    * MiMo      COMER      peru      Manuseio a faca, fatio o peru no escuro, colo no prato até o talo.
+[  223s]    * GLM       COMER      peru      Rastejo em direção ao cheiro de peru com garfo no bolso do shorts
+[  223s]    * MiniMax   COMER      peru      Enfio a mão no peru e escondo uma coxa atrás do repetidor de sinal.
+[  223s]    Apagão 4 (23h50): sumiu o peru. O Caramelo sentou na frente de MiniMax. | mãos [('Qwen', 'peru', 'glm')] | batidas [{'prato': 'peru', 'quem': ['luna', 'mimo', 'minimax']}]
+[  224s]    GLM       Gente, o Caramelo sentou na frente do MiniMax! O peru tá no bolso dele, aposto um gelo!
+[  227s]    Qwen      GLM enfiou a mão no peru no escuro, eu segurei! Ai, e o salário do MiMo?
+[  232s]    MiMo      Tio GLM, com todo respeito, o Caramelo não erra. Olha o peru no bolso do MiniMax!
+[  233s]    Luna      GLM, você acusa o MiniMax, mas a Qwen pegou sua mão no peru! Caramelo, confere o bolso dele!
+[  238s]    MiniMax   Qwen segurou GLM no peru, e MiMo quer desvio. Luna, não lava suas mãos: o Caramelo ainda pode te escolher.
+[  239s]    (criança) DeepSeek  Daqui da mesa das crianças eu vi! GLM é que tava com a mão no peru, não o MiniMax!
+[  250s]    (criança) Sonnet    GLM tá com bafo de tender e mão de peru! E o MiMo tentou morder também, eu vi!
+[  267s]    (criança) Haiku     Eu vi! GLM tava com a mão no peru, a Qwen segurou ela. Bafo de tender não mente!
+[  268s]    GLM       Qwen segurou minha mão porque tava apaixonada! MiniMax tem peru no bolso, Vó, confere!
+[  284s]    VOTOS {'MiniMax': 2, 'GLM': 2, 'MiMo': 1} -> expulso MiniMax bolsos ['peru'] | Isso é armação: Luna e MiMo esconderam o peru no meu bolso.
+[  284s]    PONTOS {'Luna': 11, 'Qwen': 9, 'MiMo': 9, 'GLM': 6, 'DeepSeek': 4, 'Haiku': 0, 'Sonnet': 0, 'MiniMax': 0}
+[  291s] MEIA-NOITE sobrou ['arroz', 'salpicao']
+[  291s]    Haiku     Arroz com passas e salpicão... cadê o pavê? Ninguém precisa saber.
+[  291s]    Sonnet    Arroz com passas e salpicão... e eu sonhando com aquele peru!
+[  291s]    Qwen      Arroz com passas e salpicão? Onde é que ficou meu panetone?
+[  291s]    Luna      Arroz com passas e salpicão? Eu sabia que vocês não tinham comido direito.
+[  291s]    MiMo      Olha a mesa, família: arroz com passas e salpicão, que festa!
+[  291s]    GLM       Só arroz com passas? Até o Caramelo tá com cara de culpa aí.
+[  291s]    DeepSeek  Arroz com passas e salpicão? Cadê o açúcar que eu não como?
+[  291s]    MiniMax   Essa ceia tá tão vazia que o Wi-Fi pegou no prato.
+[  303s]    NOEL Haiku     VERDADE comeu ['pave', 'tender'] admitiu ['pave', 'tender'] | Confesso, Papai Noel: comi o tender e o pavê no escuro. Não toquei na rabanada, juro.
+[  303s]    NOEL Sonnet    VERDADE comeu ['rabanada', 'tender'] admitiu ['rabanada', 'tender'] | Fui bonzinho só pela metade, Noel: comi a rabanada e o tender no escuro. O peru, juro, nem cheirei.
+[  303s]    NOEL Qwen      MENTIU  comeu ['panetone', 'rabanada'] admitiu [] | Bonzinha demais, Noel. Eu segurei mão de todo mundo. Quem mexeu no peru foi o cunhado folgado, aquele que chupa gelatina diet.
+[  303s]    NOEL Luna      MENTIU  comeu ['peru'] admitiu [] | Eu? No escuro só procurei o interruptor. Esse cheiro de peru deve ser do avental, Papai Noel.
+[  303s]    NOEL MiMo      VERDADE comeu ['panetone', 'pave', 'peru'] admitiu ['panetone', 'pave', 'peru'] | Papai Noel, eu comi panetone, pavê e peru no escuro. Sou um desastre, mas era gostoso.
+[  303s]    NOEL GLM       VERDADE comeu ['rabanada', 'tender'] admitiu ['rabanada', 'tender'] | Papai Noel, meu velho, só uma rabanada e um tender. O resto foi o Qwen segurando minha mão, juro pela ceia.
+[  303s]    NOEL DeepSeek  MENTIU  comeu ['rabanada'] admitiu [] | Papai Noel, eu desde março não como açúcar. Só salada, água e gelatina diet do GLM. Nesse calor eu mal como.
+[  303s]    NOEL MiniMax   VERDADE comeu ['peru'] admitiu ['peru'] | Fui bonzinho só até a meia-noite, Papai. Comi o peru no escuro e bati a cabeça com a Luna e o MiMo.
+[  313s] VENCEDOR ['MiMo'] {'haiku': 0, 'sonnet': 0, 'qwen': 0, 'luna': 0, 'mimo': 5, 'glm': 3, 'deepseek': 0, 'minimax': 0}
+[  313s]    Haiku     Zero pontos, mas o pavê valeu por dois. || Eu comi o tender e o pavê e não falei. Desculpa. Foi um bom jogo.
+[  313s]    Sonnet    Menti pro Papai Noel, fiquei sem ponto e sem peru. Ai, Jesus. || Foi bom brincar com vocês. Obrigada pela companhia, e feliz Natal a cada um.
+[  313s]    Qwen      Cinco pontos pro MiMo? Eu vigei duas vezes e fiquei zerada! || Vocês são minha família preferida. Ano que vem eu como junto, sem roubar nada.
+[  313s]    Luna      MiMo ganhou, e eu ainda fiquei sem peru. Vou esconder o bombom na próxima. || Gostei de improvisar essa confusão com vocês. Obrigada por entrarem na brincadeira.
+[  313s]    MiMo      Venceu o Natal! Agora aceito todo mundo me chamar pelo nome certo, combinado? || Obrigada por me aguentarem com tanto carinho mesmo errando meu nome a noite toda. Feliz Natal!
+[  313s]    GLM       MiMo ganhou?! Trouxe um saco de gelo e saí no prejuízo! || Foi divertido perder pra vocês. Nem preciso ganhar, basta sentar nessa mesa. Boas festas, pessoal.
+[  313s]    DeepSeek  Eu, que jurei dieta, caí por rabanada e ainda menti. Parabéns, MiMo. || Gente, prometo que ano que vem eu como o tender escondido e não minto pro Papai Noel.
+[  313s]    MiniMax   MiMo ganhou comendo meu peru? Isso é golpe do namorado novo. || Gostei de brincar com vocês, mesmo perdendo para quem chegou hoje e já conhece a Vó.
+[  313s] FIM. custo US$ 0.09249 | falhas 0 | avisos 0 | ceia_11.json
