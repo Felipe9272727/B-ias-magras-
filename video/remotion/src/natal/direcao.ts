@@ -41,7 +41,7 @@ export class AtorD {
     this.lugar.poe(t, (tt) => { const k = u(tt); const p = c.getPointAt(k); const a = c.getPointAt(clamp(k - 0.02)), b = c.getPointAt(clamp(k + 0.03)); let g = Math.atan2(b.x - a.x, b.z - a.z); g = g0 + angulo(g - g0) * suave((tt - t) / 0.28); if (o.giro !== undefined) g = g + angulo(o.giro - g) * suave((tt - t - d + 0.3) / 0.4); return [p.x, p.y, p.z, g]; }, 0);
     this.andadas.push({t0: t, t1: t + d, s: (tt) => u(tt) * L}); return t + d;
   }
-  olha(t: number, alvo: Olhavel, d = 0.42) { const D = this.D; this.olhar.poe(t, typeof alvo === 'string' ? (tt) => D.ponto(alvo, tt, this) : alvo, d); return this; }
+  olha(t: number, alvo: Olhavel, d = 0.42) { const D = this.D; if (d > 0) d = Math.max(d, 0.26); this.olhar.poe(t, typeof alvo === 'string' ? (tt) => D.ponto(alvo, tt, this) : alvo, d); return this; }
   cara(t: number, c: string | Partial<Rosto>, d = 0.24) { this.rosto.poe(t, paraV(typeof c === 'string' ? CARAS[c] ?? CARAS.normal : {...CARAS.normal, ...c}), d); return this; }
   mao(t: number, l: 'E' | 'D' | 'ED', p: Vec, d = 0.4, e: Curva = 'suave') { if (l.includes('E')) { this.mE.poe(t, p, false, d, e); this.dedoE.poe(t, 0, Math.min(d, 0.3)); } if (l.includes('D')) { this.mD.poe(t, [l === 'ED' ? -p[0] : p[0], p[1], p[2]], false, d, e); this.dedoD.poe(t, 0, Math.min(d, 0.3)); } return this; }
   /** mão num ponto do mundo (o braço estica o quanto precisar) */
