@@ -8,8 +8,8 @@ export type Camera = {pos: Vec; alvo: Vec; fov: number; foco?: number; abertura?
 export type Luz = {casa: number; noite: number; vela: number; lua: number; pisca: number; expo: number; foco: Vec; focoF: number; contra: number; sepia: number};
 export const LUZ_CASA: Luz = {casa: 1, noite: 0, vela: 0, lua: 1, pisca: 1, expo: 1, foco: [0, 0.8, -0.8], focoF: 0, contra: 1, sepia: 0};
 export const LUZ_NOITE: Luz = {casa: 0, noite: 1, vela: 0, lua: 1, pisca: 0, expo: 1, foco: [0, 0.8, 0], focoF: 0, contra: 0.3, sepia: 0};
-export const LUZ_VELA: Luz = {casa: 0.06, noite: 0, vela: 1, lua: 1.5, pisca: 0, expo: 1.12, foco: [0, 0.8, -0.6], focoF: 0, contra: 0.8, sepia: 0};
-export const LUZ_INTERROGA: Luz = {casa: 0.05, noite: 0, vela: 0, lua: 0.9, pisca: 0.4, expo: 1.08, foco: [0, 0.6, 0], focoF: 0.3, contra: 0.7, sepia: 0};
+export const LUZ_VELA: Luz = {casa: 0.17, noite: 0, vela: 0.8, lua: 1.5, pisca: 0.25, expo: 1.12, foco: [0, 0.8, -0.6], focoF: 0, contra: 0.8, sepia: 0};
+export const LUZ_INTERROGA: Luz = {casa: 0.15, noite: 0, vela: 0, lua: 1, pisca: 0.4, expo: 1.22, foco: [0, 0.6, 0], focoF: 0.3, contra: 0.7, sepia: 0};
 export const misturaLuz = (a: Luz, b: Luz, k: number): Luz => {
   const n = (x: keyof Luz) => lerp(a[x] as number, b[x] as number, k);
   return {casa: n('casa'), noite: k < 0.5 ? a.noite : b.noite, vela: n('vela'), lua: n('lua'), pisca: n('pisca'), expo: n('expo'), focoF: n('focoF'), contra: n('contra'), sepia: n('sepia'), foco: [0, 1, 2].map((i) => lerp(a.foco[i], b.foco[i], k)) as Vec};
@@ -107,7 +107,7 @@ export class Palco {
     sh(this.chave, sombra, 5.5); this.chave.shadow.camera.near = 1; this.chave.shadow.camera.far = 12;
     this.lua = new THREE.DirectionalLight('#7fa8ff', 0.9); this.lua.position.set(4.2, 4.4, -4.5); this.lua.target.position.set(0, 0.4, 0);
     this.arvore = new THREE.PointLight('#ff6a4d', 3, 5.5, 2); this.arvore.position.set(3.2, 2.45, -0.7); this.arvore2 = new THREE.PointLight('#4dd07a', 3, 5.5, 2); this.arvore2.position.set(3.95, 1.05, -0.3);
-    this.vela = new THREE.PointLight('#ff9a3d', 0, 8, 1.7); this.vela.position.set(0, 1.95, 0.6);
+    this.vela = new THREE.PointLight('#ffb878', 0, 8, 1.7); this.vela.position.set(0, 1.95, 0.6);
     this.foco = new THREE.SpotLight('#ffe9b8', 0, 0, 0.42, 0.5, 2); this.foco.position.set(0, 3.2, 1.2);
     this.frente = new THREE.DirectionalLight('#ffffff', 0); this.frente.position.set(0, 2.2, 6);
     c.add(this.ceu, this.chave, this.chave.target, this.lua, this.lua.target, this.arvore, this.arvore2, this.vela, this.foco, this.foco.target, this.frente, this.frente.target);

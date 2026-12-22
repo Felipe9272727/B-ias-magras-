@@ -41,8 +41,15 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p out/q out/folhas; npx remotion bundle src/natal/index.tsx --out-dir=out/bundle --public-dir=public --log=error
-          # natal_contato.txt: composicao (Contato1 = 1 quadro/s, Contato = 2 quadros/s), primeiro e ultimo quadro
-          read C A B < natal_contato.txt; N=$(( (B - A + 16) / 16 )); a=$(( A + I * N )); b=$(( a + N - 1 )); [ $b -gt $B ] && b=$B; [ $a -gt $B ] && exit 0
+          # natal_contato.txt: "Contato1 a b" (1 quadro/s), "Contato a b" (2 quadros/s) ou "Lista escala t1 t2 ..." (quadros soltos)
+          read C A B < natal_contato.txt
+          if [ "$C" = Lista ]; then
+            python3 -c "import json,os; v=open('natal_contato.txt').read().split(); i=int(os.environ['I']); t=[float(x) for x in v[2:]][i::16]; json.dump({'guia':False,'tempos':t},open('out/lista.json','w')); open('out/lista.txt','w').write(' '.join('%.2f'%x for x in t))"
+            [ -s out/lista.txt ] || exit 0
+            LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Lista out/q --sequence --image-format=jpeg --jpeg-quality=88 --props=out/lista.json --scale=$A --concurrency=1 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
+            set -- $(cat out/lista.txt); for f in $(ls out/q/*.jp* | sort -V); do cp "$f" "out/folhas/t$(printf %07.2f $1).jpg"; shift; done; ls -la out/folhas; exit 0
+          fi
+          N=$(( (B - A + 16) / 16 )); a=$(( A + I * N )); b=$(( a + N - 1 )); [ $b -gt $B ] && b=$B; [ $a -gt $B ] && exit 0
           LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/q --sequence --image-format=jpeg --jpeg-quality=84 --frames=$a-$b --scale=0.25 --concurrency=2 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
           mkdir -p out/s; j=0; for f in $(ls out/q/*.jp* | sort -V); do cp "$f" out/s/$(printf %05d $j).jpg; j=$((j+1)); done; echo "$j quadros"
           ffmpeg -loglevel error -y -framerate 1 -i out/s/%05d.jpg -vf "tile=4x5:padding=4:color=white" -q:v 3 "out/folhas/f$(printf %02d $I)_%02d.jpg"; ls -la out/folhas

@@ -1,0 +1,53 @@
+name: Natal render em partes
+on:
+  push:
+    branches: ["natal-render"]
+permissions:
+  contents: read
+jobs:
+  parte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/natal/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/natal/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 ffmpeg > /dev/null) || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+      - name: Parte
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}"}
+        run: |
+          set -eo pipefail
+          # natal_render.txt: composicao (Previa 30 q/s, Filme 60 q/s), escala, crf, quadros no total
+          read C E Q TOT < natal_render.txt; NN=$(printf %02d $I); mkdir -p out/partes
+          CH=$(( (TOT + 19) / 20 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 ))
+          npx remotion bundle src/natal/index.tsx --out-dir=out/bundle --public-dir=public --log=error; date
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/p.mkv --codec=h264-mkv --muted --frames=$A-$B --scale=$E --crf=$Q --image-format=jpeg --jpeg-quality=92 --concurrency=1 --gl=vulkan --log=error --timeout=240000; date
+          F=$([ $C = Previa ] && echo 30 || echo 60); N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 out/p.mkv); [ "$N" = $(( B - A + 1 )) ] || { echo "quadros $N, esperado $(( B - A + 1 ))"; exit 1; }
+          # so refaz os tempos (o mkv arredonda em milissegundos), sem recodificar
+          ffmpeg -v error -y -i out/p.mkv -an -c:v copy -bsf:v "setts=ts=N/$F/TB:duration=1/$F/TB" -video_track_timescale 60000 out/partes/parte_$NN.mp4 || ffmpeg -v error -y -r $F -i out/p.mkv -an -c:v libx264 -preset medium -crf $Q -pix_fmt yuv420p -video_track_timescale 60000 out/partes/parte_$NN.mp4
+          ls -la out/partes
+      - uses: actions/upload-artifact@v4
+        with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 3, compression-level: 0}
