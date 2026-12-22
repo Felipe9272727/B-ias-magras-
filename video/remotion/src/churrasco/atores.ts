@@ -56,7 +56,7 @@ export class Olho {
     const ps = Math.max(f.ps, pisca), pi = Math.max(f.pi, pisca * 0.35);
     this.ps.rotation.x = lerp(-1.25, 1.2, ps); this.pi.rotation.x = lerp(1.3, -1.15, pi);
     this.tampa.rotation.z = -this.lado * clamp(f.sa, -1, 1) * 0.3;
-    this.pup.rotation.set(-olhar[1] * 0.5, olhar[0] * 0.62, 0); this.pup.scale.set(f.pup, f.pup, 1 + Math.max(0, 1 - f.pup) * 0.13);
+    this.pup.rotation.set(-olhar[1] * 0.5, olhar[0] * 0.62, 0); this.pup.scale.set(f.pup, f.pup, 1 + Math.max(0, 1 - f.pup) * 0.23);
     /* o brilho do olho some quando a palpebra passa por cima dele */
     { const cima = -this.ps.rotation.x, baixo = -this.pi.rotation.x, vis = (e: number, m: number) => clamp(Math.min(cima - e, e - baixo) / m); const g1 = vis(0.22 + olhar[1] * 0.5, 0.16), g2 = vis(-0.19 + olhar[1] * 0.5, 0.1); this.reflexo.visible = g1 > 0.02; this.r2.visible = g2 > 0.02; this.reflexo.scale.setScalar(Math.max(0.02, g1)); this.r2.scale.setScalar(Math.max(0.02, g2)); }
     const r = this.r; const alt = f.sh + (this.lado > 0 ? f.sd : -f.sd * 0.55);
