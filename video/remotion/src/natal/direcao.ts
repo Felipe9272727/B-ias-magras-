@@ -26,7 +26,7 @@ export class AtorD {
   agacha = new Trilha([0]); frente = new Trilha([0]); lado = new Trilha([0]); vira = new Trilha([0]); pula = new Trilha([0]);
   mE = new TrilhaMao([0.34, 0.27, 0.1]); mD = new TrilhaMao([-0.34, 0.27, 0.1]); dedoE = new Trilha([0]); dedoD = new Trilha([0]); private cts: number[] | null = null;
   segE = new Trocas<string | null>(null); segD = new Trocas<string | null>(null); enfeites = new Trocas<string[]>([]);
-  andadas: {t0: number; t1: number; s: (t: number) => number}[] = []; extras: {t0: number; t1: number; f: (s: number, p: PoseX, t: number) => void}[] = [];
+  andadas: {t0: number; t1: number; s: (t: number) => number}[] = []; extras: {t0: number; t1: number; entra?: number; sai?: number; f: (s: number, p: PoseX, t: number) => void}[] = [];
   private mb: {t: number; p: PoseX}[] = []; escala: number; tam = new Trilha([1]);
   private semente: number;
   constructor(public id: string, private D: Direcao) { this.escala = id === 'noel' ? 1.34 : 1; this.semente = (IDS.indexOf(id as (typeof IDS)[number]) + 1) * 7.3; }
@@ -68,7 +68,10 @@ export class AtorD {
     for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 11; p.anda = clamp(Math.min((t - a.t0) / 0.16, (a.t1 - t) / 0.16)); }
     p.rosto = deV(this.rosto.em(t)); p.fala = boca(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length; p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += p.fala * 0.012; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - p.fala * 0.05) * k; const bate = (p.fala * 0.035 + Math.sin(t * 3.3 + s) * 0.012) * k; p.me = [p.me[0], p.me[1] + bate, p.me[2]]; p.md = [p.md[0], p.md[1] + bate * 0.6, p.md[2]]; }
     { const s = this.semente; p.lado += (Math.sin(t * 0.61 + s) + 0.5 * Math.sin(t * 1.03 + s * 2)) * 0.016 * (1 - p.anda); p.frente += Math.sin(t * 0.47 + s * 3) * 0.012 * (1 - p.anda); }
-    for (const e of this.extras) if (t >= e.t0 && t < e.t1) e.f(t - e.t0, p, t);
+    for (const e of this.extras) if (t >= e.t0 && t < e.t1) {
+      const k = Math.min(e.entra ? suave((t - e.t0) / e.entra) : 1, e.sai ? suave((e.t1 - t) / e.sai) : 1); if (k >= 1) { e.f(t - e.t0, p, t); continue; }
+      const a = {...p}; e.f(t - e.t0, p, t); for (const c of ['x', 'y', 'z', 'agacha', 'frente', 'lado', 'cy', 'cp', 'cr', 'ox', 'oy', 'pula', 'vira', 'kE', 'kD', 'fala'] as const) p[c] = lerp(a[c], p[c], k); p.giro = a.giro + angulo(p.giro - a.giro) * k; for (const c of ['me', 'md', 'mundoE', 'mundoD'] as const) p[c] = [0, 1, 2].map((i) => lerp(a[c][i], p[c][i], k)) as Vec;
+    }
     // comida longe: o corpo vai junto (inclina e avança) até a mão alcançar
     if (p.vira < 0.3 && p.vira > -0.3) { let ax = 0, az = 0, ex = 0; for (const [w, k, L] of [[p.mundoE, p.kE, 1], [p.mundoD, p.kD, -1]] as [Vec, number, number][]) { const q = clamp(k); if (q < 0.01) continue; const S = this.escala * this.tam.em(t)[0]; const c = Math.cos(p.giro), s = Math.sin(p.giro), f = Math.sin(p.frente) * 0.56; const ox = p.x + (c * L * 0.2 + s * f) * S, oy = p.y + p.pula + (0.56 * Math.cos(p.frente) - p.agacha * 0.13) * S, oz = p.z + (-s * L * 0.2 + c * f) * S; const dx = w[0] - ox, dy = w[1] - oy, dz = w[2] - oz, H = Math.hypot(dx, dz) || 1; const m = 0.6 * S, quer = Math.sqrt(Math.max(0.01, m * m - Math.min(Math.abs(dy), m * 0.97) ** 2)); const falta = Math.max(0, H - quer) * q; if (falta > 0) { ax += (dx / H) * falta; az += (dz / H) * falta; ex++; } }
       if (ex) { ax /= ex; az /= ex; const F = Math.hypot(ax, az), lim = 0.62 * (1 - Math.exp(-F / 0.62)), g = F > 1e-4 ? lim / F : 0; ax *= g; az *= g; const c = Math.cos(p.giro), s = Math.sin(p.giro); const fr = ax * s + az * c, la = ax * c - az * s; const inc = clamp(fr / 0.6, -0.2, 0.42), inl = clamp(la / 0.6, -0.3, 0.3); p.frente += inc; p.lado -= inl; const rf = fr - inc * 0.56, rl = la - inl * 0.56; p.x += s * rf + c * rl; p.z += c * rf - s * rl; } }
@@ -83,10 +86,10 @@ export class AtorD {
     const b = this.base(t); const p = {...b}; const ini = this.corte(t); const c = this.cabeca(t); const w = this.peso.em(t)[0]; const [ey, ep, er] = this.cab.em(t);
     const mira = (a: number[]) => { const dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2], H = Math.hypot(dx, dz); let yaw = H < 0.05 ? 0 : angulo(Math.atan2(dx, dz) - b.giro); if (Math.abs(yaw) > 2.5) yaw = Math.sign(yaw) * (PI - Math.abs(yaw)) * 2.4; return [clamp(yaw, -1.7, 1.7), clamp(Math.atan2(dy, Math.max(H, 0.12)), -0.95, 0.95)]; };
     // os olhos chegam primeiro e a cabeça vem atrás; numa virada grande a pálpebra pisca no caminho
-    const [yaw, pit] = mira(this.olhar.em(t)), [yc, pc] = mira(this.olhar.em(Math.max(ini, t - 0.09))); const vira = giroCab(yc);
+    const [yaw, pit] = this.olhar.em(t, mira), [yc, pc] = this.olhar.em(Math.max(ini, t - 0.09), mira); const vira = giroCab(yc);
     p.cy = b.cy + vira * w + ey; p.cp = b.cp - pc * 0.55 * w + ep; p.cr = b.cr + er - clamp((yaw - yc) * 0.22, -0.12, 0.12) * w; p.ox = b.ox + clamp((yaw - vira) / 0.55, -1, 1) * w; p.oy = b.oy + clamp((pit * 0.45) / 0.45, -1, 1) * w; p.piscaX = suave((Math.hypot(yaw - yc, pit - pc) - 0.16) / 0.3) * w;
     // arrasto: orelha, chapéu, cabelo e rabo reagem ao que o corpo acabou de fazer (mola amortecida sobre o passado)
-    let ax = 0, az = 0, ay = 0; const mede = (tt: number) => { const q = this.base(tt), o = mira(this.olhar.em(tt)); return [q.giro + giroCab(o[0]) * w, q.frente - o[1] * 0.4 * w + q.cp, q.lado + q.cr, q.y + q.pula - q.agacha * 0.16, q.x * Math.cos(b.giro) - q.z * Math.sin(b.giro), q.x * Math.sin(b.giro) + q.z * Math.cos(b.giro)]; };
+    let ax = 0, az = 0, ay = 0; const mede = (tt: number) => { const q = this.base(tt), o = this.olhar.em(tt, mira); return [q.giro + giroCab(o[0]) * w, q.frente - o[1] * 0.4 * w + q.cp, q.lado + q.cr, q.y + q.pula - q.agacha * 0.16, q.x * Math.cos(b.giro) - q.z * Math.sin(b.giro), q.x * Math.sin(b.giro) + q.z * Math.cos(b.giro)]; };
     let v0 = mede(t); for (let i = 1; i <= 7; i++) { const tt = t - i * 0.045; if (tt < ini) break; const v1 = mede(tt), h = Math.exp(-i * 0.34) * Math.cos(i * 0.8); const d = (j: number) => v0[j] - v1[j]; az += h * (angulo(d(0)) * 0.9 - d(2) * 0.8 + d(4) * 1.5); ax += h * (d(1) * 0.9 + d(5) * 1.5); ay += h * d(3) * 3; v0 = v1; }
     p.obst = []; if (b.y > -5) for (const o of Object.values(this.D.A)) { if (o === this) continue; const h = o.lugar.em(t); if (h[1] < -5 || Math.hypot(h[0] - b.x, h[2] - b.z) > 1.5) continue; const cb = o.cabeca(t); p.obst.push([cb[0], cb[1] - 0.02, cb[2] - 0.02, 0.33 * o.escala]); }
     p.arrX = clamp(ax, -0.5, 0.5); p.arrZ = clamp(az, -0.5, 0.5); p.arrY = clamp(ay, -0.5, 0.5);
@@ -175,7 +178,7 @@ export class Direcao {
   }
   /** ninguém troca de pose de uma vez no meio de um plano: só no corte de câmera, ao entrar em cena ou ao trocar de lugar */
   amacia() {
-    let n = 0; const pl = this.planos.filter((p) => p.liga <= 0).map((p) => p.t); for (const a of Object.values(this.A)) { const muda = a.lugar.cortes().filter((t) => { const p = a.lugar.em(t - 2e-3), q = a.lugar.em(t + 2e-3); return p[1] < -5 || q[1] < -5 || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.05; }); const pode = (t: number) => t < 0.05 || pl.some((x) => Math.abs(x - t) < 0.02) || muda.some((x) => Math.abs(x - t) < 0.004); for (const k of [a.mE, a.mD, a.agacha, a.frente, a.lado, a.vira, a.cab]) n += k.amacia(pode); a.rosto.amacia(pode, 0.12); a.olhar.amacia(pode, 0.3); }
+    let n = 0; const pl = this.planos.filter((p) => p.liga <= 0).map((p) => p.t); for (const a of Object.values(this.A)) { const muda = a.lugar.cortes().filter((t) => { const p = a.lugar.em(t - 2e-3), q = a.lugar.em(t + 2e-3); return p[1] < -5 || q[1] < -5 || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.05; }); const pode = (t: number) => t < 0.05 || pl.some((x) => Math.abs(x - t) < 0.02) || muda.some((x) => Math.abs(x - t) < 0.004); for (const k of [a.mE, a.mD, a.agacha, a.frente, a.lado, a.vira, a.cab]) n += k.amacia(pode); a.rosto.amacia(pode, 0.12); a.olhar.amacia(pode, 0.34, true); for (const e of a.extras) { const d = Math.min(0.24, (e.t1 - e.t0) / 3); if (!pode(e.t0)) e.entra = d; if (!pode(e.t1)) e.sai = d; } }
     return n;
   }
   treme(t: number, d = 0.4, f = 1) { this.tremores.push({t, d, f}); }

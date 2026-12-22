@@ -11,15 +11,15 @@ export class Trilha {
   constructor(public v0: number[]) {}
   poe(t: number, v: Valor | number, d = 0.5, e: Curva = 'suave') { this.ks.push({t, v: typeof v === 'number' ? [v] : v, d, e, n: this.n++}); this.ok = false; return this; }
   /** troca seca que não cai num corte de câmera vira movimento curto (seco = instantes em que pode trocar de uma vez) */
-  amacia(pode: (t: number) => boolean, d = 0.28) { let n = 0; for (const k of this.ks) if (k.d <= 0 && typeof k.v !== 'function' && !pode(k.t)) { k.d = d; n++; } return n; }
+  amacia(pode: (t: number) => boolean, d = 0.28, fn = false) { let n = 0; for (const k of this.ks) if (k.d <= 0 && (fn || typeof k.v !== 'function') && !pode(k.t)) { k.d = d; n++; } return n; }
   /** instantes de corte seco */
   cortes() { return this.ks.filter((k) => k.d <= 0).map((k) => k.t); }
-  em(t: number): number[] {
+  em(t: number, mapa?: (v: number[]) => number[]): number[] {
     if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; }
     const k = this.ks; let hi = k.length; let lo = 0; while (lo < hi) { const m = (lo + hi) >> 1; if (k[m].t <= t) lo = m + 1; else hi = m; } // lo = quantas já começaram
-    let i0 = lo - 1; while (i0 >= 0 && !(k[i0].d <= 0 && (typeof k[i0].v === 'function' || !(k[i0].v as number[]).some(Number.isNaN)))) i0--;
-    let v = i0 >= 0 ? this.v0 : this.v0; let r = v.slice();
-    for (let i = Math.max(0, i0); i < lo; i++) { const c = k[i]; const a = typeof c.v === 'function' ? c.v(t) : c.v; const u = c.d <= 0 ? 1 : CURVA[c.e](clamp((t - c.t) / c.d)); if (u === 0) continue; for (let j = 0; j < r.length; j++) if (!Number.isNaN(a[j]) && a[j] !== undefined) r[j] += (a[j] - r[j]) * u; }
+    let i0 = lo - 1; while (i0 >= 0 && !((k[i0].d <= 0 || (t >= k[i0].t + k[i0].d && (mapa !== undefined || typeof k[i0].v !== 'function'))) && (typeof k[i0].v === 'function' || !(k[i0].v as number[]).some(Number.isNaN)))) i0--;
+    let r = mapa ? mapa(this.v0) : this.v0.slice();
+    for (let i = Math.max(0, i0); i < lo; i++) { const c = k[i]; const a0 = typeof c.v === 'function' ? c.v(t) : c.v; const a = mapa ? mapa(a0) : a0; const u = c.d <= 0 ? 1 : CURVA[c.e](clamp((t - c.t) / c.d)); if (u === 0) continue; for (let j = 0; j < r.length; j++) if (!Number.isNaN(a[j]) && a[j] !== undefined) r[j] += (a[j] - r[j]) * u; }
     return r;
   }
 }
@@ -42,7 +42,7 @@ export class TrilhaMao {
   em(t: number): {l: number[]; w: number[]; k: number} {
     if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; }
     let hi = this.ks.length, lo = 0; while (lo < hi) { const m = (lo + hi) >> 1; if (this.ks[m].t <= t) lo = m + 1; else hi = m; }
-    let i0 = lo - 1; while (i0 > 0 && this.ks[i0].d > 0) i0--; let l = this.v0.slice(), w = [0, 0, 0], k = 0;
+    let i0 = lo - 1; while (i0 > 0 && !(this.ks[i0].d <= 0 || (t >= this.ks[i0].t + this.ks[i0].d && !this.ks[i0].mundo))) i0--; let l = this.v0.slice(), w = [0, 0, 0], k = 0;
     for (let i = Math.max(0, i0); i < lo; i++) {
       const c = this.ks[i]; const u = c.d <= 0 ? 1 : CURVA[c.e](clamp((t - c.t) / c.d)); if (u === 0) continue; const v = typeof c.v === 'function' ? c.v(t) : c.v; const r = 1 - u;
       if (c.mundo) { const k2 = r * k + u; w = Math.abs(k2) < 1e-6 ? v.slice(0, 3) : [0, 1, 2].map((j) => (r * k * w[j] + u * v[j]) / k2); k = k2; }
