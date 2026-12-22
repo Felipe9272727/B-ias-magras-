@@ -47,6 +47,13 @@ jobs:
           sudo apt-get install -y -qq mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null || true
           echo '[{"id":"medida","comp":"Medida","escala":1}]' > /tmp/m.json
           for g in $(cat natal_medir.txt); do echo "== GL $g" | tee -a out/prev/velocidade.txt; GL=$g ABAS=1 LIBGL_ALWAYS_SOFTWARE=1 timeout 240 node ../scripts/natal_quadros.mjs out/bundle /tmp/m.json out/med 2>&1 | grep -E "MEDIDA|FALHOU|medida" | sed 's/\[nav\] medida//' | cut -c1-300 | sort -u | tee -a out/prev/velocidade.txt || true; done
+      - name: Ritmo de verdade (filme curto)
+        if: always()
+        working-directory: video/remotion
+        run: |
+          [ -f natal_ritmo.txt ] || exit 0
+          sudo apt-get install -y -qq mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null || true
+          while read c e q; do [ -n "$c" ] || continue; t0=$(date +%s%N); LIBGL_ALWAYS_SOFTWARE=1 timeout 400 npx remotion render out/bundle Prancha out/prev/ritmo_$c_$e.mp4 --props='{"tipo":"sala"}' --frames=0-$q --concurrency=$c --scale=$e --gl=vulkan --jpeg-quality=92 --log=error 2>&1 | tail -3; t1=$(date +%s%N); echo "RITMO abas=$c escala=$e quadros=$((q+1)): $(( (t1-t0)/1000000 )) ms" | tee -a out/prev/velocidade.txt; done < natal_ritmo.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: previa-natal, path: video/remotion/out/prev, retention-days: 3}

@@ -46,39 +46,58 @@ const FOCO = COMUM + `
 uniform sampler2D cor, prof, ao; uniform float foco, abertura, aoF;
 float circulo(float z){ return clamp(abs(z-foco)/z*abertura, 0.0, 1.0); }
 void main(){
-  float z = linear(texture2D(prof, u).x); float c = circulo(z); vec3 s = texture2D(cor, u).rgb*mix(1.0, texture2D(ao, u).x, aoF); float w = 1.0; float R = 0.0105;
+  float z = linear(texture2D(prof, u).x); float c = circulo(z); vec3 s = min(texture2D(cor, u).rgb, vec3(6.0))*mix(1.0, texture2D(ao, u).x, aoF); float w = 1.0; float R = 0.0105; float fr = 0.0;
   float g = acaso(gl_FragCoord.xy)*6.2831*0.35;
-  for (int i = 1; i <= 20; i++) { float k = sqrt(float(i)/20.0); float an = float(i)*2.39996+g; vec2 q = u + vec2(cos(an)/asp, sin(an))*k*R; float zz = linear(texture2D(prof, q).x); float cc = circulo(zz); float m = zz > z ? min(cc, c*1.4) : cc; float p = smoothstep(k-0.16, k+0.16, m); s += min(texture2D(cor, q).rgb, vec3(6.0))*mix(1.0, texture2D(ao, q).x, aoF)*p; w += p; }
-  gl_FragColor = vec4(s/w, 1.0);
+  for (int i = 1; i <= 20; i++) { float k = sqrt(float(i)/20.0); float an = float(i)*2.39996+g; vec2 q = u + vec2(cos(an)/asp, sin(an))*k*R; float zz = linear(texture2D(prof, q).x); float cc = circulo(zz); float m = zz > z ? min(cc, c*1.4) : cc; float p = smoothstep(k-0.16, k+0.16, m); s += min(texture2D(cor, q).rgb, vec3(6.0))*mix(1.0, texture2D(ao, q).x, aoF)*p; w += p; if (zz < z-0.05) fr += p*step(0.12, cc); }
+  gl_FragColor = vec4(s/w, max(smoothstep(0.07, 0.3, c), clamp(fr/20.0*2.6, 0.0, 1.0)));
 }`;
 const CLARO = COMUM + `uniform sampler2D img; uniform float corte;
 void main(){ vec3 s = vec3(0.0); for (int i = 0; i < 4; i++) { vec2 o = vec2(i < 2 ? -1.0 : 1.0, mod(float(i), 2.0) < 0.5 ? -1.0 : 1.0); s += texture2D(img, u+o*px).rgb; } s *= 0.25; float l = max(s.r, max(s.g, s.b)); gl_FragColor = vec4(min(s*smoothstep(corte, corte*1.9, l), vec3(5.0)), 1.0); }`;
 const GAUSS = COMUM + `uniform sampler2D img; uniform vec2 dir;
 void main(){ vec3 s = texture2D(img, u).rgb*0.196; s += (texture2D(img, u+dir*px*1.41).rgb+texture2D(img, u-dir*px*1.41).rgb)*0.297; s += (texture2D(img, u+dir*px*3.3).rgb+texture2D(img, u-dir*px*3.3).rgb)*0.0945; s += (texture2D(img, u+dir*px*5.2).rgb+texture2D(img, u-dir*px*5.2).rgb)*0.0104; gl_FragColor = vec4(s, 1.0); }`;
 const FINAL = COMUM + `
-uniform sampler2D img, b1, b2; uniform float t, noite, expo, halo, vinheta, sepia, raio;
+uniform sampler2D cor, foc, ao, b1, b2; uniform float t, noite, expo, halo, vinheta, sepia, aoF;
 vec3 filme(vec3 x){ x *= 0.82; return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
 void main(){
   vec2 q = u; float r = length((u-0.5)*vec2(asp, 1.0));
   if (noite > 0.5) { float o = fract(t*0.21); q.x += (acaso(vec2(floor(u.y*160.0), floor(t*24.0)))-0.5)*0.0016 + smoothstep(0.03, 0.0, abs(u.y-1.2+o*1.6))*0.004; }
-  vec3 c = texture2D(img, q).rgb;
-  if (noite < 0.5) { vec2 d = (u-0.5)*0.0016*r; c.r = texture2D(img, q+d).r; c.b = texture2D(img, q-d).b; }
+  vec4 f = texture2D(foc, q); vec3 c = mix(texture2D(cor, q).rgb*mix(1.0, texture2D(ao, q).x, aoF), f.rgb, f.a);
   c += (texture2D(b1, q).rgb*0.55 + texture2D(b2, q).rgb*0.75)*halo; c *= expo;
   if (noite > 0.5) {
-    float l = dot(c, vec3(0.34, 0.5, 0.16)); l = pow(clamp(l*1.32, 0.0, 1.6), 0.86); l = l/(1.0+l*0.32)*1.18; float g = acaso(gl_FragCoord.xy+floor(t*24.0)*17.0); l += (g-0.5)*0.1;
-    l *= 0.93+0.07*sin(u.y*820.0); c = mix(vec3(0.006, 0.032, 0.018), vec3(0.42, 1.0, 0.56), clamp(l, 0.0, 1.0)); c += vec3(0.42, 0.3, 0.4)*smoothstep(0.78, 1.15, l); c *= 1.0-smoothstep(0.55, 1.08, r)*0.92;
+    float l = dot(c, vec3(0.34, 0.5, 0.16)); l = pow(clamp(l*1.32, 0.0, 1.6), 0.86); l = l/(1.0+l*0.32)*1.18;
+    c = mix(vec3(0.006, 0.032, 0.018), vec3(0.42, 1.0, 0.56), clamp(l, 0.0, 1.0)); c += vec3(0.42, 0.3, 0.4)*smoothstep(0.78, 1.15, l); c *= 1.0-smoothstep(0.55, 1.08, r)*0.92;
   } else {
     c = filme(c); float l = dot(c, vec3(0.3, 0.59, 0.11)); c = mix(vec3(l), c, 1.13); c = mix(c, vec3(l)*vec3(1.08, 0.94, 0.76), sepia); c = mix(c*vec3(0.95, 0.98, 1.09), c*vec3(1.04, 1.0, 0.95), smoothstep(0.08, 0.6, l));
-    c *= 1.0-smoothstep(0.45, 1.12, r)*0.55*vinheta; c = pow(c, vec3(1.0/2.2)); c += (acaso(gl_FragCoord.xy+floor(t*24.0)*13.0)-0.5)*0.024;
+    c *= 1.0-smoothstep(0.45, 1.12, r)*0.55*vinheta; c = pow(c, vec3(1.0/2.2));
   }
-  c *= raio; gl_FragColor = vec4(c, 1.0);
+  gl_FragColor = vec4(c, 1.0);
+}`;
+// serrilhado (FXAA) por último, e só depois o grão do filme / o chuvisco da câmera noturna
+const SAIDA = COMUM + `
+uniform sampler2D img; uniform float t, noite, raio;
+float lu(vec2 p){ return dot(texture2D(img, p).rgb, vec3(0.299, 0.587, 0.114)); }
+vec3 fxaa(vec2 v){
+  vec3 cm = texture2D(img, v).rgb; float M = dot(cm, vec3(0.299, 0.587, 0.114)); float D = lu(v-vec2(0.0, px.y)), U = lu(v+vec2(0.0, px.y)), E = lu(v-vec2(px.x, 0.0)), W = lu(v+vec2(px.x, 0.0));
+  float mx = max(M, max(max(D, U), max(E, W))), mn = min(M, min(min(D, U), min(E, W))), rg = mx-mn; if (rg < max(0.03, mx*0.1)) return cm;
+  float DE = lu(v-px), UW = lu(v+px), UE = lu(v+vec2(-px.x, px.y)), DW = lu(v+vec2(px.x, -px.y)); float DU = D+U, EW = E+W, ec = DE+UE, dc = DE+DW, wc = DW+UW, uc = UW+UE;
+  float eh = abs(-2.0*E+ec)+abs(-2.0*M+DU)*2.0+abs(-2.0*W+wc), ev = abs(-2.0*U+uc)+abs(-2.0*M+EW)*2.0+abs(-2.0*D+dc); bool h = eh >= ev;
+  float l1 = h ? D : E, l2 = h ? U : W, g1 = l1-M, g2 = l2-M; bool st = abs(g1) >= abs(g2); float gs = 0.25*max(abs(g1), abs(g2)); float ps = h ? px.y : px.x, me; if (st) { ps = -ps; me = 0.5*(l1+M); } else me = 0.5*(l2+M);
+  vec2 c = v; if (h) c.y += ps*0.5; else c.x += ps*0.5; vec2 of = h ? vec2(px.x, 0.0) : vec2(0.0, px.y); vec2 a = c-of, b = c+of; float ea = lu(a)-me, eb = lu(b)-me; bool ra = abs(ea) >= gs, rb = abs(eb) >= gs; if (!ra) a -= of; if (!rb) b += of;
+  for (int i = 2; i < 10; i++) { if (ra && rb) break; float k = i < 5 ? 1.0 : i < 7 ? 1.5 : i < 9 ? 2.0 : 5.0; if (!ra) { ea = lu(a)-me; ra = abs(ea) >= gs; } if (!rb) { eb = lu(b)-me; rb = abs(eb) >= gs; } if (!ra) a -= of*k; if (!rb) b += of*k; }
+  float da = h ? v.x-a.x : v.y-a.y, db = h ? b.x-v.x : b.y-v.y; float po = 0.5-min(da, db)/(da+db); bool ok = ((da < db ? ea : eb) < 0.0) != (M < me); float fo = ok ? po : 0.0;
+  float md = (2.0*(DU+EW)+ec+wc)/12.0, s1 = clamp(abs(md-M)/rg, 0.0, 1.0), s2 = (3.0-2.0*s1)*s1*s1; fo = max(fo, s2*s2*0.7); vec2 f = v; if (h) f.y += fo*ps; else f.x += fo*ps; return texture2D(img, f).rgb;
+}
+void main(){
+  vec3 c = fxaa(u); float g = acaso(floor(u/px*(px.y*1080.0))+floor(t*24.0)*(noite > 0.5 ? 17.0 : 13.0))-0.5;
+  if (noite > 0.5) { c += g*0.11*vec3(0.42, 1.0, 0.56); c *= 0.94+0.06*sin(u.y*1700.0); } else c += g*0.022;
+  gl_FragColor = vec4(c*raio, 1.0);
 }`;
 
 export class Palco {
   r: THREE.WebGLRenderer; cena = new THREE.Scene(); cam: THREE.PerspectiveCamera; L: number; A: number;
   chave: THREE.SpotLight; ceu: THREE.HemisphereLight; lua: THREE.DirectionalLight; arvore: THREE.PointLight; arvore2: THREE.PointLight; vela: THREE.PointLight; foco: THREE.SpotLight; frente: THREE.DirectionalLight;
   private rt: Record<string, THREE.WebGLRenderTarget> = {}; private mats: Record<string, THREE.ShaderMaterial> = {}; private tela = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); private camT = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private cenaT = new THREE.Scene();
-  constructor(canvas: HTMLCanvasElement, L: number, A: number, sombra = 2048) {
+  constructor(canvas: HTMLCanvasElement, L: number, A: number, sombra = 2048, amostras = 0) {
     this.L = L; this.A = A; const r = (this.r = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'}));
     r.setPixelRatio(1); r.setSize(L, A, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
     this.cam = new THREE.PerspectiveCamera(30, L / A, 0.12, 40); const c = this.cena; c.background = new THREE.Color('#0a0d1c');
@@ -93,9 +112,9 @@ export class Palco {
     this.frente = new THREE.DirectionalLight('#ffffff', 0); this.frente.position.set(0, 2.2, 6);
     c.add(this.ceu, this.chave, this.chave.target, this.lua, this.lua.target, this.arvore, this.arvore2, this.vela, this.foco, this.foco.target, this.frente);
     const alvo = (n: string, d: number, o: THREE.RenderTargetOptions = {}) => (this.rt[n] = new THREE.WebGLRenderTarget(Math.round(L / d), Math.round(A / d), {type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o}));
-    const dp = new THREE.DepthTexture(L, A); dp.type = THREE.UnsignedIntType; alvo('cena', 1, {depthBuffer: true, samples: 4, depthTexture: dp}); alvo('ao', 2, {type: THREE.UnsignedByteType}); alvo('ao2', 2, {type: THREE.UnsignedByteType}); alvo('foco', 1); for (const n of ['b1', 'b1x']) alvo(n, 4); for (const n of ['b2', 'b2x']) alvo(n, 10);
+    const dp = new THREE.DepthTexture(L, A); dp.type = THREE.UnsignedIntType; alvo('cena', 1, {depthBuffer: true, samples: amostras, depthTexture: dp}); alvo('ao', 2, {type: THREE.UnsignedByteType}); alvo('ao2', 2, {type: THREE.UnsignedByteType}); alvo('foco', 2); alvo('ldr', 1, {type: THREE.UnsignedByteType}); for (const n of ['b1', 'b1x']) alvo(n, 4); for (const n of ['b2', 'b2x']) alvo(n, 10);
     const m = (n: string, fs: string, un: Record<string, unknown>, d = 1) => { const uniforms: Record<string, THREE.IUniform> = {px: {value: new THREE.Vector2(d / L, d / A)}, perto: {value: 0.1}, longe: {value: 40}, tang: {value: 0.3}, asp: {value: L / A}}; for (const k of Object.keys(un)) uniforms[k] = {value: un[k]}; this.mats[n] = new THREE.ShaderMaterial({vertexShader: VS, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false}); };
-    const R = this.rt; m('ao', AO, {prof: dp, forca: 1}, 2); m('borra', BORRA_AO, {img: null, prof: dp, dir: new THREE.Vector2()}, 2); m('foco', FOCO, {cor: R.cena.texture, prof: dp, ao: R.ao.texture, foco: 6, abertura: 1, aoF: 1}); m('claro', CLARO, {img: R.foco.texture, corte: 1.05}); m('gauss', GAUSS, {img: null, dir: new THREE.Vector2()}); m('final', FINAL, {img: R.foco.texture, b1: R.b1.texture, b2: R.b2.texture, t: 0, noite: 0, expo: 1, halo: 1, vinheta: 1, sepia: 0, raio: 1});
+    const R = this.rt; m('ao', AO, {prof: dp, forca: 1}, 2); m('borra', BORRA_AO, {img: null, prof: dp, dir: new THREE.Vector2()}, 2); m('foco', FOCO, {cor: R.cena.texture, prof: dp, ao: R.ao.texture, foco: 6, abertura: 1, aoF: 1}, 2); m('claro', CLARO, {img: R.foco.texture, corte: 1.05}); m('gauss', GAUSS, {img: null, dir: new THREE.Vector2()}); m('final', FINAL, {cor: R.cena.texture, foc: R.foco.texture, ao: R.ao.texture, aoF: 1, b1: R.b1.texture, b2: R.b2.texture, t: 0, noite: 0, expo: 1, halo: 1, vinheta: 1, sepia: 0}); m('saida', SAIDA, {img: R.ldr.texture, t: 0, noite: 0, raio: 1});
     this.tela.frustumCulled = false; this.cenaT.add(this.tela);
   }
   private passe(n: string, destino: string | null, un: Record<string, unknown> = {}) { const m = this.mats[n]; for (const k of Object.keys(un)) m.uniforms[k].value = un[k]; this.tela.material = m; this.r.setRenderTarget(destino ? this.rt[destino] : null); this.r.render(this.cenaT, this.camT); }
@@ -118,7 +137,7 @@ export class Palco {
     const d = c.foco ?? new THREE.Vector3(...c.pos).distanceTo(new THREE.Vector3(...c.alvo)); this.passe('foco', 'foco', {foco: d, abertura: (c.abertura ?? 1) * (l.noite ? 0.25 : 1), aoF: l.noite ? 0.75 : 0.92});
     this.passe('claro', 'b1', {px: V(2 / L, 2 / A), corte: l.noite ? 1.4 : 1.05}); this.passe('gauss', 'b1x', {img: this.rt.b1.texture, dir: V(1, 0), px: V(4 / L, 4 / A)}); this.passe('gauss', 'b1', {img: this.rt.b1x.texture, dir: V(0, 1), px: V(4 / L, 4 / A)});
     this.passe('gauss', 'b2', {img: this.rt.b1.texture, dir: V(1, 0), px: V(8 / L, 8 / A)}); for (let i = 0; i < 2; i++) { this.passe('gauss', 'b2x', {img: this.rt.b2.texture, dir: V(0, 1), px: V(10 / L, 10 / A)}); this.passe('gauss', 'b2', {img: this.rt.b2x.texture, dir: V(1, 0), px: V(10 / L, 10 / A)}); }
-    this.passe('final', null, {t, noite: l.noite, expo: l.expo, sepia: l.sepia, halo: l.noite ? 0.5 : 0.8, raio});
+    this.passe('final', 'ldr', {t, noite: l.noite, expo: l.expo, sepia: l.sepia, halo: l.noite ? 0.5 : 0.8, aoF: l.noite ? 0.75 : 0.92}); this.passe('saida', null, {t, noite: l.noite, raio});
   }
 }
 export const tremor = (t: number, f = 1): Vec => [Math.sin(t * 31 + 1) * 0.02 * f, Math.sin(t * 37 + 2) * 0.02 * f, 0];
