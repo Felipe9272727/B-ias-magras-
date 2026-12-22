@@ -35,7 +35,7 @@ jobs:
           for f in vozes.tar.gz vozes2.tar.gz; do gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p $f; tar xzf $f -C $V; done
           for w in $V/pronta/*.wav; do b=$(basename $w .wav); b=${b%_eco}; b=${b%_curto}; touch $V/cru/$b.mp3; done
           mkdir -p t; python3 video/scripts/churrasco_tempo.py | tee t/tempo.txt; grep -q 'sem voz ainda 0' t/tempo.txt
-          (cd video/remotion; npm ci --no-audit --no-fund > /dev/null; node medir/natal_transpila.mjs src/churrasco out/js; node medir/sons.mjs > ../../t/sons.json; node medir/planos.mjs > ../../t/planos.txt; node medir/planos.mjs tempos > ../../t/tempos.txt)
+          (cd video/remotion; npm ci --no-audit --no-fund > /dev/null; mkdir -p out; node medir/natal_transpila.mjs src/churrasco out/js; node medir/sons.mjs > ../../t/sons.json; node medir/olhar.mjs > ../../t/olhar.json; node medir/planos.mjs > ../../t/planos.txt; node medir/planos.mjs tempos > ../../t/tempos.txt)
           cp video/remotion/public/churrasco/timeline.json $V/mixagem.json t/; wc -l t/planos.txt; wc -w t/tempos.txt; echo "n=$(wc -w < t/tempos.txt)" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with: {name: tempo, path: t, retention-days: 5}
@@ -155,9 +155,9 @@ jobs:
         with: {pattern: "folha-*", path: q, merge-multiple: true}
       - name: Pranchas
         run: |
-          (command -v montage > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null)); mkdir -p p r; ls q | sort | wc -l
+          (command -v montage > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick fonts-dejavu-core > /dev/null)); mkdir -p p r; ls q | sort | wc -l
           for f in $(ls q | sort); do s=$(echo $f | sed 's/t0*\([0-9]*\.[0-9]*\).jpg/\1/'); m=$(python3 -c "s=float('$s'); print('%d:%04.1f  (%.2f)' % (s//60, s%60, s))"); echo "$f|$m"; done > n.txt
-          split -l 12 -d n.txt r/b; for b in r/b*; do A=(); while IFS='|' read -r f m; do A+=(-label "$m" "q/$f"); done < $b; montage "${A[@]}" -tile 3x4 -geometry 520x+4+4 -background '#111' -fill white -pointsize 16 -quality 84 p/$(basename $b).jpg; done; ls -la p
+          split -l 12 -d n.txt r/b; for b in r/b*; do A=(); while IFS='|' read -r f m; do A+=(-label "$m" "q/$f"); done < $b; montage -font DejaVu-Sans "${A[@]}" -tile 3x4 -geometry 520x+4+4 -background '#111' -fill white -pointsize 16 -quality 84 p/$(basename $b).jpg; done; ls -la p
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: pranchas, path: p, retention-days: 3}
