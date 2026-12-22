@@ -28,7 +28,7 @@ jobs:
           s = open('video/scripts/churrasco_audio.py').read(); T = {'casa-bossa-nova': 'Casa Bossa Nova'}
           print('\n'.join(sorted(set(re.findall(r"\('([a-z0-9-]+)', [\d.]+\)", s[s.index('MAPA ='):s.index('with ThreadPoolExecutor(6) as ex: list(ex.map(ler, {MUS')])))))
           P
-          while read -r f; do n=$(echo "$f" | python3 -c "import sys; print('%20'.join(w if w in ('v2',) else w.capitalize() if w not in ('i','do') else {'i':'I','do':'do'}[w] for w in sys.stdin.read().strip().split('-')))"); c=$(curl -s -o "mus/$f.mp3" -w '%{http_code}' --retry 3 --max-time 90 -A 'Mozilla/5.0' "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$n.mp3"); echo "$c $n"; [ "$c" = 200 ] || { rm -f "mus/$f.mp3"; echo "faltou $f"; }; done < lista.txt
+          while read -r f; do case "$f" in bossabossa) n=BossaBossa;; i-knew-a-guy) n='I%20Knew%20a%20Guy';; scheming-weasel-faster) n='Scheming%20Weasel%20faster';; suvaco-do-cristo) n='Suvaco%20do%20Cristo';; lagoa-v2) n='Lagoa%20v2';; *) n=$(echo "$f" | python3 -c "import sys; print('%20'.join(w.capitalize() for w in sys.stdin.read().strip().split('-')))");; esac; c=$(curl -s -o "mus/$f.mp3" -w '%{http_code}' --retry 3 --max-time 90 -A 'Mozilla/5.0' "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$n.mp3"); echo "$c $n"; [ "$c" = 200 ] || { rm -f "mus/$f.mp3"; echo "faltou $f"; exit 1; }; done < lista.txt
           cp -n voz/mus/*.mp3 mus/ 2>/dev/null || true
           python3 video/scripts/churrasco_audio.py voz video/remotion/churrasco_sons.json mus video/remotion/public out/audio.flac | tee out/audio.txt
           ffmpeg -v error -y -i out/audio.flac -b:a 160k out/audio.mp3
