@@ -59,7 +59,7 @@ export class AtorD {
   segura(t: number, l: 'E' | 'D', o: string | null) { (l === 'E' ? this.segE : this.segD).poe(t, o); return this; }
   enfeita(t: number, ...o: string[]) { this.enfeites.poe(t, o); return this; }
   corpo(t: number, c: {agacha?: number; frente?: number; lado?: number; vira?: number; pula?: number}, d = 0.4, e: Curva = 'suave') { for (const k of Object.keys(c) as ('agacha' | 'frente' | 'lado' | 'vira' | 'pula')[]) this[k].poe(t, c[k]!, d, e); return this; }
-  extra(t0: number, t1: number, f: (s: number, p: PoseX, t: number) => void) { this.extras.push({t0, t1, f}); return this; }
+  extra(t0: number, t1: number, f: (s: number, p: PoseX, t: number) => void, entra?: number, sai?: number) { this.extras.push({t0, t1, f, entra, sai}); return this; }
   /** zera o corpo no começo de uma cena ou plano */
   zera(t: number) { this.corpo(t, {agacha: 0, frente: 0, lado: 0, vira: 0, pula: 0}, 0); this.peso.poe(t, 1, 0); this.cab.poe(t, [0, 0, 0], 0); this.mE.poe(t, [0.34, 0.27, 0.1], false, 0); this.mD.poe(t, [-0.34, 0.27, 0.1], false, 0); this.dedoE.poe(t, 0, 0); this.dedoD.poe(t, 0, 0); this.segura(t, 'E', null); this.segura(t, 'D', null); this.enfeita(t); this.cara(t, SOSSEGO[this.id] ?? 'normal', 0); return this; }
   // ---------------------------------------------------------------- avaliação
@@ -120,7 +120,7 @@ export class Direcao {
   sons: {t: number; arq: string; vol: number}[] = [];
   som(t: number, arq: string, vol = 0.45) { this.sons.push({t, arq: arq.includes('/') ? arq : `sfx/${arq}`, vol}); }
   /** o dedão da Marliene: aparece de t0 a t1 e incha em `incha` */
-  dedao: {t0: number; t1: number; incha: number} | null = null;
+  dedao: {t0: number; t1: number; incha: number}[] = [];
   private ord = false; private mc = {t: -1, c: null as Camera | null};
   constructor() { for (const id of GENTE) { this.A[id] = new AtorD(id, this); this.cad[id] = new Trilha([0, -9, 0, 0, 0]); } }
   // ---------------------------------------------------------------- pontos nomeados

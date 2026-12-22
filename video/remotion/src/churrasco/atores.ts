@@ -109,7 +109,7 @@ export type Pose = {
   x: number; y: number; z: number; giro: number; agacha: number; frente: number; lado: number;
   cy: number; cp: number; cr: number; ox: number; oy: number; rosto: Rosto; fala: number;
   me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; senta?: number; semSinal?: boolean; mundoE?: Vec; mundoD?: Vec; kE?: number; kD?: number; tam?: number;
-  dedoE?: number; dedoD?: number; pe?: number; piscaX?: number; arrX?: number; arrZ?: number; arrY?: number; vE?: Vec; vD?: Vec; obst?: [number, number, number, number][]; segE?: string | null; segD?: string | null;
+  dedoE?: number; dedoD?: number; pe?: number; ergue?: number; piscaX?: number; arrX?: number; arrZ?: number; arrY?: number; vE?: Vec; vD?: Vec; obst?: [number, number, number, number][]; segE?: string | null; segD?: string | null;
 };
 export const POSE0: Pose = {x: 0, y: 0, z: 0, giro: 0, agacha: 0, frente: 0, lado: 0, cy: 0, cp: 0, cr: 0, ox: 0, oy: 0, rosto: R0, fala: 0, me: [0.34, 0.27, 0.1], md: [-0.34, 0.27, 0.1], passo: 0, anda: 0, pula: 0, vira: 0};
 
@@ -195,7 +195,7 @@ export class Boneco {
       const F = new THREE.Vector3(l * (0.105 + p.agacha * 0.05 - 0.025 * k), py + 0.03, pz); pe.position.set(F.x, py + Math.max(0, ponta) * 0.03 * k, pz); pe.rotation.set(ponta * k, l * 0.16 * (1 - k * 0.6), 0);
       const Q0 = new THREE.Vector3(l * 0.095 - Math.sin(p.passo) * 0.022 * k, QUADRIL + 0.05 - baixa, 0); const J0 = Q0.clone().lerp(F, 0.5).add(new THREE.Vector3(l * p.agacha * 0.1, 0, p.agacha * 0.13 + py * 0.9)), T0 = F.clone().add(new THREE.Vector3(0, 0.02, 0));
       // sentado: a coxa vai por cima do assento e o pé sobra para fora da borda, com a sola meio virada para a frente; o pezinho balança
-      const st = clamp(p.senta ?? 0); if (st > 0) { const bal = Math.sin(t * 1.15 + s * 2 + (l > 0 ? 0 : 1.9)) * 0.1 + Math.sin(t * 2.7 + s + l) * 0.035 + (p.pe ?? 0), ab = 0.128 + Math.sin(t * 0.43 + s + l) * 0.008; Q0.lerp(new THREE.Vector3(l * 0.1, 0.222, 0.06), st); J0.lerp(new THREE.Vector3(l * 0.122, 0.245, 0.2), st); T0.lerp(new THREE.Vector3(l * ab, 0.214, 0.292), st); pe.position.lerp(new THREE.Vector3(l * ab, 0.158 + bal * 0.03, 0.345), st); pe.rotation.x = lerp(pe.rotation.x, -1.02 + bal, st); pe.rotation.y = lerp(pe.rotation.y, l * 0.26, st); }
+      const st = clamp(p.senta ?? 0); if (st > 0) { const bal = Math.sin(t * 1.15 + s * 2 + (l > 0 ? 0 : 1.9)) * 0.1 + Math.sin(t * 2.7 + s + l) * 0.035 + (l < 0 ? p.pe ?? 0 : 0), er = l < 0 ? p.ergue ?? 0 : 0, ab = 0.128 + Math.sin(t * 0.43 + s + l) * 0.008; Q0.lerp(new THREE.Vector3(l * 0.1, 0.222, 0.06), st); J0.lerp(new THREE.Vector3(l * 0.122, 0.245 + er * 0.45, 0.2), st); T0.lerp(new THREE.Vector3(l * ab, 0.214 + er * 0.95, 0.292), st); pe.position.lerp(new THREE.Vector3(l * ab, 0.158 + er + bal * 0.03, 0.345), st); pe.rotation.x = lerp(pe.rotation.x, -1.02 + bal, st); pe.rotation.y = lerp(pe.rotation.y, l * 0.26, st); }
       m.set(Q0, J0, T0, 0.064, 0.054);
     }
     for (const f of this.vivo) f(t, p);
