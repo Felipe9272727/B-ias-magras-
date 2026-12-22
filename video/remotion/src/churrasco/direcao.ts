@@ -18,7 +18,9 @@ export {angulo};
 export const onda = (t: number, f: number, s = 0) => Math.sin(t * f + s);
 export type PoseX = Pose & {mundoE: Vec; mundoD: Vec; kE: number; kD: number; segE: string | null; segD: string | null};
 export type Olhavel = string | Vec | ((t: number) => Vec);
-const TETO: Record<string, number> = {luna: 0.96};
+const TETO: Record<string, number> = {luna: 0.96}; const ASSENTO = 0.2;
+/** mãos de quem está sentado: na ponta do braço da cadeira, sem tapar o crachá */
+export const COLO: Vec = [0.272, 0.415, 0.2];
 /** cara de descanso de cada um */
 export const SOSSEGO: Record<string, string> = {haiku: 'feliz', sonnet: 'safado', qwen: 'normal', luna: 'normal', mimo: 'feliz', glm: 'tedio', deepseek: 'normal', minimax: 'desconfiado', felipe: 'normal'};
 
@@ -66,6 +68,7 @@ export class AtorD {
     const [x, y, z, giro] = this.lugar.em(t); const p: PoseX = {...POSE0, x, y, z, giro, agacha: this.agacha.em(t)[0], frente: this.frente.em(t)[0], lado: this.lado.em(t)[0], vira: this.vira.em(t)[0], pula: this.pula.em(t)[0], mundoE: [0, 0, 0], mundoD: [0, 0, 0], kE: 0, kD: 0, segE: this.segE.em(t), segD: this.segD.em(t)};
     // o corpo entra na memória antes das mãos: uma mão pode perguntar onde está o próprio corpo (ou o de quem aponta de volta)
     this.mb.push({t, p}); if (this.mb.length > 60) this.mb.shift(); const E = this.mE.em(t), Q = this.mD.em(t); p.me = E.l as Vec; p.md = Q.l as Vec; p.mundoE = E.w as Vec; p.mundoD = Q.w as Vec; p.kE = E.k; p.kD = Q.k; p.dedoE = this.dedoE.em(t)[0]; p.dedoD = this.dedoD.em(t)[0];
+    p.senta = p.y > 0.1 ? suave(1 - Math.abs(p.y - ASSENTO) / 0.09) : 0;
     for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 11; p.anda = clamp(Math.min((t - a.t0) / 0.16, (a.t1 - t) / 0.16)); }
     p.rosto = deV(this.rosto.em(t)); p.fala = boca(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length; p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += p.fala * 0.012; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - p.fala * 0.05) * k; const bate = (p.fala * 0.035 + Math.sin(t * 3.3 + s) * 0.012) * k; p.me = [p.me[0], p.me[1] + bate, p.me[2]]; p.md = [p.md[0], p.md[1] + bate * 0.6, p.md[2]]; }
     if (p.y > -1 && p.y < 0.12 && Math.hypot(p.x - PISCINA.x, p.z - PISCINA.z) < PISCINA.r) { const s = this.semente; p.y += Math.sin(t * 1.7 + s) * 0.03; p.lado += Math.sin(t * 1.1 + s) * 0.05; p.frente += Math.sin(t * 0.9 + s * 2) * 0.03; const w = Math.sin(t * 2.3 + s) * 0.04; p.me = [p.me[0] + w, p.me[1], p.me[2]]; p.md = [p.md[0] - w, p.md[1], p.md[2]]; }
@@ -116,6 +119,8 @@ export class Direcao {
   /** os sons nascem junto com a gag: a mixagem lê esta lista */
   sons: {t: number; arq: string; vol: number}[] = [];
   som(t: number, arq: string, vol = 0.45) { this.sons.push({t, arq: arq.includes('/') ? arq : `sfx/${arq}`, vol}); }
+  /** o dedão da Marliene: aparece de t0 a t1 e incha em `incha` */
+  dedao: {t0: number; t1: number; incha: number} | null = null;
   private ord = false; private mc = {t: -1, c: null as Camera | null};
   constructor() { for (const id of GENTE) { this.A[id] = new AtorD(id, this); this.cad[id] = new Trilha([0, -9, 0, 0, 0]); } }
   // ---------------------------------------------------------------- pontos nomeados
@@ -127,7 +132,7 @@ export class Direcao {
     return this.A[q].cabeca(t);
   }
   /** cadeira i de n, na roda */
-  senta(q: string, t: number, i: number, n: number) { const l = naRoda(i, n); const a = this.A[q]; a.zera(t).em(t, [...l.p], l.giro); a.mao(t, 'ED', [0.25, 0.4, 0.31], 0); a.olha(t, [l.p[0] * 0.3, 0.95, 3.2], 0); this.cad[q].poe(t, [l.p[0] - Math.sin(l.giro) * 0.03, 0, l.p[2] - Math.cos(l.giro) * 0.03, l.giro, 0], 0); return a; }
+  senta(q: string, t: number, i: number, n: number) { const l = naRoda(i, n); const a = this.A[q]; a.zera(t).em(t, [...l.p], l.giro); a.mao(t, 'ED', COLO, 0); a.olha(t, [l.p[0] * 0.3, 0.95, 3.2], 0); this.cad[q].poe(t, [l.p[0] - Math.sin(l.giro) * 0.03, 0, l.p[2] - Math.cos(l.giro) * 0.03, l.giro, 0], 0); return a; }
   /** boiando na piscina, na ordem em que caiu */
   boia(q: string, t: number, i: number) { const l = naPiscina(i); const a = this.A[q]; a.zera(t).em(t, [...l.p], l.giro); a.mao(t, 'ED', [0.4, 0.5, 0.24], 0); a.olha(t, [RODAX, 1.0, 0.2], 0); this.cad[q].poe(t, [0, -9, 0, 0, 0], 0); return a; }
   some(q: string, t: number) { this.A[q].em(t, [0, -9, 0]); this.cad[q].poe(t, [0, -9, 0, 0, 0], 0); }

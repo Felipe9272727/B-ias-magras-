@@ -1,0 +1,163 @@
+name: Churrasco ensaio geral
+# um envio so: tempo do filme (roteiro + vozes), medidas, som e um quadro grande de cada plano
+on:
+  push:
+    branches: ["churrasco-ensaio"]
+permissions:
+  contents: write
+env: {GH_TOKEN: "${{ github.token }}"}
+jobs:
+  tempo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs: {n: "${{ steps.t.outputs.n }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/churrasco/
+            /video/remotion/public/churrasco/
+            /video/scripts/
+            /video/youtube/churrasco/
+            /churrasco/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Linha do tempo
+        id: t
+        run: |
+          set -eo pipefail
+          V=$(dirname $GITHUB_WORKSPACE)/churrasco_voz; mkdir -p $V/cru $V/ouvido $V/pronta; (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null))
+          for f in vozes.tar.gz vozes2.tar.gz; do gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p $f; tar xzf $f -C $V; done
+          for w in $V/pronta/*.wav; do b=$(basename $w .wav); b=${b%_eco}; b=${b%_curto}; touch $V/cru/$b.mp3; done
+          mkdir -p t; python3 video/scripts/churrasco_tempo.py | tee t/tempo.txt; grep -q 'sem voz ainda 0' t/tempo.txt
+          (cd video/remotion; npm ci --no-audit --no-fund > /dev/null; node medir/natal_transpila.mjs src/churrasco out/js; node medir/sons.mjs > ../../t/sons.json; node medir/planos.mjs > ../../t/planos.txt; node medir/planos.mjs tempos > ../../t/tempos.txt)
+          cp video/remotion/public/churrasco/timeline.json $V/mixagem.json t/; wc -l t/planos.txt; wc -w t/tempos.txt; echo "n=$(wc -w < t/tempos.txt)" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        with: {name: tempo, path: t, retention-days: 5}
+  medidas:
+    needs: tempo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/churrasco/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/churrasco/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - uses: actions/download-artifact@v4
+        with: {name: tempo, path: t}
+      - name: Medir
+        working-directory: video/remotion
+        run: |
+          cp ../../t/timeline.json public/churrasco/; npm ci --no-audit --no-fund > /dev/null; mkdir -p out/med; M=out/med
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/churrasco/index.tsx > $M/tipos.txt 2>&1 || true
+          node medir/natal_transpila.mjs src/churrasco out/js
+          node medir/mundo_ok.mjs > $M/mundo.txt 2>&1 & node medir/visto.mjs > $M/visto.txt 2>&1 & wait
+          for i in 0 1 2 3; do node medir/bracos.mjs out/js $i 4 > out/br_$i.txt 2> out/bre_$i.txt & done; wait; cat out/br_?.txt | sort -n > $M/bracos.txt; cat out/bre_?.txt > $M/erros.txt
+          for i in 0 1 2 3; do node medir/corpos.mjs $i 4 > out/co_$i.txt 2>&1 & done; wait; cat out/co_?.txt | sort -n > $M/corpos.txt
+          node medir/estalo.mjs out/js $M/bracos.txt | sort -n > $M/estalos.txt; wc -l $M/*; head -20 $M/tipos.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: medidas, path: video/remotion/out/med, retention-days: 3}
+  som:
+    needs: tempo
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: /video/scripts/}
+      - uses: actions/download-artifact@v4
+        with: {name: tempo, path: t}
+      - name: Mixagem
+        run: |
+          set -eo pipefail
+          (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)); pip install -q numpy
+          mkdir -p voz mus out pub/churrasco pub/sfx; for f in vozes.tar.gz vozes2.tar.gz; do gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p $f; tar xzf $f -C voz; done; cp voz/sfx/* pub/sfx/; cp t/timeline.json pub/churrasco/; cp t/mixagem.json voz/mixagem.json
+          python3 - <<'P' > lista.txt
+          import re
+          s = open('video/scripts/churrasco_audio.py').read()
+          print('\n'.join(sorted(set(re.findall(r"\('([a-z0-9-]+)', [\d.]+\)", s[s.index('MAPA ='):s.index('with ThreadPoolExecutor(6) as ex: list(ex.map(ler, {MUS')])))))
+          P
+          baixa() { f=$1; case "$f" in bossabossa) n=BossaBossa;; i-knew-a-guy) n='I%20Knew%20a%20Guy';; scheming-weasel-faster) n='Scheming%20Weasel%20faster';; suvaco-do-cristo) n='Suvaco%20do%20Cristo';; lagoa-v2) n='Lagoa%20v2';; *) n=$(echo "$f" | python3 -c "import sys; print('%20'.join(w.capitalize() for w in sys.stdin.read().strip().split('-')))");; esac; c=$(curl -s -o "mus/$f.mp3" -w '%{http_code}' --retry 3 --max-time 90 -A 'Mozilla/5.0' "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$n.mp3"); [ "$c" = 200 ] || { rm -f "mus/$f.mp3"; echo "faltou $f ($c)"; }; }; export -f baixa
+          xargs -P 6 -I{} bash -c 'baixa {}' < lista.txt; [ $(ls mus | wc -l) = $(wc -l < lista.txt) ]
+          python3 video/scripts/churrasco_audio.py voz t/sons.json mus pub out/audio.flac | tee out/audio.txt
+          gh release upload churrasco-insumos out/audio.flac --clobber -R $GITHUB_REPOSITORY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: audio, path: out/audio.txt, retention-days: 3}
+  folhas:
+    needs: tempo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 17
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/churrasco/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/churrasco/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - uses: actions/download-artifact@v4
+        with: {name: tempo, path: t}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null) || true
+          npm ci --no-audit --no-fund > /dev/null; npx remotion browser ensure > /dev/null
+      - name: Quadros
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}"}
+        run: |
+          # churrasco_ensaio.txt: "planos" (um quadro por plano) ou uma lista de segundos; a primeira palavra e a escala
+          cp ../../t/timeline.json public/churrasco/; mkdir -p out/q out/folhas; read -r E RESTO < churrasco_ensaio.txt; [ "$RESTO" = planos ] && RESTO=$(cat ../../t/tempos.txt)
+          echo "$RESTO" | tr ' ' '\n' | grep . | awk -v i=$I 'NR%17==i' > out/lista.txt; [ -s out/lista.txt ] || exit 0; python3 -c "import json; json.dump({'guia': False, 'tempos': [float(x) for x in open('out/lista.txt')]}, open('out/lista.json','w'))"
+          npx remotion bundle src/churrasco/index.tsx --out-dir=out/bundle --public-dir=public --log=error; date
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Lista out/q --sequence --image-format=jpeg --jpeg-quality=88 --props=out/lista.json --scale=$E --concurrency=1 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30; date
+          set -- $(cat out/lista.txt); for f in $(ls out/q/*.jp* | sort -V); do cp "$f" "out/folhas/t$(printf %07.2f $1).jpg"; shift; done; ls -la out/folhas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "folha-${{ matrix.i }}", path: video/remotion/out/folhas, retention-days: 3}
+  pranchas:
+    needs: folhas
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "folha-*", path: q, merge-multiple: true}
+      - name: Pranchas
+        run: |
+          (command -v montage > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null)); mkdir -p p r; ls q | sort | wc -l
+          for f in $(ls q | sort); do s=$(echo $f | sed 's/t0*\([0-9]*\.[0-9]*\).jpg/\1/'); m=$(python3 -c "s=float('$s'); print('%d:%04.1f  (%.2f)' % (s//60, s%60, s))"); echo "$f|$m"; done > n.txt
+          split -l 12 -d n.txt r/b; for b in r/b*; do A=(); while IFS='|' read -r f m; do A+=(-label "$m" "q/$f"); done < $b; montage "${A[@]}" -tile 3x4 -geometry 520x+4+4 -background '#111' -fill white -pointsize 16 -quality 84 p/$(basename $b).jpg; done; ls -la p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: pranchas, path: p, retention-days: 3}

@@ -8,8 +8,8 @@ from threading import Lock
 R = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(R / 'video/youtube/churrasco'))
 BASE = R.parent / 'churrasco_voz'; CRU = BASE / 'cru'; CRU.mkdir(parents=True, exist_ok=True)
 VOZES = json.loads((R / 'churrasco/vozes.json').read_text(encoding='utf-8')); AJ = {'stability': 0.5, 'similarity_boost': 0.75}
-_t = Path('/storage/emulated/0/claudeopus/apis.txt').read_text(encoding='utf-8', errors='ignore')
-OR = re.search(r'openrouter new\s*:\s*(\S+)', _t, re.I).group(1); EL = [m.group(1) for m in re.finditer(r'^\s*eleven\s*labs[^:]*:\s*(\S+)', _t, re.I | re.M)]
+_a = Path('/storage/emulated/0/claudeopus/apis.txt'); _t = _a.read_text(encoding='utf-8', errors='ignore') if _a.exists() else ''  # na nuvem não tem chave: só monta o tempo
+OR = (re.findall(r'openrouter new\s*:\s*(\S+)', _t, re.I) or ['sem-chave'])[0]; EL = [m.group(1) for m in re.finditer(r'^\s*eleven\s*labs[^:]*:\s*(\S+)', _t, re.I | re.M)]
 
 
 def pede(url, body, cab, t=150):

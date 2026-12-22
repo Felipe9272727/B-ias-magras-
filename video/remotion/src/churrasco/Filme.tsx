@@ -5,7 +5,7 @@ import {montaFilme} from './mundo';
 import {Tela3D} from './Tela3D';
 import {Telas} from './Telas';
 import {cenaEm} from './tempo';
-export const Filme: React.FC<{guia?: boolean; tempos?: number[]}> = ({guia, tempos}) => {
+export const Filme: React.FC<{guia?: boolean; tempos?: number[]; interno?: number}> = ({guia, tempos, interno}) => {
   const f = useCurrentFrame(); const {fps} = useVideoConfig(); const t = tempos ? tempos[Math.min(f, tempos.length - 1)] : f / fps;
-  return <AbsoluteFill style={{background: '#000'}}><Tela3D monta={(p) => { const q = montaFilme(p, dirige()); return (x, n) => q(tempos ? tempos[Math.min(n, tempos.length - 1)] : x); }} /><Telas t={t} />{guia ? <div style={{position: 'absolute', left: 0, top: 0, padding: '4px 14px', background: 'rgba(0,0,0,.75)', color: '#fff', font: '700 44px JetBrains Mono, monospace'}}>{t.toFixed(1)} {cenaEm(t).nome}</div> : null}</AbsoluteFill>;
+  return <AbsoluteFill style={{background: '#000'}}><Tela3D interno={interno} monta={(p) => { const q = montaFilme(p, dirige()); return (x, n) => q(tempos ? tempos[Math.min(n, tempos.length - 1)] : x); }} /><Telas t={t} />{guia ? <div style={{position: 'absolute', left: 0, top: 0, padding: '4px 14px', background: 'rgba(0,0,0,.75)', color: '#fff', font: '700 44px JetBrains Mono, monospace'}}>{t.toFixed(1)} {cenaEm(t).nome}</div> : null}</AbsoluteFill>;
 };
