@@ -1,0 +1,33 @@
+name: natal-pergunta
+on:
+  push:
+    branches: [natal-pergunta]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/natal/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/natal/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Pergunta
+        working-directory: video/remotion
+        run: |
+          npm ci --no-audit --no-fund > /dev/null; mkdir -p out/med
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/natal/index.tsx > out/med/tipos.txt 2>&1 || true
+          node medir/natal_transpila.mjs src/natal out/js; node medir/pergunta.mjs > out/med/resposta.txt 2>&1 || true; tail -60 out/med/resposta.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: resposta, path: video/remotion/out/med, retention-days: 1}
