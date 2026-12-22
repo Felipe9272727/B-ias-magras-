@@ -50,9 +50,9 @@ jobs:
             set -- $(cat out/lista.txt); for f in $(ls out/q/*.jp* | sort -V); do cp "$f" "out/folhas/t$(printf %07.2f $1).jpg"; shift; done; ls -la out/folhas; exit 0
           fi
           N=$(( (B - A + 16) / 16 )); a=$(( A + I * N )); b=$(( a + N - 1 )); [ $b -gt $B ] && b=$B; [ $a -gt $B ] && exit 0
-          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/q --sequence --image-format=jpeg --jpeg-quality=84 --frames=$a-$b --scale=0.25 --concurrency=2 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle $C out/q --sequence --image-format=jpeg --jpeg-quality=84 --frames=$a-$b --scale=0.2 --concurrency=2 --gl=vulkan --log=error --timeout=240000 2>&1 | tail -30
           mkdir -p out/s; j=0; for f in $(ls out/q/*.jp* | sort -V); do cp "$f" out/s/$(printf %05d $j).jpg; j=$((j+1)); done; echo "$j quadros"
-          ffmpeg -loglevel error -y -framerate 1 -i out/s/%05d.jpg -vf "tile=4x5:padding=4:color=white" -q:v 3 "out/folhas/f$(printf %02d $I)_%02d.jpg"; ls -la out/folhas
+          ffmpeg -loglevel error -y -framerate 1 -i out/s/%05d.jpg -vf "scale=384:-2,tile=6x9" -q:v 4 "out/folhas/f$(printf %02d $I)_%02d.jpg"; ls -la out/folhas
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "folha-${{ matrix.i }}", path: video/remotion/out/folhas, retention-days: 2}
@@ -89,14 +89,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: medidas, path: video/remotion/out/med, retention-days: 2}
-  pranchas:
-    needs: folhas
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: /video/remotion/medir/}
-      - uses: actions/download-artifact@v4
-        with: {pattern: "folha-*", path: f}
-      - run: pip install -q pillow && mkdir -p p && python3 video/remotion/medir/grade.py f p/g && ls -la p
-      - uses: actions/upload-artifact@v4
-        with: {name: pranchas, path: p, retention-days: 2}

@@ -1,0 +1,38 @@
+name: Churrasco audio
+on:
+  push:
+    branches: ["churrasco-audio"]
+permissions:
+  contents: write
+jobs:
+  mixa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/scripts/
+            /video/remotion/churrasco_sons.json
+            /video/remotion/public/churrasco/
+      - name: Mixagem
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -eo pipefail
+          (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)); pip install -q numpy
+          gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p vozes.tar.gz; mkdir -p voz mus out; tar xzf vozes.tar.gz -C voz; mkdir -p video/remotion/public/sfx; cp voz/sfx/* video/remotion/public/sfx/
+          python3 - <<'P' > lista.txt
+          import re
+          s = open('video/scripts/churrasco_audio.py').read(); T = {'casa-bossa-nova': 'Casa Bossa Nova'}
+          print('\n'.join(sorted(set(re.findall(r"\('([a-z0-9-]+)', [\d.]+\)", s[s.index('MAPA ='):s.index('with ThreadPoolExecutor(6) as ex: list(ex.map(ler, {MUS')])))))
+          P
+          while read -r f; do n=$(echo "$f" | python3 -c "import sys; print('%20'.join(w if w in ('v2',) else w.capitalize() if w not in ('i','do') else {'i':'I','do':'do'}[w] for w in sys.stdin.read().strip().split('-')))"); c=$(curl -s -o "mus/$f.mp3" -w '%{http_code}' --retry 3 --max-time 90 -A 'Mozilla/5.0' "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$n.mp3"); echo "$c $n"; [ "$c" = 200 ] || { rm -f "mus/$f.mp3"; echo "faltou $f"; }; done < lista.txt
+          cp -n voz/mus/*.mp3 mus/ 2>/dev/null || true
+          python3 video/scripts/churrasco_audio.py voz video/remotion/churrasco_sons.json mus video/remotion/public out/audio.flac | tee out/audio.txt
+          ffmpeg -v error -y -i out/audio.flac -b:a 160k out/audio.mp3
+          gh release upload churrasco-insumos out/audio.flac --clobber -R $GITHUB_REPOSITORY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: audio, path: "out/audio.*", retention-days: 3}

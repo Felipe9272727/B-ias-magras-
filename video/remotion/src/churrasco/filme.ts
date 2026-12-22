@@ -4,4 +4,4 @@ import {Direcao} from './direcao';
 import {ctx} from './pecas';
 import {TL} from './tempo';
 let pronta: Direcao | null = null;
-export const dirige = () => { if (pronta) return pronta; const D = new Direcao(); for (const c of TL.cenas) CENAS[c.nome](ctx(D, c.nome)); D.alinha(); D.amacia(); pronta = D; return D; };
+export const dirige = () => { if (pronta) return pronta; const D = new Direcao(); for (const c of TL.cenas) CENAS[c.nome](ctx(D, c.nome)); D.enxuga(); D.alinha(); D.amacia(); pronta = D; return D; };

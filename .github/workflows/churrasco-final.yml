@@ -38,7 +38,7 @@ jobs:
         run: |
           set -eo pipefail
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
-          gh release download churrasco-audio -R $GITHUB_REPOSITORY -p audio.flac; mkdir -p v m
+          gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p audio.flac; mkdir -p v m
           ls p/*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | awk '{print "file \x27"$2"\x27"}' > l.txt; [ $(wc -l < l.txt) = 20 ]
           ffmpeg -v error -y -f concat -safe 0 -i l.txt -i audio.flac -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 -movflags +faststart v/final.mp4
           N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 v/final.mp4); ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration -of csv=p=0 v/final.mp4 | tee m/conferencia.txt; echo "quadros $N de $TOT" | tee -a m/conferencia.txt; [ "$N" = "$TOT" ]; ls -la v >> m/conferencia.txt

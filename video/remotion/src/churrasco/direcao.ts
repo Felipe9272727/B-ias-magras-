@@ -102,8 +102,11 @@ export class AtorD {
 
 export type Est = {p: Vec; r?: Vec; s?: number | Vec};
 export type Coisa = {nome: string; id: string; t0: number; t1: number; f: (s: number, t: number) => Est | null};
-export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number};
-export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number};
+export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number; fumo?: number};
+export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number};
+// telas que ocupam um lado do quadro: a câmera anda de lado para o rosto não ficar embaixo delas
+const LADO: Record<string, number> = {ficha: 0.15, quantas: 0.16, quantas1: 0.15, voto: 0.14, conta: 0.17, lag: 0.16, preco: 0.17, selo: -0.14, zap: -0.15};
+const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } return clamp(v, -0.18, 0.18); };
 const misturaCam = (a: Camera, b: Camera, k: number): Camera => { const v = (x: Vec, y: Vec) => [0, 1, 2].map((i) => lerp(x[i], y[i], k)) as Vec; const dist = (c: Camera) => c.foco ?? Math.hypot(...([0, 1, 2].map((i) => c.pos[i] - c.alvo[i]) as Vec)); return {pos: v(a.pos, b.pos), alvo: v(a.alvo, b.alvo), fov: lerp(a.fov, b.fov, k), foco: lerp(dist(a), dist(b), k), abertura: lerp(a.abertura ?? 1, b.abertura ?? 1, k), rola: lerp(a.rola ?? 0, b.rola ?? 0, k)}; };
 
 export class Direcao {
@@ -130,12 +133,21 @@ export class Direcao {
   some(q: string, t: number) { this.A[q].em(t, [0, -9, 0]); this.cad[q].poe(t, [0, -9, 0, 0, 0], 0); }
   // ---------------------------------------------------------------- câmera
   plano(t: number, f: PlanoF, liga = 0) { this.planos.push({t, f, liga}); this.ord = false; }
+  /** corte opcional no meio de uma narração que começou em de: cai se a cena pôs outro plano nesse trecho */
+  opcional(de: number) { this.planos[this.planos.length - 1].de = de; }
+  /** tira os planos automáticos de um trecho para a gag ficar inteira */
+  limpa(t0: number, t1: number) { this.planos = this.planos.filter((p) => p.t < t0 || p.t >= t1); this.ord = false; }
+  /** nenhum plano relâmpago: dois cortes a menos de 0,45 s viram um só (vale o pedido mais específico, o que veio depois no código) */
+  enxuga() {
+    let P = this.planos.map((p, i) => ({p, i})); P = P.filter((x) => x.p.de === undefined || !P.some((y) => y.i > x.i && y.p.de === undefined && y.p.t >= x.p.de! - 0.3 && y.p.t <= x.p.t + 0.6)); P.sort((a, b) => a.p.t - b.p.t || a.i - b.i); const S: typeof P = [];
+    for (const x of P) { const u = S[S.length - 1]; if (u && x.p.t - u.p.t < 0.45) { if (x.i > u.i) S[S.length - 1] = {p: {...x.p, t: u.p.t}, i: x.i}; } else S.push(x); } const n = this.planos.length - S.length; this.planos = S.map((x) => x.p); this.ord = false; return n;
+  }
   /** câmera que viaja de um ponto a outro ao longo do plano, sem nunca parar de vez */
   viaja(t: number, a: Camera, b: Camera, d: number, liga = 0, e: Curva = 'linear') { this.plano(t, (s) => { const u = e === 'linear' ? s / d : suave(s / d) + Math.max(0, s - d) * 0.004; return misturaCam(a, b, e === 'linear' ? Math.min(u, 1.35) : u); }, liga); }
   /** retrato de alguém: dist, ang (0 = de frente para o boneco), alto = quanto acima da cabeça fica a lente */
   retrato(t: number, q: string, o: {dist?: number; ang?: number; alto?: number; fov?: number; mira?: Vec; empurra?: number; gira?: number; abertura?: number; segue?: number; quando?: number; rola?: number; liga?: number; livre?: boolean} = {}) {
-    const a = this.A[q]; const {dist = 1.75, alto = 0.05, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0} = o; const t0 = t + quando; let ang = o.ang ?? 0.25, visto = false;
-    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; ang = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga);
+    const a = this.A[q]; const {dist = 1.75, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0} = o; const t0 = t + quando; let ang = o.ang ?? 0.25, alto = o.alto ?? 0.05, visto = false;
+    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; [ang, alto] = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga);
   }
   /** quanto de uma cabeça está tapado por outra e quanto do quadro uma cabeça mais perto ocupa */
   tapado(pos: Vec, alvo: Vec, fov: number, q: string, t: number) {
@@ -144,9 +156,10 @@ export class Direcao {
     for (const x of Object.keys(this.A)) { if (x === q) continue; const o = this.A[x]; if (o.lugar.em(t)[1] < -5) continue; const c = o.cabeca(t); const v = sub(c, pos), dv = mod(v); const R = 0.37 * o.escala; if (dv < R + 0.16) { quadro += 3; continue; } if (dv > ds - 0.05) continue; const r = Math.asin(Math.min(0.99, R / dv)); tapa = Math.max(tapa, clamp((rs + r - ang(s, v)) / (2 * rs))); const fora = ang(eixo, v) - r; if (fora < mh) quadro += Math.min(1, (r / mv) ** 2) * clamp((mh - fora) / (2 * r)); }
     return {tapa, quadro};
   }
-  private angLivre(q: string, t: number, h: Vec, ang0: number, dist: number, alto: number, mira: Vec, fov: number, rosto: number) {
-    let melhor = ang0, custo = 1e9; const giro = this.A[q].base(t).giro; const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]];
-    for (let i = 0; i <= 14; i++) { const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13; const g = giro + ang0 + k; const p: Vec = [al[0] + Math.sin(g) * dist, h[1] + alto, al[2] + Math.cos(g) * dist]; const {tapa, quadro} = this.tapado(p, al, fov, q, t); let c = Math.abs(k) * 0.55 + Math.max(0, Math.abs(angulo(ang0 + k - rosto)) - 0.6) * 3 + tapa * 4 + Math.max(0, quadro - 0.04) * 1.6; if (Math.abs(p[0]) > 5.3 || p[2] < -2.3) c += 6; if (Math.hypot(p[0] + 4.25, p[2] + 1.55) < 1.1) c += 6; if (c < custo - 1e-6) { custo = c; melhor = ang0 + k; } }
+  private angLivre(q: string, t: number, h: Vec, ang0: number, dist: number, alto: number, mira: Vec, fov: number, rosto: number): [number, number] {
+    // na piscina as cabeças ficam em fila: a lente também pode subir para olhar por cima de quem está na frente
+    const l = this.A[q].lugar.em(t), altos = l[1] < 0.1 && Math.hypot(l[0] - PISCINA.x, l[2] - PISCINA.z) < PISCINA.r ? [alto, 0.45, 0.75, 1.05] : [alto]; let melhor: [number, number] = [ang0, alto], custo = 1e9; const giro = this.A[q].base(t).giro; const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]];
+    for (const alto of altos) for (let i = 0; i <= 14; i++) { const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13; const g = giro + ang0 + k; const p: Vec = [al[0] + Math.sin(g) * dist, h[1] + alto, al[2] + Math.cos(g) * dist]; const {tapa, quadro} = this.tapado(p, al, fov, q, t); let c = Math.abs(k) * 0.55 + (alto - altos[0]) * 0.7 + Math.max(0, Math.abs(angulo(ang0 + k - rosto)) - 0.6) * 3 + tapa * 4 + Math.max(0, quadro - 0.04) * 1.6; if (Math.abs(p[0]) > 5.3 || p[2] < -2.3) c += 6; if (Math.hypot(p[0] + 4.25, p[2] + 1.55) < 1.1) c += 6; if (c < custo - 1e-6) { custo = c; melhor = [ang0 + k, alto]; } }
     return melhor;
   }
   /** plano por cima do ombro: de quem ouve para quem fala */
@@ -172,6 +185,7 @@ export class Direcao {
     // mão de câmera: um respiro bem pequeno, contínuo
     const r = 0.0045 * Math.hypot(c.pos[0] - c.alvo[0], c.pos[1] - c.alvo[1], c.pos[2] - c.alvo[2]); const pos: Vec = [c.pos[0] + r * (onda(t, 0.71) + 0.5 * onda(t, 1.37, 2)), c.pos[1] + r * (onda(t, 0.83, 1) + 0.5 * onda(t, 1.61, 4)), c.pos[2]]; const al: Vec = [...c.alvo];
     for (const x of this.tremores) { const u = (t - x.t) / x.d; if (u >= 0 && u < 1) { const f = x.f * 0.05 * (1 - u) ** 2; al[0] += onda(t, 71) * f; al[1] += onda(t, 83, 1) * f; pos[1] += onda(t, 77, 3) * f * 0.5; } }
+    const dv = desvio(t); if (dv) { const F = [al[0] - pos[0], al[1] - pos[1], al[2] - pos[2]], L = Math.hypot(F[0], F[2]) || 1, d = c.foco ?? Math.hypot(...(F as Vec)), m = dv * (d > 3.4 ? 0.7 : 1) * 2 * Math.tan((c.fov * PI) / 360) * 1.778 * d; const rx = -F[2] / L, rz = F[0] / L; pos[0] -= rx * m; pos[2] -= rz * m; al[0] -= rx * m; al[2] -= rz * m; }
     c = {...c, pos, alvo: al}; this.mc = {t, c}; return c;
   }
   // ---------------------------------------------------------------- luz e cenário

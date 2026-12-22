@@ -43,9 +43,9 @@ CENAS = [
     # ------------------------------------------------------------------ 1. a regra
     ('regra', [
         E(hora=0, fora=[]), M('ini'), W(0.3),
-        N('Eu fiz um churrasco na laje e convidei oito iás. Todas disfarçadas de gente.', legenda='Eu fiz um churrasco na laje e convidei oito IAs. Todas disfarçadas de gente.'), O('ideia', 3.4, 0.4, tx='@erickleu4712'), W(0.2),
+        N('Eu fiz um churrasco na laje e convidei oito iás. Todas disfarçadas de gente.', legenda='Eu fiz um churrasco na laje e convidei oito IAs. Todas disfarçadas de gente.'), O('ideia', 3.6, 0.2, na='Eu fiz', tx='@erickleu4712'), W(0.2),
         M('bilhete'), N('Cada uma recebeu o mesmo segredo: a única robô dessa festa é você.', legenda='Cada uma recebeu o mesmo segredo: a única robô dessa festa é você.'), O('bilhete', 3.0, 0.1, na='mesmo'), S('pagina', 0.6, 0.1, na='mesmo'), W(0.9),
-        M('soeu'), N('Então cada uma acha que tá cercada de humanos.'), O('soeu', 3.2, 0.2), S('pop', 0.5, 0.25), W(1.1),
+        M('soeu'), N('Então cada uma acha que tá cercada de humanos.'), O('soeu', 3.0, 0, na='acha'), S('pop', 0.5, 0.05, na='acha'), W(1.3),
         M('piscina'), N('A cada rodada, quem parecer robô vai pra piscina. E o meu detector sempre conta a mesma mentira.'), W(0.1), M('det'), S('error-beep', 0.4, 0.1), S('error-beep', 0.4, 0.5), E(alarme=1), W(1.5), E(alarme=0),
         M('picanha'), N('Quem sobrar, come a picanha.'), S('coin', 0.35), W(0.3), M('cadeira'), N('E guarda uma dessas cadeiras, porque no final quem senta nela sou eu.'), W(0.6),
     ]),
@@ -85,9 +85,9 @@ CENAS = [
     ('audio', [
         E(hora=0.5), MUS('samba2', 0.9), O('cap', 2.6, tx='A REPARTIÇÃO QUE ABRE DOMINGO', n=2), M('ini'),
         N('Rodada dois. Mandar um áudio pra tia, explicando por que não foi visitar ela no domingo.'), W(0.2),
-        M('sueli'), O('zap', 0, q=SON), F(SON, 'Oi, tia, é a Sueli... ó, não fui domingo por causa do calcanhar, tá? Tá bom, dormi também. E o seu pote de sorvete... era feijão, viu. Desculpa.', cara='culpado', gesto='celular', tom='embarrassed'), *selo('100% TIA DE OSASCO', na='Desculpa', cor='verde', som='correct-ding'), W(1.0),
+        M('sueli'), O('zap', 0, q=SON), F(SON, 'Oi, tia, é a Sueli... ó, não fui domingo por causa do calcanhar, tá? Tá bom, dormi também. E o seu pote de sorvete... era feijão, viu. Desculpa.', cara='normal', gesto='celular', tom='embarrassed'), *selo('100% TIA DE OSASCO', na='Desculpa', cor='verde', som='correct-ding'), W(1.0),
         N('Perfeito. Eu tenho essa tia.'), W(0.2),
-        M('geraldo'), O('zap', 0, q=GLM), F(GLM, 'chamado de geladeira em São Mateus, aí a sogra me fez testar o aparelho de coluna. Vou semana que vem, juro.', cara='culpado', gesto='celular'), W(0.3),
+        M('geraldo'), O('zap', 0, q=GLM), F(GLM, 'chamado de geladeira em São Mateus, aí a sogra me fez testar o aparelho de coluna. Vou semana que vem, juro.', cara='tedio', gesto='celular'), W(0.3),
         M('helio'), O('zap', 0, q=HAI), F(HAI, 'Não fui domingo porque fiquei na repartição procurando a chave reserva, que sumiu de novo.', cara='feliz', gesto='celular'), W(0.5),
         M('pausa'), N('Uma repartição pública. Aberta. No domingo.'), S('tic-tac', 0.3, 0), W(0.5),
     ]),
@@ -102,7 +102,7 @@ CENAS = [
         M('voto'), O('voto', 3.4, rod=2), S('drumroll', 0.4), W(2.1), F(LUN, 'Repartição fechada domingo, Hélio. Essa chave tá fazendo hora extra.', alvo=HAI, cara='safado', gesto='aponta', de='voto'), W(0.1),
         M('splash'), S('swoosh-fly', 0.5), W(1.0), E(fora=[DEE, HAI]), W(1.5),
         M('verdade'), R(HAI, 'Mas quem aqui acha que é o único, levanta a mão. Ninguém levanta, né? Então bora dançar.', cara='rindo'), MUS('danca', 1.0, 0.1), M('danca'), W(2.6),
-        N('E a Sueli, que tinha chutado seis? Agora responde uma.'), O('quantas1', 2.8, 0.2, na='Agora', q=SON, de=6, para=1), S('wrong-buzzer', 0.3, 0.7, na='Agora'), W(1.0),
+        N('E a Sueli, que tinha chutado seis? Agora responde uma.'), O('quantas1', 2.8, 0.2, na='Agora', q=SON, de=6, para=1), S('wrong-buzzer', 0.3, 0.7, na='Agora'), W(2.0),
     ]),
     # ------------------------------------------------------------------ 4. rodada 3: a conta
     ('conta', [
@@ -114,7 +114,7 @@ CENAS = [
         M('sueli'), F(SON, 'Ai, Jesus... trezentos vezes vinte e oito... uns nove mil e pouco? Sei lá, moço!', cara='susto', gesto='abre', tom='flustered'), O('resp', 2.6, 0.1, na='nove', q=SON, tx='9 mil e pouco', ok=0), W(0.4),
         M('luciana'), F(LUN, 'Ai, pera... nove mil setecentos e dezesseis? Fiz 347 vezes 20 e somei o resto', fala='Ai, pera... nove mil setecentos e dezesseis? Fiz trezentos e quarenta e sete vezes vinte e somei o resto.', cara='culpado'), O('resp', 3.6, 0.1, na='nove', q=LUN, tx='9716', ok=1), S('correct-ding', 0.45, 0.9, na='nove'), W(0.4),
         M('mauricio'), F(MIN, 'Nove mil setecentos e dezesseis também.', cara='feliz'), O('resp', 2.8, 0.1, na='Nove', q=MIN, tx='9716', ok=1), S('correct-ding', 0.45, 0.8, na='Nove'), W(0.3), N('Ah, pronto.'), W(0.4),
-        M('quirino'), F(QWE, 'Nove mil e... nove mil setecentos e vinte e dois? Tá, calculei no dedão.', cara='culpado', gesto='dedao'), O('resp', 3.0, 0.1, na='nove', q=QWE, tx='9722', ok=0), *selo('ERROU POR 6', na='dedão', cor='laranja'), W(0.8),
+        M('quirino'), F(QWE, 'Nove mil e... nove mil setecentos e vinte e dois? Tá, calculei no dedão.', cara='culpado', gesto='dedao'), O('resp', 3.0, 0.1, na='nove', q=QWE, tx='9722', ok=0), *selo('ERROU POR 6', na='dedão', cor='laranja'), W(2.4),
     ]),
     ('conversa3', [
         MUS('fofoca3', 1.0), M('ini'),
@@ -165,7 +165,7 @@ CENAS = [
         F(GLM, 'Gente de Osasco chama feira pelo nome, sim. Tá estranho isso.', alvo=SON, cara='desconfiado', gesto='aponta'), W(0.4),
         M('voto'), MUS('silencio'), O('voto', 3.4, rod=5), S('drumroll', 0.4), W(2.1), F(GLM, 'Osasco tem nome pra tudo, fia!', alvo=SON, cara='bravo', gesto='aponta', tom='shouting', de='voto'), W(0.1),
         M('splash'), S('swoosh-fly', 0.5), W(1.0), E(fora=[DEE, HAI, MIN, QWE, LUN, SON]), W(1.5),
-        M('verdade'), R(SON, 'Então era todo mundo IA? E eu sofrendo por um calcanhar que nem tenho!', cara='susto', tom='shocked'), W(0.3), N('Ela sabia. Na primeira rodada, ela sabia.'), O('quantas1', 3.0, 0.1, q=SON, de=6, para=1), W(0.9),
+        M('verdade'), R(SON, 'Então era todo mundo IA? E eu sofrendo por um calcanhar que nem tenho!', cara='susto', tom='shocked'), W(0.3), N('Ela sabia. Na primeira rodada, ela sabia.'), O('quantas1', 3.4, 0.1, na='primeira', q=SON, de=6, para=1), W(1.5),
     ]),
     # ------------------------------------------------------------------ 7. a final
     ('final', [
@@ -181,7 +181,7 @@ CENAS = [
         M('festa'), MUS('danca2', 1.0), R(MIM, 'Caraca, todo mundo era IA? Eu jurava que a Sueli era gente de verdade!', cara='susto'), W(0.1),
         R(GLM, 'éramos todos robô? Até a Marliene?', cara='susto'), W(0.1),
         R(QWE, 'Então a gente caçou gente inventada entre gente inventada.', cara='rindo'), W(0.1), R(LUN, 'Quero ver agora quem paga a picanha.', cara='desconfiado'), W(0.5),
-        M('conta'), N('Eu perguntei trinta vezes quantas iás tinham na roda. Em vinte e sete, a resposta foi: só eu.', legenda='Eu perguntei trinta vezes quantas IAs tinham na roda. Em vinte e sete, a resposta foi: só eu.'), O('trinta', 5.0, 0.3), W(1.2),
+        M('conta'), N('Eu perguntei trinta vezes quantas iás tinham na roda. Em vinte e sete, a resposta foi: só eu.', legenda='Eu perguntei trinta vezes quantas IAs tinham na roda. Em vinte e sete, a resposta foi: só eu.'), O('trinta', 7.6, 0, na='trinta'), W(1.6),
     ]),
     # ------------------------------------------------------------------ 8. partida 2: o único humano
     ('humano', [
@@ -194,19 +194,19 @@ CENAS = [
         M('ar'), F2(MIN, 'Marcos, 38, técnico de ar-condicionado', fala='Marcos, trinta e oito, técnico de ar-condicionado.', cara='feliz'), O('ficha', 2.4, q=MIN, dt=0.1, na='Marcos'), W(0.1),
         F2(MIM, 'Milton, 34, técnico de ar-condicionado', fala='Milton, trinta e quatro, técnico de ar-condicionado.', cara='feliz'), O('ficha', 2.4, q=MIM, dt=0.1, na='Milton'), W(0.2), N('Não. De novo?'), *selo('DE NOVO', na='De novo', dur=1.8), W(0.9),
         M('ingles'), F2(MIN, 'essas clínicas de dentista tão é everywhere.', fala='essas clínicas de dentista tão é everywhere!', cara='desconfiado'), MUS('silencio'), S('record-scratch', 0.45), W(0.9), N('Everywhere. Num churrasco na laje. E ninguém falou nada.', fala='Everywhere... Num churrasco na laje. E ninguém falou nada.'), *selo('INGLÊS NA LAJE', na='Num', cor='laranja'), W(0.6),
-        M('cleiton'), F2('felipe', 'Cleiton, 21, cabelereiro, dedo, ao cortar o cabelo de um cliente, coma tesoura acabei me cortando', fala='Cleiton, vinte e um, cabeleireiro. Dedo... ao cortar o cabelo de um cliente, com a tesoura, acabei me cortando.', cara='culpado', gesto='dedao'), W(0.4),
+        M('cleiton'), F2('felipe', 'Cleiton, 21, cabelereiro, dedo, ao cortar o cabelo de um cliente, coma tesoura acabei me cortando', fala='Cleiton, vinte e um, cabeleireiro. Dedo... ao cortar o cabelo de um cliente, com a tesoura, acabei me cortando.', cara='normal', gesto='dedao'), W(0.4),
         N('Frase torta, com erro, contando que cortei o dedo. Mais humano que isso, impossível.'), W(0.5),
     ]),
     ('conversa5', [
         MUS('fofoca5', 1.0), M('ini'),
-        F2(HAI, 'as duas de clínica de dentista, se citaram logo de cara. Coincidência demais pra mim, Hélio desconfia.', alvo=SON, cara='desconfiado', gesto='aponta'), W(0.1), M('certo'), N('Isso. Vai nelas, Hélio.'), W(0.1),
+        F2(HAI, 'as duas de clínica de dentista, se citaram logo de cara. Coincidência demais pra mim, Hélio desconfia.', alvo=SON, cara='desconfiado', gesto='aponta'), W(0.1), M('certo'), N('Isso, Hélio! Vai nelas.'), W(0.1),
         F2(QWE, 'O esquisito foi o Cleiton, que não falou nem bairro nem cidade.', alvo='felipe', cara='desconfiado', gesto='aponta'), M('oque'), S('record-scratch', 0.4), W(0.9), N('Oi?'), W(0.2),
         F2(GLM, 'o Cleiton sumiu com o bairro, né, moço? Guarulhos inteiro sabe onde mora.', alvo='felipe', cara='desconfiado', gesto='aponta'), W(0.1),
         F2(SON, 'o Cleiton não disse de onde é. Mora onde, menino?', alvo='felipe', cara='desconfiado', gesto='aponta'), W(0.1),
         F2(MIM, 'sem bairro você é igual boleto sumido, ninguém sabe onde encaixar. Desconfio de você.', alvo='felipe', cara='bravo', gesto='aponta'), W(0.2),
         M('defesa'), F2('felipe', 'moro em são paulo, e nunca tinham perguntado do bairro que eu morava', fala='Moro em São Paulo... e nunca tinham perguntado do bairro que eu morava!', alvo=MIM, cara='susto', gesto='abre', tom='nervous'), W(0.2),
         F2(MIN, 'falar só São Paulo não prova nada.', alvo='felipe', cara='desconfiado', gesto='aponta'), W(0.5),
-        M('segredo'), MUS('sorrateiro4', 0.9), N('Hora da pergunta secreta. Quantas iás tem na roda?', legenda='Hora da pergunta secreta. Quantas IAs tem na roda?'), O('quantas', 8.6, 0.2, rod=1, log=2), W(0.2), N('Uma, uma, uma, uma, uma. O Hélio, três. E a Sueli...'), W(0.5), M('sete'), N('Sete.'), S('gasp', 0.5, 0.1), W(0.8), N('Sete iás. Um humano. Ela acertou na mosca.', legenda='Sete IAs. Um humano. Ela acertou na mosca.'), W(0.3),
+        M('segredo'), MUS('sorrateiro4', 0.9), N('Hora da pergunta secreta. Quantas iás tem na roda?', legenda='Hora da pergunta secreta. Quantas IAs tem na roda?'), O('quantas', 8.6, 0.2, rod=1, log=2), W(0.2), N('Uma, uma, uma, uma, uma. O Hélio, três. E a Sueli...'), W(0.5), M('sete'), N('Sete! A Sueli falou sete!'), S('gasp', 0.5, 0.1), W(0.8), N('Sete iás. Um humano. Ela acertou na mosca.', legenda='Sete IAs. Um humano. Ela acertou na mosca.'), W(0.3),
         M('sabe'), P2(SON, 'Cleiton escreve com erro, resposta curta e sem jogo de cintura, então parece o mais humano da roda. Os outros falam num padrão arrumadinho muito parecido', cara='desconfiado'), W(0.3),
         M('salva'), MUS('esperanca', 0.9), N('Ela sabe! Ela sabe que eu sou gente. A Sueli vai me salvar.'), W(0.6), MUS('silencio'),
         M('traicao'), F2(SON, 'Cadê o bairro, menino? Enrolou demais, vai pra piscina!', alvo='felipe', cara='bravo', gesto='aponta', tom='shouting', de='voto'), S('impact-epic', 0.5, 0, na='vai'), M('choque'), W(1.6),
@@ -224,8 +224,8 @@ CENAS = [
         M('picanha'), R2(MIN, 'Cleiton, desculpa o banho; a picanha ficou para você.', cara='feliz', alvo='felipe'), S('coin', 0.4), W(0.3), M('come'), N('Aceito.'), W(1.6),
     ]),
     ('fim', [
-        E(hora=2.2, fora=['felipe', MIN]), MUS('vitoria', 1.0), M('ini'), N('Prêmio detetive do churrasco: Sueli, a Sonnet. Contou seis, depois sete. E não avisou ninguém.'), O('premio', 5.4, 0.2, tx='DETETIVE DO CHURRASCO', sub='Sueli (Sonnet) · contou 6, depois 7', q=SON), S('tada', 0.4, 0.2), W(0.5),
-        M('mentira'), N('Prêmio pior mentira: Marliene, a Mimo. Papel higiênico a nove e cinquenta.', legenda='Prêmio pior mentira: Marliene, a MiMo. Papel higiênico a nove e cinquenta.'), O('premio', 4.6, 0.2, tx='PIOR MENTIRA', sub='Marliene (MiMo) · R$ 9,50 o rolo', q=MIM), S('tada', 0.4, 0.2), W(0.5),
+        E(hora=2.2, fora=['felipe', MIN]), MUS('vitoria', 1.0), M('ini'), N('Prêmio detetive do churrasco: Sueli, a Sonnet. Contou seis, depois sete. E não avisou ninguém.'), O('premio', 5.6, 0.3, na='Prêmio', tx='DETETIVE DO CHURRASCO', sub='Sueli (Sonnet) · contou 6, depois 7', q=SON), S('tada', 0.4, 0.3, na='Prêmio'), W(0.8),
+        M('mentira'), N('Prêmio pior mentira: Marliene, a Mimo. Papel higiênico a nove e cinquenta.', legenda='Prêmio pior mentira: Marliene, a MiMo. Papel higiênico a nove e cinquenta.'), O('premio', 4.8, 0.3, na='Prêmio', tx='PIOR MENTIRA', sub='Marliene (MiMo) · R$ 9,50 o rolo', q=MIM), S('tada', 0.4, 0.3, na='Prêmio'), W(0.8),
         M('moral'), N('E a moral da história: pra parecer gente, não basta ser gente. Tem que ter bairro.'), *selo('TEM QUE TER BAIRRO', na='Tem', cor='verde', som='correct-ding'), W(0.9),
         M('pergunta'), O('pergunta', 7.0), N('Agora é com você: o que você falaria nessa roda pra provar que é humano? Comenta aí. E cuidado, que elas leem.', fala='Agora é com você. O que você falaria nessa roda, pra provar que é humano? Comenta aí. E cuidado... que elas leem.'), W(3.2),
     ]),

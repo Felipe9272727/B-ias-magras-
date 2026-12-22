@@ -1,5 +1,5 @@
 // Peças da encenação que se repetem: quem senta onde, quem fala com quem, câmera de fala, votação, voo até a piscina.
-import {IDS} from './atores';
+import {IDS, NOMES} from './atores';
 import {quem} from './disfarce';
 import {angulo, AtorD, clamp, Direcao, GENTE, giroCab, lerp, onda, PI, rnd, SOSSEGO, suave, Vec} from './direcao';
 import {naPiscina, PISCINA, RODA} from './laje';
@@ -16,8 +16,8 @@ const X = RODA.x;
 export const GERAL: Record<string, [Camera, Camera]> = {
   frente: [cam([X + 0.5, 1.75, 5.2], [X, 1.0, -1], 36, {abertura: 0.6}), cam([X - 0.2, 1.6, 4.5], [X, 1.0, -1], 36, {abertura: 0.6})], tudo: [cam([1.5, 2.7, 7.9], [0.5, 1.0, -1.2], 38, {abertura: 0.4}), cam([0.7, 2.4, 7.0], [0.35, 1.02, -1.2], 38, {abertura: 0.4})],
   esquerda: [cam([-4.5, 1.7, 3.1], [-0.3, 0.95, -1.0], 38, {abertura: 0.7}), cam([-3.9, 1.55, 3.4], [-0.5, 0.97, -1.0], 38, {abertura: 0.7})], direita: [cam([2.2, 1.75, 4.0], [-1.3, 0.95, -0.9], 38, {abertura: 0.7}), cam([1.6, 1.6, 4.1], [-1.2, 0.97, -0.9], 38, {abertura: 0.7})],
-  alto: [cam([2.6, 4.6, 6.4], [0.3, 0.5, -0.7], 42, {abertura: 0.3}), cam([1.4, 4.1, 6.2], [0.2, 0.55, -0.7], 42, {abertura: 0.3})], piscina: [cam([2.2, 1.75, 3.3], [3.5, 0.75, -0.7], 38, {abertura: 0.7}), cam([2.7, 1.6, 2.9], [3.5, 0.78, -0.7], 38, {abertura: 0.7})],
-  detector: [cam([X + 0.9, 1.5, 1.5], [X, 1.82, -2.6], 34, {abertura: 0.7}), cam([X + 0.4, 1.6, 0.9], [X, 1.86, -2.6], 34, {abertura: 0.7})], grelha: [cam([-2.5, 1.75, 1.3], [-4.15, 1.2, -1.45], 34, {abertura: 0.9}), cam([-3.0, 1.65, 0.6], [-4.12, 1.18, -1.48], 33, {abertura: 0.9})],
+  alto: [cam([2.6, 4.6, 6.4], [0.3, 0.5, -0.7], 42, {abertura: 0.3}), cam([1.4, 4.1, 6.2], [0.2, 0.55, -0.7], 42, {abertura: 0.3})], piscina: [cam([3.1, 2.25, 3.5], [3.55, 0.66, -0.7], 38, {abertura: 0.6}), cam([3.35, 2.05, 3.0], [3.58, 0.7, -0.7], 38, {abertura: 0.6})],
+  detector: [cam([X + 0.9, 1.5, 1.5], [X, 1.82, -2.6], 34, {abertura: 0.7}), cam([X + 0.4, 1.6, 0.9], [X, 1.86, -2.6], 34, {abertura: 0.7})], grelha: [cam([-3.75, 2.1, 0.55], [-4.1, 1.16, -1.45], 34, {abertura: 0.8}), cam([-3.85, 1.95, 0.05], [-4.1, 1.14, -1.45], 33, {abertura: 0.8})],
 };
 export const geral = (c: Ctx, t: number, k: string, d = 5) => c.D.viaja(t, GERAL[k][0], GERAL[k][1], d);
 /** quem está na festa: na partida 2 o Felipe senta no lugar do DeepSeek */
@@ -62,13 +62,18 @@ export const camFala = (c: Ctx, f: Fala, i: number, reacao = true) => {
   if (reacao && al && f.d > 4.1) { const r = f.t + f.d * 0.55; D.retrato(r, al, {dist: 1.5, ang: angRosto(viradaPara(c, al, q, f.t)), alto: 0.04, fov: 30, quando: 0.1}); D.retrato(r + 1.3, q, {dist: 1.35, ang: angRosto(vq, 0.2), alto: 0, fov: 30}); }
 };
 /** a cena inteira no automático: falas com atuação e câmera, narração com planos abertos que nunca se repetem em sequência. As gags entram por cima */
-export const automatica = (c: Ctx, abertos: string[] = ['frente', 'esquerda', 'tudo', 'direita'], plateia: string[] = GENTE) => { let i = 0, k = 0; for (const f of c.fs) if (f.k === 'N') { geral(c, f.t - 0.05, abertos[k++ % abertos.length], f.d + 1.2); } else { atua(c, f, plateia); camFala(c, f, i++); } };
+export const automatica = (c: Ctx, abertos: string[] = ['frente', 'esquerda', 'tudo', 'direita'], plateia: string[] = GENTE) => { let i = 0, k = 0; for (const f of c.fs) if (f.k === 'N') {
+    geral(c, f.t - 0.05, abertos[k++ % abertos.length], f.d + 1.2); if (f.d < 2.6) continue;
+    // o narrador citou alguém? a câmera vai para ele na hora do nome; se não citou, no meio da fala ela procura uma reação
+    const W = f.tx.split(' '), limpo = (x: string) => x.replace(/[^\p{L}]/gu, ''), E = elenco(c.parte).filter((q) => vis(c, q, f.t)); let achou = false; W.forEach((w, j) => { const q = E.find((x) => limpo(w) === quem(x, c.parte).nome || (limpo(w).length > 3 && limpo(w) === NOMES[x])); const t = f.t + (f.pal?.[j] ?? (f.d * j) / W.length); if (!q || achou || t < f.t + 0.9 || t > f.t + f.d - 0.7) return; achou = true; c.D.retrato(t - 0.1, q, {dist: 1.85, ang: k % 2 ? 0.24 : -0.24, alto: 0.05, fov: 31, empurra: 0.03}); c.D.opcional(f.t); });
+    if (!achou && f.d > 4.2 && E.length) { const q = E[Math.floor(rnd(f.t) * E.length)]; c.D.retrato(f.t + f.d * 0.52, q, {dist: 1.95, ang: k % 2 ? 0.22 : -0.22, alto: 0.04, fov: 32, empurra: 0.03}); c.D.opcional(f.t); }
+  } else { atua(c, f, plateia); camFala(c, f, i++); } };
 
 // ---------------------------------------------------------------- votação e voo até a piscina
 /** cada um aponta o seu voto (tirado do log), um depois do outro */
 export const votar = (c: Ctx, t: number, ate: number, e: TelaT) => { let i = 0; for (const [q, al] of Object.entries(e.quem ?? {})) { if (typeof al !== 'string' || !vis(c, q, t)) continue; const a = c.A[q], s = t + 0.45 + i++ * 0.17; a.olha(s - 0.15, al, 0.25); a.cara(s, 'bravo', 0.2); a.aponta(s, al, {l: c.A[al].lugar.em(t)[0] >= a.lugar.em(t)[0] ? 'E' : 'D', d: 0.24, ate, vira: 0.4}); a.mao(ate, 'ED', [0.25, 0.4, 0.31], 0.45); a.cara(ate + 0.2, SOSSEGO[q], 0.4); } for (const q of e.caiu ?? []) { c.A[q].cara(t + 1.3, 'susto', 0.2); treme(c.A[q], t + 1.3, ate + 0.4, 1.4); } };
 export const faisca = (c: Ctx, t: number, p: Vec) => { for (const [d, x] of [[0, 0.16], [0.16, -0.18], [0.33, 0.05]]) c.D.jorra(t + d, [p[0] + x, p[1] + 0.95, p[2] + 0.12], {cor: ['#fff6b0', '#ffd23c', '#9fe8ff'], n: 16, vel: 2.2, sobe: 1.4, g: 4, dur: 0.45, tam: 0.02, luz: 3.2}); };
-export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.som(t, 'splash.mp3', 0.75 * f); D.ondas.push({t, p, f}); D.treme(t, 0.5, 2 * f); D.jorra(t, [p[0], 0.5, p[2]], {cor: ['#ffffff', '#bfeaff', '#5cc6f2'], n: 90, vel: 2.6 * f, sobe: 5.4 * f, g: 9, dur: 1.25, tam: 0.05}); D.jorra(t + 0.06, [p[0], 0.5, p[2]], {cor: ['#ffffff', '#d8f4ff'], n: 60, vel: 1.1, sobe: 7 * f, g: 9.5, dur: 1.4, tam: 0.04}); };
+export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.som(t, 'splash.mp3', 0.75 * f); D.ondas.push({t, p, f}); D.treme(t, 0.5, 2 * f); D.jorra(t, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#a8e2ff', '#5cc6f2'], n: 130, vel: 2.6 * f, sobe: 5.4 * f, g: 9, dur: 1.25, tam: 0.034}); D.jorra(t + 0.06, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#bdeaff'], n: 80, vel: 1.1, sobe: 7 * f, g: 9.5, dur: 1.4, tam: 0.028}); D.jorra(t + 0.02, [p[0], 0.55, p[2]], {cor: ['#f2fbff'], n: 26, vel: 1.5, sobe: 1.6, g: 2, dur: 0.8, tam: 0.34, fumo: 1}); };
 /** a cadeira ejeta: sobe girando, cai na piscina no instante t + voo */
 export const arremessa = (c: Ctx, q: string, t: number, n: number, o: {voo?: number; humano?: boolean; alto?: number; giros?: number; semCam?: boolean} = {}) => {
   const {voo = 1, humano = false, alto = 2.5, giros = 1} = o; const {D} = c, a = c.A[q]; const de = a.lugar.em(t), B = naPiscina(n), T = t + voo; const cd = D.cad[q].em(t);
@@ -79,7 +84,7 @@ export const arremessa = (c: Ctx, q: string, t: number, n: number, o: {voo?: num
   a.mao(T, 'ED', [0.42, 0.62, 0.2], 0.3); splash(c, T, [B.p[0], 0.5, B.p[2]]); if (humano) { a.cara(T + 0.25, 'tedio', 0.4); } else { faisca(c, T + 0.42, [B.p[0], 0.1, B.p[2]]); D.som(T + 0.42, 'glitch.mp3', 0.32); treme(a, T + 0.4, T + 1.1, 5); a.cara(T + 0.2, 'susto', 0.1); a.cara(T + 1.15, 'tedio', 0.4); }
   if (!o.semCam) {
   D.viaja(t - 0.3, cam([de[0] * 0.5 + 0.9, 1.5, 5.4], [de[0] * 0.75 + 0.3, 1.25, -0.6], 36, {abertura: 0.5}), cam([1.7, 1.7, 5.3], [PISCINA.x - 0.9, 1.3, -0.7], 37, {abertura: 0.5}), voo * 0.62 + 0.3, 0, 'suave');
-  D.viaja(t + voo * 0.62, cam([B.p[0] - 0.9, 1.25, B.p[2] + 3.3], [B.p[0] - 0.1, 1.15, B.p[2]], 36, {abertura: 0.7}), cam([B.p[0] - 0.5, 1.15, B.p[2] + 2.75], [B.p[0], 0.85, B.p[2]], 34, {abertura: 0.8}), 2.4, 0, 'suave');
+  D.viaja(t + voo * 0.62, cam([B.p[0] - 0.5, 1.9, PISCINA.z + 3.7], [B.p[0] - 0.1, 1.15, B.p[2]], 36, {abertura: 0.7}), cam([B.p[0] - 0.25, 2.0, PISCINA.z + 3.0], [B.p[0], 0.82, B.p[2]], 34, {abertura: 0.8}), 2.4, 0, 'suave');
   }
   for (const x of GENTE) if (x !== q && vis(c, x, t)) { c.A[x].olha(t + 0.05, q, 0.25); if (!naAgua(c, x, t)) c.A[x].cara(T + 0.1 + rnd(GENTE.indexOf(x)) * 0.3, ['rindo', 'susto', 'feliz'][GENTE.indexOf(x) % 3], 0.2); else c.A[x].corpo(T, {pula: 0.12}, 0.15).corpo(T + 0.2, {pula: 0}, 0.4); }
 };
