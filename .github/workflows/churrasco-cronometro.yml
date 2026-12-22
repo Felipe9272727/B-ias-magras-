@@ -13,9 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {nome: a540, escala: 0.5, interno: 960}
-          - {nome: b540nat, escala: 1, interno: 960}
-          - {nome: c720nat, escala: 1, interno: 1280}
+          - {nome: a540, escala: 0.5, interno: 960, amostras: 0}
+          - {nome: c720, escala: 1, interno: 1280, amostras: 0}
+          - {nome: d720ms, escala: 1, interno: 1280, amostras: 4}
+          - {nome: e900ms, escala: 1, interno: 1600, amostras: 4}
+          - {nome: f1080, escala: 1, interno: 1920, amostras: 0}
+          - {nome: g1080ms, escala: 1, interno: 1920, amostras: 4}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +42,7 @@ jobs:
       - name: Mede
         working-directory: video/remotion
         run: |
-          mkdir -p out/m; npx remotion bundle src/churrasco/index.tsx --out-dir=out/bundle --public-dir=public --log=error; echo '{"guia":false,"interno":${{ matrix.interno }}}' > p.json; nproc > out/m/tempo.txt
+          mkdir -p out/m; npx remotion bundle src/churrasco/index.tsx --out-dir=out/bundle --public-dir=public --log=error; echo '{"guia":false,"interno":${{ matrix.interno }},"amostras":${{ matrix.amostras }}}' > p.json; nproc > out/m/tempo.txt
           for F in 100-109 100-219 38000-38119; do a=$(date +%s.%N); LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Filme out/m/$F.mkv --codec=h264-mkv --muted --frames=$F --scale=${{ matrix.escala }} --props=p.json --crf=14 --image-format=jpeg --jpeg-quality=92 --concurrency=1 --gl=vulkan --log=error --timeout=240000; b=$(date +%s.%N); echo "$F $(echo "$b - $a" | bc)" >> out/m/tempo.txt; done
           for F in 100-219 38000-38119; do ffmpeg -v error -y -ss 1 -i out/m/$F.mkv -frames:v 1 out/m/$F.png; done; ls -la out/m >> out/m/tempo.txt; cat out/m/tempo.txt
       - uses: actions/upload-artifact@v4
