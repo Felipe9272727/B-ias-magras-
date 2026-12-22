@@ -83,7 +83,7 @@ export class AtorD {
   }
   cabeca(t: number): Vec { return this.no(t, [0, TETO[this.id] ?? 0.92, 0.04]); }
   pose(t: number): PoseX {
-    const b = this.base(t); const p = {...b}; const ini = Math.max(this.corte(t), this.olhar.ultimoCorte(t)); const c = this.cabeca(t); const w = this.peso.em(t)[0]; const [ey, ep, er] = this.cab.em(t);
+    const b = this.base(t); const p = {...b}; const ini = Math.max(this.corte(t), this.olhar.ultimoCorte(t), this.D.ultimoPlano(t)); const c = this.cabeca(t); const w = this.peso.em(t)[0]; const [ey, ep, er] = this.cab.em(t);
     const mira = (a: number[]) => { const dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2], H = Math.hypot(dx, dz); let yaw = H < 0.05 ? 0 : angulo(Math.atan2(dx, dz) - b.giro); if (Math.abs(yaw) > 1.9) yaw = Math.sign(yaw) * (PI - Math.abs(yaw)) * 1.37; return [clamp(yaw, -1.7, 1.7), clamp(Math.atan2(dy, Math.max(H, 0.12)), -0.95, 0.95)]; };
     // os olhos chegam primeiro e a cabeça vem atrás; numa virada grande a pálpebra pisca no caminho
     const [yaw, pit] = this.olhar.em(t, mira), [yc, pc] = this.olhar.em(Math.max(ini, t - 0.09), mira); const vira = giroCab(yc);
@@ -181,6 +181,8 @@ export class Direcao {
     let n = 0; const pl = this.planos.filter((p) => p.liga <= 0).map((p) => p.t); for (const a of Object.values(this.A)) { const muda = a.lugar.cortes().filter((t) => { const p = a.lugar.em(t - 2e-3), q = a.lugar.em(t + 2e-3); return p[1] < -5 || q[1] < -5 || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.05; }); const pode = (t: number) => t < 0.05 || pl.some((x) => Math.abs(x - t) < 0.02) || muda.some((x) => Math.abs(x - t) < 0.004); const cola = (t: number) => { for (const x of pl) if (t > x && t - x <= 0.07) return x; return t; }; for (const k of [a.mE, a.mD, a.agacha, a.frente, a.lado, a.vira, a.cab]) n += k.amacia(pode, cola); a.rosto.amacia(pode, cola, 0.12); a.olhar.amacia(pode, cola, 0.34, true); for (const e of a.extras) { e.t0 = cola(e.t0); const d = Math.min(0.24, (e.t1 - e.t0) / 3); if (!pode(e.t0)) e.entra = d; if (!pode(e.t1)) e.sai = d; } }
     return n;
   }
+  /** último corte seco de câmera até t */
+  ultimoPlano(t: number) { let r = 0; for (const p of this.planos) if (p.liga <= 0 && p.t <= t && p.t > r) r = p.t; return r; }
   treme(t: number, d = 0.4, f = 1) { this.tremores.push({t, d, f}); }
   camera(t: number): Camera {
     if (this.mc.t === t && this.mc.c) return this.mc.c; if (!this.ord) { this.planos = this.planos.map((p, i) => ({p, i})).sort((a, b) => a.p.t - b.p.t || a.i - b.i).map((x) => x.p); this.ord = true; }
