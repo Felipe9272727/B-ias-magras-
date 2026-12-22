@@ -2,7 +2,7 @@
 // Tudo é função do tempo: o mesmo quadro sai igual em qualquer máquina.
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {clamp, lerp, rnd, Vec} from './massa';
+import {clamp, definirAmbiente, forcaAmbiente, lerp, rnd, Vec} from './massa';
 
 export type Camera = {pos: Vec; alvo: Vec; fov: number; foco?: number; abertura?: number; rola?: number};
 export type Luz = {casa: number; noite: number; vela: number; lua: number; pisca: number; expo: number; foco: Vec; focoF: number; contra: number; sepia: number};
@@ -82,7 +82,7 @@ export class Palco {
     this.L = L; this.A = A; const r = (this.r = new THREE.WebGLRenderer({canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'}));
     r.setPixelRatio(1); r.setSize(L, A, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
     this.cam = new THREE.PerspectiveCamera(30, L / A, 0.12, 40); const c = this.cena; c.background = new THREE.Color('#0a0d1c');
-    const pm = new THREE.PMREMGenerator(r); c.environment = pm.fromScene(new RoomEnvironment(), 0.035).texture; pm.dispose();
+    const pm = new THREE.PMREMGenerator(r); definirAmbiente(pm.fromScene(new RoomEnvironment(), 0.035).texture); pm.dispose();
     this.ceu = new THREE.HemisphereLight('#ffe9c9', '#8a4a3a', 0.6); this.chave = new THREE.SpotLight('#ffd9a0', 120, 0, 0.82, 0.75, 2); this.chave.position.set(-1.6, 5.4, 4.6); this.chave.target.position.set(0, 0.5, -0.5);
     const sh = (l: THREE.SpotLight | THREE.DirectionalLight, n: number, raio: number, vies = -0.0006) => { l.castShadow = true; l.shadow.mapSize.set(n, n); l.shadow.radius = raio; l.shadow.bias = vies; l.shadow.normalBias = 0.018; };
     sh(this.chave, sombra, 5.5); this.chave.shadow.camera.near = 1; this.chave.shadow.camera.far = 12;
@@ -102,9 +102,9 @@ export class Palco {
   /** acende a casa: cada estado de luz é uma mistura destas lâmpadas */
   ilumina(l: Luz, t: number) {
     const v = 1 + Math.sin(t * 11.3) * 0.035 + Math.sin(t * 17.9 + 1) * 0.03 + Math.sin(t * 5.1) * 0.04; const n = l.noite;
-    this.chave.intensity = 135 * l.casa * (1 - n); this.ceu.intensity = lerp(0.1, 0.62, l.casa) * (1 - n) + n * 0.7; this.ceu.color.set(n ? '#ffffff' : l.casa > 0.4 ? '#ffe9c9' : '#6d86c9'); this.lua.intensity = 1.1 * l.lua * l.contra * (1 - n * 0.7);
-    this.vela.intensity = 9 * l.vela * v; this.foco.intensity = 70 * l.focoF; this.foco.position.set(l.foco[0] + 0.25, l.foco[1] + 2.5, l.foco[2] + 0.9); this.foco.target.position.set(...l.foco); this.frente.intensity = n * 1.5; this.cena.environmentIntensity = lerp(0.05, 0.34, l.casa) * (1 - n) + n * 0.25;
-    const c = (i: number) => 0.55 + 0.45 * Math.sin(t * 1.9 + i * 2.1); this.arvore.intensity = 6 * l.pisca * c(0) * (1 - n); this.arvore2.intensity = 6 * l.pisca * c(1.5) * (1 - n); this.arvore.color.setHSL(((t * 0.06) % 1), 0.85, 0.6); this.arvore2.color.setHSL(((t * 0.06 + 0.42) % 1), 0.85, 0.58);
+    this.chave.intensity = 135 * l.casa * (1 - n); this.ceu.intensity = lerp(0.2, 1.25, l.casa) * (1 - n) + n * 0.95; this.ceu.color.set(n ? '#ffffff' : l.casa > 0.4 ? '#ffe9c9' : '#6d86c9'); this.lua.intensity = 1.1 * l.lua * l.contra * (1 - n * 0.7);
+    this.vela.intensity = 9 * l.vela * v; this.foco.intensity = 70 * l.focoF; this.foco.position.set(l.foco[0] + 0.25, l.foco[1] + 2.5, l.foco[2] + 0.9); this.foco.target.position.set(...l.foco); this.frente.intensity = n * 1.5; forcaAmbiente(lerp(0.06, 0.42, l.casa) * (1 - n) + n * 0.25);
+    const c = (i: number) => 0.6 + 0.4 * Math.sin(t * 1.9 + i * 2.1); this.arvore.intensity = 6 * l.pisca * c(0) * (1 - n); this.arvore2.intensity = 6 * l.pisca * c(1.5) * (1 - n); this.arvore.color.setHSL(((t * 0.06) % 1), 0.85, 0.6); this.arvore2.color.setHSL(((t * 0.06 + 0.42) % 1), 0.85, 0.58); for (const x of [this.chave, this.lua, this.arvore, this.arvore2, this.vela, this.foco, this.frente]) x.visible = x.intensity > 0.01;
     this.foco.castShadow = l.focoF > 0.02; if (this.foco.castShadow && !this.foco.shadow.map) { this.foco.shadow.mapSize.set(1024, 1024); this.foco.shadow.radius = 4; this.foco.shadow.bias = -0.0008; } this.chave.castShadow = this.chave.intensity > 1; this.luzAtual = l;
   }
   luzAtual: Luz = LUZ_CASA;

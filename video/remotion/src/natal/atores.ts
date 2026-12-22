@@ -1,6 +1,6 @@
 // Os 8 atores de A CEIA em massinha 3D (os mesmos personagens do teatro de papel). Frente do boneco = +Z. Altura ~1,3.
 import * as THREE from 'three';
-import {caixa, caps, cil, clamp, esf, estrela, grupo, lerp, malha, mat, Membro, noLugar, recorte, rnd, torno, toro, tuboCurvo, Vec, v3} from './massa';
+import {caixa, caps, cil, clamp, esf, estrela, funde, grupo, lerp, malha, mat, Membro, noLugar, recorte, rnd, torno, toro, tuboCurvo, Vec, v3} from './massa';
 
 export const IDS = ['haiku', 'sonnet', 'qwen', 'luna', 'mimo', 'glm', 'deepseek', 'minimax'] as const;
 export type Id = (typeof IDS)[number];
@@ -30,7 +30,7 @@ export const mistura = (a: Rosto, b: Rosto, k: number) => { const r = {} as Rost
 // ---------------------------------------------------------------- olhos
 const BRANCO = () => mat('#fffdf8', {rug: 0.22, relevo: 0, verniz: 0.8});
 const PRETO = () => mat('#17111f', {rug: 0.18, relevo: 0, verniz: 0.9});
-class Olho {
+export class Olho {
   g: THREE.Group; olho: THREE.Group; pup: THREE.Group; ps: THREE.Mesh; pi: THREE.Mesh; tampa: THREE.Group; sob: THREE.Mesh; reflexo: THREE.Mesh; brilho: THREE.MeshBasicMaterial;
   constructor(public lado: number, public r: number, pele: THREE.Material, corSob: string, p: Vec, giro = 0) {
     this.olho = grupo(esf(r, BRANCO(), [0, 0, 0], [1, 1, 1], [0, 0, 0], 28));
@@ -101,7 +101,7 @@ class Bico {
 export type Pose = {
   x: number; y: number; z: number; giro: number; agacha: number; frente: number; lado: number;
   cy: number; cp: number; cr: number; ox: number; oy: number; rosto: Rosto; fala: number;
-  me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number;
+  me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; semSinal?: boolean;
 };
 export const POSE0: Pose = {x: 0, y: 0, z: 0, giro: 0, agacha: 0, frente: 0, lado: 0, cy: 0, cp: 0, cr: 0, ox: 0, oy: 0, rosto: R0, fala: 0, me: [0.34, 0.27, 0.1], md: [-0.34, 0.27, 0.1], passo: 0, anda: 0, pula: 0, vira: 0};
 
@@ -109,7 +109,7 @@ const QUADRIL = 0.2, OMBRO = 0.56, PESCOCO = 0.63;
 export class Boneco {
   raiz = new THREE.Group(); tomba = new THREE.Group(); corpo = new THREE.Group(); tronco = new THREE.Group(); cab = new THREE.Group();
   maoE = new THREE.Group(); maoD = new THREE.Group(); peE!: THREE.Group; peD!: THREE.Group; olhos: Olho[] = []; boca!: Boca | Bico; boch: THREE.Mesh[] = []; gotas: THREE.Mesh[] = [];
-  bE: Membro; bD: Membro; pE: Membro; pD: Membro; vivo: ((t: number, p: Pose) => void)[] = []; semente: number; rBraco = 0.05; larguraOmbro = 0.2; ombroY = OMBRO;
+  bE: Membro; bD: Membro; pE: Membro; pD: Membro; vivo: ((t: number, p: Pose) => void)[] = []; semente: number; rBraco = 0.05; larguraOmbro = 0.2; ombroY = OMBRO; ombros: [THREE.Mesh, number][] = []; escala = 1; soltos: THREE.Object3D[] = [];
   constructor(public id: string) {
     this.semente = Math.max(0, IDS.indexOf(id as Id)) * 7.3 + 1;
     const cfg = MONTA[id] ?? MONTA.qwen; const c = cfg(this);
@@ -117,10 +117,18 @@ export class Boneco {
     this.bE = new Membro(mb); this.bD = new Membro(mb); this.pE = new Membro(mp); this.pD = new Membro(mp);
     const mao = (l: number) => { const m = mat(c.mao, {rug: 0.6}); return grupo(esf(0.066, m, [0, 0, 0], [1, 1.05, 0.86], [0, 0, 0], 22), esf(0.03, m, [-l * 0.045, 0.03, 0.03], [1, 1.35, 1], [0, 0, l * 0.5], 14)); };
     this.maoE.add(mao(1)); this.maoD.add(mao(-1));
+    for (const l of [1, -1]) { const o = esf(this.rBraco * 1.14, mb, [0, 0, 0], [1, 1, 1], [0, 0, 0], 18); this.ombros.push([o, l]); this.corpo.add(o); }
     const pe = () => grupo(esf(0.105, mat(c.pe, {rug: 0.55}), [0, 0.045, 0.045], [0.86, 0.52, 1.28], [0, 0, 0], 24)); this.peE = pe(); this.peD = pe();
     for (const s of [1, -1]) { const b = esf(0.1, c.pele, [s * c.boch[0], c.boch[1], c.boch[2]], [1, 0.95, 0.9], [0, 0, 0], 22); b.scale.setScalar(0.001); this.boch.push(b); this.cab.add(b); }
     for (let i = 0; i < 3; i++) { const g = malha(new THREE.SphereGeometry(0.022, 12, 10), mat('#9fd8ff', {rug: 0.05, relevo: 0, verniz: 1}), [0, 0, 0], [0, 0, 0], [0.8, 1.4, 0.7]); g.visible = false; this.gotas.push(g); this.cab.add(g); }
-    this.cab.position.y = PESCOCO; this.corpo.add(this.tronco, this.cab, this.maoE, this.maoD, this.bE.mesh, this.bD.mesh); this.tomba.add(this.corpo, this.peE, this.peD, this.pE.mesh, this.pD.mesh); this.raiz.add(this.tomba);
+    this.cab.position.y = PESCOCO; this.corpo.add(this.tronco, this.cab, this.maoE, this.maoD, this.bE.mesh, this.bD.mesh); this.tomba.add(this.corpo, this.peE, this.peD, this.pE.mesh, this.pD.mesh); this.raiz.add(this.tomba); this.raiz.scale.setScalar(this.escala);
+    if (id === 'noel') for (const q of [this.peE, this.peD]) q.add(caixa(0.17, 0.02, 0.29, mat('#2f7fe0', {rug: 0.6}), [0, 0.006, 0.05], [0, 0, 0], 0.009), tuboCurvo([[-0.06, 0.03, 0.06], [0, 0.085, 0.12], [0.06, 0.03, 0.06]], [0.013, 0.013], mat('#ffd23c', {rug: 0.5}), 18, 8));
+  }
+  /** junta tudo que não se mexe sozinho na cabeça e no tronco (menos chamadas de desenho) */
+  compacta() {
+    const fora = new Set<THREE.Object3D>([...this.soltos, ...this.boch, ...this.gotas, ...this.olhos.map((o) => o.g), this.boca instanceof Boca ? this.boca.mesh : this.boca.g]);
+    for (const g of [this.cab, this.tronco]) { const fixos = g.children.filter((o) => !fora.has(o)); if (fixos.length < 2) continue; const q = new THREE.Group(); q.add(...fixos); g.add(funde(q)); }
+    return this;
   }
   aplica(p: Pose, t: number) {
     const s = this.semente; const resp = Math.sin(t * 1.9 + s); const pas = Math.sin(p.passo), k = p.anda;
@@ -137,7 +145,7 @@ export class Boneco {
     for (const b of this.boch) b.scale.setScalar(Math.max(0.001, p.rosto.boch * (1 + Math.sin(t * 9 + s) * 0.05 * p.rosto.boch)));
     this.gotas.forEach((g, i) => { const u = (t * 0.55 + i * 0.37 + s) % 1; g.visible = p.rosto.suor > 0.4; g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); const q = Math.sin(u * Math.PI); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); });
     // braços e pernas
-    const lo = this.larguraOmbro;
+    const lo = this.larguraOmbro; for (const [o, l] of this.ombros) o.position.set(l * lo, this.ombroY, 0);
     for (const [m, alvo, mao, l] of [[this.bE, p.me, this.maoE, 1], [this.bD, p.md, this.maoD, -1]] as [Membro, Vec, THREE.Group, number][]) {
       const A = new THREE.Vector3(l * lo, this.ombroY, 0); const H = new THREE.Vector3(alvo[0], alvo[1] + resp * 0.006, alvo[2] - l * pas * 0.1 * k);
       const d = H.distanceTo(A); const folga = clamp(0.5 - d * 0.62, 0.03, 0.4); const Q = A.clone().lerp(H, 0.5).add(new THREE.Vector3(l * folga * 0.62, -folga * 0.6, -folga * 0.22));
@@ -187,7 +195,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     for (const l of [1, -1]) b.cab.add(esf(0.12, H, [l * 0.262, 0.14, 0.02], [0.62, 1.35, 1.05], [0, 0, l * 0.12], 24));
     const boina = grupo(esf(0.27, B, [0, 0, 0], [1.12, 0.42, 1.08]), cil(0.215, 0.225, 0.05, mat('#7a49bf', {rug: 0.9, pano: 0.9}), [0, -0.075, 0]), esf(0.022, B, [0, 0.12, 0]));
     b.cab.add(noLugar(boina, [0.045, 0.565, -0.03], [-0.16, 0, -0.2]));
-    const pena = tuboCurvo([[0, 0, 0], [0.05, 0.13, -0.01], [0.13, 0.25, -0.04], [0.25, 0.33, -0.09]], [0.012, 0.05, 0.045, 0.006], mat('#fff7ea', {rug: 0.8}), 26, 10); pena.scale.z = 0.35; b.cab.add(noLugar(pena, [0.2, 0.55, 0.05], [0, 0.2, -0.25], 1.1));
+    const pena = tuboCurvo([[0, 0, 0], [0.05, 0.13, -0.01], [0.13, 0.25, -0.04], [0.25, 0.33, -0.09]], [0.012, 0.05, 0.045, 0.006], mat('#fff7ea', {rug: 0.8}), 26, 10); pena.scale.z = 0.35; b.cab.add(noLugar(pena, [0.2, 0.55, 0.05], [0, 0.2, -0.25], 1.1)); b.soltos.push(pena);
     b.vivo.push((t) => { pena.rotation.z = -0.25 + Math.sin(t * 2.1) * 0.05; });
     b.tronco.add(feijao(J)); for (let i = 0; i < 3; i++) b.tronco.add(esf(0.019, mat('#ffe08a', {rug: 0.3, metal: 0.5}), [0, 0.44 - i * 0.085, 0.2 + i * 0.006 - (i === 0 ? 0.03 : 0)], [1, 1, 0.6], [0, 0, 0], 14));
     for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; b.tronco.add(esf(0.058, mat('#fffaf2', {rug: 0.85, pano: 0.5}), [Math.cos(a) * 0.15, 0.6 + (i % 2) * 0.018, Math.sin(a) * 0.14], [0.6, 0.62, 1.15], [0, -a + Math.PI / 2, 0], 14)); }
@@ -210,7 +218,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     const P = mat('#ffdf6e', {rug: 0.5}), O = mat('#f3c43c', {rug: 0.55}), N = mat('#27336f', {rug: 0.95, pano: 0.9}), S = mat('#ffe48a', {rug: 0.4, brilha: '#ffcf40', brilho: 0.35});
     b.cab.add(esf(0.278, P, [0, 0.27, 0.02], [1, 1, 0.94]));
     const lua = tuboCurvo([[0.06, -0.005, -0.03], [-0.16, 0.04, -0.07], [-0.285, 0.2, -0.08], [-0.27, 0.42, -0.07], [-0.12, 0.575, -0.05], [0.09, 0.62, -0.02], [0.25, 0.56, 0.02]], [0.05, 0.1, 0.135, 0.14, 0.115, 0.066, 0.012], O, 54, 20); b.cab.add(lua);
-    const pend = grupo(caps(0.004, 0.1, mat('#fff3c4'), [0, -0.05, 0]), estrela(0.055, 0.016, S, [0, -0.15, 0])); b.cab.add(noLugar(pend, [0.25, 0.55, 0.02])); b.vivo.push((t, p) => { pend.rotation.z = Math.sin(t * 2.3) * 0.16 - p.cr; });
+    const pend = grupo(caps(0.004, 0.1, mat('#fff3c4'), [0, -0.05, 0]), estrela(0.055, 0.016, S, [0, -0.15, 0])); b.cab.add(noLugar(pend, [0.25, 0.55, 0.02])); b.soltos.push(pend); b.vivo.push((t, p) => { pend.rotation.z = Math.sin(t * 2.3) * 0.16 - p.cr; });
     for (const l of [1, -1]) b.cab.add(esf(0.046, mat('#ff9d5c', {rug: 0.7}), [l * 0.178, 0.185, 0.205], [1, 0.72, 0.4], [0, l * 0.6, 0], 18));
     b.tronco.add(feijao(N)); const EST: [number, number, number][] = [[0.09, 0.44, 0.02], [-0.1, 0.35, 0.03], [0.03, 0.25, 0.028], [0.15, 0.28, 0.018], [-0.05, 0.5, 0.016], [-0.15, 0.22, 0.018]];
     for (const [x, y, r] of EST) { const z = Math.sqrt(Math.max(0.002, 0.2 * 0.2 - x * x)) * 0.95; b.tronco.add(estrela(r * 1.15, 0.008, S, [x * 1.08, y, z * (y > 0.45 ? 0.72 : 1.02)], [0, Math.atan2(x, z), rnd(x) * 2])); }
@@ -224,7 +232,7 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     b.cab.add(esf(0.296, P, [0, 0.27, 0], [1.1, 0.96, 0.97]));
     for (const l of [1, -1]) { const o = torno([[0.001, 0.26], [0.03, 0.235], [0.075, 0.13], [0.115, 0.0], [0.001, -0.02]], P, [0, 0, 0], [0, 0, 0], [1, 1, 0.5], 28), q = torno([[0.001, 0.2], [0.02, 0.18], [0.05, 0.09], [0.075, 0.0], [0.001, -0.01]], I, [0, 0.01, 0.036], [0, 0, 0], [1, 1, 0.4], 24); b.cab.add(noLugar(grupo(o, q), [l * 0.2, 0.455, -0.01], [0, l * 0.12, -l * 0.3])); for (let k = 0; k < 3; k++) b.cab.add(caps(0.0045, 0.2, mat('#5a2540', {relevo: 0}), [l * 0.315, 0.225 - k * 0.032, 0.16], [0, l * 0.55, Math.PI / 2 + l * (0.16 - k * 0.15)])); }
     b.cab.add(esf(0.026, mat('#c43c6e', {rug: 0.35}), [0, 0.232, 0.291], [1.3, 0.85, 0.7], [0, 0, 0], 16));
-    b.tronco.add(feijao(P), esf(0.16, I, [0, 0.31, 0.105], [0.92, 1.25, 0.62])); b.tronco.add(toro(0.128, 0.055, C, [0, 0.605, 0], [Math.PI / 2, 0, 0]), caixa(0.1, 0.24, 0.04, C, [0.1, 0.47, 0.168], [-0.18, 0.12, 0.08], 0.018), caixa(0.104, 0.03, 0.042, mat('#cfe2ff', {rug: 0.95}), [0.106, 0.385, 0.187], [-0.18, 0.12, 0.08], 0.012));
+    b.tronco.add(feijao(P), esf(0.16, I, [0, 0.31, 0.118], [0.92, 1.12, 0.62])); b.tronco.add(toro(0.128, 0.055, C, [0, 0.605, 0], [Math.PI / 2, 0, 0]), caixa(0.1, 0.24, 0.04, C, [0.1, 0.47, 0.168], [-0.18, 0.12, 0.08], 0.018), caixa(0.104, 0.03, 0.042, mat('#cfe2ff', {rug: 0.95}), [0.106, 0.385, 0.187], [-0.18, 0.12, 0.08], 0.012));
     const rabo = new Membro(P); b.corpo.add(rabo.mesh); const pt = esf(0.036, I, [0, 0, 0], [1, 1, 1], [0, 0, 0], 16); b.corpo.add(pt); b.vivo.push((t) => { const w = Math.sin(t * 1.7) * 0.14; const F = new THREE.Vector3(0.26 + w * 0.6, 0.66, -0.3); rabo.set(new THREE.Vector3(0, 0.24, -0.18), new THREE.Vector3(0.34 - w, 0.16, -0.42), F, 0.042, 0.034); pt.position.copy(F); });
     doisOlhos(b, 0.12, 0.312, 0.236, 0.08, P, '#7a2348'); const bo = new Boca(0.296, [1.1, 0.96, 0.97], [0, 0.27, 0], 0.4, 0.92); b.boca = bo; b.cab.add(bo.mesh);
     return {braco: '#fb93bb', perna: '#fb93bb', mao: '#ffd0e0', pe: '#ffd0e0', pele: P, boch: [0.205, 0.175, 0.165]};
@@ -233,11 +241,11 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
   glm: (b) => {
     const P = mat('#62b34d', {rug: 0.9, pano: 0.8}), E = mat('#3f8232', {rug: 0.9, pano: 0.8}), C = mat('#eaf7c9', {rug: 0.85}), A = mat('#8a5a2c', {rug: 0.4, verniz: 0.5});
     b.cab.add(esf(0.3, P, [0, 0.265, 0], [1.1, 0.95, 0.94]));
-    for (const l of [1, -1]) { b.cab.add(noLugar(torno([[0.001, 0.2], [0.022, 0.17], [0.065, 0.06], [0.1, -0.03], [0.001, -0.05]], E, [0, 0, 0], [0, 0, 0], [1, 1, 0.6], 24), [l * 0.215, 0.47, 0], [0, 0, -l * 0.42])); b.cab.add(esf(0.132, C, [l * 0.122, 0.3, 0.19], [1, 1.02, 0.5], [0, l * 0.3, 0], 28), toro(0.125, 0.0165, A, [l * 0.126, 0.302, 0.262], [0, l * 0.26, 0])); }
+    for (const l of [1, -1]) { b.cab.add(noLugar(torno([[0.001, 0.2], [0.022, 0.17], [0.065, 0.06], [0.1, -0.03], [0.001, -0.05]], E, [0, 0, 0], [0, 0, 0], [1, 1, 0.6], 24), [l * 0.215, 0.47, 0], [0, 0, -l * 0.42])); b.cab.add(esf(0.13, C, [l * 0.122, 0.3, 0.185], [1, 1.02, 0.42], [0, l * 0.3, 0], 28), toro(0.125, 0.0165, A, [l * 0.126, 0.302, 0.262], [0, l * 0.26, 0])); }
     b.cab.add(caps(0.011, 0.03, A, [0, 0.315, 0.292], [0, 0, Math.PI / 2]));
-    b.tronco.add(feijao(P, 1.1, 1), esf(0.165, C, [0, 0.33, 0.1], [0.98, 1.2, 0.68])); for (let l = 0; l < 3; l++) for (let i = -1 - (l % 2 ? 0 : 0); i <= 1; i++) { const x = (i + (l % 2 ? 0.5 : 0)) * 0.085; if (Math.abs(x) > 0.11) continue; b.tronco.add(toro(0.034, 0.0075, mat('#a7cf7d', {rug: 0.9}), [x, 0.43 - l * 0.075, 0.2 + (l === 1 ? 0.012 : 0) - Math.abs(x) * 0.3], [0, 0, Math.PI], Math.PI)); }
+    b.tronco.add(feijao(P, 1.1, 1), esf(0.165, C, [0, 0.33, 0.128], [0.98, 1.12, 0.68])); for (let l = 0; l < 3; l++) for (let i = -1 - (l % 2 ? 0 : 0); i <= 1; i++) { const x = (i + (l % 2 ? 0.5 : 0)) * 0.085; if (Math.abs(x) > 0.11) continue; b.tronco.add(toro(0.034, 0.0075, mat('#a7cf7d', {rug: 0.9}), [x, 0.43 - l * 0.075, 0.226 + (l === 1 ? 0.014 : 0) - Math.abs(x) * 0.3], [0, 0, Math.PI], Math.PI)); }
     const bico = new Bico('#ffae3b', [0, 0.232, 0.26], 0.052, 0.13); b.boca = bico; b.cab.add(bico.g);
-    doisOlhos(b, 0.122, 0.3, 0.226, 0.082, C, '#2c5c22', 0.24);
+    doisOlhos(b, 0.122, 0.3, 0.24, 0.078, C, '#2c5c22', 0.24);
     return {braco: '#3f8232', perna: '#ffae3b', mao: '#62b34d', pe: '#ffae3b', pele: P, boch: [0.22, 0.15, 0.16]};
   },
   // mergulhador de escafandro de latão
@@ -248,8 +256,8 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     b.cab.add(toro(0.232, 0.034, L, [0, 0.285, 0.224])); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + 0.3; b.cab.add(esf(0.0155, L2, [Math.cos(a) * 0.236, 0.285 + Math.sin(a) * 0.236, 0.256], [1, 1, 0.8], [0, 0, 0], 12)); }
     b.cab.add(cil(0.05, 0.06, 0.05, L2, [0, 0.61, -0.02]), cil(0.075, 0.075, 0.018, L, [0, 0.645, -0.02], [0, 0, 0], 8)); for (const l of [1, -1]) b.cab.add(cil(0.07, 0.07, 0.045, L, [l * 0.315, 0.285, -0.01], [0, 0, Math.PI / 2]), cil(0.045, 0.045, 0.06, L2, [l * 0.322, 0.285, -0.01], [0, 0, Math.PI / 2]));
     b.tronco.add(feijao(T, 1.06, 1), toro(0.15, 0.036, L, [0, 0.6, 0], [Math.PI / 2, 0, 0])); b.tronco.add(cil(0.066, 0.066, 0.03, L, [0, 0.36, 0.212], [Math.PI / 2, 0, 0]), cil(0.052, 0.052, 0.034, mat('#fffdf2', {rug: 0.3, relevo: 0}), [0, 0.36, 0.214], [Math.PI / 2, 0, 0]));
-    const pont = grupo(caixa(0.006, 0.042, 0.004, mat('#d2322b', {relevo: 0}), [0, 0.018, 0], [0, 0, 0], 0.001)); b.tronco.add(noLugar(pont, [0, 0.36, 0.235])); b.vivo.push((t, p) => { pont.rotation.z = Math.sin(t * 1.3) * 0.5 + (p.rosto.suor > 0.4 ? Math.sin(t * 31) * 0.5 - 1.2 : 0.4); });
-    for (const l of [1, -1]) b.tronco.add(caps(0.06, 0.2, L2, [l * 0.075, 0.38, -0.235])); const bolhas = [0, 1, 2].map((i) => { const m = malha(new THREE.SphereGeometry(0.022 + i * 0.006, 14, 10), mat('#dff4ff', {rug: 0.03, relevo: 0, op: 0.55, verniz: 1})); m.castShadow = false; b.cab.add(m); return m; });
+    const pont = grupo(caixa(0.006, 0.042, 0.004, mat('#d2322b', {relevo: 0}), [0, 0.018, 0], [0, 0, 0], 0.001)); b.tronco.add(noLugar(pont, [0, 0.36, 0.235])); b.soltos.push(pont); b.vivo.push((t, p) => { pont.rotation.z = Math.sin(t * 1.3) * 0.5 + (p.rosto.suor > 0.4 ? Math.sin(t * 31) * 0.5 - 1.2 : 0.4); });
+    for (const l of [1, -1]) b.tronco.add(caps(0.06, 0.2, L2, [l * 0.075, 0.38, -0.235])); const bolhas = [0, 1, 2].map((i) => { const m = malha(new THREE.SphereGeometry(0.022 + i * 0.006, 14, 10), mat('#dff4ff', {rug: 0.03, relevo: 0, op: 0.55, verniz: 1})); m.castShadow = false; b.cab.add(m); b.soltos.push(m); return m; });
     b.vivo.push((t) => bolhas.forEach((m, i) => { const u = (t * 0.33 + i / 3) % 1; m.position.set(0.09 + Math.sin(u * 8 + i) * 0.035, 0.68 + u * 0.4, -0.02); m.scale.setScalar(Math.sin(u * Math.PI) * 1.05 + 0.001); }));
     doisOlhos(b, 0.09, 0.31, 0.243, 0.072, P, '#1f4a86', 0.2); const bo = new Boca(0.246, [1, 1, 0.92], [0, 0.285, 0.055], 0.46, 0.95); b.boca = bo; b.cab.add(bo.mesh);
     return {braco: '#2f6fd6', perna: '#2f6fd6', mao: '#e2ab52', pe: '#a86f22', pele: P, boch: [0.13, 0.2, 0.2]};
@@ -266,5 +274,15 @@ const MONTA: Record<string, (b: Boneco) => Cfg> = {
     doisOlhos(b, 0.114, 0.325, 0.232, 0.076, P, '#5e1a12'); const bo = new Boca(0.16, [1.25, 0.8, 1.25], [0, 0.165, 0.125], 0.42, 1.15); b.boca = bo; b.cab.add(bo.mesh);
     return {braco: '#c62f34', perna: '#221a2c', mao: '#fff3e6', pe: '#221a2c', pele: P, boch: [0.2, 0.17, 0.16]};
   },
+};
+MONTA.noel = (b) => {
+  const P = mat('#f2b28e', {rug: 0.55}), R = mat('#cf2430', {rug: 0.85, pano: 0.9}), W = mat('#fffaf2', {rug: 0.95, pano: 0.8, relevo: 2.6}), K = mat('#26202b', {rug: 0.35, verniz: 0.6});
+  b.cab.add(esf(0.285, P, [0, 0.28, 0], [1.02, 0.98, 0.95]), esf(0.056, mat('#e88a72', {rug: 0.45, verniz: 0.3}), [0, 0.235, 0.29], [1.15, 0.95, 0.95])); for (const l of [1, -1]) b.cab.add(esf(0.06, mat('#ee9079', {rug: 0.6}), [l * 0.172, 0.19, 0.2], [1, 0.75, 0.42], [0, l * 0.65, 0], 18));
+  const barba = grupo(); for (let i = 0; i < 44; i++) { const a = (i / 44 - 0.5) * 3.7 + (rnd(i) - 0.5) * 0.12, k = (i % 4) / 3; const r = 0.262 - k * 0.055; barba.add(esf(0.066 - k * 0.006, W, [Math.sin(a) * r, 0.155 - k * 0.135 - Math.cos(a) * 0.035, Math.cos(a) * r * 0.95 + 0.028], [1, 1.12, 0.95], [0, 0, 0], 16)); } const bf = funde(barba); b.cab.add(bf); b.soltos.push(bf); for (const l of [1, -1]) b.cab.add(tuboCurvo([[0, 0.188, 0.306], [l * 0.07, 0.172, 0.312], [l * 0.15, 0.13, 0.272]], [0.034, 0.045, 0.012], W, 18, 12));
+  b.cab.add(toro(0.242, 0.055, W, [0, 0.44, -0.012], [Math.PI / 2 - 0.12, 0, 0])); const go = grupo(tuboCurvo([[0, 0, 0], [0.01, 0.16, -0.03], [0.09, 0.29, -0.06], [0.23, 0.32, -0.05], [0.31, 0.24, -0.02]], [0.235, 0.17, 0.095, 0.05, 0.03], R, 36, 24), esf(0.06, W, [0.32, 0.215, -0.02], [1, 1, 1], [0, 0, 0], 20)); b.cab.add(noLugar(go, [0, 0.46, -0.02], [-0.1, 0, 0])); b.soltos.push(go); b.vivo.push((t, p) => { go.rotation.z = Math.sin(t * 1.7) * 0.03 - p.cr * 0.6; });
+  b.tronco.add(torno([[0.001, 0.12], [0.17, 0.125], [0.275, 0.2], [0.3, 0.33], [0.262, 0.48], [0.17, 0.6], [0.08, 0.66], [0.001, 0.67]], R, [0, 0, 0], [0, 0, 0], [1, 1, 0.95]), toro(0.298, 0.034, K, [0, 0.3, 0], [Math.PI / 2, 0, 0]), caixa(0.12, 0.1, 0.03, mat('#e8b23c', {rug: 0.25, metal: 0.8}), [0, 0.3, 0.312], [0, 0, 0], 0.014), caixa(0.066, 0.05, 0.034, K, [0, 0.3, 0.314], [0, 0, 0], 0.008), caps(0.034, 0.17, W, [0, 0.47, 0.258], [-0.42, 0, 0], [1, 1, 0.7])); b.tronco.children[1].scale.set(1, 0.95, 1.25);
+  for (const l of [1, -1]) b.tronco.add(cil(0.108, 0.118, 0.15, R, [l * 0.115, 0.135, 0]), toro(0.114, 0.024, W, [l * 0.115, 0.068, 0], [Math.PI / 2, 0, 0]));
+  doisOlhos(b, 0.1, 0.32, 0.222, 0.07, P, '#fffaf2', 0.26); const bo = new Boca(0.29, [1, 1, 1], [0, 0.275, 0.026], 0.62, 0.72); b.boca = bo; b.cab.add(bo.mesh); bo.mesh.visible = false; b.vivo.push((t, p) => { bf.position.y = -clamp(p.fala) * 0.035; bf.position.z = clamp(p.fala) * 0.012; void t; });
+  b.rBraco = 0.064; b.larguraOmbro = 0.225; b.escala = 1.34; return {braco: '#cf2430', perna: '#f2b28e', mao: '#fffaf2', pe: '#f2b28e', pele: P, boch: [0.18, 0.18, 0.18]};
 };
 export const FACES = Object.keys(CARAS);

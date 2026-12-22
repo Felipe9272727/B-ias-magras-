@@ -1,5 +1,6 @@
 // Oficina de A CEIA: materiais e formas de "massinha" usados nos atores, no cachorro, no Papai Noel e nos objetos de cena.
 import * as THREE from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export type Vec = [number, number, number];
 export const v3 = (a: Vec) => new THREE.Vector3(...a);
@@ -34,18 +35,22 @@ export const grao = () => {
 };
 
 type OpMat = {rug?: number; metal?: number; relevo?: number; pano?: number; verniz?: number; brilha?: string; brilho?: number; chapado?: boolean; dupla?: boolean; op?: number; mapa?: THREE.Texture};
-const cacheMat = new Map<string, THREE.MeshPhysicalMaterial>();
+const cacheMat = new Map<string, THREE.MeshStandardMaterial>();
+// ambiente (reflexos) só em quem brilha: no resto a luz do céu resolve por uma fração do custo
+let AMB: THREE.Texture | null = null; export const LUSTROSOS: THREE.MeshStandardMaterial[] = []; export const definirAmbiente = (t: THREE.Texture) => { AMB = t; };
+export const forcaAmbiente = (k: number) => { for (const m of LUSTROSOS) m.envMapIntensity = k * (m.userData.k as number); };
 export const mat = (cor: string, o: OpMat = {}) => {
   const k = o.mapa ? '' : cor + JSON.stringify(o);
   const tem = k && cacheMat.get(k); if (tem) return tem;
-  const m = new THREE.MeshPhysicalMaterial({
-    color: cor, roughness: o.rug ?? 0.62, metalness: o.metal ?? 0, bumpMap: o.relevo === 0 ? null : grao(), bumpScale: o.relevo ?? 1.1,
-    flatShading: !!o.chapado, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide, map: o.mapa ?? null,
-  });
-  if (o.pano) { m.sheen = o.pano; m.sheenRoughness = 0.55; m.sheenColor = new THREE.Color(cor).lerp(new THREE.Color('#ffffff'), 0.45); }
-  if (o.verniz) { m.clearcoat = o.verniz; m.clearcoatRoughness = 0.18; }
+  const vz = o.verniz ?? 0, fisico = vz >= 0.6 || o.op !== undefined; const rug = (o.rug ?? 0.62) * (fisico ? 1 : 1 - vz * 0.5);
+  const base = {color: cor, roughness: rug, metalness: o.metal ?? 0, bumpMap: o.relevo === 0 ? null : grao(), bumpScale: o.relevo ?? 1.1, flatShading: !!o.chapado, side: o.dupla ? THREE.DoubleSide : THREE.FrontSide, map: o.mapa ?? null};
+  const m = fisico ? new THREE.MeshPhysicalMaterial({...base, clearcoat: vz, clearcoatRoughness: 0.18}) : new THREE.MeshStandardMaterial(base);
+  if (o.pano) { // contorno aveludado de feltro: um fresnel barato no lugar do sheen
+    const p = o.pano.toFixed(2); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float felpa = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 2.6); outgoingLight += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * felpa * ${p};\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'pano' + p;
+  }
   if (o.brilha) { m.emissive = new THREE.Color(o.brilha); m.emissiveIntensity = o.brilho ?? 1; }
   if (o.op !== undefined) { m.transparent = true; m.opacity = o.op; }
+  if (AMB && (fisico || rug < 0.42 || (o.metal ?? 0) > 0.2)) { m.envMap = AMB; m.userData.k = 1; LUSTROSOS.push(m); }
   if (k) cacheMat.set(k, m);
   return m;
 };
@@ -54,17 +59,18 @@ const pronta = (g: THREE.BufferGeometry, m: THREE.Material, p: Vec = [0, 0, 0], 
   const x = new THREE.Mesh(g, m); x.position.set(...p); x.rotation.set(...r); x.scale.set(...s); x.castShadow = x.receiveShadow = true; return x;
 };
 export const malha = pronta;
-export const esf = (r: number, m: THREE.Material, p: Vec = [0, 0, 0], s: Vec = [1, 1, 1], rot: Vec = [0, 0, 0], seg = 36) => pronta(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.7)), m, p, rot, s);
-export const cil = (r0: number, r1: number, h: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], seg = 36) => pronta(new THREE.CylinderGeometry(r0, r1, h, seg), m, p, rot);
-export const toro = (R: number, r: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], arco = Math.PI * 2) => pronta(new THREE.TorusGeometry(R, r, 14, 48, arco), m, p, rot);
-export const caps = (r: number, h: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], s: Vec = [1, 1, 1]) => pronta(new THREE.CapsuleGeometry(r, h, 8, 20), m, p, rot, s);
+const segs = (r: number) => (r < 0.008 ? 6 : r < 0.016 ? 8 : r < 0.03 ? 12 : r < 0.06 ? 16 : r < 0.12 ? 24 : 36);
+export const esf = (r: number, m: THREE.Material, p: Vec = [0, 0, 0], s: Vec = [1, 1, 1], rot: Vec = [0, 0, 0], seg = segs(r)) => { const n = Math.min(seg, segs(r) + 4); return pronta(new THREE.SphereGeometry(r, n, Math.max(5, Math.round(n * 0.7))), m, p, rot, s); };
+export const cil = (r0: number, r1: number, h: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], seg = segs(Math.max(r0, r1)) + 4) => pronta(new THREE.CylinderGeometry(r0, r1, h, seg), m, p, rot);
+export const toro = (R: number, r: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], arco = Math.PI * 2) => pronta(new THREE.TorusGeometry(R, r, r < 0.01 ? 6 : r < 0.03 ? 9 : 14, Math.round(Math.min(48, 14 + R * 170)), arco), m, p, rot);
+export const caps = (r: number, h: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], s: Vec = [1, 1, 1]) => pronta(new THREE.CapsuleGeometry(r, h, r < 0.012 ? 2 : r < 0.03 ? 4 : 7, segs(r)), m, p, rot, s);
 export const torno = (pts: [number, number][], m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], s: Vec = [1, 1, 1], seg = 44) =>
-  pronta(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(pts.length * 7), seg), m, p, rot, s);
+  pronta(new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(pts.length * 5), seg), m, p, rot, s);
 /** caixa com cantos macios (extrusão com chanfro) */
 export const caixa = (w: number, h: number, d: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], raio = 0.02) => {
   const r = Math.min(raio, w / 2.01, h / 2.01, d / 2.01); const a = w / 2 - r, b = h / 2 - r;
   const f = new THREE.Shape(); f.moveTo(-a, -b); f.lineTo(a, -b); f.lineTo(a, b); f.lineTo(-a, b); f.closePath();
-  const g = new THREE.ExtrudeGeometry(f, {depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4, steps: 1}); g.translate(0, 0, -(d / 2 - r));
+  const g = new THREE.ExtrudeGeometry(f, {depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: r < 0.012 ? 1 : r < 0.025 ? 2 : 4, steps: 1}); g.translate(0, 0, -(d / 2 - r));
   return pronta(g, m, p, rot);
 };
 /** forma chata com chanfro (estrela, orelha, folha...) */
@@ -120,3 +126,10 @@ export class Membro {
 
 export const grupo = (...f: THREE.Object3D[]) => { const g = new THREE.Group(); if (f.length) g.add(...f); return g; };
 export const noLugar = (g: THREE.Object3D, p: Vec, r: Vec = [0, 0, 0], s: number | Vec = 1) => { g.position.set(...p); g.rotation.set(...r); if (typeof s === 'number') g.scale.setScalar(s); else g.scale.set(...s); return g; };
+
+/** funde tudo que é parado num punhado de malhas (uma por material): menos chamadas de desenho */
+export const funde = (raiz: THREE.Object3D) => {
+  raiz.updateMatrixWorld(true); const inv = raiz.matrixWorld.clone().invert(); const m2 = new Map<string, {m: THREE.Material; g: THREE.BufferGeometry[]; s: boolean}>();
+  raiz.traverse((o) => { const x = o as THREE.Mesh; if (!x.isMesh) return; const m = x.material as THREE.Material; if (x.castShadow) { x.geometry.computeBoundingSphere(); if (x.geometry.boundingSphere!.radius * Math.max(x.scale.x, x.scale.y, x.scale.z) < 0.032 || m.transparent) x.castShadow = false; } let g = x.geometry.clone() as THREE.BufferGeometry; if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); g.applyMatrix4(inv.clone().multiply(x.matrixWorld)); const k = m.uuid + x.castShadow; const e = m2.get(k) ?? {m, g: [], s: x.castShadow}; e.g.push(g); m2.set(k, e); });
+  const r = new THREE.Group(); for (const e of m2.values()) { const x = malha(mergeGeometries(e.g)!, e.m); x.castShadow = e.s; if (!e.m.transparent) x.renderOrder = 1; r.add(x); } return r;
+};
