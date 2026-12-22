@@ -9,7 +9,7 @@ export type Luz = {casa: number; noite: number; vela: number; lua: number; pisca
 export const LUZ_CASA: Luz = {casa: 1, noite: 0, vela: 0, lua: 1, pisca: 1, expo: 1, foco: [0, 0.8, -0.8], focoF: 0, contra: 1, sepia: 0};
 export const LUZ_NOITE: Luz = {casa: 0, noite: 1, vela: 0, lua: 1, pisca: 0, expo: 1, foco: [0, 0.8, 0], focoF: 0, contra: 0.3, sepia: 0};
 export const LUZ_VELA: Luz = {casa: 0.06, noite: 0, vela: 1, lua: 1.5, pisca: 0, expo: 1.12, foco: [0, 0.8, -0.6], focoF: 0, contra: 0.8, sepia: 0};
-export const LUZ_INTERROGA: Luz = {casa: 0.05, noite: 0, vela: 0, lua: 0.9, pisca: 0.4, expo: 1.05, foco: [0, 0.6, 0], focoF: 1, contra: 0.55, sepia: 0};
+export const LUZ_INTERROGA: Luz = {casa: 0.05, noite: 0, vela: 0, lua: 0.9, pisca: 0.4, expo: 1.08, foco: [0, 0.6, 0], focoF: 0.3, contra: 0.7, sepia: 0};
 export const misturaLuz = (a: Luz, b: Luz, k: number): Luz => {
   const n = (x: keyof Luz) => lerp(a[x] as number, b[x] as number, k);
   return {casa: n('casa'), noite: k < 0.5 ? a.noite : b.noite, vela: n('vela'), lua: n('lua'), pisca: n('pisca'), expo: n('expo'), focoF: n('focoF'), contra: n('contra'), sepia: n('sepia'), foco: [0, 1, 2].map((i) => lerp(a.foco[i], b.foco[i], k)) as Vec};
@@ -106,11 +106,11 @@ export class Palco {
     const sh = (l: THREE.SpotLight | THREE.DirectionalLight, n: number, raio: number, vies = -0.0006) => { l.castShadow = true; l.shadow.mapSize.set(n, n); l.shadow.radius = raio; l.shadow.bias = vies; l.shadow.normalBias = 0.018; };
     sh(this.chave, sombra, 5.5); this.chave.shadow.camera.near = 1; this.chave.shadow.camera.far = 12;
     this.lua = new THREE.DirectionalLight('#7fa8ff', 0.9); this.lua.position.set(4.2, 4.4, -4.5); this.lua.target.position.set(0, 0.4, 0);
-    this.arvore = new THREE.PointLight('#ff6a4d', 3, 5.5, 2); this.arvore.position.set(2.5, 1.5, -1.0); this.arvore2 = new THREE.PointLight('#4dd07a', 3, 5.5, 2); this.arvore2.position.set(2.9, 0.9, -0.5);
-    this.vela = new THREE.PointLight('#ff9a3d', 0, 7, 1.7); this.vela.position.set(0, 1.15, 0.1);
+    this.arvore = new THREE.PointLight('#ff6a4d', 3, 5.5, 2); this.arvore.position.set(3.2, 2.45, -0.7); this.arvore2 = new THREE.PointLight('#4dd07a', 3, 5.5, 2); this.arvore2.position.set(3.95, 1.05, -0.3);
+    this.vela = new THREE.PointLight('#ff9a3d', 0, 8, 1.7); this.vela.position.set(0, 1.95, 0.6);
     this.foco = new THREE.SpotLight('#ffe9b8', 0, 0, 0.42, 0.5, 2); this.foco.position.set(0, 3.2, 1.2);
     this.frente = new THREE.DirectionalLight('#ffffff', 0); this.frente.position.set(0, 2.2, 6);
-    c.add(this.ceu, this.chave, this.chave.target, this.lua, this.lua.target, this.arvore, this.arvore2, this.vela, this.foco, this.foco.target, this.frente);
+    c.add(this.ceu, this.chave, this.chave.target, this.lua, this.lua.target, this.arvore, this.arvore2, this.vela, this.foco, this.foco.target, this.frente, this.frente.target);
     const alvo = (n: string, d: number, o: THREE.RenderTargetOptions = {}) => (this.rt[n] = new THREE.WebGLRenderTarget(Math.round(L / d), Math.round(A / d), {type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o}));
     const dp = new THREE.DepthTexture(L, A); dp.type = THREE.UnsignedIntType; alvo('cena', 1, {depthBuffer: true, samples: amostras, depthTexture: dp}); alvo('ao', 2, {type: THREE.UnsignedByteType}); alvo('ao2', 2, {type: THREE.UnsignedByteType}); alvo('foco', 2); alvo('ldr', 1, {type: THREE.UnsignedByteType}); for (const n of ['b1', 'b1x']) alvo(n, 4); for (const n of ['b2', 'b2x']) alvo(n, 10);
     const m = (n: string, fs: string, un: Record<string, unknown>, d = 1) => { const uniforms: Record<string, THREE.IUniform> = {px: {value: new THREE.Vector2(d / L, d / A)}, perto: {value: 0.1}, longe: {value: 40}, tang: {value: 0.3}, asp: {value: L / A}}; for (const k of Object.keys(un)) uniforms[k] = {value: un[k]}; this.mats[n] = new THREE.ShaderMaterial({vertexShader: VS, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false}); };
@@ -122,8 +122,8 @@ export class Palco {
   ilumina(l: Luz, t: number) {
     const v = 1 + Math.sin(t * 11.3) * 0.035 + Math.sin(t * 17.9 + 1) * 0.03 + Math.sin(t * 5.1) * 0.04; const n = l.noite;
     this.chave.intensity = 135 * l.casa * (1 - n); this.ceu.intensity = lerp(0.2, 1.25, l.casa) * (1 - n) + n * 0.95; this.ceu.color.set(n ? '#ffffff' : l.casa > 0.4 ? '#ffe9c9' : '#6d86c9'); this.lua.intensity = 1.1 * l.lua * l.contra * (1 - n * 0.7);
-    this.vela.intensity = 9 * l.vela * v; this.foco.intensity = 70 * l.focoF; this.foco.position.set(l.foco[0] + 0.25, l.foco[1] + 2.5, l.foco[2] + 0.9); this.foco.target.position.set(...l.foco); this.frente.intensity = n * 1.5; forcaAmbiente(lerp(0.06, 0.42, l.casa) * (1 - n) + n * 0.25);
-    const c = (i: number) => 0.6 + 0.4 * Math.sin(t * 1.9 + i * 2.1); this.arvore.intensity = 6 * l.pisca * c(0) * (1 - n); this.arvore2.intensity = 6 * l.pisca * c(1.5) * (1 - n); this.arvore.color.setHSL(((t * 0.06) % 1), 0.85, 0.6); this.arvore2.color.setHSL(((t * 0.06 + 0.42) % 1), 0.85, 0.58); for (const x of [this.chave, this.lua, this.arvore, this.arvore2, this.vela, this.foco, this.frente]) x.visible = x.intensity > 0.01;
+    this.vela.intensity = 10.5 * l.vela * v; this.foco.intensity = 70 * l.focoF; this.foco.position.set(l.foco[0] + 0.25, l.foco[1] + 2.5, l.foco[2] + 0.9); this.foco.target.position.set(...l.foco); this.frente.intensity = n * 1.5; forcaAmbiente(lerp(0.06, 0.42, l.casa) * (1 - n) + n * 0.25);
+    const c = (i: number) => 0.6 + 0.4 * Math.sin(t * 1.9 + i * 2.1); this.arvore.intensity = 2.1 * l.pisca * c(0) * (1 - n); this.arvore2.intensity = 1.9 * l.pisca * c(1.5) * (1 - n); this.arvore.color.setHSL(((t * 0.06) % 1), 0.85, 0.6); this.arvore2.color.setHSL(((t * 0.06 + 0.42) % 1), 0.85, 0.58); for (const x of [this.chave, this.lua, this.arvore, this.arvore2, this.vela, this.foco, this.frente]) x.visible = x.intensity > 0.01;
     this.foco.castShadow = l.focoF > 0.02; if (this.foco.castShadow && !this.foco.shadow.map) { this.foco.shadow.mapSize.set(1024, 1024); this.foco.shadow.radius = 4; this.foco.shadow.bias = -0.0008; } this.chave.castShadow = this.chave.intensity > 1; this.luzAtual = l;
   }
   luzAtual: Luz = LUZ_CASA;
@@ -131,6 +131,7 @@ export class Palco {
   desenha(c: Camera, t: number, raio = 1) {
     const {cam, r} = this; const l = this.luzAtual; cam.position.set(...c.pos); cam.up.set(Math.sin(c.rola ?? 0), Math.cos(c.rola ?? 0), 0); cam.lookAt(new THREE.Vector3(...c.alvo)); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const tang = Math.tan((c.fov * Math.PI) / 360); for (const m of Object.values(this.mats)) { m.uniforms.perto.value = cam.near; m.uniforms.longe.value = cam.far; m.uniforms.tang.value = tang; }
+    if (l.noite) { const [ax, , az] = c.alvo; const dx = ax - c.pos[0], dz = az - c.pos[2], H = Math.hypot(dx, dz) || 1; this.frente.position.set(c.pos[0] - (dz / H) * 1.1, c.pos[1] + 1.5, c.pos[2] + (dx / H) * 1.1); this.frente.target.position.set(...c.alvo); this.frente.target.updateMatrixWorld(); }
     const V = (x: number, y: number) => new THREE.Vector2(x, y); const {L, A} = this; r.info.reset();
     r.setRenderTarget(this.rt.cena); r.clear(); r.render(this.cena, cam);
     this.passe('ao', 'ao', {forca: 1}); this.passe('borra', 'ao2', {img: this.rt.ao.texture, dir: V(1, 0)}); this.passe('borra', 'ao', {img: this.rt.ao2.texture, dir: V(0, 1)});

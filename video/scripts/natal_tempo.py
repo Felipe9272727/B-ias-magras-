@@ -54,32 +54,34 @@ def monta():
     for nome, it in CENAS:
         ini = t
         for x in it:
-            k = x['k']
+            k = x['k']; te = t
+            if 'na' in x:  # preso a uma palavra da última fala
+                f = falas[-1]; i = f['tx'].index(x['na']); te = f['t'] + f['pal'][len(f['tx'][:i].split())]
             if k in 'NFP':
                 w, d, boca = feito[id(x)]; e = dict(t=round(t, 3), d=round(d, 3), k=k, tx=x.get('legenda') or x['tx'], boca=boca, cena=nome)
-                if k != 'N': e['pal'] = palavras((w or '').replace('.wav', ''), e['tx'], d - (0.35 if k == 'P' else 0))
+                e['pal'] = palavras((w or '').replace('.wav', ''), e['tx'], d - (0.35 if k == 'P' else 0))
                 for c in ('q', 'alvo', 'cara', 'gesto', 'carta'):
                     if c in x: e[c] = x[c]
                 falas.append(e)
                 if w: sons.append(dict(arq=w, t=round(t, 3), vol=1.0, tipo='voz', q='narrador' if k == 'N' else x['q'], d=round(d, 3)))
                 t += d + RESP[k]
             elif k == 'W': t += x['s']
-            elif k == 'M': assert f"{nome}.{x['n']}" not in marcas, (nome, x['n']); marcas[f"{nome}.{x['n']}"] = round(t, 3)
-            elif k == 'S': sons.append(dict(arq=x['som'], t=round(t + x['dt'], 3), vol=x['vol'], tipo='sfx'))
-            elif k == 'MUS': musicas.append(dict(id=x['id'], t=round(t, 3), vol=x['vol']))
+            elif k == 'M': assert f"{nome}.{x['n']}" not in marcas, (nome, x['n']); marcas[f"{nome}.{x['n']}"] = round(te + x['dt'], 3)
+            elif k == 'S': sons.append(dict(arq=x['som'], t=round(te + x['dt'], 3), vol=x['vol'], tipo='sfx'))
+            elif k == 'MUS': musicas.append(dict(id=x['id'], t=round(te + x['dt'], 3), vol=x['vol']))
             elif k == 'O':
                 if x['tipo'] == 'voto': x = {**x, 'quem': {a: b['voto'] for a, b in LOG['rodadas'][int(nome[-1]) - 1]['votos'].items()}}
-                telas.append({**{c: v for c, v in x.items() if c not in ('k', 'dt')}, 't': round(t + x['dt'], 3), 'cena': nome})
+                telas.append({**{c: v for c, v in x.items() if c not in ('k', 'dt', 'na')}, 't': round(te + x['dt'], 3), 'cena': nome})
             elif k == 'E':
-                novo = {c: v for c, v in x.items() if c not in ('k', 'dt')}
+                novo = {c: v for c, v in x.items() if c not in ('k', 'dt', 'na')}
                 if 'pratos' in novo: atual['pratos'] = {**(atual['pratos'] if nome not in ('diretor', 'creditos') or 'hora' not in novo else {}), **novo.pop('pratos')}
-                atual = {**atual, **novo, 'pratos': dict(atual['pratos'])}; estados.append(dict(t=round(t, 3), **json.loads(json.dumps(atual))))
+                atual = {**atual, **novo, 'pratos': dict(atual['pratos'])}; estados.append(dict(t=round(te + (x['dt'] if 'na' in x else 0), 3), **json.loads(json.dumps(atual))))
         cenas.append(dict(nome=nome, t0=round(ini, 3), t1=round(t, 3)))
     # a câmera noturna fica até a luz mudar; os créditos rolam até o fim da cena
     for o in telas:
         if not o['dur']:
             o['dur'] = round((next((e['t'] for e in estados if e['t'] > o['t'] + 0.01 and e['luz'] != 'noite'), t) if o['tipo'] == 'camnoel' else next(c['t1'] for c in cenas if c['nome'] == o['cena'])) - o['t'], 3)
-    tl = dict(fps=60, dur=round(t, 3), cenas=cenas, falas=falas, marcas=marcas, telas=telas, estados=estados)
+    tl = dict(fps=60, dur=round(t, 3), cenas=cenas, falas=falas, marcas=marcas, telas=telas, estados=estados, sons=[[s['t'], s['arq'].split('/')[-1][:-4]] for s in sons if s['tipo'] == 'sfx'])
     (SAI / 'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, separators=(',', ':'))); (V.BASE / 'mixagem.json').write_text(json.dumps(dict(dur=round(t, 3), sons=sons, musicas=musicas, cenas=cenas, estados=[(e['t'], e['luz']) for e in estados]), ensure_ascii=False))
     return tl, sum(1 for f in feito.values() if f[0] is None)
 

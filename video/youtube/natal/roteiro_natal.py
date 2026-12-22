@@ -10,6 +10,7 @@ Itens de cada cena (em ordem; o tempo anda com as falas e as pausas):
   O(tipo, dur, dt, **o)    texto/selo/ficha na tela
   E(**estado)              muda o cenário (luz, hora, pratos, quem está na mesa das crianças)
   MUS(id, vol)             troca a música
+  S, O, E, M e MUS aceitam na='trecho': o tempo é o da palavra dentro da última fala (mais dt)
 """
 
 
@@ -17,11 +18,11 @@ def N(tx, **o): return dict(k='N', tx=tx, **o)
 def F(q, tx, **o): return dict(k='F', q=q, tx=tx, **o)
 def P(q, tx, **o): return dict(k='P', q=q, tx=tx, **o)
 def W(s): return dict(k='W', s=s)
-def M(n): return dict(k='M', n=n)
-def S(som, vol=0.6, dt=0): return dict(k='S', som=som, vol=vol, dt=dt)
+def M(n, dt=0, **o): return dict(k='M', n=n, dt=dt, **o)
+def S(som, vol=0.6, dt=0, **o): return dict(k='S', som=som, vol=vol, dt=dt, **o)
 def O(tipo, dur, dt=0, **o): return dict(k='O', tipo=tipo, dur=dur, dt=dt, **o)
 def E(dt=0, **o): return dict(k='E', dt=dt, **o)
-def MUS(i, vol=1.0, **o): return dict(k='MUS', id=i, vol=vol, **o)
+def MUS(i, vol=1.0, dt=0, **o): return dict(k='MUS', id=i, vol=vol, dt=dt, **o)
 def apaga(hora): return [M('apaga'), S('sfx/glitch.mp3', 0.4), S('sfx/system-breakdown.mp3', 0.45, 0.1), E(luz='noite'), O('camnoel', 0, hora=hora)]
 def acende(**pratos): return [M('luz'), E(luz='casa', pratos=pratos), MUS('silencio'), S('sfx/camera-shutter.mp3', 0.45)]
 
@@ -31,9 +32,9 @@ NAT = 'arroz salpicao rabanada panetone tender pave peru'.split()
 CENAS = [
     # ------------------------------------------------------------------ 0. abertura: o assalto ao peru
     ('abertura', [
-        E(luz='noite', hora=23.83, pratos=dict(arroz=1, salpicao=1, peru=1), kids=[DEE, SON, HAI], cracha='MILTON'),
-        MUS('silencio'), S('sfx/system-breakdown.mp3', 0.5), M('ini'), O('camnoel', 0, hora='23:50'), W(0.7),
-        N('Noite de Natal. Faltam dez minutos pra ceia. E a luz acabou.'), W(0.25), M('maos'),
+        E(luz='casa', hora=23.83, pratos=dict(arroz=1, salpicao=1, peru=1), kids=[DEE, SON, HAI], cracha='MILTON'),
+        MUS('abre', 0.9), M('ini'), W(0.7),
+        N('Noite de Natal. Faltam dez minutos pra ceia. E a luz acabou.'), E(luz='noite', na='E a luz', dt=-0.16), MUS('silencio', na='E a luz', dt=-0.16), S('sfx/glitch.mp3', 0.35, -0.5, na='E a luz'), S('sfx/system-breakdown.mp3', 0.55, -0.16, na='E a luz'), M('apagou', -0.16, na='E a luz'), O('camnoel', 0, -0.16, na='E a luz', hora='23:50'), W(0.55), M('maos'),
         N('Cinco mãos... Um peru.', legenda='Cinco mãos. Um peru.'), W(1.1), M('luz'), E(luz='casa', pratos=dict(peru=2)), S('sfx/camera-shutter.mp3', 0.5), W(1.7),
         N('Ninguém viu nada.'), W(0.4), M('titulo'), S('sfx/impact-epic.mp3', 0.55), MUS('angels', 0.9), O('titulo', 3.9), W(3.9),
     ]),
@@ -58,7 +59,7 @@ CENAS = [
         M('primo'), F(MIN, 'Vó, o sinal caiu bem na hora do pavê. Vou reiniciar o roteador com o garfo.', tom='serious', cara='desconfiado'), O('cracha', 2.2, q=MIN), S('sfx/pop.mp3', 0.5), W(0.5),
         M('vizinho'), F(HAI, 'Ninguém me convidou, eu sei, mas cheguei cedo pra pegar a cadeira perto do peru.', tom='cheerful', cara='feliz'), O('cracha', 2.2, q=HAI), S('sfx/pop.mp3', 0.5), W(0.6),
         M('namorado'), MUS('silencio'), F(MIM, 'Tia, eu sou o... é, o namorado da sua sobrinha. A gente se conheceu no... Wi-Fi.', tom='nervous', cara='culpado'), O('cracha', 2.6, q=MIM), S('sfx/pop.mp3', 0.5), W(0.4),
-        N('E esse é o Namorado Novo. O nome dele é Mimo. Guarda esse nome.', legenda='E esse é o Namorado Novo. O nome dele é MiMo. Guarda esse nome.'), W(0.4), M('errado'), N('Porque quem fez o crachá não guardou.'), S('sfx/lapis.mp3', 0.6), W(1.5), S('sfx/ba-dum-tss.mp3', 0.4), W(0.7),
+        N('E esse é o Namorado Novo. O nome dele é Mimo. Guarda esse nome.', legenda='E esse é o Namorado Novo. O nome dele é MiMo. Guarda esse nome.'), W(0.4), M('errado'), N('Porque quem fez o crachá não guardou.'), S('sfx/caneta.mp3', 0.6), W(1.5), S('sfx/ba-dum-tss.mp3', 0.4), W(0.7),
     ]),
     # ------------------------------------------------------------------ 3. apagão 1: a rabanada
     ('noite1', [
@@ -93,7 +94,7 @@ CENAS = [
         M('vo'), P(LUN, 'Apalpo a travessa no escuro e escondo o tender no bolso do avental.', tom='mischievously'), W(0.1), P(LUN, 'Se alguém perguntar, eu estava só conferindo se estava macio.', tom='innocently'), W(0.2),
         M('garfo'), S('sfx/record-scratch.mp3', 0.45), P(MIN, 'Abraço o tender e fico com o garfo apontado para o escuro.', tom='serious'), M('pega'), S('sfx/gasp.mp3', 0.4), N('O Primo do Wi-Fi prendeu a própria Vó.'), W(0.6),
         M('jacare'), P(GLM, 'abro a boca feito jacaré no escuro', tom='excited'), M('bate'), S('sfx/batida-porta.mp3', 0.6, 0.45), S('sfx/boing.mp3', 0.5, 0.6), W(1.3), N('Cunhado, Tio e Vizinho. Três bocas, um tender.'), W(0.4),
-        M('panetone'), P(MIM, 'Luna me pegou no apagão 1, mas agora ela não sabe onde eu tô.', tom='mischievously', fala='Luna me pegou no apagão um, mas agora ela não sabe onde eu tô.'), M('come'), S('sfx/nhac.mp3', 0.6, 0.5), W(1.5), N('Ele tá no panetone. Com a Tia.'), W(0.8),
+        M('panetone'), P(MIM, 'Luna me pegou no apagão 1, mas agora ela não sabe onde eu tô.', tom='mischievously', fala='Luna me pegou no apagão um, mas agora ela não sabe onde eu tô.'), M('come'), S('sfx_au4/nhac.mp3', 0.6, 0.5), W(1.5), N('Ele tá no panetone. Com a Tia.'), W(0.8),
     ]),
     ('conversa2', [
         *acende(tender=2, panetone=2), W(1.2), M('cao'), W(2.0), M('sentou'), O('faro', 2.4, q=SON), MUS('sneaky2', 0.8), W(0.4),
@@ -205,7 +206,7 @@ CENAS = [
         M('c_minimax'), F(MIN, 'que, neste Natal, ninguém precise enfrentar a solidão sozinho.', tom='gently', carta=1, cara='emocao'), W(0.9),
         M('c_sonnet'), F(SON, 'que quem conversa comigo por solidão tenha companhia na ceia.', tom='tenderly', carta=1, cara='emocao'), W(1.6),
         M('mesa'), N('Se isso é de verdade, eu não sei. A da poesia às três da manhã, eu acredito.'), W(0.9),
-        M('nome'), F(MIM, 'Obrigada por me aguentarem com tanto carinho mesmo errando meu nome a noite toda. Feliz Natal!', tom='moved', cara='emocao'), M('nome2'), E(cracha='MiMo'), S('sfx/lapis.mp3', 0.6), W(2.2),
+        M('nome'), F(MIM, 'Obrigada por me aguentarem com tanto carinho mesmo errando meu nome a noite toda. Feliz Natal!', tom='moved', cara='emocao'), M('nome2'), E(cracha='MiMo'), S('sfx/caneta.mp3', 0.6), W(2.2),
         M('globo'), N('Se tiver alguém sozinho aí na sua rua hoje, chama pra mesa.'), W(0.4), N('Nem que seja pro arroz com passas.'), W(0.7), N('Feliz Natal.'), M('neve'), W(3.0), O('fim', 3.8), W(4.0),
     ]),
     # ------------------------------------------------------------------ 12. créditos com erros de gravação

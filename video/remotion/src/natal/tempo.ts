@@ -5,7 +5,7 @@ import {clamp, lerp} from './massa';
 export type Fala = {t: number; d: number; k: 'N' | 'F' | 'P'; tx: string; boca: string; cena: string; q?: string; alvo?: string; cara?: string; gesto?: string; carta?: number; pal?: number[]};
 export type TelaT = {tipo: string; t: number; dur: number; cena: string; tx?: string; sub?: string; q?: string; hora?: string; alvo?: string; votos?: number; outros?: [string, number][]; empate?: number; quem?: Record<string, string>; ok?: number; pontos?: [number, number]};
 export type Estado = {t: number; luz: string; hora: number; pratos: Record<string, number>; kids: string[]; cracha: string; placar: number};
-export type Linha = {fps: number; dur: number; cenas: {nome: string; t0: number; t1: number}[]; falas: Fala[]; marcas: Record<string, number>; telas: TelaT[]; estados: Estado[]};
+export type Linha = {fps: number; dur: number; cenas: {nome: string; t0: number; t1: number}[]; falas: Fala[]; marcas: Record<string, number>; telas: TelaT[]; estados: Estado[]; sons: [number, string][]};
 export const TL = dados as unknown as Linha;
 export const DUR = TL.dur;
 

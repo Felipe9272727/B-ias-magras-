@@ -8,8 +8,8 @@ export const CORES: Record<string, string> = {haiku: '#f08a3c', sonnet: '#9b6bd6
 export const NOMES: Record<string, string> = {haiku: 'Haiku', sonnet: 'Sonnet', qwen: 'Qwen', luna: 'Luna', mimo: 'MiMo', glm: 'GLM', deepseek: 'DeepSeek', minimax: 'MiniMax'};
 
 // ---------------------------------------------------------------- expressão do rosto (tudo número, para dar para misturar)
-export type Rosto = {ps: number; pi: number; sh: number; sa: number; sd: number; pup: number; abre: number; larg: number; curva: number; dente: number; boch: number; suor: number};
-const R0: Rosto = {ps: 0.14, pi: 0, sh: 0, sa: 0, sd: 0, pup: 1, abre: 0, larg: 0.5, curva: 0.45, dente: 0, boch: 0, suor: 0};
+export type Rosto = {ps: number; pi: number; sh: number; sa: number; sd: number; pup: number; abre: number; larg: number; curva: number; dente: number; boch: number; suor: number; pisc: number};
+const R0: Rosto = {ps: 0.14, pi: 0, sh: 0, sa: 0, sd: 0, pup: 1, abre: 0, larg: 0.5, curva: 0.45, dente: 0, boch: 0, suor: 0, pisc: 0};
 export const CARAS: Record<string, Rosto> = {
   normal: R0,
   feliz: {...R0, pi: 0.3, sh: 0.35, larg: 0.72, curva: 0.9, abre: 0.18},
@@ -140,7 +140,7 @@ export class Boneco {
     // olhos: piscada curta, a cada 3 a 5 s, diferente para cada um
     const ciclo = 3.1 + rnd(s) * 1.9; const fase = (t + s * 3.7) % ciclo; const pisca = fase < 0.16 ? Math.sin((fase / 0.16) * Math.PI) : 0;
     const mx = Math.sin(t * 0.37 + s * 5) * 0.06, my = Math.sin(t * 0.29 + s * 3) * 0.05;
-    for (const o of this.olhos) o.aplica(p.rosto, [p.ox + mx, p.oy + my], pisca);
+    for (const o of this.olhos) o.aplica(p.rosto, [p.ox + mx, p.oy + my], o.lado > 0 ? Math.max(pisca, p.rosto.pisc) : pisca * (1 - p.rosto.pisc)); // pisc = piscadela de um olho só
     this.boca.desenha(p.rosto, p.fala);
     for (const b of this.boch) b.scale.setScalar(Math.max(0.001, p.rosto.boch * (1 + Math.sin(t * 9 + s) * 0.05 * p.rosto.boch)));
     this.gotas.forEach((g, i) => { const u = (t * 0.55 + i * 0.37 + s) % 1; g.visible = p.rosto.suor > 0.4; g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); const q = Math.sin(u * Math.PI); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); });

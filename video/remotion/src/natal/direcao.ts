@@ -11,6 +11,9 @@ import {Curva, Trilha, Trocas, Valor} from './trilha';
 const CH = Object.keys(CARAS.normal) as (keyof Rosto)[]; const paraV = (r: Rosto) => CH.map((k) => r[k]); const deV = (v: number[]) => { const r = {} as Rosto; CH.forEach((k, i) => (r[k] = v[i])); return r; };
 const N = NaN; export const PI = Math.PI;
 const angulo = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+/** quanto a cabeça vira para um alvo a este ângulo do corpo */
+export const giroCab = (yaw: number) => clamp(yaw * 0.62, -0.82, 0.82);
+export {angulo};
 export const onda = (t: number, f: number, s = 0) => Math.sin(t * f + s);
 export type PoseX = Pose & {mundoE: Vec; mundoD: Vec; kE: number; kD: number; segE: string | null; segD: string | null};
 export type Olhavel = string | Vec | ((t: number) => Vec);
@@ -30,7 +33,7 @@ export class AtorD {
   em(t: number, p: Vec, giro = 0) { this.lugar.poe(t, [...p, giro], 0); return this; }
   vai(t: number, p: (number | null)[], giro: number | null = null, d = 0.6, e: Curva = 'suave') { this.lugar.poe(t, [...p.map((x) => x ?? N), giro ?? N], d, e); return this; }
   anda(t: number, pts: Vec[], o: {d?: number; vel?: number; giro?: number; e?: Curva} = {}) {
-    const [x0, y0, z0, g0] = this.lugar.em(t - 1e-4); const P = [new THREE.Vector3(x0, y0, z0), ...pts.map((p) => new THREE.Vector3(...p))]; const c = new THREE.CatmullRomCurve3(P, false, 'centripetal'); const L = c.getLength(); const d = o.d ?? L / (o.vel ?? 1.5); const e = o.e ?? 'suave';
+    const [x0, y0, z0, g0] = this.lugar.em(t); const P = [new THREE.Vector3(x0, y0, z0), ...pts.map((p) => new THREE.Vector3(...p))]; const c = new THREE.CatmullRomCurve3(P, false, 'centripetal'); const L = c.getLength(); const d = o.d ?? L / (o.vel ?? 1.5); const e = o.e ?? 'suave';
     const u = (tt: number) => { const x = clamp((tt - t) / d); return e === 'linear' ? x : lerp(x, suave(x), 0.75); };
     this.lugar.poe(t, (tt) => { const k = u(tt); const p = c.getPointAt(k); const a = c.getPointAt(clamp(k - 0.02)), b = c.getPointAt(clamp(k + 0.03)); let g = Math.atan2(b.x - a.x, b.z - a.z); g = g0 + angulo(g - g0) * suave((tt - t) / 0.28); if (o.giro !== undefined) g = g + angulo(o.giro - g) * suave((tt - t - d + 0.3) / 0.4); return [p.x, p.y, p.z, g]; }, 0);
     this.andadas.push({t0: t, t1: t + d, s: (tt) => u(tt) * L}); return t + d;
@@ -59,13 +62,13 @@ export class AtorD {
   }
   /** ponto do corpo em coordenadas do mundo (0,0.9,0 é o meio da cabeça) */
   no(t: number, l: Vec): Vec {
-    const p = this.base(t); const v = new THREE.Vector3(...l).applyEuler(new THREE.Euler(p.frente, 0, p.lado)); v.y -= p.agacha * 0.24 * 0.55; v.applyAxisAngle(new THREE.Vector3(1, 0, 0), p.vira).multiplyScalar(this.escala).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.giro); return [v.x + p.x, v.y + p.y + p.pula, v.z + p.z];
+    const p = this.base(t); const e = 1 - p.agacha * 0.16 + clamp(p.pula, 0, 0.4) * 0.35, k = 1 / Math.sqrt(e); const v = new THREE.Vector3(l[0] * k, l[1] * e, l[2] * k).applyEuler(new THREE.Euler(p.frente, 0, p.lado)); v.y -= p.agacha * 0.24 * 0.55; v.applyAxisAngle(new THREE.Vector3(1, 0, 0), p.vira).multiplyScalar(this.escala * this.tam.em(t)[0]).applyAxisAngle(new THREE.Vector3(0, 1, 0), p.giro); return [v.x + p.x, v.y + p.y + p.pula, v.z + p.z];
   }
   cabeca(t: number): Vec { return this.no(t, [0, TETO[this.id] ?? 0.92, 0.04]); }
   pose(t: number): PoseX {
     const b = this.base(t); const p = {...b}; const c = this.cabeca(t); const w = this.peso.em(t)[0]; const [ey, ep, er] = this.cab.em(t); const a = this.olhar.em(t); const dx = a[0] - c[0], dy = a[1] - c[1], dz = a[2] - c[2]; const H = Math.hypot(dx, dz);
     let yaw = H < 0.05 ? 0 : angulo(Math.atan2(dx, dz) - b.giro); if (Math.abs(yaw) > 2.5) yaw = Math.sign(yaw) * (PI - Math.abs(yaw)) * 2.4; yaw = clamp(yaw, -1.7, 1.7); const pit = clamp(Math.atan2(dy, Math.max(H, 0.12)), -0.95, 0.95);
-    p.cy = b.cy + clamp(yaw * 0.72, -1.2, 1.2) * w + ey; p.cp = b.cp - pit * 0.55 * w + ep; p.cr = b.cr + er; p.ox = b.ox + clamp((yaw * 0.28) / 0.5, -1, 1) * w; p.oy = b.oy + clamp((pit * 0.45) / 0.45, -1, 1) * w; return p;
+    const vira = giroCab(yaw); p.cy = b.cy + vira * w + ey; p.cp = b.cp - pit * 0.55 * w + ep; p.cr = b.cr + er; p.ox = b.ox + clamp((yaw - vira) / 0.55, -1, 1) * w; p.oy = b.oy + clamp((pit * 0.45) / 0.45, -1, 1) * w; return p;
   }
 }
 
@@ -77,7 +80,7 @@ export class CaoD {
   faz(t: number, o: {deita?: number; senta?: number; cy?: number; cp?: number; cr?: number; rabo?: number; lingua?: number; olho?: number; farejo?: number; late?: number}, d = 0.35, e: Curva = 'suave') { this.est.poe(t, ['deita', 'senta', 'cy', 'cp', 'cr', 'rabo', 'lingua', 'olho', 'farejo', 'late'].map((k) => (o as Record<string, number>)[k] ?? N), d, e); return this; }
   olha(t: number, alvo: Olhavel, d = 0.4) { const D = this.D; this.olhar.poe(t, typeof alvo === 'string' ? (tt) => D.ponto(alvo, tt) : alvo, d); return this; }
   anda(t: number, pts: [number, number][], o: {d?: number; vel?: number; giro?: number} = {}) {
-    const [x0, z0, g0] = this.lugar.em(t - 1e-4); const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, 0, z0), ...pts.map((p) => new THREE.Vector3(p[0], 0, p[1]))], false, 'centripetal'); const L = c.getLength(); const d = o.d ?? L / (o.vel ?? 1.3); const u = (tt: number) => { const x = clamp((tt - t) / d); return lerp(x, suave(x), 0.6); };
+    const [x0, z0, g0] = this.lugar.em(t); const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, 0, z0), ...pts.map((p) => new THREE.Vector3(p[0], 0, p[1]))], false, 'centripetal'); const L = c.getLength(); const d = o.d ?? L / (o.vel ?? 1.3); const u = (tt: number) => { const x = clamp((tt - t) / d); return lerp(x, suave(x), 0.6); };
     this.lugar.poe(t, (tt) => { const k = u(tt); const p = c.getPointAt(k), a = c.getPointAt(clamp(k - 0.02)), b = c.getPointAt(clamp(k + 0.03)); let g = Math.atan2(b.x - a.x, b.z - a.z); g = g0 + angulo(g - g0) * suave((tt - t) / 0.3); if (o.giro !== undefined) g = g + angulo(o.giro - g) * suave((tt - t - d + 0.35) / 0.5); return [p.x, p.z, g]; }, 0);
     this.andadas.push({t0: t, t1: t + d, s: (tt) => u(tt) * L}); this.faz(t, {senta: 0, deita: 0}, 0.25); return t + d;
   }
@@ -91,7 +94,7 @@ export class CaoD {
 
 export type Est = {p: Vec; r?: Vec; s?: number | Vec};
 export type Coisa = {nome: string; id: string; t0: number; t1: number; f: (s: number, t: number) => Est | null};
-export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number};
+export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number};
 export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number};
 const misturaCam = (a: Camera, b: Camera, k: number): Camera => { const v = (x: Vec, y: Vec) => [0, 1, 2].map((i) => lerp(x[i], y[i], k)) as Vec; const dist = (c: Camera) => c.foco ?? Math.hypot(...([0, 1, 2].map((i) => c.pos[i] - c.alvo[i]) as Vec)); return {pos: v(a.pos, b.pos), alvo: v(a.alvo, b.alvo), fov: lerp(a.fov, b.fov, k), foco: lerp(dist(a), dist(b), k), abertura: lerp(a.abertura ?? 1, b.abertura ?? 1, k), rola: lerp(a.rola ?? 0, b.rola ?? 0, k)}; };
 
@@ -122,9 +125,21 @@ export class Direcao {
   /** câmera que viaja de um ponto a outro ao longo do plano, sem nunca parar de vez */
   viaja(t: number, a: Camera, b: Camera, d: number, liga = 0, e: Curva = 'linear') { this.plano(t, (s) => { const u = e === 'linear' ? s / d : suave(s / d) + Math.max(0, s - d) * 0.004; return misturaCam(a, b, e === 'linear' ? Math.min(u, 1.35) : u); }, liga); }
   /** retrato de alguém: dist, ang (0 = de frente para o boneco), alto = quanto acima da cabeça fica a lente */
-  retrato(t: number, q: string, o: {dist?: number; ang?: number; alto?: number; fov?: number; mira?: Vec; empurra?: number; gira?: number; abertura?: number; segue?: number; quando?: number; rola?: number; liga?: number} = {}) {
-    const a = this.A[q]; const {dist = 1.75, ang = 0.25, alto = 0.05, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0} = o; const t0 = t + quando;
-    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga);
+  retrato(t: number, q: string, o: {dist?: number; ang?: number; alto?: number; fov?: number; mira?: Vec; empurra?: number; gira?: number; abertura?: number; segue?: number; quando?: number; rola?: number; liga?: number; livre?: boolean} = {}) {
+    const a = this.A[q]; const {dist = 1.75, alto = 0.05, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0} = o; const t0 = t + quando; let ang = o.ang ?? 0.25, visto = false;
+    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; ang = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga);
+  }
+  /** quanto de uma cabeça está tapado por outra e quanto do quadro uma cabeça mais perto ocupa */
+  tapado(pos: Vec, alvo: Vec, fov: number, q: string, t: number) {
+    const h = this.A[q].cabeca(t); const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mod = (v: Vec) => Math.hypot(...v), ang = (a: Vec, b: Vec) => Math.acos(clamp((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (mod(a) * mod(b) || 1), -1, 1));
+    const s = sub(h, pos), ds = mod(s), eixo = sub(alvo, pos), rs = Math.asin(Math.min(0.99, (0.33 * this.A[q].escala) / ds)); const mv = (fov * PI) / 360, mh = Math.atan(Math.tan(mv) * 1.778); let tapa = 0, quadro = 0;
+    for (const x of Object.keys(this.A)) { if (x === q) continue; const o = this.A[x]; if (o.lugar.em(t)[1] < -5) continue; const c = o.cabeca(t); const v = sub(c, pos), dv = mod(v); const R = 0.37 * o.escala; if (dv < R + 0.16) { quadro += 3; continue; } if (dv > ds - 0.05) continue; const r = Math.asin(Math.min(0.99, R / dv)); tapa = Math.max(tapa, clamp((rs + r - ang(s, v)) / (2 * rs))); const fora = ang(eixo, v) - r; if (fora < mh) quadro += Math.min(1, (r / mv) ** 2) * clamp((mh - fora) / (2 * r)); }
+    return {tapa, quadro};
+  }
+  private angLivre(q: string, t: number, h: Vec, ang0: number, dist: number, alto: number, mira: Vec, fov: number, rosto: number) {
+    let melhor = ang0, custo = 1e9; const giro = this.A[q].base(t).giro; const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]];
+    for (let i = 0; i <= 14; i++) { const k = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.13; const g = giro + ang0 + k; const p: Vec = [al[0] + Math.sin(g) * dist, h[1] + alto, al[2] + Math.cos(g) * dist]; const {tapa, quadro} = this.tapado(p, al, fov, q, t); let c = Math.abs(k) * 0.55 + Math.max(0, Math.abs(angulo(ang0 + k - rosto)) - 0.6) * 3 + tapa * 4 + Math.max(0, quadro - 0.04) * 1.6; if (Math.abs(p[0]) > 4.2 || p[2] < -2.45) c += 6; if (p[1] < 0.72 && Math.abs(p[0]) < 2.4 && p[2] > -1.15 && p[2] < 0.25) c += 6; if (c < custo - 1e-6) { custo = c; melhor = ang0 + k; } }
+    return melhor;
   }
   /** plano por cima do ombro: de quem ouve para quem fala */
   ombro(t: number, de: string, para: string, o: {lado?: number; fov?: number; abertura?: number; atras?: number; sobe?: number; abre?: number} = {}) {
