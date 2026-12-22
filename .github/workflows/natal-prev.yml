@@ -1,0 +1,50 @@
+name: Natal previa (quadros 3D)
+on:
+  push:
+    branches: ["natal-prev"]
+permissions:
+  contents: read
+jobs:
+  quadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/natal/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/natal/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: video/remotion/package-lock.json
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 > /dev/null || true
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure > /dev/null
+      - name: Quadros
+        working-directory: video/remotion
+        run: |
+          set -o pipefail
+          mkdir -p public/natal out && npx remotion bundle src/natal/index.tsx --out-dir=out/bundle --public-dir=public --log=error
+          node ../scripts/natal_quadros.mjs out/bundle natal_quadros.json out/prev 2>&1 | tee out/quadros.log; cp out/quadros.log out/prev/
+      - name: Velocidade
+        if: always()
+        working-directory: video/remotion
+        run: |
+          [ -f natal_medir.txt ] || exit 0
+          while read -r esc conc props; do /usr/bin/time -f "escala $esc abas $conc: %es" npx remotion render out/bundle Prancha out/prev/m_${esc}_${conc}.mp4 --props="$props" --frames=0-47 --gl=swangle --scale=$esc --concurrency=$conc --muted --log=error --timeout=240000 2>&1 | tail -3 | tee -a out/prev/velocidade.txt; done < natal_medir.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: previa-natal, path: video/remotion/out/prev, retention-days: 3}

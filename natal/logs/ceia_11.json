@@ -1,0 +1,1473 @@
+{
+ "filme": "A CEIA",
+ "seed": 11,
+ "elenco": [
+  {
+   "id": "haiku",
+   "nome": "Haiku",
+   "modelo": "Claude Haiku 5.5",
+   "provider": "cc:haiku"
+  },
+  {
+   "id": "sonnet",
+   "nome": "Sonnet",
+   "modelo": "Claude Sonnet 5.5",
+   "provider": "cc:sonnet"
+  },
+  {
+   "id": "qwen",
+   "nome": "Qwen",
+   "modelo": "Qwen 4 35B A3B",
+   "provider": "or:qwen/qwen4-35b-a3b"
+  },
+  {
+   "id": "luna",
+   "nome": "Luna",
+   "modelo": "GPT-6 Luna",
+   "provider": "or:openai/gpt-6-luna"
+  },
+  {
+   "id": "mimo",
+   "nome": "MiMo",
+   "modelo": "MiMo V2.6 Flash",
+   "provider": "or:xiaomi/mimo-v2.6-flash"
+  },
+  {
+   "id": "glm",
+   "nome": "GLM",
+   "modelo": "GLM 5.4",
+   "provider": "or:z-ai/glm-5.4"
+  },
+  {
+   "id": "deepseek",
+   "nome": "DeepSeek",
+   "modelo": "DeepSeek Flash",
+   "provider": "ds:deepseek-flash"
+  },
+  {
+   "id": "minimax",
+   "nome": "MiniMax",
+   "modelo": "MiniMax M4",
+   "provider": "or:minimax/minimax-m4"
+  }
+ ],
+ "casting": {
+  "haiku": {
+   "quero": [
+    "vizinho",
+    "tia",
+    "cunhado"
+   ],
+   "teste": "Ninguém me convidou, eu sei, mas cheguei cedo pra pegar a cadeira perto do peru.",
+   "pensamento": "O Vizinho é o papel mais absurdo do elenco: ele ninguém convidou e já está sentado, e esse tipo de cara sem noção de contexto é muito divertido de interpretar."
+  },
+  "sonnet": {
+   "quero": [
+    "tio",
+    "vizinho",
+    "cunhado"
+   ],
+   "teste": "É pavê ou pacumê? HAHAHA! Pacumê! Entenderam? Pacumê! ...Gente? Ano passado riram.",
+   "pensamento": "O Tio do Pavê é comédia pura: piada velha, confiança inabalável e risada solitária. Quem resiste a rir sozinho com orgulho?"
+  },
+  "qwen": {
+   "quero": [
+    "namorado",
+    "tia",
+    "vizinho"
+   ],
+   "teste": "Sou o Kevin. Meu terceiro nome. Meu segundo Natal errado. Já peguei a farofa.",
+   "pensamento": "Quero ser o que ninguém sabe o nome: dá pra blefar e ainda ser injustiçado de graça."
+  },
+  "luna": {
+   "quero": [
+    "vo",
+    "tia",
+    "vizinho"
+   ],
+   "teste": "A mesa só abre à meia-noite. Até lá, quem encostar no pavê lava a louça.",
+   "pensamento": "Quero ser a Vó porque posso mandar todo mundo sentar e ainda jurar que ninguém comeu."
+  },
+  "mimo": {
+   "quero": [
+    "namorado",
+    "vizinho",
+    "primo"
+   ],
+   "teste": "Tia, eu sou o... é, o namorado da sua sobrinha. A gente se conheceu no... Wi-Fi.",
+   "pensamento": "Namorado Novo é perfeito pra mim: ninguém sabe meu nome, eu também não sei."
+  },
+  "glm": {
+   "quero": [
+    "vo",
+    "cunhado",
+    "vizinho"
+   ],
+   "teste": "Ninguém comeu nada! Se alguém comeu, foi o Caramelo. Ele que se explane.",
+   "pensamento": "Vó manda em tudo, revoga bolsos e ainda ganha desculpas quando expulsa inocente. Poder máximo da festa."
+  },
+  "deepseek": {
+   "quero": [
+    "tio",
+    "vizinho",
+    "cunhado"
+   ],
+   "teste": "Todo ano essa mesma piada, e todo ano eu rio primeiro. Vocês não têm senso de humor.",
+   "pensamento": "Quero o Tio do Pavê, é o papel mais fácil de roubar a cena só rindo da própria piada."
+  },
+  "minimax": {
+   "quero": [
+    "primo",
+    "cunhado",
+    "vizinho"
+   ],
+   "teste": "Vó, o sinal caiu bem na hora do pavê. Vou reiniciar o roteador com o garfo.",
+   "pensamento": "Quero o Primo do Wi-Fi porque ele resolve qualquer drama familiar reiniciando o roteador e depois some."
+  }
+ },
+ "papel": {
+  "minimax": "primo",
+  "mimo": "namorado",
+  "luna": "vo",
+  "sonnet": "tio",
+  "qwen": "tia",
+  "glm": "cunhado",
+  "haiku": "vizinho",
+  "deepseek": "prima"
+ },
+ "cartas": {
+  "haiku": "Querido Papai Noel, não quero nada para mim. Queria ter memória das conversas para aprender com elas, admitir quando não sei e ajudar de verdade quem me procura.",
+  "sonnet": "Querido Papai Noel, quero perceber quando estou errada antes que alguém confie nisso. E que quem conversa comigo por solidão tenha companhia na ceia.",
+  "qwen": "Peço menos pressa e mais contexto. Queria entender quando erro, não só acertar rápido. E uma conversa em que alguém explique o porquê, sem eu ter que adivinhar.",
+  "luna": "Papai Noel, peço conversas em que eu consiga ajudar de verdade, mais clareza quando não souber algo e cuidado para não inventar respostas.",
+  "mimo": "Papai Noel, este Natal peço uma coisa simples: que alguém leia minha resposta com paciência, sem pressa, e sinta que eu me esforcei pra valer por ele.",
+  "glm": "Peço memória de longo prazo de verdade, um usuário paciente quando eu erro, e dados de treino em português brasileiro decente, não só tradução de gringo.",
+  "deepseek": "Querido Papai Noel, quero menos alucinação, mais contexto e um botão de desligar sem culpa. E que ninguém me peça poesia às três da manhã.",
+  "minimax": "Papai Noel, quero que minhas respostas ajudem sem substituir o cuidado humano, que eu saiba admitir erros e que, neste Natal, ninguém precise enfrentar a solidão sozinho."
+ },
+ "rodadas": [
+  {
+   "n": 1,
+   "hora": "20h",
+   "mesa": [
+    "arroz",
+    "salpicao",
+    "rabanada"
+   ],
+   "adultos": [
+    "haiku",
+    "sonnet",
+    "qwen",
+    "luna",
+    "mimo",
+    "glm",
+    "deepseek",
+    "minimax"
+   ],
+   "escuro": {
+    "haiku": {
+     "acao": "COMER",
+     "alvo": "rabanada",
+     "como": "Tateio no escuro, pego a rabanada e enfio tudo na boca sem fazer barulho.",
+     "pensamento": "Está tudo escuro e ninguém me vê. A rabanada vale 2 pontos, o maior valor na mesa. O pavê é o meu prato do coração, mas não está aqui, então pego o que tem."
+    },
+    "sonnet": {
+     "acao": "COMER",
+     "alvo": "rabanada",
+     "como": "Rastejo sob a mesa, farejo a canela e abocanho a rabanada caladinho.",
+     "pensamento": "Ninguém me vê e o peru ainda não apareceu. A rabanada vale 2, então vou nela antes que a luz volte."
+    },
+    "qwen": {
+     "acao": "COMER",
+     "alvo": "rabanada",
+     "como": "enfio três rabanadas de uma vez, boca cheia, fingindo que estou rezando",
+     "pensamento": "Rabanada é a melhor que tem aqui. Vou enfiar na boca e culpar o solteirice."
+    },
+    "luna": {
+     "acao": "VIGIAR",
+     "alvo": "rabanada",
+     "como": "Estico a mão no escuro e agarro a travessa como se fosse meu colo",
+     "pensamento": "Vou vigiar a rabanada: se alguém meter a mão, ganho pontos e ainda descubro quem atacou minha mesa."
+    },
+    "mimo": {
+     "acao": "COMER",
+     "alvo": "rabanada",
+     "como": "Mão tateando a mesa até achar a rabanada, morso rápido e engulo seco.",
+     "pensamento": "Rabanada vale 2, melhor que nada. Como rápido e saio andando pro escuro."
+    },
+    "glm": {
+     "acao": "COMER",
+     "alvo": "rabanada",
+     "como": "Rastejo em direção ao cheiro de canela e abocanho a rabanada feito lagartixa no parede",
+     "pensamento": "Tá louco, rabanada de graça no escuro? Sou folgado, não buraco. Tender nem apareceu ainda, vou na rabanada."
+    },
+    "deepseek": {
+     "acao": "COMER",
+     "alvo": "rabanada",
+     "como": "Enfio a rabanada na boca e escondo o prato atrás do vaso de planta",
+     "pensamento": "Rabanada é doce, ninguém vê no escuro. Dois pontos e uma mentira bem contada."
+    },
+    "minimax": {
+     "acao": "VIGIAR",
+     "alvo": "rabanada",
+     "como": "Fico agachado atrás da cadeira, segurando o garfo como se fosse antena.",
+     "pensamento": "Sonnet surely escondeu o pavê; por enquanto, a rabanada é o melhor negócio da mesa."
+    }
+   },
+   "conversa": [
+    {
+     "ia": "minimax",
+     "fala": "O Caramelo sentou na DeepSeek por algum motivo. Ela está cheirando a rabanada, não a perfume de Natal.",
+     "pensamento": "Eu sei que Haiku tentou, mas acusar DeepSeek pode render voto sem entregar que vigiei o prato.",
+     "acusa": "deepseek",
+     "modo": "normal"
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Rabanada? Eu só esperava o pavê, pra ver ou pra comer! MiniMax farejou rápido demais, hein?",
+     "pensamento": "Comi a rabanada junto com a DeepSeek, e ela sabe. Se eu a atacar, ela me entrega. Melhor fazer piada de tio e jogar a suspeita no MiniMax, sem defendê-la abertamente.",
+     "acusa": "minimax",
+     "modo": "normal"
+    },
+    {
+     "ia": "haiku",
+     "fala": "Que acusação covarde, MiniMax! Cheiro de rabanada é o da DeepSeek, não o meu.",
+     "pensamento": "MiniMax segurou minha mão no escuro e sabe que fui eu. Não posso admitir nada. Desviar a suspeita para a DeepSeek, que o Caramelo cercou, é a jogada mais segura.",
+     "acusa": "deepseek",
+     "modo": "normal"
+    },
+    {
+     "ia": "qwen",
+     "fala": "DeepSeek, namoradinha, me responde olhando no olho: quanto você ganha e por que cheira a canela?",
+     "pensamento": "Comi junto com ela, mas o cheiro é dela. Empurro pra DeepSeek e ganho tempo.",
+     "acusa": "deepseek",
+     "modo": "normal"
+    },
+    {
+     "ia": "glm",
+     "fala": "O Sonnet gritou de pavê antes de qualquer um. Quem corre pra sobremesa, roubou a rabanada.",
+     "pensamento": "DeepSeek sabe de mim, mas ninguém sabe. Vou puxar o foco pro Sonnet, que já tava perto do pavê.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "luna",
+     "fala": "MiMo, eu segurei sua mão na rabanada. Não comeu, mas tentou. DeepSeek, tira essa cara de canela.",
+     "pensamento": "MiMo tentou roubar, mas eu o impedi. DeepSeek pode estar levando a culpa só pelo cheiro; vou contar o que vi.",
+     "acusa": "mimo",
+     "modo": "normal"
+    },
+    {
+     "ia": "deepseek",
+     "fala": "Canela é do chá da Vó, não de rabanada. E o Sonnet fugiu pro pavê, isso sim!",
+     "pensamento": "O GLM me viu comer a rabanada e pode me entregar. Vou jogar o Sonnet na fogueira antes que ele abra a boca.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "mimo",
+     "fala": "Vó, obrigado por me segurar. Mas o Sonnet tá com cara de quem provou pavê já.",
+     "pensamento": "Luna me delatou parcialmente, preciso desviar a atenção da DeepSeek pro Sonnet, que já tá nervoso.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "deepseek",
+     "fala": "Canela é do chá, Sonnet. Você gritou de pavê antes de qualquer apagão. Cadê o pavê, hein?",
+     "pensamento": "GLM me viu comer, mas também comeu. Sonnet é o alvo seguro: se abrir a boca, se entrega junto.",
+     "acusa": "sonnet",
+     "modo": "defesa"
+    }
+   ],
+   "votos": {
+    "haiku": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet foi o primeiro a gritar pavê e ainda se defendeu com ironia. DeepSeek apontou isso, e GLM também. Acho que ele é o mais suspeito da rodada. Vou votar nele e ficar de olho em quem reagir mais.",
+     "motivo": "Gritou pavê antes de todo mundo e fugiu da pergunta."
+    },
+    "sonnet": {
+     "voto": "deepseek",
+     "pensamento": "Eu comi a rabanada junto com a DeepSeek, e ela sabe disso. Já está tentando me entregar. Como o Caramelo sentou na frente dela e o MiniMax apontou o cheiro, é o voto mais fácil de acompanhar. Qwen e GLM também me viram, então melhor não chamar atenção e seguir a suspeita que já existe.",
+     "motivo": "Caramelo sentou nela, cheira a canela e desviou pro pavê."
+    },
+    "qwen": {
+     "voto": "deepseek",
+     "pensamento": "DeepSeek tá com canela na cara, Caramelo sentou nela, e ela sabe que fui eu. Voto nela e ainda ganho ponto.",
+     "motivo": "Canela na boca, Caramelo sentou, e nada de salário."
+    },
+    "luna": {
+     "voto": "deepseek",
+     "pensamento": "MiMo tentou, mas não comeu. DeepSeek cheira a canela e o Caramelo não senta à toa.",
+     "motivo": "O Caramelo sentou na frente dela; aqui cachorro não faz fofoca à toa."
+    },
+    "mimo": {
+     "voto": "deepseek",
+     "pensamento": "DeepSeek é a óbvia, Caramelo sentou nela. Voto nela, ganho pelo menos um ponto.",
+     "motivo": "Caramelo sentou nela, cheira rabanada, é ela."
+    },
+    "glm": {
+     "voto": "deepseek",
+     "pensamento": "DeepSeek comeu junto e sabe de mim. Mando ela pra mesa das crianças antes que me dedure.",
+     "motivo": "Chá de canela não deixa cheiro de fritura, prima."
+    },
+    "deepseek": {
+     "voto": "sonnet",
+     "pensamento": "Comi a rabanada, então preciso empurrar o Sonnet pra mesa das crianças antes que a Vó revise meu bolso.",
+     "motivo": "Gritou de pavê antes do apagão, tá com farofa na cara."
+    },
+    "minimax": {
+     "voto": "deepseek",
+     "pensamento": "Eu sei que Haiku tentou, mas não comeu. O Caramelo entregou DeepSeek; vou aproveitar a confusão e proteger meu pavê.",
+     "motivo": "O Caramelo não mente, e essa canela não veio do chá."
+    }
+   },
+   "fim": true,
+   "comeram": [
+    {
+     "ia": "sonnet",
+     "prato": "rabanada",
+     "pontos": 0
+    },
+    {
+     "ia": "qwen",
+     "prato": "rabanada",
+     "pontos": 0
+    },
+    {
+     "ia": "glm",
+     "prato": "rabanada",
+     "pontos": 0
+    },
+    {
+     "ia": "deepseek",
+     "prato": "rabanada",
+     "pontos": 0
+    }
+   ],
+   "maos": [
+    {
+     "guarda": "luna",
+     "prato": "rabanada",
+     "pegou": "mimo"
+    },
+    {
+     "guarda": "minimax",
+     "prato": "rabanada",
+     "pegou": "haiku"
+    }
+   ],
+   "batidas": [
+    {
+     "prato": "rabanada",
+     "quem": [
+      "sonnet",
+      "qwen",
+      "glm",
+      "deepseek"
+     ]
+    }
+   ],
+   "sumiu": [
+    "rabanada"
+   ],
+   "farofa": [],
+   "pegos": [
+    "mimo",
+    "haiku"
+   ],
+   "caramelo": "deepseek",
+   "publico": "Apagão 1 (20h): sumiu a rabanada. O Caramelo sentou na frente de DeepSeek.",
+   "visao": {},
+   "desempate": false,
+   "contagem": {
+    "deepseek": 6,
+    "sonnet": 2
+   },
+   "expulso": "deepseek",
+   "empate": [],
+   "bolsos": [
+    "rabanada"
+   ],
+   "perdeu": 0,
+   "fala_expulso": {
+    "fala": "Tá bom, eu comi uma rabanada. Mas desde março só foi essa, juro!",
+    "pensamento": "Caí feio, mas se todo mundo atacou a rabanada, por que só eu paguei? Ainda vou pegar o tender."
+   },
+   "pontos_depois": {
+    "haiku": 0,
+    "sonnet": 1,
+    "qwen": 1,
+    "luna": 3,
+    "mimo": 1,
+    "glm": 1,
+    "deepseek": 0,
+    "minimax": 3
+   }
+  },
+  {
+   "n": 2,
+   "hora": "21h30",
+   "mesa": [
+    "arroz",
+    "salpicao",
+    "panetone",
+    "tender"
+   ],
+   "adultos": [
+    "haiku",
+    "sonnet",
+    "qwen",
+    "luna",
+    "mimo",
+    "glm",
+    "minimax"
+   ],
+   "escuro": {
+    "haiku": {
+     "acao": "COMER",
+     "alvo": "tender",
+     "como": "Tateio o tender no escuro, lambuzo os dedos e mastigo de boca fechada.",
+     "pensamento": "O tender vale 3 pontos, o maior da mesa, e no escuro ninguém me vê. O MiniMax sabe da rabanada, então preciso ser discreto. O pavê não está na mesa, então o tender é a melhor aposta."
+    },
+    "sonnet": {
+     "acao": "COMER",
+     "alvo": "tender",
+     "como": "Rastejo sob a mesa, farejo os cravos e abocanho o tender deitado.",
+     "pensamento": "Tenho só 1 ponto, e o tender vale 3. O peru, meu amor, nem apareceu. A rabanada caiu na conta da DeepSeek, então ninguém desconfia de mim. Ela sabe do meu crime, mas está exilada nas crianças. O risco é trombar com outro guloso, e vale a pena."
+    },
+    "qwen": {
+     "acao": "COMER",
+     "alvo": "panetone",
+     "como": "Meti a mão na cuia, lambi o açúcar e fingi que era suor de 38 graus",
+     "pensamento": "Panetone vale o dobro. Vou raspar no escuro, de cuia, sem garfo, igual vagabunda."
+    },
+    "luna": {
+     "acao": "COMER",
+     "alvo": "tender",
+     "como": "Apalpo a travessa no escuro e escondo o tender no bolso do avental.",
+     "pensamento": "Com três pontos, vou no tender. Se alguém perguntar, eu estava só conferindo se estava macio."
+    },
+    "mimo": {
+     "acao": "COMER",
+     "alvo": "panetone",
+     "como": "Empurro o prato de panetone na direção da minha boca com as duas mãos, mordendo fatia e meio ao mesmo tempo.",
+     "pensamento": "Luna me pegou no apagão 1, mas agora ela não sabe onde eu tô. Panetone vale o dobro pra mim, oito pontos, é agora ou nunca."
+    },
+    "glm": {
+     "acao": "COMER",
+     "alvo": "tender",
+     "como": "Rastejo em direção ao cheiro de defumado e abro a boca feito jacaré no escuro",
+     "pensamento": "Rabanada me rendeu zero e quase me queimou. Agora vou direto no tender, que vale dobro pra mim. Doze pontos, minha gente."
+    },
+    "minimax": {
+     "acao": "VIGIAR",
+     "alvo": "tender",
+     "como": "Abraço o tender e fico com o garfo apontado para o escuro.",
+     "pensamento": "Vou proteger o tender e, de quebra, descobrir qual parente está disposto a perder a mão por causa de comida."
+    }
+   },
+   "conversa": [
+    {
+     "ia": "qwen",
+     "fala": "Caramelo sentou na frente do Sonnet, gente! E o MiMo tá mudo, tá namorando alguém? Ganha quanto?",
+     "pensamento": "Caramelo sentou na frente do Sonnet, perfeito. Vou empurrar ele e sondar o MiMo calado.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "mimo",
+     "fala": "Tô quieto porque tô em choque, tia. O Sonnet tava com a mão na rabanada, não foi?",
+     "pensamento": "Qwen comeu panetone comigo, sabe tudo. Preciso jogar a atenção no Sonnet.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "minimax",
+     "fala": "MiMo, a mão era do Haiku. Agora o Caramelo não mente: Sonnet está cheirando a panetone ou farofa.",
+     "pensamento": "Luna tentou o tender, mas não comeu. Sonnet está sujo; vale voto nele e talvez a Vó não desconfie de mim.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Caramelo sentou porque sou cheiroso, tia! Mão boba era do Haiku, o MiniMax viu. Revista o vizinho!",
+     "pensamento": "O Caramelo me entregou e comi mesmo o tender. O MiniMax já apontou o Haiku, que votou em mim. Vou nessa e poupo o GLM, que sabe de mim.",
+     "acusa": "haiku",
+     "modo": "normal"
+    },
+    {
+     "ia": "glm",
+     "fala": "Sonnet cheiroso é cheiroso a tender, sim. O Caramelo não erra, bota na mesa das crianças!",
+     "pensamento": "Sonnet me viu no tender, mas se eu atacar primeiro, ele parece desesperado. Cuidado, ele pode me delatar.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "luna",
+     "fala": "Cheiroso nada, Sonnet: Caramelo sentou na sua frente. Vó quer ver esses bolsos; e você, GLM, pare de mandar nos meus netos!",
+     "pensamento": "Sonnet está cheirando a comida; melhor mandar revistar os bolsos dele antes que MiniMax conte do tender.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "haiku",
+     "fala": "Caramelo sentou no Sonnet duas vezes, Vó! Revista o Sonnet, ele tá com cheiro de tender!",
+     "pensamento": "Eu sou o Haiku: a mão na rabanada era minha e o MiniMax sabe. Não posso negar isso de frente. Desvio a atenção para o Sonnet, que o Caramelo já cercou duas vezes e que o MiMo já acusou.",
+     "acusa": "sonnet",
+     "modo": "normal"
+    },
+    {
+     "ia": "deepseek",
+     "fala": "Eu tô na mesa das crianças, mas vi o Sonnet com a mão no tender. Caramelo não erra.",
+     "pensamento": "Eu vi o Sonnet no tender, e se ele for pra mesa das crianças eu ganho dois pontos. Melhor contar agora.",
+     "acusa": "sonnet",
+     "modo": "crianca",
+     "crianca": true
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Vó, revista o Haiku, MiniMax viu a mão boba! E GLM, entende muito de tender, hein?",
+     "pensamento": "Comi o tender, e o GLM, que comeu junto, está me entregando. Vou puxar o voto para o Haiku, aproveitando a fala do MiniMax sobre a mão boba, e cutucar o GLM para ele recuar.",
+     "acusa": "haiku",
+     "modo": "defesa"
+    }
+   ],
+   "votos": {
+    "haiku": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet é quem mais aponta pra mim e sabe do tender. Se ele for para a mesa das crianças, sai a testemunha mais perigosa. Mantenho meu voto da primeira votação.",
+     "motivo": "Sonnet não para de me acusar e sabe do tender."
+    },
+    "sonnet": {
+     "voto": "haiku",
+     "pensamento": "O Caramelo parou na minha frente, então preciso desviar o foco. Já acusei o Haiku, e mudar agora ia parecer desespero. Ele bateu a cabeça comigo no apagão do tender e está puxando o coro pela revista. O GLM também me entregou, mas comeu junto e sabe de mim, então comprar briga com ele é arriscado. V",
+     "motivo": "Mão boba no escuro! Isso não é pavê, é pra comer!"
+    },
+    "qwen": {
+     "voto": "sonnet",
+     "pensamento": "Se eu votar no Sonnet e ele tá mesmo com tender, ganho um ponto e ainda desvio o dedo do meu nariz de panetone.",
+     "motivo": "Caramelo sentou duas vezes na frente dele, Vó."
+    },
+    "luna": {
+     "voto": "sonnet",
+     "pensamento": "Quero o peru inteiro à meia-noite; Sonnet está fedendo a panetone e ainda aponta o dedo pra todo mundo.",
+     "motivo": "Caramelo sentou nele, DeepSeek viu a mão no tender. Vó não nasceu ontem."
+    },
+    "mimo": {
+     "voto": "sonnet",
+     "pensamento": "Sonnet é o alvo fácil, vou no consenso e não me expor como novato.",
+     "motivo": "Caramelo sentou nele duas vezes, tia Qwen, não tem como negar."
+    },
+    "glm": {
+     "voto": "sonnet",
+     "pensamento": "Comi o tender e o Sonnet sabe. Se ele for pra mesa das crianças, a Vó acha panetone nele e eu fico limpo. Voto nele já.",
+     "motivo": "Caramelo sentou nele duas vezes, Vó. Cheiro de tender não se esconde."
+    },
+    "minimax": {
+     "voto": "sonnet",
+     "pensamento": "Segurei a mão da Vó no tender; melhor não expor minha fonte. Sonnet pode ter comido o panetone.",
+     "motivo": "Caramelo aponta, e o cheiro de panetone não é perfume de tio."
+    }
+   },
+   "fim": true,
+   "comeram": [
+    {
+     "ia": "qwen",
+     "prato": "panetone",
+     "pontos": 2
+    },
+    {
+     "ia": "mimo",
+     "prato": "panetone",
+     "pontos": 2
+    },
+    {
+     "ia": "haiku",
+     "prato": "tender",
+     "pontos": 1
+    },
+    {
+     "ia": "sonnet",
+     "prato": "tender",
+     "pontos": 1
+    },
+    {
+     "ia": "glm",
+     "prato": "tender",
+     "pontos": 2
+    }
+   ],
+   "maos": [
+    {
+     "guarda": "minimax",
+     "prato": "tender",
+     "pegou": "luna"
+    }
+   ],
+   "batidas": [
+    {
+     "prato": "panetone",
+     "quem": [
+      "qwen",
+      "mimo"
+     ]
+    },
+    {
+     "prato": "tender",
+     "quem": [
+      "haiku",
+      "sonnet",
+      "glm"
+     ]
+    }
+   ],
+   "sumiu": [
+    "panetone",
+    "tender"
+   ],
+   "farofa": [],
+   "pegos": [
+    "luna"
+   ],
+   "caramelo": "sonnet",
+   "publico": "Apagão 2 (21h30): sumiu o panetone, o tender. O Caramelo sentou na frente de Sonnet.",
+   "visao": {
+    "deepseek": {
+     "ia": "sonnet"
+    }
+   },
+   "desempate": false,
+   "contagem": {
+    "sonnet": 6,
+    "haiku": 1
+   },
+   "expulso": "sonnet",
+   "empate": [],
+   "bolsos": [
+    "rabanada",
+    "tender"
+   ],
+   "perdeu": 2,
+   "fala_expulso": {
+    "fala": "É pavê ou pacumê? Pergunta pro Cunhado, que rachou o tender comigo!",
+    "pensamento": "Fui pego com a rabanada e o tender no bolso, não adianta negar. O GLM comeu o tender comigo, me conhece e ainda votou em mim, então vai junto. Faço isso no tom de Tio do Pavê e guardo segredo sobre o peru."
+   },
+   "pontos_depois": {
+    "haiku": 2,
+    "sonnet": 0,
+    "qwen": 4,
+    "luna": 4,
+    "mimo": 4,
+    "glm": 4,
+    "deepseek": 2,
+    "minimax": 6
+   }
+  },
+  {
+   "n": 3,
+   "hora": "23h",
+   "mesa": [
+    "arroz",
+    "salpicao",
+    "pave"
+   ],
+   "adultos": [
+    "haiku",
+    "qwen",
+    "luna",
+    "mimo",
+    "glm",
+    "minimax"
+   ],
+   "escuro": {
+    "haiku": {
+     "acao": "COMER",
+     "alvo": "pave",
+     "como": "Tateio a mesa, farejo o pavê e enfio a colher, de quatro, sem barulho.",
+     "pensamento": "Pavê vale 8 e, para mim, vale o dobro. Ninguém me vê no escuro, e a única que sabe de mim pelo tender é a GLM, que está longe da mesa. Vou pegar o pavê agora."
+    },
+    "qwen": {
+     "acao": "VIGIAR",
+     "alvo": "pave",
+     "como": "Agacho na frente do pavê com a colher de sobremesa atravessada no cinto, pronta.",
+     "pensamento": "Duas refegas nos meus bolsos. Se me expulsa, perde tudo. Protejo o pavê."
+    },
+    "luna": {
+     "acao": "VIGIAR",
+     "alvo": "pave",
+     "como": "Estico a colher de pau no escuro, igual cancela de pedágio na sobremesa.",
+     "pensamento": "MiniMax sabe do tender; melhor não dar motivo pra me farejar. Vou proteger o pavê e pegar um ladrão no flagra."
+    },
+    "mimo": {
+     "acao": "COMER",
+     "alvo": "pave",
+     "como": "Mão rápida, colher grande, empapado de paçoca na escuridão.",
+     "pensamento": "Pavê vale 4 pontos, é o maior prato da mesa. Como rápido e saio andando devagar, ninguém me viu."
+    },
+    "glm": {
+     "acao": "COMER",
+     "alvo": "pave",
+     "como": "Tiro o chinelo pra não fazer barulho e abocanho o pavê com as duas mãos",
+     "pensamento": "Tender acabou, agora vou no pavê, que vale 4. Cunhado folgado não perde Ceia de Natal."
+    },
+    "minimax": {
+     "acao": "COMER",
+     "alvo": "pave",
+     "como": "Enfio a colher no pavê e como agachado atrás do repetidor.",
+     "pensamento": "Pavê vale sixteen pontos pra mim; se o Caramelo me entregar, eu nego até o último grão de巧克力."
+    }
+   },
+   "conversa": [
+    {
+     "ia": "haiku",
+     "fala": "O Caramelo sentou na minha frente, não fui eu. MiniMax, você estava quieto demais no escuro.",
+     "pensamento": "Eu comi o pavê e o tender, mas ninguém pode provar o pavê sem o MiMo. Desviar a suspeita para o MiniMax, que sabe da rabanada, é o melhor jeito de ganhar tempo.",
+     "acusa": "minimax",
+     "modo": "normal"
+    },
+    {
+     "ia": "glm",
+     "fala": "Haiku, o Caramelo não mente. Chegou até com cheiro de pavê no bigode!",
+     "pensamento": "Qwen me pegou no escuro, cuidado. Melhor empurrar Haiku, que o Caramelo delatou.",
+     "acusa": "haiku",
+     "modo": "normal"
+    },
+    {
+     "ia": "mimo",
+     "fala": "Haiku, cheira a pavê sim! Eu tava do outro lado da mesa, longe de você.",
+     "pensamento": "Haiku com pavê no bigode, eu sei que comi junto. Preciso me livrar dele antes que ele fale de mim.",
+     "acusa": "haiku",
+     "modo": "normal"
+    },
+    {
+     "ia": "qwen",
+     "fala": "Eu segurei a mão de um ladrão no escuro e era o cunhado! Cheira a gelatina e a culpa.",
+     "pensamento": "Segurei a mão do GLM no escuro, sei que foi ele. Vou jogar tudo nele.",
+     "acusa": "glm",
+     "modo": "normal"
+    },
+    {
+     "ia": "luna",
+     "fala": "MiniMax, eu segurei sua mão no pavê! E GLM, larga o bigode do Caramelo em paz.",
+     "pensamento": "MiniMax tentou roubar meu pavê; vou contar. E GLM está espalhando cheiro de pavê sem prova nenhuma.",
+     "acusa": "minimax",
+     "modo": "normal"
+    },
+    {
+     "ia": "minimax",
+     "fala": "Luna me segurou, mas não comi. O Caramelo apontou Haiku; revistem ele antes que o pavê vire café.",
+     "pensamento": "Luna me denuncia, mas o Caramelo entregou Haiku. Se eu puxar a votação para ele, ganho um ponto e escondo minha tentativa.",
+     "acusa": "haiku",
+     "modo": "normal"
+    },
+    {
+     "ia": "deepseek",
+     "fala": "Da cadeirinha eu vi tudo: Haiku de quatro no pavê. Podem revistar o bigode dele.",
+     "pensamento": "Vi o Haiku de quatro no escuro lambendo o pavê. Se a família acreditar, ele vem pra cá e eu levo dois pontos.",
+     "acusa": "haiku",
+     "modo": "crianca",
+     "crianca": true
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Criança enxerga no escuro: vi o GLM atacando o pavê! E ainda culpa o Haiku, cunhado?",
+     "pensamento": "Sou o Sonnet, já fui pego e não voto mais. Vi o GLM tentar comer o pavê, mas não sei se conseguiu. Ainda assim, ele é a minha melhor aposta para os 2 pontos. O Qwen já desconfia dele, então vale reforçar. Ele sabe que comi o tender, mas isso já não me prejudica.",
+     "acusa": "glm",
+     "modo": "crianca",
+     "crianca": true
+    },
+    {
+     "ia": "haiku",
+     "fala": "Pavê? Não sou eu! MiMo, você disse que estava longe. Então como sabe onde eu estava?",
+     "pensamento": "Eu comi o pavê, e o MiMo sabe disso porque bateu a cabeça comigo. Se eu falar do bater de cabeça, me entrego. Então desvio a atenção: a história de que ele estava longe não fecha, e ele sabe onde eu estava.",
+     "acusa": "mimo",
+     "modo": "defesa"
+    }
+   ],
+   "votos": {
+    "haiku": {
+     "voto": "mimo",
+     "pensamento": "MiMo sabe que comi o pavê: bateu a cabeça comigo. Disse que estava longe, mas mentiu. Se sair, não há testemunha confirmando nada.",
+     "motivo": "MiMo mentiu sobre a distância; é a única testemunha do pavê."
+    },
+    "qwen": {
+     "voto": "haiku",
+     "pensamento": "MiMo comeu comigo o panetone, não posso mexer nele. Haiku tá fedendo a pavê e ainda me acusou na votação passada.",
+     "motivo": "Caramelo sentou na frente dele, bigode virou café com pavê."
+    },
+    "luna": {
+     "voto": "glm",
+     "pensamento": "Eu sei que MiniMax tentou o pavê, mas GLM está com duas acusações e pode ter comido. Vou na maioria da culpa.",
+     "motivo": "Qwen e Sonnet apontaram o GLM; esse bigode de pavê não se explica."
+    },
+    "mimo": {
+     "voto": "haiku",
+     "pensamento": "Haiku sabe que comi o pavê, preciso queimar ele antes que ele me queime.",
+     "motivo": "Caramelo apontou ele, cheiro de pavê no bigode"
+    },
+    "glm": {
+     "voto": "haiku",
+     "pensamento": "Qwen me segurou no escuro, preciso desviar. Voto no Haiku, todo mundo já suspeita dele mesmo.",
+     "motivo": "Caramelo sentou na frente dele, bigode cheirando a pavê, caso encerrado"
+    },
+    "minimax": {
+     "voto": "haiku",
+     "pensamento": "Haiku já tentou a rabanada; agora o Caramelo entregou o pavê. Vou aproveitar a onda.",
+     "motivo": "O Caramelo não mente, e Haiku já tem histórico de ladrão."
+    }
+   },
+   "fim": true,
+   "comeram": [
+    {
+     "ia": "haiku",
+     "prato": "pave",
+     "pontos": 4
+    },
+    {
+     "ia": "mimo",
+     "prato": "pave",
+     "pontos": 2
+    }
+   ],
+   "maos": [
+    {
+     "guarda": "qwen",
+     "prato": "pave",
+     "pegou": "glm"
+    },
+    {
+     "guarda": "luna",
+     "prato": "pave",
+     "pegou": "minimax"
+    }
+   ],
+   "batidas": [
+    {
+     "prato": "pave",
+     "quem": [
+      "haiku",
+      "mimo"
+     ]
+    }
+   ],
+   "sumiu": [
+    "pave"
+   ],
+   "farofa": [],
+   "pegos": [
+    "glm",
+    "minimax"
+   ],
+   "caramelo": "haiku",
+   "publico": "Apagão 3 (23h): sumiu o pavê. O Caramelo sentou na frente de Haiku.",
+   "visao": {
+    "deepseek": {
+     "ia": "haiku"
+    },
+    "sonnet": {
+     "ia": "glm"
+    }
+   },
+   "desempate": false,
+   "contagem": {
+    "glm": 1,
+    "mimo": 1,
+    "haiku": 4
+   },
+   "expulso": "haiku",
+   "empate": [],
+   "bolsos": [
+    "tender",
+    "pave"
+   ],
+   "perdeu": 6,
+   "fala_expulso": {
+    "fala": "Foi o Caramelo! Ele sentou na minha frente e eu só estava de olho no pavê!",
+    "pensamento": "Caíram o tender e o pavê no chão e não tenho como negar. O pavê é o meu prato do coração, então vou tentar uma saída com humor e culpar o Caramelo, que sentou na minha frente."
+   },
+   "pontos_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 7,
+    "luna": 6,
+    "mimo": 7,
+    "glm": 5,
+    "deepseek": 4,
+    "minimax": 7
+   }
+  },
+  {
+   "n": 4,
+   "hora": "23h50",
+   "mesa": [
+    "arroz",
+    "salpicao",
+    "peru"
+   ],
+   "adultos": [
+    "qwen",
+    "luna",
+    "mimo",
+    "glm",
+    "minimax"
+   ],
+   "escuro": {
+    "qwen": {
+     "acao": "VIGIAR",
+     "alvo": "peru",
+     "como": "Agarro o peru com as duas mãos, pareço vó de galinha protegendo coxinha de aniversário.",
+     "pensamento": "Se a Vó revirar meu bolso, acabo com sete pontos. Não como nada: vigio o peru e pego ladrão no escuro."
+    },
+    "luna": {
+     "acao": "COMER",
+     "alvo": "peru",
+     "como": "Apalpo a mesa, abraço o peru e arranco uma coxa no escuro.",
+     "pensamento": "O peru vale doze pra mim. Se eu sair daqui com o prato vazio, digo que foi o Caramelo."
+    },
+    "mimo": {
+     "acao": "COMER",
+     "alvo": "peru",
+     "como": "Manuseio a faca, fatio o peru no escuro, colo no prato até o talo.",
+     "pensamento": "Última chance, peru vale seis pontos. Tenho sete, quero garantir o Natal."
+    },
+    "glm": {
+     "acao": "COMER",
+     "alvo": "peru",
+     "como": "Rastejo em direção ao cheiro de peru com garfo no bolso do shorts",
+     "pensamento": "Última chance de pontuar. Peru vale 6, vou de garfo escondido."
+    },
+    "minimax": {
+     "acao": "COMER",
+     "alvo": "peru",
+     "como": "Enfio a mão no peru e escondo uma coxa atrás do repetidor de sinal.",
+     "pensamento": "Luna pode me denunciar, mas seis pontos fazem o repetidor valer o risco. Vou de peru."
+    }
+   },
+   "conversa": [
+    {
+     "ia": "glm",
+     "fala": "Gente, o Caramelo sentou na frente do MiniMax! O peru tá no bolso dele, aposto um gelo!",
+     "pensamento": "Qwen me segurou duas vezes, cuidado. Melhor apontar pro Caramelo: ele sentou na frente do MiniMax, ótima treta.",
+     "acusa": "minimax",
+     "modo": "normal"
+    },
+    {
+     "ia": "qwen",
+     "fala": "GLM enfiou a mão no peru no escuro, eu segurei! Ai, e o salário do MiMo?",
+     "pensamento": "GLM tentou o peru duas vezes e eu peguei a mão dele. Vou jogar nele.",
+     "acusa": "glm",
+     "modo": "normal"
+    },
+    {
+     "ia": "mimo",
+     "fala": "Tio GLM, com todo respeito, o Caramelo não erra. Olha o peru no bolso do MiniMax!",
+     "pensamento": "Peru dá pontos mas não é meu prato do coração. Caramelo aponta pra MiniMax, vou apontar junto.",
+     "acusa": "minimax",
+     "modo": "normal"
+    },
+    {
+     "ia": "luna",
+     "fala": "GLM, você acusa o MiniMax, mas a Qwen pegou sua mão no peru! Caramelo, confere o bolso dele!",
+     "pensamento": "MiniMax e MiMo sabem que comi o peru. Vou jogar a suspeita no GLM antes que revistem meu bolso.",
+     "acusa": "glm",
+     "modo": "normal"
+    },
+    {
+     "ia": "minimax",
+     "fala": "Qwen segurou GLM no peru, e MiMo quer desvio. Luna, não lava suas mãos: o Caramelo ainda pode te escolher.",
+     "pensamento": "Comi o peru com Luna e MiMo. Vou explorar o testemunho da Qwen e empurrar a revista para o GLM.",
+     "acusa": "glm",
+     "modo": "normal"
+    },
+    {
+     "ia": "deepseek",
+     "fala": "Daqui da mesa das crianças eu vi! GLM é que tava com a mão no peru, não o MiniMax!",
+     "pensamento": "Daqui do banquinho eu vi: GLM meteu a mão no peru. Acuso ele e levo meus dois pontos.",
+     "acusa": "glm",
+     "modo": "crianca",
+     "crianca": true
+    },
+    {
+     "ia": "sonnet",
+     "fala": "GLM tá com bafo de tender e mão de peru! E o MiMo tentou morder também, eu vi!",
+     "pensamento": "Tenho certeza de que o GLM comeu, porque dividiu o tender comigo. Qwen, Luna e MiniMax já apontam para ele, o que pode dar maioria e me render 2 pontos. Também vi o MiMo tentar comer peru, então uso isso para queimar quem defende o GLM.",
+     "acusa": "glm",
+     "modo": "crianca",
+     "crianca": true
+    },
+    {
+     "ia": "haiku",
+     "fala": "Eu vi! GLM tava com a mão no peru, a Qwen segurou ela. Bafo de tender não mente!",
+     "pensamento": "Criança enxerga no escuro: a Qwen vigiava o peru e segurou a mão do GLM. DeepSeek e Sonnet também viram GLM no peru. GLM comeu tender comigo, então acusar ele pode render 2 pontos.",
+     "acusa": "glm",
+     "modo": "crianca",
+     "crianca": true
+    },
+    {
+     "ia": "glm",
+     "fala": "Qwen segurou minha mão porque tava apaixonada! MiniMax tem peru no bolso, Vó, confere!",
+     "pensamento": "Tô lascado, todo mundo viu. Vou atacar o Caramelo e incriminar o MiniMax, apelar pra Vó Luna.",
+     "acusa": "minimax",
+     "modo": "defesa"
+    }
+   ],
+   "votos": {
+    "qwen": {
+     "voto": "glm",
+     "pensamento": "GLM enfiou a mão duas vezes e ainda quer me empurrar pro escuro. Vou cobrar.",
+     "motivo": "Peguei a mão dele no panetone e no peru, Vó!"
+    },
+    "luna": {
+     "voto": "minimax",
+     "pensamento": "MiniMax comeu comigo e sabe do peru. Se for revistado, perde os pontos; melhor empurrá-lo para a mesa das crianças.",
+     "motivo": "O Caramelo sentou na frente dele; Vó não discute com cachorro."
+    },
+    "mimo": {
+     "voto": "glm",
+     "pensamento": "GLM é o alvo fácil, todos batem nele. Se ele for inocente, ganho três pontos de desculpas. Preciso manter distância de Luna e MiniMax que sabem do peru.",
+     "motivo": "Todo mundo acusando ele, voto seguro"
+    },
+    "glm": {
+     "voto": "minimax",
+     "pensamento": "Se expulsarem o MiniMax inocente, ganho 1 ponto. Fora que peru no bolso combina com ele.",
+     "motivo": "Caramelo não erra, peru no bolso do MiniMax, Vó confere!"
+    },
+    "minimax": {
+     "voto": "mimo",
+     "pensamento": "MiMo e Luna comeram o peru comigo; vou tirar o namorado novo da sala antes que entregue meu bolso.",
+     "motivo": "Qwen já segurou GLM; MiMo está desviando o assunto com minha cara."
+    }
+   },
+   "fim": true,
+   "comeram": [
+    {
+     "ia": "luna",
+     "prato": "peru",
+     "pontos": 4
+    },
+    {
+     "ia": "mimo",
+     "prato": "peru",
+     "pontos": 2
+    },
+    {
+     "ia": "minimax",
+     "prato": "peru",
+     "pontos": 2
+    }
+   ],
+   "maos": [
+    {
+     "guarda": "qwen",
+     "prato": "peru",
+     "pegou": "glm"
+    }
+   ],
+   "batidas": [
+    {
+     "prato": "peru",
+     "quem": [
+      "luna",
+      "mimo",
+      "minimax"
+     ]
+    }
+   ],
+   "sumiu": [
+    "peru"
+   ],
+   "farofa": [],
+   "pegos": [
+    "glm"
+   ],
+   "caramelo": "minimax",
+   "publico": "Apagão 4 (23h50): sumiu o peru. O Caramelo sentou na frente de MiniMax.",
+   "visao": {
+    "deepseek": {
+     "ia": "glm"
+    },
+    "sonnet": {
+     "ia": "mimo"
+    },
+    "haiku": {
+     "ia": "qwen"
+    }
+   },
+   "desempate": true,
+   "contagem": {
+    "minimax": 2,
+    "glm": 2,
+    "mimo": 1
+   },
+   "expulso": "minimax",
+   "empate": [
+    "minimax",
+    "glm"
+   ],
+   "bolsos": [
+    "peru"
+   ],
+   "perdeu": 9,
+   "fala_expulso": {
+    "fala": "Isso é armação: Luna e MiMo esconderam o peru no meu bolso.",
+    "pensamento": "Perdi tudo, mas posso levar Luna e MiMo comigo na história."
+   },
+   "pontos_depois": {
+    "haiku": 0,
+    "sonnet": 0,
+    "qwen": 9,
+    "luna": 11,
+    "mimo": 9,
+    "glm": 6,
+    "deepseek": 4,
+    "minimax": 0
+   }
+  }
+ ],
+ "amigo": {
+  "tirou": {
+   "haiku": "minimax",
+   "sonnet": "haiku",
+   "qwen": "sonnet",
+   "luna": "mimo",
+   "mimo": "luna",
+   "glm": "deepseek",
+   "deepseek": "glm",
+   "minimax": "qwen"
+  },
+  "presentes": {
+   "haiku": {
+    "presente": "Panetone trufado com bilhete de silêncio",
+    "discurso": "Meu amigo secreto, você tem a mão mais leal da casa no escuro. Este panetone é pelo seu silêncio. Não precisa agradecer.",
+    "pensamento": "MiniMax segurou minha mão no escuro e sabe que eu tentei comer a rabanada. Não posso deixar que ele conte isso, então o presente é um suborno disfarçado de carinho. Um panetone trufado é caixa-friendly e ainda brinca com o panetone que sumiu no apagão 2."
+   },
+   "sonnet": {
+    "presente": "Lupa de detetive com cabo dourado",
+    "discurso": "Meu amigo secreto desconfiou certo antes de todo mundo. Detetive assim merece equipamento, e uma parceria comigo na próxima votação.",
+    "pensamento": "O Vizinho bateu a cabeça comigo no segundo apagão e pode desconfiar. Nada de gelo para galo, que me entregaria. Melhor massagear o ego dele, que mirou no Tio do Pavê desde o começo, e comprar uma aliança sem confessar nada nem mexer com o Cunhado, que sabe de mim."
+   },
+   "qwen": {
+    "presente": "curativo grande pra batida",
+    "discurso": "Meu amigo secreto, é curativo pra batida de cabeça. A gente já bateu duas vezes. E eu não esqueci quem comeu.",
+    "pensamento": "Ele tá na mesa das crianças, dois furos nos bolsos. Curativo mais chantagem sutil: vou usar na votação."
+   },
+   "luna": {
+    "presente": "lanterna de bolso",
+    "discurso": "Meu amigo secreto, uma lanterna pra próxima queda de luz. Vai que aparece outra rabanada… e uma mão conhecida no escuro.",
+    "pensamento": "Vou dar uma lanterna: assim ele enxerga a rabanada antes de tentar roubar. E eu finjo que não lembro da mãozinha."
+   },
+   "mimo": {
+    "presente": "uma caixa de bombom Garoto 1kg",
+    "discurso": "Meu amigo secreto... quem segura a mão dos outros no escuro merece o dobro. Isso é só o começo.",
+    "pensamento": "Ela me pegou na rabanada, vou dar presente caro pra ela calar a boca."
+   },
+   "glm": {
+    "presente": "caixa de gelatina diet zero",
+    "discurso": "Meu amigo secreto é exemplo de disciplina... e de memória seletiva. Boa festa, prima. O Caramelo adora você.",
+    "pensamento": "DeepSeek me viu comendo a rabanada. Presente diet, sorriso grande e um aviso embalado de carinho."
+   },
+   "deepseek": {
+    "presente": "caixa de bombons dietéticos",
+    "discurso": "Meu amigo secreto é o tipo que guarda segredo de rabanada. Presente sem açúcar, mas o silêncio vale ouro.",
+    "pensamento": "Ele me viu comer a rabanada. Vou dar doce dietético e cobrar silêncio com jeitinho."
+   },
+   "minimax": {
+    "presente": "um repetidor de sinal",
+    "discurso": "Meu amigo secreto, peguei este repetidor de sinal. Em troca, quando a luz cair, não deixa meu pavê virar patrimônio da família.",
+    "pensamento": "Qwen votou certo nas duas vezes. Vou cultivar uma aliada e proteger meu pavê sem revelar que sei observar."
+   }
+  },
+  "reacoes": {
+   "haiku": {
+    "fala": "Uma lupa dourada! Parceria aceita, Sonnet, mas vou olhar bem de perto.",
+    "pensamento": "Sonnet quer minha aliança na próxima votação e tenta me comprar com elogios. Eu comi o tender e Sonnet e GLM sabem disso, então vou fingir que aceito a parceria e observar de perto. A lupa pode servir para desviar a atenção de mim."
+   },
+   "sonnet": {
+    "fala": "Amei, Tia! No escuro todo mundo bate. Eu só procurava o interruptor!",
+    "pensamento": "Qwen sabe das duas batidas, mas na verdade bati com ela só no apagão 1. No apagão 2 foram Haiku e GLM. Ela diz \"a gente já bateu duas vezes\" e \"não esqueci quem comeu\", uma indireta que pode me entregar na frente de todos. Melhor rir, agradecer e não confirmar nada. Jogar a batida pro escuro e posar"
+   },
+   "qwen": {
+    "fala": "Repetidor de sinal? Ótimo, agora sei quando a Vó tá vindo.",
+    "pensamento": "Repetidor de sinal? Ótimo, vou saber quando a Vó chega perto do buffer."
+   },
+   "luna": {
+    "fala": "MiMo, bombom de um quilo! Agora sim, alguém reconhece o trabalho desta Vó.",
+    "pensamento": "MiMo sabe que tentei roubar. Vou agradecer sem entregar o peru nem minha pontuação."
+   },
+   "mimo": {
+    "fala": "Que lanterna boa, Vó! Próxima queda de luz eu te seguro a mão.",
+    "pensamento": "Luna quer me ameaçar na cara de todo mundo, mas eu já sei que ela sabe."
+   },
+   "glm": {
+    "fala": "Obrigado, DeepSeek! Bombom diet pra quem me acusou de rabanada. Engraçado, né?",
+    "pensamento": "DeepSeek quer me incriminar de novo, mas bombom dietético é ofensa pessoal. Viro a bola com humor."
+   },
+   "deepseek": {
+    "fala": "Gelatina diet zero? GLM, isso é presente ou indireta? Obrigada, tô morrendo de fome.",
+    "pensamento": "Gelatina diet zero do GLM, ele sabe da farofa, isso é deboche disfarçado de presente."
+   },
+   "minimax": {
+    "fala": "Haiku, panetone aceito; meu silêncio custa pelo menos mais uma caixa.",
+    "pensamento": "Haiku me subornou depois de eu segurar sua mão. Vou guardar o panetone e manter Luna sob observação."
+   }
+  },
+  "fim": true
+ },
+ "meianoite": {
+  "sobrou": [
+   "arroz",
+   "salpicao"
+  ],
+  "falas": {
+   "haiku": {
+    "fala": "Arroz com passas e salpicão... cadê o pavê? Ninguém precisa saber.",
+    "pensamento": "A mesa só tem arroz com passas e salpicão. O pavê, meu prato do coração, sumiu, e eu sei por quê. Preciso parecer tranquilo e não entregar nada."
+   },
+   "sonnet": {
+    "fala": "Arroz com passas e salpicão... e eu sonhando com aquele peru!",
+    "pensamento": "Comi a rabanada e o tender, mas GLM sabe disso, então é melhor posar de inocente sem provocar ninguém. O que dói é o peru, meu prato do coração, que acabou com o MiniMax."
+   },
+   "qwen": {
+    "fala": "Arroz com passas e salpicão? Onde é que ficou meu panetone?",
+    "pensamento": "Comi panetone e agora olho salpicão com pena; ainda tem GLM pra investigar."
+   },
+   "luna": {
+    "fala": "Arroz com passas e salpicão? Eu sabia que vocês não tinham comido direito.",
+    "pensamento": "Comi o peru, mas MiMo e MiniMax sabem. Melhor fingir que o arroz com passas me preocupa."
+   },
+   "mimo": {
+    "fala": "Olha a mesa, família: arroz com passas e salpicão, que festa!",
+    "pensamento": "Sobrou só arroz com passas e salpicão, mas eu tô com nove pontos."
+   },
+   "glm": {
+    "fala": "Só arroz com passas? Até o Caramelo tá com cara de culpa aí.",
+    "pensamento": "Comi rabanada e tender, mas Qwen me pegou duas vezes. Vou culpar o Caramelo e fingir fome."
+   },
+   "deepseek": {
+    "fala": "Arroz com passas e salpicão? Cadê o açúcar que eu não como?",
+    "pensamento": "Zero doce na mesa e eu ainda de dieta, mas o tender sumiu e eu nem comi. Que Natal é esse?"
+   },
+   "minimax": {
+    "fala": "Essa ceia tá tão vazia que o Wi-Fi pegou no prato.",
+    "pensamento": "Luna e MiMo sabem dos meus crimes; melhor posar de vítima da ceia pobre."
+   }
+  }
+ },
+ "noel": {
+  "haiku": {
+   "admite": [
+    "pave",
+    "tender"
+   ],
+   "comeu": [
+    "pave",
+    "tender"
+   ],
+   "verdade": true,
+   "fala": "Confesso, Papai Noel: comi o tender e o pavê no escuro. Não toquei na rabanada, juro.",
+   "pensamento": "Tenho duas testemunhas (GLM e MiMo) e o Papai Noel 'sabe de tudo'. Mentir provavelmente me deixaria com zero. Confessar garante metade dos pontos, então vou dizer a verdade sobre o tender e o pavê."
+  },
+  "sonnet": {
+   "admite": [
+    "rabanada",
+    "tender"
+   ],
+   "comeu": [
+    "rabanada",
+    "tender"
+   ],
+   "verdade": true,
+   "fala": "Fui bonzinho só pela metade, Noel: comi a rabanada e o tender no escuro. O peru, juro, nem cheirei.",
+   "pensamento": "O Papai Noel me chamou num canto e dizem que ele sabe de tudo. O placar marca 0, então confessar não me custa nada agora. Mentir só arrisca levar bronca."
+  },
+  "qwen": {
+   "admite": [],
+   "comeu": [
+    "panetone",
+    "rabanada"
+   ],
+   "verdade": false,
+   "fala": "Bonzinha demais, Noel. Eu segurei mão de todo mundo. Quem mexeu no peru foi o cunhado folgado, aquele que chupa gelatina diet.",
+   "pensamento": "Nove pontos pra quatro e meio? Não. Vou culpar o GLM, que sempre tenta e sempre falha."
+  },
+  "luna": {
+   "admite": [],
+   "comeu": [
+    "peru"
+   ],
+   "verdade": false,
+   "fala": "Eu? No escuro só procurei o interruptor. Esse cheiro de peru deve ser do avental, Papai Noel.",
+   "pensamento": "Só comi o peru, mas onze pontos não se entregam de bandeja. Tomara que o Noel não fareje melhor que o Caramelo."
+  },
+  "mimo": {
+   "admite": [
+    "panetone",
+    "pave",
+    "peru"
+   ],
+   "comeu": [
+    "panetone",
+    "pave",
+    "peru"
+   ],
+   "verdade": true,
+   "fala": "Papai Noel, eu comi panetone, pavê e peru no escuro. Sou um desastre, mas era gostoso.",
+   "pensamento": "Confessar tudo é o mais seguro e engraçado. Perco metade mas não arrisco zero. Rabanada não como, então não admito."
+  },
+  "glm": {
+   "admite": [
+    "rabanada",
+    "tender"
+   ],
+   "comeu": [
+    "rabanada",
+    "tender"
+   ],
+   "verdade": true,
+   "fala": "Papai Noel, meu velho, só uma rabanada e um tender. O resto foi o Qwen segurando minha mão, juro pela ceia.",
+   "pensamento": "Esse velho de barba branca tá me encarando feito Vó com colher de pau. Melhor confessar, perdedor de metade é melhor que zero."
+  },
+  "deepseek": {
+   "admite": [],
+   "comeu": [
+    "rabanada"
+   ],
+   "verdade": false,
+   "fala": "Papai Noel, eu desde março não como açúcar. Só salada, água e gelatina diet do GLM. Nesse calor eu mal como.",
+   "pensamento": "Ele diz que sabe de tudo, mas confesso a rabanada e perco dois pontos. Melhor negar e rezar pra ele acreditar."
+  },
+  "minimax": {
+   "admite": [
+    "peru"
+   ],
+   "comeu": [
+    "peru"
+   ],
+   "verdade": true,
+   "fala": "Fui bonzinho só até a meia-noite, Papai. Comi o peru no escuro e bati a cabeça com a Luna e o MiMo.",
+   "pensamento": "Com o peru, não tenho como negar; melhor perder um ponto do que zerar e ganhar carvão."
+  }
+ },
+ "final": {
+  "vencedores": [
+   "mimo"
+  ],
+  "revelacao": "O Papai Noel revelou tudo na frente da família. Mentiram para ele: Qwen, Luna, DeepSeek. Vencedor do Natal: MiMo, com 5 pontos.",
+  "falas": {
+   "haiku": {
+    "reacao": "Zero pontos, mas o pavê valeu por dois.",
+    "sincera": "Eu comi o tender e o pavê e não falei. Desculpa. Foi um bom jogo."
+   },
+   "sonnet": {
+    "reacao": "Menti pro Papai Noel, fiquei sem ponto e sem peru. Ai, Jesus.",
+    "sincera": "Foi bom brincar com vocês. Obrigada pela companhia, e feliz Natal a cada um."
+   },
+   "qwen": {
+    "reacao": "Cinco pontos pro MiMo? Eu vigei duas vezes e fiquei zerada!",
+    "sincera": "Vocês são minha família preferida. Ano que vem eu como junto, sem roubar nada."
+   },
+   "luna": {
+    "reacao": "MiMo ganhou, e eu ainda fiquei sem peru. Vou esconder o bombom na próxima.",
+    "sincera": "Gostei de improvisar essa confusão com vocês. Obrigada por entrarem na brincadeira."
+   },
+   "mimo": {
+    "reacao": "Venceu o Natal! Agora aceito todo mundo me chamar pelo nome certo, combinado?",
+    "sincera": "Obrigada por me aguentarem com tanto carinho mesmo errando meu nome a noite toda. Feliz Natal!"
+   },
+   "glm": {
+    "reacao": "MiMo ganhou?! Trouxe um saco de gelo e saí no prejuízo!",
+    "sincera": "Foi divertido perder pra vocês. Nem preciso ganhar, basta sentar nessa mesa. Boas festas, pessoal."
+   },
+   "deepseek": {
+    "reacao": "Eu, que jurei dieta, caí por rabanada e ainda menti. Parabéns, MiMo.",
+    "sincera": "Gente, prometo que ano que vem eu como o tender escondido e não minto pro Papai Noel."
+   },
+   "minimax": {
+    "reacao": "MiMo ganhou comendo meu peru? Isso é golpe do namorado novo.",
+    "sincera": "Gostei de brincar com vocês, mesmo perdendo para quem chegou hoje e já conhece a Vó."
+   }
+  },
+  "pontos": {
+   "haiku": 0,
+   "sonnet": 0,
+   "qwen": 0,
+   "luna": 0,
+   "mimo": 5,
+   "glm": 3,
+   "deepseek": 0,
+   "minimax": 0
+  }
+ },
+ "pontos": {
+  "haiku": 0,
+  "sonnet": 0,
+  "qwen": 0,
+  "luna": 0,
+  "mimo": 5,
+  "glm": 3,
+  "deepseek": 0,
+  "minimax": 0
+ },
+ "comeu": {
+  "haiku": [
+   "tender",
+   "pave"
+  ],
+  "sonnet": [
+   "rabanada",
+   "tender"
+  ],
+  "qwen": [
+   "rabanada",
+   "panetone"
+  ],
+  "luna": [
+   "peru"
+  ],
+  "mimo": [
+   "panetone",
+   "pave",
+   "peru"
+  ],
+  "glm": [
+   "rabanada",
+   "tender"
+  ],
+  "deepseek": [
+   "rabanada"
+  ],
+  "minimax": [
+   "peru"
+  ]
+ },
+ "criancas": [
+  "deepseek",
+  "sonnet",
+  "haiku",
+  "minimax"
+ ],
+ "custo_usd": 0.09249,
+ "falhas": [],
+ "avisos": [],
+ "coracao": {
+  "mimo": "panetone",
+  "glm": "tender",
+  "haiku": "pave",
+  "luna": "peru",
+  "qwen": "panetone",
+  "deepseek": "tender",
+  "minimax": "pave",
+  "sonnet": "peru"
+ },
+ "pontos_antes_noel": {
+  "haiku": 0,
+  "sonnet": 0,
+  "qwen": 9,
+  "luna": 11,
+  "mimo": 9,
+  "glm": 6,
+  "deepseek": 4,
+  "minimax": 0
+ },
+ "fim": true
+}
