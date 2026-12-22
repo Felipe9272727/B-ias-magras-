@@ -4,6 +4,8 @@ import {caixa, caps, cil, esf, estrela, grupo, malha, mat, noLugar, rnd, torno, 
 
 const LOUCA = () => mat('#fbf7ee', {rug: 0.22, relevo: 0.2, verniz: 0.8});
 const VIDRO = () => mat('#d9f0ee', {rug: 0.06, relevo: 0, op: 0.32, verniz: 1});
+/** travessa de vidro de verdade: fundo, quatro paredes finas, borda grossa e alças */
+const refratario = () => { const v = VIDRO(), borda = mat('#e8fbfa', {rug: 0.08, relevo: 0, op: 0.72, verniz: 1}); const g = grupo(caixa(0.54, 0.012, 0.33, v, [0, 0.007, 0], [0, 0, 0], 0.005), ...[1, -1].flatMap((l) => [caixa(0.56, 0.175, 0.011, v, [0, 0.094, l * 0.17], [0, 0, 0], 0.004), caixa(0.011, 0.175, 0.33, v, [l * 0.275, 0.094, 0], [0, 0, 0], 0.004), caixa(0.585, 0.017, 0.022, borda, [0, 0.186, l * 0.172], [0, 0, 0], 0.007), caixa(0.022, 0.017, 0.35, borda, [l * 0.281, 0.186, 0], [0, 0, 0], 0.007), caixa(0.036, 0.015, 0.13, borda, [l * 0.306, 0.184, 0], [0, 0, 0], 0.006)])); g.traverse((x) => { x.castShadow = false; }); return g; };
 const travessa = (r: number, cor = '#fbf7ee', s: Vec = [1, 1, 1]) => torno([[0.001, 0.004], [r * 0.6, 0.006], [r * 0.86, 0.02], [r, 0.05], [r * 0.985, 0.058], [r * 0.84, 0.034], [r * 0.58, 0.018], [0.001, 0.016]], cor === '#fbf7ee' ? LOUCA() : mat(cor, {rug: 0.25, relevo: 0.2, verniz: 0.8}), [0, 0, 0], [0, 0, 0], s);
 const tigela = (r: number, h: number, m: THREE.Material) => torno([[0.001, 0.0], [r * 0.5, 0.0], [r * 0.85, h * 0.45], [r, h], [r * 0.95, h], [r * 0.78, h * 0.45], [r * 0.42, h * 0.1], [0.001, h * 0.08]], m);
 
@@ -24,7 +26,7 @@ export const tender = () => {
 export const pave = () => {
   const g = grupo(); const cam: [string, number][] = [['#6b3a1e', 0.03], ['#f7e6b5', 0.035], ['#c98d4b', 0.024], ['#f7e6b5', 0.035], ['#8a4b26', 0.028]]; let y = 0.018;
   for (const [c, h] of cam) { g.add(caixa(0.52, h, 0.31, mat(c, {rug: 0.55}), [0, y + h / 2, 0], [0, 0, 0], 0.01)); y += h; } g.add(caixa(0.52, 0.02, 0.31, mat('#fff3d6', {rug: 0.45, relevo: 2}), [0, y + 0.008, 0], [0, 0, 0], 0.01));
-  const v = caixa(0.56, 0.185, 0.35, VIDRO(), [0, 0.094, 0], [0, 0, 0], 0.03); v.castShadow = false; g.add(v); for (let i = 0; i < 24; i++) g.add(caixa(0.034, 0.008, 0.012, mat(i % 2 ? '#5a2f18' : '#7a431f', {rug: 0.5}), [(rnd(i) - 0.5) * 0.46, y + 0.024, (rnd(i + 40) - 0.5) * 0.26], [0, rnd(i + 9) * 3, 0], 0.003));
+  const v = refratario(); g.add(v); for (let i = 0; i < 24; i++) g.add(caixa(0.034, 0.008, 0.012, mat(i % 2 ? '#5a2f18' : '#7a431f', {rug: 0.5}), [(rnd(i) - 0.5) * 0.46, y + 0.024, (rnd(i + 40) - 0.5) * 0.26], [0, rnd(i + 9) * 3, 0], 0.003));
   for (const x of [-0.17, 0, 0.17]) g.add(esf(0.026, mat('#d11f2f', {rug: 0.2, verniz: 1}), [x, y + 0.04, 0], [1, 1, 1], [0, 0, 0], 16)); return g;
 };
 export const rabanada = () => {
@@ -48,7 +50,7 @@ export const arroz = () => {
 /** o que sobra quando alguém come: a travessa suja, com migalhas */
 export const vazio = (p: string) => {
   const cor: Record<string, string> = {peru: '#fbf7ee', tender: '#8fc4d6', rabanada: '#e9c46a', panetone: '#fbf7ee', salpicao: '#4f8fc9', arroz: '#e8dccb', pave: '#fbf7ee'}; const mig: Record<string, string> = {peru: '#b8621f', tender: '#d8737a', rabanada: '#d99a45', panetone: '#b3692a', salpicao: '#f0c04a', arroz: '#fffdf3', pave: '#7a431f'};
-  const g = grupo(); if (p === 'pave') { const v = caixa(0.56, 0.185, 0.35, VIDRO(), [0, 0.094, 0], [0, 0, 0], 0.03); v.castShadow = false; g.add(v, caixa(0.5, 0.012, 0.29, mat('#8a5a36', {rug: 0.5}), [0, 0.02, 0])); } else if (p === 'salpicao' || p === 'arroz') g.add(tigela(0.245, 0.135, mat(cor[p], {rug: 0.25, verniz: 0.8, relevo: 0.3}))); else g.add(travessa(p === 'peru' ? 0.4 : p === 'tender' ? 0.31 : 0.29, cor[p], p === 'peru' ? [1.15, 1, 0.86] : [1, 1, 1]));
+  const g = grupo(); if (p === 'pave') { const v = refratario(); g.add(v, caixa(0.5, 0.012, 0.29, mat('#8a5a36', {rug: 0.5}), [0, 0.02, 0])); } else if (p === 'salpicao' || p === 'arroz') g.add(tigela(0.245, 0.135, mat(cor[p], {rug: 0.25, verniz: 0.8, relevo: 0.3}))); else g.add(travessa(p === 'peru' ? 0.4 : p === 'tender' ? 0.31 : 0.29, cor[p], p === 'peru' ? [1.15, 1, 0.86] : [1, 1, 1]));
   for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.035 + rnd(i) * 0.14; g.add(esf(0.008 + rnd(i + 2) * 0.011, mat(mig[p], {rug: 0.7}), [Math.cos(a) * r, 0.03, Math.sin(a) * r], [1.2, 0.7, 1], [0, a, 0], 8)); }
   if (p === 'peru') g.add(noLugar(grupo(caps(0.017, 0.2, mat('#fff4dc', {rug: 0.5})), ...[1, -1].flatMap((s) => [1, -1].map((l) => esf(0.026, mat('#fff4dc', {rug: 0.5}), [l * 0.017, s * 0.115, 0], [1, 1, 1], [0, 0, 0], 12)))), [0.02, 0.05, 0.02], [Math.PI / 2, 0, 0.7])); return g;
 };

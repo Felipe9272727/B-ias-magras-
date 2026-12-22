@@ -11,7 +11,9 @@ export class Trilha {
   constructor(public v0: number[]) {}
   poe(t: number, v: Valor | number, d = 0.5, e: Curva = 'suave') { this.ks.push({t, v: typeof v === 'number' ? [v] : v, d, e, n: this.n++}); this.ok = false; return this; }
   /** troca seca que não cai num corte de câmera vira movimento curto (seco = instantes em que pode trocar de uma vez) */
-  amacia(pode: (t: number) => boolean, d = 0.28, fn = false) { let n = 0; for (const k of this.ks) if (k.d <= 0 && (fn || typeof k.v !== 'function') && !pode(k.t)) { k.d = d; n++; } return n; }
+  amacia(pode: (t: number) => boolean, cola: (t: number) => number, d = 0.28, fn = false) { let n = 0; for (const k of this.ks) if (k.d <= 0) { const x = cola(k.t); if (x !== k.t) { k.t = x; this.ok = false; } if ((fn || typeof k.v !== 'function') && !pode(k.t)) { k.d = d; n++; } } return n; }
+  /** último corte seco até t: antes dele a cena era outra */
+  ultimoCorte(t: number) { let r = 0; for (const k of this.ks) if (k.d <= 0 && k.t <= t && k.t > r) r = k.t; return r; }
   /** instantes de corte seco */
   cortes() { return this.ks.filter((k) => k.d <= 0).map((k) => k.t); }
   em(t: number, mapa?: (v: number[]) => number[]): number[] {
@@ -38,7 +40,7 @@ export class TrilhaMao {
   private ks: {t: number; v: Valor; mundo: boolean; d: number; e: Curva; n: number}[] = []; private ok = true;
   constructor(public v0: number[]) {}
   poe(t: number, v: Valor, mundo: boolean, d = 0.5, e: Curva = 'suave') { if (d > 0) d = Math.max(d, e === 'mola' ? 0.36 : 0.26); this.ks.push({t, v, mundo, d, e, n: this.ks.length}); this.ok = false; return this; }
-  amacia(pode: (t: number) => boolean, d = 0.28) { let n = 0; for (const k of this.ks) if (k.d <= 0 && !pode(k.t)) { k.d = d; n++; } return n; }
+  amacia(pode: (t: number) => boolean, cola: (t: number) => number, d = 0.28) { let n = 0; for (const k of this.ks) if (k.d <= 0) { const x = cola(k.t); if (x !== k.t) { k.t = x; this.ok = false; } if (!pode(k.t)) { k.d = d; n++; } } return n; }
   em(t: number): {l: number[]; w: number[]; k: number} {
     if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; }
     let hi = this.ks.length, lo = 0; while (lo < hi) { const m = (lo + hi) >> 1; if (this.ks[m].t <= t) lo = m + 1; else hi = m; }
