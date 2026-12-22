@@ -1,0 +1,38 @@
+name: Churrasco olha o arquivo final
+on:
+  push:
+    branches: ["churrasco-olha"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  olha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/churrasco_olha.txt
+            /video/remotion/public/fonts/Poppins-ExtraBold.ttf
+            /video/scripts/churrasco_olha.py
+      - id: le
+        run: echo "run=$(awk '{print $1}' video/remotion/churrasco_olha.txt)" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with: {name: video, path: v, run-id: "${{ steps.le.outputs.run }}", github-token: "${{ github.token }}"}
+      - name: Olha
+        run: |
+          set -o pipefail
+          # churrasco_olha.txt: execucao do render, quadros por parte, segundos entre quadros da folha, tempos para ver em tamanho cheio
+          read RUN P PASSO CHEIOS < video/remotion/churrasco_olha.txt; F=$PWD/video/remotion/public/fonts/Poppins-ExtraBold.ttf; V=v/final.mp4; mkdir -p m
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy > /dev/null) || true
+          ls -la v | tee m/arquivo.txt; ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,bit_rate,duration,color_space,color_range -show_entries format=size,duration -of default=nw=1 $V | tee -a m/arquivo.txt; date +%T
+          K=$(( PASSO * 60 )); L="drawtext=fontfile=$F:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.75:boxborderw=5:x=6:y=h-28"
+          ffmpeg -hide_banner -v error -y -i $V -an -filter_complex "[0:v]split=3[a][b][c];[a]select='not(mod(n-30\,$K))*gte(n\,30)',scale=440:248:flags=area,$L:text='%{pts\:hms}',tile=5x4:padding=4[x];[b]select='gte(n\,$P-1)*lte(mod(n+1\,$P)\,1)',scale=480:270:flags=area,$L:text='%{pts\:hms}',tile=4x10:padding=4[y];[c]scale=64:36:flags=area,format=gray[z]" -map "[x]" -fps_mode passthrough -q:v 3 m/folha_%02d.jpg -map "[y]" -fps_mode passthrough -frames:v 1 -update 1 -q:v 3 m/emendas.jpg -map "[z]" -fps_mode passthrough -f rawvideo mini.gray
+          date +%T; python3 video/scripts/churrasco_olha.py mini.gray $P | tee m/quadros.txt
+          for t in $CHEIOS; do ffmpeg -v error -y -ss $t -i $V -frames:v 1 -q:v 2 m/cheio_$t.jpg & done; wait; date +%T; ls -la m
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: olha, path: m, retention-days: 5}
