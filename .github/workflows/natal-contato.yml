@@ -56,3 +56,47 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "folha-${{ matrix.i }}", path: video/remotion/out/folhas, retention-days: 2}
+  # o celular nao aguenta: tipos, medicoes e pranchas sao feitas aqui
+  medidas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/natal/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+            /video/remotion/public/natal/
+            /video/scripts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Medir
+        working-directory: video/remotion
+        run: |
+          npm ci --no-audit --no-fund > /dev/null; mkdir -p out/med; M=out/med
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/natal/index.tsx > $M/tipos.txt 2>&1 || true
+          node medir/natal_transpila.mjs src/natal out/js
+          node medir/mundo_ok.mjs > $M/mundo.txt 2>&1 & node medir/visto.mjs > $M/visto.txt 2>&1 & wait
+          for i in 0 1 2 3; do node medir/bracos.mjs out/js $i 4 > out/br_$i.txt 2> out/bre_$i.txt & done; wait; cat out/br_?.txt | sort -n > $M/bracos.txt; cat out/bre_?.txt > $M/erros.txt
+          for i in 0 1 2 3; do node medir/corpos.mjs $i 4 > out/co_$i.txt 2>&1 & done; wait; cat out/co_?.txt | sort -n > $M/corpos.txt
+          node medir/estalo.mjs out/js $M/bracos.txt | sort -n > $M/estalos.txt; wc -l $M/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: medidas, path: video/remotion/out/med, retention-days: 2}
+  pranchas:
+    needs: folhas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: /video/remotion/medir/}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "folha-*", path: f}
+      - run: pip install -q pillow && mkdir -p p && python3 video/remotion/medir/grade.py f p/g && ls -la p
+      - uses: actions/upload-artifact@v4
+        with: {name: pranchas, path: p, retention-days: 2}

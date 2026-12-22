@@ -1,0 +1,6 @@
+// salto de verdade (troca seca no meio do plano) ou só movimento rápido? passos de 1/240 s em volta do pico
+import './natal_dom.mjs'; import fs from 'fs'; import path from 'path'; import * as THREE from 'three';
+const J = path.resolve(process.argv[2]); const {dirige} = await import(J + '/filme.mjs'), {Boneco} = await import(J + '/atores.mjs'); const D = dirige(); const B = {}; const planos = D.planos.map((p) => p.t);
+const L = fs.readFileSync(process.argv[3], 'utf8').split('\n').filter((l) => /salto|giro/.test(l)).map((l) => l.split('\t')); const visto = new Set();
+for (const c of L) { const m = c[3].match(/^(\w+)([ED]) /), tp = +c[6], q = m[1], l = m[2]; const id = q + l + tp.toFixed(1); if (visto.has(id)) continue; visto.add(id); const b = (B[q] ??= new Boneco(q)); let u = null, mx = 0, tm = 0; for (let t = tp - 0.09; t < tp + 0.03; t += 1 / 240) { const p = D.A[q].pose(t); b.aplica(p, t); const H = (l === 'E' ? b.maoE : b.maoD).position.clone(); if (u) { const d = H.distanceTo(u); if (d > mx) { mx = d; tm = t; } } u = H; }
+  const pl = Math.min(...planos.map((x) => Math.abs(x - tm))); if (mx > 0.05) console.log(tm.toFixed(3), c[2], q + l, 'pulo', mx.toFixed(2), pl < 0.012 ? '(no corte)' : `corte mais perto a ${pl.toFixed(2)}s`); }
