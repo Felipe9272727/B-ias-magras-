@@ -1,17 +1,12 @@
 // Monta o mundo uma vez e devolve o diretor: quadro a quadro, só depende do tempo.
+import {ELENCO} from './elenco';
+export {ELENCO} from './elenco';
 import * as THREE from 'three';
 import {cadeira, montaCasa} from './casa';
 import {ALIVIO, Ato, ATOS_H, ATOS_V, CADEIRA, camera, choqueEm, FIM, frenteEm, heroi, lanternaEm, Onde, PANELAS, passos, pertoDe, PI, PORTA, raioEm, REVELA, ROLA, SUSTO, vulto} from './coreografia';
 import {BRACO_D, BRACO_E, durDe, Gente, PONTOS, Pose, Traje} from './corpo';
 import {clamp, lerp, matriz, Obra, PAD, rampa, rnd, V3} from './obra';
 import {Palco, tinta} from './palco';
-export const ELENCO: Record<string, Traje> = {
-  fugitivo: {nome: 'fugitivo', alt: 0.94, largo: 1, pele: '#f2c39c', cabelo: '#d2572a', tronco: '#f5b729', manga: '#f5b729', calca: '#46558f', sapato: '#d4452f', saia: {cor: '#f5b729', ate: 0.24, abre: 0.03}, capuz: '#e09a1c', ziper: '#fff6dc', corte: 'topete', cachecol: '#2fb5a6', pontas: true, nariz: 1.25},
-  vulto: {nome: 'vulto', alt: 1.05, largo: 1.12, pele: '#2b2440', cabelo: '#120e18', tronco: '#2a2342', manga: '#2a2342', calca: '#1c1830', sapato: '#120f1a', saia: {cor: '#2a2342', ate: 0.8, abre: 0.115}, gola: '#352c52', botoes: '#c9973b', cinto: '#17122a', corte: 'curto', chapeu: 'aba', corChapeu: '#1d1730', fita: '#c22c3d', cachecol: '#c22c3d', pontas: true, nariz: 0.8},
-  dona: {nome: 'dona', alt: 0.86, largo: 1.14, pele: '#f0c8aa', cabelo: '#ece8f4', tronco: '#8a3f6b', manga: '#8a3f6b', padT: 24, calca: '#5b3a4a', sapato: '#3a2430', saia: {cor: '#6d2f58', ate: 0.74, abre: 0.1}, corte: 'coque', oculos: true, xale: '#e2c08f', nariz: 1.1, queixo: 0.6},
-  cozinheiro: {nome: 'cozinheiro', alt: 0.93, largo: 1.22, barriga: 0.09, pele: '#dc9f74', cabelo: '#3a2417', tronco: '#f3efe6', manga: '#f3efe6', calca: '#56627a', padC: 22, sapato: '#2b2430', avental: '#c9dfe6', corte: 'curto', chapeu: 'cozinha', cachecol: '#d23f3f', bigode: true, nariz: 1.5, queixo: 0.4},
-  hospede: {nome: 'hospede', alt: 0.97, largo: 0.95, pele: '#a9694a', cabelo: '#1f2336', tronco: '#6f8fd0', manga: '#6f8fd0', padT: 21, calca: '#6f8fd0', padC: 21, sapato: '#e9b8c4', saia: {cor: '#6f8fd0', ate: 0.24, abre: 0.02}, botoes: '#fffaf0', corte: 'curto', chapeu: 'gorro', corChapeu: '#6f8fd0'},
-};
 const pA = new Pose(), pB = new Pose(), pT = new Pose(), pU = new Pose();
 /** pose do ato atual, misturada com a do anterior */
 const posa = (A: Ato[], t: number, s: number) => { let i = 0; while (i < A.length - 1 && t >= A[i + 1].t) i++; const de = (P: Pose, a: Ato) => (a.anda ? P.de(a.clipe, (s / a.anda) * durDe(a.clipe)) : P.de(a.clipe, (t - a.t) * (a.vel ?? 1) + (a.de ?? 0), !a.solto)); de(pA, A[i]); const m = A[i].mis ?? 0.14; if (i && t - A[i].t < m) { de(pB, A[i - 1]); pA.com(pB, 1 - rampa(t, A[i].t, A[i].t + m)); } return pA; };

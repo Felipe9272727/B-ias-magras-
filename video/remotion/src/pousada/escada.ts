@@ -1,7 +1,7 @@
 // Teste da escada na casa fechada: desce correndo, o vulto desce devagar, os dois sobem, e um passeio pelos cômodos.
 import * as THREE from 'three';
 import {DENTRO, FOGO, LUZES, montaCasarao, PISO2} from './casarao';
-import {ELENCO} from './cena';
+import {ELENCO} from './elenco';
 import {pertoDe} from './coreografia';
 import {BRACO_D, BRACO_E, Gente, PONTOS, Pose} from './corpo';
 import {clamp, lerp, matriz, Obra, PAD, rampa, V3} from './obra';

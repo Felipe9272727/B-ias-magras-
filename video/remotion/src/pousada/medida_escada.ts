@@ -1,6 +1,6 @@
 // Conferência da escada em números: perna curta demais, pé escorregando, sola dentro do degrau, tranco do quadril.
 import * as THREE from 'three';
-import {ELENCO} from './cena';
+import {ELENCO} from './elenco';
 import {Gente} from './corpo';
 import {ANDANCAS} from './escada';
 const VE: Record<string, [number, number]> = {desce: [0.35, 5.5], espreita: [5.5, 9.6], sobe: [9.6, 14], persegue: [9.6, 14], dona: [14, 16], cozinheiro: [16, 18]};

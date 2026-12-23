@@ -4,12 +4,13 @@ import {fontsReady} from '../fonts';
 import {monta, montaProva} from './cena';
 import {ALIVIO, CADEIRA, CORRIMAO, DUR, FIM, PANELAS, PORTA, REVELA, ROLA} from './coreografia';
 import {CFG, DUR_E, montaEscada} from './escada';
+import {montaElenco} from './provador';
 import {clamp, rnd} from './obra';
 import {Palco} from './palco';
-type P = {tempos?: number[]; prova?: boolean; escada?: boolean; som?: boolean; largura?: number};
-const Tela: React.FC<{t: number; prova?: boolean; escada?: boolean; largura: number}> = ({t, prova, escada, largura}) => {
+type P = {tempos?: number[]; prova?: boolean; escada?: boolean; elenco?: boolean; som?: boolean; largura?: number};
+const Tela: React.FC<{t: number; prova?: boolean; escada?: boolean; elenco?: boolean; largura: number}> = ({t, prova, escada, elenco, largura}) => {
   const ref = useRef<HTMLCanvasElement>(null), dir = useRef<((t: number) => void) | null>(null); const [ok, setOk] = useState(false); const [h] = useState(() => delayRender('palco', {timeoutInMilliseconds: 240000})); const {width, height} = useVideoConfig();
-  useLayoutEffect(() => { fontsReady.then(() => { const p = new Palco(ref.current!, largura, Math.round((largura * height) / width), escada ? CFG : {}); dir.current = (escada ? montaEscada : prova ? montaProva : monta)(p); dir.current(t); setOk(true); requestAnimationFrame(() => continueRender(h)); }); }, []); useLayoutEffect(() => { if (ok) dir.current!(t); }, [t, ok]);
+  useLayoutEffect(() => { fontsReady.then(() => { const p = new Palco(ref.current!, largura, Math.round((largura * height) / width), escada || elenco ? CFG : {}); dir.current = (elenco ? montaElenco : escada ? montaEscada : prova ? montaProva : monta)(p); dir.current(t); setOk(true); requestAnimationFrame(() => continueRender(h)); }); }, []); useLayoutEffect(() => { if (ok) dir.current!(t); }, [t, ok]);
   return <canvas ref={ref} style={{position: 'absolute', width, height, display: 'block'}} />;
 };
 /** letra de gibi: estoura, treme e some */
@@ -26,5 +27,5 @@ const Letras: React.FC<{t: number}> = ({t}) => {
     {t > FIM ? <><Som t={t} de={30.45} ate={DUR + 1} x={960} y={400} s={150} c="#ffc93c" txt="8 IAS. 1 CULPADA." /><Som t={t} de={31.25} ate={DUR + 1} x={960} y={650} s={190} g={-3} c="#ff5a4a" txt="TODAS MENTEM." /></> : null}
   </svg></AbsoluteFill>;
 };
-const Cena: React.FC<P> = ({tempos, prova, escada, som, largura = 1920}) => { const f = useCurrentFrame(), {fps} = useVideoConfig(); const t = tempos ? tempos[Math.min(f, tempos.length - 1)] : f / fps; return <AbsoluteFill style={{backgroundColor: '#000'}}><Tela t={t} prova={prova} escada={escada} largura={largura} />{prova || escada ? null : <Letras t={t} />}{som ? <Audio src={staticFile(escada ? 'pousada/escada.wav' : 'pousada/som.wav')} /> : null}</AbsoluteFill>; };
+const Cena: React.FC<P> = ({tempos, prova, escada, elenco, som, largura = 1920}) => { const f = useCurrentFrame(), {fps} = useVideoConfig(); const t = tempos ? tempos[Math.min(f, tempos.length - 1)] : f / fps; return <AbsoluteFill style={{backgroundColor: '#000'}}><Tela t={t} prova={prova} escada={escada} elenco={elenco} largura={largura} />{prova || escada || elenco ? null : <Letras t={t} />}{som ? <Audio src={staticFile(escada ? 'pousada/escada.wav' : 'pousada/som.wav')} /> : null}</AbsoluteFill>; };
 registerRoot(() => <><Composition id="Fuga" component={Cena} durationInFrames={Math.round(DUR * 60)} fps={60} width={1920} height={1080} defaultProps={{largura: 1920} as P} /><Composition id="Escada" component={Cena} durationInFrames={Math.round(DUR_E * 60)} fps={60} width={1920} height={1080} defaultProps={{largura: 1920, escada: true} as P} /><Composition id="Lista" component={Cena} durationInFrames={1} fps={60} width={1920} height={1080} defaultProps={{tempos: [1], largura: 1920} as P} calculateMetadata={({props}) => ({durationInFrames: Math.max(1, (props as P).tempos?.length ?? 1)})} /></>);
