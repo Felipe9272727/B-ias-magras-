@@ -120,7 +120,7 @@ def monta():
                     if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **luz}); T = round(T + d, 4)
+        cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **luz}); T = round(T + d, 4)
     SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))
     print(f'{len(cenas)} cenas, {T / 60:.2f} min, {len(ped)} falas ({faltam} sem voz), {sum(len(c["cams"]) for c in cenas)} câmeras, {sum(len(c["ov"]) for c in cenas)} letreiros')
     for c in cenas:
