@@ -1,0 +1,89 @@
+name: Pousada noite em video
+on:
+  push:
+    branches: ["pousada-noite"]
+permissions:
+  contents: read
+jobs:
+  confere:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/pousada/
+            /video/remotion/src/fonts.ts
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Tipos e medida
+        working-directory: video/remotion
+        run: |
+          npm ci --no-audit --no-fund; mkdir -p out/som; (npx tsc --noEmit -p . 2>&1 | grep -E "src/pousada" || echo "0 erros de tipo") | tee out/som/tipos.txt &
+          npx esbuild src/pousada/medida_noite.ts --bundle --platform=node --format=cjs --outfile=out/m.js --log-level=error; node out/m.js 2>&1 | tail -70 | tee out/som/medida.txt; wait
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: som, path: video/remotion/out/som, retention-days: 3}
+  parte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/pousada/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null) || true
+          npm ci --no-audit --no-fund; npx remotion browser ensure > /dev/null
+      - name: Parte
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}"}
+        run: |
+          set -eo pipefail
+          TOT=$(node -e "const r=require('./src/pousada/roteiro.json');console.log(Math.round(Math.max(...r.cenas.map(c=>c.t+c.d))*60))"); CH=$(( (TOT + 18) / 19 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 )); mkdir -p out/partes; date
+          (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) > /dev/null 2>&1 & FFI=$!
+          npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error; date
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Noite out/partes/p$(printf %02d $I).mkv --codec=h264-mkv --muted --frames=$A-$B --scale=0.5 --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=1 --gl=vulkan --log=error --timeout=240000 --props='{"largura":960,"noite":true}'; date; wait $FFI || true; P=out/partes/p$(printf %02d $I)
+          ffmpeg -v error -y -i $P.mkv -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,setpts=N/60/TB" -r 60 -c:v libx264 -preset medium -crf 20 -g 120 -video_track_timescale 15360 -an $P.mp4 && rm $P.mkv; date; ls -la out/partes
+      - uses: actions/upload-artifact@v4
+        with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 2, compression-level: 0}
+  junta:
+    needs: [confere, parte]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: d}
+      - name: Emenda, confere e faz as folhas
+        run: |
+          set -eo pipefail
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null); mkdir -p v f; for p in $(ls d/parte-*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do echo "file '$p'"; done > l.txt; wc -l l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -c:v copy -video_track_timescale 15360 -an -movflags +faststart v/teste.mp4
+          ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width,height,avg_frame_rate -of csv=p=0 v/teste.mp4 | tee v/conferencia.txt; ls -la v | tee -a v/conferencia.txt
+          ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 v/teste.mp4 | tr -d , | sort -n | awk 'NR>1{d=$1-a; if(d>m)m=d; if(n==0||d<n)n=d} {a=$1} END{printf "intervalo entre quadros: menor %.5f maior %.5f, ultimo %.3f\n",n,m,a}' | tee -a v/conferencia.txt
+          (ffmpeg -hide_banner -i v/teste.mp4 -vf "scale=480:-2,blackdetect=d=0.3:pix_th=0.06,freezedetect=n=0.0005:d=0.4" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" >> v/conferencia.txt || true)
+          ffmpeg -v error -y -i v/teste.mp4 -vf "fps=2,scale=480:-2,tile=4x6" -q:v 4 f/folha_%02d.jpg; cat v/conferencia.txt; cp v/conferencia.txt d/som/*.txt f/; ls f
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: v, retention-days: 7, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        with: {name: folhas, path: f, retention-days: 3}

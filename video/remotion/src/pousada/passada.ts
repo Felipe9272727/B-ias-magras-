@@ -22,7 +22,7 @@ const BOLA = 0.16, TORN = 0.09;
 export class Andar {
   P: Pisada[]; ini: number; fim: number; private g: number[]; private K: [number, number][][]; private pes: [number[], number[]] = [[], []]; private solta: number[] = [];
   constructor(pl: Plano, public alt: number, public duty: number, public corre: boolean) {
-    const P = (this.P = pl.P), n = P.length; this.ini = P[0].t; this.fim = P[n - 1].t; this.g = P.map((_, i) => { const a = P[Math.max(0, i - 1)].c, b = P[Math.min(n - 1, i + 1)].c; return Math.atan2(b[0] - a[0], b[2] - a[2]); }); P.forEach((_, i) => this.pes[i % 2].push(i));
+    const P = (this.P = pl.P), n = P.length; this.ini = P[0].t; this.fim = P[n - 1].t; this.g = P.map((_, i) => { for (let e = 1; e < n; e++) { const a = P[Math.max(0, i - e)].c, b = P[Math.min(n - 1, i + e)].c; if (Math.hypot(b[0] - a[0], b[2] - a[2]) > 0.02) return Math.atan2(b[0] - a[0], b[2] - a[2]); } return 0; }); P.forEach((_, i) => this.pes[i % 2].push(i));
     const d = corre ? 0.055 : 0.13; this.K = [0, 1, 2].map((e) => P.map((p) => [p.t + d + (p.tipo === 'salto' ? 0.05 : 0), p.c[e] + (e === 1 ? p.H * 1.085 * alt : 0)] as [number, number]));
     // o pé larga o chão no máximo quando a perna já está toda esticada para trás
     P.forEach((p, i) => { const T = (P[i + 2]?.t ?? p.t + 0.4) - p.t; let du = duty; for (; du > 0.14; du -= 0.01) { let pior = 0; for (let k = 4; k <= 8; k++) { const u = k / 8, q = this.quadril(p.t + T * du * u), f = this.pousa(i, i % 2, 0.75 * suave((u - 0.55) / 0.45)); pior = Math.max(pior, Math.hypot(q[0] - f[0], q[1] - f[1], q[2] - f[2])); } if (pior < COMPRIDA * alt * 0.995) break; } this.solta[i] = p.t + T * du; });
@@ -32,6 +32,8 @@ export class Andar {
   indice(t: number) { let i = 0; while (i < this.P.length - 1 && t >= this.P[i + 1].t) i++; return i; }
   /** tornozelo de um pé pousado, com o calcanhar (ang > 0) ou a ponta (ang < 0) no ar */
   private pousa(i: number, pe: number, ang: number): V3 { const p = this.P[i], g = this.g[i], k = this.alt, s = pe ? -1 : 1, f = [Math.sin(g), Math.cos(g)], l = [Math.cos(g), -Math.sin(g)]; const a = Math.max(0, ang), tr = (BOLA * Math.cos(a) - TORN * Math.sin(a) - 0.08) * k, al = (TORN * Math.cos(a) + BOLA * Math.sin(a) + 0.09 * Math.sin(Math.max(0, -ang))) * k; return [p.c[0] - f[0] * tr + l[0] * s * 0.095 * k, p.c[1] + al, p.c[2] - f[1] * tr + l[1] * s * 0.095 * k]; }
+  /** para onde os pés apontam no fim (ou no começo) do caminho */
+  giro(fim: boolean) { return this.g[fim ? this.P.length - 1 : 0]; }
   /** pe 0 = esquerdo, 1 = direito */
   pe(pe: 0 | 1, t: number): {p: V3; ang: number; g: number; apoia: boolean} {
     const L = this.pes[pe], P = this.P; let j = 0; while (j < L.length - 1 && t >= P[L[j + 1]].t) j++; const a = L[j], b = L[j + 1]; const cheg = (i: number) => ({anda: -0.3, corre: -0.05, desce: 0.38, sobe: 0.1, salto: 0.45})[P[i].tipo]; if (b === undefined || t < P[a].t) return {p: this.pousa(a, pe, 0), ang: 0, g: this.g[a], apoia: true};
