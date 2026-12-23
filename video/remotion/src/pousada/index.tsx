@@ -1,0 +1,27 @@
+import React, {useLayoutEffect, useRef, useState} from 'react';
+import {AbsoluteFill, Audio, Composition, continueRender, delayRender, registerRoot, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {fontsReady} from '../fonts';
+import {monta, montaProva} from './cena';
+import {CADEIRA, DUR, PANELAS, PORTA} from './coreografia';
+import {clamp, rnd} from './obra';
+import {Palco} from './palco';
+type P = {tempos?: number[]; prova?: boolean; som?: boolean; largura?: number};
+const Tela: React.FC<{t: number; prova?: boolean; largura: number}> = ({t, prova, largura}) => {
+  const ref = useRef<HTMLCanvasElement>(null), dir = useRef<((t: number) => void) | null>(null); const [ok, setOk] = useState(false); const [h] = useState(() => delayRender('palco', {timeoutInMilliseconds: 240000})); const {width, height} = useVideoConfig();
+  useLayoutEffect(() => { fontsReady.then(() => { const p = new Palco(ref.current!, largura, Math.round((largura * height) / width)); dir.current = (prova ? montaProva : monta)(p); dir.current(t); setOk(true); requestAnimationFrame(() => continueRender(h)); }); }, []); useLayoutEffect(() => { if (ok) dir.current!(t); }, [t, ok]);
+  return <canvas ref={ref} style={{position: 'absolute', width, height, display: 'block'}} />;
+};
+/** letra de gibi: estoura, treme e some */
+const Som: React.FC<{t: number; de: number; ate: number; x: number; y: number; s: number; g?: number; c: string; c2?: string; txt: string}> = ({t, de, ate, x, y, s, g = 0, c, c2 = '#120b1c', txt}) => {
+  if (t < de || t > ate) return null; const u = t - de, k = u < 0.09 ? 0.4 + (u / 0.09) * 0.85 : 1 + 0.25 * Math.exp(-(u - 0.09) * 12), f = clamp((ate - t) / 0.12), q = Math.floor(t * 12); const dx = (rnd(q) - 0.5) * 5 * Math.exp(-u * 3), dy = (rnd(q + 9) - 0.5) * 5 * Math.exp(-u * 3);
+  return <g transform={`translate(${x + dx} ${y + dy}) rotate(${g}) scale(${k * (0.7 + 0.3 * f)})`} opacity={f} style={{fontFamily: 'Bangers', fontSize: s, textAnchor: 'middle', letterSpacing: s * 0.03}}><text x={s * 0.06} y={s * 0.07} fill={c2} stroke={c2} strokeWidth={s * 0.2} strokeLinejoin="round">{txt}</text><text fill="#fff" stroke="#fff" strokeWidth={s * 0.13} strokeLinejoin="round">{txt}</text><text fill={c} stroke={c2} strokeWidth={s * 0.05} paintOrder="stroke" strokeLinejoin="round">{txt}</text></g>;
+};
+const Letras: React.FC<{t: number}> = ({t}) => {
+  const susto = t > 11.4 && t < 12.05; const n = 46; return <AbsoluteFill><svg viewBox="0 0 1920 1080" width="100%" height="100%">
+    {susto ? <g opacity={clamp((12.05 - t) / 0.2) * 0.92}>{Array.from({length: n}, (_, i) => { const q = Math.floor(t * 15), a = ((i + rnd(i + q * 7) * 0.7) / n) * Math.PI * 2, r = 560 + rnd(i * 3 + q) * 210, w = 0.012 + rnd(i + q * 3) * 0.02; const pt = (an: number, ra: number) => `${960 + Math.cos(an) * ra * 1.25},${540 + Math.sin(an) * ra * 0.8}`; return <polygon key={i} points={`${pt(a, r)} ${pt(a - w, 1500)} ${pt(a + w, 1500)}`} fill="#0b0714" />; })}</g> : null}
+    <Som t={t} de={0.7} ate={3.55} x={960} y={985} s={128} c="#ffc93c" txt="O CRIME NA POUSADA" /><Som t={t} de={3.74} ate={4.7} x={1420} y={250} s={210} g={-9} c="#7fd0ff" txt="CABRUM!" /><Som t={t} de={9.5} ate={10.5} x={420} y={330} s={96} g={-12} c="#e8dcc0" txt="nhééc..." /><Som t={t} de={11.42} ate={12.15} x={470} y={250} s={190} g={-10} c="#ff5a4a" txt="AAAAH!" />
+    <Som t={t} de={CADEIRA + 0.18} ate={CADEIRA + 0.95} x={1380} y={800} s={150} g={8} c="#ffb03c" txt="CRÁC!" /><Som t={t} de={PANELAS + 0.42} ate={PANELAS + 1.35} x={1430} y={330} s={165} g={-7} c="#d9e6f2" txt="BLÉIM! CLANG!" /><Som t={t} de={PORTA + 0.2} ate={PORTA + 0.95} x={520} y={320} s={190} g={-6} c="#ffb03c" txt="BAM!" /><Som t={t} de={24.6} ate={25.5} x={430} y={880} s={84} g={-5} c="#c9c2e0" txt="tum tum" /><Som t={t} de={26.2} ate={27.1} x={430} y={880} s={84} g={-5} c="#c9c2e0" txt="tum tum" />
+  </svg></AbsoluteFill>;
+};
+const Cena: React.FC<P> = ({tempos, prova, som, largura = 1920}) => { const f = useCurrentFrame(), {fps} = useVideoConfig(); const t = tempos ? tempos[Math.min(f, tempos.length - 1)] : f / fps; return <AbsoluteFill style={{backgroundColor: '#000'}}><Tela t={t} prova={prova} largura={largura} />{prova ? null : <Letras t={t} />}{som ? <Audio src={staticFile('pousada/som.wav')} /> : null}</AbsoluteFill>; };
+registerRoot(() => <><Composition id="Fuga" component={Cena} durationInFrames={Math.round(DUR * 60)} fps={60} width={1920} height={1080} defaultProps={{largura: 1920} as P} /><Composition id="Lista" component={Cena} durationInFrames={1} fps={60} width={1920} height={1080} defaultProps={{tempos: [1], largura: 1920} as P} calculateMetadata={({props}) => ({durationInFrames: Math.max(1, props.tempos?.length ?? 1)})} /></>);
