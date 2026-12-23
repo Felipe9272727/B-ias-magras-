@@ -39,7 +39,7 @@ jobs:
         timeout-minutes: 4
         run: |
           set -eo pipefail
-          cd video/remotion; (npx tsc --noEmit -p . 2>&1 | grep -E "src/pousada" || echo "0 erros de tipo") | tee ../../out/tipos.txt &
+          cd video/remotion; ((npx tsc --noEmit -p . 2>&1 || true) | grep -E "src/pousada" || echo "0 erros de tipo") | tee ../../out/tipos.txt &
           npx esbuild src/pousada/medida_noite.ts --bundle --platform=node --format=cjs --outfile=out/m.js --log-level=error; P=""; for k in 0 1 2 3; do node out/m.js $k/4 $([ $k = 0 ] && echo ../../out/pisadas.json) > out/m$k.txt 2>&1 & P="$P $!"; done
           R=0; for p in $P; do wait $p || R=1; done; cat out/m[0-3].txt | tee ../../out/medida.txt; wait; [ $R = 0 ]
           cp src/pousada/roteiro.json src/pousada/mixagem.json ../../out/; cp -r ../../voz/pronta ../../out/pronta
