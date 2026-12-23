@@ -34,7 +34,7 @@ jobs:
       - name: Tipos
         if: matrix.i == 0
         working-directory: video/remotion
-        run: mkdir -p out/p; npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/pousada/index.tsx > out/p/tipos.txt 2>&1 || true; head -60 out/p/tipos.txt
+        run: mkdir -p out/p; npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/pousada/index.tsx > out/p/tipos.txt 2>&1 || true; head -60 out/p/tipos.txt; npx esbuild src/pousada/medida_escada.ts --bundle --platform=node --format=cjs --outfile=out/m.js --log-level=error && node out/m.js > out/p/medida.txt 2>&1 || true; head -12 out/p/medida.txt | cut -c1-400
       - name: Quadros
         working-directory: video/remotion
         env: {I: "${{ matrix.i }}"}
