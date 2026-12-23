@@ -96,6 +96,11 @@ def monta():
             L.append(c)
         if L: L[0]['t'] = 0
         L = [c for c in L if c['t'] < d - 0.3 or c is L[0]]; L = [{a: b for a, b in c.items() if a != 'ex'} for c in L] or [dict(t=0, k='geral', q2='FORA')]
+        for o in ov:  # o mapa fica à direita: quem anda vai para a esquerda do quadro
+            if o['tipo'] == 'mapa':
+                for i, c in enumerate(L):
+                    f = L[i + 1]['t'] if i + 1 < len(L) else d
+                    if c['k'] == 'segue' and c['t'] < o['t'] + o['dur'] and f > o['t']: c['lado'] = 1
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
         cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **luz}); T = round(T + d, 4)
