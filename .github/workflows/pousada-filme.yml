@@ -93,8 +93,8 @@ jobs:
         working-directory: video/remotion
         run: |
           cp ../../r/roteiro.json src/pousada/roteiro.json
-          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null) || true
-          npm ci --no-audit --no-fund > /dev/null; npx remotion browser ensure > /dev/null; npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error
+          for k in 1 2 3; do timeout -k 5 150 sudo bash -c 'apt-get update -qq && apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null' && break; sudo dpkg --configure -a || true; done
+          timeout 200 npm ci --no-audit --no-fund > /dev/null || timeout 200 npm ci --no-audit --no-fund > /dev/null; timeout 150 npx remotion browser ensure > /dev/null || timeout 150 npx remotion browser ensure > /dev/null; npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error
       - name: Parte
         working-directory: video/remotion
         env: {I: "${{ matrix.i }}", LIBGL_ALWAYS_SOFTWARE: "1"}
