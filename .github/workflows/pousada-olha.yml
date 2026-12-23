@@ -5,6 +5,7 @@ on:
 permissions: {contents: read, actions: read}
 jobs:
   quadros:
+    if: "!contains(github.event.head_commit.message, 'so-medidas')"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -49,7 +50,7 @@ jobs:
           set -eo pipefail; command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
           mkdir -p s; gh run download $(sed -n 1p video/scripts/olha.txt) -R $GITHUB_REPOSITORY -n filme -D a
           ffmpeg -hide_banner -nostats -i a/filme.mp4 -vn -af ebur128=peak=true,silencedetect=n=-45dB:d=1.2 -f null - 2>&1 | grep -E "silence_|I:|LRA:|Peak:" | grep -v "^\[Parsed_ebur" > s/som.txt &
-          ffmpeg -hide_banner -nostats -i a/filme.mp4 -an -vf "scale=320:-2,blackdetect=d=0.25:pix_th=0.06,freezedetect=n=0.0008:d=0.7" -f null - 2>&1 | grep -E "black_start|freeze_" > s/imagem.txt || true
+          ffmpeg -hide_banner -nostats -i a/filme.mp4 -an -vf "scale=320:-2,blackdetect=d=0.25:pix_th=0.06,freezedetect=n=0.0008:d=0.7" -f null - > s/bruto.txt 2>&1; tail -3 s/bruto.txt; (grep -E "black_start|freeze_" s/bruto.txt || echo "nada parado nem preto") > s/imagem.txt
           wait; cat s/*.txt
       - uses: actions/upload-artifact@v4
         with: {name: medidas, path: s, retention-days: 5}
