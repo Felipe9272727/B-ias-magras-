@@ -43,7 +43,7 @@ def monta():
         for x in V.plano(it):
             if x['k'] in 'NFP': ped[id(x)] = ('narrador' if x['k'] == 'N' else x['q'], V.dito(x)[0], x['k'] == 'P')
     with ThreadPoolExecutor(4) as p: feito = dict(zip(ped, p.map(pronta, ped.values())))
-    T = 0.0; cenas, sons, mus, lad = [], [], [], 1; faltam = sum(f[0] is None for f in feito.values())
+    T = 0.0; cenas, sons, mus, lad = [], [], [], 1; vez = 0; faltam = sum(f[0] is None for f in feito.values())
     for nome, opt, it in C:
         t = 0.0; falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; ult = None; ordem = 0; fixo = {}
         def quando(x):
@@ -65,7 +65,7 @@ def monta():
                     jt = [c for c in cams if abs(c['t'] - t) < 0.06 and c.get('q') == q]
                     if q in opt['gente'] and not x.get('semcam'):
                         if jt: lad = jt[-1].get('lado', lad)
-                        else: lad = -lad; cams.append(dict(t=round(t, 3), k='close', q=q, lado=lad))
+                        else: lad = -lad; vez += 1; cams.append(dict(t=round(t, 3), k='medio' if k == 'F' and vez % 2 else 'close', q=q, lado=lad))
                         ult['lado'] = lad
                         if x.get('rea') and d > 2.6 and x.get('alvo') in opt['gente']: cams.append(dict(t=round(t + max(1.5, d * 0.56), 3), k='close', q=x['alvo'], lado=lad))
                 t += d + RESP[k]
@@ -78,7 +78,8 @@ def monta():
             elif k == 'C': cams.append({**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na', 'c') and b is not None}, 't': round(max(0, quando(x)), 3), 'k': x['c'], 'ex': 1})
             elif k == 'O':
                 o = {**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na')}, 't': round(max(0, quando(x)), 3)}
-                if x['tipo'] == 'votos': L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
+                if x['tipo'] == 'sorteio': o['gira'] = round(quando(dict(na=x['para'], dt=0.05)) - o['t'], 3); o['dur'] = round(o['gira'] + x['dur'], 3)
+                if x['tipo'] in ('votos', 'duelo'): L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
                 ov.append(o)
             elif k == 'A':
                 q = quando(x); m = {a: b for a, b in x.items() if a not in ('k', 'dt', 'na', 'q', 'chega')}; assert x['q'] in opt['gente'], (nome, x['q'])
@@ -96,18 +97,24 @@ def monta():
             L.append(c)
         if L: L[0]['t'] = 0
         L = [c for c in L if c['t'] < d - 0.3 or c is L[0]]; L = [{a: b for a, b in c.items() if a != 'ex'} for c in L] or [dict(t=0, k='geral', q2='FORA')]
-        for o in ov:  # selo já lido sai junto com o corte, para não cair em cima de quem vem depois
-            if o['tipo'] == 'selo':
+        for o in ov:  # letreiro já lido sai junto com o corte, para não cair em cima de quem vem depois
+            m = {'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 1.8, 'pista': 2.2}.get(o['tipo'])
+            if m:
                 for c in L:
-                    if o['t'] + 1.3 <= c['t'] < o['t'] + o['dur']: o['dur'] = round(c['t'] - o['t'], 3); break
-        for o in ov:  # o mapa fica à direita: quem anda vai para a esquerda do quadro
-            if o['tipo'] == 'mapa':
+                    if o['t'] + m <= c['t'] < o['t'] + o['dur']: o['dur'] = round(c['t'] - o['t'], 3); break
+        D2 = [o for o in ov if o['tipo'] in ('duelo', 'sorteio')]
+        for a, b in zip(D2, D2[1:]): a['dur'] = round(min(a['dur'], b['t'] - a['t']), 3)
+        for o in ov:  # cartão de um lado, gente do outro, mesmo quando a câmera troca com ele na tela
+            if o['tipo'] in ('mapa', 'votos', 'segredo', 'pista', 'premio', 'numero'):
+                em = next(c for c in reversed(L) if c['t'] <= o['t'] + 0.06 or c is L[0]); lateral = lambda c: c['k'] in ('close', 'medio') and not c.get('meio'); s = 1 if o['tipo'] in ('mapa', 'votos') or not lateral(em) else em.get('lado', 1)
                 for i, c in enumerate(L):
                     f = L[i + 1]['t'] if i + 1 < len(L) else d
-                    if c['k'] == 'segue' and c['t'] < o['t'] + o['dur'] and f > o['t']: c['lado'] = 1
+                    if c['t'] < o['t'] + o['dur'] - 0.2 and f > o['t'] + 0.05:
+                        if lateral(c) or c['k'] == 'segue': c['lado'] = s
+                        else: c['desv'] = s
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **luz}); T = round(T + d, 4)
+        cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **luz}); T = round(T + d, 4)
     SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))
     print(f'{len(cenas)} cenas, {T / 60:.2f} min, {len(ped)} falas ({faltam} sem voz), {sum(len(c["cams"]) for c in cenas)} câmeras, {sum(len(c["ov"]) for c in cenas)} letreiros')
     for c in cenas:
