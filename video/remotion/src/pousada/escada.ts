@@ -23,7 +23,7 @@ type Vista = {p: V3; a: V3; f: number}; const mira = (x: Andar, t: number, dy = 
 const vista = (t: number): Vista => {
   if (t < CORTES[0]) { const m = mira(A.desce, t), k = rampa(t, 0.4, 4.4); return {p: [lerp(1.0, 0.3, k), lerp(4.7, 1.55, rampa(t, 0.5, 2.9)), 1.95], a: m, f: lerp(46, 50, rampa(t, 2.2, 3.6))}; }
   if (t < CORTES[1]) { const m = mira(A.espreita, t, 0.08); return {p: [m[0] + 1.7, m[1] - 0.2, -0.35], a: [m[0] + 0.12, m[1], m[2]], f: 47}; }
-  if (t < CORTES[2]) { const m = mira(A.sobe, t), n = mira(A.persegue, t), k = rampa(t, 10.4, 12); const s = rampa(t, 9.9, 12.4); return {p: [lerp(-1.5, 1.0, s), lerp(2.5, 4.7, s), 1.9], a: [lerp(m[0], n[0], 0.35), lerp(m[1], n[1], 0.35), lerp(m[2], n[2], 0.35)], f: 48}; }
+  if (t < CORTES[2]) { const m = mira(A.sobe, t), n = mira(A.persegue, t), k = rampa(t, 10.4, 12); const s = rampa(t, 9.9, 12.4); return {p: [lerp(-1.5, 1.0, s), lerp(2.5, 4.7, s), 1.9], a: [lerp(m[0], n[0], 0.35 * s), lerp(m[1], n[1], 0.35 * s), lerp(m[2], n[2], 0.35 * s)], f: 48}; }
   if (t < CORTES[3]) { const u = (t - 14) / 2; return {p: [-4.7 - u * 0.5, 1.75, 3.2], a: [-8 + u * 0.3, 1.05, -1.6], f: 52}; }
   if (t < CORTES[4]) { const u = (t - 16) / 2; return {p: [4.8 + u * 0.4, 1.8, 3.1], a: [8 + u * 0.3, 1.0, -1.4], f: 52}; }
   const u = (t - 18) / 2; return {p: [-4.9 - u * 0.4, PISO2 + 1.7, 3.0], a: [-8.2, PISO2 + 0.95, -1.4], f: 52};
