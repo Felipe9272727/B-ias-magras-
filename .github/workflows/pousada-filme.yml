@@ -93,7 +93,7 @@ jobs:
         working-directory: video/remotion
         run: |
           cp ../../r/roteiro.json src/pousada/roteiro.json
-          for k in 1 2 3; do timeout -k 5 150 sudo bash -c 'apt-get update -qq && apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null' && break; sudo dpkg --configure -a || true; done
+          for k in 1 2 3; do sudo timeout -k 5 170 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null' && break; sudo pkill -9 apt-get || true; sudo sed -i 's#azure.archive.ubuntu.com#archive.ubuntu.com#g' /etc/apt/sources.list /etc/apt/sources.list.d/* /etc/apt/apt-mirrors.txt 2>/dev/null || true; sudo timeout 60 dpkg --configure -a || true; done; ls /usr/share/vulkan/icd.d | grep -q lvp
           timeout 200 npm ci --no-audit --no-fund > /dev/null || timeout 200 npm ci --no-audit --no-fund > /dev/null; timeout 150 npx remotion browser ensure > /dev/null || timeout 150 npx remotion browser ensure > /dev/null; npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error
       - name: Parte
         working-directory: video/remotion
