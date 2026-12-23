@@ -96,6 +96,10 @@ def monta():
             L.append(c)
         if L: L[0]['t'] = 0
         L = [c for c in L if c['t'] < d - 0.3 or c is L[0]]; L = [{a: b for a, b in c.items() if a != 'ex'} for c in L] or [dict(t=0, k='geral', q2='FORA')]
+        for o in ov:  # selo já lido sai junto com o corte, para não cair em cima de quem vem depois
+            if o['tipo'] == 'selo':
+                for c in L:
+                    if o['t'] + 1.3 <= c['t'] < o['t'] + o['dur']: o['dur'] = round(c['t'] - o['t'], 3); break
         for o in ov:  # o mapa fica à direita: quem anda vai para a esquerda do quadro
             if o['tipo'] == 'mapa':
                 for i, c in enumerate(L):
