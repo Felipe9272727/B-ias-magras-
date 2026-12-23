@@ -25,3 +25,31 @@ jobs:
           wait; for d in s/*; do echo $d $(ls $d | wc -l); done; du -sh s
       - uses: actions/upload-artifact@v4
         with: {name: quadros, path: s, retention-days: 5, compression-level: 0}
+  ouve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: {fail-fast: false, matrix: {k: [0, 1, 2, 3, 4, 5]}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout: video/scripts}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -eo pipefail; mkdir -p s; gh run download $(sed -n 1p video/scripts/olha.txt) -R $GITHUB_REPOSITORY -n roteiro -D r & pip install -q faster-whisper; wait
+          mkdir -p s; python3 video/scripts/ouve.py r ${{ matrix.k }} 6 | tee s/ouve_${{ matrix.k }}.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: "ouve-${{ matrix.k }}", path: s, retention-days: 5}
+  som:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout: video/scripts}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -eo pipefail; command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir -p s; gh run download $(sed -n 1p video/scripts/olha.txt) -R $GITHUB_REPOSITORY -n filme -D a
+          ffmpeg -hide_banner -nostats -i a/filme.mp4 -vn -af ebur128=peak=true,silencedetect=n=-45dB:d=1.2 -f null - 2>&1 | grep -E "silence_|I:|LRA:|Peak:" | grep -v "^\[Parsed_ebur" > s/som.txt &
+          ffmpeg -hide_banner -nostats -i a/filme.mp4 -an -vf "scale=320:-2,blackdetect=d=0.25:pix_th=0.06,freezedetect=n=0.0008:d=0.7" -f null - 2>&1 | grep -E "black_start|freeze_" > s/imagem.txt || true
+          wait; cat s/*.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: medidas, path: s, retention-days: 5}
