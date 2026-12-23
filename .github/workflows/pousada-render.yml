@@ -27,6 +27,10 @@ jobs:
         run: |
           (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) & npm ci --no-audit --no-fund; wait
           mkdir -p out/som; npx esbuild src/pousada/eventos.ts --bundle --platform=node --format=cjs --outfile=out/ev.js --log-level=error; node out/ev.js > out/som/eventos.json; node -e "const e=JSON.parse(require('fs').readFileSync('out/som/eventos.json'));console.log(e.medida.join('\n'));console.log('pisadas',e.passos.length)" | tee out/som/medida.txt
+      - name: Tipos
+        working-directory: video/remotion
+        run: |
+          (npx tsc --noEmit -p . 2>&1 | grep -E "src/pousada" || echo "0 erros de tipo") | tee out/som/tipos.txt
       - name: Som
         working-directory: video/remotion
         run: |
@@ -67,8 +71,10 @@ jobs:
         run: |
           set -eo pipefail
           TOT=1980; CH=$(( (TOT + 18) / 19 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 )); mkdir -p out/partes; date
+          (command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) > /dev/null 2>&1 & FFI=$!
           npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error; date
-          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Fuga out/partes/p$(printf %02d $I).mkv --codec=h264-mkv --muted --frames=$A-$B --scale=1 --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=1 --gl=vulkan --log=error --timeout=240000 --props='{"largura":1920}'; date; ls -la out/partes
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Fuga out/partes/p$(printf %02d $I).mkv --codec=h264-mkv --muted --frames=$A-$B --scale=1 --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=1 --gl=vulkan --log=error --timeout=240000 --props='{"largura":1920}'; date; wait $FFI || true; P=out/partes/p$(printf %02d $I)
+          ffmpeg -v error -y -i $P.mkv -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,setpts=N/60/TB" -r 60 -c:v libx264 -preset medium -crf 20 -g 120 -video_track_timescale 15360 -an $P.mp4 && rm $P.mkv; date; ls -la out/partes
       - uses: actions/upload-artifact@v4
         with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 2, compression-level: 0}
   junta:
@@ -81,11 +87,12 @@ jobs:
       - name: Emenda, confere e faz as folhas
         run: |
           set -eo pipefail
-          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null); mkdir -p v f; for p in $(ls d/parte-*/*.mkv | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do echo "file '$p'"; done > l.txt; wc -l l.txt
-          ffmpeg -v error -y -f concat -safe 0 -i l.txt -i d/som/som.wav -map 0:v -map 1:a -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,setpts=N/60/TB" -r 60 -c:v libx264 -preset medium -crf 17 -g 120 -c:a aac -b:a 256k -t 33 -movflags +faststart v/teste.mp4
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null); mkdir -p v f; for p in $(ls d/parte-*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do echo "file '$p'"; done > l.txt; wc -l l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -i d/som/som.wav -map 0:v -map 1:a -c:v copy -video_track_timescale 15360 -c:a aac -b:a 256k -t 33 -movflags +faststart v/teste.mp4
           ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width,height,avg_frame_rate -of csv=p=0 v/teste.mp4 | tee v/conferencia.txt; ls -la v | tee -a v/conferencia.txt
+          ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 v/teste.mp4 | tr -d , | sort -n | awk 'NR>1{d=$1-a; if(d>m)m=d; if(n==0||d<n)n=d} {a=$1} END{printf "intervalo entre quadros: menor %.5f maior %.5f, ultimo %.3f\n",n,m,a}' | tee -a v/conferencia.txt
           (ffmpeg -hide_banner -i v/teste.mp4 -vf "scale=480:-2,blackdetect=d=0.3:pix_th=0.06,freezedetect=n=0.0005:d=0.4" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" >> v/conferencia.txt || true) & (ffmpeg -hide_banner -i v/teste.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | grep -E "^ +(I|Peak|LRA):" >> v/conferencia.txt) &
-          ffmpeg -v error -y -i v/teste.mp4 -vf "fps=8,scale=384:-2,tile=5x8" -q:v 4 f/folha_%02d.jpg & ffmpeg -v error -y -i d/som/som.wav -lavfi "showwavespic=s=1600x240:split_channels=0" f/onda.png & wait; cat v/conferencia.txt; ls f
+          ffmpeg -v error -y -i v/teste.mp4 -vf "fps=8,scale=384:-2,tile=5x8" -q:v 4 f/folha_%02d.jpg & Q=""; for t in 5.2 7.8 8.2 10.6 11.2 11.6 12.3 13.2 13.7 14.0 14.3 14.6 15.4 16.4 17.2 18.0 18.6 19.5 20.4 21.6 22.0 22.7 23.4 24.6 26.0 26.8 27.4 27.9 28.35 28.8 29.2 29.4 29.7 30.0 1.5 4.4; do Q="$Q+eq(n\\,$(awk "BEGIN{printf \"%d\", $t*60+0.5}"))"; done; ffmpeg -v error -y -i v/teste.mp4 -vf "select='${Q#+}',scale=960:-2,tile=2x3" -fps_mode vfr -q:v 3 f/perto_%02d.jpg & ffmpeg -v error -y -i d/som/som.wav -lavfi "showwavespic=s=1600x240:split_channels=0" f/onda.png & wait; cat v/conferencia.txt; cp v/conferencia.txt d/som/*.txt f/; ls f
       - uses: actions/upload-artifact@v4
         with: {name: video, path: v, retention-days: 7, compression-level: 0}
       - uses: actions/upload-artifact@v4

@@ -69,7 +69,7 @@ ap = sfx('slide-whistle-fall'); poe(ap[:int(1.05 * R)] * np.interp(np.arange(min
 n = int(0.4 * R); d = np.arange(n) / R; mad = sum(np.sin(2 * np.pi * f * d + G.random() * 6) * np.exp(-d / t) for f, t in ((210, 0.05), (365, 0.045), (590, 0.03), (980, 0.02))); [poe(norm(mad) * 0.8 + norm(filtro(ruido(0.4), 600, 5000, 1) * np.exp(-d / 0.012)) * 0.5, E['CADEIRA'] + t, v, -0.1) for t, v in ((0.04, 0.42), (0.36, 0.5), (0.47, 0.25))]
 tt = sfx('tic-tac'); poe(tt[:int(1.55 * R)], 17.62, 0.5)
 def guincha(): d = T(0.13); return np.sin(2 * np.pi * np.cumsum(np.interp(d, [0, 0.13], [1150, 1720])) / R) * np.sin(np.pi * d / 0.13) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 90 * d)))
-for t, p in ((17.66, 0.4), (17.78, -0.4), (18.2, 0.4), (18.3, -0.4), (18.68, 0.4), (18.78, -0.4), (19.0, 0.4), (19.14, -0.4)): poe(guincha(), t, 0.10, p)
+for t, p in ((17.64, 0.4), (17.76, -0.4), (18.16, 0.4), (18.28, -0.4), (18.72, 0.4), (18.84, -0.4), (19.1, 0.4), (19.22, -0.4)): poe(guincha(), t, 0.10, p)
 w = sfx('whoosh'); i = int(np.argmax(np.abs(w).max(1))); poe(w, 19.5 - i / R, 0.34, -0.2)
 def panela(f0): d = T(1.3); return norm(sum(np.sin(2 * np.pi * f0 * r * d + G.random() * 6) * np.exp(-d / (0.5 / r ** 0.6)) * a for r, a in ((1, 1), (1.52, 0.8), (2.31, 0.7), (3.17, 0.55), (4.6, 0.4), (6.1, 0.3))) + 0.3 * norm(ruido(1.3)) * np.exp(-d / 0.004))
 for i, f in enumerate((520, 690, 455)):
@@ -77,10 +77,12 @@ for i, f in enumerate((520, 690, 455)):
 poe(sfx('swoosh-air'), E['ROLA'] - 0.05, 0.26); n = int(0.8 * R); d = np.arange(n) / R; [poe(norm(filtro(ruido(0.8), 350, 7000, 1) * np.minimum(1, d / 0.01) * np.exp(-d / 0.14)), E['ROLA'] + t, v) for t, v in ((0.3, 0.34), (0.5, 0.26))]; [poe(bongo(700 + 900 * G.random()), E['ROLA'] + 0.45 + 0.5 * G.random(), 0.05, G.random() - 0.5) for _ in range(14)]
 po = sfx('batida-porta'); i = int(np.argmax(np.abs(po).max(1))); poe(po, E['PORTA'] + 0.19 - i / R, 0.75, -0.25); d = T(0.5); poe(np.sin(2 * np.pi * np.cumsum(62 * (0.6 + 0.4 * np.exp(-d / 0.03))) / R) * np.exp(-d / 0.11), E['PORTA'] + 0.19, 0.7)
 # deposito: zumbido grave, coracao que aperta, respiracao e os passos la fora
-d = T(4.6); poe(norm(sum(np.sin(2 * np.pi * f * d + p) for f, p in ((49, 0), (51.9, 1), (73.4, 2), (98.7, 3)))) * np.interp(d, [0, 1.2, 4.2, 4.5, 4.6], [0, 0.6, 1, 1, 0]), 23.75, 0.17)
+d = T(4.6); poe(norm(sum(np.sin(2 * np.pi * f * d + p) for f, p in ((49, 0), (51.9, 1), (73.4, 2), (98.7, 3)))) * np.interp(d, [0, 1.2, 3.2, 3.75, 4.6], [0, 0.6, 1, 0.12, 0]), 23.75, 0.17)
 def tum(): d = T(0.24); return np.sin(2 * np.pi * np.cumsum(54 * (0.7 + 0.6 * np.exp(-d / 0.02))) / R) * np.exp(-d / 0.07)
-for t, v in ((24.45, 0.4), (25.2, 0.5), (25.8, 0.45), (26.4, 0.58), (26.95, 0.55), (27.5, 0.7), (27.95, 0.7)): poe(tum(), t, v); poe(tum(), t + 0.19, v * 0.75)
+for t, v in ((24.45, 0.4), (25.2, 0.5), (25.8, 0.45), (26.4, 0.58), (26.9, 0.5)): poe(tum(), t, v); poe(tum(), t + 0.19, v * 0.75)
 for t in (24.3, 25.35, 26.5): d = T(0.42); s = np.sin(np.pi * d / 0.42) ** 1.5; poe(norm(filtro(ruido(0.42), 900, 2600, 1)) * s, t, 0.045); poe(norm(filtro(ruido(0.42), 500, 1700, 1)) * s, t + 0.5, 0.05)
+# suspiro de alivio, com a voz descendo, e o silencio antes do trovao
+d = T(0.62); s = np.minimum(1, d / 0.09) * np.exp(-np.maximum(0, d - 0.12) / 0.2); f = np.interp(d, [0, 0.12, 0.62], [250, 232, 150]); g = 2 * ((np.cumsum(f) / R) % 1) - 1; poe((norm(filtro(g, 220, 900, 2)) * 0.45 + norm(filtro(ruido(0.62), 500, 3000, 1)) * 0.7) * s, E['ALIVIO'] + 0.1, 0.16)
 # revelacao: pancada, cordas e tres notas de caixinha de musica
 poe(acorde([m(23), m(35), m(36), m(42), m(47)], 1.7, 0.005, 0.75, 3000), E['REVELA'], 0.6); d = T(1.4); poe(filtro(norm(sum((2 * ((m(n) * d + G.random()) % 1) - 1) for n in (83, 84, 89, 90))) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * d)) * np.exp(-d / 0.55), 600, 7000, 1), E['REVELA'], 0.17)
 def caixinha(f): d = T(1.0); return sum(np.sin(2 * np.pi * f * r * d) * np.exp(-d / t) * a for r, t, a in ((1, 0.4, 1), (3.01, 0.16, 0.4), (6.2, 0.06, 0.25)))
