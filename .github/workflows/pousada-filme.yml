@@ -26,7 +26,8 @@ jobs:
             /video/remotion/src/fonts.ts
       - uses: actions/setup-node@v4
         with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
-      - name: Tempo, tipos e medida
+      - name: Tempo
+        timeout-minutes: 4
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           set -eo pipefail
@@ -34,8 +35,13 @@ jobs:
           command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
           mkdir -p voz out; gh release download pousada-insumos -R $GITHUB_REPOSITORY -p vozes.tar -D voz; tar xf voz/vozes.tar -C voz; SO=$(cat video/remotion/pousada_so.txt 2>/dev/null || true)
           python3 video/scripts/pousada_tempo.py --base voz ${SO:+--so $SO} | tee out/tempo.txt; wait $N
+      - name: Tipos e medida
+        timeout-minutes: 4
+        run: |
+          set -eo pipefail
           cd video/remotion; (npx tsc --noEmit -p . 2>&1 | grep -E "src/pousada" || echo "0 erros de tipo") | tee ../../out/tipos.txt &
-          npx esbuild src/pousada/medida_noite.ts --bundle --platform=node --format=cjs --outfile=out/m.js --log-level=error; node out/m.js "" ../../out/pisadas.json 2>&1 | tail -230 | tee ../../out/medida.txt; wait
+          npx esbuild src/pousada/medida_noite.ts --bundle --platform=node --format=cjs --outfile=out/m.js --log-level=error; P=""; for k in 0 1 2 3; do node out/m.js $k/4 $([ $k = 0 ] && echo ../../out/pisadas.json) > out/m$k.txt 2>&1 & P="$P $!"; done
+          R=0; for p in $P; do wait $p || R=1; done; cat out/m[0-3].txt | tee ../../out/medida.txt; wait; [ $R = 0 ]
           cp src/pousada/roteiro.json src/pousada/mixagem.json ../../out/; cp -r ../../voz/pronta ../../out/pronta
       - id: p
         run: echo "partes=$(python3 -c "print(list(range(19 if '$GITHUB_REF_NAME' == 'pousada-filme' else 16)))")" >> $GITHUB_OUTPUT
