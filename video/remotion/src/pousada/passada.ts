@@ -5,7 +5,8 @@ import {durDe, Gente, Pose, Cara} from './corpo';
 import {clamp, lerp, rampa, suave, V3} from './obra';
 /** escada do saguão: sobe de x1 (térreo) para x0 (andar de cima), encostada na parede do fundo */
 export const ESC = {x0: -1.74, piso: 0.3, alto: 0.2, n: 16, topo: 3.2, z0: -4, z1: -2.6, zc: -3.3, corrimao: 0.92}; export const X1 = ESC.x0 + ESC.piso * (ESC.n - 1);
-export const degrau = (k: number): V3 => [ESC.x0 + (k - 0.5) * ESC.piso, ESC.topo - ESC.alto * k, ESC.zc];
+/** a pisada fica 5 cm para fora do espelho, senão o calcanhar entra no degrau de cima */
+export const degrau = (k: number, z = ESC.zc): V3 => [ESC.x0 + (k - 0.5) * ESC.piso + 0.05, ESC.topo - ESC.alto * k, z];
 /** altura do piso logo abaixo de um ponto da escada */
 export const alturaEsc = (x: number) => (x < ESC.x0 ? ESC.topo : x > X1 ? 0 : ESC.topo - ESC.alto * (Math.floor((x - ESC.x0) / ESC.piso) + 1)); export const corrimaoEm = (x: number) => ESC.topo - (ESC.alto * (clamp(x, ESC.x0, X1) - ESC.x0)) / ESC.piso + ESC.corrimao;
 /** H = altura do quadril em fração da perna esticada; tipo diz como o pé chega */
@@ -14,7 +15,7 @@ export class Plano {
   P: Pisada[] = []; t: number; constructor(t0: number) { this.t = t0; }
   private poe(c: V3, dt: number, H: number, tipo: Pisada['tipo']) { if (this.P.length) this.t += dt; this.P.push({t: this.t, c, H, tipo}); return this; }
   chao(pts: [number, number][], y: number, passo: number, dt: number, tipo: 'anda' | 'corre' = 'corre') { const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, y, z)), false, 'centripetal'), n = Math.max(1, Math.round(c.getLength() / passo)); for (let i = this.P.length ? 1 : 0; i <= n; i++) { const p = c.getPointAt(i / n); this.poe([p.x, p.y, p.z], dt, tipo === 'anda' ? 0.965 : 0.915, tipo); } return this; }
-  escada(de: number, ate: number, pula: number, dt: number, H: number) { const s = Math.sign(ate - de); for (let k = de; s > 0 ? k <= ate : k >= ate; k += s * pula) this.poe(degrau(k), dt, H, s > 0 ? 'desce' : 'sobe'); return this; }
+  escada(de: number, ate: number, pula: number, dt: number, H: number, z = ESC.zc) { const s = Math.sign(ate - de); for (let k = de; s > 0 ? k <= ate : k >= ate; k += s * pula) this.poe(degrau(k, z), dt, H, s > 0 ? 'desce' : 'sobe'); return this; }
   salto(c: V3, dt: number) { return this.poe(c, dt, 0.7, 'salto'); }
 }
 const BOLA = 0.16, TORN = 0.09;
