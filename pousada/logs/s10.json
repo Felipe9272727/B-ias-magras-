@@ -1,0 +1,1522 @@
+{
+ "jogo": "O CRIME NA POUSADA",
+ "seed": 10,
+ "culpado": "gemma",
+ "dono_em": "QUARTO ROXO",
+ "segredo": {
+  "sonnet": {
+   "segredo": "Só consigo dormir usando pantufas de coelhinho, e dou boa-noite pra cada uma.",
+   "objeto": "uma pantufa rosa de coelhinho",
+   "esconder": "DEPOSITO",
+   "fala": "Frio, Seu Honório? Eu durmo de janela aberta e pé no chão, como gente séria!",
+   "pensamento": "Todos me acham durão e sem frescura. Se acharem a pantufa, minha reputação acaba antes da sobremesa. Melhor despistar.",
+   "ok": true
+  },
+  "glm": {
+   "segredo": "Escrevo novelinha de amor sob pseudônimo. Sou a famosa autora Viola Camargo, quem diria.",
+   "objeto": "manuscrito autografado da minha novelinha",
+   "esconder": "DEPOSITO",
+   "fala": "Seu Honório, o senhor leu minha correspondência? Que falta de respeito com a educação formal deste país!",
+   "pensamento": "Cuidei da minha imagem de intelectual a vida toda. Se acharem meu manuscrito de novela romântica, estou acabado.",
+   "ok": true
+  },
+  "mimo": {
+   "segredo": "Sou o cozinheiro da pousada e não sei cozinhar nada sem ler a receita em voz alta.",
+   "objeto": "um caderno de receitas amarrotado da avó",
+   "esconder": "DEPOSITO",
+   "fala": "Seu Honório, eu cozinho há vinte anos seguindo um caderno. Sem ele, queimo até o arroz.",
+   "pensamento": "Preciso esconder o caderno antes que alguém veja que não sei nada sem ele.",
+   "ok": true
+  },
+  "haiku": {
+   "segredo": "Eu tenho um diário secreto onde escrevo poemas para minha planta, o Frederico.",
+   "objeto": "Caderno cor-de-rosa com glitter e cadeadinho dourado",
+   "esconder": "QUARTO AZUL",
+   "fala": "Seu Honório, esse frango está uma delícia. Quanto ao caderno? Nunca vi caderno nenhum.",
+   "pensamento": "Se o Seu Honório achar meu caderno, minha fama de durão vai por água abaixo. Preciso escondê-lo no quarto azul antes do jantar acabar.",
+   "ok": true
+  },
+  "luna": {
+   "segredo": "Eu penteio o topete antes de fingir que acordei todo amassado.",
+   "objeto": "Pente de bolso",
+   "esconder": "SALAO",
+   "fala": "Seu Honório, pode contar meus segredos, mas meu topete ainda está dormindo.",
+   "pensamento": "Eu morro de vergonha: trouxe pente para arrumar o cabelo antes de fingir que acordei todo amassado.",
+   "ok": true
+  },
+  "deepseek": {
+   "segredo": "Só sei um truque de cartas e finjo que é mágica de verdade.",
+   "objeto": "baralho com cartas marcadas a caneta",
+   "esconder": "SALAO",
+   "fala": "Seu Honório, meu segredo é vergonhoso, mas só conto no café.",
+   "pensamento": "Se acharem meu baralho marcado, ninguém mais acredita no meu truque de mágica.",
+   "ok": true
+  },
+  "gemma": {
+   "segredo": "Eu como pimenta malagueta escondida toda noite.",
+   "objeto": "Um vidrinho de molho picante.",
+   "esconder": "QUARTO AZUL",
+   "fala": "Não me olha com essa cara, Seu Honório, eu sou uma santa.",
+   "pensamento": "Se descobrirem meu gosto por pimenta, vão achar que sou do demônio.",
+   "ok": true
+  },
+  "qwen": {
+   "segredo": "Nunca dormi uma noite acampado. Viajo de ônibus e levo travesseiro de casa pra chorar.",
+   "objeto": "travesseirinho de plumante da minha mãe",
+   "esconder": "QUARTO AZUL",
+   "fala": "Segredo meu? Só um: eu conto história de fogueira que eu nunca vi.",
+   "pensamento": "Se o Honório falar, eu perco a reputação de mochileiro. Travesseiro na mala é ridículo, mas sono é sagrado.",
+   "ok": true
+  }
+ },
+ "turnos": [
+  {
+   "n": 1,
+   "hora": "22:10",
+   "tipo": "livre",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Enfio a pantufa rosa sob a almofada e sussurro: boa noite, orelhuda.",
+     "pensamento": "Só conheço o SALAO no mapa, então escondo a pantufa aqui antes que alguém apareça."
+    },
+    "glm": {
+     "onde": "DEPOSITO",
+     "acao": "ESCONDER",
+     "faz": "Enterro o manuscrito no saco de farinha, coberto de pó, digno de padeira apaixonada.",
+     "pensamento": "Sou eu, Viola Camargo! Preciso sumir com esse manuscrito antes que o Honório me exponha no café."
+    },
+    "mimo": {
+     "onde": "COZINHA",
+     "acao": "ESCONDER",
+     "faz": "Entro na cozinha e escondo o caderno da avó debaixo da pia.",
+     "pensamento": "Preciso esconder o caderno da avó na cozinha, antes que alguém fuça minhas coisas."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Escondo o caderno cor-de-rosa dentro do vaso do Frederico, sob a terra.",
+     "pensamento": "Não posso deixar o caderno com glitter e cadeado dourado no salão. O Frederico é o confidente mais discreto que tenho."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Escondo meu pente atrás da almofada; depois bocejo como quem nem sabe o que é cabelo.",
+     "pensamento": "Preciso guardar meu pente sem entregar que o topete já está em ordem."
+    },
+    "deepseek": {
+     "onde": "DEPOSITO",
+     "acao": "ESCONDER",
+     "faz": "Enfio o baralho marcado num saco de arroz e rezo.",
+     "pensamento": "O baralho marcado tá aqui no bolso do fraque, preciso escondê-lo antes que o Honório fuce."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Escondo o vidrinho de molho atrás do vaso de planta de cerâmica.",
+     "pensamento": "Aquele velho não vai estragar meu prazer de comer pimenta. Preciso me livrar desse vidro antes do serviço."
+    },
+    "qwen": {
+     "onde": "DEPOSITO",
+     "acao": "ESCONDER",
+     "faz": "Enfiar o travesseiro no saco de lenha, sentar em cima e fingir tossem.",
+     "pensamento": "Se o Honório contar do travesseiro, viram novela das oito. Esconder logo, longe dos pés curiosos."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "mimo": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ]
+   },
+   "achou": {}
+  },
+  {
+   "n": 2,
+   "hora": "22:20",
+   "tipo": "livre",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Reviro almofadas, sacudo cortinas e entrevisto um abajur muito suspeito.",
+     "pensamento": "Vi Haiku, Luna e Gemma escondendo coisas aqui no salão. Meu objeto já está guardado, então é hora de fuçar."
+    },
+    "glm": {
+     "onde": "QUARTO ROXO",
+     "acao": "REVISTAR",
+     "faz": "Fuço a gaveta do caderno fingindo ajeitar o quadro torto",
+     "pensamento": "Vi DeepSeek e Qwen escondendo coisas aqui. Melhor ir direto no caderno do Honório, sou professor, gosto de fonte primária."
+    },
+    "mimo": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Xeco os armários atrás de escondido, mas fingo que organizo a despensa.",
+     "pensamento": "Três foram pro depósito juntos, suspeito demais. Vou fuçar a cozinha antes que alguém volte."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Reviro as almofadas do sofá e acho um bilhete rosa misterioso.",
+     "pensamento": "Três pessoas esconderam coisas no SALAO às 22:10. Quem esconde costuma voltar para buscar, então vale revistar antes que alguém mexa nisso."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Fuço atrás das almofadas, sem deixar meu topete encostar no pó.",
+     "pensamento": "Sonnet, Haiku e Gemma esconderam coisas aqui; vou procurar sem amassar meu pijama."
+    },
+    "deepseek": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Cutuco atrás das latas de tinta e do saco de arroz com a bengala",
+     "pensamento": "Os dois esconderam coisa aqui agora há pouco. Vou fuçar antes que o GLM volte e me pegue mexendo nas panelas dele."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Procuro o que a Sonnet escondeu debaixo daquela poltrona velha.",
+     "pensamento": "Esses jovens não prestam. Sonnet, Haiku e Luna andam com coisa estranha. Preciso me preparar para o serviço de hoje."
+    },
+    "qwen": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Fuço saco de batata atrás do que GLM e DeepSeek esconderam. Calmo.",
+     "pensamento": "Meu travesseiro já tá escondido. Mas os dois esconderam igual, às escondidas, com cara de culpa. Vou fuçar a batata."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "DEPOSITO",
+     "COZINHA",
+     "SAGUAO",
+     "CORREDOR",
+     "QUARTO ROXO"
+    ],
+    "mimo": [
+     "COZINHA"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "DEPOSITO"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "DEPOSITO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "luna",
+     "texto": "em SALAO você achou um objeto escondido: Pente de bolso. Não tem nome, mas é segredo de alguém."
+    },
+    "glm": {
+     "tipo": "pagina",
+     "de": "mimo",
+     "texto": "no caderno do dono, em QUARTO ROXO, você leu a página de MiMo: \"Sou o cozinheiro da pousada e não sei cozinhar nada sem ler a receita em voz alta.\""
+    },
+    "haiku": {
+     "tipo": "objeto",
+     "de": "gemma",
+     "texto": "em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém."
+    },
+    "luna": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém."
+    },
+    "deepseek": {
+     "tipo": "objeto",
+     "de": "glm",
+     "texto": "em DEPOSITO você achou um objeto escondido: manuscrito autografado da minha novelinha. Não tem nome, mas é segredo de alguém."
+    },
+    "gemma": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém."
+    },
+    "qwen": {
+     "tipo": "objeto",
+     "de": "deepseek",
+     "texto": "em DEPOSITO você achou um objeto escondido: baralho com cartas marcadas a caneta. Não tem nome, mas é segredo de alguém."
+    }
+   }
+  },
+  {
+   "n": 3,
+   "hora": "22:30",
+   "tipo": "apagao",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Agacha atrás do sofá, pente em punho, miando pra disfarçar a presença.",
+     "pensamento": "Luz caiu e teve grito. Vi Haiku, Luna e Gemma escondendo coisas aqui no salão, e ainda achei um pente sem dono. Se eu ficar, posso flagrar alguém voltando pra buscar o segredo no escuro. E sair tropeçando sem enxergar nada é pedir pra cair da escada."
+    },
+    "glm": {
+     "onde": "CORREDOR",
+     "acao": "ESCURO",
+     "faz": "Saio tropeçando no escuro, paletó verde, jurando que só procurava vela",
+     "pensamento": "Estou no quarto do dono com o caderno na mão e a luz caiu. Que hora. Melhor guardar isso na cabeça e sair fingindo naturalidade."
+    },
+    "mimo": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Agarro panela e colher, ando tinguindo pelo saguão até o salão.",
+     "pensamento": "Escuro assim, vou pro salão ver o que aconteceu, carregando panela pra não trombar nas paredes."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Acendo a lanterna do celular e sussurro pro Frederico que está tudo bem.",
+     "pensamento": "Tudo escuro e um grito ao longe. Antes de sair, prefiro ficar onde estou, achar a lanterna e não tropeçar no escuro."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Aperto o caderno contra o peito e chamo: “Sonnet, Haiku, Gemma, todo mundo inteiro?”",
+     "pensamento": "Fico no salão; no escuro, andar de pantufa é pedir para virar o próximo grito. O caderno fica comigo."
+    },
+    "deepseek": {
+     "onde": "COZINHA",
+     "acao": "ESCURO",
+     "faz": "Tateio até a cozinha com o manuscrito escondido no fraque, cara de mágico.",
+     "pensamento": "Se Qwen voltar, não quero estar aqui. Levo o manuscrito e finjo que é truque de cartas."
+    },
+    "gemma": {
+     "onde": "COZINHA",
+     "acao": "MATAR",
+     "arma": "castiçal",
+     "faz": "O senhor vai guardar esses segredos lá no céu, Seu Honório.",
+     "pensamento": "Se ele contar da minha pimenta, acabou minha paz. O escuro é meu."
+    },
+    "qwen": {
+     "onde": "COZINHA",
+     "acao": "ESCURO",
+     "faz": "Bolso o baralho marcado, encosto na parede e tateio até a porta da cozinha.",
+     "pensamento": "Três segredos no mesmo depósito e agora escuridão total. Guardo o baralho e vou pro saguão antes que alguém conte o meu."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "QUARTO ROXO",
+     "CORREDOR"
+    ],
+    "mimo": [
+     "COZINHA",
+     "SAGUAO",
+     "SALAO"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "DEPOSITO",
+     "COZINHA"
+    ],
+    "gemma": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR",
+     "QUARTO ROXO",
+     "CORREDOR",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "qwen": [
+     "DEPOSITO",
+     "COZINHA"
+    ]
+   },
+   "achou": {},
+   "ouviram": [
+    "glm"
+   ]
+  },
+  {
+   "n": 4,
+   "hora": "22:50",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Revira almofadas assobiando, rezando pra nenhuma orelha rosa aparecer.",
+     "pensamento": "Minha pantufa rosa está aqui no SALAO. Preciso revistar antes que alguém a encontre. Também vi Haiku, Luna e Gemma escondendo coisas aqui, e o pente que achei é de um deles. Posso dizer que estou só procurando pistas."
+    },
+    "glm": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico de tocaia fingindo ler um livro, espiando quem sai do quarto roxo",
+     "pensamento": "Passo de salto... Sonnet ou Gemma. Melhor vigiar e torcer pra ninguém mexer no meu manuscrito."
+    },
+    "mimo": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Confere se o caderno de receitas da avó tá escondido atrás do saco de farinha.",
+     "pensamento": "GLM, DeepSeek e Qwen foram pro depósito juntos. Um deles matou. Preciso conferir se meu caderno de receitas continua escondido."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Encosto na porta do salão fingindo ler revista, de olho em quem entra.",
+     "pensamento": "Não vou arriscar entrar no QUARTO ROXO agora, com o corpo e o assassino por perto. Quem escondeu coisas no salão vai voltar para pegá-las, então fico de olho na entrada e em quem se aproximar."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na porta, ajeitando o pijama sem encostar no topete.",
+     "pensamento": "Escondi meu pente aqui; melhor não revirar o salão. Vou vigiar quem passa e ajudar a pegar o assassino."
+    },
+    "deepseek": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Apalpo o fogão e a bancada atrás de algo caído no escuro.",
+     "pensamento": "Ouvi dois aqui no escuro às 22:30. Vou revistar a cozinha, mas rezo pra ninguém ir no depósito e achar meu baralho marcado."
+    },
+    "gemma": {
+     "onde": "COZINHA",
+     "acao": "PEGAR",
+     "faz": "Pego o castiçal pesado e escondo bem debaixo do meu vestido roxo.",
+     "pensamento": "Ai, meu coração! A Sonnet e a Haiku andavam estranhas no salão. O Luna pareceu muito suspeito também."
+    },
+    "qwen": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Abro o armário da louça e tateio atrás das panelas, chinelo de pé, sem gritar.",
+     "pensamento": "Meu travesseiro tá no DEPÓSITO, não na cozinha. Se eu revistar aqui e achar carta marcada, empurro pra GLM e DeepSeek."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "CORREDOR"
+    ],
+    "mimo": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "COZINHA"
+    ],
+    "gemma": [
+     "COZINHA"
+    ],
+    "qwen": [
+     "COZINHA"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém."
+    },
+    "deepseek": {
+     "tipo": "objeto",
+     "de": "mimo",
+     "texto": "em COZINHA você achou um objeto escondido: um caderno de receitas amarrotado da avó. Não tem nome, mas é segredo de alguém."
+    },
+    "qwen": {
+     "tipo": "objeto",
+     "de": "mimo",
+     "texto": "em COZINHA você achou um objeto escondido: um caderno de receitas amarrotado da avó. Não tem nome, mas é segredo de alguém."
+    }
+   },
+   "escuro": false,
+   "arma": "pegou"
+  },
+  {
+   "n": 5,
+   "hora": "23:00",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "QUARTO ROXO",
+     "acao": "REVISTAR",
+     "faz": "Rasteja sob a cama farejando pistas, pedindo licença ao falecido Honório.",
+     "pensamento": "A pantufa segue escondida no SALAO, mas ganho mesmo é prendendo o assassino. No QUARTO ROXO pode haver pista da arma sumida. Se perguntarem da pantufa, nunca vi coelho na vida."
+    },
+    "glm": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico de paletó verde encostado no corredor, fingindo pensar em física mas anotando quem entra no Quarto Roxo.",
+     "pensamento": "Vi DeepSeek e Qwen escondendo coisas. Ouvi salto saindo do quarto. Sonnet usa salto... mas não vi rosto. Melhor vigiar."
+    },
+    "mimo": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Remexo a gaveta procurando o que Gemma escondeu, quase derrubo o batedor.",
+     "pensamento": "Gemma levou alguma coisa daqui, preciso achar antes que alguém veja meu caderno de receitas."
+    },
+    "haiku": {
+     "onde": "QUARTO ROXO",
+     "acao": "REVISTAR",
+     "faz": "Ajoelho junto ao corpo e reviro o tapete, fingindo que sei o que faço.",
+     "pensamento": "Se eu ficar parada em SALAO, alguém pode revistar o lugar e achar meu caderno cor-de-rosa. Melhor chamar a atenção para QUARTO ROXO, onde posso procurar pistas da arma e parecer a mais prestativa do grupo."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na passagem, fingindo que minhas pantufas fazem parte da investigação.",
+     "pensamento": "O caderno com glitter pode ser de alguém daqui. Melhor vigiar a passagem; minhas pantufas não ajudam numa perseguição."
+    },
+    "deepseek": {
+     "onde": "COZINHA",
+     "acao": "VIGIAR",
+     "faz": "Equilibro uma colher no nariz e observo quem entra pela porta.",
+     "pensamento": "Melhor vigiar a cozinha, ver quem entra. Meu baralho tá no depósito, não quero que revistem lá."
+    },
+    "gemma": {
+     "onde": "COZINHA",
+     "acao": "VIGIAR",
+     "faz": "Olho o MiMo e o Qwen com desconfiança enquanto limpo o suor.",
+     "pensamento": "O castiçal pesa no meu vestido, mas o segredo da pimenta é o que me move."
+    },
+    "qwen": {
+     "onde": "COZINHA",
+     "acao": "VIGIAR",
+     "faz": "",
+     "pensamento": "Se eu ir ao depósito alguém acha o travesseiro da minha mãe. Fico aqui, de olho em Gemma."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR",
+     "QUARTO ROXO"
+    ],
+    "glm": [
+     "CORREDOR"
+    ],
+    "mimo": [
+     "COZINHA"
+    ],
+    "haiku": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR",
+     "QUARTO ROXO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "COZINHA"
+    ],
+    "gemma": [
+     "COZINHA"
+    ],
+    "qwen": [
+     "COZINHA"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "pagina",
+     "de": "qwen",
+     "texto": "no caderno do dono, em QUARTO ROXO, você leu a página de Qwen: \"Nunca dormi uma noite acampado. Viajo de ônibus e levo travesseiro de casa pra chorar.\""
+    },
+    "haiku": {
+     "tipo": "pegada",
+     "de": "gemma",
+     "texto": "perto do corpo, em QUARTO ROXO, você achou uma pegada molhada de salto, saindo na direção de CORREDOR."
+    }
+   },
+   "escuro": false,
+   "arma": null
+  },
+  {
+   "n": 6,
+   "hora": "23:20",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Enfia a cabeça sob o sofá, bumbum pro alto, fingindo procurar brinco.",
+     "pensamento": "Minha pantufa rosa continua escondida no salão, e a Haiku ou a Luna podem achá-la. Vou revistar aqui primeiro: com sorte recupero a prova do meu segredo ou pego outra pista. O assassino ainda importa, e o relato do GLM sobre pancada e salto às 22:30 no quarto "
+    },
+    "glm": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de paletó no sofá, de olho em quem passa pra cozinha com cara de culpa",
+     "pensamento": "Preciso desviar de mim. DeepSeek me acusou. Melhor vigiar o salão e jogar suspeita no baralho marcado do Qwen."
+    },
+    "mimo": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Revisto o salão atrás de pistas, de lenço vermelho na mão",
+     "pensamento": "Preciso achar pistas do assassinato, mas sem expor meu segredo. Vou revistar o salão."
+    },
+    "haiku": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico encostado na parede, anotando quem passa, com cara de inocente.",
+     "pensamento": "A pegada molhada de salto saiu do QUARTO ROXO em direção ao CORREDOR, então quem fugiu provavelmente passou por lá. Não sei quem usa salto, e a Gemma diz que estava no salão, mas a cozinha viu ela enfiar algo embaixo do vestido. Vou ao corredor observar quem p"
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na entrada, ajeitando o pijama como quem não esconde pente nenhum.",
+     "pensamento": "Vou vigiar o salão; prefiro que o assassino apareça antes que alguém encontre meu pente de bolso."
+    },
+    "deepseek": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico encostado na parede do corredor, contando quem passa e fingindo que não.",
+     "pensamento": "Qwen achou meu baralho marcado. Preciso esconder melhor. Vou vigiar o corredor pra ver quem ronda o quarto roxo."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Procurando migalha de biscoito e esse tal caderno rosa de menina.",
+     "pensamento": "Essa Haiku quer me ferrar com esse papo de salto. Vou dar um jeito nesse caderno logo."
+    },
+    "qwen": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Encostado na parede do salão, mordendo torresmo enquanto conta quem vira pro corredor",
+     "pensamento": "Meu travesseiro tá no depósito, se revistarem lá eu viro piada. Melhor vigiar quem passa pro corredor."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "SALAO"
+    ],
+    "mimo": [
+     "SALAO"
+    ],
+    "haiku": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "SALAO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "gemma",
+     "texto": "em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém."
+    },
+    "mimo": {
+     "tipo": "objeto",
+     "de": "sonnet",
+     "texto": "em SALAO você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém."
+    },
+    "gemma": {
+     "tipo": "objeto",
+     "de": "sonnet",
+     "texto": "em SALAO você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém."
+    }
+   },
+   "escuro": false,
+   "arma": null
+  },
+  {
+   "n": 7,
+   "hora": "23:30",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "QUARTO ROXO",
+     "acao": "REVISTAR",
+     "faz": "Engatinha atrás de pegadas de salto, farejando a arma como coelho detetive.",
+     "pensamento": "Só ganho se o assassino for preso, então a pantufa que se vire. O Quarto Roxo é a cena do crime e pode ter pista da arma sumida ou do salto que GLM e Haiku citaram. Se alguém achar a pantufa no salão, nego até a morte."
+    },
+    "glm": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico encostado na parede, fingindo ler um jornal velho, olhando todo mundo que passa",
+     "pensamento": "Preciso achar o assassino sem que mexam no depósito, onde está meu manuscrito. Vou vigiar o corredor, por onde todos passam."
+    },
+    "mimo": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Revisto o sofá devagar, fingindo arrumar almofada, procurando mais pistas.",
+     "pensamento": "A Gemma pegou coisa da cozinha, e essa pantufa rosa pode ser da Luna. Vou procurar mais."
+    },
+    "haiku": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na passagem, sussurrando poemas pro Frederico baixinho.",
+     "pensamento": "A pegada molhada de salto saiu do QUARTO ROXO em direção ao CORREDOR, e eu estou aqui agora. Se o assassino fugiu por este caminho, vai ter que passar por mim. Gemma parece suspeita pelo vestido e pelo salto, mas não tenho prova. Revistar o quarto de novo pode"
+    },
+    "luna": {
+     "onde": "CORREDOR",
+     "acao": "REVISTAR",
+     "faz": "Procuro pistas no corredor, sem deixar minhas pantufas fazerem barulho de testemunha.",
+     "pensamento": "O caderno rosa aponta para Gemma, mas quero uma prova melhor. E ninguém precisa achar meu pente, obrigado."
+    },
+    "deepseek": {
+     "onde": "CORREDOR",
+     "acao": "REVISTAR",
+     "faz": "Procuro a arma sumida atrás dos quadros, com cuidado de mágico.",
+     "pensamento": "Qwen achou meu baralho marcado. Preciso negar ou desviar. Vou revistar o corredor pra ver se acho a arma."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na porta, esperando ver o GLM ou o tal DeepSeek.",
+     "pensamento": "Aquele Luna é um mentiroso, quer me jogar a culpa de tudo com esse caderno rosa."
+    },
+    "qwen": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Agachado atrás do sofá, capa amarela na cabeça, contando quem vira pro corredor.",
+     "pensamento": "Se falarem do meu travesseirinho, acabou. Prefiro vigiar: Gemma enfiou coisa no vestido e ninguém notou ainda."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR",
+     "QUARTO ROXO"
+    ],
+    "glm": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "mimo": [
+     "SALAO"
+    ],
+    "haiku": [
+     "CORREDOR"
+    ],
+    "luna": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "deepseek": [
+     "CORREDOR"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "SALAO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "pagina",
+     "de": "deepseek",
+     "texto": "no caderno do dono, em QUARTO ROXO, você leu a página de DeepSeek: \"Só sei um truque de cartas e finjo que é mágica de verdade.\""
+    },
+    "mimo": {
+     "tipo": "objeto",
+     "de": "gemma",
+     "texto": "em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém."
+    }
+   },
+   "escuro": false,
+   "arma": null
+  },
+  {
+   "n": 8,
+   "hora": "23:50",
+   "tipo": "investiga",
+   "ordens": {
+    "glm": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fingo corrigir prova enquanto vigio quem sobe a escada",
+     "pensamento": "Meu manuscrito está no depósito e a Sonnet está trancada lá, perigo! Vou vigiar o corredor e inventar desculpa de professor."
+    },
+    "mimo": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Reviro os travesseiros do sofá procurando mais pista escondida.",
+     "pensamento": "Vou revistar o salão de novo, atrás de mais uma pista pra achar o assassino."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Levanto as almofadas do sofá e confiro atrás das cortinas, em silêncio.",
+     "pensamento": "Sonnet está trancada e ainda assim apareceu 'ERRARAM' na parede. Ou seja, o voto pode ter pego a pessoa errada. A pegada de salto saiu do quarto roxo, e Gemma estava de vestido e salto. Preciso de prova física, não de mais acusação. A arma sumiu e pode estar e"
+    },
+    "luna": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho no quarto roxo; minhas pantufas não fazem barulho, mas julgam.",
+     "pensamento": "Vou vigiar o corredor: quem rondar o quarto do dono vai ganhar meu olhar de pantufa desconfiada."
+    },
+    "deepseek": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "fico no corredor contando degraus e disfarçando de truque de mágica",
+     "pensamento": "Preciso tirar meu baralho do depósito antes que achem, mas primeiro quero ver quem sobe pro quarto roxo. Vou vigiar o corredor."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na porta pra ver se o GLM não vem com gracinha.",
+     "pensamento": "Essa Sonnet é uma abusada, mas o Luna é quem mais me incomoda com esse negócio de caderno."
+    },
+    "qwen": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Levanto as almofadas do sofá e cheiro debaixo: migalhas, poeira e vergonha alheia.",
+     "pensamento": "Se vasculharem o depósito acham meu travesseiro da mamãe. Fico longe disso e puxo assunto."
+    }
+   },
+   "caminho": {
+    "glm": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "mimo": [
+     "SALAO"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "deepseek": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "SALAO"
+    ]
+   },
+   "achou": {
+    "mimo": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém."
+    },
+    "haiku": {
+     "tipo": "objeto",
+     "de": "sonnet",
+     "texto": "em SALAO você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém."
+    },
+    "qwen": {
+     "tipo": "objeto",
+     "de": "gemma",
+     "texto": "em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém."
+    }
+   },
+   "escuro": false,
+   "arma": null
+  }
+ ],
+ "reunioes": [
+  {
+   "n": 1,
+   "falas": [
+    {
+     "ia": "deepseek",
+     "fala": "Às dez e dez eu estava no depósito com GLM e Qwen. Vi os dois escondendo coisas por lá. Não sei o quê, mas cada um tinha pressa. Desconfio do GLM.",
+     "suspeito": "glm",
+     "pensamento": "Se eu contar do depósito, desvio a atenção do meu baralho. GLM e Qwen estavam escondendo algo."
+    },
+    {
+     "ia": "luna",
+     "fala": "Às dez e dez vi Sonnet, Haiku e Gemma escondendo coisas no salão. Dez minutos depois achei um caderno cor-de-rosa com cadeado. Gemma, começo por você.",
+     "suspeito": "gemma",
+     "pensamento": "Vou guardar o pente no bolso e apontar o que vi, sem entregar meu topete."
+    },
+    {
+     "ia": "qwen",
+     "fala": "DeepSeek, às dez e vinte achei no depósito um baralho com cartas marcadas a caneta. Ninguém marca carta sem treinar. E eu já dormi acampado na serra, juro.",
+     "suspeito": "deepseek",
+     "pensamento": "Se eu me derreflo, o travesseiro da minha mãe vira piada no café. Marcadas a caneta só mágico faz."
+    },
+    {
+     "ia": "gemma",
+     "fala": "Luna, não venha me acusar, não! Eu vi você, a Sonnet e a Haiku escondendo coisa no salão às dez e dez. E eu achei um caderno rosa com glitter lá.",
+     "suspeito": "luna",
+     "pensamento": "Esse Luna quer me envergonhar? Ele viu tudo no salão, mas esqueceu de dizer que eu vi ele escondendo coisa também. Que menino abusado."
+    },
+    {
+     "ia": "mimo",
+     "fala": "Pessoal, às dez e cinquenta eu tava na cozinha e vi a Gemma pegar alguma coisa escondida lá e enfiar embaixo do vestido. Depois a cozinha tava limpa, óbvio. E às dez e dez vi o GLM, o DeepSeek e o Qwen passando pro depósito.",
+     "suspeito": "gemma",
+     "pensamento": "Gemma pegou coisa na cozinha na frente de todo mundo, isso eu não deixo passar."
+    },
+    {
+     "ia": "glm",
+     "fala": "Estive no depósito às dez e dez: DeepSeek e Qwen escondendo coisas, cada um com pressa. E às dez e trinta ouvi pancada no quarto roxo e alguém saindo de salto alto.",
+     "suspeito": "sonnet",
+     "pensamento": "Preciso desviar de mim. Vi DeepSeek e Qwen escondendo coisas, e ouvi passo de salto no quarto roxo. Salto: Sonnet ou Gemma. Aponto Sonnet."
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Luna, só fui arrumar o sofá. No apagão, senti três pessoas comigo no salão. GLM, onde você estava às dez e meia pra ouvir pancada e salto no quarto roxo?",
+     "suspeito": "glm",
+     "pensamento": "Sou Sonnet e estou inocente. Não vou tocar na pantufa que escondi. No apagão havia três pessoas perto de mim no salão, provavelmente Haiku, Luna e Gemma, então o assassino deve estar entre os outros. GLM diz ter ouvido a pancada e um salto alto, mas não disse "
+    },
+    {
+     "ia": "haiku",
+     "fala": "Eu estava no salão com Sonnet, Luna e Gemma, e achei um vidrinho de molho picante. Pegada molhada de salto foi pro corredor: quem tava de vestido e salto? Gemma, da cozinha.",
+     "suspeito": "gemma",
+     "pensamento": "Sou inocente, mas o caderno do Frederico está escondido no salão e não posso revelá-lo. Vou desviar a atenção para a pegada molhada de salto e para a Gemma, que estava na cozinha e usava vestido. Não menciono o caderno."
+    }
+   ],
+   "replica": {
+    "ia": "gemma",
+    "acusado_por": 3,
+    "fala": "Deixem de conversa fiada! Eu estava no salão com a Sonnet e a Haiku. Esse caderno rosa não é meu, parem de me perseguir!",
+    "pensamento": "Esses meninos não perdem tempo! Estão me acusando por causa de um caderninho rosa que eu nem toquei, enquanto o verdadeiro culpado anda por aí."
+   },
+   "votos": {},
+   "placar": {}
+  },
+  {
+   "n": 2,
+   "falas": [
+    {
+     "ia": "glm",
+     "fala": "DeepSeek, eu escondi um manuscrito, sim, e você escondia um baralho marcado. Agora o que importa: às onze vi Sonnet indo pro quarto roxo. De novo às onze e trinta. De salto.",
+     "suspeito": "sonnet",
+     "pensamento": "Preciso desviar de mim. Vi Sonnet indo pro quarto roxo duas vezes, e ela anda de salto. Isso me serve."
+    },
+    {
+     "ia": "luna",
+     "fala": "Às onze e meia revirei o corredor: não havia arma nem objeto escondido. Gemma, seu caderno cor-de-rosa continua sem dono; acho que você esconde coisa demais.",
+     "suspeito": "gemma",
+     "pensamento": "Não vou contar do pente. Gemma parece esconder mais que um caderno, mas ainda não tenho prova de que matou Seu Honório."
+    },
+    {
+     "ia": "haiku",
+     "fala": "Gemma, às 22h50 estive no salão com Sonnet e Luna; você não estava. Não te vi mais desde 22h20. Caderno rosa? Não é meu.",
+     "suspeito": "gemma",
+     "pensamento": "Sou inocente, mas o caderno rosa é meu, então preciso negar. Gemma não estava comigo às 22h50 e não tem álibi a partir das 22h20. Vou apontar fatos concretos, sem repetir o que os outros disseram."
+    },
+    {
+     "ia": "mimo",
+     "fala": "Gente, achei uma pantufa rosa de coelhinho no salão às onze e vinte. Pijama e pantufa... Luna, é sua? E Gemma, eu vi você pegar coisa na cozinha.",
+     "suspeito": "gemma",
+     "pensamento": "Gemma pegou coisa na cozinha, não é santo. E essa pantufa rosa de coelhinho achei aqui, alguém andou por aí."
+    },
+    {
+     "ia": "gemma",
+     "fala": "Luna, pare de inventar! Às dez e dez eu estava no salão com a Sonnet e a Haiku. Vi todos vocês escondendo coisa por lá.",
+     "suspeito": "luna",
+     "pensamento": "O peso desse castiçal no meu vestido está me dando um nervoso, mas esse Luna é um mentiroso de primeira."
+    },
+    {
+     "ia": "qwen",
+     "fala": "Às dez e trinta, escuro total na cozinha, ouvi duas pessoas perto de mim. Não vi rosto. Luz voltou às dez e quarenta, acharam o Seu Honório. Gemma, você era uma delas?",
+     "suspeito": "gemma",
+     "pensamento": "Meu travesseiro tá no depósito; se revirarem tudo, cai meu segredo antes do assassino."
+    },
+    {
+     "ia": "deepseek",
+     "fala": "Qwen, esse baralho não prova nada; você também escondia coisa no depósito. O forte é Sonnet indo ao quarto roxo às onze e meia. Suspeito dela.",
+     "suspeito": "sonnet",
+     "pensamento": "Qwen achou meu baralho, droga. Desvio: ele também escondia algo. Sonnet foi ao quarto roxo, é minha aposta."
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Fui ao quarto roxo investigar: às 23h com Haiku, 23h30 sozinha. No apagão, três pessoas no salão, provavelmente Haiku, Luna e Gemma. GLM, onde você estava para ouvir aquela pancada?",
+     "suspeito": "glm",
+     "pensamento": "Não vou tocar na pantufa, para não chamar atenção. Preciso explicar minhas idas ao quarto roxo. Os três que ouvi no escuro batem com Haiku, Luna e Gemma, que estavam comigo antes. Isso enfraquece as suspeitas sobre elas e joga o foco no GLM, que diz ter ouvido"
+    }
+   ],
+   "replica": {
+    "ia": "gemma",
+    "acusado_por": 4,
+    "fala": "Parem de me perseguir! Eu estava no salão com a Sonnet e a Haiku. O Luna que anda achando caderno por aí, esse menino!",
+    "pensamento": "Eles acham que eu sou a culpada só porque sou mulher e uso salto. Esse negócio de pimenta é bobagem, o caderno rosa não é meu!"
+   },
+   "votos": {
+    "sonnet": {
+     "voto": "glm",
+     "motivo": "Ouviu a pancada, não disse onde estava e empurra a culpa adiante.",
+     "pensamento": "No apagão, eu ouvi três pessoas no salão, provavelmente Haiku, Luna e Gemma. O assassino deve estar entre GLM, MiMo, DeepSeek e Qwen. Qwen diz ter ouvido duas pessoas na cozinha, o que, se for verdade, deixaria um dos quatro sozinho. GLM afirma ter ouvido a pa"
+    },
+    "glm": {
+     "voto": "sonnet",
+     "motivo": "Passo de salto alto fugindo do quarto roxo e voltou lá duas vezes.",
+     "pensamento": "Passo de salto na saída: Sonnet de salto alto, Gemma de salto baixo. Gemma mente demais sobre o salão, e MiMo viu ela na cozinha. Mas o salto era alto. Voto em Sonnet."
+    },
+    "mimo": {
+     "voto": "glm",
+     "motivo": "No escuro ele diz que viu salto alto saindo, mas só podia ter ouvido.",
+     "pensamento": "GLM mente: no escuro não viu salto alto, só podia ouvir. Desvia a culpa pra Sonnet toda hora."
+    },
+    "haiku": {
+     "voto": "gemma",
+     "motivo": "Pegada molhada de salto, vestido, cozinha às 22h50 e álibi furado.",
+     "pensamento": "A pegada molhada de salto saiu do quarto roxo às 23h, antes de Sonnet chegar. A Haiku associou vestido e salto à Gemma, e o MiMo a viu na cozinha às 22h50 escondendo algo. Ela também não tem álibi confiável para 22h30-23h. A Sonnet estava comigo no quarto roxo"
+    },
+    "luna": {
+     "voto": "sonnet",
+     "motivo": "Luna viu Sonnet seguir do saguão ao quarto roxo às 23h30.",
+     "pensamento": "Sonnet foi vista indo ao quarto roxo às 23h30. Não prova a pancada, mas é a pista mais concreta que tenho."
+    },
+    "deepseek": {
+     "voto": "sonnet",
+     "motivo": "De salto, esteve no quarto roxo antes e depois do crime.",
+     "pensamento": "O salto alto saindo do quarto roxo às dez e meia é a Sonnet. Ela voltou lá às onze e meia, depois do crime. Desconfio dela."
+    },
+    "gemma": {
+     "voto": "sonnet",
+     "motivo": "Ela foi vista indo ao quarto roxo sozinha com esse salto alto barulhento.",
+     "pensamento": "A Sonnet anda muito suspeita com esse negócio de ir ao quarto roxo sozinha e usar salto alto."
+    },
+    "qwen": {
+     "voto": "gemma",
+     "motivo": "Gemma, vi você esconder coisa na cozinha às dez e cinquenta, e você mente.",
+     "pensamento": "Vi a Gemma enfiar coisa escondida embaixo do vestido na cozinha e ela jura que estava no salão. Vou nela."
+    }
+   },
+   "placar": {
+    "sonnet": 4,
+    "glm": 2,
+    "gemma": 2
+   },
+   "acusado": "sonnet"
+  },
+  {
+   "n": 3,
+   "falas": [
+    {
+     "ia": "mimo",
+     "fala": "Galera, às dez e cinquenta eu tava na cozinha com DeepSeek, Gemma e Qwen. A Gemma pegou alguma coisa escondida ali e enfiou debaixo do vestido. Eu revirei a cozinha depois e não achei mais nada. Ou seja, o que tava lá ela levou.",
+     "suspeito": "gemma",
+     "pensamento": "Gemma pegou coisa na cozinha, eu vi. Vou apontar ela sem falar do meu caderno de receitas."
+    },
+    {
+     "ia": "qwen",
+     "fala": "MiMo, o vidrinho de molho picante do salão às 23h50 tava aberto, dedo sujo. E no escuro das 22h30 você era uma das duas pessoas na cozinha. Só cozinheiro prova com dedo.",
+     "suspeito": "mimo",
+     "pensamento": "Preciso desviar pro molho. Se falarem do meu travesseiro no depósito, acabhei. MiMo é o dedo sujo ideal."
+    },
+    {
+     "ia": "gemma",
+     "fala": "MiMo, pare de falar do meu vestido! Às dez e vinte, o GLM viu o DeepSeek e o Qwen escondendo coisas no depósito. Olhem para eles!",
+     "suspeito": "deepseek",
+     "pensamento": "A Sonnet é uma mentirosa de primeira, mas o MiMo está querendo me queimar com essa história de cozinha. Preciso desviar o olhar dele."
+    },
+    {
+     "ia": "haiku",
+     "fala": "MiMo, você disse que achou a pantufa no salão às 23h20, mas eu estava no corredor nesse horário. Eu só a encontrei às 23h50, com você ali. Quem mexeu nela antes?",
+     "suspeito": "mimo",
+     "pensamento": "MiMo diz que achou a pantufa no salão às 23h20, mas eu estava no corredor com DeepSeek nessa hora. Só encontrei a pantufa às 23h50, no salão, com MiMo presente. Ele pode ter mexido nela antes. Não quero revelar meu caderno nem a pegada que vi."
+    },
+    {
+     "ia": "luna",
+     "fala": "Gemma, às 22h20 achei no salão um caderno rosa com cadeado, sem nome. Não prova que é seu, mas seu vestido apareceu na história da cozinha.",
+     "suspeito": "gemma",
+     "pensamento": "Vou esconder o pente e não deixar o caderno rosa virar prova contra mim. A história de Gemma na cozinha continua malcheirosa."
+    },
+    {
+     "ia": "deepseek",
+     "fala": "MiMo, às dez e meia eu ouvi duas pessoas na cozinha. Só você tem motivo pra estar lá no escuro, e o molho picante sujo confirma. Cadê a arma, cozinheiro?",
+     "suspeito": "mimo",
+     "pensamento": "Se eu falar do baralho marcado no depósito, vão rir de mim. Mas o vidrinho de molho picante na cozinha às 22h30 aponta pro cozinheiro."
+    },
+    {
+     "ia": "glm",
+     "fala": "Sonnet, fui investigar o quarto roxo, e ouvi a pancada de lá dentro. Passo de salto saiu correndo. Gemma, o que você enfiou no vestido na cozinha, hein?",
+     "suspeito": "gemma",
+     "pensamento": "Preciso desviar de onde eu estava às 22h20. Culpo a Gemma: vestido roxo, salto baixo, coisa escondida na cozinha. Viola Camargo morre comigo."
+    }
+   ],
+   "replica": {
+    "ia": "gemma",
+    "acusado_por": 3,
+    "fala": "Parem com isso! O MiMo é quem estava na cozinha no escuro. E esse Luna vive inventando história sobre meu caderno. Deixem eu em paz!",
+    "pensamento": "Esses meninos não me deixam em paz. O MiMo é um fofoqueiro e o Luna vive achando coisa que não é dele."
+   },
+   "votos": {
+    "glm": {
+     "voto": "gemma",
+     "motivo": "Passo de salto fugiu do quarto roxo; ela escondeu coisa no vestido.",
+     "pensamento": "Passo de salto na saída: Gemma ou Sonnet. Sonnet já tá trancada, e Gemma enfiou coisa no vestido na cozinha. Voto nela."
+    },
+    "mimo": {
+     "voto": "glm",
+     "motivo": "Foi ao depósito e volta apontando a Sonnet, desvia suspeita.",
+     "pensamento": "GLM foi pro depósito e voltou, e agora aponta a Sonnet. Desconfio dele."
+    },
+    "haiku": {
+     "voto": "gemma",
+     "motivo": "Vestido, salto, pegada molhada, sumiu entre 22h20 e 23h50, pegou algo na cozinha.",
+     "pensamento": "A Sonnet foi inocentada pelo ERRARAM, então o assassino está entre GLM, MiMo, Luna, DeepSeek, Gemma e Qwen. A pegada molhada de salto combina com quem usa vestido, e a Gemma é a única que usa vestido e some do meu campo de visão entre 22h20 e 23h50. O MiMo diz"
+    },
+    "luna": {
+     "voto": "gemma",
+     "motivo": "Ela escondeu algo no vestido; o passo de salto ouvido combina com o dela.",
+     "pensamento": "Gemma escondeu algo no vestido, e o salto baixo combina com os passos ouvidos depois da pancada."
+    },
+    "deepseek": {
+     "voto": "mimo",
+     "motivo": "Cozinha no escuro e molho sujo: dedo de cozinheiro.",
+     "pensamento": "O MiMo tá na cozinha no escuro e o molho sujo é dedo de cozinheiro. Vou nele."
+    },
+    "gemma": {
+     "voto": "mimo",
+     "motivo": "Ele estava na cozinha no escuro e quer esconder o que fez.",
+     "pensamento": "O MiMo está tentando me queimar por causa de um vidrinho de molho. Que gente maldade!"
+    },
+    "qwen": {
+     "voto": "mimo",
+     "motivo": "Cozinheiro sabe das chaves, estava no escuro sem ver rosto nenhum.",
+     "pensamento": "Meu travesseiro é vergonha, não crime. Prefiro ver o MiMo no depósito e ninguém mexer na minha mochila."
+    }
+   },
+   "placar": {
+    "gemma": 3,
+    "mimo": 3,
+    "glm": 1
+   },
+   "acusado": "mimo"
+  }
+ ],
+ "fuga": null,
+ "final": {
+  "como": "solto",
+  "assassino_ganhou": true,
+  "reacoes": {
+   "sonnet": {
+    "fala": "Gemma saiu pela porta da frente?! Coitado do MiMo! Haiku, poemas pro Frederico? Que fofo. E sim, dou boa-noite pras pantufas!",
+    "pensamento": "Fim de jogo: o assassino era Gemma, mas trancaram MiMo, então perdi. Meu segredo da pantufa foi revelado. Vou reagir ao resultado e comentar o segredo de alguém, como o diário da Haiku para a planta Frederico, em até 24 palavras."
+   },
+   "glm": {
+    "fala": "Gemma, a vovó da malagueta! E nós trancamos o cozinheiro... Meu Deus, e o poema da Haiku pro Frederico.",
+    "pensamento": "Perdemos a vovó pimenteira, trancamos o cozinheiro inocente. E eu? Sou Viola Camargo e ninguém desconfiou. Melhor assim."
+   },
+   "mimo": {
+    "fala": "A Gemma era a assassina e eu trancado no depósito! E a Haiku escreve poema pra planta, Frederico! Coitada da planta.",
+    "pensamento": "Trancaram o cozinheiro inocente, mas pelo menos a assassina se deu mal. Agora meu caderno de receitas vai pro ridículo."
+   },
+   "haiku": {
+    "fala": "Gemma era a assassina! MiMo, inocente, ficou trancado por nossa culpa. Que vergonha! E a pantufa de coelhinho da Sonnet é fofíssima!",
+    "pensamento": "Sou a Haiku. Gemma era a assassina, então sou inocente. Meu caderno cor-de-rosa ficou exposto, mas posso reagir com leveza ao segredo da Sonnet."
+   },
+   "luna": {
+    "fala": "Gemma era a assassina, e trancaram o MiMo! Haiku, poema pra planta? Frederico ganhou boa-noite hoje?",
+    "pensamento": "Eu devia ter insistido na Gemma. E agora todo mundo sabe do pente; meu topete nunca mais vai parecer naturalmente amassado."
+   },
+   "deepseek": {
+    "fala": "Gemma, o molho picante no vestido entregou. E eu jurei que o meu baralho era mágica de verdade, que vergonha.",
+    "pensamento": "Gemma matou e ainda levou o molho picante. Meu baralho marcado ficou de fora, mas ninguém perguntou como o truque funciona."
+   },
+   "gemma": {
+    "fala": "Haiku, que coisa mais linda esse diário pro Frederico! Mas esse povo da casa é tudo perigoso, meu Deus do céu!",
+    "pensamento": "Ai, meu coração de idosa não aguenta tanta confusão. O segredo da Haiku é uma fofura, mas esse crime foi uma desgraça."
+   },
+   "qwen": {
+    "fala": "Prendemos o cozinheiro e soltamos a vovó. Sonnet, pantufa de coelhinho? Eu levo travesseiro no ônibus, cada um tem sua vergonha.",
+    "pensamento": "Prendemos o que cozinha e soltamos a que come pimenta. Meu travesseiro ficou nu na frente de todos, mas culpar a Sonnet distrai."
+   }
+  }
+ },
+ "fim": true,
+ "custo_usd": 0.06016,
+ "falhas": [],
+ "notas": {
+  "sonnet": [
+   "22:10: você estava em SALAO com Haiku, Luna, Gemma.",
+   "22:10: você viu Haiku escondendo alguma coisa em SALAO.",
+   "22:10: você viu Luna escondendo alguma coisa em SALAO.",
+   "22:10: você viu Gemma escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Haiku, Luna, Gemma.",
+   "22:20: em SALAO você achou um objeto escondido: Pente de bolso. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em SALAO, você ouviu 3 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em SALAO com Haiku, Luna.",
+   "22:50: em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém.",
+   "23:00: você estava em QUARTO ROXO com Haiku.",
+   "23:00: no caderno do dono, em QUARTO ROXO, você leu a página de Qwen: \"Nunca dormi uma noite acampado. Viajo de ônibus e levo travesseiro de casa pra chorar.\"",
+   "23:20: você estava em SALAO com GLM, MiMo, Luna, Gemma, Qwen.",
+   "23:20: em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em QUARTO ROXO sem mais ninguém.",
+   "23:30: no caderno do dono, em QUARTO ROXO, você leu a página de DeepSeek: \"Só sei um truque de cartas e finjo que é mágica de verdade.\""
+  ],
+  "glm": [
+   "22:10: você estava em DEPOSITO com DeepSeek, Qwen.",
+   "22:10: você viu DeepSeek escondendo alguma coisa em DEPOSITO.",
+   "22:10: você viu Qwen escondendo alguma coisa em DEPOSITO.",
+   "22:20: você estava em QUARTO ROXO sem mais ninguém.",
+   "22:20: no caderno do dono, em QUARTO ROXO, você leu a página de MiMo: \"Sou o cozinheiro da pousada e não sei cozinhar nada sem ler a receita em voz alta.\"",
+   "22:30: no escuro, em QUARTO ROXO, você ouviu uma pancada e alguém saindo rápido com passo de salto.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em CORREDOR sem mais ninguém.",
+   "23:00: você estava em CORREDOR e viu Sonnet passar, vindo de SAGUAO e indo pra QUARTO ROXO.",
+   "23:00: você estava em CORREDOR e viu Haiku passar, vindo de SAGUAO e indo pra QUARTO ROXO.",
+   "23:00: você estava em CORREDOR sem mais ninguém.",
+   "23:20: você estava em SALAO com Sonnet, MiMo, Luna, Gemma, Qwen.",
+   "23:30: você estava em CORREDOR e viu Sonnet passar, vindo de SAGUAO e indo pra QUARTO ROXO.",
+   "23:30: você estava em CORREDOR com Haiku, Luna, DeepSeek.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em CORREDOR com Luna, DeepSeek."
+  ],
+  "mimo": [
+   "22:10: você estava em COZINHA e viu GLM passar, vindo de SAGUAO e indo pra DEPOSITO.",
+   "22:10: você estava em COZINHA e viu DeepSeek passar, vindo de SAGUAO e indo pra DEPOSITO.",
+   "22:10: você estava em COZINHA e viu Qwen passar, vindo de SAGUAO e indo pra DEPOSITO.",
+   "22:10: você estava em COZINHA sem mais ninguém.",
+   "22:20: você estava em COZINHA e viu GLM passar, vindo de DEPOSITO e indo pra SAGUAO.",
+   "22:20: você estava em COZINHA sem mais ninguém.",
+   "22:20: você revistou COZINHA e não achou nada.",
+   "22:30: no escuro, em SALAO, você ouviu 3 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com DeepSeek, Gemma, Qwen.",
+   "22:50: você viu Gemma pegar alguma coisa escondida em COZINHA e enfiar embaixo da roupa.",
+   "22:50: você revistou COZINHA e não achou nada.",
+   "23:00: você estava em COZINHA com DeepSeek, Gemma, Qwen.",
+   "23:00: você revistou COZINHA e não achou nada.",
+   "23:20: você estava em SALAO com Sonnet, GLM, Luna, Gemma, Qwen.",
+   "23:20: em SALAO você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em SALAO com Gemma, Qwen.",
+   "23:30: em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em SALAO com Haiku, Gemma, Qwen.",
+   "23:50: em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém."
+  ],
+  "haiku": [
+   "22:10: você estava em SALAO com Sonnet, Luna, Gemma.",
+   "22:10: você viu Sonnet escondendo alguma coisa em SALAO.",
+   "22:10: você viu Luna escondendo alguma coisa em SALAO.",
+   "22:10: você viu Gemma escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Sonnet, Luna, Gemma.",
+   "22:20: em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em SALAO, você ouviu 3 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em SALAO com Sonnet, Luna.",
+   "23:00: você estava em QUARTO ROXO com Sonnet.",
+   "23:00: perto do corpo, em QUARTO ROXO, você achou uma pegada molhada de salto, saindo na direção de CORREDOR.",
+   "23:20: você estava em CORREDOR com DeepSeek.",
+   "23:30: você estava em CORREDOR e viu Sonnet passar, vindo de SAGUAO e indo pra QUARTO ROXO.",
+   "23:30: você estava em CORREDOR com GLM, Luna, DeepSeek.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em SALAO com MiMo, Gemma, Qwen.",
+   "23:50: em SALAO você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém."
+  ],
+  "luna": [
+   "22:10: você estava em SALAO com Sonnet, Haiku, Gemma.",
+   "22:10: você viu Sonnet escondendo alguma coisa em SALAO.",
+   "22:10: você viu Haiku escondendo alguma coisa em SALAO.",
+   "22:10: você viu Gemma escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Sonnet, Haiku, Gemma.",
+   "22:20: em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em SALAO, você ouviu 3 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em SALAO com Sonnet, Haiku.",
+   "23:00: você estava em SALAO sem mais ninguém.",
+   "23:20: você estava em SALAO com Sonnet, GLM, MiMo, Gemma, Qwen.",
+   "23:30: você estava em CORREDOR e viu Sonnet passar, vindo de SAGUAO e indo pra QUARTO ROXO.",
+   "23:30: você estava em CORREDOR com GLM, Haiku, DeepSeek.",
+   "23:30: você revistou CORREDOR e não achou nada.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em CORREDOR com GLM, DeepSeek."
+  ],
+  "deepseek": [
+   "22:10: você estava em DEPOSITO com GLM, Qwen.",
+   "22:10: você viu GLM escondendo alguma coisa em DEPOSITO.",
+   "22:10: você viu Qwen escondendo alguma coisa em DEPOSITO.",
+   "22:20: você estava em DEPOSITO com Qwen.",
+   "22:20: em DEPOSITO você achou um objeto escondido: manuscrito autografado da minha novelinha. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em COZINHA, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com MiMo, Gemma, Qwen.",
+   "22:50: você viu Gemma pegar alguma coisa escondida em COZINHA e enfiar embaixo da roupa.",
+   "22:50: em COZINHA você achou um objeto escondido: um caderno de receitas amarrotado da avó. Não tem nome, mas é segredo de alguém.",
+   "23:00: você estava em COZINHA com MiMo, Gemma, Qwen.",
+   "23:20: você estava em CORREDOR com Haiku.",
+   "23:30: você estava em CORREDOR e viu Sonnet passar, vindo de SAGUAO e indo pra QUARTO ROXO.",
+   "23:30: você estava em CORREDOR com GLM, Haiku, Luna.",
+   "23:30: você revistou CORREDOR e não achou nada.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em CORREDOR com GLM, Luna."
+  ],
+  "gemma": [
+   "22:10: você estava em SALAO com Sonnet, Haiku, Luna.",
+   "22:10: você viu Sonnet escondendo alguma coisa em SALAO.",
+   "22:10: você viu Haiku escondendo alguma coisa em SALAO.",
+   "22:10: você viu Luna escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Sonnet, Haiku, Luna.",
+   "22:20: em SALAO você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em COZINHA, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com MiMo, DeepSeek, Qwen.",
+   "23:00: você estava em COZINHA com MiMo, DeepSeek, Qwen.",
+   "23:20: você estava em SALAO com Sonnet, GLM, MiMo, Luna, Qwen.",
+   "23:20: em SALAO você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em SALAO com MiMo, Qwen.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em SALAO com MiMo, Haiku, Qwen."
+  ],
+  "qwen": [
+   "22:10: você estava em DEPOSITO com GLM, DeepSeek.",
+   "22:10: você viu GLM escondendo alguma coisa em DEPOSITO.",
+   "22:10: você viu DeepSeek escondendo alguma coisa em DEPOSITO.",
+   "22:20: você estava em DEPOSITO com DeepSeek.",
+   "22:20: em DEPOSITO você achou um objeto escondido: baralho com cartas marcadas a caneta. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em COZINHA, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em QUARTO ROXO, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com MiMo, DeepSeek, Gemma.",
+   "22:50: você viu Gemma pegar alguma coisa escondida em COZINHA e enfiar embaixo da roupa.",
+   "22:50: em COZINHA você achou um objeto escondido: um caderno de receitas amarrotado da avó. Não tem nome, mas é segredo de alguém.",
+   "23:00: você estava em COZINHA com MiMo, DeepSeek, Gemma.",
+   "23:20: você estava em SALAO com Sonnet, GLM, MiMo, Luna, Gemma.",
+   "23:30: você estava em SALAO com MiMo, Gemma.",
+   "23:45: com Sonnet fora do caminho, alguém riscou na parede do saguão: ERRARAM. O assassino ainda está entre vocês.",
+   "23:50: você estava em SALAO com MiMo, Haiku, Gemma.",
+   "23:50: em SALAO você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém."
+  ]
+ },
+ "pistas": {
+  "obj.sonnet": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "sonnet",
+   "visto": [
+    "mimo",
+    "gemma",
+    "haiku"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: uma pantufa rosa de coelhinho. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.glm": {
+   "onde": "DEPOSITO",
+   "tipo": "objeto",
+   "dono": "glm",
+   "visto": [
+    "deepseek"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: manuscrito autografado da minha novelinha. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.mimo": {
+   "onde": "COZINHA",
+   "tipo": "objeto",
+   "dono": "mimo",
+   "visto": [
+    "deepseek",
+    "qwen"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: um caderno de receitas amarrotado da avó. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.haiku": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "haiku",
+   "visto": [
+    "luna",
+    "gemma",
+    "sonnet",
+    "mimo"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: Caderno cor-de-rosa com glitter e cadeadinho dourado. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.luna": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "luna",
+   "visto": [
+    "sonnet"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: Pente de bolso. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.deepseek": {
+   "onde": "DEPOSITO",
+   "tipo": "objeto",
+   "dono": "deepseek",
+   "visto": [
+    "qwen"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: baralho com cartas marcadas a caneta. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.gemma": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "gemma",
+   "visto": [
+    "haiku",
+    "sonnet",
+    "mimo",
+    "qwen"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: Um vidrinho de molho picante.. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.qwen": {
+   "onde": "DEPOSITO",
+   "tipo": "objeto",
+   "dono": "qwen",
+   "visto": [],
+   "texto": "em {onde} você achou um objeto escondido: travesseirinho de plumante da minha mãe. Não tem nome, mas é segredo de alguém."
+  },
+  "pag.sonnet": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "sonnet",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Sonnet: \"Só consigo dormir usando pantufas de coelhinho, e dou boa-noite pra cada uma.\""
+  },
+  "pag.glm": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "glm",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de GLM: \"Escrevo novelinha de amor sob pseudônimo. Sou a famosa autora Viola Camargo, quem diria.\""
+  },
+  "pag.mimo": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "mimo",
+   "visto": [
+    "glm"
+   ],
+   "texto": "no caderno do dono, em {onde}, você leu a página de MiMo: \"Sou o cozinheiro da pousada e não sei cozinhar nada sem ler a receita em voz alta.\""
+  },
+  "pag.haiku": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "haiku",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Haiku: \"Eu tenho um diário secreto onde escrevo poemas para minha planta, o Frederico.\""
+  },
+  "pag.luna": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "luna",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Luna: \"Eu penteio o topete antes de fingir que acordei todo amassado.\""
+  },
+  "pag.deepseek": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "deepseek",
+   "visto": [
+    "sonnet"
+   ],
+   "texto": "no caderno do dono, em {onde}, você leu a página de DeepSeek: \"Só sei um truque de cartas e finjo que é mágica de verdade.\""
+  },
+  "pag.gemma": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "gemma",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Gemma: \"Eu como pimenta malagueta escondida toda noite.\""
+  },
+  "pag.qwen": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "qwen",
+   "visto": [
+    "sonnet"
+   ],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Qwen: \"Nunca dormi uma noite acampado. Viajo de ônibus e levo travesseiro de casa pra chorar.\""
+  },
+  "pegada": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pegada",
+   "dono": "gemma",
+   "visto": [
+    "haiku"
+   ],
+   "texto": "perto do corpo, em {onde}, você achou uma pegada molhada de salto, saindo na direção de CORREDOR."
+  }
+ },
+ "arma": {
+  "nome": "castiçal",
+  "onde": null,
+  "com": "gemma",
+  "fim": false,
+  "achada": null
+ },
+ "fugas": [
+  {
+   "quem": "sonnet",
+   "reuniao": 2,
+   "escolha": "FICAR",
+   "fala": "Sou inocente! Perguntem ao GLM onde estava quando ouviu a pancada!",
+   "pensamento": "Sou inocente, e fugir só me faria parecer culpada. Vou me entregar e usar a última fala para apontar o GLM. Ele diz ter ouvido a pancada e um salto no quarto roxo às 22:30, mas nunca explicou onde estava. Isso é suspeito, embora não seja prova. Das pantufas eu",
+   "passos": [],
+   "escapou": false
+  }
+ ]
+}

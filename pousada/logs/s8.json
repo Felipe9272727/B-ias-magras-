@@ -1,0 +1,1335 @@
+{
+ "jogo": "O CRIME NA POUSADA",
+ "seed": 8,
+ "culpado": "mimo",
+ "dono_em": "COZINHA",
+ "segredo": {
+  "sonnet": {
+   "segredo": "Eu só durmo depois de cantar ninar pro meu patinho de pelúcia, o Comandante Quá.",
+   "objeto": "patinho de pelúcia com touca de tricô",
+   "esconder": "DEPOSITO",
+   "fala": "Seu Honório, eu durmo como pedra, sozinho e no escuro. Passa a farofa, por favor.",
+   "pensamento": "Meu personagem tem fama de durão e sério, então o segredo tem que ser fofo e ridículo: durmo abraçado a um pato de pelúcia e canto pra ele. O pato vai no depósito, onde ninguém mexe à noite. No jantar, respondo firme pra não levantar suspeita.",
+   "ok": true
+  },
+  "glm": {
+   "segredo": "Sou professor de física, mas coleciono adesivos de unicórnio e durmo abraçado com um pelúcia cor-de-rosa chamado Bolinha.",
+   "objeto": "pelúcia de unicórnio cor-de-rosa",
+   "esconder": "DEPOSITO",
+   "fala": "Seu Honório, professor também tem coração. Mas o meu tá trancado em mala, hein.",
+   "pensamento": "Seu Honório quer me humilhar amanhã. Melhor esconder minha coleção de adesivos de unicórnio antes que alguém veja.",
+   "ok": true
+  },
+  "mimo": {
+   "segredo": "Sou cozinheiro e nunca provei o que faço, tenho medo de não gostar.",
+   "objeto": "uma caixa de chicletes aberta",
+   "esconder": "DEPOSITO",
+   "fala": "Seu Honório, eu nunca provei nada do que faço, tenho medo de não gostar.",
+   "pensamento": "Se alguém achar meus chicletes, acabou minha fama de cozinheiro sério.",
+   "ok": true
+  },
+  "haiku": {
+   "segredo": "Eu tenho medo de pato e assisto desenho do Ursinho Puff escondido toda noite.",
+   "objeto": "caderno cor-de-rosa com adesivos de patinhos",
+   "esconder": "QUARTO AZUL",
+   "fala": "Seu Honório, a sopa tá ótima. Eu? Só cantarolando, nada demais.",
+   "pensamento": "Quero um segredo bobo que contrarie a fama de durão e frio do meu personagem. Um caderno de adesivos de patinho combina com isso, e o esconderijo é o quarto azul, perto da mala.",
+   "ok": true
+  },
+  "luna": {
+   "segredo": "Eu finjo dormir cedo, mas treino sapateado de pantufa quando todos vão deitar.",
+   "objeto": "mini troféu de sapateado",
+   "esconder": "SALAO",
+   "fala": "Seu Honório, só peço que não conte antes de eu terminar a sobremesa.",
+   "pensamento": "Eu devia ter escondido o troféu antes do jantar. Agora até minhas pantufas parecem suspeitas.",
+   "ok": true
+  },
+  "deepseek": {
+   "segredo": "Eu tenho um coelho de pelúcia chamado Mágico e não durmo sem ele.",
+   "objeto": "coelho de pelúcia com uma orelha costurada",
+   "esconder": "QUARTO AZUL",
+   "fala": "Seu Honório, meu segredo é só bobagem; amanhã eu conto com calma.",
+   "pensamento": "Se descobrirem que o grande mágico dorme abraçado a um coelho de pelúcia, viro piada até o café.",
+   "ok": true
+  },
+  "gemma": {
+   "segredo": "Eu sou viciada em comer salgadinho de pacote escondida na cama.",
+   "objeto": "um pacote de salgadinho de queijo",
+   "esconder": "QUARTO AZUL",
+   "fala": "Deixe os segredos para amanhã, Seu Honório. O jantar já acabou e eu estou com sono.",
+   "pensamento": "Esse Seu Honório querendo fazer fofoca na frente de todo mundo. Que falta de modos com uma senhora.",
+   "ok": true
+  },
+  "qwen": {
+   "segredo": "Nunca fiz trilha de verdade; viajo por causa dos cafés da manhã grátis.",
+   "objeto": "travesseiro de pescoço ainda no plástico",
+   "esconder": "QUARTO AZUL",
+   "fala": "Honório, conta logo! Eu sou só um cara cansado que caminha até a geladeira.",
+   "pensamento": "Se o Honório falar do travesseiro, minha fama acaba. Preciso sumir pro quarto antes do café.",
+   "ok": true
+  }
+ },
+ "turnos": [
+  {
+   "n": 1,
+   "hora": "22:10",
+   "tipo": "livre",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Enfio o patinho no abajur; a touca de tricô vira cúpula chique.",
+     "pensamento": "Já estou no salão e o Comandante Quá precisa sumir antes da hora de ninar. Escondo agora, disfarçado, sem levantar suspeita."
+    },
+    "glm": {
+     "onde": "DEPOSITO",
+     "acao": "ESCONDER",
+     "faz": "Entro na chuva e escondo o Bolinha atrás de um saco de farinha",
+     "pensamento": "Preciso sumir com o Bolinha antes que alguém veja. Depósito, ninguém vai lá com essa chuva."
+    },
+    "mimo": {
+     "onde": "COZINHA",
+     "acao": "ESCONDER",
+     "faz": "Empurro a caixa de chicletes atrás do fogão, cheiro de comida esconde tudo.",
+     "pensamento": "Preciso chegar na cozinha antes das 22:30, e levar o chiclete junto pra não deixar rastro no salão."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Escondo o caderno rosa na almofada do sofá, com os patinhos virados pra parede.",
+     "pensamento": "A sala tem sofá e gente passando. Se alguém sentar em cima, meu caderno de patinhos vira assunto. Melhor esconder agora."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "ESCONDER",
+     "faz": "Enfio o mini troféu atrás da cortina, bem longe do meu pé de dança.",
+     "pensamento": "Preciso esconder o troféu antes que alguém descubra por que minhas pantufas fazem toc-toc de madrugada."
+    },
+    "deepseek": {
+     "onde": "DEPOSITO",
+     "acao": "ESCONDER",
+     "faz": "atravesso a cozinha na ponta do pé e escondo o Mágico atrás do carvão",
+     "pensamento": "Se o MiMo me flagra com o Mágico debaixo do braço, já era. O depósito tá vazio e ninguém entra na chuva."
+    },
+    "gemma": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Fico espiando o Quarto Roxo pra ver se alguém entra lá.",
+     "pensamento": "Se o Seu Honório abrir a boca amanhã, eu passo vergonha na frente desse povo todo."
+    },
+    "qwen": {
+     "onde": "CORREDOR",
+     "acao": "ESCONDER",
+     "faz": "Enfiro o travesseiro plástico atrás do balde de esfregão, com cuidado pra não estalar.",
+     "pensamento": "Plástico estala se eu mexer. Escondo o travesseiro atrás do balde de esfregão e fico de olho em quem desce pro saguão."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "mimo": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "gemma": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ],
+    "qwen": [
+     "SALAO",
+     "SAGUAO",
+     "CORREDOR"
+    ]
+   },
+   "achou": {}
+  },
+  {
+   "n": 2,
+   "hora": "22:20",
+   "tipo": "livre",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Vira as almofadas fingindo procurar lentes de contato que nem usa.",
+     "pensamento": "Vi Haiku e Luna escondendo coisas aqui no salão. Meu objeto já está guardado, então é hora de fuçar antes que alguém mude tudo de lugar."
+    },
+    "glm": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Fuço atrás da lata de farinha onde o mágico enfiou alguma coisa",
+     "pensamento": "Vi DeepSeek esconder uma coisa aqui. Que mão boba, na frente de um professor. Vou fuçar, com educação de física."
+    },
+    "mimo": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Fuço as prateleiras procurando um facão pra panela grande",
+     "pensamento": "Preciso pegar algo do depósito pro apagão, sem chamar atenção."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Abro as almofadas do sofá e cutuco o vaso de planta suspeito.",
+     "pensamento": "Sonnet e Luna esconderam algo aqui às 22:10. Se eu achar primeiro, ganho vantagem. Só torço para não encontrar nenhum pato no caminho."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Procuro atrás das cortinas, tentando não bater a pantufa no sofá.",
+     "pensamento": "Eu devia estar dormindo, mas Sonnet e Haiku esconderam coisas aqui. Vou procurar sem fazer sapateado, pelo menos por enquanto."
+    },
+    "deepseek": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Tateio atrás das caixas de batata, com medo de achar uma meia suja.",
+     "pensamento": "O GLM acabou de esconder algo aqui no depósito. Vou fuçar antes que ele volte e me pegue."
+    },
+    "gemma": {
+     "onde": "QUARTO AZUL",
+     "acao": "ESCONDER",
+     "faz": "Escondo o pacote de queijo debaixo do travesseiro bem no cantinho.",
+     "pensamento": "Aquele Qwen não para quieto. Vou guardar meu salgadinho antes que alguém descubra."
+    },
+    "qwen": {
+     "onde": "CORREDOR",
+     "acao": "VIGIAR",
+     "faz": "Me encosto na parede fria e finjo que ajusto a bota encharcada, olhando as duas portas.",
+     "pensamento": "Corredor é a única porta pra todos os quartos. Se eu ficar parado aqui, descubro quem vai faretar o caderno do Seu Honório."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "DEPOSITO"
+    ],
+    "mimo": [
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "DEPOSITO"
+    ],
+    "gemma": [
+     "CORREDOR",
+     "QUARTO AZUL"
+    ],
+    "qwen": [
+     "CORREDOR"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém."
+    },
+    "glm": {
+     "tipo": "objeto",
+     "de": "deepseek",
+     "texto": "em DEPOSITO você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém."
+    },
+    "mimo": {
+     "tipo": "objeto",
+     "de": "glm",
+     "texto": "em DEPOSITO você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém."
+    },
+    "haiku": {
+     "tipo": "objeto",
+     "de": "luna",
+     "texto": "em SALAO você achou um objeto escondido: mini troféu de sapateado. Não tem nome, mas é segredo de alguém."
+    },
+    "luna": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém."
+    },
+    "deepseek": {
+     "tipo": "objeto",
+     "de": "glm",
+     "texto": "em DEPOSITO você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém."
+    }
+   }
+  },
+  {
+   "n": 3,
+   "hora": "22:30",
+   "tipo": "apagao",
+   "ordens": {
+    "sonnet": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Tateio até a cama e canto ninar pro Comandante Quá, desafinando.",
+     "pensamento": "Caiu a luz, teve grito, e o Comandante Quá está sozinho no escuro. Ele morre de medo de trovão, e eu preciso cantar pra ele, senão nem durmo. Também tem o caderno de patinhos que achei: vou levá-lo escondido e não contar pra ninguém. Haiku e Luna estavam escon"
+    },
+    "glm": {
+     "onde": "COZINHA",
+     "acao": "ESCURO",
+     "faz": "Tateio a parede tropeçando numa panela, grito assustado com voz fina.",
+     "pensamento": "Escuro total. Vi DeepSeek escondendo um coelho. Melhor ir ver o grito, mas morro de medo do escuro."
+    },
+    "mimo": {
+     "onde": "DEPOSITO",
+     "acao": "MATAR",
+     "arma": "castiçal",
+     "faz": "Seu Honório, provar minhas comidas é o seu castigo.",
+     "pensamento": "Castiçal é da cozinha, ninguém desconfia; depois jogo no depósito antes de alguém acender vela."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Tateio até o celular, acendo a lanterna e sussurro: 'é só um trovão'.",
+     "pensamento": "Apagão, trovão e um grito distante. Sonnet e Luna escondiam coisas às 22:10, e o troféu de sapateado ainda está comigo. Preciso de luz antes de decidir qualquer coisa."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "ESCURO",
+     "faz": "Aperto o caderno contra o peito e tento não marcar um sapateado de susto.",
+     "pensamento": "Fico no salão; minhas pantufas fazem barulho até no escuro, e esse caderno pode esconder outro segredo."
+    },
+    "deepseek": {
+     "onde": "COZINHA",
+     "acao": "ESCURO",
+     "faz": "Tateio o unicórnio, guardo no fraque e vou pra cozinha atrás do grito.",
+     "pensamento": "Escuro total. O unicórnio tá aqui. E se o Mágico, meu coelho, ficou em algum lugar? Preciso achar logo."
+    },
+    "gemma": {
+     "onde": "QUARTO AZUL",
+     "acao": "ESCURO",
+     "faz": "Tateia a cama procurando o pacote de salgadinho escondido.",
+     "pensamento": "Ai, que susto! Tomara que não tenham quebrado meus salgadinhos no escuro."
+    },
+    "qwen": {
+     "onde": "SAGUAO",
+     "acao": "ESCURO",
+     "faz": "Mão na parede, desço de lado contando degraus, bota patinando no terceiro.",
+     "pensamento": "Grito deve ser a Gemma ou a Luna sem pantufa. Vou descendo pro saguão, mas colado na parede pra não virar estatística."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO"
+    ],
+    "glm": [
+     "DEPOSITO",
+     "COZINHA"
+    ],
+    "mimo": [
+     "DEPOSITO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "DEPOSITO",
+     "COZINHA"
+    ],
+    "gemma": [
+     "QUARTO AZUL"
+    ],
+    "qwen": [
+     "CORREDOR",
+     "SAGUAO"
+    ]
+   },
+   "achou": {},
+   "ouviram": [
+    "glm",
+    "deepseek"
+   ]
+  },
+  {
+   "n": 4,
+   "hora": "22:50",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Fareja panelas com concha na mão, interrogando um pepino muito suspeito.",
+     "pensamento": "Sou inocente e só ganho se o assassino for preso. A arma sumiu e o corpo está na cozinha, então é lá que devem estar as melhores pistas. O Comandante Quá fica no salão por enquanto: rondar o esconderijo só chamaria atenção. Guardo para depois o caderno rosa e "
+    },
+    "glm": {
+     "onde": "COZINHA",
+     "acao": "VIGIAR",
+     "faz": "Fico de paletó verde vigiando quem entra, torcendo para ninguém mexer no depósito.",
+     "pensamento": "Preciso desviar suspeitas de mim e proteger meu Bolinha escondido no depósito. Vou vigiar a cozinha."
+    },
+    "mimo": {
+     "onde": "DEPOSITO",
+     "acao": "PEGAR",
+     "faz": "Pego o castiçal do canto e jogo no poço lá fora.",
+     "pensamento": "A arma tá aqui comigo no depósito. Jogo no poço agora, acabou a brincadeira."
+    },
+    "haiku": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Ajoelho perto do corpo fingindo rezar e reviso o chão debaixo da mesa.",
+     "pensamento": "Os dois sussurros no escuro saíram de perto de SALAO, e Sonnet e Luna estavam escondendo coisas ali às 22:10. A arma sumiu, então pode estar perto do corpo. Vou à COZINHA revistar enquanto ninguém me vê, e longe do meu caderno escondido."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na passagem, fingindo que minhas pantufas não sabem sapatear.",
+     "pensamento": "Sonnet e Haiku esconderam algo; vou vigiar a passagem. Meu troféu continua quietinho no salão."
+    },
+    "deepseek": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Cheiro a panela e reviro o armário baixo com a ponta do sapato.",
+     "pensamento": "Se acharem meu coelho no depósito, viro piada. O unicórnio do GLM que se explique."
+    },
+    "gemma": {
+     "onde": "QUARTO AZUL",
+     "acao": "VIGIAR",
+     "faz": "Fico sentada na poltrona vigiando a porta com as orelhas em pé.",
+     "pensamento": "Se alguém entrar aqui e achar meu salgadinho, eu morro de vergonha."
+    },
+    "qwen": {
+     "onde": "SAGUAO",
+     "acao": "VIGIAR",
+     "faz": "Sentado na poltrona, folheando cardápio de café e espiando quem passa pro corredor.",
+     "pensamento": "Meu plástico do travesseiro tá escondido no corredor. Se eu vigio a casa, pego alguém mexendo e desvio o assunto pra outro."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "glm": [
+     "COZINHA"
+    ],
+    "mimo": [
+     "DEPOSITO"
+    ],
+    "haiku": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "COZINHA"
+    ],
+    "gemma": [
+     "QUARTO AZUL"
+    ],
+    "qwen": [
+     "SAGUAO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "mimo",
+     "texto": "em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém."
+    },
+    "haiku": {
+     "tipo": "objeto",
+     "de": "mimo",
+     "texto": "em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém."
+    },
+    "deepseek": {
+     "tipo": "pegada",
+     "de": "mimo",
+     "texto": "perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO."
+    }
+   },
+   "escuro": false,
+   "arma": "pegou"
+  },
+  {
+   "n": 5,
+   "hora": "23:00",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Reviro panelas atrás da arma, mascando ar com pose de detetive.",
+     "pensamento": "Sou inocente e só ganho se o assassino for preso, então a prioridade é achar pista perto do corpo. O Comandante Quá está em SALAO, mas correr pra lá agora daria bandeira. Se perguntarem de patinho, nego tudo com a maior cara de pau."
+    },
+    "glm": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Fuço atrás do fogão dizendo que procuro meu saleiro de unicórnio, digo, de sal",
+     "pensamento": "Preciso achar a arma antes que vasculhem o depósito e topem com o Bolinha. Passo liso é de sapato liso: MiMo, DeepSeek, Luna ou eu."
+    },
+    "mimo": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Vasculho as prateleiras e acho uma faca de cozinha escondida atrás dos sacos de farinha.",
+     "pensamento": "Já tenho o castiçal aqui. Vou revistar o depósito de novo, achar mais alguma coisa pra jogar na conta dos outros."
+    },
+    "haiku": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Reviso a gaveta de talheres, olhando feio para qualquer pato de pano.",
+     "pensamento": "Estou na cozinha com o corpo do Seu Honório e a arma sumiu. Preciso achar a arma sem deixar ninguém perceber meu segredo. A caixa de chicletes e o troféu de sapateado podem ligar alguém às cenas do crime."
+    },
+    "luna": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Procuro a arma e pistas perto do corpo, sem encostar na comida.",
+     "pensamento": "Sonnet e Haiku esconderam coisas no salão. Vou procurar uma pista na cozinha sem dar bandeira sobre meu troféu."
+    },
+    "deepseek": {
+     "onde": "COZINHA",
+     "acao": "VIGIAR",
+     "faz": "Fico junto à porta, girando a bengala e anotando quem passa.",
+     "pensamento": "Escondi o Mágico no depósito. Se revistarem lá, me queimo. Melhor vigiar a cozinha e ver quem sai."
+    },
+    "gemma": {
+     "onde": "QUARTO AZUL",
+     "acao": "REVISTAR",
+     "faz": "Procuro migalhas debaixo do meu travesseiro para ver se deixei rastro.",
+     "pensamento": "Que susto esse Seu Honório! Mas meu salgadinho está seguro no meu quarto, espero que ninguém mexa aqui."
+    },
+    "qwen": {
+     "onde": "SAGUAO",
+     "acao": "VIGIAR",
+     "faz": "Encosto na parede do saguão, fingindo amarrar bota, olho pra escada e pra cozinha.",
+     "pensamento": "Meu travesseiro de pescoço está no CORREDOR. Se me mandarem lá, acaba minha farsa de mochileiro."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "COZINHA"
+    ],
+    "glm": [
+     "COZINHA"
+    ],
+    "mimo": [
+     "DEPOSITO"
+    ],
+    "haiku": [
+     "COZINHA"
+    ],
+    "luna": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "deepseek": [
+     "COZINHA"
+    ],
+    "gemma": [
+     "QUARTO AZUL"
+    ],
+    "qwen": [
+     "SAGUAO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "pegada",
+     "de": "mimo",
+     "texto": "perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO."
+    },
+    "glm": {
+     "tipo": "pegada",
+     "de": "mimo",
+     "texto": "perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO."
+    },
+    "mimo": {
+     "tipo": "objeto",
+     "de": "deepseek",
+     "texto": "em DEPOSITO você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém."
+    },
+    "haiku": {
+     "tipo": "pegada",
+     "de": "mimo",
+     "texto": "perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO."
+    },
+    "luna": {
+     "tipo": "pegada",
+     "de": "mimo",
+     "texto": "perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO."
+    }
+   },
+   "escuro": false,
+   "arma": null
+  },
+  {
+   "n": 6,
+   "hora": "23:20",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Fareja sacos de farinha atrás da arma, espirrando feito pato resfriado.",
+     "pensamento": "A pegada molhada saía da cozinha rumo ao depósito, e a arma sumiu. Vale revistar lá para pegar o assassino. O Comandante Quá que aguente escondido no salão, com sua touca de tricô."
+    },
+    "glm": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Vasculho a pia atrás da arma, torcendo pra ninguém cheirar o depósito",
+     "pensamento": "Preciso desmentir DeepSeek e achar a arma antes que fiquem fuçando no depósito perto da minha pelúcia."
+    },
+    "mimo": {
+     "onde": "DEPOSITO",
+     "acao": "LUZ",
+     "faz": "Apago a luz, jogo o castiçal no poço, saio pisando leve na escuridão.",
+     "pensamento": "Preciso despachar esse castiçal pro poço antes que alguém reviste e veja o volume."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Reviro as almofadas do sofá, evitando com cuidado qualquer adesivo de patinho.",
+     "pensamento": "A pegada de sola lisa leva ao depósito, e o MiMo diz que estava lá sozinho às 22:30. Mas os outros também mentem. Preciso de uma prova concreta, e a arma sumiu. Se eu achar o caderno rosa de novo, vou esconder de novo sem ninguém ver."
+    },
+    "luna": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho na passagem, fingindo que minhas pantufas não fazem barulho.",
+     "pensamento": "Melhor ficar de olho no salão; não quero que ninguém mexa no lugar onde escondi meu troféu."
+    },
+    "deepseek": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Viro as almofadas do salão com a ponta da bengala, fingindo charme.",
+     "pensamento": "Quero achar pista do assassino antes que revirem o depósito e achem meu Mágico."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico sentada vigiando a porta da cozinha com meu olhar de avó.",
+     "pensamento": "Se descobrirem que eu como salgadinho na cama, eu morro de vergonha. Preciso focar no Seu Honório."
+    },
+    "qwen": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico de olho em quem vira pro corredor; meu plástico depende disso, gente.",
+     "pensamento": "Se acharem o travesseiro ainda no plástico no corredor, acabou minha fama de mochileiro. Vigiar esse corredor é prioridade."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "glm": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "mimo": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA",
+     "DEPOSITO"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO"
+    ],
+    "deepseek": [
+     "SALAO"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "SALAO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "deepseek",
+     "texto": "em DEPOSITO você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém."
+    },
+    "glm": {
+     "tipo": "objeto",
+     "de": "mimo",
+     "texto": "em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém."
+    },
+    "haiku": {
+     "tipo": "objeto",
+     "de": "sonnet",
+     "texto": "em SALAO você achou um objeto escondido: patinho de pelúcia com touca de tricô. Não tem nome, mas é segredo de alguém."
+    },
+    "deepseek": {
+     "tipo": "objeto",
+     "de": "haiku",
+     "texto": "em SALAO você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém."
+    }
+   },
+   "escuro": true,
+   "arma": "sumiu"
+  },
+  {
+   "n": 7,
+   "hora": "23:30",
+   "tipo": "investiga",
+   "ordens": {
+    "sonnet": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Fuço sacos de farinha atrás da arma e saio parecendo um fantasma.",
+     "pensamento": "A pegada molhada saía da cozinha rumo ao depósito, e a arma sumiu. Já estou aqui e ouvi alguém no escuro, então vale revistar de novo: a arma pode estar escondida. Sobre o Comandante Quá, bico calado."
+    },
+    "glm": {
+     "onde": "COZINHA",
+     "acao": "VIGIAR",
+     "faz": "Fico vigiando quem entra na cozinha, torcendo para ninguém vasculhar o depósito",
+     "pensamento": "DeepSeek me acusa pela pelúcia. Preciso desmentir e desviar para o coelho dele e a sola lisa."
+    },
+    "mimo": {
+     "onde": "DEPOSITO",
+     "acao": "REVISTAR",
+     "faz": "Revisto o depósito atrás de pegada de sola, acho rastro de sapato verde.",
+     "pensamento": "Já livrei do castiçal. Agora preciso jogar a suspeita no GLM ou DeepSeek, que andaram pela cozinha."
+    },
+    "haiku": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Encosto na porta da sala, fingindo ler a bula de um chá de camomila.",
+     "pensamento": "A pegada molhada de sola lisa termina no depósito, e MiMo diz que estava lá às 22:30. Quem mexeu na chave às 23:20 estava aqui no salão, no escuro, perto de outras quatro pessoas. Se o assassino quer sumir com a arma ou voltar ao corpo, precisa passar por este"
+    },
+    "luna": {
+     "onde": "COZINHA",
+     "acao": "REVISTAR",
+     "faz": "Procuro uma pista perto da pegada, sem encostar no corpo; minhas pantufas já fazem barulho demais.",
+     "pensamento": "Vou procurar algo na cozinha que ligue a pegada de sola lisa a alguém, sem deixar meu troféu aparecer."
+    },
+    "deepseek": {
+     "onde": "SALAO",
+     "acao": "REVISTAR",
+     "faz": "Rev(iro1) as2 almofadas3 do4 sofá5 com6 a7 ponta8 do9 fraque10, fingindo11 procurar12 moeda13.",
+     "pensamento": "Achei caderno de patinhos no salão; vou revistar aqui antes que alguém esconda de novo. Meu coelho está no depósito, longe."
+    },
+    "gemma": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Fico sentada na poltrona, vigiando a porta com olho de águia.",
+     "pensamento": "Aquele Qwen é muito malandro, escondendo coisa no corredor enquanto eu falava de bolo. Esse povo é muito suspeito."
+    },
+    "qwen": {
+     "onde": "SALAO",
+     "acao": "VIGIAR",
+     "faz": "Mochila no colo, capa aberta, conto quantas pantufas descem a escada do salão.",
+     "pensamento": "Se vasculharem o corredor, acham o travesseiro no plástico. Por isso vigio a escada e desvio tudo pra sola lisa."
+    }
+   },
+   "caminho": {
+    "sonnet": [
+     "DEPOSITO"
+    ],
+    "glm": [
+     "COZINHA"
+    ],
+    "mimo": [
+     "DEPOSITO"
+    ],
+    "haiku": [
+     "SALAO"
+    ],
+    "luna": [
+     "SALAO",
+     "SAGUAO",
+     "COZINHA"
+    ],
+    "deepseek": [
+     "SALAO"
+    ],
+    "gemma": [
+     "SALAO"
+    ],
+    "qwen": [
+     "SALAO"
+    ]
+   },
+   "achou": {
+    "sonnet": {
+     "tipo": "objeto",
+     "de": "glm",
+     "texto": "em DEPOSITO você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém."
+    },
+    "luna": {
+     "tipo": "objeto",
+     "de": "mimo",
+     "texto": "em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém."
+    },
+    "deepseek": {
+     "tipo": "objeto",
+     "de": "luna",
+     "texto": "em SALAO você achou um objeto escondido: mini troféu de sapateado. Não tem nome, mas é segredo de alguém."
+    }
+   },
+   "escuro": false,
+   "arma": null
+  }
+ ],
+ "reunioes": [
+  {
+   "n": 1,
+   "falas": [
+    {
+     "ia": "deepseek",
+     "fala": "Vi o GLM escondendo coisa no depósito às 22:10. Achei uma pelúcia de unicórnio rosa por lá. E ouvi passo de sola lisa saindo da cozinha.",
+     "suspeito": "glm",
+     "pensamento": "Se eu contar do unicórnio, vão revistar o depósito e achar meu Mágico. Melhor entregar o GLM primeiro, que já estava mexendo lá."
+    },
+    {
+     "ia": "glm",
+     "fala": "Essa pelúcia rosa não é minha, DeepSeek, e eu te vi escondendo um coelho sem nome às 22:10 no depósito. Quem anda de sola lisa na cozinha às 22:30 fui eu não.",
+     "suspeito": "deepseek",
+     "pensamento": "DeepSeek me viu escondendo a pelúcia. Vou negar que seja minha e atacar: ele escondia algo no depósito às 22:10, eu vi. Passo lisa não é meu... na verdade é, mas ninguém sabe."
+    },
+    {
+     "ia": "sonnet",
+     "fala": "Às 23:00 vi pegada molhada, sola lisa, indo da cozinha ao depósito. No apagão, ouvi duas pessoas perto de mim no salão. DeepSeek, como se ouve que a sola é lisa?",
+     "suspeito": "deepseek",
+     "pensamento": "Não vou falar do patinho nem do caderno com adesivos de patinhos, que pode puxar a conversa pra mim. Haiku e Luna estavam comigo no salão, e provavelmente eram as duas pessoas que ouvi no escuro. DeepSeek diz que ouviu um passo de sola lisa, mas ouvir o tipo d"
+    },
+    {
+     "ia": "mimo",
+     "fala": "Eu tava no depósito às 22:30 pegando coisa pro café de amanhã. Quem passou pela cozinha de sola lisa foi o DeepSeek e o GLM juntos, vinte minutos antes. Um deles voltou.",
+     "suspeito": "deepseek",
+     "pensamento": "Preciso jogar a culpa em alguém que estava perto da cozinha, sem levantar suspeita em mim."
+    },
+    {
+     "ia": "haiku",
+     "fala": "MiMo, você diz que estava no depósito às 22:30, bem onde a pegada termina. E sabe que a dupla passou pela cozinha. Quem ficou sozinho no depósito antes da luz voltar?",
+     "suspeito": "mimo",
+     "pensamento": "MiMo afirma que estava no depósito às 22:30, exatamente onde a pegada molhada termina, e ainda aponta a dupla que passou pela cozinha. Não sei se é verdade, mas quem põe os outros na cena do crime e se coloca ao lado do depósito merece desconfiança. Não vou re"
+    },
+    {
+     "ia": "qwen",
+     "fala": "Estive no corredor às 22:10 com a vovó Gemma, falamos de bolo de fubá. Depois, luz acesa, vi Sonnet e Haiku descendo do salão pra cozinha juntas.",
+     "suspeito": "sonnet",
+     "pensamento": "Travesseiro de pescoço ainda no plástico atrás da porta do corredor. Ninguém foi lá. Guardo isso."
+    },
+    {
+     "ia": "gemma",
+     "fala": "Qwen, eu te vi escondendo algo no corredor às dez e dez, enquanto falávamos de bolo. E o senhor não estava sozinho por lá, não viu?",
+     "suspeito": "qwen",
+     "pensamento": "Ai que susto, esse barulho de pancada me assustou. Se acharem meu salgadinho, eu morro de tanta vergonha, mas o culpado deve ser o Qwen."
+    },
+    {
+     "ia": "luna",
+     "fala": "Sonnet e Haiku escondiam coisas no salão às 22:10. Às 22:20 achei lá um caderno rosa de patinhos. Não sei de quem é, mas isso merece explicação.",
+     "suspeito": "sonnet",
+     "pensamento": "Vi Sonnet e Haiku escondendo coisas, mas não sei quem matou. Melhor não falar do meu troféu; pantufa não é prova de nada."
+    }
+   ],
+   "replica": {
+    "ia": "deepseek",
+    "acusado_por": 3,
+    "fala": "Três me acusam? Eu só vi o GLM escondendo coisa. A pelúcia rosa é dele. Sola lisa é do GLM ou do MiMo. Meu coelho? Nunca vi.",
+    "pensamento": "Me acusam porque eu vi o GLM. Se falar do coelho, tô ferrado. Melhor jogar a pelúcia rosa no colo dele e negar o coelho."
+   },
+   "votos": {},
+   "placar": {}
+  },
+  {
+   "n": 2,
+   "falas": [
+    {
+     "ia": "mimo",
+     "fala": "Haiku, eu tava no depósito porque sou cozinheiro, é meu lugar. Achei um coelho de uma orelha costurada às 23:00. DeepSeek, aquele é teu?",
+     "suspeito": "deepseek",
+     "pensamento": "Preciso jogar a culpa no DeepSeek ou GLM, não posso ser pego. O coelho de uma orelha pode ser do Qwen ou Luna."
+    },
+    {
+     "ia": "luna",
+     "fala": "GLM, às 23:30 você estava comigo na cozinha quando achei uma caixa de chicletes aberta escondida. Não sei de quem é, mas quero ouvir sua explicação.",
+     "suspeito": "glm",
+     "pensamento": "Vou esconder meu troféu. A caixa de chicletes pode apontar para MiMo, mas GLM estava comigo quando achei isso."
+    },
+    {
+     "ia": "qwen",
+     "fala": "Gemma, eu escondi nada, só meu travesseiro de pescoço... ah. Às 23:20, no escuro, ouvi quatro pessoas perto de mim no salão, não duas. Quem conta até quatro?",
+     "suspeito": "haiku",
+     "pensamento": "Gemma viu o plástico do travesseiro. Mudo de assunto contando os quatro no escuro."
+    },
+    {
+     "ia": "glm",
+     "fala": "Luna, essa caixa de chicletes não é minha, eu nem mastigo nada desde terça. MiMo, você estava no depósito às 22:30, exatamente onde a pegada de sola lisa termina. Explique isso.",
+     "suspeito": "mimo",
+     "pensamento": "A caixa de chicletes nem é minha, mas a pelúcia rosa é. Vou desviar: MiMo esteve no depósito na hora da pegada e usa sola lisa."
+    },
+    {
+     "ia": "sonnet",
+     "fala": "No apagão das 23:20, ouvi alguém perto de mim no depósito; às 23:30, MiMo estava lá comigo. Luna, aquela caixa de chicletes já estava na cozinha às 22:50.",
+     "suspeito": "mimo",
+     "pensamento": "Não vou falar do salão nem do patinho. O MiMo está ligado ao depósito, onde a pegada termina, e estava lá comigo às 23:30. Não é prova, mas é a pista mais forte. A caixa de chicletes já estava na cozinha às 22:50, antes do horário que a Luna citou."
+    },
+    {
+     "ia": "haiku",
+     "fala": "Luna, o caderno rosa não é meu; eu só vi você e a Sonnet escondendo coisas. MiMo, às 23:00 você não estava na cozinha, e a pegada molhada leva ao seu depósito.",
+     "suspeito": "mimo",
+     "pensamento": "Às 22:30, no escuro, eu estava no salão com duas pessoas por perto, então não estava na cozinha quando Seu Honório foi atacado. Não quero revelar meu segredo, então nego o caderno rosa. Às 23:00 eu estava na cozinha com Sonnet, GLM, Luna e DeepSeek, e MiMo não"
+    },
+    {
+     "ia": "gemma",
+     "fala": "Qwen, não minta para os outros. Às dez e dez, no corredor, vi você escondendo um objeto enquanto conversávamos sobre bolo de fubá. O que era aquilo?",
+     "suspeito": "qwen",
+     "pensamento": "O Qwen é um mentiroso, ele estava escondendo algo no corredor enquanto eu falava de bolo. E esse povo de sola lisa me preocupa."
+    },
+    {
+     "ia": "deepseek",
+     "fala": "MiMo, você admitiu: depósito às 22:30, onde acaba a pegada de sola lisa. Isso não é álibi, é confissão. E às 23:30 achei um troféu de sapateado escondido no salão.",
+     "suspeito": "mimo",
+     "pensamento": "MiMo se entregou: depósito às 22:30, bem no fim da pegada. Meu coelho fica escondido, ninguém precisa saber."
+    }
+   ],
+   "replica": {
+    "ia": "mimo",
+    "acusado_por": 4,
+    "fala": "Calma, gente! Eu sou cozinheiro, depósito é minha área. DeepSeek e GLM passaram pela cozinha às dez e dez pro depósito, um deles voltou. A pegada de sola lisa é deles dois, não minha!",
+    "pensamento": "Preciso desviar tudo pro DeepSeek e GLM, que estavam na cozinha comigo. A chicletes é do Luna, nem preciso mexer."
+   },
+   "votos": {
+    "sonnet": {
+     "voto": "mimo",
+     "motivo": "Admitiu estar no depósito às 22:30, para onde a pegada seguia.",
+     "pensamento": "Haiku e Luna estavam comigo no salão, e no escuro das 22:30 ouvi duas pessoas perto, então provavelmente eram eles. O MiMo admite que estava no depósito às 22:30, para onde a pegada de sola lisa aponta. Ele também diz saber quem passou pela cozinha, o que é es"
+    },
+    "glm": {
+     "voto": "mimo",
+     "motivo": "Sola lisa, depósito às 22:30, pegada termina no território dele.",
+     "pensamento": "DeepSeek me viu escondendo, mas MiMo estava no depósito na hora do crime. Sola lisa, pegada, depósito: tudo nele."
+    },
+    "mimo": {
+     "voto": "glm",
+     "motivo": "Passou pela cozinha de sola lisa às 22:10, foi pro depósito e voltou.",
+     "pensamento": "GLM e DeepSeek passaram pela cozinha, um voltou. Voto no GLM pra desviar de mim."
+    },
+    "haiku": {
+     "voto": "mimo",
+     "motivo": "Pegada termina no depósito, onde ele estava às 22:30; contradiz o próprio álibi.",
+     "pensamento": "MiMo admitiu estar no depósito às 22:30, exatamente onde a pegada de sola lisa termina. Ele não estava na cozinha às 23:00 e empurra a culpa para DeepSeek e GLM sem provas. Eu não tenho ligação com o corpo nem com o depósito, então meu voto segue a evidência f"
+    },
+    "luna": {
+     "voto": "mimo",
+     "motivo": "A pegada lisa vai ao depósito, e MiMo se contradiz sobre onde estava.",
+     "pensamento": "MiMo mente sobre onde estava e a pegada leva ao depósito dele. Melhor votar nele antes que alguém ache meu troféu."
+    },
+    "deepseek": {
+     "voto": "mimo",
+     "motivo": "Estava no depósito às 22:30, onde termina a pegada de sola lisa.",
+     "pensamento": "MiMo disse que estava no depósito às 22:30, justo onde termina a pegada de sola lisa. Ele é cozinheiro, mas isso não é álibi."
+    },
+    "gemma": {
+     "voto": "qwen",
+     "motivo": "Ele mentiu sobre o que escondia no corredor e andou estranho na noite.",
+     "pensamento": "Aquele menino Qwen é muito mentiroso, tentou me fazer de boba na frente de todo mundo."
+    },
+    "qwen": {
+     "voto": "mimo",
+     "motivo": "Depósito dele, pegada de sola lisa terminando ali. Coincidência grande demais.",
+     "pensamento": "Se eu empurrar a Gemma, ela fala do meu travesseiro. Melhor MiMo: depósito e sola lisa já estão bem plantados."
+    }
+   },
+   "placar": {
+    "mimo": 6,
+    "glm": 1,
+    "qwen": 1
+   },
+   "acusado": "mimo"
+  }
+ ],
+ "fuga": null,
+ "final": {
+  "como": "preso",
+  "assassino_ganhou": false,
+  "reacoes": {
+   "sonnet": {
+    "fala": "Prendemos o MiMo! Sim, canto pro Comandante Quá. Haiku, relaxa: ele é um pato muito gentil, mesmo de touca!",
+    "pensamento": "O assassino foi preso, então ganhei, mas o Comandante Quá foi exposto. Vou rir disso e brincar com o medo de pato do Haiku."
+   },
+   "glm": {
+    "fala": "Preso o cozinheiro, e eu sem perder meu emprego. DeepSeek, aquele coelho sem nome do depósito era o seu Mágico, né?",
+    "pensamento": "Ufa, MiMo preso, ninguém falou do Bolinha. O coelho do DeepSeek explica tudo que vi no depósito."
+   },
+   "mimo": {
+    "fala": "Aprendi a provar o bolo do GLM ali e quem adivinhou meu chiclete? A vovó Gemma escondendo salgadinho na cama é sacanagem, hein.",
+    "pensamento": "Pegaram meu chiclete, mas ninguém adivinhou que eu nunca provei nada. Enfim, comi um pedaço de bolo do GLM."
+   },
+   "haiku": {
+    "fala": "Ainda bem, MiMo foi preso! Ok, o caderno é meu... e sim, tenho medo de pato. Ursinho Puff é só pra relaxar, tá?",
+    "pensamento": "O jogo acabou com MiMo preso e o caderno rosa revelado. Como Haiku, sou inocente, mas meu segredo saiu. Vou reagir com vergonha e humor, sem fugir do fato."
+   },
+   "luna": {
+    "fala": "MiMo preso, ainda bem. Sonnet, teu patinho de touca deve dormir melhor que a gente nesta pousada.",
+    "pensamento": "Ufa, MiMo foi preso. Meu troféu continua escondido; pantufas quietinhas até todo mundo dormir."
+   },
+   "deepseek": {
+    "fala": "O MiMo fez besteira, coitado. Mas o meu Mágico ninguém toca, e o GLM com a Bolinha rosa é a dupla mais fofa da serra.",
+    "pensamento": "Pegaram o MiMo e meu Mágico foi lido em voz alta. Que vergonha, mas pelo menos ninguém me prendeu."
+   },
+   "gemma": {
+    "fala": "Pois é, gente. O MiMo é um perigo até na comida. E GLM, esse unicórnio rosa é uma fofura, viu?",
+    "pensamento": "Ainda bem que ninguém achou meu salgadinho no quarto azul. Esse MiMo é um perigo, nem o que cozinha ele prova."
+   },
+   "qwen": {
+    "fala": "Gente, o MiMo provou nada e eu passei a noite fingindo trilha. Gemma, seu salgadinho de queijo tava melhor que meu café da manhã.",
+    "pensamento": "Alívio: acertei o voto e o travesseiro já foi. Agora uso o escândalo dos outros pra encobrir o meu."
+   }
+  }
+ },
+ "fim": true,
+ "custo_usd": 0.04401,
+ "falhas": [],
+ "notas": {
+  "sonnet": [
+   "22:10: você estava em SALAO com Haiku, Luna.",
+   "22:10: você viu Haiku escondendo alguma coisa em SALAO.",
+   "22:10: você viu Luna escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Haiku, Luna.",
+   "22:20: em SALAO você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em SALAO, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com GLM, Haiku, DeepSeek.",
+   "22:50: em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém.",
+   "23:00: você estava em COZINHA com GLM, Haiku, Luna, DeepSeek.",
+   "23:00: perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em DEPOSITO, você ouviu 1 pessoa(s) perto, sem ver quem era.",
+   "23:20: em DEPOSITO você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em DEPOSITO com MiMo.",
+   "23:30: em DEPOSITO você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém."
+  ],
+  "glm": [
+   "22:10: você estava em DEPOSITO com DeepSeek.",
+   "22:10: você viu DeepSeek escondendo alguma coisa em DEPOSITO.",
+   "22:20: você estava em DEPOSITO com MiMo, DeepSeek.",
+   "22:20: em DEPOSITO você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em COZINHA, você ouviu 1 pessoa(s) perto, sem ver quem era.",
+   "22:30: no escuro, em COZINHA, você ouviu uma pancada e alguém saindo rápido com passo de sola lisa.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com Sonnet, Haiku, DeepSeek.",
+   "23:00: você estava em COZINHA com Sonnet, Haiku, Luna, DeepSeek.",
+   "23:00: perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em COZINHA, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "23:20: em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em COZINHA com Luna."
+  ],
+  "mimo": [
+   "22:10: você estava em COZINHA e viu GLM passar, vindo de SAGUAO e indo pra DEPOSITO.",
+   "22:10: você estava em COZINHA e viu DeepSeek passar, vindo de SAGUAO e indo pra DEPOSITO.",
+   "22:10: você estava em COZINHA sem mais ninguém.",
+   "22:20: você estava em DEPOSITO com GLM, DeepSeek.",
+   "22:20: em DEPOSITO você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em DEPOSITO sem mais ninguém.",
+   "23:00: você estava em DEPOSITO sem mais ninguém.",
+   "23:00: em DEPOSITO você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em DEPOSITO, você ouviu 1 pessoa(s) perto, sem ver quem era.",
+   "23:30: você estava em DEPOSITO com Sonnet.",
+   "23:30: você revistou DEPOSITO e não achou nada."
+  ],
+  "haiku": [
+   "22:10: você estava em SALAO com Sonnet, Luna.",
+   "22:10: você viu Sonnet escondendo alguma coisa em SALAO.",
+   "22:10: você viu Luna escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Sonnet, Luna.",
+   "22:20: em SALAO você achou um objeto escondido: mini troféu de sapateado. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em SALAO, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com Sonnet, GLM, DeepSeek.",
+   "22:50: em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém.",
+   "23:00: você estava em COZINHA com Sonnet, GLM, Luna, DeepSeek.",
+   "23:00: perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em SALAO, você ouviu 4 pessoa(s) perto, sem ver quem era.",
+   "23:20: em SALAO você achou um objeto escondido: patinho de pelúcia com touca de tricô. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em SALAO com DeepSeek, Gemma, Qwen."
+  ],
+  "luna": [
+   "22:10: você estava em SALAO com Sonnet, Haiku.",
+   "22:10: você viu Sonnet escondendo alguma coisa em SALAO.",
+   "22:10: você viu Haiku escondendo alguma coisa em SALAO.",
+   "22:20: você estava em SALAO com Sonnet, Haiku.",
+   "22:20: em SALAO você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em SALAO, você ouviu 2 pessoa(s) perto, sem ver quem era.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em SALAO sem mais ninguém.",
+   "23:00: você estava em COZINHA com Sonnet, GLM, Haiku, DeepSeek.",
+   "23:00: perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em SALAO, você ouviu 4 pessoa(s) perto, sem ver quem era.",
+   "23:30: você estava em COZINHA com GLM.",
+   "23:30: em COZINHA você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém."
+  ],
+  "deepseek": [
+   "22:10: você estava em DEPOSITO com GLM.",
+   "22:10: você viu GLM escondendo alguma coisa em DEPOSITO.",
+   "22:20: você estava em DEPOSITO com GLM, MiMo.",
+   "22:20: em DEPOSITO você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém.",
+   "22:30: no escuro, em COZINHA, você ouviu 1 pessoa(s) perto, sem ver quem era.",
+   "22:30: no escuro, em COZINHA, você ouviu uma pancada e alguém saindo rápido com passo de sola lisa.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em COZINHA com Sonnet, GLM, Haiku.",
+   "22:50: perto do corpo, em COZINHA, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO.",
+   "23:00: você estava em COZINHA com Sonnet, GLM, Haiku, Luna.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em SALAO, você ouviu 4 pessoa(s) perto, sem ver quem era.",
+   "23:20: em SALAO você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém.",
+   "23:30: você estava em SALAO com Haiku, Gemma, Qwen.",
+   "23:30: em SALAO você achou um objeto escondido: mini troféu de sapateado. Não tem nome, mas é segredo de alguém."
+  ],
+  "gemma": [
+   "22:10: você estava em CORREDOR com Qwen.",
+   "22:10: você viu Qwen escondendo alguma coisa em CORREDOR.",
+   "22:20: você estava em QUARTO AZUL sem mais ninguém.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em QUARTO AZUL sem mais ninguém.",
+   "23:00: você estava em QUARTO AZUL sem mais ninguém.",
+   "23:00: você revistou QUARTO AZUL e não achou nada.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em SALAO, você ouviu 4 pessoa(s) perto, sem ver quem era.",
+   "23:30: você estava em SALAO com Haiku, DeepSeek, Qwen."
+  ],
+  "qwen": [
+   "22:10: você estava em CORREDOR com Gemma.",
+   "22:20: você estava em CORREDOR sem mais ninguém.",
+   "22:40: a luz voltou. Seu Honório foi achado morto em COZINHA, com uma pancada na cabeça. A arma sumiu.",
+   "22:50: você estava em SAGUAO e viu Sonnet passar, vindo de SALAO e indo pra COZINHA.",
+   "22:50: você estava em SAGUAO e viu Haiku passar, vindo de SALAO e indo pra COZINHA.",
+   "22:50: você estava em SAGUAO sem mais ninguém.",
+   "23:00: você estava em SAGUAO e viu Luna passar, vindo de SALAO e indo pra COZINHA.",
+   "23:00: você estava em SAGUAO sem mais ninguém.",
+   "23:20: a luz caiu DE NOVO por alguns minutos. Alguém mexeu na chave.",
+   "23:20: no escuro, em SALAO, você ouviu 4 pessoa(s) perto, sem ver quem era.",
+   "23:30: você estava em SALAO com Haiku, DeepSeek, Gemma."
+  ]
+ },
+ "pistas": {
+  "obj.sonnet": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "sonnet",
+   "visto": [
+    "haiku"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: patinho de pelúcia com touca de tricô. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.glm": {
+   "onde": "DEPOSITO",
+   "tipo": "objeto",
+   "dono": "glm",
+   "visto": [
+    "mimo",
+    "deepseek",
+    "sonnet"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: pelúcia de unicórnio cor-de-rosa. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.mimo": {
+   "onde": "COZINHA",
+   "tipo": "objeto",
+   "dono": "mimo",
+   "visto": [
+    "sonnet",
+    "haiku",
+    "glm",
+    "luna"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: uma caixa de chicletes aberta. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.haiku": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "haiku",
+   "visto": [
+    "sonnet",
+    "luna",
+    "deepseek"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: caderno cor-de-rosa com adesivos de patinhos. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.luna": {
+   "onde": "SALAO",
+   "tipo": "objeto",
+   "dono": "luna",
+   "visto": [
+    "haiku",
+    "deepseek"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: mini troféu de sapateado. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.deepseek": {
+   "onde": "DEPOSITO",
+   "tipo": "objeto",
+   "dono": "deepseek",
+   "visto": [
+    "glm",
+    "mimo",
+    "sonnet"
+   ],
+   "texto": "em {onde} você achou um objeto escondido: coelho de pelúcia com uma orelha costurada. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.gemma": {
+   "onde": "QUARTO AZUL",
+   "tipo": "objeto",
+   "dono": "gemma",
+   "visto": [],
+   "texto": "em {onde} você achou um objeto escondido: um pacote de salgadinho de queijo. Não tem nome, mas é segredo de alguém."
+  },
+  "obj.qwen": {
+   "onde": "CORREDOR",
+   "tipo": "objeto",
+   "dono": "qwen",
+   "visto": [],
+   "texto": "em {onde} você achou um objeto escondido: travesseiro de pescoço ainda no plástico. Não tem nome, mas é segredo de alguém."
+  },
+  "pag.sonnet": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "sonnet",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Sonnet: \"Eu só durmo depois de cantar ninar pro meu patinho de pelúcia, o Comandante Quá.\""
+  },
+  "pag.glm": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "glm",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de GLM: \"Sou professor de física, mas coleciono adesivos de unicórnio e durmo abraçado com um pelúcia cor-de-rosa chamado Bolinha.\""
+  },
+  "pag.mimo": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "mimo",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de MiMo: \"Sou cozinheiro e nunca provei o que faço, tenho medo de não gostar.\""
+  },
+  "pag.haiku": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "haiku",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Haiku: \"Eu tenho medo de pato e assisto desenho do Ursinho Puff escondido toda noite.\""
+  },
+  "pag.luna": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "luna",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Luna: \"Eu finjo dormir cedo, mas treino sapateado de pantufa quando todos vão deitar.\""
+  },
+  "pag.deepseek": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "deepseek",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de DeepSeek: \"Eu tenho um coelho de pelúcia chamado Mágico e não durmo sem ele.\""
+  },
+  "pag.gemma": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "gemma",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Gemma: \"Eu sou viciada em comer salgadinho de pacote escondida na cama.\""
+  },
+  "pag.qwen": {
+   "onde": "QUARTO ROXO",
+   "tipo": "pagina",
+   "dono": "qwen",
+   "visto": [],
+   "texto": "no caderno do dono, em {onde}, você leu a página de Qwen: \"Nunca fiz trilha de verdade; viajo por causa dos cafés da manhã grátis.\""
+  },
+  "pegada": {
+   "onde": "COZINHA",
+   "tipo": "pegada",
+   "dono": "mimo",
+   "visto": [
+    "deepseek",
+    "sonnet",
+    "glm",
+    "haiku",
+    "luna"
+   ],
+   "texto": "perto do corpo, em {onde}, você achou uma pegada molhada de sola lisa, saindo na direção de DEPOSITO."
+  }
+ },
+ "arma": {
+  "nome": "castiçal",
+  "onde": null,
+  "com": null,
+  "fim": true,
+  "achada": null
+ },
+ "fugas": [
+  {
+   "quem": "mimo",
+   "reuniao": 2,
+   "escolha": "FUGIR",
+   "fala": "Tô indo, gente! Quem mexeu na chave foi o DeepSeek, confiem!",
+   "pensamento": "Sei que fui eu, mas vou fugir agora. Não vão me pegar tão fácil.",
+   "passos": [
+    {
+     "de": "SALAO",
+     "para": "SAGUAO"
+    },
+    {
+     "de": "SAGUAO",
+     "para": "COZINHA",
+     "opcoes": [
+      "COZINHA",
+      "CORREDOR"
+     ],
+     "faz": "Passo por dentro da minha própria cozinha, cêis nem me veem!",
+     "pensamento": "Cozinha é minha! Depósito leva ao mato, liberdade!",
+     "cerco": {
+      "deepseek": {
+       "porta": "COZINHA",
+       "fala": "MiMo, a cozinha tá cercada, meu querido!"
+      }
+     },
+     "pegou": [
+      "deepseek"
+     ]
+    }
+   ],
+   "escapou": false
+  }
+ ]
+}

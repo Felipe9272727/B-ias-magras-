@@ -1,0 +1,138 @@
+name: Pousada filme
+on:
+  push:
+    branches: ["pousada-folhas", "pousada-filme"]
+permissions:
+  contents: write
+env: {SO: ""}
+jobs:
+  tempo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs: {partes: "${{ steps.p.outputs.partes }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /pousada/
+            /video/scripts/
+            /video/youtube/pousada/
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/pousada/
+            /video/remotion/src/fonts.ts
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Tempo, tipos e medida
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -eo pipefail
+          (cd video/remotion && npm ci --no-audit --no-fund > /dev/null 2>&1) & N=$!
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir -p voz out; gh release download pousada-insumos -R $GITHUB_REPOSITORY -p vozes.tar -D voz; tar xf voz/vozes.tar -C voz; SO=$(cat video/remotion/pousada_so.txt 2>/dev/null || true)
+          python3 video/scripts/pousada_tempo.py --base voz ${SO:+--so $SO} | tee out/tempo.txt; wait $N
+          cd video/remotion; (npx tsc --noEmit -p . 2>&1 | grep -E "src/pousada" || echo "0 erros de tipo") | tee ../../out/tipos.txt &
+          npx esbuild src/pousada/medida_noite.ts --bundle --platform=node --format=cjs --outfile=out/m.js --log-level=error; node out/m.js "" ../../out/pisadas.json 2>&1 | tail -230 | tee ../../out/medida.txt; wait
+          cp src/pousada/roteiro.json src/pousada/mixagem.json ../../out/; cp -r ../../voz/pronta ../../out/pronta
+      - id: p
+        run: echo "partes=$(python3 -c "print(list(range(19 if '$GITHUB_REF_NAME' == 'pousada-filme' else 16)))")" >> $GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: roteiro, path: out, retention-days: 7}
+  som:
+    needs: tempo
+    if: github.ref_name == 'pousada-filme'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/"}
+      - uses: actions/download-artifact@v4
+        with: {name: roteiro, path: r}
+      - run: |
+          set -eo pipefail
+          (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)); pip install -q numpy; mkdir -p mus out
+          python3 video/scripts/pousada_filme_som.py --lista | while IFS='|' read -r f n; do c=$(curl -s -o "mus/$f.mp3" -w '%{http_code}' --retry 3 --max-time 90 -A 'Mozilla/5.0' "https://incompetech.com/music/royalty-free/mp3-royaltyfree/$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$n").mp3"); echo "$c $n"; [ "$c" = 200 ] || exit 1; done
+          python3 video/scripts/pousada_filme_som.py r mus out/som.flac | tee out/som.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: som, path: out, retention-days: 7}
+  parte:
+    needs: tempo
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {i: "${{ fromJSON(needs.tempo.outputs.partes) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/pousada/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - uses: actions/download-artifact@v4
+        with: {name: roteiro, path: r}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          cp ../../r/roteiro.json src/pousada/roteiro.json
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null) || true
+          npm ci --no-audit --no-fund > /dev/null; npx remotion browser ensure > /dev/null; npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error
+      - name: Parte
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}", LIBGL_ALWAYS_SOFTWARE: "1"}
+        run: |
+          set -eo pipefail
+          mkdir -p out/partes; P=out/partes/p$(printf %02d $I); TOT=$(node -e "const r=require('./src/pousada/roteiro.json');console.log(Math.round(Math.max(...r.cenas.map(c=>c.t+c.d))*60))"); date
+          if [ "$GITHUB_REF_NAME" = pousada-folhas ]; then
+            node -e "
+              const T=$TOT/60,D=0.9,a=[];for(let t=0.45;t<T;t+=D)a.push(+t.toFixed(3));const n=Math.ceil(a.length/16),m=a.slice($I*n,($I+1)*n);require('fs').writeFileSync('out/props.json',JSON.stringify({largura:640,noite:true,tempos:m}));require('fs').writeFileSync('out/n.txt',String(m.length-1));require('fs').writeFileSync('$P.txt',m.join('\n'))"
+            npx remotion render out/bundle Noite out/q --sequence --image-format=jpeg --jpeg-quality=88 --muted --frames=0-$(cat out/n.txt) --scale=0.3334 --concurrency=2 --gl=vulkan --log=error --timeout=240000 --props=out/props.json; date
+            cat > out/legenda.py <<'P'
+          import json, sys, glob, os
+          T = [float(x) for x in open(sys.argv[1]).read().split()]; R = json.load(open('src/pousada/roteiro.json'))['cenas']
+          from PIL import Image, ImageDraw
+          F = sorted(glob.glob('out/q/*.jpeg') + glob.glob('out/q/*.jpg')); W, H = 480, 270; I = int(sys.argv[2])
+          for k in range(0, len(F), 20):
+              s = Image.new('RGB', (W * 4, (H + 22) * 5), '#000'); d = ImageDraw.Draw(s)
+              for j, f in enumerate(F[k:k + 20]):
+                  t = T[k + j]; c = [c for c in R if c['t'] <= t][-1]; x, y = (j % 4) * W, (j // 4) * (H + 22); s.paste(Image.open(f).resize((W, H)), (x, y + 22)); d.text((x + 4, y + 5), f"{c['id']}  +{t - c['t']:.1f}   ({int(t // 60)}:{t % 60:04.1f})", fill='#fff')
+              s.save(f'out/partes/folha_{I:02d}_{k // 20}.jpg', quality=82)
+          P
+            pip install -q pillow; python3 out/legenda.py $P.txt $I; rm $P.txt
+          else
+            CH=$(( (TOT + 18) / 19 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 ))
+            npx remotion render out/bundle Noite $P.mkv --codec=h264-mkv --muted --frames=$A-$B --scale=${{ vars.POUSADA_ESCALA || '0.5' }} --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=2 --gl=vulkan --log=error --timeout=240000 --props='{"largura":960,"noite":true}'; date
+            ffmpeg -v error -y -i $P.mkv -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,setpts=N/60/TB" -r 60 -c:v libx264 -preset medium -crf 19 -g 120 -video_track_timescale 15360 -an $P.mp4; rm $P.mkv
+          fi; ls -la out/partes
+      - uses: actions/upload-artifact@v4
+        with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 4, compression-level: 0}
+  junta:
+    needs: [som, parte]
+    if: github.ref_name == 'pousada-filme'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: d}
+      - run: |
+          set -eo pipefail
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null); mkdir -p v; for p in $(ls d/parte-*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do echo "file '$p'"; done > l.txt; wc -l l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -i d/som/som.flac -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -video_track_timescale 15360 -movflags +faststart v/filme.mp4
+          ffprobe -v error -count_packets -show_entries stream=codec_type,nb_read_packets,width,height,avg_frame_rate,duration -of csv=p=0 v/filme.mp4 | tee v/conferencia.txt
+          ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 v/filme.mp4 | tr -d , | sort -n | awk 'NR>1{d=$1-a; if(d>m)m=d; if(n==0||d<n)n=d} {a=$1} END{printf "intervalo entre quadros: menor %.5f maior %.5f, ultimo %.3f\n",n,m,a}' | tee -a v/conferencia.txt
+          ffmpeg -hide_banner -i v/filme.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | tail -14 | grep -E "I:|Peak:|LRA:" | tee -a v/conferencia.txt
+          (ffmpeg -hide_banner -i v/filme.mp4 -vf "scale=480:-2,blackdetect=d=0.3:pix_th=0.06,freezedetect=n=0.0005:d=0.5" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" | tee -a v/conferencia.txt || true); ls -la v
+      - uses: actions/upload-artifact@v4
+        with: {name: filme, path: v, retention-days: 7, compression-level: 0}
