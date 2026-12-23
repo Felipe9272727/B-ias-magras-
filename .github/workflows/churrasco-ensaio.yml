@@ -67,7 +67,7 @@ jobs:
           cp ../../t/timeline.json public/churrasco/; npm ci --no-audit --no-fund > /dev/null; mkdir -p out/med; M=out/med
           npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/churrasco/index.tsx > $M/tipos.txt 2>&1 || true
           node medir/natal_transpila.mjs src/churrasco out/js
-          node medir/mundo_ok.mjs > $M/mundo.txt 2>&1 & node medir/visto.mjs > $M/visto.txt 2>&1 & wait
+          node medir/mundo_ok.mjs > $M/mundo.txt 2>&1 & node medir/visto.mjs > $M/visto.txt 2>&1 & node medir/cabeca.mjs out/js > $M/cabeca.txt 2>&1 & wait
           for i in 0 1 2 3; do node medir/bracos.mjs out/js $i 4 > out/br_$i.txt 2> out/bre_$i.txt & done; wait; cat out/br_?.txt | sort -n > $M/bracos.txt; cat out/bre_?.txt > $M/erros.txt
           for i in 0 1 2 3; do node medir/corpos.mjs $i 4 > out/co_$i.txt 2>&1 & done; wait; cat out/co_?.txt | sort -n > $M/corpos.txt
           node medir/estalo.mjs out/js $M/bracos.txt | sort -n > $M/estalos.txt; wc -l $M/*; head -20 $M/tipos.txt

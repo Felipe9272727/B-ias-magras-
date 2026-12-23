@@ -4,7 +4,7 @@ import {CARAS, IDS, Pose, POSE0, Rosto} from './atores';
 import {naPiscina, naRoda, PISCINA} from './laje';
 import {clamp, lerp, rnd, suave, Vec} from './massa';
 import {Camera, Luz, LUZ_CASA, misturaLuz} from './palco';
-import {boca, cenaEm, DUR, estadoEm, Fala, falando, TL} from './tempo';
+import {boca, cenaEm, DUR, embalo, labio, estadoEm, Fala, falando, TL} from './tempo';
 import {Curva, Trilha, TrilhaMao, Trocas, Valor} from './trilha';
 
 const CH = Object.keys(CARAS.normal) as (keyof Rosto)[]; const paraV = (r: Rosto) => CH.map((k) => r[k]); const deV = (v: number[]) => { const r = {} as Rosto; CH.forEach((k, i) => (r[k] = v[i])); return r; };
@@ -72,7 +72,7 @@ export class AtorD {
     this.mb.push({t, p}); if (this.mb.length > 60) this.mb.shift(); const E = this.mE.em(t), Q = this.mD.em(t); p.me = E.l as Vec; p.md = Q.l as Vec; p.mundoE = E.w as Vec; p.mundoD = Q.w as Vec; p.kE = E.k; p.kD = Q.k; p.dedoE = this.dedoE.em(t)[0]; p.dedoD = this.dedoD.em(t)[0];
     p.senta = p.y > 0.1 ? suave(1 - Math.abs(p.y - ASSENTO) / 0.09) : 0;
     for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 11; p.anda = clamp(Math.min((t - a.t0) / 0.16, (a.t1 - t) / 0.16)); }
-    p.rosto = deV(this.rosto.em(t)); p.fala = boca(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length; p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += p.fala * 0.012; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - p.fala * 0.05) * k; const bate = (p.fala * 0.035 + Math.sin(t * 3.3 + s) * 0.012) * k; p.me = [p.me[0], p.me[1] + bate, p.me[2]]; p.md = [p.md[0], p.md[1] + bate * 0.6, p.md[2]]; }
+    p.rosto = deV(this.rosto.em(t)); p.fala = labio(this.id, t); const k = falando(this.id, t); if (k > 0) { const s = this.id.length, voz = embalo(this.id, t); p.frente += 0.05 * k; p.lado += Math.sin(t * 2.1 + s) * 0.035 * k; p.pula += voz * 0.016 * k; p.cr += Math.sin(t * 1.7 + s) * 0.06 * k; p.cp += (Math.sin(t * 2.9) * 0.035 - voz * 0.075) * k; const bate = (voz * 0.045 + Math.sin(t * 3.3 + s) * 0.012) * k; p.me = [p.me[0], p.me[1] + bate, p.me[2]]; p.md = [p.md[0], p.md[1] + bate * 0.6, p.md[2]]; }
     if (p.y > -1 && p.y < 0.12 && Math.hypot(p.x - PISCINA.x, p.z - PISCINA.z) < PISCINA.r) { const s = this.semente; p.y += Math.sin(t * 1.7 + s) * 0.03; p.lado += Math.sin(t * 1.1 + s) * 0.05; p.frente += Math.sin(t * 0.9 + s * 2) * 0.03; const w = Math.sin(t * 2.3 + s) * 0.04; p.me = [p.me[0] + w, p.me[1], p.me[2]]; p.md = [p.md[0] - w, p.md[1], p.md[2]]; }
     { const s = this.semente; p.lado += (Math.sin(t * 0.61 + s) + 0.5 * Math.sin(t * 1.03 + s * 2)) * 0.016 * (1 - p.anda); p.frente += Math.sin(t * 0.47 + s * 3) * 0.012 * (1 - p.anda); }
     for (const e of this.extras) if (t >= e.t0 && t < e.t1) {
