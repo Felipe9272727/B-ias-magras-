@@ -85,6 +85,8 @@ for t in (24.3, 25.35, 26.5): d = T(0.42); s = np.sin(np.pi * d / 0.42) ** 1.5; 
 d = T(0.62); s = np.minimum(1, d / 0.09) * np.exp(-np.maximum(0, d - 0.12) / 0.2); f = np.interp(d, [0, 0.12, 0.62], [250, 232, 150]); g = 2 * ((np.cumsum(f) / R) % 1) - 1; poe((norm(filtro(g, 220, 900, 2)) * 0.45 + norm(filtro(ruido(0.62), 500, 3000, 1)) * 0.7) * s, E['ALIVIO'] + 0.1, 0.16)
 # revelacao: pancada, cordas e tres notas de caixinha de musica
 poe(acorde([m(23), m(35), m(36), m(42), m(47)], 1.7, 0.005, 0.75, 3000), E['REVELA'], 0.6); d = T(1.4); poe(filtro(norm(sum((2 * ((m(n) * d + G.random()) % 1) - 1) for n in (83, 84, 89, 90))) * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * d)) * np.exp(-d / 0.55), 600, 7000, 1), E['REVELA'], 0.17)
+# a lamina sobe com um tinido e o golpe comeca bem no corte
+d = T(0.9); lam = sum(np.sin(2 * np.pi * f * d + p) * np.exp(-d / c) * a for f, c, a, p in ((2890, 0.42, 1, 0), (4310, 0.3, 0.7, 1), (6120, 0.2, 0.5, 2), (7480, 0.12, 0.4, 3))) * np.minimum(1, d / 0.05); poe(lam, 29.28, 0.075, 0.3); iw = int(np.argmax(np.abs(w).max(1))); poe(w[max(0, iw - int(0.17 * R)):], 29.86, 0.4, 0.15)
 def caixinha(f): d = T(1.0); return sum(np.sin(2 * np.pi * f * r * d) * np.exp(-d / t) * a for r, t, a in ((1, 0.4, 1), (3.01, 0.16, 0.4), (6.2, 0.06, 0.25)))
 for t, nn in ((28.98, 88), (29.2, 85), (29.42, 82)): poe(caixinha(m(nn))[:int(max(0.05, E['FIM'] - t) * R)], t, 0.13, 0.3)
 MIX[int(E['FIM'] * R):] = 0

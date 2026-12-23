@@ -18,6 +18,7 @@ jobs:
             !/video/remotion/public/*
             !/video/remotion/src/*
             /video/remotion/src/pousada/
+            /video/remotion/src/fonts.ts
             /video/remotion/public/sfx/
             /video/scripts/pousada_som.py
       - uses: actions/setup-node@v4
@@ -92,7 +93,7 @@ jobs:
           ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width,height,avg_frame_rate -of csv=p=0 v/teste.mp4 | tee v/conferencia.txt; ls -la v | tee -a v/conferencia.txt
           ffprobe -v error -select_streams v -show_entries packet=pts_time -of csv=p=0 v/teste.mp4 | tr -d , | sort -n | awk 'NR>1{d=$1-a; if(d>m)m=d; if(n==0||d<n)n=d} {a=$1} END{printf "intervalo entre quadros: menor %.5f maior %.5f, ultimo %.3f\n",n,m,a}' | tee -a v/conferencia.txt
           (ffmpeg -hide_banner -i v/teste.mp4 -vf "scale=480:-2,blackdetect=d=0.3:pix_th=0.06,freezedetect=n=0.0005:d=0.4" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" >> v/conferencia.txt || true) & (ffmpeg -hide_banner -i v/teste.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | grep -E "^ +(I|Peak|LRA):" >> v/conferencia.txt) &
-          ffmpeg -v error -y -i v/teste.mp4 -vf "fps=8,scale=384:-2,tile=5x8" -q:v 4 f/folha_%02d.jpg & Q=""; for t in 5.2 7.8 8.2 10.6 11.2 11.6 12.3 13.2 13.7 14.0 14.3 14.6 15.4 16.4 17.2 18.0 18.6 19.5 20.4 21.6 22.0 22.7 23.4 24.6 26.0 26.8 27.4 27.9 28.35 28.8 29.2 29.4 29.7 30.0 1.5 4.4; do Q="$Q+eq(n\\,$(awk "BEGIN{printf \"%d\", $t*60+0.5}"))"; done; ffmpeg -v error -y -i v/teste.mp4 -vf "select='${Q#+}',scale=960:-2,tile=2x3" -fps_mode vfr -q:v 3 f/perto_%02d.jpg & ffmpeg -v error -y -i d/som/som.wav -lavfi "showwavespic=s=1600x240:split_channels=0" f/onda.png & wait; cat v/conferencia.txt; cp v/conferencia.txt d/som/*.txt f/; ls f
+          ffmpeg -v error -y -i v/teste.mp4 -vf "fps=8,scale=384:-2,tile=5x8" -q:v 4 f/folha_%02d.jpg & Q=""; for t in 5.2 7.8 8.2 10.6 11.2 11.6 12.3 13.2 13.7 14.0 14.3 14.6 15.4 16.4 17.2 18.0 18.6 19.5 20.4 21.6 22.0 22.7 23.4 24.6 26.0 26.8 27.4 27.9 28.35 28.8 29.2 29.5 29.8 29.98 12.0 25.6; do Q="$Q+eq(n\\,$(awk "BEGIN{printf \"%d\", $t*60+0.5}"))"; done; ffmpeg -v error -y -i v/teste.mp4 -vf "select='${Q#+}',scale=960:-2,tile=2x3" -fps_mode vfr -q:v 3 f/perto_%02d.jpg & ffmpeg -v error -y -i d/som/som.wav -lavfi "showwavespic=s=1600x240:split_channels=0" f/onda.png & wait; cat v/conferencia.txt; cp v/conferencia.txt d/som/*.txt f/; ls f
       - uses: actions/upload-artifact@v4
         with: {name: video, path: v, retention-days: 7, compression-level: 0}
       - uses: actions/upload-artifact@v4

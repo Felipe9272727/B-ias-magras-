@@ -5,7 +5,7 @@ const PADROES = `
 float ac(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float fio(float x, float w){ float d = abs(fract(x)-0.5); return smoothstep(0.5-w, 0.5-w*0.4, d); }
 // roupa: o desenho acompanha o corpo parado (de braços abertos), então não escorrega quando a pessoa se mexe
-vec3 roupa(vec3 c, vec3 p, float k){ bool m = abs(p.x) > 0.21 && p.y > 1.35; float al = m ? p.x : p.y, tr = m ? p.y : p.x;
+vec3 roupa(vec3 c, vec3 p, float k){ if (k > 24.5) return c; bool m = abs(p.x) > 0.21 && p.y > 1.35; float al = m ? p.x : p.y, tr = m ? p.y : p.x;
   if (k < 20.5) return c; if (k < 21.5) return c*(fract(tr/0.052) > 0.5 ? 1.0 : 0.66); if (k < 22.5) return c*(1.0-0.24*step(0.74, fract(al/0.078))-0.24*step(0.74, fract(tr/0.078)));
   if (k < 23.5) return mix(c, vec3(0.86,0.78,0.6), step(0.6, fract(al/0.14))); vec2 q = fract(vec2(al,tr)/0.062)-0.5; return mix(c, vec3(0.95), step(length(q), 0.17)); }
 vec3 padrao(vec3 c, vec3 p, vec3 n, float k){
@@ -31,7 +31,7 @@ export const tinta = () => {
       vec2 g = mat2(0.866,-0.5,0.5,0.866)*gl_FragCoord.xy/uCel; float ponto = 1.0-length(fract(g)-0.5)*1.75; float M = L*(1.0+ponto*0.3);
       float q = 0.06 + 0.13*smoothstep(0.1,0.125,M) + 0.3*smoothstep(0.34,0.39,M) + 0.45*smoothstep(0.78,0.86,M) + 0.28*smoothstep(1.7,1.9,L);
       vec3 tom = mix(vec3(1.0), irr/max(L, 1e-4), 0.8); vec3 outgoingLight = diffuseColor.rgb*tom*q;
-      if (gente) { vec3 Vd = normalize(vViewPosition), gN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); float b = min(1.0-abs(dot(normalize(vNormal), Vd)), 1.12-abs(dot(gN, Vd))); outgoingLight += vec3(0.3,0.46,1.0)*uRim*smoothstep(0.66,0.72,b*(0.82+0.12*Nm.y))*0.42; }
+      if (gente && vPad < 24.5) { vec3 Vd = normalize(vViewPosition), gN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); float b = min(1.0-abs(dot(normalize(vNormal), Vd)), 1.12-abs(dot(gN, Vd))); outgoingLight += vec3(0.3,0.46,1.0)*uRim*smoothstep(0.66,0.72,b*(0.82+0.12*Nm.y))*0.42; }
       if (vPad > 8.5 && vPad < 9.5) outgoingLight = diffuseColor.rgb*(0.55+0.45*q);
       else if (vPad > 7.5 && vPad < 8.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.02,0.035,0.09), vec3(1.0,0.62,0.22), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)); }
       else if (vPad > 6.5 && vPad < 7.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(diffuseColor.rgb*0.12, vec3(2.2,1.5,0.75), on); }`)
@@ -65,7 +65,7 @@ void main(){ // suaviza só as bordas do traço
   vec3 m = p(u); float a = l(p(u+px*vec2(-1,-1))), b = l(p(u+px*vec2(1,-1))), c = l(p(u+px*vec2(-1,1))), d = l(p(u+px*vec2(1,1))), e = l(m); float mn = min(e, min(min(a,b),min(c,d))), mx = max(e, max(max(a,b),max(c,d))); vec2 r = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float k = 1.0/(min(abs(r.x),abs(r.y))+max((a+b+c+d)*0.03125, 0.0078)); r = clamp(r*k, -8.0, 8.0)*px;
   vec3 A = 0.5*(p(u+r*(1.0/3.0-0.5))+p(u+r*(2.0/3.0-0.5))), B = A*0.5+0.25*(p(u-r*0.5)+p(u+r*0.5)); float lb = l(B); vec3 f = (lb < mn || lb > mx) ? A : B; f += texture2D(halo, u).rgb*0.55; vec2 q = u-0.5; f *= 1.0-dot(q,q)*0.75; gl_FragColor = vec4(f*(1.0-escuro), 1.0); }`;
 /** dados para quem desenha */
-export type Luz = {raio: number; frente: number; choque: number; escuro: number; lanterna: number; de: THREE.Vector3; para: THREE.Vector3};
+export type Luz = {luar?: number; raio: number; frente: number; choque: number; escuro: number; lanterna: number; de: THREE.Vector3; para: THREE.Vector3};
 /** cômodos iluminados antes do apagão: x, y, z, força */
 const LAMP: [number, number, number, number][] = [[-6.2, 2.3, 0.2, 15], [0.8, 2.3, 0.4, 11], [7, 2.3, 0.2, 15], [-7, 5.3, 0.2, 12], [0.6, 5.3, 0.4, 10], [7, 5.3, 0.2, 12]];
 export class Palco {
@@ -89,7 +89,7 @@ export class Palco {
   }
   private passe(n: string, d: THREE.WebGLRenderTarget | null, un: Record<string, unknown> = {}) { const m = this.m[n]; for (const k of Object.keys(un)) m.uniforms[k].value = un[k]; this.tela.material = m; this.r.setRenderTarget(d); this.r.render(this.ct, this.co); }
   desenha(l: Luz, t: number) {
-    U.uRaio.value = l.raio; U.uFrente.value = l.frente; U.uT.value = t; this.raio.intensity = l.raio * 5.2; this.lua.intensity = 0.98; const ap = LAMP.filter((x) => x[0] < l.frente).length / LAMP.length; this.ceu.intensity = 2.0 - ap * 0.7; U.uRim.value = 1 - ap * 0.65; this.fogo.intensity = 9 * (0.86 + 0.09 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 23.7)); LAMP.forEach((x, i) => (this.lamp[i].intensity = x[0] < l.frente ? x[3] : 0));
+    U.uRaio.value = l.raio; U.uFrente.value = l.frente; U.uT.value = t; this.raio.intensity = l.raio * 5.2; this.lua.intensity = 0.98; const ap = LAMP.filter((x) => x[0] < l.frente).length / LAMP.length; this.ceu.intensity = 2.0 - ap * 0.7 + (l.luar ?? 0); U.uRim.value = 1 - ap * 0.65; this.fogo.intensity = 9 * (0.86 + 0.09 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 23.7)); LAMP.forEach((x, i) => (this.lamp[i].intensity = x[0] < l.frente ? x[3] : 0));
     this.lant.intensity = l.lanterna * 34; this.lant.position.copy(l.de); this.lant.target.position.copy(l.para); U.uFillF.value = l.lanterna * 1.25; U.uFill.value.copy(l.de).addScaledVector(l.para.clone().sub(l.de).normalize(), 0.5); U.uFill.value.y += 0.45;
     this.facho.visible = l.lanterna > 0.02; const comp = 6.5; this.facho.position.copy(l.de); this.facho.scale.set(comp * 0.4, comp * 0.4, comp); this.facho.up.set(0, 1, 0); this.facho.lookAt(l.para); const ao = l.para.clone().sub(l.de).normalize().dot(this.cam.position.clone().sub(l.de).normalize()); (this.facho.material as THREE.ShaderMaterial).uniforms.f.value = l.lanterna * 0.85 * (1 - 0.75 * Math.max(0, ao)); (this.chuva.material as THREE.ShaderMaterial).uniforms.c.value.copy(this.cam.position);
     const r = this.r; this.cam.updateMatrixWorld(true); r.autoClear = true; r.setClearColor(0x000000, 0); r.setRenderTarget(this.A); r.clear(); r.render(this.cena, this.cam); this.passe('tinta', this.B, {raio: l.raio, t, choque: l.choque, pinv: this.cam.projectionMatrixInverse, cmun: this.cam.matrixWorld}); r.autoClear = false; r.setRenderTarget(this.B); r.render(this.ar, this.cam); r.autoClear = true;
