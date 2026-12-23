@@ -112,6 +112,12 @@ def monta():
                     if c['t'] < o['t'] + o['dur'] - 0.2 and f > o['t'] + 0.05:
                         if lateral(c) or c['k'] == 'segue': c['lado'] = s
                         else: c['desv'] = s
+        for f in falas:  # reação no meio da fala: o balão continua do mesmo lado, então quem reage também
+            if f['q'] == 'narrador': continue
+            em = next((c for c in reversed(L) if c['t'] <= f['t'] + 0.05), L[0])
+            if em['k'] in ('close', 'medio') and not em.get('meio'):
+                for c in L:
+                    if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
         cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **luz}); T = round(T + d, 4)
