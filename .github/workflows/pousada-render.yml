@@ -1,0 +1,92 @@
+name: Pousada video de teste
+on:
+  push:
+    branches: ["pousada-render"]
+permissions:
+  contents: read
+jobs:
+  som:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/pousada/
+            /video/remotion/public/sfx/
+            /video/scripts/pousada_som.py
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Eventos e medida de trancos
+        working-directory: video/remotion
+        run: |
+          (command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) & npm ci --no-audit --no-fund; wait
+          mkdir -p out/som; npx esbuild src/pousada/eventos.ts --bundle --platform=node --format=cjs --outfile=out/ev.js --log-level=error; node out/ev.js > out/som/eventos.json; node -e "const e=JSON.parse(require('fs').readFileSync('out/som/eventos.json'));console.log(e.medida.join('\n'));console.log('pisadas',e.passos.length)" | tee out/som/medida.txt
+      - name: Som
+        working-directory: video/remotion
+        run: |
+          pip install -q numpy; mkdir -p out/mus; for m in "Run%20Amok:run-amok" "Investigations:investigations"; do curl -sL --fail -o out/mus/${m#*:}.mp3 "https://incompetech.com/music/royalty-free/mp3-royaltyfree/${m%%:*}.mp3" & done; wait; ls -la out/mus
+          time python3 ../scripts/pousada_som.py out/som/eventos.json public/sfx out/mus out/som/som.wav | tee out/som/som.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: som, path: video/remotion/out/som, retention-days: 3}
+  parte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/remotion/*
+            !/video/remotion/public/*
+            !/video/remotion/src/*
+            /video/remotion/src/pousada/
+            /video/remotion/src/fonts.ts
+            /video/remotion/public/fonts/
+      - uses: actions/setup-node@v4
+        with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
+      - name: Dependencias
+        working-directory: video/remotion
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 > /dev/null) || true
+          npm ci --no-audit --no-fund; npx remotion browser ensure > /dev/null
+      - name: Parte
+        working-directory: video/remotion
+        env: {I: "${{ matrix.i }}"}
+        run: |
+          set -eo pipefail
+          TOT=1980; CH=$(( (TOT + 18) / 19 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 )); mkdir -p out/partes; date
+          npx remotion bundle src/pousada/index.tsx --out-dir=out/bundle --public-dir=public --log=error; date
+          LIBGL_ALWAYS_SOFTWARE=1 npx remotion render out/bundle Fuga out/partes/p$(printf %02d $I).mkv --codec=h264-mkv --muted --frames=$A-$B --scale=1 --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=1 --gl=vulkan --log=error --timeout=240000 --props='{"largura":1920}'; date; ls -la out/partes
+      - uses: actions/upload-artifact@v4
+        with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 2, compression-level: 0}
+  junta:
+    needs: [som, parte]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: d}
+      - name: Emenda, confere e faz as folhas
+        run: |
+          set -eo pipefail
+          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null); mkdir -p v f; for p in $(ls d/parte-*/*.mkv | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do echo "file '$p'"; done > l.txt; wc -l l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -i d/som/som.wav -map 0:v -map 1:a -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,setpts=N/60/TB" -r 60 -c:v libx264 -preset medium -crf 17 -g 120 -c:a aac -b:a 256k -t 33 -movflags +faststart v/teste.mp4
+          ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,width,height,avg_frame_rate -of csv=p=0 v/teste.mp4 | tee v/conferencia.txt; ls -la v | tee -a v/conferencia.txt
+          (ffmpeg -hide_banner -i v/teste.mp4 -vf "scale=480:-2,blackdetect=d=0.3:pix_th=0.06,freezedetect=n=0.0005:d=0.4" -an -f null - 2>&1 | grep -oE "black_start.*|freeze_(start|duration).*" >> v/conferencia.txt || true) & (ffmpeg -hide_banner -i v/teste.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | grep -E "^ +(I|Peak|LRA):" >> v/conferencia.txt) &
+          ffmpeg -v error -y -i v/teste.mp4 -vf "fps=8,scale=384:-2,tile=5x8" -q:v 4 f/folha_%02d.jpg & ffmpeg -v error -y -i d/som/som.wav -lavfi "showwavespic=s=1600x240:split_channels=0" f/onda.png & wait; cat v/conferencia.txt; ls f
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: v, retention-days: 7, compression-level: 0}
+      - uses: actions/upload-artifact@v4
+        with: {name: folhas, path: f, retention-days: 3}

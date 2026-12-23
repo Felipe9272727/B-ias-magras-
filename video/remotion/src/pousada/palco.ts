@@ -17,6 +17,7 @@ vec3 padrao(vec3 c, vec3 p, vec3 n, float k){
   if (k < 4.5) { float l = floor(p.x/0.42); vec2 b = vec2(p.z/0.34+mod(l,2.0)*0.5, p.x/0.42); return c*(0.84+0.28*ac(floor(b)))*(1.0-0.5*max(fio(b.x,0.05), fio(b.y,0.06))); }
   if (k < 5.5) { vec2 b = q/0.7; return c*(0.9+0.18*ac(floor(b))); }
   if (k < 6.5) { vec2 b = floor(q/0.45); return c*(mod(b.x+b.y,2.0) > 0.5 ? 1.0 : 0.72); }
+  if (k > 11.5) { vec2 b = p.xz*vec2(0.9,1.3); float n = ac(floor(b*2.0))*0.5+ac(floor(b*2.0+vec2(sin(p.z*3.0)*0.4,0.5)))*0.5; vec2 e = fract(p.xz*vec2(2.3,3.1))-0.5; float t = step(0.62, ac(floor(p.xz*vec2(2.3,3.1))))*step(abs(e.x+e.y*0.5), 0.05)*step(abs(e.y), 0.22); return c*(0.9+0.16*step(0.5,n))*(1.0-0.35*t); }
   return c;
 }`;
 /** o material de tudo: cor por vértice, padrão por peça e duas saídas (cor, dados do traço) */
@@ -26,14 +27,14 @@ export const tinta = () => {
     s.vertexShader = 'attribute vec3 cor; attribute float peca; attribute float pad;\n' + V + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCor = cor; vPeca = peca; vPad = pad; vMundo = (modelMatrix*vec4(transformed, 1.0)).xyz; vNM = mat3(modelMatrix)*objectNormal; vLoc = position;');
     s.fragmentShader = 'layout(location = 1) out highp vec4 gInfo;\nuniform float uRaio, uFrente, uT, uCel, uFillF, uRim; uniform vec3 uFill;\n' + V + s.fragmentShader.replace('void main() {', PADROES + '\nvoid main() {').replace('#include <color_fragment>', 'bool gente = vPad > 19.5; vec3 Nm = normalize(vNM); diffuseColor.rgb = gente ? roupa(vCor, vLoc, vPad) : padrao(vCor, vMundo, Nm, vPad);')
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', `
-      vec3 irr = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse)/max(diffuseColor.rgb, vec3(0.002)); vec3 fv = uFill-vMundo; float fd = length(fv), fw = 0.5+0.5*dot(Nm, fv/max(fd, 1e-3)); irr += vec3(1.0,0.76,0.42)*uFillF*(gente ? 1.5*fw : 0.55*fw*fw)/(1.0+fd*fd*(gente ? 0.8 : 1.5)); float L = max(irr.r, max(irr.g, irr.b));
+      vec3 irr = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse)/max(diffuseColor.rgb, vec3(0.002)); vec3 fv = uFill-vMundo; float fd = length(fv), fw = 0.5+0.5*dot(Nm, fv/max(fd, 1e-3)); irr += vec3(1.0,0.76,0.42)*uFillF*(gente ? 1.5*fw : (Nm.y < -0.5 ? 0.0 : 0.5*fw*fw))/(1.0+fd*fd*(gente ? 0.8 : 1.5)); float L = max(irr.r, max(irr.g, irr.b));
       vec2 g = mat2(0.866,-0.5,0.5,0.866)*gl_FragCoord.xy/uCel; float ponto = 1.0-length(fract(g)-0.5)*1.75; float M = L*(1.0+ponto*0.3);
       float q = 0.06 + 0.13*smoothstep(0.1,0.125,M) + 0.3*smoothstep(0.34,0.39,M) + 0.45*smoothstep(0.78,0.86,M) + 0.28*smoothstep(1.7,1.9,L);
       vec3 tom = mix(vec3(1.0), irr/max(L, 1e-4), 0.8); vec3 outgoingLight = diffuseColor.rgb*tom*q;
-      if (gente) { float b = 1.0-max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0); outgoingLight += vec3(0.3,0.46,1.0)*uRim*smoothstep(0.5,0.58,b*(0.72+0.28*Nm.y))*0.75; }
-      if (vPad > 8.5 && !gente) outgoingLight = diffuseColor.rgb*(0.55+0.45*q);
-      else if (vPad > 7.5 && !gente) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.02,0.035,0.09), vec3(1.0,0.62,0.22), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)); }
-      else if (vPad > 6.5 && !gente) { float on = step(vMundo.x, uFrente); outgoingLight = mix(diffuseColor.rgb*0.12, vec3(2.2,1.5,0.75), on); }`)
+      if (gente) { float b = 1.0-max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0); outgoingLight += vec3(0.3,0.46,1.0)*uRim*smoothstep(0.66,0.72,b*(0.8+0.2*Nm.y))*0.5; }
+      if (vPad > 8.5 && vPad < 9.5) outgoingLight = diffuseColor.rgb*(0.55+0.45*q);
+      else if (vPad > 7.5 && vPad < 8.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.02,0.035,0.09), vec3(1.0,0.62,0.22), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)); }
+      else if (vPad > 6.5 && vPad < 7.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(diffuseColor.rgb*0.12, vec3(2.2,1.5,0.75), on); }`)
       .replace('#include <dithering_fragment>', 'gInfo = vec4(normalize(vNormal).xy*(gl_FrontFacing ? 1.0 : -1.0), (gente ? -1.0 : 1.0)*(1.0+mod(floor(vPeca*7.0+0.5), 2039.0)), vViewPosition.z);');
   }; return m;
 };
@@ -48,7 +49,7 @@ const TINTA = `varying vec2 u; uniform sampler2D cor, info; uniform vec2 px; uni
 void main(){
   vec4 a = texture2D(info, u); vec3 c = texture2D(cor, u).rgb; float z = a.w > 0.0 ? a.w : 400.0; vec4 v = pinv*vec4(u*2.0-1.0, 0.5, 1.0); vec3 d = normalize((cmun*vec4(normalize(v.xyz/v.w), 0.0)).xyz); if (a.w <= 0.0) c = ceu(d, t, raio);
   float forte = 0.0, fino = 0.0; bool gente = a.z < 0.0; float r = clamp((gente ? 21.0 : 16.0)/z, 0.75, gente ? 2.7 : 2.1)*px.y*1080.0; 
-  for (int k = 0; k < 12; k++) { float w = float(k)*0.5236, e = k%2 == 0 ? 1.0 : 0.55; vec4 b = texture2D(info, u+vec2(cos(w),sin(w))*px*r*e); float zb = b.w > 0.0 ? b.w : 400.0; float dz = abs(zb-z)/min(z,zb); float pc = step(0.5, abs(b.z-a.z)); forte += step(0.045, dz)*pc; fino += max(pc, step(0.55, length(b.xy-a.xy))); }
+  for (int k = 0; k < 12; k++) { float w = float(k)*0.5236, e = k%2 == 0 ? 1.0 : 0.55; vec4 b = texture2D(info, u+vec2(cos(w),sin(w))*px*r*e); float zb = b.w > 0.0 ? b.w : 400.0; float dz = abs(zb-z)/min(z,zb); float pc = step(0.5, abs(b.z-a.z)); forte += step(0.045, dz)*pc; fino += max(pc, step(gente ? 0.8 : 0.55, length(b.xy-a.xy))); }
   float longe = 1.0-smoothstep(16.0, 46.0, z); float tr = max(smoothstep(1.5, 6.0, forte), smoothstep(3.0, 8.0, fino)*0.86)*mix(0.35, 1.0, longe);
   float nev = smoothstep(24.0, 70.0, z)*step(z, 399.0); c = mix(c, ceu(vec3(d.x, 0.03, d.z), t, raio), nev*0.75);
   c = mix(c, vec3(0.012,0.008,0.022), tr);
