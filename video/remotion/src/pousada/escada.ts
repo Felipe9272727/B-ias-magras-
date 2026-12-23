@@ -23,7 +23,7 @@ type Vista = {p: V3; a: V3; f: number}; const mira = (x: Andar, t: number, dy = 
 const vista = (t: number): Vista => {
   if (t < CORTES[0]) { const m = mira(A.desce, t), k = rampa(t, 0.4, 4.4); return {p: [lerp(1.0, 0.3, k), lerp(4.7, 1.55, rampa(t, 0.5, 2.9)), 1.95], a: m, f: lerp(46, 50, rampa(t, 2.2, 3.6))}; }
   if (t < CORTES[1]) { const m = mira(A.espreita, t, 0.08); return {p: [m[0] + 1.7, m[1] - 0.2, -0.35], a: [m[0] + 0.12, m[1], m[2]], f: 47}; }
-  if (t < CORTES[2]) { const m = mira(A.sobe, t), n = mira(A.persegue, t), k = rampa(t, 10.4, 12); return {p: [lerp(-0.4, 1.0, k), 4.75, 1.75], a: [lerp(m[0], n[0], 0.35), lerp(m[1], n[1], 0.35), lerp(m[2], n[2], 0.35)], f: 48}; }
+  if (t < CORTES[2]) { const m = mira(A.sobe, t), n = mira(A.persegue, t), k = rampa(t, 10.4, 12); const s = rampa(t, 9.9, 12.4); return {p: [lerp(-1.5, 1.0, s), lerp(2.5, 4.7, s), 1.9], a: [lerp(m[0], n[0], 0.35), lerp(m[1], n[1], 0.35), lerp(m[2], n[2], 0.35)], f: 48}; }
   if (t < CORTES[3]) { const u = (t - 14) / 2; return {p: [-4.7 - u * 0.5, 1.75, 3.2], a: [-8 + u * 0.3, 1.05, -1.6], f: 52}; }
   if (t < CORTES[4]) { const u = (t - 16) / 2; return {p: [4.8 + u * 0.4, 1.8, 3.1], a: [8 + u * 0.3, 1.0, -1.4], f: 52}; }
   const u = (t - 18) / 2; return {p: [-4.9 - u * 0.4, PISO2 + 1.7, 3.0], a: [-8.2, PISO2 + 0.95, -1.4], f: 52};
@@ -42,6 +42,6 @@ export const montaEscada = (p: Palco) => {
     ver('dona', t >= c2 && t < c3); if (G.dona.raiz.visible) anda(G.dona, A.dona, clamp(t, A.dona.ini + 0.02, A.dona.fim), 'Walk_Loop', {riso: 1, inclina: 0.1, vira: [0.35, 0]}); ver('cozinheiro', t >= c3 && t < c4); if (G.cozinheiro.raiz.visible) anda(G.cozinheiro, A.cozinheiro, clamp(t, A.cozinheiro.ini + 0.02, A.cozinheiro.fim), 'Walk_Loop', {inclina: 0.04, vira: [0.3 * Math.sin(t * 2), 0]});
     ver('hospede', t >= c4); if (t >= c4) G.hospede.aplica(new Pose().de('Dance_Loop', t), [-7.4, PISO2 + 0.02, 0], 0.6 + Math.sin(t * 1.3) * 0.4, {riso: 1}, t);
     chama.forEach((m, i) => { m.scale.set(1 + 0.08 * Math.sin(t * 7 + i), 0.86 + 0.2 * Math.sin(t * (9 + i * 2.3) + i * 2), 1); m.rotation.z = 0.13 * Math.sin(t * (5 + i * 1.1) + i * 1.7); });
-    p.desenha({raio: 0, frente: 99, choque: 0, escuro: 1 - rampa(t, 0, 0.25), lanterna: 0, luar: 0.6, de: longe, para: longe.clone().setX(1)}, t);
+    p.desenha({raio: 0, frente: 99, choque: 0, escuro: 1 - rampa(t, 0, 0.25), lanterna: 0, luar: 1, de: longe, para: longe.clone().setX(1)}, t);
   };
 };

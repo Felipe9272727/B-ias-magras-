@@ -23,6 +23,8 @@ export class Pose {
 const TODOS = Array.from({length: NO}, (_, i) => i); const bracos = (l: string) => ['shoulder', 'upper_arm', 'forearm', 'hand'].map((n) => OSSO[`${n}.${l}`]); export const BRACO_D = bracos('R'), BRACO_E = bracos('L');
 /** roupa: 20 lisa, 21 listra em pé, 22 xadrez, 23 listra deitada, 24 bolinha */
 export type Traje = {nome: string; alt: number; largo: number; pele: string; cabelo: string; tronco: string; manga: string; calca: string; sapato: string; padT?: number; padC?: number; saia?: {cor: string; ate: number; abre: number}; gola?: string; capuz?: string; ziper?: string; cinto?: string; botoes?: string; corte: 'curto' | 'coque' | 'topete' | 'careca'; chapeu?: 'aba' | 'cozinha' | 'gorro'; corChapeu?: string; fita?: string; cachecol?: string; pontas?: boolean; bigode?: boolean; oculos?: boolean; avental?: string; xale?: string; barriga?: number; nariz?: number; queixo?: number};
+/** comprimento da perna esticada (coxa + canela) de um boneco de altura 1 */
+export const COMPRIDA = ['shin.L', 'foot.L'].reduce((a, n) => a + Math.hypot(...(D.ossos.find((o) => o[0] === n)![2] as unknown as V3)) * PERNA, 0);
 export type Cara = {vira?: [number, number]; olho?: number; mira?: [number, number]; inclina?: number; tomba?: number; boca?: number; riso?: number; sobr?: number; brava?: number; fecha?: number};
 export class Gente {
   rep: Record<string, {q: THREE.Quaternion; d: THREE.Vector3}> = {}; raiz = new THREE.Group(); ossos: THREE.Bone[] = []; malha: THREE.SkinnedMesh; fita?: THREE.Mesh; pupilas: THREE.Mesh[] = []; lentes: THREE.Mesh[] = []; private olhos: THREE.Mesh[] = []; private sobr: THREE.Mesh[] = []; private boca: THREE.Group; private riso: THREE.Mesh; private e = new THREE.Euler(); private qq = new THREE.Quaternion();

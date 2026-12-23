@@ -1,7 +1,7 @@
 // Passada plantada: cada pé pisa num lugar marcado (degrau ou chão), fica parado enquanto apoia, e o quadril e o joelho acompanham.
 import * as THREE from 'three';
 import {curva, vai} from './coreografia';
-import {durDe, Gente, Pose, Cara} from './corpo';
+import {COMPRIDA, durDe, Gente, Pose, Cara} from './corpo';
 import {clamp, lerp, rampa, suave, V3} from './obra';
 /** escada do saguão: sobe de x1 (térreo) para x0 (andar de cima), encostada na parede do fundo */
 export const ESC = {x0: -1.74, piso: 0.3, alto: 0.2, n: 16, topo: 3.2, z0: -4, z1: -2.6, zc: -3.3, corrimao: 0.92}; export const X1 = ESC.x0 + ESC.piso * (ESC.n - 1);
@@ -20,10 +20,12 @@ export class Plano {
 }
 const BOLA = 0.16, TORN = 0.09;
 export class Andar {
-  P: Pisada[]; ini: number; fim: number; private g: number[]; private K: [number, number][][]; private pes: [number[], number[]] = [[], []];
+  P: Pisada[]; ini: number; fim: number; private g: number[]; private K: [number, number][][]; private pes: [number[], number[]] = [[], []]; private solta: number[] = [];
   constructor(pl: Plano, public alt: number, public duty: number, public corre: boolean) {
     const P = (this.P = pl.P), n = P.length; this.ini = P[0].t; this.fim = P[n - 1].t; this.g = P.map((_, i) => { const a = P[Math.max(0, i - 1)].c, b = P[Math.min(n - 1, i + 1)].c; return Math.atan2(b[0] - a[0], b[2] - a[2]); }); P.forEach((_, i) => this.pes[i % 2].push(i));
     const d = corre ? 0.055 : 0.13; this.K = [0, 1, 2].map((e) => P.map((p) => [p.t + d + (p.tipo === 'salto' ? 0.05 : 0), p.c[e] + (e === 1 ? p.H * 1.085 * alt : 0)] as [number, number]));
+    // o pé larga o chão no máximo quando a perna já está toda esticada para trás
+    P.forEach((p, i) => { const T = (P[i + 2]?.t ?? p.t + 0.4) - p.t; let du = duty; for (; du > 0.14; du -= 0.01) { let pior = 0; for (let k = 4; k <= 8; k++) { const u = k / 8, q = this.quadril(p.t + T * du * u), f = this.pousa(i, i % 2, 0.75 * suave((u - 0.55) / 0.45)); pior = Math.max(pior, Math.hypot(q[0] - f[0], q[1] - f[1], q[2] - f[2])); } if (pior < COMPRIDA * alt * 0.995) break; } this.solta[i] = p.t + T * du; });
   }
   quadril(t: number): V3 { const q = this.K.map((k) => curva(k, t)) as V3; if (this.corre) { const i = this.indice(t), a = this.P[i], b = this.P[i + 1]; if (b) { const u = clamp((t - a.t) / (b.t - a.t)); q[1] += Math.sin(u * Math.PI) * (b.tipo === 'salto' ? 0.2 : 0.035) * this.alt; } } return q; }
   rumo(t: number) { const a = this.quadril(Math.max(this.ini + 0.02, t - 0.12)), b = this.quadril(Math.min(this.fim, t + 0.12)); const v = Math.hypot(b[0] - a[0], b[2] - a[2]); return v < 0.01 ? this.g[this.indice(t)] : Math.atan2(b[0] - a[0], b[2] - a[2]); }
@@ -33,7 +35,7 @@ export class Andar {
   /** pe 0 = esquerdo, 1 = direito */
   pe(pe: 0 | 1, t: number): {p: V3; ang: number; g: number; apoia: boolean} {
     const L = this.pes[pe], P = this.P; let j = 0; while (j < L.length - 1 && t >= P[L[j + 1]].t) j++; const a = L[j], b = L[j + 1]; const cheg = (i: number) => ({anda: -0.3, corre: -0.05, desce: 0.38, sobe: 0.1, salto: 0.45})[P[i].tipo]; if (b === undefined || t < P[a].t) return {p: this.pousa(a, pe, 0), ang: 0, g: this.g[a], apoia: true};
-    const T = P[b].t - P[a].t, fimA = P[a].t + T * this.duty, sai = 0.75; if (t < fimA) { const u = (t - P[a].t) / (fimA - P[a].t), ang = cheg(a) * (1 - suave(u / 0.25)) + sai * suave((u - 0.55) / 0.45); return {p: this.pousa(a, pe, ang), ang, g: this.g[a], apoia: true}; }
+    const fimA = this.solta[a], sai = 0.75; if (t < fimA) { const u = (t - P[a].t) / (fimA - P[a].t), ang = cheg(a) * (1 - suave(u / 0.25)) + sai * suave((u - 0.55) / 0.45); return {p: this.pousa(a, pe, ang), ang, g: this.g[a], apoia: true}; }
     const u = clamp((t - fimA) / (P[b].t - fimA)), e = lerp(u, suave(u), 0.75), A = this.pousa(a, pe, sai), B = this.pousa(b, pe, cheg(b)); const tp = P[b].tipo, arco = {anda: 0.05, corre: 0.24, desce: this.corre ? 0.2 : 0.13, sobe: this.corre ? 0.24 : 0.17, salto: 0.3}[tp] * this.alt; const y = lerp(A[1], B[1], tp === 'sobe' ? suave(u * 1.35) : tp === 'desce' || tp === 'salto' ? suave((u - 0.12) / 0.88) : e) + arco * Math.sin(Math.PI * Math.pow(u, tp === 'sobe' ? 0.8 : 0.9)); const ang = u < 0.5 ? lerp(sai, this.corre ? 0.5 : 0.15, suave(u * 2)) : lerp(this.corre ? 0.5 : 0.15, cheg(b), suave(u * 2 - 1));
     return {p: [lerp(A[0], B[0], e), y, lerp(A[2], B[2], e)], ang, g: vai(this.g[a], this.g[b], e), apoia: false};
   }
