@@ -60,7 +60,7 @@ void main(){
 const CLARO = 'varying vec2 u; uniform sampler2D img; void main(){ vec3 c = texture2D(img, u).rgb; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c*smoothstep(0.85, 1.5, l), 1.0); }';
 const GAUSS = 'varying vec2 u; uniform sampler2D img; uniform vec2 dir; void main(){ vec4 s = vec4(0.0); float w = 0.0; for (int i = -7; i <= 7; i++) { float k = exp(-float(i*i)/18.0); s += texture2D(img, u+dir*float(i))*k; w += k; } gl_FragColor = s/w; }';
 /** quanto cada ponto está fora de foco: nítido na distância de quem interessa */
-const FOCO = 'uniform float foco, abre; float fora(float z){ z = z > 0.0 ? z : 400.0; float d = (z-foco)/foco; return abre*max(smoothstep(0.2,1.0,d), smoothstep(0.32,0.62,-d)); }';
+const FOCO = 'uniform float foco, abre; float fora(float z){ z = z > 0.0 ? z : 400.0; float d = (z-foco)/foco; return abre*max(smoothstep(0.2,1.0,d), smoothstep(0.52,0.78,-d)); }';
 const RECORTA = `varying vec2 u; uniform sampler2D img, info; ${FOCO} void main(){ float m = smoothstep(0.08,0.4,fora(texture2D(info, u).w)); gl_FragColor = vec4(texture2D(img, u).rgb*m, m); }`;
 const SAIDA = `varying vec2 u; uniform sampler2D img, halo, info, fundo; uniform vec2 px; uniform float escuro; ${FOCO}
 vec3 g(vec3 c){ c = clamp(c, 0.0, 1.0); return mix(c*12.92, 1.055*pow(max(c, vec3(0.0031308)), vec3(1.0/2.4))-0.055, step(vec3(0.0031308), c)); }
