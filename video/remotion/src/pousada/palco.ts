@@ -1,6 +1,6 @@
 // Traço de gibi: luz em degraus com retícula, contorno a nanquim tirado de peça + normal + distância, chuva, facho da lanterna e raio.
 import * as THREE from 'three';
-export const U = {uRaio: {value: 0}, uFrente: {value: 99}, uT: {value: 0}, uCel: {value: 9}, uFill: {value: new THREE.Vector3()}, uFillF: {value: 0}, uRim: {value: 0}};
+export const U = {uRaio: {value: 0}, uFrente: {value: 99}, uT: {value: 0}, uCel: {value: 9}, uFill: {value: new THREE.Vector3()}, uFillF: {value: 0}, uRim: {value: 0}, uCheia: {value: 0}};
 const PADROES = `
 float ac(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float fio(float x, float w){ float d = abs(fract(x)-0.5); return smoothstep(0.5-w, 0.5-w*0.4, d); }
@@ -25,9 +25,9 @@ export const tinta = () => {
   const m = new THREE.MeshLambertMaterial({color: '#ffffff'}); m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U); const V = 'varying vec3 vCor; varying float vPeca; varying float vPad; varying vec3 vMundo; varying vec3 vNM; varying vec3 vLoc;\n';
     s.vertexShader = 'attribute vec3 cor; attribute float peca; attribute float pad;\n' + V + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vCor = cor; vPeca = peca; vPad = pad; vMundo = (modelMatrix*vec4(transformed, 1.0)).xyz; vNM = mat3(modelMatrix)*objectNormal; vLoc = position;');
-    s.fragmentShader = 'layout(location = 1) out highp vec4 gInfo;\nuniform float uRaio, uFrente, uT, uCel, uFillF, uRim; uniform vec3 uFill;\n' + V + s.fragmentShader.replace('void main() {', PADROES + '\nvoid main() {').replace('#include <color_fragment>', 'bool gente = vPad > 19.5; vec3 Nm = normalize(vNM); diffuseColor.rgb = gente ? roupa(vCor, vLoc, vPad) : padrao(vCor, vMundo, Nm, vPad);')
+    s.fragmentShader = 'layout(location = 1) out highp vec4 gInfo;\nuniform float uRaio, uFrente, uT, uCel, uFillF, uRim, uCheia; uniform vec3 uFill;\n' + V + s.fragmentShader.replace('void main() {', PADROES + '\nvoid main() {').replace('#include <color_fragment>', 'bool gente = vPad > 19.5; vec3 Nm = normalize(vNM); diffuseColor.rgb = gente ? roupa(vCor, vLoc, vPad) : padrao(vCor, vMundo, Nm, vPad);')
       .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', `
-      vec3 irr = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse)/max(diffuseColor.rgb, vec3(0.002)); vec3 fv = uFill-vMundo; float fd = length(fv), fw = 0.5+0.5*dot(Nm, fv/max(fd, 1e-3)); irr += vec3(1.0,0.76,0.42)*uFillF*(gente ? 1.5*fw : (Nm.y < -0.5 ? 0.0 : 0.5*fw*fw))/(1.0+fd*fd*(gente ? 0.8 : 1.5)); float L = max(irr.r, max(irr.g, irr.b));
+      vec3 irr = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse)/max(diffuseColor.rgb, vec3(0.002)); vec3 fv = uFill-vMundo; float fd = length(fv), fw = 0.5+0.5*dot(Nm, fv/max(fd, 1e-3)); irr += vec3(1.0,0.76,0.42)*uFillF*(gente ? 1.5*fw : (Nm.y < -0.5 ? 0.0 : 0.5*fw*fw))/(1.0+fd*fd*(gente ? 0.8 : 1.5)); if (gente && uCheia > 0.0) { vec3 kv = normalize(normalize(cameraPosition-vMundo)+vec3(-0.35,0.45,0.0)); irr += vec3(1.0,0.9,0.76)*uCheia*smoothstep(-0.35,0.75,dot(Nm, kv)); } float L = max(irr.r, max(irr.g, irr.b));
       vec2 g = mat2(0.866,-0.5,0.5,0.866)*gl_FragCoord.xy/uCel; float ponto = 1.0-length(fract(g)-0.5)*1.75; float M = L*(1.0+ponto*0.3);
       float q = 0.06 + 0.13*smoothstep(0.1,0.125,M) + 0.3*smoothstep(0.34,0.39,M) + 0.45*smoothstep(0.78,0.86,M) + 0.28*smoothstep(1.7,1.9,L);
       vec3 tom = mix(vec3(1.0), irr/max(L, 1e-4), 0.8); vec3 outgoingLight = diffuseColor.rgb*tom*q;
@@ -65,7 +65,7 @@ void main(){ // suaviza só as bordas do traço
   vec3 m = p(u); float a = l(p(u+px*vec2(-1,-1))), b = l(p(u+px*vec2(1,-1))), c = l(p(u+px*vec2(-1,1))), d = l(p(u+px*vec2(1,1))), e = l(m); float mn = min(e, min(min(a,b),min(c,d))), mx = max(e, max(max(a,b),max(c,d))); vec2 r = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float k = 1.0/(min(abs(r.x),abs(r.y))+max((a+b+c+d)*0.03125, 0.0078)); r = clamp(r*k, -8.0, 8.0)*px;
   vec3 A = 0.5*(p(u+r*(1.0/3.0-0.5))+p(u+r*(2.0/3.0-0.5))), B = A*0.5+0.25*(p(u-r*0.5)+p(u+r*0.5)); float lb = l(B); vec3 f = (lb < mn || lb > mx) ? A : B; f += texture2D(halo, u).rgb*0.55; vec2 q = u-0.5; f *= 1.0-dot(q,q)*0.75; gl_FragColor = vec4(f*(1.0-escuro), 1.0); }`;
 /** dados para quem desenha */
-export type Luz = {luar?: number; raio: number; frente: number; choque: number; escuro: number; lanterna: number; de: THREE.Vector3; para: THREE.Vector3};
+export type Luz = {luar?: number; /** luz de rosto, do lado da câmera */ cheia?: number; raio: number; frente: number; choque: number; escuro: number; lanterna: number; de: THREE.Vector3; para: THREE.Vector3};
 /** cômodos iluminados antes do apagão: x, y, z, força */
 const LAMP: [number, number, number, number][] = [[-6.2, 2.3, 0.2, 15], [0.8, 2.3, 0.4, 11], [7, 2.3, 0.2, 15], [-7, 5.3, 0.2, 12], [0.6, 5.3, 0.4, 10], [7, 5.3, 0.2, 12]];
 export class Palco {
@@ -91,7 +91,7 @@ export class Palco {
   }
   private passe(n: string, d: THREE.WebGLRenderTarget | null, un: Record<string, unknown> = {}) { const m = this.m[n]; for (const k of Object.keys(un)) m.uniforms[k].value = un[k]; this.tela.material = m; this.r.setRenderTarget(d); this.r.render(this.ct, this.co); }
   desenha(l: Luz, t: number) {
-    U.uRaio.value = l.raio; U.uFrente.value = l.frente; U.uT.value = t; this.raio.intensity = l.raio * 5.2; this.lua.intensity = 0.98; const ap = this.luzes.filter((x) => x[0] < l.frente).length / this.luzes.length; this.ceu.intensity = 2.0 - ap * 0.7 + (l.luar ?? 0); U.uRim.value = 1 - ap * 0.65; this.fogo.intensity = 9 * (0.86 + 0.09 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 23.7)); this.luzes.forEach((x, i) => (this.lamp[i].intensity = x[0] < l.frente ? x[3] : 0));
+    U.uRaio.value = l.raio; U.uFrente.value = l.frente; U.uCheia.value = l.cheia ?? 0; U.uT.value = t; this.raio.intensity = l.raio * 5.2; this.lua.intensity = 0.98; const ap = this.luzes.filter((x) => x[0] < l.frente).length / this.luzes.length; this.ceu.intensity = 2.0 - ap * 0.7 + (l.luar ?? 0); U.uRim.value = 1 - ap * 0.65; this.fogo.intensity = 9 * (0.86 + 0.09 * Math.sin(t * 9.1) + 0.06 * Math.sin(t * 23.7)); this.luzes.forEach((x, i) => (this.lamp[i].intensity = x[0] < l.frente ? x[3] : 0));
     this.lant.intensity = l.lanterna * 34; this.lant.position.copy(l.de); this.lant.target.position.copy(l.para); U.uFillF.value = l.lanterna * 1.25; U.uFill.value.copy(l.de).addScaledVector(l.para.clone().sub(l.de).normalize(), 0.5); U.uFill.value.y += 0.45;
     this.facho.visible = l.lanterna > 0.02; const comp = 6.5; this.facho.position.copy(l.de); this.facho.scale.set(comp * 0.4, comp * 0.4, comp); this.facho.up.set(0, 1, 0); this.facho.lookAt(l.para); const ao = l.para.clone().sub(l.de).normalize().dot(this.cam.position.clone().sub(l.de).normalize()); (this.facho.material as THREE.ShaderMaterial).uniforms.f.value = l.lanterna * 0.85 * (1 - 0.75 * Math.max(0, ao)); (this.chuva.material as THREE.ShaderMaterial).uniforms.c.value.copy(this.cam.position);
     const r = this.r; this.cam.updateMatrixWorld(true); r.autoClear = true; r.setClearColor(0x000000, 0); r.setRenderTarget(this.A); r.clear(); r.render(this.cena, this.cam); this.passe('tinta', this.B, {raio: l.raio, t, choque: l.choque, pinv: this.cam.projectionMatrixInverse, cmun: this.cam.matrixWorld}); r.autoClear = false; r.setRenderTarget(this.B); r.render(this.ar, this.cam); r.autoClear = true;

@@ -42,6 +42,6 @@ export const montaEscada = (p: Palco) => {
     ver('dona', t >= c2 && t < c3); if (G.dona.raiz.visible) anda(G.dona, A.dona, clamp(t, A.dona.ini + 0.02, A.dona.fim), 'Walk_Loop', {riso: 1, inclina: 0.1, vira: [0.35, 0]}); ver('cozinheiro', t >= c3 && t < c4); if (G.cozinheiro.raiz.visible) anda(G.cozinheiro, A.cozinheiro, clamp(t, A.cozinheiro.ini + 0.02, A.cozinheiro.fim), 'Walk_Loop', {inclina: 0.04, vira: [0.3 * Math.sin(t * 2), 0]});
     ver('hospede', t >= c4); if (t >= c4) G.hospede.aplica(new Pose().de('Dance_Loop', t), [-7.4, PISO2 + 0.02, 0], 0.6 + Math.sin(t * 1.3) * 0.4, {riso: 1}, t);
     chama.forEach((m, i) => { m.scale.set(1 + 0.08 * Math.sin(t * 7 + i), 0.86 + 0.2 * Math.sin(t * (9 + i * 2.3) + i * 2), 1); m.rotation.z = 0.13 * Math.sin(t * (5 + i * 1.1) + i * 1.7); });
-    p.desenha({raio: 0, frente: 99, choque: 0, escuro: 1 - rampa(t, 0, 0.25), lanterna: 0, luar: 1, de: longe, para: longe.clone().setX(1)}, t);
+    p.desenha({raio: 0, frente: 99, choque: 0, escuro: 1 - rampa(t, 0, 0.25), lanterna: 0, luar: 1, cheia: 0.62, de: longe, para: longe.clone().setX(1)}, t);
   };
 };
