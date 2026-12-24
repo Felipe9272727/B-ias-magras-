@@ -46,6 +46,7 @@ estalo = lambda f, v: junta(0.22, (0, no(filtro(ru(0.12), 300, 5200, 1) * np.exp
 SOM['madeira'] = lambda: estalo(170, 1.0)
 SOM['LUZ_quebra'] = lambda: junta(5.2, (0.0, no(filtro(ru(4.6), 30, 150, 2) * np.minimum(1, T(4.6) / 0.6) * np.exp(-T(4.6) / 2.6)), 0.5), *[(0.05 + i * 0.131, estalo(120 + 90 * G.random(), 0.55 + 0.45 * G.random()), 0.8) for i in range(26)], *[(1.5 + i * 0.27, no(filtro(ru(0.5), 250, 5000) * np.exp(-T(0.5) * 9)), 0.18 + 0.1 * G.random()) for i in range(11)])
 SOM['fofo'] = lambda: junta(0.3, (0, no(filtro(ru(0.2), 60, 520, 1) * np.exp(-T(0.2) / 0.03)), 0.8), (0, no(filtro(ru(0.1), 900, 5000, 1) * np.exp(-T(0.1) / 0.02)), 0.2))
+SOM['fanfarra'] = lambda: junta(2.5, *[(0.13 * i, acorde([60, 64], 0.2, 0.1, 2800), 0.45) for i in range(3)], (0.42, acorde([60, 64, 67, 72, 76], 2.0, 0.9, 3000), 0.8), (0.42, des(62, 1.3, 0.03, 0.6) * np.exp(-T(0.6) / 0.16), 0.6))  # herói chegando
 SOM['fogo'] = lambda: junta(2.0, (0, no(filtro(ru(1.9), 90, 1500, 1) * np.minimum(1, T(1.9) / 0.12) * np.exp(-T(1.9) / 0.5)), 0.9), *[(0.15 + 1.5 * G.random(), tique(1800 + 1500 * G.random()), 0.3 + 0.3 * G.random()) for _ in range(22)])
 def sabia():
     x = np.zeros(int(2.6 * SR)); i = 0.0
