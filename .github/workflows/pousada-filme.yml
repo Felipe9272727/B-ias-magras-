@@ -108,7 +108,7 @@ jobs:
           mkdir -p out/partes; P=out/partes/p$(printf %02d $I); TOT=$(node -e "const r=require('./src/pousada/roteiro.json');console.log(Math.round(Math.max(...r.cenas.map(c=>c.t+c.d))*60))"); date
           if [ "$GITHUB_REF_NAME" = pousada-folhas ]; then
             node -e "
-              const T=$TOT/60,D=0.9,a=[];for(let t=0.45;t<T;t+=D)a.push(+t.toFixed(3));const n=Math.ceil(a.length/16),m=a.slice($I*n,($I+1)*n);require('fs').writeFileSync('out/props.json',JSON.stringify({largura:640,noite:true,tempos:m}));require('fs').writeFileSync('out/n.txt',String(m.length-1));require('fs').writeFileSync('$P.txt',m.join('\n'))"
+              const T=$TOT/60,fs0=require('fs'),D=+(fs0.existsSync('pousada_passo.txt')?fs0.readFileSync('pousada_passo.txt','utf8'):0.9)||0.9,a=[];for(let t=0.45;t<T;t+=D)a.push(+t.toFixed(3));const n=Math.ceil(a.length/16),m=a.slice($I*n,($I+1)*n);require('fs').writeFileSync('out/props.json',JSON.stringify({largura:640,noite:true,tempos:m}));require('fs').writeFileSync('out/n.txt',String(m.length-1));require('fs').writeFileSync('$P.txt',m.join('\n'))"
             npx remotion render out/bundle Noite out/q --sequence --image-format=jpeg --jpeg-quality=88 --muted --frames=0-$(cat out/n.txt) --scale=0.3334 --concurrency=2 --gl=vulkan --log=error --timeout=240000 --props=out/props.json; date
             cat > out/legenda.py <<'P'
           import json, sys, glob, os
