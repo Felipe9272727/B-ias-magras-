@@ -1,9 +1,10 @@
 name: Pousada filme
 on:
   push:
-    branches: ["pousada-folhas", "pousada-filme"]
+    branches: ["pousada-folhas", "pousada-filme", "pousada-remendo"]
 permissions:
   contents: write
+  actions: read
 env: {SO: ""}
 jobs:
   tempo:
@@ -44,7 +45,7 @@ jobs:
           R=0; for p in $P; do wait $p || R=1; done; cat out/m[0-3].txt | tee ../../out/medida.txt; wait; [ $R = 0 ]
           cp src/pousada/roteiro.json src/pousada/mixagem.json ../../out/; cp -r ../../voz/pronta ../../out/pronta
       - id: p
-        run: echo "partes=$(python3 -c "print(list(range(19 if '$GITHUB_REF_NAME' == 'pousada-filme' else 16)))")" >> $GITHUB_OUTPUT
+        run: echo "partes=$(python3 -c "print(list(range(16 if '$GITHUB_REF_NAME' == 'pousada-folhas' else 19)))")" >> $GITHUB_OUTPUT
       - if: always()
         run: mkdir -p med; cp out/tipos.txt out/medida.txt out/tempo.txt out/roteiro.json med/ 2>/dev/null || true; for k in 0 1 2 3; do cp video/remotion/out/m$k.txt med/ 2>/dev/null || true; done
       - uses: actions/upload-artifact@v4
@@ -55,7 +56,7 @@ jobs:
         with: {name: roteiro, path: out, retention-days: 7}
   som:
     needs: tempo
-    if: github.ref_name == 'pousada-filme'
+    if: github.ref_name != 'pousada-folhas'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -122,6 +123,12 @@ jobs:
               s.save(f'out/partes/folha_{I:02d}_{k // 20}.jpg', quality=82)
           P
             pip install -q pillow; python3 out/legenda.py $P.txt $I; rm $P.txt
+          elif [ "$GITHUB_REF_NAME" = pousada-remendo ]; then
+            node -e "const fs=require('fs'),r=require('./src/pousada/roteiro.json').cenas,S=new Set(fs.readFileSync('pousada_remendo.txt','utf8').split('\n')[1].trim().split(',')),F=[];for(const c of r)if(S.has(c.id))for(let k=Math.round(c.t*60);k<Math.round((c.t+c.d)*60);k++)F.push(k);const n=Math.ceil(F.length/19),o=[];for(const k of F.slice($I*n,($I+1)*n)){const u=o[o.length-1];if(u&&u[1]===k-1)u[1]=k;else o.push([k,k])}fs.writeFileSync('out/faixas.txt',o.map(x=>x.join('-')).join('\n'));console.log(F.length,'quadros no remendo; aqui',o.join(' '))"
+            for f in $(cat out/faixas.txt); do
+              npx remotion render out/bundle Noite out/x.mkv --overwrite --codec=h264-mkv --muted --frames=$f --scale=0.5 --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=2 --gl=vulkan --log=error --timeout=240000 --props='{"largura":960,"noite":true}'
+              ffmpeg -nostdin -v error -y -i out/x.mkv -vf "scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709,setpts=N/60/TB" -r 60 -c:v libx264 -preset medium -crf 18 -g 120 -video_track_timescale 15360 -an out/partes/r_$(printf %06d ${f%-*}).mp4
+            done; date
           else
             CH=$(( (TOT + 18) / 19 )); A=$(( I * CH )); B=$(( A + CH - 1 )); [ $B -ge $TOT ] && B=$(( TOT - 1 ))
             npx remotion render out/bundle Noite $P.mkv --codec=h264-mkv --muted --frames=$A-$B --scale=${{ vars.POUSADA_ESCALA || '0.5' }} --crf=15 --image-format=jpeg --jpeg-quality=95 --concurrency=2 --gl=vulkan --log=error --timeout=240000 --props='{"largura":960,"noite":true}'; date
@@ -131,12 +138,21 @@ jobs:
         with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 4, compression-level: 0}
   junta:
     needs: [som, parte]
-    if: github.ref_name == 'pousada-filme'
+    if: github.ref_name != 'pousada-folhas'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/"}
       - uses: actions/download-artifact@v4
         with: {path: d}
+      - if: github.ref_name == 'pousada-remendo'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -eo pipefail
+          command -v ffprobe > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done)
+          BASE=$(head -1 video/remotion/pousada_remendo.txt | tr -d ' '); gh run download $BASE -R $GITHUB_REPOSITORY -n filme -D base; gh run download $BASE -R $GITHUB_REPOSITORY -n roteiro -D baser
+          python3 video/scripts/pousada_costura.py base/filme.mp4 baser/roteiro.json d/roteiro/roteiro.json "$(sed -n 2p video/remotion/pousada_remendo.txt)" d
       - run: |
           set -eo pipefail
           command -v ffprobe > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done); mkdir -p v; for p in $(ls d/parte-*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do echo "file '$p'"; done > l.txt; wc -l l.txt
