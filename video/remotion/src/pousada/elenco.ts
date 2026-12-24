@@ -12,3 +12,6 @@ export const ELENCO: Record<string, Traje> = {
   aviadora: {nome: 'aviadora', alt: 0.95, largo: 0.98, cintura: 0.92, quadril: 1.05, pele: '#7c4a32', cabelo: '#241617', tronco: '#a8602c', manga: '#a8602c', calca: '#d8c49a', sapato: '#4a2c1c', cano: '#4a2c1c', camisa: '#fffaf0', lapela: '#fff0d4', cinto: '#4a2c1c', bolsos: '#874a1e', punho: '#fff0d4', corte: 'cachos', chapeu: 'aviador', corChapeu: '#8a4a22', cachecol: '#fff6e4', pontas: true, nariz: ['botao', 1.2], olho: {cor: '#3a2010', k: 1.1, palp: 0.15, cilios: '#120a0c'}, sobr: {g: 1}, mand: 0.78, boch: 0.8, queixo: 0.45, rubor: 0.5, batom: '#a83a3a'},
   dono: {nome: 'dono', alt: 0.9, largo: 1.2, barriga: 0.12, pele: '#f0b896', cabelo: '#8a5a34', tronco: '#2f7f86', manga: '#fbf6e8', calca: '#4a3a34', sapato: '#2b1c18', camisa: '#fbf6e8', lapela: '#23646a', gravata: '#c23a3a', botoes: '#ffd45e', punho: '#23646a', corte: 'penteado', bigode: 'morsa', nariz: ['batata', 1.5], olho: {cor: '#4a6a3a', k: 0.95, palp: 0.25}, sobr: {g: 1.5}, mand: 1, boch: 1.3, queixo: 0.5, larg: 1.14, rubor: 1},
 };
+/** de madrugada, tirados da cama: os mesmos dois, de pé no chão */
+ELENCO.atriz_d = {...ELENCO.atriz, nome: 'atriz_d', sapato: '#e9b48f', salto: undefined, descalco: true};
+ELENCO.hospede_d = {...ELENCO.hospede, nome: 'hospede_d', sapato: '#a5664a', descalco: true};
