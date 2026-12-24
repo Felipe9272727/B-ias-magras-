@@ -85,7 +85,7 @@ def monta():
                     o['qs'] = [{**z, **({'cam': {**z['cam'], 't': 0 if z.get('cena') else o['t']}} if 'cam' in z else {})} for z in o['qs']]
                     if x.get('log'):
                         L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); VT = {a: b['voto'] for a, b in L['votos'].items()}; assert set(VT) == {z['q'] for z in o['qs']}, (nome, set(VT)); k = 0
-                        for z in o['qs']: z['voto'] = VT[z['q']]; z['certo'] = int(VT[z['q']] == L['acusado']); z['vt'] = round(0.7 + 0.32 * k, 2); k += 1
+                        for z in o['qs']: z['voto'] = VT[z['q']]; z['certo'] = int(VT[z['q']] == {'s1': 'luna', 's8': 'mimo', 's10': 'gemma'}[x['log']]); z['vt'] = round(0.7 + 0.32 * k, 2); k += 1
                 ov.append(o)
             elif k == 'A':
                 q = quando(x); m = {a: b for a, b in x.items() if a not in ('k', 'dt', 'na', 'q', 'chega')}; assert x['q'] in opt['gente'], (nome, x['q'])
@@ -105,6 +105,11 @@ def monta():
             L.append(c)
         if L: L[0]['t'] = 0
         L = [c for c in L if c['t'] < d - 0.3 or c is L[0]]; L = [{a: b for a, b in c.items() if a != 'ex'} for c in L] or [dict(t=0, k='geral', q2='FORA')]
+        for o in ov:
+            if o['tipo'] != 'pagina': continue
+            if o.pop('ate', 0): o['dur'] = round(next((c['t'] for c in L if c['t'] > o['t'] + 0.3), d + 0.05) - o['t'], 3)
+            em = next((c for c in reversed(L) if c['t'] <= o['t'] + 0.05), L[0]); z = o['qs'][0]
+            if 'fx' in z and not z.get('cena') and not z.get('cam') and em['k'] in ('close', 'medio') and not em.get('meio'): z['fx'] = 0.67 if em.get('lado', 1) < 0 else 0.33
         for o in ov:  # letreiro já lido sai junto com o corte, para não cair em cima de quem vem depois
             m = {'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 1.8, 'pista': 2.2}.get(o['tipo'])
             if m:
