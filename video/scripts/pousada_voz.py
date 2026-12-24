@@ -36,7 +36,7 @@ def plano(it):
 
 def falas():
     from roteiro_pousada import CENAS
-    return list(dict.fromkeys(('narrador' if x['k'] == 'N' else x['q'], dito(x)[0]) for _, _, it in CENAS for x in plano(it) if x['k'] in 'NFP'))
+    return list(dict.fromkeys(('narrador' if x['k'] == 'N' else x['q'], dito(x)[0]) for _, _, it in CENAS for x in plano(it) if x['k'] in 'NFPR'))
 
 
 def conta():

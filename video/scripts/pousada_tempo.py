@@ -1,6 +1,6 @@
 """Junta roteiro + vozes: escreve roteiro.json (o que o diretor 3D e os letreiros leem) e mixagem.json (o que o áudio lê).
 Uso: pousada_tempo.py [--base pasta_das_vozes] [--so prefixo,prefixo] [--saida pasta]      Sem a voz gerada, estima a duração."""
-import array, json, math, re, subprocess, sys
+import array, json, math, re, subprocess, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 R = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(R / 'video/youtube/pousada'), str(R / 'video/scripts')]
@@ -8,24 +8,25 @@ import pousada_voz as V  # noqa: E402
 from roteiro_pousada import CENAS  # noqa: E402
 arg = lambda n, d=None: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d  # noqa: E731
 SAI = Path(arg('--saida', str(R / 'video/remotion/src/pousada'))); SO = arg('--so'); PRONTA = V.BASE / 'pronta'; PRONTA.mkdir(exist_ok=True); SR = 44100
-RESP = {'N': 0.18, 'F': 0.16, 'P': 0.1}; FIM = 0.0
+RESP = {'N': 0.16, 'F': 0.15, 'P': 0.1}; FIM = 0.0; LIGEIRO = {'narrador': 1.05}
 ECO = 'aecho=0.8:0.7:90|180:0.35|0.2,apad=pad_dur=0.35'
 LOG = {s: json.load(open(R / f'pousada/logs/{s}.json')) for s in ('s1', 's8', 's10')}
 
 
 def pronta(par):
     """corta o silêncio das pontas, iguala o volume e devolve arquivo, duração, boca (20 por segundo) e quanto foi cortado do começo."""
-    q, texto, eco = par; h = V.nome(q, texto); cru = V.CRU / f'{h}.mp3'; w = PRONTA / f'{h}{"_eco" if eco else ""}.wav'
-    if not cru.exists(): d = max(0.7, len(re.sub(r'\[[^\]]*\] ?', '', texto)) / 15.5); return None, d, ''.join(str(int(3 + 5 * abs(math.sin(i * 1.3)))) for i in range(int(d * 20))), 0.0, None
+    q, texto, eco = par; h = V.nome(q, texto); cru = V.CRU / f'{h}.mp3'; v = LIGEIRO.get(q, 1.0); w = PRONTA / f'{h}{"_eco" if eco else ""}{"" if v == 1 else f"_v{int(v * 100)}"}.wav'
+    if not cru.exists(): d = max(0.7, len(re.sub(r'\[[^\]]*\] ?', '', texto)) / 15.5) / v; return None, d, ''.join(str(int(3 + 5 * abs(math.sin(i * 1.3)))) for i in range(int(d * 20))), 0.0, None
     a = array.array('h', subprocess.run(['ffmpeg', '-v', 'error', '-i', str(cru), '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout); n = SR // 100
     e = [math.sqrt(sum(x * x for x in a[k:k + n:3]) / (n / 3)) for k in range(0, len(a) - n, n)]; top = sorted(e)[int(len(e) * 0.9)]; viva = [i for i, x in enumerate(e) if x > top * 0.035]
     i0 = max(0, viva[0] - 3) / 100; i1 = min(len(e), viva[-1] + 10) / 100; d = i1 - i0
     if not w.exists():
         s = subprocess.run(['ffmpeg', '-hide_banner', '-ss', f'{i0}', '-t', f'{d}', '-i', str(cru), '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
-        g = -16 - float(re.search(r'"input_i"\s*:\s*"(-?[\d.]+)"', s)[1]); f = f'volume={g:.2f}dB,alimiter=limit=0.84:level=disabled,afade=t=in:d=0.012,afade=t=out:st={max(0, d - 0.05):.3f}:d=0.05'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{i0}', '-t', f'{d}', '-i', str(cru), '-af', f + (',' + ECO if eco else ''), '-ar', '48000', '-ac', '1', str(w)], check=True)
-    b = [max(e[int(k * 5):int(k * 5) + 5] or [0]) for k in range(int(i0 * 20), int(i1 * 20) + 1)]; p = sorted(b)[int(len(b) * 0.93)] or 1
-    return w.name, d, ''.join(str(min(9, int(max(0.0, (x / p - 0.1) / 0.9) ** 0.8 * 9.5))) for x in b), i0, json.loads((V.CRU / f'{h}.json').read_text())
+        g = -16 - float(re.search(r'"input_i"\s*:\s*"(-?[\d.]+)"', s)[1]); f = f'volume={g:.2f}dB,alimiter=limit=0.84:level=disabled,afade=t=in:d=0.012,afade=t=out:st={max(0, d / v - 0.05):.3f}:d=0.05'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{i0}', '-t', f'{d}', '-i', str(cru), '-af', ('' if v == 1 else f'atempo={v},').join(['', f]) + (',' + ECO if eco else ''), '-ar', '48000', '-ac', '1', str(w)], check=True)
+    j = json.loads((V.CRU / f'{h}.json').read_text()); j['t'], j['f'] = ([(x - i0) / v for x in j[z]] for z in ('t', 'f')); d /= v
+    b = [max(e[int((i0 + k * v / 20) * 100):int((i0 + k * v / 20) * 100) + 5] or [0]) for k in range(int(d * 20) + 1)]; p = sorted(b)[int(len(b) * 0.93)] or 1
+    return w.name, d, ''.join(str(min(9, int(max(0.0, (x / p - 0.1) / 0.9) ** 0.8 * 9.5))) for x in b), 0.0, j
 
 
 def palavras(texto, pos, d, i0, al):
@@ -37,15 +38,33 @@ def palavras(texto, pos, d, i0, al):
     return out
 
 
+FORMA = {**dict.fromkeys('mbp', 'M'), **dict.fromkeys('fv', 'F'), 'a': 'A', 'e': 'E', 'i': 'I', 'y': 'I', 'o': 'O', 'u': 'U', 'w': 'U'}
+def visemas(texto, d, i0, al):
+    """forma da boca 25 vezes por segundo, tirada da hora de cada letra na voz (M = lábio fechado, F = dente no lábio, _ = pausa)"""
+    if al and al.get('t'): L = list(zip(al['c'], al['t'], al['f']))
+    else: k = d / max(1, len(texto)); L = [(c, i * k, (i + 1) * k) for i, c in enumerate(texto)]; i0 = 0.0
+    n = int(d * 25) + 1; out = ['_'] * n; forca = [0] * n; dentro = False; ant = ''
+    for c, a, b in L:
+        if c == '[': dentro = True
+        if c == ']': dentro = False; continue
+        if dentro: continue
+        z = unicodedata.normalize('NFD', c.lower())[0]; m = FORMA.get(z, 'L' if z.isalpha() else '_')
+        if z == 'h' or (z == 'u' and ant in 'qg'): m = 'L'
+        ant = z; p = {'M': 4, 'F': 3, '_': 0, 'L': 1}.get(m, 2)
+        for k in range(max(0, int((a - i0) * 25)), min(n, max(int((a - i0) * 25) + 1, int(math.ceil((b - i0) * 25))))):
+            if p >= forca[k] or out[k] == '_': out[k] = m; forca[k] = p
+    return ''.join(out)
+
+
 def monta():
     C = [c for c in CENAS if not SO or c[1].get('oculta') or any(c[0].startswith(p) for p in SO.split(','))]; ped = {}
     for _, _, it in C:
         for x in V.plano(it):
-            if x['k'] in 'NFP': ped[id(x)] = ('narrador' if x['k'] == 'N' else x['q'], V.dito(x)[0], x['k'] == 'P')
+            if x['k'] in 'NFPR': ped[id(x)] = ('narrador' if x['k'] == 'N' else x['q'], V.dito(x)[0], x['k'] == 'P')
     with ThreadPoolExecutor(4) as p: feito = dict(zip(ped, p.map(pronta, ped.values())))
     T = 0.0; extras = []; cenas, sons, mus, lad = [], [], [], 1; vez = 0; faltam = sum(f[0] is None for f in feito.values())
     for nome, opt, it in C:
-        t = 0.0; ns, nm = len(sons), len(mus); falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; ult = None; ordem = 0; fixo = {}
+        t = 0.0; ns, nm = len(sons), len(mus); falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; reac = []; ult = None; ordem = 0; fixo = {}
         def quando(x):
             if 'na' in x:
                 P = ult['txt'].split(); i = ult['txt'].find(x['na']); assert i >= 0, (nome, x['na'], ult['txt']); return ult['t'] + ult['pal'][min(len(P) - 1, len(ult['txt'][:i].split()) if i == 0 or ult['txt'][i - 1] == ' ' else len(ult['txt'][:i].split()) - 1)] + x['dt']
@@ -55,6 +74,7 @@ def monta():
             if k in 'NFP':
                 w, d, env, i0, al = feito[id(x)]; tx, pos = V.dito(x); q = 'narrador' if k == 'N' else x['q']; ult = dict(q=q, t=round(t, 3), d=round(d, 3), env=env, txt=x['tx'], pal=palavras(tx, pos, d, i0, al))
                 if k == 'P': ult['pensa'] = True
+                elif k == 'F': ult['vis'] = visemas(tx, d, i0, al)
                 if x.get('alvo') in opt['gente']: ult['alvo'] = x['alvo']
                 if x.get('tom') == 'shouting': ult['grito'] = True
                 if x.get('semcam'): ult['fora'] = True
@@ -70,6 +90,9 @@ def monta():
                         ult['lado'] = lad
                         if x.get('rea') and d > 2.6 and x.get('alvo') in opt['gente']: cams.append(dict(t=round(t + max(1.5, d * 0.56), 3), k='close', q=x['alvo'], lado=lad))
                 t += d + RESP[k]
+            elif k == 'R':
+                w, d, env, i0, al = feito[id(x)]; a = max(0, quando(x)); reac.append(dict(q=x['q'], t=round(a, 3), d=round(d, 3), env=env, txt='', pal=[0.0], reac=1))
+                if w: sons.append(dict(arq=w, t=round(T + a, 3), d=round(d, 3), tipo='voz', q=x['q'], eco=False, vol=x['vol']))
             elif k == 'W': t += x['s']
             elif k == 'S': sons.append(dict(arq=x['som'], t=round(T + quando(x), 3), vol=x['vol'], tipo='sfx'))
             elif k == 'MUS': mus.append(dict(id=x['id'], t=round(T + quando(x), 3), vol=x['vol']))
@@ -136,7 +159,7 @@ def monta():
                     if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra', 'vel', 'lampiao') if z in opt}, **luz})
+        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas + reac, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra', 'vel', 'lampiao') if z in opt}, **luz})
         if oculta: del sons[ns:]; del mus[nm:]
         else: T = round(T + d, 4)
     SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas, extras=extras), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))

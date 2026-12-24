@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import rot from './roteiro.json';
 import {writeFileSync} from 'fs';
-import {CenaR, montaNoite, revisa} from './noite';
+import {CenaR, LIGA, montaNoite, revisa} from './noite'; LIGA.mola = false;
 import {Gente} from './corpo';
 type Boneco = {raiz: THREE.Object3D; no: (n: string, o?: [number, number, number]) => THREE.Vector3; funda: () => [number, string][]; diag: string}; const cam = new THREE.PerspectiveCamera(50, 16 / 9), G: Record<string, Boneco> = {}, G0: Record<string, Boneco> = {}; const R = rot as unknown as {cenas: CenaR[]}; const dir = montaNoite({cam, cena: new THREE.Scene(), desenha: () => undefined} as never, R, G as never); const vm: number[] = []; let n = 0, nd = 0;
 // braço dentro do corpo: o filme como era (G0) e como ficou (G), nos mesmos instantes

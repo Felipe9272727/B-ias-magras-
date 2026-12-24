@@ -64,10 +64,43 @@ def passo(q, modo):
 PA = {(q, m): [passo(q, m) for _ in range(4)] for q in ('sonnet', 'outro', 'luna') for m in ('x',)}
 for i, (t, q, modo, p, dc) in enumerate(PIS):
     v = {'corre': 0.42, 'apressa': 0.24, 'anda': 0.17, 'furtivo': 0.1}[modo] * min(1.2, 3.0 / max(1.6, dc)); poe(efe, PA[('sonnet' if q in ('sonnet', 'gemma') else 'luna' if q == 'luna' else 'outro', 'x')][i % 4], t, v * (0.85 + 0.3 * G.random()), float(np.clip((G.random() - 0.5) * 0.4, -0.8, 0.8)))
+# ---- sons de desenho animado, tirados das próprias marcas da cena: susto, queda, arrancada, freada, tontura
+def boing(): d = T(0.62); f0 = 96 * (1 + 0.35 * np.exp(-d / 0.05)); fa = 2 * np.pi * np.cumsum(f0) / SR; fc = 950 + 620 * np.sin(2 * np.pi * 10.5 * d) * np.exp(-2.4 * d); return no(sum(np.sin(h * fa) * np.exp(-(((h * f0 - fc) / 420) ** 2)) for h in range(1, 22))) * np.exp(-d / 0.2) * np.minimum(1, d / 0.004)
+def bolha(): d = T(0.12); return np.sin(2 * np.pi * np.cumsum(np.interp(d, [0, 0.09, 0.12], [360, 980, 1040])) / SR) * np.minimum(1, d / 0.006) * np.exp(-d / 0.045)
+def apito(a=1500, b=360, n=0.72): d = T(n); f = a * (b / a) ** (d / n) * (1 + 0.018 * np.sin(2 * np.pi * 8 * d)); return no(np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.2 * np.sin(4 * np.pi * np.cumsum(f) / SR) + 0.05 * ru(n)) * np.minimum(1, d / 0.03) * np.minimum(1, (n - d) / 0.05)
+def pezinhos(): return junta(0.55, *[(0.052 * i, des(300 + 22 * i, 0.4, 0.012, 0.1) * np.exp(-T(0.1) / 0.02), 0.45 + 0.06 * i) for i in range(8)])
+def freada(): d = T(0.34); f = np.interp(d, [0, 0.34], [1250, 820]) * (1 + 0.03 * np.sin(2 * np.pi * 47 * d)); return no(filtro(2 * ((np.cumsum(f) / SR) % 1) - 1, 700, 4200, 1) * 0.7 + filtro(ru(0.34), 900, 5000, 1) * 0.5) * np.sin(np.pi * np.minimum(1, d / 0.34)) ** 0.7
+def piados(): return junta(1.5, *[(0.24 * i + 0.09 * j, np.sin(2 * np.pi * np.cumsum(np.interp(T(0.07), [0, 0.03, 0.07], [2700, 3500, 2900])) / SR) * np.hanning(len(T(0.07))), 0.8) for i in range(5) for j in range(2)])
+SOM['freada'] = freada; SOM['boing'] = boing; SOM['bolha'] = bolha; SOM['apito'] = apito; SOM['piados'] = piados; SOM['pezinhos'] = pezinhos
 fala = np.zeros(N // 480 + 2, np.float32); ult = {}
 for s in M['sons']:
-    if s['tipo'] == 'voz': poe(voz, ler(D / 'pronta' / s['arq']), s['t'], 1.0); fala[int(s['t'] * 100):int((s['t'] + s['d']) * 100) + 1] = 1
+    if s['tipo'] == 'voz': poe(voz, ler(D / 'pronta' / s['arq']), s['t'], s.get('vol', 1.0)); fala[int(s['t'] * 100):int((s['t'] + s['d']) * 100) + 1] = 1
     else: x = SOM[s['arq']](); poe(efe, no(x), s['t'], s['vol'] * 0.5, float((G.random() - 0.5) * 0.3))
+ub = up = -9.0
+for c in R:
+    if c.get('vel') or c.get('breu'): continue
+    AU = []
+    for g in c['gente']:
+        ca = ''
+        for m in g['m']:
+            t = m.get('t', m.get('chega', 0))
+            if m.get('cara'):
+                if t > 0.15 and m['cara'] != ca and m['cara'] == 'surpresa': AU.append((t, 'boing', 0.17))
+                ca = m['cara']
+            if t < 0 or 't' not in m: continue
+            if m.get('faz') == 'cai': AU.append((t + 0.16, 'apito', 0.2))
+            if m.get('faz') == 'tonto': AU.append((t + 0.25, 'piados', 0.16))
+            if m.get('modo') == 'corre' and m.get('vai'): AU.append((t - 0.42, 'pezinhos', 0.22))
+    for t, n, vol in sorted(AU, key=lambda z: z[0]):
+        a = c['t'] + t
+        if a < 0 or t > c['d'] - 0.1: continue
+        if n == 'boing':
+            if a - ub < 3.5: continue
+            n = 'bolha' if a - ub < 14 else 'boing'; ub = a
+        if n == 'pezinhos':
+            if a - up < 5: continue
+            up = a
+        poe(efe, no({'boing': boing, 'bolha': bolha, 'apito': apito, 'piados': piados, 'pezinhos': pezinhos}[n]()), a, vol)
 # ---- música: cada pedido toca até o próximo; o mesmo clima vai variando de faixa e continua de onde parou
 C = [m for i, m in enumerate(M['musicas']) if not i or m['id'] != M['musicas'][i - 1]['id']] + [dict(id='', t=M['dur'])]; cont, pos, tocou = {}, {}, []
 for a, b in zip(C, C[1:]):
