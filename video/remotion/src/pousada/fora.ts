@@ -40,7 +40,10 @@ export const montaVidros = () => { const o = new Obra(); for (const [a, b] of [[
 /** um risco de raio, feito de pedaços tortos e dois galhos; nasce lá em cima e desce até o horizonte */
 export const montaRaio = (k: number) => { const o = new Obra(), id = novaPeca(); const risco = (x: number, y: number, n: number, passo: number, g: number, s: number) => { for (let i = 0; i < n; i++) { const nx = x + (rnd(k * 13 + i * 3.1 + s) - 0.5) * passo * 1.5, ny = y - passo * (0.7 + 0.5 * rnd(k * 7 + i + s)), L = Math.hypot(nx - x, ny - y), w = Math.atan2(ny - y, nx - x); o.caixa([-L / 2 - g * 0.4, -g / 2, -g / 2], [L / 2 + g * 0.4, g / 2, g / 2], '#ffffff', {id, pad: 11, m: matriz([(x + nx) / 2, (y + ny) / 2, 0], [0, 0, w])}); if (s === 0 && (i === 3 || i === 5)) risco(nx, ny, 4, passo * 0.7, g * 0.55, 20 + i); x = nx; y = ny; g *= 0.94; } }; risco(0, 44, 11, 4.4, 0.62, 0); return o.geo(); };
 // ---------------- a ponte da serra, num canto longe da casa
-export const PONTE: V3 = [90, 0, 0]; const TOPO = 9, VAO = 7, TAB = 26;
+export const PONTE: V3 = [90, 0, 0]; const TOPO = 9, VAO = 7, TAB = 26, SAG = 0.6;
+/** onde o pé pisa: grama dos dois lados, tábua no meio (a ponte faz uma barriga) */
+export const alturaPonte = (x: number) => { const r = (x - PONTE[0]) / VAO; return Math.abs(r) < 1 ? TOPO + 0.085 - SAG * (1 - r * r) : TOPO + 0.14; };
+export const xTabua = (i: number) => -VAO + (i + 0.5) * ((2 * VAO) / TAB);
 export const montaDesfiladeiro = () => {
   const [X] = PONTE, o = new Obra(); for (const s of [-1, 1]) { for (let i = 0; i < 9; i++) { const y0 = -0.4 + i * 1.05, sai = 0.75 * rnd(i * 3 + s + 5) + (8 - i) * 0.06; const a = X + s * (VAO - sai), b = X + s * 40; o.caixa([Math.min(a, b), y0, -30], [Math.max(a, b), y0 + 1.06, 7 - rnd(i + s) * 0.8], i % 2 ? '#6d6880' : '#5f5a72', {pad: PAD.pedra}); } const a = X + s * (VAO - 0.25), b = X + s * 40; o.caixa([Math.min(a, b), TOPO, -30], [Math.max(a, b), TOPO + 0.14, 7.2], '#33724e', {pad: 12}); for (const z of [-0.8, 0.8]) o.cil([X + s * (VAO + 0.35), TOPO + 0.85, z], 0.12, 0.1, 1.7, MAD, {seg: 9}); }
   o.caixa([X - 9, -0.34, -40], [X + 9, -0.18, 30], '#2f66a8', {pad: 9}); for (let i = 0; i < 46; i++) o.bola([X + (rnd(i) - 0.5) * 11.5, -0.16, -22 + rnd(i + 50) * 32], [0.5 + rnd(i + 9) * 0.7, 0.05, 0.12], '#dcecff', {pad: 9}); for (let i = 0; i < 10; i++) o.bola([X + (rnd(i + 3) - 0.5) * 9, -0.1, -16 + rnd(i + 70) * 22], [0.4 + 0.5 * rnd(i), 0.35 + 0.3 * rnd(i + 4), 0.5], '#565168', {pad: PAD.pedra});
@@ -52,9 +55,15 @@ export const montaDesfiladeiro = () => {
 export const tabua = (o: Obra) => { o.caixa([-0.21, -0.035, -0.72], [0.21, 0.035, 0.72], '#a4703f', {pad: 1}); for (const s of [-1, 1]) o.cil([0, 0.02, s * 0.74], 0.03, 0.03, 0.62, '#d9c6a0', {rot: [0, 0, HP], seg: 6}); };
 /** onde fica cada tábua: ponte inteira até `q`; depois ela parte no meio, as duas metades batem nos paredões e umas tábuas caem no rio */
 export const tabuaEm = (i: number, u: number): {p: V3; r: V3} => {
-  const [X] = PONTE, x = -VAO + (i + 0.5) * ((2 * VAO) / TAB), s = Math.sign(x), d = VAO - Math.abs(x), y0 = TOPO + 0.05 - 0.95 * (1 - (x / VAO) ** 2), incl = Math.atan((1.9 * x) / (VAO * VAO));
+  const [X] = PONTE, x = xTabua(i), s = Math.sign(x), d = VAO - Math.abs(x), y0 = TOPO + 0.05 - SAG * (1 - (x / VAO) ** 2), incl = Math.atan((2 * SAG * x) / (VAO * VAO));
   if (u <= 0) return {p: [X + x, y0 + 0.03 * Math.sin(i * 1.3 + u * 9), 0], r: [0.035 * Math.sin(i * 0.7 + u * 7), 0, incl]};
   if (Math.abs(x) < 2.2) { const y = y0 + (0.6 + rnd(i) * 1.5) * u - 5.6 * u * u, agua = y < -0.12; return {p: [X + x + (rnd(i + 3) - 0.5) * 1.8 * u, Math.max(-0.12, y), (rnd(i + 8) - 0.5) * 2.2 * u], r: agua ? [0.12, rnd(i) * 3, 0.1] : [u * (3 + 4 * rnd(i)), u * 2, incl + u * (4 + 3 * rnd(i + 1))]}; }
   const fim = Math.PI * 0.48, q = clamp(u / 0.85), th = u < 0.85 ? 0.2 + (fim - 0.2) * q * q : fim - 0.3 * Math.exp(-3.2 * (u - 0.85)) * Math.abs(Math.sin((u - 0.85) * 6.5)), an = th * (0.8 + 0.2 * (d / VAO)), k = clamp(u / 0.18); return {p: [X + lerp(x, s * (VAO - d * Math.cos(an)), k), lerp(y0, TOPO + 0.05 - d * Math.sin(an), k), 0], r: [0, 0, lerp(incl, s * an, k)]};
+};
+/** a ponte desmontando atrás de quem corre: a tábua treme, solta e cai no rio; `w` = segundos desde que ela soltou */
+export const tabuaCai = (i: number, w: number, t: number): {p: V3; r: V3; agua: number} => {
+  const b = tabuaEm(i, -t); if (w <= 0) { const k = clamp(1 + w / 0.35); return {p: [b.p[0], b.p[1] + 0.025 * k * Math.sin(w * 70), 0], r: [b.r[0] + 0.12 * k * Math.sin(w * 55), 0, b.r[2] + 0.1 * k * Math.sin(w * 47 + 1)], agua: -1}; }
+  const v = 0.9, y0 = b.p[1], fim = (v + Math.sqrt(v * v + 19.6 * (y0 + 0.12))) / 9.8, a = Math.min(w, fim), y = y0 + v * a - 4.9 * a * a, x = b.p[0] + (rnd(i) - 0.5) * 1.5 * a, z = (rnd(i + 8) - 0.5) * 1.8 * a; if (w >= fim) return {p: [x, -0.13 + 0.03 * Math.sin(t * 3 + i), z + 0.7 * (w - fim)], r: [0.12, rnd(i) * 3 + 0.3 * (w - fim), 0.08], agua: w - fim};
+  return {p: [x, y, z], r: [w * (2.5 + 4 * rnd(i)), w * 2 * (rnd(i + 5) - 0.5), b.r[2] + w * 6 * (rnd(i + 1) - 0.35)], agua: -1};
 };
 export const TABUAS = TAB;

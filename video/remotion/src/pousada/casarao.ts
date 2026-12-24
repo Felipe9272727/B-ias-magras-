@@ -25,7 +25,7 @@ const cortina = (o: Obra, e: Eixo, p: number, s: number, c: number, y0: number, 
 /** arandela de parede com duas velas elétricas */
 const arandela = (o: Obra, m: THREE.Matrix4) => { o.bola([0, 0, 0.02], [0.07, 0.1, 0.02], '#c9973b', {m}); for (const s of [-1, 1]) { o.cil([s * 0.07, 0.02, 0.08], 0.012, 0.012, 0.12, '#c9973b', {m}); o.cil([s * 0.07, 0.13, 0.08], 0.03, 0.062, 0.1, '#ffe3a0', {m, pad: 7}); } };
 export const montaCasarao = () => {
-  const o = new Obra(), HP = Math.PI / 2, PI = Math.PI; const verde = '#2f6f78', vinho = '#8e2f3c', creme = '#d8b45c', azul = '#4c63a8', roxo = '#7d5aa0', fora = '#7c5a48';
+  const o = new Obra(), HP = Math.PI / 2, PI = Math.PI; const verde = '#2f6f78', vinho = '#8e2f3c', creme = '#d8b45c', azul = '#4c63a8', roxo = '#7d5aa0', fora = '#a8744c';
   // pisos e tetos
   const piso = (a: V3, b: V3, c: string, pad: number) => o.caixa(a, b, c, {pad}); piso([-11, -0.3, FU], [-4, 0, FR], '#b06d3c', 1); piso([-4, -0.3, FU], [4, 0, FR], '#a5633a', 1); piso([4, -0.3, FU], [11, 0, FR], '#e9dcc0', PAD.piso); o.caixa([-11.3, -0.35, -4.3], [11.3, -0.05, 4.3], '#6f6670', {pad: PAD.pedra});
   const lj = novaPeca(), laje = (x0: number, x1: number, z0: number, z1: number) => { o.caixa([x0, TETO1 + 0.02, z0], [x1, PISO2, z1], '#8c5431', {pad: 1, id: lj}); o.caixa([x0, TETO1, z0], [x1, TETO1 + 0.02, z1], '#c9b58e', {pad: 1, id: lj + 0.4}); }; laje(-11, -4, FU, FR); laje(4, 11, FU, FR); laje(-4, ESC.x0, FU, FR); laje(ESC.x0, 4, 2.2, FR); o.caixa([ESC.x0 - 0.02, 2.94, ESC.z1], [ESC.x0 + 0.05, PISO2 + 0.02, 2.25], '#5d3018'); o.caixa([ESC.x0, 2.94, 2.15], [4, PISO2 + 0.02, 2.22], '#5d3018'); o.caixa([-11, TETO2, FU], [11, TETO2 + 0.2, FR], '#b79c78', {pad: 1});

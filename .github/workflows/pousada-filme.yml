@@ -45,6 +45,11 @@ jobs:
           cp src/pousada/roteiro.json src/pousada/mixagem.json ../../out/; cp -r ../../voz/pronta ../../out/pronta
       - id: p
         run: echo "partes=$(python3 -c "print(list(range(19 if '$GITHUB_REF_NAME' == 'pousada-filme' else 16)))")" >> $GITHUB_OUTPUT
+      - if: always()
+        run: mkdir -p med; cp out/tipos.txt out/medida.txt out/tempo.txt out/roteiro.json med/ 2>/dev/null || true; for k in 0 1 2 3; do cp video/remotion/out/m$k.txt med/ 2>/dev/null || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: medida, path: med, retention-days: 7}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: roteiro, path: out, retention-days: 7}

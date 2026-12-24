@@ -33,6 +33,8 @@ export const tinta = () => {
       vec3 tom = mix(vec3(1.0), irr/max(L, 1e-4), 0.8); vec3 outgoingLight = diffuseColor.rgb*tom*q; if (uDia > 0.5) outgoingLight = outgoingLight*(gente ? 1.3 : 1.75)*vec3(1.08,1.0,0.88)+diffuseColor.rgb*0.12;
       if (gente && vPad < 24.5) { vec3 Vd = normalize(vViewPosition), gN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); float b = min(1.0-abs(dot(normalize(vNormal), Vd)), 1.12-abs(dot(gN, Vd))); outgoingLight += vec3(0.3,0.46,1.0)*uRim*smoothstep(0.66,0.72,b*(0.82+0.12*Nm.y))*0.42; }
       if (vPad > 8.5 && vPad < 9.5) outgoingLight = diffuseColor.rgb*(0.55+0.45*q);
+      else if (vPad > 9.5 && vPad < 10.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.03,0.05,0.12), vec3(1.25,0.78,0.3), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)*0.6); }
+      else if (vPad > 10.5 && vPad < 11.5) outgoingLight = vec3(2.6,2.8,3.2);
       else if (vPad > 7.5 && vPad < 8.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.02,0.035,0.09), vec3(1.0,0.62,0.22), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)); }
       else if (vPad > 6.5 && vPad < 7.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(diffuseColor.rgb*0.12, vec3(2.2,1.5,0.75), on); }`)
       .replace('#include <dithering_fragment>', 'gInfo = vec4(normalize(vNormal).xy*(gl_FrontFacing ? 1.0 : -1.0), (gente ? -1.0 : 1.0)*(1.0+mod(floor(vPeca*7.0+0.5), 2039.0)), vViewPosition.z);');
