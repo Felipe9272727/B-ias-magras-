@@ -56,6 +56,7 @@ for s in M['sons']:
 # ---- música: cada pedido toca até o próximo; o mesmo clima vai variando de faixa e continua de onde parou
 C = [m for i, m in enumerate(M['musicas']) if not i or m['id'] != M['musicas'][i - 1]['id']] + [dict(id='', t=M['dur'])]; cont, pos, tocou = {}, {}, []
 for a, b in zip(C, C[1:]):
+    if not a.get('vol', 1): continue  # silêncio pedido
     L = MUSICAS[a['id']]; k = cont.get(a['id'], 0); cont[a['id']] = k + 1; n = L[k % len(L)]; x = ler(MUS / f'{arqm(n)}.mp3'); dur = b['t'] - a['t'] + 0.5; e = np.sqrt((x[:len(x) // 4800 * 4800].reshape(-1, 4800, 2) ** 2).mean((1, 2))); i0 = pos.get(n, int(np.argmax(e > e.mean() * 0.35)) * 4800)
     if i0 + dur * SR > len(x): i0 = int(np.argmax(e > e.mean() * 0.35)) * 4800
     y = x[i0:i0 + int(dur * SR)].copy()
@@ -70,7 +71,7 @@ def laco(seg, lo, hi): n = int(seg * SR); f = np.fft.rfftfreq(n, 1 / SR); W = (G
 surda, aberta = laco(23, 70, 620), laco(29, 700, 9000); fora = np.zeros(len(fala), np.float32)
 for c in R:
     for i, m in enumerate(c['cams']):
-        a = c['t'] + m['t']; b = c['t'] + (c['cams'][i + 1]['t'] if i + 1 < len(c['cams']) else c['d']); onde = m.get('q2') if m['k'] == 'geral' else next((x['em'] for x in c['gente'] if x['q'] == m.get('q')), ''); fora[int(a * 100):int(b * 100) + 1] = 1.0 if onde == 'FORA' else 0.45 if str(onde).startswith('DEPOSITO') else 0.0
+        a = c['t'] + m['t']; b = c['t'] + (c['cams'][i + 1]['t'] if i + 1 < len(c['cams']) else c['d']); onde = m.get('q2') if m['k'] == 'geral' or (m['k'] == 'ponto' and m.get('q2')) else next((x['em'] for x in c['gente'] if x['q'] == m.get('q')), ''); fora[int(a * 100):int(b * 100) + 1] = 1.0 if onde == 'FORA' else 0.45 if str(onde).startswith('DEPOSITO') else 0.0
 fora = np.convolve(np.pad(fora, 15, mode='edge'), np.ones(31) / 31, 'valid')[:len(fala)]
 for p in range(0, N, SR * 20): q = min(N, p + SR * 20); ix = np.arange(p, q); c = np.interp(ix / 480, np.arange(len(fora)), fora)[:, None].astype(np.float32); d = np.interp(ix / 480, np.arange(len(g)), db(-4 * g))[:, None].astype(np.float32); amb[p:q] = (np.take(surda, ix % len(surda), 0) * db(-41) * (1 + 0.6 * c) + np.take(aberta, ix % len(aberta), 0) * db(-37) * c) * d
 rm = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); print('RMS voz %.1f efeitos %.1f música %.1f chuva %.1f' % (rm(voz), rm(efe), rm(mus), rm(amb)))  # noqa: E731
