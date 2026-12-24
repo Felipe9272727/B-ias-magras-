@@ -62,6 +62,7 @@ export const G: Record<string, (u: number, v: number) => Gesto> = {
   abraca: (u) => ({...dois(m([0.27, 1.27 + 0.01 * s(u * 3), 0.46], [-0.7, 0.05, 0.7], [-0.75, 0, -0.65], F.concha, 0.5)), lean: 0.1, cab: [0.05, 0.02, 0.16]}),
   escudo: (u) => ({...dois(m([0.66, 1.42 + 0.012 * s(u * 9), 0.08], [0.95, 0.28, 0.12], [0, 0, 1], F.aberta, 0.35)), lean: -0.02, baixa: 0.03, om: 0.25, cab: [0, 0.03, 0]}),
   parou: () => ({R: m([0.34, 1.5, 0.3], [0.05, 0.95, 0.2], [0, 0.05, 1], F.aberta, 0.4), L: m([0.33, 1.2, 0.24], [0.2, 0.35, 0.9], [-0.2, 0.9, 0], F.aberta, 0.3), lean: -0.12, baixa: 0.04, om: 0.8, cab: [0, 0.04, 0]}),
+  /** braço esticado, dedo na cara de alguém */ acusa: (u) => ({R: m([0.13, 1.52 + 0.012 * s(u * 5), 0.7], [-0.03, 0.05, 1], [0, -1, 0], F.aponta, 0.4), L: quadril(), lean: 0.07, cab: [0, 0.02, 0.05]}),
   assobia: (u) => ({...dois(bolso()), lean: -0.06, lado: 0.04 * s(u * 3), cab: [0, 0.18, 0.09 * s(u * 3)]}),
 };
 const FALA: Record<string, string[]> = {sonnet: ['abre', 'peito', 'explica', 'conta'], glm: ['dedo', 'explica', 'lapela', 'conta'], mimo: ['calma', 'barriga', 'explica', 'abre'], haiku: ['pistola', 'explica', 'mao_quadril', 'conta'], luna: ['ombros', 'explica', 'abre', 'peito'], deepseek: ['floreio', 'truque', 'abre', 'conta'], gemma: ['tsc', 'xale', 'explica', 'bochechas'], qwen: ['explica', 'polegar', 'cachecol', 'ombros'], dono: ['barriga', 'explica', 'dedo'], vulto: ['solto']};

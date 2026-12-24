@@ -64,7 +64,7 @@ def monta():
     with ThreadPoolExecutor(4) as p: feito = dict(zip(ped, p.map(pronta, ped.values())))
     T = 0.0; extras = []; cenas, sons, mus, lad = [], [], [], 1; vez = 0; faltam = sum(f[0] is None for f in feito.values())
     for nome, opt, it in C:
-        t = 0.0; ns, nm = len(sons), len(mus); falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; reac = []; ult = None; ordem = 0; fixo = {}
+        t = 0.0; ns, nm = len(sons), len(mus); falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; reac = []; ult = None; ordem = 0; nuvem = {}
         def quando(x):
             if 'na' in x:
                 P = ult['txt'].split(); i = ult['txt'].find(x['na']); assert i >= 0, (nome, x['na'], ult['txt']); return ult['t'] + ult['pal'][min(len(P) - 1, len(ult['txt'][:i].split()) if i == 0 or ult['txt'][i - 1] == ' ' else len(ult['txt'][:i].split()) - 1)] + x['dt']
@@ -95,6 +95,7 @@ def monta():
                 if w: sons.append(dict(arq=w, t=round(T + a, 3), d=round(d, 3), tipo='voz', q=x['q'], eco=False, vol=x['vol']))
             elif k == 'W': t += x['s']
             elif k == 'S': sons.append(dict(arq=x['som'], t=round(T + quando(x), 3), vol=x['vol'], tipo='sfx'))
+            elif k == 'NV': nuvem.update({x['lado']: round(max(0, quando(x)), 3), **x.get('o', {})})
             elif k == 'MUS': mus.append(dict(id=x['id'], t=round(T + quando(x), 3), vol=x['vol']))
             elif k == 'L':
                 q = quando(x); raios.append(round(q, 3)) if x['tipo'] == 'raio' else luz.__setitem__(x['tipo'], round(q, 3))
@@ -120,8 +121,15 @@ def monta():
         for o in ov:
             if o['tipo'] == 'pagina':
                 o['dur'] = round(min(o['dur'], d - o['t'] + 0.05), 3)
-                for z in o['qs']:  # quadro que entra junto com uma fala: (qual fala, em que parte dela, atraso)
-                    if 'ini' in z: i, fr, de = z.pop('ini'); z['dt'] = round(max(0, falas[i]['t'] + fr * falas[i]['d'] + de - o['t']), 3)
+                junto = o.pop('junto', 0)
+                for j, z in enumerate(o['qs']):  # quadro que entra junto com uma fala: (qual fala, em que parte dela, atraso); com `junto`, todos já estão lá e só a etiqueta espera
+                    if 'ini' in z:
+                        i, fr, de = z.pop('ini'); v = round(max(0, falas[i]['t'] + fr * falas[i]['d'] + de - o['t']), 3)
+                        if junto: z['dt'] = round(0.06 * j, 3); z['tdt'] = v; z['fdt'] = v
+                        else: z['dt'] = v
+                    if 'tini' in z: i, fr, de = z.pop('tini'); z['tdt'] = round(max(0, falas[i]['t'] + fr * falas[i]['d'] + de - o['t']), 3)
+                A2 = o['qs']  # página de dois quadros: o primeiro ocupa a tela toda até o segundo chegar (nunca papel em branco)
+                if len(A2) == 2 and not junto and A2[1]['dt'] - A2[0]['dt'] > 0.5: A2[0]['abre'] = round(A2[1]['dt'] - A2[0]['dt'] - 0.02, 3); A2[0].pop('cheio', None)
         # duas câmeras muito coladas: fica a que foi pedida (ou a última); e a primeira câmera começa no zero
         cams.sort(key=lambda c: c['t']); L = []
         for c in cams:
@@ -136,8 +144,10 @@ def monta():
             if o.pop('ate', 0): o['dur'] = round(next((c['t'] for c in L if c['t'] > o['t'] + 0.3), d + 0.05) - o['t'], 3)
             em = next((c for c in reversed(L) if c['t'] <= o['t'] + 0.05), L[0]); z = o['qs'][0]
             if 'fx' in z and not z.get('cena') and not z.get('cam') and em['k'] in ('close', 'medio') and not em.get('meio'): z['fx'] = 0.67 if em.get('lado', 1) < 0 else 0.33
+        PGS = [o for o in ov if o['tipo'] == 'pagina']
+        for a, b in zip(PGS, PGS[1:]): a['dur'] = round(min(a['dur'], b['t'] - a['t']), 3)
         for o in ov:  # letreiro já lido sai junto com o corte, para não cair em cima de quem vem depois
-            m = {'hora': 1.2, 'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 1.8, 'pista': 2.2}.get(o['tipo'])
+            m = {'hora': 1.2, 'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 0.8, 'numero': 1.1, 'pista': 2.2}.get(o['tipo'])
             if m:
                 for c in L:
                     if o['t'] + m <= c['t'] < o['t'] + o['dur']: o['dur'] = round(c['t'] - o['t'], 3); break
@@ -157,9 +167,13 @@ def monta():
             if em['k'] in ('close', 'medio') and not em.get('meio'):
                 for c in L:
                     if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
+        if nuvem: opt = {**opt, 'nuvem': {'ate': d + 1, **nuvem}}
+        for o in opt.get('coisas', []):  # louça que pula quando alguém cai: (quem, o quê, atraso)
+            if 'apos' in o: opt = {**opt, 'coisas': [({**{a: b for a, b in z.items() if a != 'apos'}, 'voa': round(next(m['t'] for _, _, m in marcas[z['apos'][0]] if m.get('faz') == z['apos'][1]) + z['apos'][2], 3)} if 'apos' in z else z) for z in opt['coisas']]}; break
+        if any('some' in o for o in opt.get('coisas', [])): opt = {**opt, 'coisas': [({**{a: b for a, b in z.items() if a != 'some'}, 'ate': round(next(m['t'] for _, _, m in marcas[z['some'][0]] if m.get(z['some'][1]) == z['some'][2]) + z['some'][3], 3)} if 'some' in z else z) for z in opt['coisas']]}
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas + reac, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra', 'vel', 'lampiao') if z in opt}, **luz})
+        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas + reac, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra', 'vel', 'lampiao', 'nuvem') if z in opt}, **luz})
         if oculta: del sons[ns:]; del mus[nm:]
         else: T = round(T + d, 4)
     SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas, extras=extras), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))
