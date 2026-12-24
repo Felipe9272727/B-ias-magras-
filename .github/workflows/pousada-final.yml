@@ -1,0 +1,47 @@
+name: Pousada final (upscale 1080p60)
+on:
+  push:
+    branches: ["pousada-final"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sobe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: true
+      matrix: {i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/remotion/pousada_final.txt"}
+      - env: {GH_TOKEN: "${{ github.token }}", I: "${{ matrix.i }}"}
+        run: |
+          set -eo pipefail
+          command -v ffmpeg > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done)
+          gh run download $(head -1 video/remotion/pousada_final.txt) -R $GITHUB_REPOSITORY -n filme -D a; n() { ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 $1 | tr -d ,; }
+          T=$(n a/filme.mp4); C=$(( (T + 18) / 19 )); A=$(( I * C )); Q=$(( T - A < C ? T - A : C )); mkdir -p s; O=s/u_$(printf %02d $I).mp4
+          ffmpeg -nostdin -v error -y -ss $(python3 -c "print(max(0, $A - 0.5) / 60)") -i a/filme.mp4 -frames:v $Q -an -vf "setpts=N/60/TB,scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int,unsharp=5:5:0.45:5:5:0,format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709" -r 60 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset medium -crf 17 -g 120 -video_track_timescale 15360 $O
+          echo "pedaço $I: $Q de $T, saiu $(n $O)"; [ "$(n $O)" = "$Q" ]; echo $T > s/total_$I.txt; ls -la s
+      - uses: actions/upload-artifact@v4
+        with: {name: "alta-${{ matrix.i }}", path: s, retention-days: 3, compression-level: 0}
+  junta:
+    needs: sobe
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/remotion/pousada_final.txt"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "alta-*", path: p}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -eo pipefail
+          command -v ffmpeg > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done)
+          gh run download $(head -1 video/remotion/pousada_final.txt) -R $GITHUB_REPOSITORY -n som -D som; mkdir -p v; TOT=$(cat p/alta-0/total_0.txt)
+          ls p/*/u_*.mp4 | awk -F/ '{print $NF" "$0}' | sort | awk '{print "file \x27"$2"\x27"}' > l.txt; [ $(wc -l < l.txt) = 19 ]
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -i som/som.flac -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -ar 48000 -video_track_timescale 15360 -movflags +faststart v/final.mp4
+          N=$(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of csv=p=0 v/final.mp4 | tr -d ,); (ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration -of csv=p=0 v/final.mp4; echo "quadros $N de $TOT") | tee v/conferencia.txt; [ "$N" = "$TOT" ]
+          ffmpeg -hide_banner -nostats -i v/final.mp4 -vn -af "silencedetect=n=-45dB:d=1,ebur128=peak=true" -f null - 2>&1 | grep -E "silence_|I:|LRA:|Peak:" | tail -20 | tee -a v/conferencia.txt; ls -la v
+      - uses: actions/upload-artifact@v4
+        with: {name: final, path: v, retention-days: 10, compression-level: 0}
