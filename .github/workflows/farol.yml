@@ -58,12 +58,16 @@ jobs:
       - name: Montagem
         run: |
           cd farol
-          if [ -f render.py ]; then python -u render.py; else python -u receber.py; fi
+          python -u receber.py
+          mkdir -p out
+          cp take*.mp3 out/
+          pip install -q faster-whisper
+          HF_HUB_DISABLE_XET=1 python -u sync.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Farol
           path: farol/out/
-          retention-days: 6
+          retention-days: 3
           compression-level: 0
           if-no-files-found: ignore
