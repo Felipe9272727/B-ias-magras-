@@ -7,16 +7,26 @@ import {CFG, DUR_E, montaEscada} from './escada';
 import {montaElenco} from './provador';
 import {DUR_D, FILA, montaDesfile, QUEM} from './desfile';
 import {clamp, rnd} from './obra';
-import {CenaR, CFG_N, montaNoite} from './noite';
+import {CenaR, CFG_N, montaNoite, Vista} from './noite';
 import roteiro from './roteiro.json';
 import {Palco} from './palco';
-import {Letreiros} from './letreiros';
+import {Letreiros, paginaEm} from './letreiros';
 type P = {tempos?: number[]; prova?: boolean; escada?: boolean; elenco?: boolean; desfile?: boolean; noite?: boolean; som?: boolean; largura?: number};
-const ROT = roteiro as unknown as {cenas: CenaR[]}, DUR_N = ROT.cenas.reduce((a, c) => Math.max(a, c.t + c.d), 0);
+const ROT = roteiro as unknown as {cenas: CenaR[]; extras?: CenaR[]}, DUR_N = ROT.cenas.reduce((a, c) => Math.max(a, c.t + c.d), 0);
+/** página de gibi: vários quadros da mesma noite na tela, cada um com a sua câmera ou a sua cena */
+const pagina = (g: CanvasRenderingContext2D, gl: HTMLCanvasElement, dir: (t: number, v?: Vista) => void, t: number, pg: NonNullable<ReturnType<typeof paginaEm>>) => {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f6e9ca'; g.fillRect(0, 0, 1920, 1080); g.fillStyle = '#ead7a8'; for (let y = 0; y < 46; y++) for (let x = 0; x < 80; x++) { g.beginPath(); g.arc(x * 25 + (y % 2) * 12.5, y * 24, 2 + 5.5 * Math.pow(Math.abs(x / 40 - 1) * 0.6 + Math.abs(y / 23 - 1) * 0.4, 1.5), 0, 7); g.fill(); }
+  for (const q of pg.o.qs) { const v = pg.u - q.dt; if (v < 0) continue; const e = q.cheio ? 1 - Math.pow(1 - clamp(v / 0.3), 3) : 1, cheio = [[0, 0], [1920, 0], [1920, 1080], [0, 1080]], P = q.p.map((a, i) => [cheio[i][0] + (a[0] - cheio[i][0]) * e, cheio[i][1] + (a[1] - cheio[i][1]) * e]); const X = P.map((a) => a[0]), Y = P.map((a) => a[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0;
+    if (!q.livro) dir(t, q.cena || q.cam ? {cena: q.cena, cam: q.cam, t: v + (q.t0 ?? 0)} : undefined); const s = q.cheio ? 1 : v < 0.1 ? 0.55 + (v / 0.1) * 0.5 : 1 + 0.05 * Math.exp(-(v - 0.1) * 13), r = q.cheio ? 0 : 0.09 * (q.p[0][0] % 2 ? -1 : 1) * Math.exp(-v * 14); const traca = () => { g.beginPath(); P.forEach((a, i) => (i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]))); g.closePath(); };
+    g.save(); g.translate(x0 + w / 2, y0 + h / 2); g.rotate(r); g.scale(s, s); g.translate(-x0 - w / 2, -y0 - h / 2); g.save(); g.translate(10, 13); traca(); g.fillStyle = 'rgba(18,11,28,0.55)'; g.fill(); g.restore(); g.save(); traca(); g.clip();
+    if (q.livro) { g.fillStyle = '#fffaf0'; g.fillRect(x0, y0, w, h); g.strokeStyle = '#cfe0ea'; g.lineWidth = 3; for (let y = y0 + 210; y < y0 + h; y += 86) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w, y); g.stroke(); } g.strokeStyle = '#f0a9a0'; g.beginPath(); g.moveTo(x0 + 96, y0); g.lineTo(x0 + 96, y0 + h); g.stroke(); }
+    else { const W = gl.width, H = gl.height, ar = w / h, fx = 0.5 + ((q.fx ?? 0.5) - 0.5) * e; let sw = W, sh = H; if (ar < W / H) sw = H * ar; else sh = W / ar; g.imageSmoothingQuality = 'high'; g.drawImage(gl, clamp((W * fx - sw / 2) / (W - sw || 1)) * (W - sw), (H - sh) * (q.fy ?? 0.3), sw, sh, x0, y0, w, h); if (q.cor) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = q.cor; g.globalAlpha = 0.55; g.fillRect(x0, y0, w, h); } }
+    g.restore(); traca(); g.lineJoin = 'miter'; g.lineWidth = 11; g.strokeStyle = '#120b1c'; g.stroke(); g.restore(); }
+};
 const Tela: React.FC<{t: number; prova?: boolean; escada?: boolean; elenco?: boolean; desfile?: boolean; noite?: boolean; largura: number}> = ({t, prova, escada, elenco, desfile, noite, largura}) => {
-  const ref = useRef<HTMLCanvasElement>(null), dir = useRef<((t: number) => void) | null>(null); const [ok, setOk] = useState(false); const [h] = useState(() => delayRender('palco', {timeoutInMilliseconds: 240000})); const {width, height} = useVideoConfig();
-  useLayoutEffect(() => { fontsReady.then(() => { const p = new Palco(ref.current!, largura, Math.round((largura * height) / width), noite ? CFG_N : escada || elenco || desfile ? CFG : {}); dir.current = (noite ? (q: Palco) => montaNoite(q, ROT) : desfile ? montaDesfile : elenco ? montaElenco : escada ? montaEscada : prova ? montaProva : monta)(p); dir.current(t); setOk(true); requestAnimationFrame(() => continueRender(h)); }); }, []); useLayoutEffect(() => { if (ok) dir.current!(t); }, [t, ok]);
-  return <canvas ref={ref} style={{position: 'absolute', width, height, display: 'block'}} />;
+  const ref = useRef<HTMLCanvasElement>(null), pag = useRef<HTMLCanvasElement>(null), dir = useRef<((t: number, v?: Vista) => void) | null>(null); const desenha = (x: number) => { const pg = noite ? paginaEm(ROT.cenas, x) : null; if (pag.current) pag.current.style.display = pg ? 'block' : 'none'; if (!pg || !pag.current) dir.current!(x); else pagina(pag.current.getContext('2d')!, ref.current!, dir.current!, x, pg); }; const [ok, setOk] = useState(false); const [h] = useState(() => delayRender('palco', {timeoutInMilliseconds: 240000})); const {width, height} = useVideoConfig();
+  useLayoutEffect(() => { fontsReady.then(() => { const p = new Palco(ref.current!, largura, Math.round((largura * height) / width), noite ? CFG_N : escada || elenco || desfile ? CFG : {}); dir.current = (noite ? (q: Palco) => montaNoite(q, ROT) : desfile ? montaDesfile : elenco ? montaElenco : escada ? montaEscada : prova ? montaProva : monta)(p); desenha(t); setOk(true); requestAnimationFrame(() => continueRender(h)); }); }, []); useLayoutEffect(() => { if (ok) desenha(t); }, [t, ok]);
+  return <><canvas ref={ref} style={{position: 'absolute', width, height, display: 'block'}} />{noite ? <canvas ref={pag} width={1920} height={1080} style={{position: 'absolute', width, height, display: 'none'}} /> : null}</>;
 };
 /** letra de gibi: estoura, treme e some */
 const Som: React.FC<{t: number; de: number; ate: number; x: number; y: number; s: number; g?: number; c: string; c2?: string; txt: string}> = ({t, de, ate, x, y, s, g = 0, c, c2 = '#120b1c', txt}) => {

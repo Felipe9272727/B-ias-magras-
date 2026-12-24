@@ -38,14 +38,14 @@ def palavras(texto, pos, d, i0, al):
 
 
 def monta():
-    C = [c for c in CENAS if not SO or any(c[0].startswith(p) for p in SO.split(','))]; ped = {}
+    C = [c for c in CENAS if not SO or c[1].get('oculta') or any(c[0].startswith(p) for p in SO.split(','))]; ped = {}
     for _, _, it in C:
         for x in V.plano(it):
             if x['k'] in 'NFP': ped[id(x)] = ('narrador' if x['k'] == 'N' else x['q'], V.dito(x)[0], x['k'] == 'P')
     with ThreadPoolExecutor(4) as p: feito = dict(zip(ped, p.map(pronta, ped.values())))
-    T = 0.0; cenas, sons, mus, lad = [], [], [], 1; vez = 0; faltam = sum(f[0] is None for f in feito.values())
+    T = 0.0; extras = []; cenas, sons, mus, lad = [], [], [], 1; vez = 0; faltam = sum(f[0] is None for f in feito.values())
     for nome, opt, it in C:
-        t = 0.0; falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; ult = None; ordem = 0; fixo = {}
+        t = 0.0; ns, nm = len(sons), len(mus); falas, marcas, cams, ov, raios, luz = [], {}, [], [], [], {}; ult = None; ordem = 0; fixo = {}
         def quando(x):
             if 'na' in x:
                 P = ult['txt'].split(); i = ult['txt'].find(x['na']); assert i >= 0, (nome, x['na'], ult['txt']); return ult['t'] + ult['pal'][min(len(P) - 1, len(ult['txt'][:i].split()) if i == 0 or ult['txt'][i - 1] == ' ' else len(ult['txt'][:i].split()) - 1)] + x['dt']
@@ -58,6 +58,7 @@ def monta():
                 if x.get('alvo') in opt['gente']: ult['alvo'] = x['alvo']
                 if x.get('tom') == 'shouting': ult['grito'] = True
                 if x.get('semcam'): ult['fora'] = True
+                if x.get('sb'): ult['sb'] = 1
                 falas.append(ult)
                 if w: sons.append(dict(arq=w, t=round(T + t, 3), d=round(d, 3), tipo='voz', q=q, eco=k == 'P'))
                 if k != 'N':
@@ -80,6 +81,11 @@ def monta():
                 o = {**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na')}, 't': round(max(0, quando(x)), 3)}
                 if x['tipo'] == 'sorteio': o['gira'] = round(quando(dict(na=x['para'], dt=0.05)) - o['t'], 3); o['dur'] = round(o['gira'] + x['dur'], 3)
                 if x['tipo'] in ('votos', 'duelo'): L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
+                if x['tipo'] == 'pagina':
+                    o['qs'] = [{**z, **({'cam': {**z['cam'], 't': 0 if z.get('cena') else o['t']}} if 'cam' in z else {})} for z in o['qs']]
+                    if x.get('log'):
+                        L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); VT = {a: b['voto'] for a, b in L['votos'].items()}; assert set(VT) == {z['q'] for z in o['qs']}, (nome, set(VT)); k = 0
+                        for z in o['qs']: z['voto'] = VT[z['q']]; z['certo'] = int(VT[z['q']] == L['acusado']); z['vt'] = round(0.7 + 0.32 * k, 2); k += 1
                 ov.append(o)
             elif k == 'A':
                 q = quando(x); m = {a: b for a, b in x.items() if a not in ('k', 'dt', 'na', 'q', 'chega')}; assert x['q'] in opt['gente'], (nome, x['q'])
@@ -88,6 +94,8 @@ def monta():
                 marcas.setdefault(x['q'], []).append((q2, ordem, m))
             ordem += 1
         d = round(math.ceil((t + FIM) * 60) / 60, 4)
+        for o in ov:
+            if o['tipo'] == 'pagina': o['dur'] = round(min(o['dur'], d - o['t'] + 0.05), 3)
         # duas câmeras muito coladas: fica a que foi pedida (ou a última); e a primeira câmera começa no zero
         cams.sort(key=lambda c: c['t']); L = []
         for c in cams:
@@ -105,7 +113,7 @@ def monta():
         D2 = [o for o in ov if o['tipo'] in ('duelo', 'sorteio')]
         for a, b in zip(D2, D2[1:]): a['dur'] = round(min(a['dur'], b['t'] - a['t']), 3)
         for o in ov:  # cartão de um lado, gente do outro, mesmo quando a câmera troca com ele na tela
-            if o['tipo'] in ('mapa', 'votos', 'segredo', 'pista', 'premio', 'numero'):
+            if o['tipo'] in ('mapa', 'votos', 'segredo', 'pista', 'premio', 'numero', 'viu', 'aviso'):
                 em = next(c for c in reversed(L) if c['t'] <= o['t'] + 0.06 or c is L[0]); lateral = lambda c: c['k'] in ('close', 'medio') and not c.get('meio'); s = 1 if o['tipo'] in ('mapa', 'votos') or not lateral(em) else em.get('lado', 1)
                 for i, c in enumerate(L):
                     f = L[i + 1]['t'] if i + 1 < len(L) else d
@@ -120,8 +128,10 @@ def monta():
                     if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        cenas.append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **luz}); T = round(T + d, 4)
-    SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))
+        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **luz})
+        if oculta: del sons[ns:]; del mus[nm:]
+        else: T = round(T + d, 4)
+    SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas, extras=extras), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))
     print(f'{len(cenas)} cenas, {T / 60:.2f} min, {len(ped)} falas ({faltam} sem voz), {sum(len(c["cams"]) for c in cenas)} câmeras, {sum(len(c["ov"]) for c in cenas)} letreiros')
     for c in cenas:
         for i, m in enumerate(c['cams']):

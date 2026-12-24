@@ -1,0 +1,171 @@
+{
+ "sonnet": {
+  "pensamento": "Sou atriz e durona, então chego vendendo uma frieza que ninguém pediu. Saio ainda ofendida com a prisão, mas dou nota boa, porque dormi bem (o patinho sabe). Na quarta noite, a prioridade é provar que estou sem salto e proteger a mala.",
+  "chegada": [
+   "Boa noite eu não dou nem pra minha mãe.",
+   "Me dê o pior quarto. Eu não abraço nada.",
+   "Durmo de porta aberta, sem coberta e de cara feia.",
+   "Já dormi em trincheira cenográfica, Honório. Com rato de verdade."
+  ],
+  "livro": [
+   "Fui presa de camisola, mas a fronha estava cheirosa. Volto em julho.",
+   "Seu Honório, compre um gerador. Antes disso, um capacete. O capacete é urgente.",
+   "Tirei uma estrela porque o policial me algemou e nem pediu foto.",
+   "Ótima pousada pra quem tem sono pesado, testa dura e sapato de borracha."
+  ],
+  "estrelas": 4,
+  "escuro": [
+   "Tô descalça! Anota aí, tô descalça!",
+   "Honório, protege essa testa!",
+   "Ninguém encosta na minha mala!"
+  ]
+ },
+ "glm": {
+  "pensamento": "Escrevo romance escondido e ainda acusei a inocente. Que vergonha, professor de física virado mocinho de novela.",
+  "chegada": [
+   "Sou homem de números, Seu Honório. Nem leio carta de amor.",
+   "Física, Seu Honório. Coração é só músculo que bombeia.",
+   "Passo longe de histórias sentimentais, pode anotar aí.",
+   "Emocionei-me uma vez em 1983. Com uma integral."
+  ],
+  "livro": [
+   "Pousada boa, mas o castiçal acerta mais que meu canhão de laboratório.",
+   "A luz caiu três noites. A culpa caiu na inocente. Desculpa, Sonnet.",
+   "Dei três estrelas e uma confissão: chorei no final. Do meu livro.",
+   "Atendimento ótimo, caderno do dono bem escrito demais pra ser só conta.",
+   "Voltaria, mas de lanterna na mão e sem salto no ouvido."
+  ],
+  "estrelas": 3,
+  "escuro": [
+   "De novo não, meu Deus!",
+   "Agora eu nem culpo ninguém. Talvez.",
+   "Achei que era salto. Era o castiçal de novo."
+  ]
+ },
+ "mimo": {
+  "pensamento": "Ser cozinheiro e não provar nada é o maior risco da profissão.",
+  "chegada": [
+   "Provo tudo que sai da minha cozinha, sempre.",
+   "Minha língua testa cada prato antes do prato existir.",
+   "Já provei o jantar de amanhã, é assim que trabalho.",
+   "Se eu não provar, ninguém come, essa é a regra."
+  ],
+  "livro": [
+   "Pousada boa, banho quente, mas me prenderam por causa de um vestido.",
+   "Melhor lugar pra apanhar com castiçal e ficar vivo.",
+   "Voltarei em outra vida, quando ninguém tiver caderno com segredos.",
+   "Gostei da cama, odiei a porta do depósito."
+  ],
+  "estrelas": 1,
+  "escuro": [
+   "Já dei a cara na porta!",
+   "Castiçal de novo, eu me rendo!",
+   "Apaga a luz, eu já aceitei!"
+  ]
+ },
+ "haiku": {
+  "pensamento": "A graça está no contraste: ela se apresenta como destemida e a noite inteira prova o contrário, sem que ela admita nada. Na chegada ela se gaba de coragem. No livro, reclama com seriedade de quem votou certo quatro vezes e não foi ouvida. Duas estrelas, por rancor.",
+  "chegada": [
+   "Já pousei com um motor pegando fogo, relaxa.",
+   "Quarto 4, por favor. Enfrento escuro, trovão e hóspede mal-humorado.",
+   "Sou aviadora, Seu Honório: bicho nenhum me assusta, nem de noite.",
+   "Cheguei, Seu Honório. Corajosa de nascença, pode confiar."
+  ],
+  "livro": [
+   "Café excelente, cama firme, teto com goteira na forma de avião. Recomendo, mas levem lanterna.",
+   "Seu Honório é um anfitrião incrível, mesmo com três galos novos na testa.",
+   "Lugar tranquilo, bem localizado, só não sei por que o dono sempre tem galo na testa.",
+   "Ótima vista do quintal, mas a luz cai toda noite e ninguém me escuta."
+  ],
+  "estrelas": 2,
+  "escuro": [
+   "Ninguém desliga essa luz de novo!",
+   "Pelo amor de Deus, eu já sabia.",
+   "Ótimo. Mais uma noite no escuro."
+  ]
+ },
+ "luna": {
+  "pensamento": "Não divulgado.",
+  "chegada": [
+   "Seu Honório, eu durmo tão fundo que perco o jantar.",
+   "Pode me pôr longe do relógio; durmo até com galo cantando.",
+   "Sou campeão de apagar cedo; nem ronco depois da meia-noite.",
+   "Eu durmo antes de vestir o pijama, pode conferir."
+  ],
+  "livro": [
+   "Eu gostei da cama; só achei três galos na testa do dono um pouco demais.",
+   "Eu voltaria pela sopa, mas levaria capacete e uma lanterna própria.",
+   "Eu dormi feito pedra; a pousada, pelo visto, também caiu no escuro.",
+   "Eu recomendo a cozinha e a escada, mas não as noites com castiçal."
+  ],
+  "estrelas": 3,
+  "escuro": [
+   "De novo? Cadê minhas pantufas?",
+   "Eu sabia que a luz ia tirar folga.",
+   "Seu Honório, fica longe do castiçal!"
+  ]
+ },
+ "deepseek": {
+  "pensamento": "Se apagar de novo, ninguém vê se eu apertar o coelho por baixo do fraque.",
+  "chegada": [
+   "Seu Honório, eu durmo feito pedra, sem frescura.",
+   "Pode me dar o quarto mais escuro: eu apago liso.",
+   "Cama dura, quarto vazio, e eu ronco até de manhã.",
+   "Não preciso de nada macio, Seu Honório; durmo reto."
+  ],
+  "livro": [
+   "A pousada é ótima, mas o dono conta segredo antes do café; eu prefiro o café.",
+   "Gostei do quarto azul; só faltou uma vela que não caia na minha cabeça.",
+   "Três noites sem luz, dois sustos e um galo no dono: avaliação justa.",
+   "Café bom, cama firme, e o caderno do dono devia ficar trancado no roxo."
+  ],
+  "estrelas": 3,
+  "escuro": [
+   "Apaga não, Seu Honório!",
+   "De novo essa luz, gente?",
+   "Cadê a vela que não bate?"
+  ]
+ },
+ "gemma": {
+  "pensamento": "Minha garganta ainda arde de tanto pimenta, mas meu rosto de anjo ninguém derruba.",
+  "chegada": [
+   "Sou uma velha tão calma que nem pulo de susto.",
+   "Meu coração é puro como água de mina fresca.",
+   "Não tenho um pingo de maldade nesse meu peito.",
+   "Sou tão sossegada que nem um espirro eu dou."
+  ],
+  "livro": [
+   "A pousada é ótima, mas o dono apanha de sombras no escuro.",
+   "O café é bom, mas a luz cai mais que chuva de verão.",
+   "Vim descansar, mas saio com o rosto cheio de história.",
+   "O lugar é lindo, só falta o dono aprender a se esquivar."
+  ],
+  "estrelas": 3,
+  "escuro": [
+   "Lá vem o escuro de novo!",
+   "Ai, meu Deus, o apagão!",
+   "Cadê a luz, meu filho?"
+  ]
+ },
+ "qwen": {
+  "pensamento": "O travesseiro ainda tá lacrado na mochila. Se o Seu Honório contar no café, viro piada fixa da serra.",
+  "chegada": [
+   "Já dormi em ponto de ônibus na chuva, seu Honório.",
+   "Trinta quilos nas costas, e nem isso pesa.",
+   "Cheguei andando de Sabiá até aqui, parei só pra comer.",
+   "Meu tênis já atravessou três estados, esse é o conforto."
+  ],
+  "livro": [
+   "Café bom, ponte ruim, e três noites de tentativa de homicídio.",
+   "Volto sempre, mas de dia, e de preferência sem vovó armada.",
+   "Nota máxima pelo café; desconto pelo castiçal que quase virou troféu.",
+   "Recomendo: café farto, colchão bom, vizinhança tentou me matar duas vezes."
+  ],
+  "estrelas": 4,
+  "escuro": [
+   "De novo? Eu grito antes de acertar.",
+   "Essa vez eu conto na hora.",
+   "Apaguem a luz, quer dizer, acendam!"
+  ]
+ }
+}

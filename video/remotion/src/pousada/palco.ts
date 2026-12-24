@@ -13,7 +13,7 @@ vec3 padrao(vec3 c, vec3 p, vec3 n, float k){
   if (k < 0.5) return c;
   if (k < 1.5) { float f = floor(q.x/0.24); return c*(0.9+0.16*ac(vec2(f,3.0)))*(1.0-0.45*fio(q.x/0.24, 0.035)); }
   if (k < 2.5) { float l = floor(q.y/0.16); vec2 b = vec2(q.x/0.36+mod(l,2.0)*0.5, q.y/0.16); return c*(0.82+0.3*ac(floor(b)))*(1.0-0.5*max(fio(b.x,0.04), fio(b.y,0.08))); }
-  if (k < 3.5) { return c*(step(0.5, fract(q.x/0.42)) > 0.5 ? 1.0 : 0.86); }
+  if (k < 3.5) { float li = step(0.5, fract(q.x/0.42)); float co = floor(q.x/0.21); vec2 b = vec2(fract(q.x/0.21)-0.5, fract(q.y/0.46+0.5*mod(co,2.0))-0.5); vec2 e = abs(b); float lo = e.x*1.5+e.y*1.15; float m = step(lo, 0.4)*(1.0-step(lo, 0.29))+step(length(b*vec2(1.0,2.0)), 0.13)+step(abs(length((b-vec2(0.0,0.31))*vec2(1.0,2.1))-0.1), 0.028)+step(abs(length((b+vec2(0.0,0.31))*vec2(1.0,2.1))-0.1), 0.028); return c*(li > 0.5 ? 1.0 : 0.88)*(1.0+0.2*min(m,1.0)); }
   if (k < 4.5) { float l = floor(p.x/0.42); vec2 b = vec2(p.z/0.34+mod(l,2.0)*0.5, p.x/0.42); return c*(0.84+0.28*ac(floor(b)))*(1.0-0.5*max(fio(b.x,0.05), fio(b.y,0.06))); }
   if (k < 5.5) { vec2 b = q/0.7; return c*(0.9+0.18*ac(floor(b))); }
   if (k < 6.5) { vec2 b = floor(q/0.45); return c*(mod(b.x+b.y,2.0) > 0.5 ? 1.0 : 0.72); }
