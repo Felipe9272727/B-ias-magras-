@@ -25,12 +25,12 @@ for c in N:
 assert len(L) == tot, (len(L), tot)
 G = []
 for p, k in L:
-    if G and G[-1][0] == p and G[-1][1] + G[-1][2] == k: G[-1][2] += 1
+    if G and G[-1][0] == p and G[-1][1] + G[-1][2] == k and G[-1][2] < 1500: G[-1][2] += 1
     else: G.append([p, k, 1])
 os.makedirs(f'{D}/parte-costura', exist_ok=True); print(len(G), 'pedaços,', tot, 'quadros')
 def corta(x):
     i, (p, a, n) = x; s = f'{D}/parte-costura/c_{i:06d}.mp4'
-    sp.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{max(0, a - 0.5) / 60:.6f}', '-i', p, '-frames:v', str(n), '-vf', 'setpts=N/60/TB', '-r', '60', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-g', '120', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-video_track_timescale', '15360', '-an', s], check=True)
+    sp.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{max(0, a - 0.5) / 60:.6f}', '-i', p, '-frames:v', str(n), '-vf', 'setpts=N/60/TB', '-r', '60', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '15', '-g', '120', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-video_track_timescale', '15360', '-an', s], check=True)
     m = conta(s); assert m == n, (s, p, a, n, m); return n
-with ThreadPoolExecutor(3) as ex: print('costurado:', sum(ex.map(corta, enumerate(G))), 'quadros')
+with ThreadPoolExecutor(4) as ex: print('costurado:', sum(ex.map(corta, enumerate(G))), 'quadros')
 for p in glob.glob(f'{D}/parte-*/r_*.mp4'): os.remove(p)
