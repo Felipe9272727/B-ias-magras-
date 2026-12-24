@@ -5,6 +5,9 @@ import {ESC, X1} from './passada';
 type Furo = [number, number, number, number]; type Eixo = 'x' | 'z';
 export const PISO2 = ESC.topo, TETO1 = 3, TETO2 = 6.1, FR = 4, FU = -4;
 export const LUZES: [number, number, number, number][] = [[1.4, 5.2, 0, 26], [-2.9, 5.3, 0.6, 10], [-7.5, 2.3, 0.4, 14], [7.5, 2.3, 0, 14], [-7.5, 5.4, 0, 11], [7.5, 5.4, 0, 11], [16.4, 2.35, 0.5, 13]]; export const FOGO: V3 = [-7.5, 0.75, -2.9];
+/** janelas por onde a luz entra: parede (eixo e posição), começo e fim, altura e até que x ela vai dentro do cômodo */
+export type Janela = {e: 'x' | 'z'; p: number; a: number; b: number; y0: number; y1: number; x1: number};
+export const JANELAS: Janela[] = ([[-9.75, -8.25, 0.95, 2.3, -4.1], [-6.75, -5.25, 0.95, 2.3, -4.1], [-3.1, -2.1, 1, 2.35, 3.9], [2.1, 3.1, 1, 2.35, 3.9], [6.25, 7.75, 1, 2.35, 10.9], [-8.2, -6.8, 4.1, 5.45, -4.1], [-1.6, -0.4, 4.15, 5.5, 3.9], [1, 2.2, 4.15, 5.5, 3.9], [6.8, 8.2, 4.1, 5.45, 10.9]] as [number, number, number, number, number][]).map(([a, b, y0, y1, x1]): Janela => ({e: 'z', p: 3.94, a, b, y0, y1, x1})).concat([{e: 'x', p: -10.94, a: 0.4, b: 1.6, y0: 0.95, y1: 2.3, x1: -4.1}, {e: 'x', p: -10.94, a: -0.6, b: 0.6, y0: 4.1, y1: 5.45, x1: -4.1}]);
 export const DENTRO = '(p.x > -11.3 && p.x < 11.3 && p.z > -4.3 && p.z < 4.3 && p.y < 9.5) || (p.x > 13.8 && p.x < 19.2 && p.z > -2.5 && p.z < 3.5 && p.y < 4.6)';
 const cx = (o: Obra, e: Eixo, p0: number, p1: number, a: number, b: number, y0: number, y1: number, cor: string, id: number, pad: number) => { if (b - a > 0.001 && y1 - y0 > 0.001) o.caixa(e === 'x' ? [p0, y0, a] : [a, y0, p0], e === 'x' ? [p1, y1, b] : [b, y1, p1], cor, {id, pad}); };
 /** uma camada de parede com furos de porta e janela; tudo é a mesma peça, sem emenda no traço */
