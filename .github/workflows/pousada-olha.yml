@@ -15,7 +15,7 @@ jobs:
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           set -eo pipefail
-          command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          command -v ffmpeg > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done)
           mkdir -p s/A_1fps s/A_6fps s/B_ref
           gh run download $(sed -n 1p video/scripts/olha.txt) -R $GITHUB_REPOSITORY -n filme -D a
           gh release download churrasco-insumos -R $GITHUB_REPOSITORY -p ref.mp4 -D b
@@ -47,7 +47,7 @@ jobs:
         with: {fetch-depth: 1, sparse-checkout: video/scripts}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          set -eo pipefail; command -v ffmpeg > /dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          set -eo pipefail; command -v ffmpeg > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done)
           mkdir -p s; gh run download $(sed -n 1p video/scripts/olha.txt) -R $GITHUB_REPOSITORY -n filme -D a
           ffmpeg -hide_banner -nostats -i a/filme.mp4 -vn -af ebur128=peak=true,silencedetect=n=-45dB:d=1.2 -f null - 2>&1 | grep -E "silence_|I:|LRA:|Peak:" | grep -v "^\[Parsed_ebur" > s/som.txt &
           ffmpeg -hide_banner -nostats -i a/filme.mp4 -an -vf "scale=320:-2,blackdetect=d=0.25:pix_th=0.06,freezedetect=n=0.0008:d=0.7" -f null - > s/bruto.txt 2>&1; tail -3 s/bruto.txt; (grep -E "black_start|freeze_" s/bruto.txt || echo "nada parado nem preto") > s/imagem.txt
