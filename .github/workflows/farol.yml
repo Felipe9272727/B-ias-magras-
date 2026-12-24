@@ -1,0 +1,49 @@
+name: Farol • cinema
+on:
+  push:
+    branches: [codex/curta-farol-01]
+    paths: ['.github/workflows/farol.yml', 'farol/render.py','farol/start']
+permissions:
+  contents: read
+jobs:
+  filme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /farol/
+          sparse-checkout-cone-mode: false
+      - run: |
+          nproc
+          free -m
+          df -h .
+          if [ ! -f farol/render.py ]; then
+            git ls-tree -r --name-only HEAD | grep -Ei '\.(mp3|ogg|flac|wav)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --quiet numpy pillow
+          cd farol && python -u render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Farol
+          path: farol/out/
+          retention-days: 5
+          if-no-files-found: ignore
+ | head -200
+            exit 0
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install --quiet numpy pillow
+          cd farol && python -u render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Farol
+          path: farol/out/
+          retention-days: 5
+          if-no-files-found: ignore
