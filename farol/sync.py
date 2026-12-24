@@ -15,11 +15,11 @@ def transcribe():
  model=WhisperModel("base",device="cpu",compute_type="int8",cpu_threads=4)
  groups=json.load(open("script.json"))["groups"]
  cuts={}
- for index,g in enumerate(groups):
+ for index,g in enumerate(groups[:4]):
   file='take%d.mp3'%index
   a=wavfile(file,16000);duration=len(a)/16000
   if index==0:cuts["0"]=[0,0,duration];continue
-  ts=list(model.transcribe(file,language='pt',word_timestamps=True,beam_size=3,condition_on_previous_text=False)[0])
+  ts=list(model.transcribe(a,language='pt',word_timestamps=True,beam_size=3,condition_on_previous_text=False)[0])
   words=[w for seg in ts for w in seg.words if norm(w.word)]
   print("Faixa",index,duration,'palavras',len(words))
   source='';pos=[]
