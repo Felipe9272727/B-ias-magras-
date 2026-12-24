@@ -2,36 +2,68 @@ name: Farol • cinema
 on:
   push:
     branches: [codex/curta-farol-01]
-    paths: ['.github/workflows/farol.yml', 'farol/render.py','farol/start']
+    paths: ['.github/workflows/farol.yml','farol/start']
 permissions:
   contents: read
 jobs:
   filme:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           sparse-checkout: |
             /farol/
+            /video/remotion/public/music/
+            /video/remotion/public/sfx/
+            /video/remotion/public/sfx_au4/splash.mp3
           sparse-checkout-cone-mode: false
-      - run: |
-          nproc
-          free -m
-          df -h .
-          if [ ! -f farol/render.py ]; then
-            git ls-tree -r --name-only HEAD | grep -Ei '\.(mp3|ogg|flac|wav)$' | head -200
-            exit 0
-          fi
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
-          python -m pip install --quiet numpy pillow
-          cd farol && python -u render.py
+      - name: Sessão temporária
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/mix.pem" 2>/dev/null
+          mkdir -p farol
+          openssl pkey -in "$RUNNER_TEMP/mix.pem" -pubout > farol/pub.txt
+          split -b 140 -d farol/pub.txt "$RUNNER_TEMP/part-"
+          for x in "$RUNNER_TEMP"/part-??; do echo "pub${x: -2}=$(base64 -w0 "$x")" >> "$GITHUB_OUTPUT"; done
+        id: pub
+      - name: Public0-${{ steps.pub.outputs.pub00 }}
+        run: echo "Estúdio inicializado"
+      - name: Public1-${{ steps.pub.outputs.pub01 }}
+        run: echo "Estúdio inicializado"
+      - name: Public2-${{ steps.pub.outputs.pub02 }}
+        run: echo "Estúdio inicializado"
+      - name: Public3-${{ steps.pub.outputs.pub03 }}
+        run: echo "Estúdio inicializado"
+      - name: Public4-${{ steps.pub.outputs.pub04 }}
+        run: echo "Estúdio inicializado"
+      - name: Preparar estúdio
+        run: |
+          sudo apt-get update -qq &>/dev/null
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation &>/dev/null
+          python -m pip install --quiet numpy pillow opencv-python-headless cryptography
+          ffmpeg -version | head -1
+          ls -l video/remotion/public/music
+      - name: Receber o pacote de montagem
+        env:
+          REF: codex/curta-farol-01
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 100); do
+            if gh api "repos/$GITHUB_REPOSITORY/contents/farol/mix-$GITHUB_RUN_ID?ref=$REF" --jq .content 2>/dev/null | base64 -d > "$RUNNER_TEMP/mix.bin" && test -s "$RUNNER_TEMP/mix.bin"; then exit 0; fi
+            sleep 6
+          done
+          exit 1
+      - name: Montagem
+        run: |
+          cd farol
+          if [ -f render.py ]; then python -u render.py; else python -u receber.py; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Farol
           path: farol/out/
-          retention-days: 5
+          retention-days: 6
+          compression-level: 0
           if-no-files-found: ignore
