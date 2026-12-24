@@ -38,6 +38,9 @@ jobs:
         run: echo "Estúdio inicializado"
       - name: Public4-${{ steps.pub.outputs.pub04 }}
         run: echo "Estúdio inicializado"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Preparar estúdio
         run: |
           sudo apt-get update -qq &>/dev/null
