@@ -105,7 +105,8 @@ def monta():
             elif k == 'O':
                 o = {**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na')}, 't': round(max(0, quando(x)), 3)}
                 if x['tipo'] == 'sorteio': o['gira'] = x['gira']; o['dur'] = round(x['gira'] + x['dur'], 3)
-                if x['tipo'] in ('votos', 'duelo'): L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
+                if x['tipo'] == 'voto3': o['vt'] = {a: round((quando(dict(na=b[0], dt=b[1])) - o['t']) if isinstance(b, (list, tuple)) else b, 3) for a, b in x['vt'].items()}; o.update({a: round(quando(dict(na=x[a][0], dt=x[a][1])) - o['t'], 3) for a in ('falta', 'some') if isinstance(x.get(a), (list, tuple))})
+                if x['tipo'] in ('votos', 'duelo', 'voto3'): L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
                 if x['tipo'] == 'pagina':
                     o['qs'] = [{**z, **({'cam': {**z['cam'], 't': 0 if z.get('cena') else o['t']}} if 'cam' in z else {})} for z in o['qs']]
                     if x.get('log'):
@@ -171,6 +172,7 @@ def monta():
         if nuvem: opt = {**opt, 'nuvem': {'ate': d + 1, **nuvem}}
         for o in opt.get('coisas', []):  # louça que pula quando alguém cai: (quem, o quê, atraso)
             if 'apos' in o: opt = {**opt, 'coisas': [({**{a: b for a, b in z.items() if a != 'apos'}, 'voa': round(next(m['t'] for _, _, m in marcas[z['apos'][0]] if m.get('faz') == z['apos'][1]) + z['apos'][2], 3)} if 'apos' in z else z) for z in opt['coisas']]}; break
+        if any('surge' in o for o in opt.get('coisas', [])): opt = {**opt, 'coisas': [({**{a: b for a, b in z.items() if a != 'surge'}, 'de': round(next(m['t'] for _, _, m in marcas[z['surge'][0]] if m.get(z['surge'][1]) == z['surge'][2]) + z['surge'][3], 3)} if 'surge' in z else z) for z in opt['coisas']]}
         if any('some' in o for o in opt.get('coisas', [])): opt = {**opt, 'coisas': [({**{a: b for a, b in z.items() if a != 'some'}, 'ate': round(next(m['t'] for _, _, m in marcas[z['some'][0]] if m.get(z['some'][1]) == z['some'][2]) + z['some'][3], 3)} if 'some' in z else z) for z in opt['coisas']]}
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
