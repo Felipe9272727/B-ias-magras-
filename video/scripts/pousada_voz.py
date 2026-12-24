@@ -15,6 +15,7 @@ def palavra(p):
     """como a voz lê uma palavra da tela (hora por extenso, nome das IAs do jeito que se fala)."""
     m = re.match(r'^(\W*)(.*?)(\W*)$', p, re.S); a, c, b = m.groups(); h = re.fullmatch(r'(22|23|00)(?::|h)(\d\d)?', c)
     if h: return a + HORA[h[1]] + MIN[h[2] or '00'] + b
+    if c.lower() in ('ia', 'ias') and not c.startswith('IA'): return p  # o verbo "ia" não é a sigla
     return a + FALA.get(c.lower(), c) + b
 
 

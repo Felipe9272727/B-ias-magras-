@@ -17,6 +17,7 @@ vec3 padrao(vec3 c, vec3 p, vec3 n, float k){
   if (k < 4.5) { float l = floor(p.x/0.42); vec2 b = vec2(p.z/0.34+mod(l,2.0)*0.5, p.x/0.42); return c*(0.84+0.28*ac(floor(b)))*(1.0-0.5*max(fio(b.x,0.05), fio(b.y,0.06))); }
   if (k < 5.5) { vec2 b = q/0.7; return c*(0.9+0.18*ac(floor(b))); }
   if (k < 6.5) { vec2 b = floor(q/0.45); return c*(mod(b.x+b.y,2.0) > 0.5 ? 1.0 : 0.72); }
+  if (k > 12.5) return c;
   if (k > 11.5) { vec2 b = p.xz*vec2(0.9,1.3); float n = ac(floor(b*2.0))*0.5+ac(floor(b*2.0+vec2(sin(p.z*3.0)*0.4,0.5)))*0.5; vec2 e = fract(p.xz*vec2(2.3,3.1))-0.5; float t = step(0.62, ac(floor(p.xz*vec2(2.3,3.1))))*step(abs(e.x+e.y*0.5), 0.05)*step(abs(e.y), 0.22); return c*(0.9+0.16*step(0.5,n))*(1.0-0.35*t); }
   return c;
 }`;
@@ -32,12 +33,13 @@ export const tinta = () => {
       float q = 0.06 + 0.13*smoothstep(0.1,0.125,M) + 0.3*smoothstep(0.34,0.39,M) + 0.45*smoothstep(0.78,0.86,M) + 0.28*smoothstep(1.7,1.9,L); q = mix(q, 0.07+0.95*smoothstep(0.03,1.15,L)+0.22*smoothstep(1.4,2.4,L), gente ? 0.45 : 0.3);
       vec3 tom = mix(vec3(1.0), irr/max(L, 1e-4), 0.8); vec3 outgoingLight = diffuseColor.rgb*tom*q; if (uDia > 0.5) outgoingLight = outgoingLight*(gente ? 1.3 : 1.75)*vec3(1.08,1.0,0.88)+diffuseColor.rgb*0.12;
       if (gente && vPad < 24.5) { vec3 Vd = normalize(vViewPosition), gN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); float b = min(1.0-abs(dot(normalize(vNormal), Vd)), 1.12-abs(dot(gN, Vd))); outgoingLight += vec3(0.3,0.46,1.0)*uRim*smoothstep(0.66,0.72,b*(0.82+0.12*Nm.y))*0.42; }
-      if (vPad > 8.5 && vPad < 9.5) outgoingLight = diffuseColor.rgb*(0.55+0.45*q);
+      if (vPad > 12.5 && vPad < 13.5) outgoingLight = diffuseColor.rgb*mix(vec3(0.5,0.47,0.72), vec3(0.98), smoothstep(-0.05, 0.05, dot(Nm, vec3(-0.36,0.72,0.59))-0.02));
+      else if (vPad > 8.5 && vPad < 9.5) outgoingLight = diffuseColor.rgb*(0.55+0.45*q);
       else if (vPad > 9.5 && vPad < 10.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.03,0.05,0.12), vec3(1.25,0.78,0.3), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)*0.6); }
       else if (vPad > 10.5 && vPad < 11.5) outgoingLight = vec3(2.6,2.8,3.2);
       else if (vPad > 7.5 && vPad < 8.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(mix(vec3(0.02,0.035,0.09), vec3(1.0,0.62,0.22), on), vec3(1.5,1.65,1.9), clamp(uRaio,0.0,1.0)); }
       else if (vPad > 6.5 && vPad < 7.5) { float on = step(vMundo.x, uFrente); outgoingLight = mix(diffuseColor.rgb*0.12, vec3(2.2,1.5,0.75), on); }`)
-      .replace('#include <dithering_fragment>', 'gInfo = vec4(normalize(vNormal).xy*(gl_FrontFacing ? 1.0 : -1.0), (gente ? -1.0 : 1.0)*(1.0+mod(floor(vPeca*7.0+0.5), 2039.0)), vViewPosition.z);');
+      .replace('#include <dithering_fragment>', 'gInfo = vec4(normalize(vNormal).xy*(gl_FrontFacing ? 1.0 : -1.0)*(vPad > 12.5 && vPad < 13.5 ? 0.0 : 1.0), (gente ? -1.0 : 1.0)*(1.0+mod(floor(vPeca*7.0+0.5), 2039.0)), vViewPosition.z);');
   }; return m;
 };
 const VS = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';

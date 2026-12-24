@@ -79,6 +79,7 @@ def monta():
                 if x.get('tom') == 'shouting': ult['grito'] = True
                 if x.get('semcam'): ult['fora'] = True
                 if x.get('sb'): ult['sb'] = 1
+                if x.get('lug'): ult['lug'] = x['lug']
                 falas.append(ult)
                 if w: sons.append(dict(arq=w, t=round(T + t, 3), d=round(d, 3), tipo='voz', q=q, eco=k == 'P'))
                 if k != 'N':
@@ -147,7 +148,7 @@ def monta():
         PGS = [o for o in ov if o['tipo'] == 'pagina']
         for a, b in zip(PGS, PGS[1:]): a['dur'] = round(min(a['dur'], b['t'] - a['t']), 3)
         for o in ov:  # letreiro já lido sai junto com o corte, para não cair em cima de quem vem depois
-            m = {'hora': 1.2, 'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 0.8, 'numero': 1.1, 'pista': 2.2}.get(o['tipo'])
+            m = {'hora': 1.2, 'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 0.8, 'numero': 1.1, 'pista': 2.2, 'poco': 0.2, 'contador': 2.4}.get(o['tipo'])
             if m:
                 for c in L:
                     if o['t'] + m <= c['t'] < o['t'] + o['dur']: o['dur'] = round(c['t'] - o['t'], 3); break
