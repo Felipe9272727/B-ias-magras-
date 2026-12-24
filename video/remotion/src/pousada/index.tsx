@@ -7,17 +7,18 @@ import {CFG, DUR_E, montaEscada} from './escada';
 import {montaElenco} from './provador';
 import {DUR_D, FILA, montaDesfile, QUEM} from './desfile';
 import {clamp, rnd} from './obra';
-import {CenaR, CFG_N, montaNoite, Vista} from './noite';
+import {Cam, CenaR, CFG_N, montaNoite, Vista} from './noite';
 import roteiro from './roteiro.json';
 import {Palco} from './palco';
-import {cantos, Letreiros, paginaEm} from './letreiros';
+import {cantos, faixaRosto, Letreiros, paginaEm, Quadro} from './letreiros';
 type P = {tempos?: number[]; prova?: boolean; escada?: boolean; elenco?: boolean; desfile?: boolean; noite?: boolean; som?: boolean; largura?: number};
 const ROT = roteiro as unknown as {cenas: CenaR[]; extras?: CenaR[]}, DUR_N = ROT.cenas.reduce((a, c) => Math.max(a, c.t + c.d), 0);
+/** a câmera do quadro, com o rosto na parte que o balão deixa livre */ const cams = new Map<Quadro, Cam | undefined>(); const camDe = (q: Quadro) => { if (!cams.has(q)) { const sob = faixaRosto(q); cams.set(q, q.cam && sob ? {...q.cam, sob} : q.cam); } return cams.get(q); };
 /** página de gibi: vários quadros da mesma noite na tela, cada um com a sua câmera ou a sua cena */
 const pagina = (g: CanvasRenderingContext2D, gl: HTMLCanvasElement, dir: (t: number, v?: Vista) => void, t: number, pg: NonNullable<ReturnType<typeof paginaEm>>) => {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f6e9ca'; g.fillRect(0, 0, 1920, 1080); g.fillStyle = '#ead7a8'; for (let y = 0; y < 46; y++) for (let x = 0; x < 80; x++) { g.beginPath(); g.arc(x * 25 + (y % 2) * 12.5, y * 24, 2 + 5.5 * Math.pow(Math.abs(x / 40 - 1) * 0.6 + Math.abs(y / 23 - 1) * 0.4, 1.5), 0, 7); g.fill(); }
   for (const q of pg.o.qs) { const v = pg.u - q.dt; if (v < 0) continue; const {P, e, inteiro} = cantos(q, v), vf = q.fdt === undefined ? -1 : pg.u - q.fdt, fala = vf > 0 ? 0.035 * Math.exp(-vf * 7) * Math.cos(vf * 22) : 0; const X = P.map((a) => a[0]), Y = P.map((a) => a[1]), x0 = Math.min(...X), y0 = Math.min(...Y), w = Math.max(...X) - x0, h = Math.max(...Y) - y0;
-    if (!q.livro) dir(t, q.cena || q.cam ? {cena: q.cena, cam: q.cam, t: v + (q.t0 ?? 0)} : undefined); const s = (inteiro ? 1 : v < 0.1 ? 0.55 + (v / 0.1) * 0.5 : 1 + 0.05 * Math.exp(-(v - 0.1) * 13)) + fala, r = inteiro ? 0 : 0.09 * (q.p[0][0] % 2 ? -1 : 1) * Math.exp(-v * 14); const traca = () => { g.beginPath(); P.forEach((a, i) => (i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]))); g.closePath(); };
+    if (!q.livro) dir(t, q.cena || q.cam ? {cena: q.cena, cam: camDe(q), t: v + (q.t0 ?? 0)} : undefined); const s = (inteiro ? 1 : v < 0.1 ? 0.55 + (v / 0.1) * 0.5 : 1 + 0.05 * Math.exp(-(v - 0.1) * 13)) + fala, r = inteiro ? 0 : 0.09 * (q.p[0][0] % 2 ? -1 : 1) * Math.exp(-v * 14); const traca = () => { g.beginPath(); P.forEach((a, i) => (i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]))); g.closePath(); };
     g.save(); g.translate(x0 + w / 2, y0 + h / 2); g.rotate(r); g.scale(s, s); g.translate(-x0 - w / 2, -y0 - h / 2); g.save(); g.translate(10, 13); traca(); g.fillStyle = 'rgba(18,11,28,0.55)'; g.fill(); g.restore(); g.save(); traca(); g.clip();
     if (q.livro) { g.fillStyle = '#fffaf0'; g.fillRect(x0, y0, w, h); g.strokeStyle = '#cfe0ea'; g.lineWidth = 3; for (let y = y0 + 256; y < y0 + h; y += 104) { g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w, y); g.stroke(); } g.strokeStyle = '#f0a9a0'; g.beginPath(); g.moveTo(x0 + 96, y0); g.lineTo(x0 + 96, y0 + h); g.stroke(); }
     else { const W = gl.width, H = gl.height, ar = w / h, fx = 0.5 + ((q.fx ?? 0.5) - 0.5) * e; let sw = W, sh = H; if (ar < W / H) sw = H * ar; else sh = W / ar; g.imageSmoothingQuality = 'high'; g.drawImage(gl, clamp((W * fx - sw / 2) / (W - sw || 1)) * (W - sw), (H - sh) * (q.fy ?? 0.3), sw, sh, x0, y0, w, h); if (q.cor) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = q.cor; g.globalAlpha = 0.55; g.fillRect(x0, y0, w, h); } }
