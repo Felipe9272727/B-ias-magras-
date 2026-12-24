@@ -95,7 +95,10 @@ def monta():
             ordem += 1
         d = round(math.ceil((t + FIM) * 60) / 60, 4)
         for o in ov:
-            if o['tipo'] == 'pagina': o['dur'] = round(min(o['dur'], d - o['t'] + 0.05), 3)
+            if o['tipo'] == 'pagina':
+                o['dur'] = round(min(o['dur'], d - o['t'] + 0.05), 3)
+                for z in o['qs']:  # quadro que entra junto com uma fala: (qual fala, em que parte dela, atraso)
+                    if 'ini' in z: i, fr, de = z.pop('ini'); z['dt'] = round(max(0, falas[i]['t'] + fr * falas[i]['d'] + de - o['t']), 3)
         # duas câmeras muito coladas: fica a que foi pedida (ou a última); e a primeira câmera começa no zero
         cams.sort(key=lambda c: c['t']); L = []
         for c in cams:
@@ -133,7 +136,7 @@ def monta():
                     if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra') if z in opt}, **luz})
+        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra', 'vel', 'lampiao') if z in opt}, **luz})
         if oculta: del sons[ns:]; del mus[nm:]
         else: T = round(T + d, 4)
     SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas, extras=extras), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))
