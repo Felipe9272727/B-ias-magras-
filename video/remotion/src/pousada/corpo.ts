@@ -34,7 +34,7 @@ type Fatia = {c: THREE.Vector3; x: THREE.Vector3; z: THREE.Vector3; rx: number; 
 export type Barra = [THREE.Vector3, THREE.Vector3, number];
 const LR = ['L', 'R'] as const;
 export class Gente {
-  /** só para medir como era antes do conserto dos braços */ static antigo = false; private velho = Gente.antigo;
+  /** só para medir como era antes do conserto dos braços */ static antigo = false; private velho = Gente.antigo; /** nomes dos gestos deste quadro (para medir) */ diag = '';
   private aros: {w: [number, number, THREE.Vector3][]; o: number; x: THREE.Vector3; z: THREE.Vector3; rx: number; rz: number; mx: number; mz: number}[] = [];
   rep: Record<string, {q: THREE.Quaternion; d: THREE.Vector3}> = {}; raiz = new THREE.Group(); ossos: THREE.Bone[] = []; malha: THREE.SkinnedMesh; fita?: THREE.Mesh; /** altura do salto, antes da escala do corpo */ tac = 0; face: Face; pupilas: THREE.Object3D[]; lentes: THREE.Mesh[]; private e = new THREE.Euler(); private qq = new THREE.Quaternion();
   constructor(public T: Traje, mat: THREE.Material, public semente: number) {
