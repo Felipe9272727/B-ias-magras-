@@ -105,7 +105,7 @@ def monta():
             elif k == 'O':
                 o = {**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na')}, 't': round(max(0, quando(x)), 3)}
                 if x['tipo'] == 'sorteio': o['gira'] = x['gira']; o['dur'] = round(x['gira'] + x['dur'], 3)
-                if x['tipo'] == 'voto3': o['vt'] = {a: round((quando(dict(na=b[0], dt=b[1])) - o['t']) if isinstance(b, (list, tuple)) else b, 3) for a, b in x['vt'].items()}; o.update({a: round(quando(dict(na=x[a][0], dt=x[a][1])) - o['t'], 3) for a in ('falta', 'some') if isinstance(x.get(a), (list, tuple))})
+                if x['tipo'] == 'voto3': o['vt'] = {a: round((quando(dict(na=b[0], dt=b[1])) - o['t']) if isinstance(b, (list, tuple)) else b, 3) for a, b in x['vt'].items()}; o.update({a: round(quando(dict(na=x[a][0], dt=x[a][1])) - o['t'], 3) for a in ('falta', 'some', 'tfora') if isinstance(x.get(a), (list, tuple))})
                 if x['tipo'] in ('votos', 'duelo', 'voto3'): L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
                 if x['tipo'] == 'pagina':
                     o['qs'] = [{**z, **({'cam': {**z['cam'], 't': 0 if z.get('cena') else o['t']}} if 'cam' in z else {})} for z in o['qs']]

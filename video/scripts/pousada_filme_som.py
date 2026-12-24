@@ -104,13 +104,15 @@ for c in R:
         poe(efe, no({'boing': boing, 'bolha': bolha, 'apito': apito, 'piados': piados, 'pezinhos': pezinhos}[n]()), a, vol)
 # ---- música: cada pedido toca até o próximo; o mesmo clima vai variando de faixa e continua de onde parou
 C = [m for i, m in enumerate(M['musicas']) if not i or m['id'] != M['musicas'][i - 1]['id']] + [dict(id='', t=M['dur'])]; cont, pos, tocou = {}, {}, []
+ant = 1  # emenda longa entre as músicas; correria e volta de silêncio entram de uma vez
 for a, b in zip(C, C[1:]):
+    cola = 1.5 if b.get('vol', 1) else 0.35; entra = 0.05 if not ant or a['id'] in ('correria', 'rei') or not a['t'] else 1.1; ant = a.get('vol', 1)
     if not a.get('vol', 1): continue  # silêncio pedido
-    L = MUSICAS[a['id']]; k = cont.get(a['id'], 0); cont[a['id']] = k + 1; n = L[k % len(L)]; x = ler(MUS / f'{arqm(n)}.mp3'); dur = b['t'] - a['t'] + 0.5; e = np.sqrt((x[:len(x) // 4800 * 4800].reshape(-1, 4800, 2) ** 2).mean((1, 2))); i0 = pos.get(n, int(np.argmax(e > e.mean() * 0.35)) * 4800)
+    L = MUSICAS[a['id']]; k = cont.get(a['id'], 0); cont[a['id']] = k + 1; n = L[k % len(L)]; x = ler(MUS / f'{arqm(n)}.mp3'); dur = b['t'] - a['t'] + cola; e = np.sqrt((x[:len(x) // 4800 * 4800].reshape(-1, 4800, 2) ** 2).mean((1, 2))); i0 = pos.get(n, int(np.argmax(e > e.mean() * 0.35)) * 4800)
     if i0 + dur * SR > len(x): i0 = int(np.argmax(e > e.mean() * 0.35)) * 4800
     y = x[i0:i0 + int(dur * SR)].copy()
     while len(y) < dur * SR - SR: y = np.concatenate([y, x[i0:i0 + int(dur * SR) - len(y)]])
-    pos[n] = i0 + len(y) - int(0.5 * SR); w = e[i0 // 4800:(i0 + len(y)) // 4800 + 1]; y *= db(-23.5) / (np.sqrt((np.sort(w)[len(w) // 3:] ** 2).mean()) + 1e-6); f1, f2 = int(0.05 * SR), min(len(y), int(0.5 * SR)); y[:f1] *= np.linspace(0, 1, f1)[:, None]; y[-f2:] *= np.linspace(1, 0, f2)[:, None]; poe(mus, y, a['t']); tocou.append(n); print(f"{a['t']:7.1f}s {n} {dur:.0f}s")
+    pos[n] = i0 + len(y) - int(cola * SR); w = e[i0 // 4800:(i0 + len(y)) // 4800 + 1]; y *= db(-23.5) / (np.sqrt((np.sort(w)[len(w) // 3:] ** 2).mean()) + 1e-6); f1, f2 = min(len(y), int(entra * SR)), min(len(y), int(cola * SR)); y[:f1] *= np.linspace(0, 1, f1)[:, None]; y[-f2:] *= np.linspace(1, 0, f2)[:, None]; poe(mus, y, a['t']); tocou.append(n); print(f"{a['t']:7.1f}s {n} {dur:.0f}s")
 g = np.zeros_like(fala); v = 0.0; f2 = np.maximum.reduce([np.roll(fala, -k) for k in range(0, 13, 3)])
 for i, k in enumerate(f2): v += (k - v) * (0.16 if k > v else 0.025); g[i] = v
 curva = lambda c: np.interp(np.arange(N) / 480, np.arange(len(c)), c).astype(np.float32)[:, None]  # noqa: E731
