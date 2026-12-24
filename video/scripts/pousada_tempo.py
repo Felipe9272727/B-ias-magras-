@@ -79,13 +79,13 @@ def monta():
             elif k == 'C': cams.append({**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na', 'c') and b is not None}, 't': round(max(0, quando(x)), 3), 'k': x['c'], 'ex': 1})
             elif k == 'O':
                 o = {**{a: b for a, b in x.items() if a not in ('k', 'dt', 'na')}, 't': round(max(0, quando(x)), 3)}
-                if x['tipo'] == 'sorteio': o['gira'] = round(quando(dict(na=x['para'], dt=0.05)) - o['t'], 3); o['dur'] = round(o['gira'] + x['dur'], 3)
+                if x['tipo'] == 'sorteio': o['gira'] = x['gira']; o['dur'] = round(x['gira'] + x['dur'], 3)
                 if x['tipo'] in ('votos', 'duelo'): L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); o['votos'] = [[a, b['voto']] for a, b in L['votos'].items()]; o['acusado'] = L['acusado']
                 if x['tipo'] == 'pagina':
                     o['qs'] = [{**z, **({'cam': {**z['cam'], 't': 0 if z.get('cena') else o['t']}} if 'cam' in z else {})} for z in o['qs']]
                     if x.get('log'):
                         L = next(r for r in LOG[x['log']]['reunioes'] if r['n'] == x['rod']); VT = {a: b['voto'] for a, b in L['votos'].items()}; assert set(VT) == {z['q'] for z in o['qs']}, (nome, set(VT)); k = 0
-                        for z in o['qs']: z['voto'] = VT[z['q']]; z['certo'] = int(VT[z['q']] == {'s1': 'luna', 's8': 'mimo', 's10': 'gemma'}[x['log']]); z['vt'] = round(0.7 + 0.32 * k, 2); k += 1
+                        for z in o['qs']: z['voto'] = VT[z['q']]; z['certo'] = int(VT[z['q']] == {'s1': 'luna', 's8': 'mimo', 's10': 'gemma'}[x['log']]); z['vt'] = round(0.45 + 0.2 * k, 2); k += 1
                 ov.append(o)
             elif k == 'A':
                 q = quando(x); m = {a: b for a, b in x.items() if a not in ('k', 'dt', 'na', 'q', 'chega')}; assert x['q'] in opt['gente'], (nome, x['q'])
@@ -133,7 +133,7 @@ def monta():
                     if f['t'] + 0.05 < c['t'] < f['t'] + f['d'] and c['k'] in ('close', 'medio') and not c.get('meio'): c['lado'] = em.get('lado', 1)
         gente = []
         for q, (em, m0) in opt['gente'].items(): M = [m for _, _, m in sorted(marcas.get(q, []), key=lambda z: (z[0], z[1]))]; gente.append(dict(q=q, em=em, m=m0 + M))
-        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **luz})
+        oculta = opt.get('oculta'); (extras if oculta else cenas).append({**dict(id=nome, t=round(T, 4), d=d, gente=gente, falas=falas, cams=L, ov=ov, raios=raios), **({'luz': opt['luz']} if 'luz' in opt else {}), **({'coisas': opt['coisas']} if 'coisas' in opt else {}), **({'seco': 1} if opt.get('seco') else {}), **{z: opt[z] for z in ('breu', 'quebra') if z in opt}, **luz})
         if oculta: del sons[ns:]; del mus[nm:]
         else: T = round(T + d, 4)
     SAI.mkdir(parents=True, exist_ok=True); (SAI / 'roteiro.json').write_text(json.dumps(dict(cenas=cenas, extras=extras), ensure_ascii=False, separators=(',', ':'))); (SAI / 'mixagem.json').write_text(json.dumps(dict(dur=T, sons=sorted(sons, key=lambda s: s['t']), musicas=mus), ensure_ascii=False))

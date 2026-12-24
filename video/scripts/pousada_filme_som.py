@@ -2,7 +2,7 @@
 Uso: pousada_filme_som.py <pasta roteiro> <pasta musicas> <saida.flac>   |   pousada_filme_som.py --lista (arquivo|título das músicas)"""
 import json, subprocess, sys
 from pathlib import Path
-MUSICAS = {'suspense': ['Spy Glass', 'Ghost Story'], 'investiga': ['Investigations', 'Cool Vibes'], 'sorrateiro': ['Sneaky Snitch', 'Comic Plodding', 'Mischief Maker', 'Marty Gots a Plan', 'Sneaky Adventure'], 'tensao': ['Gathering Darkness', 'Deadly Roulette'], 'correria': ['Run Amok', 'Faster Does It'], 'reuniao': ['Covert Affair', 'Hidden Agenda', 'Dances and Dames'], 'final': ['Merry Go', 'Merry Go']}
+MUSICAS = {'suspense': ['Spy Glass', 'Ghost Story'], 'investiga': ['Investigations', 'Cool Vibes'], 'sorrateiro': ['Sneaky Snitch', 'Comic Plodding', 'Mischief Maker', 'Marty Gots a Plan', 'Sneaky Adventure'], 'tensao': ['Gathering Darkness', 'Deadly Roulette'], 'correria': ['Run Amok', 'Faster Does It'], 'reuniao': ['Covert Affair', 'Hidden Agenda', 'Dances and Dames'], 'final': ['Merry Go', 'Plucky Daisy'], 'cafe': ['Plucky Daisy'], 'ternura': ['Bittersweet', 'Dreamy Flashback'], 'rei': ['Hall of the Mountain King']}
 arqm = lambda n: n.lower().replace(' ', '-')  # noqa: E731
 if sys.argv[1] == '--lista': print('\n'.join(sorted({f'{arqm(n)}|{n}' for L in MUSICAS.values() for n in L}))); raise SystemExit
 import numpy as np  # noqa: E402
@@ -42,6 +42,21 @@ SOM = dict(
     impacto=lambda: junta(2, (0, acorde([26, 38, 39, 45], 2, 0.6, 2400), 0.8), (0, des(46, 1.5, 0.025, 1) * np.exp(-T(1) / 0.25), 0.8)), apagar=lambda: junta(1.3, (0, carimbo(), 0.8), (0.02, np.sin(2 * np.pi * np.cumsum(130 * np.exp(-T(1.2) * 1.7) + 24) / SR) * np.exp(-T(1.2) / 0.5), 0.7)), acender=lambda: junta(0.8, (0, tique(1500), 0.8), (0.07, tique(1500), 0.6), (0.14, tique(1100), 1), (0.14, se(120, 0.6, 0.2), 0.3)),
     sineta=lambda: junta(1.6, (0, metal(1450, 1.2), 0.5), (0.2, metal(1450, 1.2), 0.6)), ding=lambda: junta(1.2, (0, se(1318, 1.1, 0.3) + se(2637, 1.1, 0.16, 0.4), 0.5), (0.1, se(1976, 1.0, 0.35) + se(3951, 1.0, 0.16, 0.3), 0.5)), erro=lambda: junta(1.3, *[(i * 0.24, no(filtro(2 * ((nota(n) * T(0.5 if i < 2 else 0.9) * (1 + 0.006 * np.sin(2 * np.pi * 6 * T(0.5 if i < 2 else 0.9)))) % 1) - 1, 150, 1800, 1)) * np.exp(-T(0.5 if i < 2 else 0.9) / 0.3), 0.6) for i, n in enumerate((58, 57, 55))]))
 SOM['batida'] = lambda: junta(0.4, (0, metal(980, 0.35), 0.5), (0, tique(700), 0.8)); SOM['interruptor'] = lambda: junta(0.5, (0, tique(1300), 1), (0.05, tique(800), 0.9), (0.05, carimbo(), 0.5))
+estalo = lambda f, v: junta(0.22, (0, no(filtro(ru(0.12), 300, 5200, 1) * np.exp(-T(0.12) / 0.014)), v), (0.004, des(f, 0.6, 0.02, 0.2) * np.exp(-T(0.2) / 0.05), v * 0.8), (0.03, tique(1500), v * 0.5))  # noqa: E731
+SOM['madeira'] = lambda: estalo(170, 1.0)
+SOM['LUZ_quebra'] = lambda: junta(5.2, (0.0, no(filtro(ru(4.6), 30, 150, 2) * np.minimum(1, T(4.6) / 0.6) * np.exp(-T(4.6) / 2.6)), 0.5), *[(0.05 + i * 0.131, estalo(120 + 90 * G.random(), 0.55 + 0.45 * G.random()), 0.8) for i in range(26)], *[(1.5 + i * 0.27, no(filtro(ru(0.5), 250, 5000) * np.exp(-T(0.5) * 9)), 0.18 + 0.1 * G.random()) for i in range(11)])
+SOM['fofo'] = lambda: junta(0.3, (0, no(filtro(ru(0.2), 60, 520, 1) * np.exp(-T(0.2) / 0.03)), 0.8), (0, no(filtro(ru(0.1), 900, 5000, 1) * np.exp(-T(0.1) / 0.02)), 0.2))
+SOM['fogo'] = lambda: junta(2.0, (0, no(filtro(ru(1.9), 90, 1500, 1) * np.minimum(1, T(1.9) / 0.12) * np.exp(-T(1.9) / 0.5)), 0.9), *[(0.15 + 1.5 * G.random(), tique(1800 + 1500 * G.random()), 0.3 + 0.3 * G.random()) for _ in range(22)])
+def sabia():
+    x = np.zeros(int(2.6 * SR)); i = 0.0
+    for f0, f1, d in ((2300, 2700, .17), (2700, 2150, .2), (2150, 2150, .12), (2900, 2450, .2), (2450, 3000, .15), (0, 0, .16), (2300, 2750, .16), (2750, 2200, .2), (2600, 2950, .13), (2950, 2300, .3)):
+        if f0: t = T(d); y = np.sin(2 * np.pi * np.cumsum(np.interp(t, [0, d], [f0, f1]) * (1 + 0.012 * np.sin(2 * np.pi * 24 * t))) / SR) * np.sin(np.pi * t / d) ** 0.7; k = int(i * SR); x[k:k + len(y)] += y
+        i += d
+    return x * 0.7
+SOM['sabia'] = sabia
+def roleta(gi=4.0):  # um clique por pino, no mesmo giro que aparece na tela (letreiros.tsx, giroRoleta)
+    x = np.linspace(0, 1, 8000); th = np.where(x < 0.6, 1722 * (1 - (1 - np.minimum(x, 0.6) / 0.6) ** 2.6), np.where(x < 0.88, 1722 + 9.8 * (np.clip(x - 0.6, 0, 1) / 0.28) ** 0.85, 1731.8 + 17.2 * (1 - (1 - np.clip(x - 0.88, 0, 0.12) / 0.12) ** 2.4))); k = np.floor((th - 22.5) / 45); i = np.nonzero(np.diff(k))[0]; return junta(gi + 0.6, *[(x[j] * gi, tique(1300), 0.9 if j != i[-1] else 1.4) for j in i])
+SOM['roleta'] = roleta
 SOM['LUZ_cai'] = lambda: junta(2.2, (0.0, acorde([29, 41, 42, 48], 2, 0.5, 2200), 0.45)); SOM['LUZ_volta'] = SOM['acender']
 def passo(q, modo):
     if q in ('sonnet', 'gemma'): d = T(0.09); return no(filtro(ru(0.09), 1500, 7000, 1) * np.exp(-d / 0.004)) * 0.6 + (se(1150, 0.09, 0.011) + des(150, 0.5, 0.02, 0.09) * np.exp(-d / 0.02)) * 0.5
@@ -71,7 +86,7 @@ def laco(seg, lo, hi): n = int(seg * SR); f = np.fft.rfftfreq(n, 1 / SR); W = (G
 surda, aberta = laco(23, 70, 620), laco(29, 700, 9000); fora = np.zeros(len(fala), np.float32)
 for c in R:
     for i, m in enumerate(c['cams']):
-        a = c['t'] + m['t']; b = c['t'] + (c['cams'][i + 1]['t'] if i + 1 < len(c['cams']) else c['d']); onde = m.get('q2') if m['k'] == 'geral' or (m['k'] == 'ponto' and m.get('q2')) else next((x['em'] for x in c['gente'] if x['q'] == m.get('q')), ''); fora[int(a * 100):int(b * 100) + 1] = 1.0 if onde == 'FORA' else 0.45 if str(onde).startswith('DEPOSITO') else 0.0
+        a = c['t'] + m['t']; b = c['t'] + (c['cams'][i + 1]['t'] if i + 1 < len(c['cams']) else c['d']); onde = m.get('q2') if m['k'] == 'geral' or (m['k'] == 'ponto' and m.get('q2')) else next((x['em'] for x in c['gente'] if x['q'] == m.get('q')), ''); fora[int(a * 100):int(b * 100) + 1] = 1.0 if onde in ('FORA', 'PONTE', 'RUA') or str(onde).startswith('PONTE') else 0.45 if str(onde).startswith('DEPOSITO') else 0.0
 fora = np.convolve(np.pad(fora, 15, mode='edge'), np.ones(31) / 31, 'valid')[:len(fala)]
 for p in range(0, N, SR * 20): q = min(N, p + SR * 20); ix = np.arange(p, q); c = np.interp(ix / 480, np.arange(len(fora)), fora)[:, None].astype(np.float32); d = np.interp(ix / 480, np.arange(len(g)), db(-4 * g))[:, None].astype(np.float32); amb[p:q] = (np.take(surda, ix % len(surda), 0) * db(-41) * (1 + 0.6 * c) + np.take(aberta, ix % len(aberta), 0) * db(-37) * c) * d
 rm = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9); print('RMS voz %.1f efeitos %.1f música %.1f chuva %.1f' % (rm(voz), rm(efe), rm(mus), rm(amb)))  # noqa: E731
