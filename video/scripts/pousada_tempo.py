@@ -111,7 +111,7 @@ def monta():
             em = next((c for c in reversed(L) if c['t'] <= o['t'] + 0.05), L[0]); z = o['qs'][0]
             if 'fx' in z and not z.get('cena') and not z.get('cam') and em['k'] in ('close', 'medio') and not em.get('meio'): z['fx'] = 0.67 if em.get('lado', 1) < 0 else 0.33
         for o in ov:  # letreiro já lido sai junto com o corte, para não cair em cima de quem vem depois
-            m = {'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 1.8, 'pista': 2.2}.get(o['tipo'])
+            m = {'hora': 1.2, 'selo': 1.3, 'titulo': 1.8, 'som': 0.75, 'parede': 1.8, 'pista': 2.2}.get(o['tipo'])
             if m:
                 for c in L:
                     if o['t'] + m <= c['t'] < o['t'] + o['dur']: o['dur'] = round(c['t'] - o['t'], 3); break
