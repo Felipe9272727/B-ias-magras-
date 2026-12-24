@@ -143,7 +143,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/"}
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/scripts/
+            /video/remotion/pousada_remendo.txt
       - uses: actions/download-artifact@v4
         with: {path: d}
       - if: github.ref_name == 'pousada-remendo'
@@ -151,7 +156,7 @@ jobs:
         run: |
           set -eo pipefail
           command -v ffprobe > /dev/null || (for k in 1 2 3; do sudo timeout -k 5 200 bash -c 'apt-get -o DPkg::Lock::Timeout=90 update -qq && apt-get -o DPkg::Lock::Timeout=90 install -y -qq ffmpeg > /dev/null' && break; sleep 5; done)
-          BASE=$(head -1 video/remotion/pousada_remendo.txt | tr -d ' '); gh run download $BASE -R $GITHUB_REPOSITORY -n filme -D base; gh run download $BASE -R $GITHUB_REPOSITORY -n roteiro -D baser
+          BASE=$(head -1 video/remotion/pousada_remendo.txt | tr -d ' '); for k in $(seq 1 40); do gh run download $BASE -R $GITHUB_REPOSITORY -n filme -D base && break; sleep 20; done; gh run download $BASE -R $GITHUB_REPOSITORY -n roteiro -D baser
           python3 video/scripts/pousada_costura.py base/filme.mp4 baser/roteiro.json d/roteiro/roteiro.json "$(sed -n 2p video/remotion/pousada_remendo.txt)" d
       - run: |
           set -eo pipefail
