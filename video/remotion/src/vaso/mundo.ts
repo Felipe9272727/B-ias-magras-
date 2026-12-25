@@ -2,21 +2,22 @@
 import * as THREE from 'three';
 import {Boneco} from './atores';
 import {Direcao, GENTE} from './direcao';
+import {Quebra} from './louca';
 import {clamp, noLugar, rnd, Vec} from './massa';
 import {OBJ} from './objetos';
 import {Palco} from './palco';
-import {Sala} from './sala';
+import {PRATELEIRA, Sala} from './sala';
 import {TL} from './tempo';
-const PEGA: Record<string, [Vec, Vec, number]> = {pastel: [[0, -0.11, 0.06], [0, Math.PI, 0.5], 1], caco: [[0, -0.09, 0.02], [0, Math.PI + 0.25, 0.3], 1.45]};
+const PEGA: Record<string, [Vec, Vec, number]> = {pastel: [[0, -0.11, 0.06], [0, Math.PI, 0.5], 1], caco: [[0, -0.09, 0.02], [0, Math.PI + 0.25, 0.3], 0.95]};
 export const montaFilme = (p: Palco, D: Direcao) => {
   const sala = new Sala(); p.cena.add(sala.g); const bon: Record<string, Boneco> = {}; for (const id of GENTE) { const b = new Boneco(id).compacta(); b.raiz.visible = false; bon[id] = b; p.cena.add(b.raiz); }
   const livro = noLugar(OBJ.livro(), [0.02, 0.43, 0.42], [-0.15, 0.08, 0]); bon.glm.corpo.add(livro);
   const mao: Record<string, THREE.Object3D> = {}; const segura = (b: Boneco, l: 'E' | 'D', nome: string | null) => { for (const k of Object.keys(mao)) if (k.startsWith(b.id + l)) mao[k].visible = k === b.id + l + nome; b.cheia[l] = !!nome; if (!nome || !PEGA[nome] || mao[b.id + l + nome]) return; const [q, r, e] = PEGA[nome]; const o = noLugar(OBJ[nome](), q, r, e); mao[b.id + l + nome] = o; (l === 'E' ? b.maoE : b.maoD).add(o); };
   const coisas: Record<string, THREE.Object3D> = {}; for (const c of D.coisas) if (!coisas[c.id]) { const o = OBJ[c.nome](); coisas[c.id] = o; p.cena.add(o); }
   const M = 400, inst = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1, 0), new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.3, flatShading: true}), M); inst.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(M * 3), 3); inst.frustumCulled = false; inst.castShadow = true; p.cena.add(inst); const o3 = new THREE.Object3D(), cor = new THREE.Color();
-  const cr = TL.marcas['vaso.crash'], co = TL.marcas['vaso.colado'];
+  const cr = TL.marcas['vaso.crash'], co = TL.marcas['vaso.colado']; const quebra = new Quebra([0, PRATELEIRA[1] + 0.012, PRATELEIRA[2] + 0.05], 1.12, PRATELEIRA[1] + 0.012); p.cena.add(quebra.g);
   return (t: number) => {
-    p.ilumina(D.luz(t), t); sala.aplica(t, {porta: D.porta.em(t)[0], colado: t >= co ? 1 : 0, tv: 1, vaso: t < cr || t >= co});
+    p.ilumina(D.luz(t), t); sala.aplica(t, {porta: D.porta.em(t)[0], colado: t >= co ? 1 : 0, tv: 1, vaso: t < cr || t >= co}); quebra.g.visible = t >= cr && t < co; if (quebra.g.visible) quebra.em(t - cr);
     for (const id of GENTE) { const b = bon[id], a = D.A[id]; b.raiz.visible = a.lugar.em(t)[1] > -5; if (!b.raiz.visible) continue; const q = a.pose(t); q.tam = 1; b.aplica(q, t); segura(b, 'D', q.segD); segura(b, 'E', q.segE); }
     for (const id of Object.keys(coisas)) { const c = D.coisas.find((x) => x.id === id && t >= x.t0 && t < x.t1), e = c?.f(t - c.t0, t); coisas[id].visible = !!e; if (e) noLugar(coisas[id], e.p, e.r ?? [0, 0, 0], e.s ?? 1); }
     let n = 0; for (const j of D.jorros) { const u = t - j.t; if (u < 0 || u > j.dur) continue; for (let i = 0; i < j.n && n < M; i++) { const s = j.s + i * 1.37, a = rnd(s) * 6.283, v = j.vel * (0.25 + rnd(s + 1) * 0.75), k = j.tam * (0.5 + rnd(s + 6)) * clamp((j.dur - u) / 0.25); const dz = Math.sin(a) * v; o3.position.set(j.p[0] + Math.cos(a) * v * u, Math.max(0.012, j.p[1] + j.sobe * (rnd(s + 2) - 0.25) * u - j.g * u * u * 0.5), j.p[2] + (dz < 0 ? -dz * 0.8 : dz) * u); o3.rotation.set(s * 3 + u * 9 * (rnd(s + 3) - 0.5), s + u * 11 * (rnd(s + 4) - 0.5), s * 2); o3.scale.set(k, k * 0.35, k * 0.9); o3.updateMatrix(); inst.setMatrixAt(n, o3.matrix); inst.setColorAt(n++, cor.set(j.cor[i % j.cor.length])); } } inst.count = n; inst.visible = n > 0; inst.instanceMatrix.needsUpdate = true; inst.instanceColor!.needsUpdate = true;
