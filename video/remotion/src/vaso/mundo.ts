@@ -7,7 +7,7 @@ import {OBJ} from './objetos';
 import {Palco} from './palco';
 import {Sala} from './sala';
 import {TL} from './tempo';
-const PEGA: Record<string, [Vec, Vec, number]> = {pastel: [[0, -0.11, 0.06], [0, Math.PI, 0.5], 1], caco: [[0, -0.09, 0.02], [0, 0.35, 0.3], 1.45]};
+const PEGA: Record<string, [Vec, Vec, number]> = {pastel: [[0, -0.11, 0.06], [0, Math.PI, 0.5], 1], caco: [[0, -0.09, 0.02], [0, Math.PI + 0.25, 0.3], 1.45]};
 export const montaFilme = (p: Palco, D: Direcao) => {
   const sala = new Sala(); p.cena.add(sala.g); const bon: Record<string, Boneco> = {}; for (const id of GENTE) { const b = new Boneco(id).compacta(); b.raiz.visible = false; bon[id] = b; p.cena.add(b.raiz); }
   const livro = noLugar(OBJ.livro(), [0.02, 0.43, 0.42], [-0.15, 0.08, 0]); bon.glm.corpo.add(livro);
