@@ -139,7 +139,7 @@ export class Membro {
 }
 
 export const grupo = (...f: THREE.Object3D[]) => { const g = new THREE.Group(); if (f.length) g.add(...f); return g; };
-export const noLugar = (g: THREE.Object3D, p: Vec, r: Vec = [0, 0, 0], s: number | Vec = 1) => { g.position.set(...p); g.rotation.set(...r); if (typeof s === 'number') g.scale.setScalar(s); else g.scale.set(...s); return g; };
+export const noLugar = <T extends THREE.Object3D>(g: T, p: Vec, r: Vec = [0, 0, 0], s: number | Vec = 1) => { g.position.set(...p); g.rotation.set(...r); if (typeof s === 'number') g.scale.setScalar(s); else g.scale.set(...s); return g; };
 
 /** funde tudo que é parado num punhado de malhas (uma por material): menos chamadas de desenho */
 export const funde = (raiz: THREE.Object3D) => {
