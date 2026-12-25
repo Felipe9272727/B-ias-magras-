@@ -113,7 +113,7 @@ export type Jorro = {t: number; p: Vec; cor: string[]; n: number; vel: number; s
 export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number; q?: string};
 // telas que ocupam um lado do quadro: a câmera anda de lado para o rosto não ficar embaixo delas
 const LADO: Record<string, number> = {};
-const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.onde === 'baixo' ? 0 : x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } return clamp(v, -0.18, 0.18); };
+const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.onde === 'baixo' ? 0 : x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } const a = TL.telas.find((x) => x.tipo === 'mentira')?.t ?? 1e9, b = (TL.marcas['verdade.todos'] ?? 0) + 0.2; v += 0.08 * suave(clamp(Math.min((t - a + 0.6) / 0.7, (b - t) / 0.7))); return clamp(v, -0.18, 0.18); };
 const misturaCam = (a: Camera, b: Camera, k: number): Camera => { const v = (x: Vec, y: Vec) => [0, 1, 2].map((i) => lerp(x[i], y[i], k)) as Vec; const dist = (c: Camera) => c.foco ?? Math.hypot(...([0, 1, 2].map((i) => c.pos[i] - c.alvo[i]) as Vec)); return {pos: v(a.pos, b.pos), alvo: v(a.alvo, b.alvo), fov: lerp(a.fov, b.fov, k), foco: lerp(dist(a), dist(b), k), abertura: lerp(a.abertura ?? 1, b.abertura ?? 1, k), rola: lerp(a.rola ?? 0, b.rola ?? 0, k)}; };
 
 export class Direcao {

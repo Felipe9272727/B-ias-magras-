@@ -89,7 +89,7 @@ export const estrela = (r: number, prof: number, m: THREE.Material, p: Vec = [0,
 export const tuboCurvo = (pts: Vec[], raios: number[], m: THREE.Material, n = 40, lados = 16) => {
   const c = new THREE.CatmullRomCurve3(pts.map(v3)); const fr = c.computeFrenetFrames(n, false);
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
-  const raio = (u: number) => { const x = u * (raios.length - 1); const i = Math.min(raios.length - 2, Math.floor(x)); return lerp(raios[i], raios[i + 1], x - i); };
+  const raio = (u: number) => { const x = u * (raios.length - 1); const i = Math.min(raios.length - 2, Math.floor(x)); const f = x - i, A = raios[i], B = raios[i + 1], z = raios[i - 1] ?? A, w = raios[i + 2] ?? B; /* raio em curva: sem quina no meio da mecha */ return Math.max(Math.min(A, B) * 0.9, 0.5 * (2 * A + (B - z) * f + (2 * z - 5 * A + 4 * B - w) * f * f + (3 * A - z - 3 * B + w) * f * f * f)); };
   for (let i = 0; i <= n; i++) {
     const u = i / n; const P = c.getPointAt(u); const r = raio(u);
     for (let j = 0; j <= lados; j++) {

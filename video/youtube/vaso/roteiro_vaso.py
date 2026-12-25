@@ -24,7 +24,7 @@ CENAS = [
         M('glm'), F(GLM, 'Eu leio enciclopédia: vaso antigo tem base pesada. A gente fala que ele virou porque a base é torta, tá?', cara='safado', gesto='dedo', tom='confident'), *mentira(2, 'a base é torta', 'torta'), W(0.2),
         M('mimo'), F(MIM, 'GLM, base torta ninguém acredita. Fala que caiu do vento da janela, ponto.', cara='tedio', alvo=GLM, gesto='pastel', tom='annoyed'), *mentira(3, 'foi o vento', 'vento'), W(0.35),
         M('janela'), P(GLM, 'Vento não cola com janela fechada.', cara='desconfiado', tom='thoughtful'), W(0.3),
-        M('caminhao'), F(GLM, 'Melhorei: caminhão pesado passou, o vaso tremeu e caiu.', cara='feliz', gesto='abre', tom='excited'), *mentira(4, 'passou um caminhão', 'passou'), W(0.2),
+        M('caminhao'), F(GLM, 'Melhorei: caminhão pesado passou, o vaso tremeu e caiu.', cara='feliz', gesto='abre', tom='excited'), *mentira(4, 'foi um caminhão', 'passou'), W(0.2),
         M('dentro'), F(QWE, 'Caminhão dentro de casa?', cara='susto', alvo=GLM, gesto='abre', tom='incredulous'), W(0.45),
         M('chega'), F(HAI, 'Chega de vento, caminhão e bola.', cara='bravo', gesto='corta', tom='angry'), W(0.2), M('bola'), W(1.3),
     ]),
