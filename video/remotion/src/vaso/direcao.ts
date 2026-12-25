@@ -121,7 +121,12 @@ export class Direcao {
   /** porta da rua (0 fechada, 1 aberta) */
   porta = new Trilha([0]);
   /** cômodo no ar, vaso ('inteiro' | 'quebra' | 'colado'), distância do caco até o buraco (9 = longe), giro do vaso, noite e palco sem ninguém */
-  local = new Trocas<'sala' | 'cozinha'>('sala'); vaso = new Trocas<string>('inteiro'); caco = new Trilha([9]); giraVaso = new Trilha([0]); noite = new Trocas<number>(0); vazio = new Trocas<boolean>(false); provas = new Trocas<number>(0);
+  local = new Trocas<'sala' | 'cozinha' | 'quarto'>('sala');
+  /** cozinha: geladeira, forno, louça na pia, farelo no chão, espuma · sala: mancha de cola, calombo no tapete, almofadas atrás da TV, penas no chão, etiqueta no vaso */
+  coz = new Trilha([0, 0, 0, 0, 0]); bag = new Trilha([0, 0, 0, 0, 0]);
+  /** o Vaso Dentuço: onde está, tamanho, giro e quantas peças já tem */
+  dentuco = new Trocas<{p: Vec; g?: number; e?: number; n: number} | null>(null); dentVivo = new Trilha([0]);
+  vaso = new Trocas<string>('inteiro'); caco = new Trilha([9]); giraVaso = new Trilha([0]); noite = new Trocas<number>(0); vazio = new Trocas<boolean>(false); provas = new Trocas<number>(0);
   /** os sons nascem junto com a gag: a mixagem lê esta lista */
   sons: {t: number; arq: string; vol: number}[] = [];
   som(t: number, arq: string, vol = 0.45) { this.sons.push({t, arq: arq.includes('/') ? arq : `sfx/${arq}`, vol}); }
