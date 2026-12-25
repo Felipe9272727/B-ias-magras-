@@ -117,9 +117,11 @@ const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k =
 const misturaCam = (a: Camera, b: Camera, k: number): Camera => { const v = (x: Vec, y: Vec) => [0, 1, 2].map((i) => lerp(x[i], y[i], k)) as Vec; const dist = (c: Camera) => c.foco ?? Math.hypot(...([0, 1, 2].map((i) => c.pos[i] - c.alvo[i]) as Vec)); return {pos: v(a.pos, b.pos), alvo: v(a.alvo, b.alvo), fov: lerp(a.fov, b.fov, k), foco: lerp(dist(a), dist(b), k), abertura: lerp(a.abertura ?? 1, b.abertura ?? 1, k), rola: lerp(a.rola ?? 0, b.rola ?? 0, k)}; };
 
 export class Direcao {
-  A: Record<string, AtorD> = {}; planos: Plano[] = []; coisas: Coisa[] = []; jorros: Jorro[] = []; tremores: {t: number; d: number; f: number}[] = []; luzes: {t: number; d: number; l: Partial<Luz>}[] = []; ondas: {t: number; p: Vec; f: number}[] = []; raios: {t: number; d: number; de: number; para: number}[] = [];
+  A: Record<string, AtorD> = {}; planos: Plano[] = []; coisas: Coisa[] = []; jorros: Jorro[] = []; tremores: {t: number; d: number; f: number}[] = []; luzes: {t: number; d: number; l: Partial<Luz>; seco?: boolean}[] = []; ondas: {t: number; p: Vec; f: number}[] = []; raios: {t: number; d: number; de: number; para: number}[] = [];
   /** porta da rua (0 fechada, 1 aberta) */
   porta = new Trilha([0]);
+  /** cômodo no ar, vaso ('inteiro' | 'quebra' | 'colado'), distância do caco até o buraco (9 = longe), giro do vaso, noite e palco sem ninguém */
+  local = new Trocas<'sala' | 'cozinha'>('sala'); vaso = new Trocas<string>('inteiro'); caco = new Trilha([9]); giraVaso = new Trilha([0]); noite = new Trocas<number>(0); vazio = new Trocas<boolean>(false); provas = new Trocas<number>(0);
   /** os sons nascem junto com a gag: a mixagem lê esta lista */
   sons: {t: number; arq: string; vol: number}[] = [];
   som(t: number, arq: string, vol = 0.45) { this.sons.push({t, arq: arq.includes('/') ? arq : `sfx/${arq}`, vol}); }
@@ -209,7 +211,7 @@ export class Direcao {
     c = {...c, pos, alvo: al}; this.mc = {t, c}; return c;
   }
   // ---------------------------------------------------------------- luz e cenário
-  luz(t: number): Luz { let l: Luz = {...LUZ_CASA, pisca: 0}; for (const x of this.luzes) if (t >= x.t && t < x.t + x.d) { const k = clamp(Math.min((t - x.t) / 0.4, (x.t + x.d - t) / 0.4)); l = misturaLuz(l, {...l, ...x.l}, suave(k)); } return l; }
+  luz(t: number): Luz { let l: Luz = {...LUZ_CASA, pisca: 0}; for (const x of this.luzes) if (t >= x.t && t < x.t + x.d) { const k = x.seco ? 1 : clamp(Math.min((t - x.t) / 0.4, (x.t + x.d - t) / 0.4)); l = misturaLuz(l, {...l, ...x.l}, suave(k)); } return l; }
   /** escurecer ou clarear a tela toda (fusão com o preto) */
   raio(t: number) { let k = 1; for (const r of this.raios) if (t >= r.t) k = lerp(r.de, r.para, suave((t - r.t) / r.d)); return k; }
   coisa(nome: string, t0: number, t1: number, f: (s: number, t: number) => Est | null, id = '') { this.coisas.push({nome, id: id || nome, t0, t1, f}); }

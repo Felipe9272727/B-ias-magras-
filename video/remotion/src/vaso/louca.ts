@@ -56,6 +56,10 @@ export const pedacos = (): Pedaco[] => {
 };
 /** o caco da mochila: exatamente o pedaço que falta no vaso, de frente para quem olha */
 export const caco = () => { const p = pedacos()[FALTA], g = p.g.clone(); g.quaternion.setFromUnitVectors(p.n, new THREE.Vector3(0, 0, 1)); return grupo(g); };
+/** o mesmo caco sem girar: serve para encaixar de volta */
+export const cacoCru = () => grupo(pedacos()[FALTA].g.clone());
+/** lugar do caco no vaso colado (nas medidas do vaso), a direção de onde ele chega e a inclinação */
+export const encaixe = () => { const p = pedacos()[FALTA], g = new THREE.Euler(0, 0, 0.11 + Math.PI), i = new THREE.Euler(0, 0, 0.11); const c = p.c.clone().applyEuler(new THREE.Euler(0, 0, Math.PI)); c.y += 0.562; c.applyEuler(i); return {c, n: p.n.clone().applyEuler(g), r: 0.11 + Math.PI}; };
 export const vasoColado = () => {
   const C = COLA(), dentro = grupo(), P = pedacos();
   for (const p of P) { if (p.i === FALTA) continue; const g = p.g.clone(), e = new THREE.Vector3(rnd(p.i * 3.1) - 0.5, rnd(p.i * 5.7) - 0.5, rnd(p.i * 7.3) - 0.5).normalize(); g.position.copy(p.c).addScaledVector(p.n, 0.001 + rnd(p.i * 2.3) * 0.006); g.quaternion.setFromAxisAngle(e, (rnd(p.i * 9.1) > 0.5 ? 1 : -1) * (0.035 + rnd(p.i * 4.4) * 0.05)); dentro.add(g); }
