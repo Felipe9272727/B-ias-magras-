@@ -16,16 +16,16 @@ const CAMS: Record<string, Camera> = {elenco: {pos: [0, 1.25, 8.2], alvo: [0, 0.
 export const Prancha: React.FC<{tipo: string; cara?: string; cam?: Partial<Camera>}> = ({tipo, cara, cam}) => (
   <AbsoluteFill style={{background: '#e9b98f'}}>
     <Tela3D interno={1280} monta={(p) => {
-      const c = p.cena; c.background = new THREE.Color('#e3a87c'); c.fog = new THREE.Fog('#e3a87c', 11, 24); c.add(malha(new THREE.PlaneGeometry(40, 40), mat('#d99a6c', {rug: 0.95}), [0, 0, 0], [-Math.PI / 2, 0, 0]), malha(new THREE.PlaneGeometry(40, 14), mat('#efc398', {rug: 0.95}), [0, 7, -3.2])); c.add(caixa(40, 0.3, 0.08, mat('#fff1dc', {rug: 0.7}), [0, 0.15, -3.15]));
+      const c = p.cena; c.background = new THREE.Color('#e9c4a4'); c.fog = new THREE.Fog('#e9c4a4', 11, 24); c.add(malha(new THREE.PlaneGeometry(40, 40), mat('#d99a6c', {rug: 0.95}), [0, 0, 0], [-Math.PI / 2, 0, 0]), malha(new THREE.PlaneGeometry(40, 14), mat('#f2d9bf', {rug: 0.95}), [0, 7, -3.2])); c.add(caixa(40, 0.3, 0.08, mat('#fff1dc', {rug: 0.7}), [0, 0.15, -3.15]));
       const tp = cil(3.6, 3.62, 0.03, mat('#5f8f9c', {rug: 1, pano: 0.8, relevo: 2.4}), [0, 0.005, 0], [0, 0, 0], 90); tp.scale.z = 0.42; c.add(tp); const tb = toro(3.4, 0.035, mat('#f6dfb4', {rug: 1, relevo: 2}), [0, 0.02, 0], [Math.PI / 2, 0, 0]); tb.scale.y = 0.42; c.add(tb);
       const solo = tipo.startsWith('so_') ? tipo.slice(3).split('_')[0] : ''; const at = IDS.filter((id) => (solo ? id === solo : tipo !== 'vaso')).map((id) => { const b = new Boneco(id).compacta(); c.add(b.raiz); return b; });
-      const por = (id: string, n: string, pos: [number, number, number], r: [number, number, number], e = 1) => { const b = at.find((q) => q.id === id); if (b) { b.maoD.add(noLugar(OBJ[n](), pos, r, e)); b.cheia.D = true; } }; if (tipo !== 'costas') { por('mimo', 'pastel', [0, -0.09, 0.05], [0.2, 0, 0.2]); por('sonnet', 'chinelo', [0, -0.13, 0.03], [0, 0, 0.1]); }
+      const por = (id: string, n: string, pos: [number, number, number], r: [number, number, number], e = 1) => { const b = at.find((q) => q.id === id); if (b) { b.maoD.add(noLugar(OBJ[n](), pos, r, e)); b.cheia.D = true; } }; if (tipo !== 'costas') { por('mimo', 'pastel', [0, -0.11, 0.06], [0, Math.PI, 0.5]); por('sonnet', 'chinelo', [0, -0.13, 0.03], [0, Math.PI, 0.1]); }
       const livro = OBJ.livro(), bola = OBJ.bola(); if (tipo === 'elenco' || solo === 'glm') c.add(livro); if (tipo === 'elenco') c.add(noLugar(bola, [0.5, 0.14, 0.85]));
-      if (tipo === 'vaso') { c.add(cil(0.62, 0.66, 0.5, mat('#9a5a34', {rug: 0.5, verniz: 0.4, relevo: 2}), [0, 0.25, 0], [0, 0, 0], 60), noLugar(OBJ.vaso(), [-0.32, 0.5, 0]), noLugar(OBJ.vasoColado(), [0.12, 0.505, 0]), noLugar(OBJ.caco(), [0.42, 0.52, 0.2], [-1.4, 0, 0.3]), noLugar(OBJ.bola(), [-0.75, 0.14, 0.35])); }
+      if (tipo === 'vaso') { c.add(cil(0.62, 0.66, 0.5, mat('#9a5a34', {rug: 0.5, verniz: 0.4, relevo: 2}), [0, 0.25, 0], [0, 0, 0], 60), noLugar(OBJ.vaso(), [-0.34, 0.5, 0]), noLugar(OBJ.vasoColado(), [0.16, 0.505, 0]), noLugar(OBJ.caco(), [0.46, 0.515, 0.22], [-1.45, 0, 0.3]), noLugar(OBJ.bola(), [-0.75, 0.14, 0.35])); }
       return (t) => {
         p.ilumina({...LUZ_CASA, pisca: 0}, t);
         at.forEach((b) => { const costas = tipo === 'costas' || tipo.endsWith('_costas'); const po: Pose = {...POSE0, ...JEITO[b.id], x: solo ? 0 : X[b.id], giro: costas ? Math.PI * 0.82 : -(solo ? 0 : X[b.id]) * 0.07}; if (cara) po.rosto = CARAS[cara]; if (cara && !FACES.includes(cara)) po.rosto = CARAS.normal; b.aplica(po, t); if (b.id === 'glm') noLugar(livro, [po.x + 0.02, 0.47, 0.42], [-0.15, 0.1, 0], 1); });
-        const E = at[0]?.escala ?? 1; const S: Camera = {pos: [0.35 * E, 0.98 * E, 3.6 * E], alvo: [0, 0.6 * E, 0], fov: 24, abertura: 0.5}; p.desenha({...(solo ? S : CAMS[tipo] ?? CAMS.elenco), ...cam}, t);
+        const E = at[0]?.escala ?? 1; const S: Camera = {pos: [0.35 * E, 0.98 * E, 3.6 * E], alvo: [0, 0.68 * E, 0], fov: 27, abertura: 0.5}; p.desenha({...(solo ? S : CAMS[tipo] ?? CAMS.elenco), ...cam}, t);
       };
     }} />
   </AbsoluteFill>
