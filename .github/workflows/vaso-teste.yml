@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix: {i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]}
+      matrix: {i: [0, 1, 2, 3, 4, 5]}
     steps:
       - *baixa
       - *node
@@ -49,7 +49,7 @@ jobs:
         env: {I: "${{ matrix.i }}"}
         run: |
           set -o pipefail; mkdir -p out/folhas; npx remotion bundle src/vaso/index.tsx --out-dir=out/bundle --public-dir=public --log=error
-          awk -v i=$I '(NR-1)%15==i' vaso_teste.txt > out/minhas.txt
+          awk -v i=$I '(NR-1)%6==i' vaso_teste.txt > out/minhas.txt
           while read -r N P; do echo "$P" > out/p.json; LIBGL_ALWAYS_SOFTWARE=1 npx remotion still out/bundle Prancha out/folhas/$N.jpg --props=out/p.json --frame=150 --image-format=jpeg --jpeg-quality=92 --gl=vulkan --log=error --timeout=240000 < /dev/null; done < out/minhas.txt; ls -la out/folhas
       - uses: actions/upload-artifact@v4
         if: always()

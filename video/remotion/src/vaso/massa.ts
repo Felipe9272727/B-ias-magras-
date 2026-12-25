@@ -1,5 +1,6 @@
 // Oficina de A CEIA: materiais e formas de "massinha" usados nos atores, no cachorro, no Papai Noel e nos objetos de cena.
 import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export type Vec = [number, number, number];
@@ -73,6 +74,8 @@ export const caixa = (w: number, h: number, d: number, m: THREE.Material, p: Vec
   const g = new THREE.ExtrudeGeometry(f, {depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: r < 0.012 ? 1 : r < 0.025 ? 2 : 4, steps: 1}); g.translate(0, 0, -(d / 2 - r));
   return pronta(g, m, p, rot);
 };
+/** almofada: caixa toda arredondada, com sombra lisa */
+export const fofo = (w: number, h: number, d: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], raio = 0.06) => pronta(new RoundedBoxGeometry(w, h, d, 6, Math.min(raio, w / 2.01, h / 2.01, d / 2.01)), m, p, rot);
 /** forma chata com chanfro (estrela, orelha, folha...) */
 export const recorte = (pts: [number, number][], prof: number, m: THREE.Material, p: Vec = [0, 0, 0], rot: Vec = [0, 0, 0], s: Vec = [1, 1, 1], curva = false) => {
   const f = new THREE.Shape(); if (curva) f.setFromPoints(new THREE.SplineCurve([...pts, pts[0]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(pts.length * 8)); else { f.setFromPoints(pts.map(([x, y]) => new THREE.Vector2(x, y))); }
