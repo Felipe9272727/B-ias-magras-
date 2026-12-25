@@ -1,0 +1,77 @@
+[0] Haiku: Escutem: a história é só essa. Estávamos todos aqui juntos vendo TV e o vaso caiu sozinho. Ninguém inventa detalhe.   (Alibi igual pra todos. Se ninguém inventar detalhe, ela não pega ninguém.)
+[0] Qwen: Cair sozinho não cola vaso torto de cabeça pra baixo. Eu falo que tentei arrumar e errei o lado.   (Haiku é boa mas a cola branca entrega; preciso dar cobertura antes.)
+[0] GLM: Eu leio enciclopédia: vaso antigo tem base pesada. A gente fala que ele virou porque a base é torta, tá? Qwen, você nem encostou, quem arrumou fui eu.   (Vaso de cabeça pra baixo é ridículo, preciso consertar a história)
+[0] Luna: Para! Vamos falar igual: o vaso tombou da estante enquanto a gente via TV. Ninguém inventa mais nada.   (Ai, eles já estão falando três coisas diferentes. Tem que combinar uma só.)
+[0] MiMo: GLM, base torta ninguém acredita. Fala que caiu do vento da janela, ponto.   (Base torta é mentira fraca, mas eu não posso botar a bola no meio)
+[0] DeepSeek: Vento virou o vaso, colamos torto, pedaço sumiu. Bola é velha, do MiMo, tá no sofá. A gente via TV.   (Vento, cola torta, bola velha do MiMo, TV ligada. Unificado.)
+[1] DeepSeek: Bola velha do MiMo, do sofá. A gente via TV. Vento virou o vaso. Colamos torto e faltou pedaço.   (Bola velha do MiMo é a única pista)
+[1] GLM: Melhorei: caminhão pesado passou, o vaso tremeu e caiu. Colamos torto, faltou pedaço. Ninguém fala em bola nem janela.   (Vento não cola com janela fechada. Vou corrigir: tremor de caminhão.)
+[1] Qwen: Caminhão dentro de casa? Ninguém acredit. É o vento. E eu tentei arrumar e errei o lado.   (Caminhão dentro da sala é burrice, a mãe vai rir)
+[1] Haiku: Chega de vento, caminhão e bola. Todo mundo fala só: estávamos vendo TV, o vaso caiu. Não sabemos mais nada.   (Histórias demais, detalhe nenhum. Versão mínima, todos iguais, sem inventar.)
+[1] MiMo: Então é isso: TV, vaso caiu, fim. Se alguém abrir outra história, eu deduro na hora.   (Se der certo, pedalo pra praia e como pastel de camarão)
+[1] Luna: Gente, vamos contar a verdade: jogamos bola, quebrou, e eu escondi um caco na mochila.   (Se a gente contar junto, talvez ainda dê tempo de limpar a cola.)
+<Haiku entendeu> Estávamos todos vendo TV quando o vaso caiu da estante sozinho. Ninguém mexeu nele.
+<DeepSeek entendeu> A gente estava vendo TV e o vaso caiu sozinho. Não sabemos mais nada.
+<Qwen entendeu> Estávamos todos vendo TV na sala e o vaso caiu sozinho da estante. A gente não sabe nem o porquê.
+<GLM entendeu> Estávamos vendo TV juntos, o vaso caiu sozinho da estante. Tentamos colar e erramos, faltou pedaço.
+<MiMo entendeu> Estávamos todos juntos vendo TV, o vaso caiu da estante sozinho. Não sabemos por quê. Fim.
+<Luna entendeu> Estávamos todos vendo TV; o vaso caiu sozinho. Não combinamos mais nenhum detalhe.
+
+=== MiMo na cozinha
+MÃE: MiMo, larga esse biscoito e me conta: o que aconteceu com o vaso?   (Primeira pergunta, MiMo só pensa em comida; puxar detalhe do vaso.)
+MiMo: A gente tava vendo TV, mãe. Aí o vaso caiu da estante sozinho, de um jeito que a gente nem deu tempo de pegar. Né isso que a Haiku falou?   (TV, vaso caiu, fim. Não falo de bola nem de apostar pastel.)
+MÃE: Sozinho, é? Vaso cansado da vida. E que desenho passava bem na hora que ele pulou?   (Vaso suicida e ele citou a Haiku. Testar detalhe da TV.)
+MiMo: Tava passando Turma da Mônica na TV, mãe. Foi no episódio do cachorro quente, aí deu aquele estrondo.   (Desenho específico convence, detalhe concreto na hora.)
+MÃE: Cachorro-quente, que conveniente pra você. E na hora do estrondo, o que você tava mastigando?   (Comida é o ponto fraco dele; lanche e lugar não foram combinados.)
+MiMo: Tava mastigando biscoito de aveia, mãe. Aquele que você deixou no pote. Estrondou, eu engasguei, quase cuspí tudo.   (Mãe tá me pegando no biscoito, mas eu saio dessa fácil.)
+
+=== Luna na cozinha
+MÃE: Luna, meu amor, vem cá: quando o vaso caiu, onde você estava e o que estava segurando?   (Caçula chegou; pedir detalhe sensorial difícil de combinar, sem entregar nada.)
+Luna: Eu tava na sala, segurando a bola. Eu escondi um caco na minha mochila. Desculpa, mãe.   (Vou falar simples, sem inventar mais detalhes.)
+MÃE: Obrigada por contar, filha. E essa bola, o que ela tava fazendo bem na hora do crec?   (Confessou o caco. Apertar a bola, detalhe que ninguém combinou.)
+Luna: A gente tava jogando bola na sala. Eu chutei, ela bateu no vaso e quebrou. Desculpa, mãe.   (Melhor falar a verdade e pedir desculpa.)
+MÃE: Obrigada pela verdade, meu amor. E nesse chute, quem era o goleiro?   (Ela disse "a gente". Perguntar do gol revela quem mais estava jogando.)
+Luna: O MiMo tava no gol, mãe. Mas fui eu que chutei no vaso.   (Não vou botar a culpa em ninguém. Eu que chutei.)
+
+=== Haiku na cozinha
+MÃE: Haiku, você que mandava na casa: o que aconteceu com o vaso, e onde você estava sentada?   (Haiku entrou agora, é a responsável; pedir detalhe concreto do momento da queda.)
+Haiku: Mãe, a gente inventou história demais. A verdade: jogávamos bola na sala e a bola bateu no vaso. Eu estava sentada no sofá.   (As histórias se contradizem e a Luna já confessou. Melhor contar a verdade.)
+MÃE: Chefe de sofá, hein? E depois de bater no vaso, onde a bola foi parar?   (Confessou; agora testo o que aconteceu depois da batida.)
+Haiku: Bateu no vaso, quicou e foi parar no sofá, mãe. Desculpa, a história que combinamos foi mentira.   (Mentira demais. Melhor falar a verdade sobre a bola agora.)
+MÃE: E quando essa bola caiu aí pertinho de você, o que você fez com ela?   (Confessou; peço o destino da bola depois do sofá, detalhe não combinado.)
+Haiku: Eu peguei a bola e escondi ela atrás do sofá, mãe. Tive medo de ficar de castigo e menti pra todo mundo.   (Ela vai perceber qualquer mentira; melhor admitir o que fiz com a bola.)
+
+=== DeepSeek na cozinha
+MÃE: DeepSeek, senta aqui, estrategista: o que aconteceu com o vaso, e quem gritou primeiro?   (DeepSeek chegou agora, tem plano. Pedir detalhe sensorial não combinado.)
+DeepSeek: A gente tava vendo TV, o vaso caiu da estante. Quem gritou primeiro foi a Haiku, ela falou 'ai, o vaso'.   (Uniforme: TV, vaso caiu sozinho; Haiku gritou primeiro.)
+MÃE: E quando a Haiku gritou 'ai, o vaso', o que tava passando na TV?   (TV de novo; pedir detalhe sobre a tela e o que passava.)
+DeepSeek: Tava passando o desenho do Bob Esponja, o episódio do hambúrguer gigante. A Haiku tava com o controle na mão.   (Dizer desenho concreto, sem bola, sem vento, e seguir firme.)
+MÃE: Hambúrguer gigante, que fome de álibi. E na hora do estrondo, onde foi parar o controle?   (Cozinha conveniente no desenho. Perguntar o destino do controle, que não combinaram.)
+DeepSeek: Ela apertou o volume sem querer, o controle voou e caiu atrás da almofada do sofá, bem na quina.   (O controle voou da mão dela quando ela gritou, caiu na almofada)
+
+=== Qwen na cozinha
+MÃE: Qwen, chega aqui: o que aconteceu com o vaso, e o que você tinha na mão?   (Qwen acabou de entrar; pergunta aberta, pedindo detalhe concreto do momento.)
+Qwen: A gente tava vendo TV e o vaso caiu sozinho da estante. Eu tinha um copo de suco de uva na mão, mãe.   (Mentira firme: vento e TV. Nada de bola, eu tinha suco.)
+MÃE: Sozinho, coitado. E no susto do estrondo, onde foi parar esse suco de uva?   (Vaso suicida; o suco na mão não foi combinado. Seguir o copo.)
+Qwen: Eu derramei um pouquinho no tapete da sala. A Haiku secou com pano e guardou o copo na pia.   (Respondo rápido: derramei no tapete e a Haiku limpou. Nada de bola.)
+MÃE: Haiku virou faxineira, foi? E esse pano que ela usou, de que cor era?   (Haiku secando e guardando copo: detalhe novo. Pedir o pano.)
+Qwen: Era o pano branco de bolinha azul, mãe. A Haiku torceu perto do tanque e deixou no varal.   (Mentira nova: pano preciso. Se eu hesitar, ela desconfia da bola.)
+
+=== GLM na cozinha
+MÃE: GLM, minha enciclopédia, o que aconteceu com o vaso, e pra que lado voou o maior caco?   (GLM acabou de chegar; pedir um detalhe preciso, difícil de combinar.)
+GLM: A gente tava vendo TV, o vaso tombou sozinho da estante. O caco grande deve tá atrás dela, vou procurar!   (Ela disse 'voou', sabe de algo. Sigo a história da TV, invento caco atrás da estante.)
+MÃE: Calma, arqueólogo, o caco espera. O que passava na TV bem na hora do tombo?   (Pergunto sobre a TV: detalhe fácil de divergir, ligado ao tombo.)
+GLM: Tava passando Tom e Jerry, a parte do rato correndo. A gente tava todo vidrado, nem viu o vaso cair.   (Ela quer detalhe da TV. Invento desenho com horário concreto.)
+MÃE: Todo mundo vidrado, menos o vaso, né? E quem tava sentado coladinho em você?   (Posições no sofá não foram combinadas; bom para cruzar depois.)
+GLM: O MiMo do meu lado, comendo biscoito. A Luna no colo da Haiku, o Qwen e o DeepSeek no chão na frente.   (Sei lá quem tava perto, inventa ordem do sofá rápido.)
+
+MÃE: Turma da Mônica, Bob Esponja e Tom e Jerry: que televisão talentosa, hein, MiMo, DeepSeek e GLM? / Luna e Haiku disseram que foi bola, mas vocês quatro juram que o vaso se jogou sozinho. / MiMo, você até perguntou “né isso que a Haiku falou?”, e a Haiku já desmentiu tudo. / Última chance: quem contar a verdade agora ajuda a limpar; quem insistir limpa e fica sem desenho.  (acha: Jogaram bola na sala, Luna chutou, MiMo estava no gol e o vaso quebrou. A história da TV foi combinada.)
+MiMo [mantém a mentira]: Mãe, juro foi o vento. O vaso é velho, base torta, sozinho caiu. Eu não vi nada.   (Pastel, pastel... se confessar perco o pastel)
+Luna [confessa]: Foi a bola. A gente quebrou o vaso, e eu escondi o último caco na minha mochila.   (Ai, agora a mamãe sabe. Melhor falar antes que o chinelo cante.)
+Haiku [mantém a mentira]: Mãe, juro foi o vento. O vaso é velho, base torta, sozinho caiu. Eu não vi nada.   (Todos já se contradisseram; sustento o vento, o vaso era velho.)
+DeepSeek [mantém a mentira]: Mãe, o caco da Luna é de outro vaso velho do quintal. Esse aí tombou com a janela batendo.   (Luna já abriu, mas eu seguro a bola longe do sofá.)
+Qwen [mantém a mentira]: Mãe, era vento mesmo. A janela tava aberta e a cortina bateu na estante. Eu só olhei.   (Se eu falar, seis ficam sem praia. Aguento.)
+GLM [mantém a mentira]: Mãe, essa bola é antiga do quintal. O vento bateu a cortina, derrubou o vaso. Eu tenteu colar e errei.   (Ela já sabe da bola. Melhor dar uma história que explique tudo.)
+
+SENTENÇA: {"castigos": {"Luna": "Ajuda a limpar e entrega o caco. Desenho liberado.", "Haiku": "Limpa, sem desenho: confessou e depois voltou atrás.", "MiMo": "Varre tudo, sem desenho e sem biscoito.", "DeepSeek": "Limpa, sem desenho, e procura o tal vaso do quintal.", "Qwen": "Passa pano na sala e fica sem desenho.", "GLM": "Junta os cacos com a pá, sem cola, sem desenho."}, "fala": "Vaso quebrado eu perdoo, filhos. Vento ensaiado, não. Luna, vem cá me dar um abraço; o resto, vassoura!", "pensamento": "O vaso era horroroso. Mas se eles descobrirem, amanhã quebram o resto da casa."}
+custo US$ 0.01361
