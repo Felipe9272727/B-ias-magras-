@@ -42,7 +42,7 @@ export const verdade = (c: Ctx) => {
   // primeiro a maçaneta e a fresta; no corte, a porta escancarada com ela na soleira
   D.porta.poe(po + 0.1, 0.26, 0.85); D.viaja(po, cam([2.3, 1.16, -1.2], [2.46, 1.06, -2.5], 34, {abertura: 0.7}), cam([2.32, 1.14, -1.35], [2.47, 1.05, -2.5], 34, {abertura: 0.7}), 1); const en = po + 0.88; for (const q of ['qwen', 'luna']) D.some(q, po);
   D.porta.poe(en, 0.92, 0).poe(en, 1, 0.8, 'sai'); D.emPe('sonnet', en, [2.5, 0, -2.0], -0.12).mao(en, 'ED', [0.35, 0.36, 0.2], 0).cara(en, 'feliz', 0).olha(en, [0.8, 1.2, 0.4], 0); D.viaja(en, cam([2.5, 0.72, 1.25], [2.5, 1.2, -2.2], 40, {abertura: 0.5}), cam([2.5, 0.8, 0.75], [2.48, 1.32, -2.2], 40, {abertura: 0.5}), ve - en + 0.2);
-  D.retrato(ve - 0.05, 'sonnet', {dist: 1.22, ang: -0.06, alto: -0.08, fov: 33, empurra: 0.05, livre: false}); A.sonnet.olha(ve + 0.15, 'vaso', 0.35).cara(ve + 0.45, 'desconfiado', 0.3);
+  D.retrato(ve - 0.05, 'sonnet', {dist: 1.22, ang: 0.1, alto: -0.08, fov: 33, empurra: 0.05, livre: false}); A.sonnet.olha(ve + 0.15, 'vaso', 0.35).cara(ve + 0.45, 'desconfiado', 0.3);
   D.plano(ve + 1.0, (s) => { const k = suave(s / 0.32); return cam([lerp(0.9, 0.42, k), lerp(1.95, 1.8, k), lerp(0.9, -0.35, k) - s * 0.04], V, 27, {abertura: 0.7}); });
   casa(c, ti); A.qwen.em(ti, [1.72, 0, 0.55], -0.4); D.emPe('sonnet', ti, [2.6, 0, -1.2], -0.7).cara(ti, 'desconfiado', 0).olha(ti, 'mimo', 0).mao(ti, 'ED', [0.27, 0.34, 0.14], 0); todos(c, ti, (a) => a.cara(ti, 'culpado', 0).olha(ti, 'sonnet', 0), 0); todos(c, ti + 1.1, (a, x) => a.olha(x, 'camera', 0.35), 0.4); D.viaja(ti, cam([0.9, 1.65, 4.9], [0.5, 1.42, -0.9], 38, {abertura: 0.5}), cam([0.7, 1.7, 5.4], [0.5, 1.46, -0.9], 38, {abertura: 0.5}), 3.3);
 };

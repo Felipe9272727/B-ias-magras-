@@ -197,6 +197,8 @@ export class Direcao {
   /** último corte seco de câmera até t */
   ultimoPlano(t: number) { let r = 0; for (const p of this.planos) if (p.liga <= 0 && p.t <= t && p.t > r) r = p.t; return r; }
   treme(t: number, d = 0.4, f = 1) { this.tremores.push({t, d, f}); }
+  /** de quem é o retrato que está no ar */
+  retratado(t: number) { this.camera(t); let q: string | undefined; for (const p of this.planos) { if (p.t > t + 1e-6) break; q = p.q; } return q; }
   camera(t: number): Camera {
     if (this.mc.t === t && this.mc.c) return this.mc.c; if (!this.ord) { this.planos = this.planos.map((p, i) => ({p, i})).sort((a, b) => a.p.t - b.p.t || a.i - b.i).map((x) => x.p); this.ord = true; }
     let i = 0; for (let j = 0; j < this.planos.length; j++) { if (this.planos[j].t > t + 1e-6) break; i = j; } const p = this.planos[i]; let c = p.f(t - p.t, t); if (p.liga > 0 && t - p.t < p.liga && i > 0) { const o = this.planos[i - 1]; c = misturaCam(o.f(t - o.t, t), c, suave((t - p.t) / p.liga)); }
