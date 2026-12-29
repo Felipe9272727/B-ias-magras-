@@ -189,7 +189,7 @@ export class Boneco {
       const pg = (s: string | null) => pegadaDe(s, this.escala), ga = muda.u < 1 ? pg(muda.a) : null, gb = pg(muda.b), us = muda.u, pa = pun && pun.u < 1 ? pun.a : null, pb = pun ? pun.b : null, up = pun ? pun.u : 1;
       // mão perto do rosto: fica no queixo, a comida é que chega na boca (nunca tapa os olhos)
       const naCara = LISO((0.27 - Math.abs(H.x)) / 0.1) * LISO((H.z - 0.08) / 0.12) * LISO((1.16 - H.y) / 0.12); if (H.y > 0.72) H.y = lerp(H.y, 0.72 + (H.y - 0.72) * 0.18, naCara * perto);
-      if (Math.abs(kk) > 0.001 && mundo) H.lerp(new V(...mundo).applyMatrix4(Xi), 1).lerp(new V(alvo[0], alvo[1], alvo[2]), 1 - kk);
+      if (kk !== 0 && mundo) { const solta = H.clone(); H.set(mundo[0], mundo[1], mundo[2]).applyMatrix4(Xi).lerp(solta, 1 - kk); }
       // alcance: passou do tamanho do braço, a mão para ali em vez de o braço virar mangueira
       const max = lerp(0.56, 0.72, clamp(kk)), livre = Math.max(perto, clamp(aponta));
       const braco = (H: THREE.Vector3) => {
