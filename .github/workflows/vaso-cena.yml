@@ -84,6 +84,21 @@ jobs:
           node medir/vaso_visao.mjs junta out/vis_*.json | tee out/visao.txt
       - uses: actions/upload-artifact@v4
         with: {name: visao, path: video/remotion/out/visao.txt, retention-days: 7}
+  pulo:
+    needs: preparo
+    if: needs.preparo.outputs.modo == 'mede' || needs.preparo.outputs.modo == 'lista'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *baixa
+      - *node
+      - working-directory: video/remotion
+        run: |
+          set -eo pipefail; npm ci --no-audit --no-fund > /dev/null; mkdir -p out; node medir/natal_transpila.mjs src/vaso out/js
+          for i in 0 1 2 3; do node medir/vaso_pulo.mjs out/js $i 4 out/pul_$i.json & done; wait
+          node medir/vaso_pulo.mjs junta out/pul_*.json | tee out/pulo.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: pulo, path: video/remotion/out/pulo.txt, retention-days: 7}
   som:
     needs: preparo
     if: needs.preparo.outputs.modo == 'video' || needs.preparo.outputs.modo == 'previa'
