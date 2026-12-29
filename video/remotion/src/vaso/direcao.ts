@@ -53,8 +53,8 @@ export class AtorD {
   vai(t: number, p: (number | null)[], giro: number | null = null, d = 0.6, e: Curva = 'suave') { this.lugar.poe(t, [...p.map((x) => x ?? N), giro ?? N], d, e); return this; }
   anda(t: number, pts: Vec[], o: {d?: number; vel?: number; giro?: number; e?: Curva} = {}) {
     const [x0, y0, z0, g0] = this.lugar.em(t); const P = [new THREE.Vector3(x0, y0, z0), ...pts.map((p) => new THREE.Vector3(...p))]; const c = new THREE.CatmullRomCurve3(P, false, 'centripetal'); const L = c.getLength(); const d = o.d ?? L / (o.vel ?? 1.5); const e = o.e ?? 'suave';
-    const u = (tt: number) => { const x = clamp((tt - t) / d); return e === 'linear' ? x : lerp(x, suave(x), 0.75); };
-    this.lugar.poe(t, (tt) => { const k = u(tt); const p = c.getPointAt(k); const a = c.getPointAt(clamp(k - 0.02)), b = c.getPointAt(clamp(k + 0.03)); let g = Math.atan2(b.x - a.x, b.z - a.z); g = g0 + angulo(g - g0) * suave((tt - t) / 0.28); if (o.giro !== undefined) g = g + angulo(o.giro - g) * suave((tt - t - d + 0.3) / 0.4); return [p.x, p.y, p.z, g]; }, 0);
+    const u = (tt: number) => { const x = clamp((tt - t) / d); return e === 'linear' ? x : lerp(x, suave(x), 0.75); }; const rumo = (k: number) => { const a = c.getPointAt(clamp(k - 0.02)), b = c.getPointAt(clamp(k + 0.03)); return Math.atan2(b.x - a.x, b.z - a.z); }, volta = (a: number) => Math.min(1, Math.abs(angulo(a)) / PI); const d0 = 0.28 + 0.42 * volta(rumo(0) - g0), d1 = 0.4 + (o.giro === undefined ? 0 : 0.34 * volta(o.giro - rumo(1)));
+    this.lugar.poe(t, (tt) => { const k = u(tt); const p = c.getPointAt(k); let g = g0 + angulo(rumo(k) - g0) * suave((tt - t) / d0); if (o.giro !== undefined) g = g + angulo(o.giro - g) * suave((tt - t - d + 0.3 + (d1 - 0.4) * 0.6) / d1); return [p.x, p.y, p.z, g]; }, 0);
     this.andadas.push({t0: t, t1: t + d, s: (tt) => u(tt) * L}); return t + d;
   }
   olha(t: number, alvo: Olhavel, d = 0.42) { const D = this.D; if (d > 0) d = Math.max(d, 0.26); this.olhar.poe(t, typeof alvo === 'string' ? (tt) => D.ponto(alvo, tt, this) : alvo, d); return this; }

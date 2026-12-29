@@ -2,7 +2,7 @@
 import {clamp, suave} from './massa';
 
 export type Curva = 'suave' | 'linear' | 'mola' | 'entra' | 'sai';
-export const CURVA: Record<Curva, (u: number) => number> = {suave, linear: (u) => clamp(u), mola: (u) => (u >= 1 ? 1 : u <= 0 ? 0 : 1 - Math.exp(-6.2 * u) * (Math.cos(u * 11) + (6.2 / 11) * Math.sin(u * 11))), entra: (u) => clamp(u) ** 3, sai: (u) => 1 - (1 - clamp(u)) ** 3};
+export const CURVA: Record<Curva, (u: number) => number> = {suave, linear: (u) => clamp(u), mola: (u) => (u >= 1 ? 1 : u <= 0 ? 0 : 1 - Math.exp(-4.5 * u) * (Math.cos(u * 6) + 0.75 * Math.sin(u * 6))), entra: (u) => clamp(u) ** 3, sai: (u) => 1 - (1 - clamp(u)) ** 3};
 export type Valor = number[] | ((t: number) => number[]);
 type Chave = {t: number; v: Valor; d: number; e: Curva; n: number};
 /** NaN num componente quer dizer "deixa como está"; d = 0 é corte seco */
@@ -41,7 +41,7 @@ export class Trocas<T> {
 export class TrilhaMao {
   private ks: {t: number; v: Valor; mundo: boolean; d: number; e: Curva; n: number}[] = []; private ok = true;
   constructor(public v0: number[]) {}
-  poe(t: number, v: Valor, mundo: boolean, d = 0.5, e: Curva = 'suave') { if (d > 0) d = Math.max(d, e === 'mola' ? 0.36 : 0.26); this.ks.push({t, v, mundo, d, e, n: this.ks.length}); this.ok = false; return this; }
+  poe(t: number, v: Valor, mundo: boolean, d = 0.5, e: Curva = 'suave') { if (d > 0) d = Math.max(d, e === 'mola' ? 0.5 : 0.3); this.ks.push({t, v, mundo, d, e, n: this.ks.length}); this.ok = false; return this; }
   amacia(pode: (t: number) => boolean, cola: (t: number) => number, d = 0.28) { let n = 0; for (const k of this.ks) if (k.d <= 0) { const x = cola(k.t); if (x !== k.t) { k.t = x; this.ok = false; } if (!pode(k.t)) { k.d = d; n++; } } return n; }
   em(t: number): {l: number[]; w: number[]; k: number} {
     if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; }
