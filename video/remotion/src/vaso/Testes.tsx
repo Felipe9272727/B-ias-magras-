@@ -3,6 +3,7 @@ import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import * as THREE from 'three';
 import {Boneco, CARAS, FACES, IDS, POSE0, Pose} from './atores';
+import {Capa} from './Capa';
 import {caixa, cil, malha, mat, noLugar, toro} from './massa';
 import {Direcao} from './direcao';
 import {montaFilme} from './mundo';
@@ -23,7 +24,7 @@ const NA_SALA: Record<string, Partial<Pose>> = {haiku: {...sentado(-0.78, 1.12),
 const maosDe = (nome: string) => { const D = new Direcao(), L: [string, number, number][] = [['haiku', -0.98, 0.12], ['qwen', -0.14, 0.04], ['luna', 0.6, -0.05], ['sonnet', 1.5, -0.14]]; D.local.poe(0, 'sala'); D.vaso.poe(0, 'nada');
   for (const [q, x, g] of L) { const a = D.emPe(q, 0, [x, 0, q === 'sonnet' ? 0.7 : 1.15], g).cara(0, 'feliz', 0).olha(0, 'camera', 0), k = q === 'sonnet' ? 0.7 : 1; if (nome === 'vassoura') continue; a.segura(0, 'D', nome).mao(0, 'D', nome === 'suco' || nome === 'esfregao' ? [-0.33, 0.46, 0.36] : [-0.24 * k, 0.56, 0.44], 0).mao(0, 'E', [0.27, 0.3, 0.14], 0); if (!['suco', 'esfregao'].includes(nome)) a.mostra(0, 'D', 'camera'); }
   D.viaja(0, {pos: [0.35, 1.25, 4.6], alvo: [0.32, 0.86, 0.9], fov: 34, abertura: 0.3}, {pos: [0.3, 1.25, 4.5], alvo: [0.32, 0.86, 0.9], fov: 34, abertura: 0.3}, 10); return D; };
-export const Prancha: React.FC<{tipo: string; cara?: string; cam?: Partial<Camera>}> = ({tipo, cara, cam}) => (
+export const Prancha: React.FC<{tipo: string; cara?: string; cam?: Partial<Camera>}> = ({tipo, cara, cam}) => tipo.startsWith('capa_') ? <Capa v={tipo.slice(5)} /> : (
   <AbsoluteFill style={{background: '#e9b98f'}}>
     <Tela3D interno={1280} monta={(p) => {
       if (tipo.startsWith('maos_')) return montaFilme(p, maosDe(tipo.slice(5)));

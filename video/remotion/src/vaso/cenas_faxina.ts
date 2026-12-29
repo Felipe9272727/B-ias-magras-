@@ -166,7 +166,7 @@ export const abre = (c: Ctx) => {
 };
 
 /** quem vota fica atrás da mesa, de frente, a cena inteira; os dois candidatos ficam nas pontas */
-const VOTA: Record<string, [number, number]> = {haiku: [-1.1, -0.98], mimo: [-0.37, -1.04], qwen: [0.41, -1.04], luna: [1.22, -0.98]};
+const VOTA: Record<string, [number, number]> = {haiku: [-1.15, -0.98], mimo: [-0.38, -1.04], qwen: [0.41, -1.04], luna: [1.26, -0.98]};
 export const sobremesa = (c: Ctx) => {
   const {D, A} = c, t = c.t0, bo = c.m('bomba'), vo = c.m('voto'), fi = c.m('fim'), n0 = c.fs[0], G0 = c.ia('glm', 0), DK: Vec = [1.5, 0.3, 0.28], GB: Vec = [-1.46, BANCO[1], 0.26]; D.banco.poe(t, GB).poe(c.t1, undefined); D.bag.poe(t, [0, 0, 0, 0, 0], 0); D.dobra.poe(t, 0, 0); D.coz.poe(t, [0, 0, 0, 0, 0], 0); D.pote.poe(t, 'some'); lugar(c, t, 'cozinha', FILHOS);
   D.senta('glm', t, GB[0], {y: GB[1], z: GB[2], giro: 0.95}).cara(t, 'bravo', 0).segura(t, 'E', 'livro').olha(t, 'deepseek', 0); descansa(A.glm, t, 0); noCaixote(c, 'deepseek', t, c.t1, [DK[0], DK[2]], -0.75).cara(t, 'safado', 0).olha(t, 'glm', 0); descansa(A.deepseek, t, 0);

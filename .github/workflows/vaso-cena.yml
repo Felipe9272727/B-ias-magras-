@@ -96,9 +96,9 @@ jobs:
         run: |
           set -eo pipefail; npm ci --no-audit --no-fund > /dev/null; mkdir -p out; node medir/natal_transpila.mjs src/vaso out/js
           for i in 0 1 2 3; do node medir/vaso_pulo.mjs out/js $i 4 out/pul_$i.json & done; wait
-          node medir/vaso_pulo.mjs junta out/pul_*.json | tee out/pulo.txt
+          node medir/vaso_pulo.mjs junta out/pul_*.json | tee out/pulo.txt; node medir/vaso_rastro.mjs out/js medir/rastro.txt > out/rastro.txt
       - uses: actions/upload-artifact@v4
-        with: {name: pulo, path: video/remotion/out/pulo.txt, retention-days: 7}
+        with: {name: pulo, path: "video/remotion/out/pulo.txt\nvideo/remotion/out/rastro.txt", retention-days: 7}
   som:
     needs: preparo
     if: needs.preparo.outputs.modo == 'video' || needs.preparo.outputs.modo == 'previa'
