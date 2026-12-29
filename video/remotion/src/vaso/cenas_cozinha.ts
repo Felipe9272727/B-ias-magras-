@@ -86,7 +86,7 @@ export const glm = (c: Ctx) => {
   const v = quando(S, 'que') - 0.05; D.senta('glm', v, BANCO[0], {y: BANCO[1], z: BANCO[2], giro: PI / 2}).segura(v, 'E', 'livro').olha(v, 'sonnet', 0).cara(v, 'desconfiado', 0); descansa(A.glm, v, 0); mae(c, v, 0.3, 1.5, 0.04); atua(c, G); D.retrato(tr, 'sonnet', {dist: 2.05, ang: 0.35, alto: 0.0, fov: 33, empurra: 0.02, mira: [0, 0.3, 0]}); A.sonnet.cara(tr, 'tedio', 0.3).olha(tr + 0.4, 'camera', 0.35).cara(tr + 2.4, 'safado', 0.4);
 };
 /** a fila da acareação, com quem inventou desenho lado a lado */
-const FILA: Record<string, [number, number]> = {haiku: [-2.12, -0.1], glm: [-1.32, 0.12], deepseek: [-0.54, 0.22], mimo: [0.23, 0.22], qwen: [0.99, 0.14], luna: [1.66, 0.02]}; const MAE_SALA: Vec = [2.76, 0, 0.36];
+const FILA: Record<string, [number, number]> = {haiku: [-2.12, -0.1], glm: [-1.32, 0.12], deepseek: [-0.54, 0.22], mimo: [0.23, 0.22], qwen: [0.95, 0.15], luna: [1.78, 0.06]}; const MAE_SALA: Vec = [2.76, 0, 0.36];
 const emFila = (c: Ctx, t: number) => { const {D, A} = c; for (const q of FILHOS) { const [x, z] = FILA[q]; D.emPe(q, t, [x, 0, z], (2.75 - x) * 0.09).cara(t, 'culpado', 0).olha(t, 'sonnet', 0); if (q === 'glm') A.glm.segura(t, 'E', 'livro'); descansa(A[q], t, 0); } };
 /** onde fica o caco a uma distância q do buraco e para onde o buraco olha, com o vaso do jeito que estiver na estante */
 const noBuraco = (c: Ctx, tt: number, q: number): {p: Vec; n: Vec} => { const {c: C, n} = encaixe(), E = new THREE.Euler(0, c.D.giraVaso.em(tt)[0], 0), p = C.clone().addScaledVector(n, q).applyEuler(E).multiplyScalar(1.12), m = n.clone().applyEuler(E); return {p: [p.x, p.y + PRATELEIRA[1] + 0.012, p.z + PRATELEIRA[2] + 0.05], n: [m.x, m.y, m.z]}; };

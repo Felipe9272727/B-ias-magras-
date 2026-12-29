@@ -120,6 +120,21 @@ jobs:
           fi; ls -la out/partes
       - uses: actions/upload-artifact@v4
         with: {name: "parte-${{ matrix.i }}", path: video/remotion/out/partes, retention-days: 3, compression-level: 0}
+  # os quadros da "lista" (desta rodada, ou de "quadros <rodada>") em folhas 3x3, para baixar pouco
+  folhas9:
+    needs: [preparo, parte]
+    if: always() && ((needs.preparo.outputs.modo == 'lista' && needs.parte.result == 'success') || startsWith(needs.preparo.outputs.modo, 'quadros'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: {GH_TOKEN: "${{ github.token }}", MODO: "${{ needs.preparo.outputs.modo }}"}
+    steps:
+      - run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
+          R=$(echo "$MODO" | awk '{print $2}'); R=${R:-$GITHUB_RUN_ID}; gh run download $R -R $GITHUB_REPOSITORY -p 'parte-*' -D p; mkdir -p q o
+          i=0; for f in $(ls p/*/l_*.jpg | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do cp $f q/$(printf %04d $i).jpg; i=$((i+1)); done; echo $i quadros
+          ffmpeg -v error -y -framerate 1 -i q/%04d.jpg -vf "scale=512:-2:flags=lanczos,tile=3x3:padding=3" -fps_mode vfr -q:v 5 o/f_%02d.jpg; ls o | wc -l; du -sh o
+      - uses: actions/upload-artifact@v4
+        with: {name: folhas9, path: o, retention-days: 5, compression-level: 0}
   junta:
     needs: [preparo, som, parte]
     if: needs.preparo.outputs.modo == 'video' || needs.preparo.outputs.modo == 'previa'
