@@ -52,6 +52,22 @@ jobs:
           faz p1 0 331 & faz p2 330 330 & faz p3 659 296 & wait; ls -la o | head -120
       - uses: actions/upload-artifact@v4
         with: {name: folhas, path: o, retention-days: 7, compression-level: 0}
+  # quem atravessa quem (e que movel) no filme inteiro, medido no boneco de verdade
+  mede:
+    needs: preparo
+    if: needs.preparo.outputs.modo == 'mede' || needs.preparo.outputs.modo == 'lista'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - *baixa
+      - *node
+      - working-directory: video/remotion
+        run: |
+          set -eo pipefail; npm ci --no-audit --no-fund > /dev/null; mkdir -p out; node medir/natal_transpila.mjs src/vaso out/js
+          for i in 0 1 2 3; do node medir/vaso_colisao.mjs out/js $i 4 0.2 out/col_$i.json & done; wait
+          node medir/vaso_colisao.mjs junta out/col_*.json | tee out/colisao.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: colisao, path: video/remotion/out/colisao.txt, retention-days: 7}
   som:
     needs: preparo
     if: needs.preparo.outputs.modo == 'video' || needs.preparo.outputs.modo == 'previa'
