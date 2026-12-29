@@ -41,6 +41,8 @@ export class AtorD {
   punE = new Trocas<{f: PunhoF; d: number}>({f: null, d: 0.3}); punD = new Trocas<{f: PunhoF; d: number}>({f: null, d: 0.3}); mostraE = new Trocas<Olhavel | null>(null); mostraD = new Trocas<Olhavel | null>(null); caras: {t: number; c: string}[] = []; pende = new Trocas<number>(0);
   private mb: {t: number; p: PoseX}[] = []; private mr: {t: number; p: PoseX}[] = []; escala: number; tam = new Trilha([1]);
   private semente: number;
+  /** trechos em que está em cima de um caixote: alto, mas em pé */
+  caixas: {t0: number; t1: number}[] = []; noAlto(t: number) { return this.caixas.some((x) => t >= x.t0 && t < x.t1); }
   /** joga fora as contas guardadas: a cena pode perguntar uma posição enquanto ainda está sendo montada */
   esquece() { this.mb.length = this.mr.length = 0; this.cts = null; }
   constructor(public id: string, private D: Direcao) { this.escala = TAM[id] ?? 1; this.semente = (GENTE.indexOf(id) + 1) * 7.3; }
@@ -94,7 +96,7 @@ export class AtorD {
     const [x0, y, z0, giro] = this.lugar.em(t), x = fim ? fim[0] : x0, z = fim ? fim[2] : z0; const p: PoseX = {...POSE0, x, y, z, giro, agacha: this.agacha.em(t)[0], frente: this.frente.em(t)[0], lado: this.lado.em(t)[0], vira: this.vira.em(t)[0], pula: this.pula.em(t)[0], mundoE: [0, 0, 0], mundoD: [0, 0, 0], kE: 0, kD: 0, segE: this.segE.em(t), segD: this.segD.em(t)};
     // o corpo entra na memória antes das mãos: uma mão pode perguntar onde está o próprio corpo (ou o de quem aponta de volta)
     mb.push({t, p}); if (mb.length > 60) mb.shift(); const E = this.mE.em(t), Q = this.mD.em(t); p.me = E.l as Vec; p.md = Q.l as Vec; p.mundoE = E.w as Vec; p.mundoD = Q.w as Vec; p.kE = E.k; p.kD = Q.k; p.dedoE = this.dedoE.em(t)[0]; p.dedoD = this.dedoD.em(t)[0];
-    p.senta = p.y > 0.15 ? 1 : 0; p.pende = this.pende.em(t);
+    p.senta = p.y > 0.15 && !this.noAlto(t) ? 1 : 0; p.pende = this.pende.em(t);
     for (const a of this.andadas) if (t >= a.t0 && t < a.t1) { p.passo = a.s(t) * 11; p.anda = clamp(Math.min((t - a.t0) / 0.16, (a.t1 - t) / 0.16)); }
     p.rosto = deV(this.rosto.em(t)); p.fala = labio(this.id, t); const k = falando(this.id, t);
     // boca aberta de susto fecha depois de um instante; quem fala mexe a boca de verdade em vez de falar de dentes cerrados
@@ -143,7 +145,7 @@ export class AtorD {
 export type Est = {p: Vec; r?: Vec; s?: number | Vec; q?: [number, number, number, number]};
 export type Coisa = {nome: string; id: string; t0: number; t1: number; f: (s: number, t: number) => Est | null};
 export type Jorro = {t: number; /** ponto da sala, ou uma conta feita na hora (a gota nasce no copo, onde quer que ele esteja) */ p: Vec | ((t: number) => Vec); pena?: boolean; cor: string[]; n: number; vel: number; sobe: number; g: number; dur: number; tam: number; abre: number; s: number; paira?: number; luz?: number; fumo?: number; gota?: number};
-export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number; q?: string};
+export type PlanoF = (s: number, t: number) => Camera; type Plano = {t: number; f: PlanoF; liga: number; de?: number; q?: string; /** quem sai do quadro neste retrato */ fora?: string[]};
 // telas que ocupam um lado do quadro: a câmera anda de lado para o rosto não ficar embaixo delas
 const LADO: Record<string, number> = {};
 const desvio = (t: number) => { let v = 0; for (const x of TL.telas) { const k = x.onde === 'baixo' ? 0 : x.tipo === 'meme' ? (x.id === 'coracao' ? 0.15 : -0.14) : LADO[x.tipo]; if (!k || t < x.t - 0.3 || t > x.t + x.dur + 0.5) continue; v += k * suave(clamp(Math.min((t - x.t + 0.3) / 0.55, (x.t + x.dur + 0.5 - t) / 0.6))); } const a = TL.telas.find((x) => x.tipo === 'mentira')?.t ?? 1e9, b = (TL.marcas['verdade.todos'] ?? 0) + 0.2; v += 0.08 * suave(clamp(Math.min((t - a + 0.6) / 0.7, (b - t) / 0.7))); return clamp(v, -0.18, 0.18); };
@@ -158,19 +160,44 @@ export class Direcao {
   /** cozinha: geladeira, forno, louça na pia, farelo no chão, espuma · sala: mancha de cola, calombo no tapete, almofadas atrás da TV, penas no chão, etiqueta no vaso */
   coz = new Trilha([0, 0, 0, 0, 0]); bag = new Trilha([0, 0, 0, 0, 0]);
   /** o Vaso Dentuço: onde está, tamanho, giro e quantas peças já tem */
-  dentuco = new Trocas<{p: Vec | ((t: number) => Vec); r?: Vec | ((t: number) => Vec); g?: number; e?: number; n: number} | null>(null); dentVivo = new Trilha([0]);
+  dentuco = new Trocas<{p: Vec | ((t: number) => Vec); r?: Vec | ((t: number) => Vec); g?: number; e?: number; n: number} | null>(null); dentVivo = new Trilha([0]); /** piscadela de um olho só */ dentPisca = new Trilha([0]);
   vaso = new Trocas<string>('inteiro'); caco = new Trilha([9]); giraVaso = new Trilha([0]); noite = new Trocas<number>(0); vazio = new Trocas<boolean>(false); provas = new Trocas<number>(0);
   /** sala: bola (onde está), tubo de cola, ponta do tapete dobrada (0 a 1), enfeites do nicho da esquerda, vaso tombando na mão de alguém */
   bola = new Trocas<Vec | ((t: number) => Vec) | null>(null); tubo = new Trocas<boolean>(false); dobra = new Trilha([0]); nicho = new Trocas<boolean>(true); tomba = new Trilha([0]);
   /** cozinha: pote na mesa, no chão ou guardado; banco de quem depõe (undefined = no lugar, null = fora); cacos já jogados no forno */
-  pote = new Trocas<'mesa' | 'chao' | 'some'>('mesa'); banco = new Trocas<Vec | null | undefined>(undefined); cacos = new Trocas<boolean>(true);
+  pote = new Trocas<'mesa' | 'chao' | 'some'>('mesa'); banco = new Trocas<Vec | null | undefined>(undefined); cacos = new Trocas<boolean>(true); carrinho = new Trocas<boolean>(true);
   /** os sons nascem junto com a gag: a mixagem lê esta lista */
   sons: {t: number; arq: string; vol: number}[] = [];
   som(t: number, arq: string, vol = 0.45) { this.sons.push({t, arq: arq.includes('/') ? arq : `sfx/${arq}`, vol}); }
   private ord = false; private mc = {t: -1, c: null as Camera | null};
-  esquece() { for (const a of Object.values(this.A)) a.esquece(); this.mf.clear(); this.mc = {t: -1, c: null}; }
-  /** quem aparece: no close do goleiro, a caçula sentada no braço do sofá só entraria cortada pela borda */
-  visivel(q: string, t: number) { const y = this.A[q].lugar.em(t)[1]; return y > -5 && !this.vazio.em(t) && !(q === 'luna' && y > 0.45 && this.retratado(t) === 'qwen'); }
+  esquece() { for (const a of Object.values(this.A)) a.esquece(); for (const p of this.planos) p.fora = undefined; this.mf.clear(); this.mc = {t: -1, c: null}; }
+  /** quem aparece: no close do goleiro, a caçula sentada no braço do sofá só entraria cortada pela borda; e no retrato de alguém ninguém fica na frente do rosto dele */
+  visivel(q: string, t: number) { const y = this.A[q].lugar.em(t)[1]; return y > -5 && !this.vazio.em(t) && !this.ocultos.some((x) => x.q === q && t >= x.t0 && t < x.t1) && !(q === 'luna' && y > 0.45 && this.retratado(t) === 'qwen') && !this.escondidos(t).includes(q); }
+  ocultos: {t0: number; t1: number; q: string}[] = [];
+  /** some com alguém só para a câmera (o corpo continua no lugar) */
+  tira(t0: number, t1: number, ...qs: string[]) { for (const q of qs) this.ocultos.push({t0, t1, q}); }
+  /** num retrato, quem tapa o rosto de quem fala, ou vira um borrão colado na lente, sai do quadro pelo plano inteiro */
+  escondidos(t: number): string[] {
+    this.camera(t); let i = 0; for (let j = 0; j < this.planos.length; j++) { if (this.planos[j].t > t + 1e-6) break; i = j; } const p = this.planos[i]; if (!p?.q) return []; if (p.fora) return p.fora;
+    p.fora = []; const q = p.q, fim = this.planos[i + 1]?.t ?? DUR, n = clamp(Math.ceil((fim - p.t) / 0.45), 2, 14), r: string[] = []; for (let k = 0; k <= n; k++) { const tt = lerp(p.t + 0.03, fim - 0.03, k / n), c = this.camera(tt); for (const x of GENTE) if (x !== q && !r.includes(x) && this.atrapalha(c, q, x, tt)) r.push(x); }
+    this.camera(t); return (p.fora = r);
+  }
+  /** bolas que resumem um corpo: tronco, cabeça, orelhas, rabo e mãos */
+  private esferas(o: AtorD, t: number): [Vec, number][] {
+    const p = o.base(t), k = o.escala, h = o.id === 'luna' ? 1.2 : 1, L = CORPOS[o.id].map((e) => [o.no(t, e.p), e.r * k] as [Vec, number]); for (const l of [1, -1]) { L.push([o.no(t, [l * 0.2 * h, 0.63 + 0.56 * h, -0.02]), 0.085 * k]); if (o.id === 'luna') L.push([o.no(t, [l * 0.56, 1.0, -0.1]), 0.11 * k]); }
+    L.push([o.no(t, [0.28, 0.5, -0.36]), 0.1 * k]); for (const [m, w, q] of [[p.me, p.mundoE, p.kE], [p.md, p.mundoD, p.kD]] as [Vec, Vec, number][]) { const a = o.no(t, m); L.push([[0, 1, 2].map((i) => lerp(a[i], w[i], clamp(q))) as Vec, 0.075 * k * (o.id === 'qwen' ? 1.5 : 1)]); } return L;
+  }
+  private atrapalha(c: Camera, q: string, x: string, t: number) {
+    const a = this.A[q], o = this.A[x]; if (o.lugar.em(t)[1] < -5) return false; const kc = q === 'luna' ? 1.2 : 1, P = a.pose(t), e = a.escala * kc, g = P.giro + P.cy, b = a.no(t, [0, 0.63 + 0.27 * kc, 0]), V = (v: Vec) => new THREE.Vector3(...v); const rosto = ([[0.12, 0.05, 0.24], [-0.12, 0.05, 0.24], [0, -0.11, 0.3], [0.2, -0.06, 0.15], [-0.2, -0.06, 0.15]] as Vec[]).map(([l, y, z]) => new THREE.Vector3(b[0] + (Math.cos(g) * l + Math.sin(g) * z) * e, b[1] + y * e, b[2] + (Math.cos(g) * z - Math.sin(g) * l) * e));
+    const C = V(c.pos), F = V(c.alvo).sub(C).normalize(), R = new THREE.Vector3(-F.z, 0, F.x).normalize(), U = new THREE.Vector3().crossVectors(R, F), tv = Math.tan((c.fov * PI) / 360), th = tv * 1.778; const vista = (s: THREE.Vector3) => { const d = s.clone().sub(C); return [d.dot(R), d.dot(U), d.dot(F)]; }; const B = vista(V(b)), rs = (0.32 * e) / B[2];
+    for (const [s0, r] of this.esferas(o, t)) {
+      const s = V(s0), m = vista(s); if (s.distanceTo(C) < r + 0.16) return true; if (m[2] < 0.05) continue;
+      for (const h of rosto) { const d = h.clone().sub(C), u = s.clone().sub(C).dot(d) / d.lengthSq(); if (u > 0.03 && u < 0.97 && C.clone().addScaledVector(d, u).distanceTo(s) < r * 0.97) return true; }
+      const rr = r / m[2]; if (m[2] < B[2] - 0.12 && (rs + rr - Math.hypot(m[0] / m[2] - B[0] / B[2], m[1] / m[2] - B[1] / B[2])) / (2 * rs) > 0.2) return true;
+      if (m[2] < B[2] * 0.66 && (Math.abs(m[0] / m[2]) - rr) / th < 0.92 && (m[1] / m[2] + rr) / tv > -0.45 && (m[1] / m[2] - rr) / tv < 0.95) return true;
+    }
+    return false;
+  }
   // ---------------------------------------------------------------- ninguém entra em ninguém
   /** quem pode encostar de verdade (abraço) e por quanto tempo; quem não sai do lugar; móvel que só existe num trecho */
   apertos: {t0: number; t1: number; ids: string[]; f: number}[] = []; fixos: {t0: number; t1: number; q: string}[] = []; moveis: (Movel & {t0: number; t1: number; livre?: string[]})[] = []; cru = false; private mf = new Map<number, Record<string, Vec>>();
@@ -209,9 +236,9 @@ export class Direcao {
   /** câmera que viaja de um ponto a outro ao longo do plano, sem nunca parar de vez */
   viaja(t: number, a: Camera, b: Camera, d: number, liga = 0, e: Curva = 'linear') { this.plano(t, (s) => { const u = e === 'linear' ? s / d : suave(s / d) + Math.max(0, s - d) * 0.004; return misturaCam(a, b, e === 'linear' ? Math.min(u, 1.35) : u); }, liga); }
   /** retrato de alguém: dist, ang (0 = de frente para o boneco), alto = quanto acima da cabeça fica a lente */
-  retrato(t: number, q: string, o: {dist?: number; ang?: number; alto?: number; fov?: number; mira?: Vec; empurra?: number; gira?: number; abertura?: number; segue?: number; quando?: number; rola?: number; liga?: number; livre?: boolean} = {}) {
-    const a = this.A[q]; const {dist = 1.75, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0} = o; const t0 = t + quando; let ang = o.ang ?? 0.25, alto = o.alto ?? 0.05, visto = false;
-    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; [ang, alto] = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const al: Vec = [h[0] + mira[0], h[1] + mira[1], h[2] + mira[2]]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga); this.planos[this.planos.length - 1].q = q;
+  retrato(t: number, q: string, o: {dist?: number; ang?: number; alto?: number; fov?: number; mira?: Vec; empurra?: number; gira?: number; abertura?: number; segue?: number; quando?: number; rola?: number; liga?: number; livre?: boolean; /** o rosto fora do meio: -1 = borda esquerda, 1 = borda direita */ tela?: number} = {}) {
+    const a = this.A[q]; const {dist = 1.75, fov = 30, mira = [0, -0.06, 0], empurra = 0.022, gira = 0.012, abertura = 1, segue = 0, quando = 0.35, rola = 0, liga = 0, tela = 0} = o; const t0 = t + quando; let ang = o.ang ?? 0.25, alto = o.alto ?? 0.05, visto = false;
+    this.plano(t, (s, tt) => { const fixo = a.cabeca(t0); if (!visto) { visto = true; if (o.livre !== false) { const cy = a.pose(t + Math.max(quando, 0.6)).cy, dif = angulo(ang - cy); if (Math.abs(dif) > 0.62) ang = cy + Math.sign(dif) * 0.42; [ang, alto] = this.angLivre(q, t0, fixo, ang, dist * a.escala, alto, mira, fov, cy); } } let h = fixo; if (segue) { h = [0, 0, 0]; for (let i = -3; i <= 3; i++) { const c = a.cabeca(tt + i * 0.07); for (let j = 0; j < 3; j++) h[j] += c[j] / 7; } h = [0, 1, 2].map((j) => lerp(fixo[j], h[j], segue)) as Vec; } const g = a.base(t0).giro + ang + gira * s; const D = dist * a.escala * (1 - empurra * s); const w = tela * D * Math.tan((fov * PI) / 360) * 1.778, al: Vec = [h[0] + mira[0] - Math.cos(g) * w, h[1] + mira[1], h[2] + mira[2] + Math.sin(g) * w]; return {pos: [al[0] + Math.sin(g) * D, h[1] + alto, al[2] + Math.cos(g) * D], alvo: al, fov, foco: D * 0.93, abertura, rola}; }, liga); this.planos[this.planos.length - 1].q = q;
   }
   /** quanto de uma cabeça está tapado por outra e quanto do quadro uma cabeça mais perto ocupa */
   tapado(pos: Vec, alvo: Vec, fov: number, q: string, t: number) {

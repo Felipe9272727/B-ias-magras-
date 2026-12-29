@@ -20,7 +20,7 @@ type L = 'E' | 'D'; const S = (l: L) => (l === 'E' ? 1 : -1);
 export const livro = (a: AtorD, t: number, d = 0) => a.palma(t, 'E', [0.1, 0.29, 0.395], [0, 0.25, -1], [-1, 0.3, 0], {d, fecha: 0.3}).segura(t, 'E', 'livro');
 /** mãos de descanso, do jeito de cada um e do que cada um está segurando */
 export const descansa = (a: AtorD, t: number, d = 0.5) => {
-  const sentado = a.lugar.em(t)[1] > 0.15, e = a.segE.em(t), q = a.segD.em(t);
+  const sentado = a.lugar.em(t)[1] > 0.15 && !a.noAlto(t), e = a.segE.em(t), q = a.segD.em(t);
   if (a.id === 'sonnet') return a.mao(t, 'ED', [0.3, 0.36, 0.22], d);
   if (e === 'livro') return livro(a, t, d).palma(t, 'D', sentado ? [-0.17, 0.33, 0.3] : [-0.27, 0.3, 0.13], [0.6, -0.5, -0.4], [0.2, -0.6, 0.7], {d, fecha: 0.4});
   const p: Vec = sentado ? COLO : a.id === 'qwen' ? [0.27, 0.36, 0.2] : [0.27, 0.3, 0.14]; a.mao(t, 'E', p, d); return a.mao(t, 'D', q === 'biscoito' ? [-0.2, 0.42, 0.36] : [-p[0], p[1], p[2]], d);
@@ -59,7 +59,7 @@ export const casa = (c: Ctx, t: number, so: string[] = FILHOS) => {
 };
 /** quem fala atua (rosto, olhar, gesto); quem ouve vira para olhar, cada um no seu tempo. gesto null = a cena cuida das mãos */
 export const atua = (c: Ctx, f: Fala, o: {gesto?: string | null; poses?: string[]} = {}) => {
-  const a = c.A[f.q!], fim = f.t + f.d, s = f.t + Math.min(0.3, f.d * 0.1), e = fim - 0.05, ge = o.gesto === undefined ? f.gesto : o.gesto; a.olha(Math.max(c.t0 + 0.002, f.t - 0.14), f.alvo ?? 'camera', 0.4).cara(Math.max(c.t0 + 0.002, f.t - 0.1), f.cara ?? 'normal', 0.22).cara(fim + 0.3, SOSSEGO[a.id], 0.5); const env = (u: number, r = 0.3) => suave(clamp(Math.min(u / r, (e - s - u) / r)));
+  const a = c.A[f.q!], fim = f.t + f.d, s = f.t + Math.min(0.3, f.d * 0.1), e = fim - 0.05, ge = o.gesto === undefined ? f.gesto : o.gesto; a.olha(Math.max(c.t0 + 0.002, f.t - 0.055), f.alvo ?? 'camera', 0).cara(Math.max(c.t0 + 0.002, f.t - 0.1), f.cara ?? 'normal', 0.22).cara(fim + 0.3, SOSSEGO[a.id], 0.5); const env = (u: number, r = 0.3) => suave(clamp(Math.min(u / r, (e - s - u) / r)));
   if (ge === 'dedo') { const l: L = a.segD.em(s) ? 'E' : 'D'; a.dedoAlto(s, l, 0.34); a.extra(s, e, (u, p) => { const k = env(u), m = l === 'D' ? p.md : p.me, v: Vec = [m[0] + Math.sin(u * 7) * 0.025 * k, m[1] + Math.abs(Math.sin(u * 5)) * 0.025 * k, m[2] + 0.03 * k]; if (l === 'D') p.md = v; else p.me = v; }); descansa(a, e); }
   else if (ge === 'abre') {
     // o gesto muda de jeito a cada ideia: ninguém fica de braço aberto a fala inteira
@@ -110,7 +110,7 @@ export const varrendo = (c: Ctx, t: number, fim: number, quem: string[], lugar: 
 };
 /** lavando de verdade: em cima do caixote, de frente para a cuba, o prato numa mão e a esponja esfregando nele com a outra */
 export const lavaPrato = (c: Ctx, q: string, t: number, fim: number, o: {x?: number; g?: number; cara?: string} = {}) => {
-  const {D, A} = c, {x = -0.3, g = 2.42} = o, z = -1.66, a = A[q]; D.emPe(q, t, [x, 0.3, z], g); a.extra(t, fim, (_, p) => { p.senta = 0; }); if (o.cara) a.cara(t, o.cara, 0); D.coisa('caixote', t, fim, () => ({p: [x, 0.15, z], r: [0, 0.12, 0], s: 1}), `caixote_${q}`);
+  const {D, A} = c, {x = -0.3, g = 2.42} = o, z = -1.66, a = A[q]; D.emPe(q, t, [x, 0.3, z], g); a.caixas.push({t0: t, t1: fim}); if (o.cara) a.cara(t, o.cara, 0); D.coisa('caixote', t, fim, () => ({p: [x, 0.15, z], r: [0, 0.12, 0], s: 1}), `caixote_${q}`);
   const N = new THREE.Vector3(0.12, 0.5, 0.86).normalize(), U = new THREE.Vector3(1, 0, 0).addScaledVector(N, -N.x).normalize(), W = new THREE.Vector3().crossVectors(N, U); const P = (tt: number): Vec => [PIA[0] - 0.04 + Math.sin((tt - t) * 1.1) * 0.015, 1.07 + Math.sin((tt - t) * 1.7) * 0.012, PIA[2] + 0.17];
   a.segura(t, 'E', 'prato').pega(t, 'E', P, 0).mostra(t, 'E', (tt) => { const p = P(tt); return [p[0] + N.x * 3, p[1] + N.y * 3, p[2] + N.z * 3]; });
   a.segura(t, 'D', 'esponja').apoia(t, 'D', (tt) => { const p = P(tt), k = (tt - t) * 8.2, u = Math.cos(k) * 0.042, w = Math.sin(k) * 0.036; return [0, 1, 2].map((i) => p[i] + N.getComponent(i) * 0.02 + U.getComponent(i) * u + W.getComponent(i) * w) as Vec; }, [-N.x, -N.y, -N.z], {d: 0, cima: [-0.75, 0.2, -0.6]});

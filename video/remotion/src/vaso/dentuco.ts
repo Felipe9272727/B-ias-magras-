@@ -1,6 +1,6 @@
 // O Vaso Dentuço: argila torta feita por seis crianças. Cada peça entra na ordem da partida (flores, pastel, coroa, boca, braços, olhos).
 import * as THREE from 'three';
-import {caps, cil, esf, grupo, malha, mat, noLugar, recorte, suave, toro, tuboCurvo, Vec} from './massa';
+import {caps, cil, clamp, esf, grupo, lerp, malha, mat, noLugar, recorte, suave, toro, tuboCurvo, Vec} from './massa';
 import {OBJ} from './objetos';
 const PERFIL: [number, number][] = [[0.001, 0], [0.1, 0], [0.13, 0.02], [0.17, 0.12], [0.185, 0.22], [0.165, 0.32], [0.115, 0.39], [0.105, 0.43], [0.135, 0.47], [0.128, 0.485], [0.1, 0.44], [0.095, 0.4]];
 /** raio da barriga numa altura */
@@ -8,7 +8,7 @@ const raio = (y: number) => { for (let i = 2; i < PERFIL.length - 1; i++) { cons
 /** meio de cada peça (flores, pastel, coroa, boca, braços, olhos): é por ele que a mão segura */
 export const MEIO_PECA: Vec[] = [[0.02, 0.6, 0], [-0.02, 0.105, 0.16], [0.02, 0.5, 0], [0, 0.2, 0.18], [0.03, 0.25, 0.05], [0.03, 0.34, 0.13]];
 export class Dentuco {
-  g = new THREE.Group(); pecas: THREE.Group[] = []; bracos: THREE.Group[] = []; pal: THREE.Mesh[] = [];
+  g = new THREE.Group(); pecas: THREE.Group[] = []; bracos: THREE.Group[] = []; pal: [THREE.Mesh, THREE.Mesh][] = [];
   constructor() {
     const A = mat('#c9714a', {rug: 0.75, relevo: 3.4}), geo = new THREE.LatheGeometry(new THREE.SplineCurve(PERFIL.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(70), 60), p = geo.attributes.position;
     // torto de propósito: cada volta da argila foi apertada por uma mão diferente
@@ -27,11 +27,11 @@ export class Dentuco {
     // 5 braços rosa, abertos para o abraço
     const R = mat('#f58ab0', {rug: 0.6, relevo: 1.6}), br = grupo(); for (const s of [1, -1]) { const g = grupo(tuboCurvo([[0, 0, 0], [s * 0.08, -0.035, 0.03], [s * 0.16, 0.02, 0.075], [s * 0.2, 0.1, 0.1]], [0.026, 0.024, 0.022, 0.022], R, 26, 12), esf(0.036, R, [s * 0.205, 0.125, 0.105])); for (const [x, y] of [[-0.03, 0.03], [0.0, 0.042], [0.03, 0.03]]) g.add(caps(0.011, 0.02, R, [s * 0.205 + x, 0.125 + y, 0.108], [0, 0, -x * 9])); g.position.set(s * 0.165 + 0.03, 0.235, 0.02); this.bracos.push(g); br.add(g); }
     // 6 olhos azuis arregalados, um maior que o outro
-    const B = mat('#fffdf8', {rug: 0.2, verniz: 0.8, relevo: 0}), I = mat('#2467ea', {rug: 0.25, verniz: 0.8, relevo: 0, brilha: '#1548c8', brilho: 0.35}), Pu = mat('#17111f', {rug: 0.18, verniz: 0.9, relevo: 0}), ol = grupo(); for (const [s, r, y] of [[-1, 0.058, 0.335], [1, 0.047, 0.35]] as number[][]) { const o = grupo(esf(r, B, [0, 0, 0], [1, 1.08, 0.7], [0, 0, 0], 24), esf(r * 0.68, I, [0, 0, r * 0.45], [1, 1, 0.5], [0, 0, 0], 24), esf(r * 0.3, Pu, [0, 0, r * 0.7], [1, 1, 0.45], [0, 0, 0], 18)); const br1 = malha(new THREE.SphereGeometry(r * 0.12, 10, 8), new THREE.MeshBasicMaterial({color: '#ffffff'}), [-r * 0.2, r * 0.22, r * 0.82]); br1.castShadow = false; o.add(br1); ol.add(noLugar(o, [s * 0.066 + 0.032, y, 0.118], [0, s * 0.2, 0])); }
+    const B = mat('#fffdf8', {rug: 0.2, verniz: 0.8, relevo: 0}), I = mat('#2467ea', {rug: 0.25, verniz: 0.8, relevo: 0, brilha: '#1548c8', brilho: 0.35}), Pu = mat('#17111f', {rug: 0.18, verniz: 0.9, relevo: 0}), ol = grupo(); for (const [s, r, y] of [[-1, 0.058, 0.335], [1, 0.047, 0.35]] as number[][]) { const o = grupo(esf(r, B, [0, 0, 0], [1, 1.08, 0.7], [0, 0, 0], 24), esf(r * 0.68, I, [0, 0, r * 0.45], [1, 1, 0.5], [0, 0, 0], 24), esf(r * 0.3, Pu, [0, 0, r * 0.7], [1, 1, 0.45], [0, 0, 0], 18)); const br1 = malha(new THREE.SphereGeometry(r * 0.12, 10, 8), new THREE.MeshBasicMaterial({color: '#ffffff'}), [-r * 0.2, r * 0.22, r * 0.82]); br1.castShadow = false; o.add(br1); { const lid = (baixo: boolean) => malha(new THREE.SphereGeometry(r * (baixo ? 1.07 : 1.1), 28, 14, 0, Math.PI * 2, baixo ? Math.PI / 2 : 0, Math.PI / 2), A, [0, 0, 0], [baixo ? 1.35 : -1.3, 0, 0]); const par: [THREE.Mesh, THREE.Mesh] = [lid(false), lid(true)]; const cap = grupo(...par); cap.scale.set(1, 1.08, 0.74); o.add(cap); this.pal.push(par); } ol.add(noLugar(o, [s * 0.066 + 0.032, y, 0.118], [0, s * 0.2, 0])); }
     this.pecas = [fl, pastel, coroa, grupo(bo), br, ol]; this.g.add(...this.pecas); this.g.add(cil(0.105, 0.11, 0.012, A, [0, 0.006, 0]));
   }
   /** a peça n (1 a 6) solta, com a origem no meio dela */
   solta(n: number) { const p = this.pecas[n - 1].clone(), c = MEIO_PECA[n - 1]; p.position.set(-c[0], -c[1], -c[2]); return grupo(p); }
   /** n = quantas peças já entraram (a última acabou de ser apertada na argila e ainda balança) */
-  aplica(t: number, n: number, s = 9, vivo = 0) { this.pecas.forEach((p, i) => { p.visible = i < n; const u = i === n - 1 && s < 0.7 ? s : 9, k = 1 + 0.12 * Math.exp(-6 * u) * Math.cos(u * 19); p.scale.set(k, 2 - k, k); }); this.bracos.forEach((b, i) => { b.rotation.z = (i ? -1 : 1) * (Math.sin(t * 2.2 + i) * 0.05 + suave(vivo) * Math.sin(t * 9) * 0.22); }); }
+  aplica(t: number, n: number, s = 9, vivo = 0, pisca = 0) { { const k = clamp(pisca), [c, b] = this.pal[0]; c.rotation.x = lerp(-1.3, 1.25, k); b.rotation.x = lerp(1.35, -1.2, k); } this.pecas.forEach((p, i) => { p.visible = i < n; const u = i === n - 1 && s < 0.7 ? s : 9, k = 1 + 0.12 * Math.exp(-6 * u) * Math.cos(u * 19); p.scale.set(k, 2 - k, k); }); this.bracos.forEach((b, i) => { b.rotation.z = (i ? -1 : 1) * (Math.sin(t * 2.2 + i) * 0.05 + suave(vivo) * Math.sin(t * 9) * 0.22); }); }
 }
