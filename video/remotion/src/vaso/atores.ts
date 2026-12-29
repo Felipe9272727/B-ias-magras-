@@ -116,7 +116,7 @@ export type MudaP = {a: Punho | null; b: Punho | null; u: number}; export type M
 export type Pose = {
   x: number; y: number; z: number; giro: number; agacha: number; frente: number; lado: number;
   cy: number; cp: number; cr: number; ox: number; oy: number; rosto: Rosto; fala: number;
-  me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; senta?: number; semSinal?: boolean; mundoE?: Vec; mundoD?: Vec; kE?: number; kD?: number; tam?: number;
+  me: Vec; md: Vec; passo: number; /** radianos do passo por metro */ ritmo?: number; anda: number; pula: number; vira: number; senta?: number; semSinal?: boolean; mundoE?: Vec; mundoD?: Vec; kE?: number; kD?: number; tam?: number;
   dedoE?: number; dedoD?: number; pe?: number; ergue?: number; piscaX?: number; arrX?: number; arrZ?: number; arrY?: number; vE?: Vec; vD?: Vec; obst?: [number, number, number, number][]; segE?: string | null; segD?: string | null; rabo?: number; orelha?: number;
   punE?: MudaP | null; punD?: MudaP | null; trocaE?: MudaS; trocaD?: MudaS; mostraE?: Vec | null; mostraD?: Vec | null; pende?: number;
 };
@@ -233,7 +233,7 @@ export class Boneco {
     }
     // pernas: o pé que está no chão anda para trás na mesma velocidade em que o corpo vai para a frente (não desliza)
     for (const [m, pe, l] of [[this.pE, this.peE, 1], [this.pD, this.peD, -1]] as [Membro, THREE.Group, number][]) {
-      let f = (p.passo + (l > 0 ? 0 : Math.PI)) % (Math.PI * 2); if (f < 0) f += Math.PI * 2; const ps = Math.PI / 11 / 2 / esc; const chao = f > Math.PI / 2 && f < Math.PI * 1.5; const u = chao ? (f - Math.PI / 2) / Math.PI : ((f + Math.PI / 2) % (Math.PI * 2)) / Math.PI; const pz = (chao ? ps * (1 - 2 * u) : -ps * Math.cos(u * Math.PI)) * k, py = chao ? 0 : Math.sin(u * Math.PI) ** 1.2 * 0.085 * k; const ponta = chao ? LISO((u - 0.72) / 0.28) * 0.5 - LISO((0.16 - u) / 0.16) * 0.28 : lerp(0.5, -0.28, LISO(u));
+      let f = (p.passo + (l > 0 ? 0 : Math.PI)) % (Math.PI * 2); if (f < 0) f += Math.PI * 2; const ps = Math.PI / (p.ritmo ?? 11) / 2 / esc; const chao = f > Math.PI / 2 && f < Math.PI * 1.5; const u = chao ? (f - Math.PI / 2) / Math.PI : ((f + Math.PI / 2) % (Math.PI * 2)) / Math.PI; const pz = (chao ? ps * (1 - 2 * u) : -ps * Math.cos(u * Math.PI)) * k, py = chao ? 0 : Math.sin(u * Math.PI) ** 1.2 * 0.085 * k; const ponta = chao ? LISO((u - 0.72) / 0.28) * 0.5 - LISO((0.16 - u) / 0.16) * 0.28 : lerp(0.5, -0.28, LISO(u));
       const F = new THREE.Vector3(l * (0.105 + p.agacha * 0.05 - 0.025 * k), py + 0.03, pz); pe.position.set(F.x, py + Math.max(0, ponta) * 0.03 * k, pz); pe.rotation.set(ponta * k, l * 0.16 * (1 - k * 0.6), 0);
       const Q0 = new THREE.Vector3(l * 0.095 - Math.sin(p.passo) * 0.022 * k, QUADRIL + 0.05 - baixa, 0); const J0 = Q0.clone().lerp(F, 0.5).add(new THREE.Vector3(l * p.agacha * 0.1, 0, p.agacha * 0.13 + py * 0.9)), T0 = F.clone().add(new THREE.Vector3(0, 0.02, 0));
       // sentado: a coxa vai por cima do assento e o pé sobra para fora da borda, com a sola meio virada para a frente; o pezinho balança

@@ -12,9 +12,9 @@ const parada = (D: Direcao, c: Camera) => D.viaja(0, c, c, 600);
 const familia = () => {
   const D = new Direcao(); D.local.poe(0, 'sala'); D.vaso.poe(0, 'nada'); D.bag.poe(0, [0, 0, 0, 0, 0], 0);
   D.emPe('sonnet', 0, [1.36, 0, 0.92], -0.42).cara(0, 'bravo', 0).olha(0, 'camera', 0).segura(0, 'D', 'cacoMae').mao(0, 'D', [-0.33, 0.8, 0.42], 0).mostra(0, 'D', 'camera').mao(0, 'E', [0.3, 0.36, 0.2], 0);
-  const F: [string, number, number, number, string, string][] = [['luna', -0.36, 1.5, 0.2, 'triste', 'sonnet'], ['mimo', -1.0, 1.36, 0.25, 'cheio', 'camera'], ['qwen', -1.62, 1.12, 0.35, 'susto', 'sonnet'], ['deepseek', 0.16, 0.72, 0.15, 'culpado', 'camera'], ['haiku', -0.62, 0.62, 0.2, 'culpado', 'sonnet'], ['glm', -1.34, 0.42, 0.3, 'culpado', 'sonnet']];
-  for (const [q, x, z, g, cara, alvo] of F) D.emPe(q, 0, [x, 0, z], g).cara(0, cara, 0).olha(0, alvo, 0).mao(0, 'E', [0.13, 0.42, 0.32], 0).mao(0, 'D', [-0.13, 0.42, 0.32], 0);
-  D.coisa('caixote', 0, 999, () => ({p: [0.42, 0.15, 1.75], r: [0, 0.15, 0]}), 'caixote_capa'); D.coisa('vasoColado', 0, 999, () => ({p: [0.42, 0.3, 1.75], r: [0, -0.1, 0], s: 1.25}), 'vaso_capa');
+  const F: [string, number, number, number, string, string][] = [['luna', -0.36, 1.5, 0.2, 'triste', 'sonnet'], ['mimo', -1.0, 1.36, 0.25, 'cheio', 'camera'], ['qwen', -1.62, 1.12, 0.35, 'susto', 'sonnet'], ['deepseek', -0.06, 0.66, 0.15, 'culpado', 'camera'], ['haiku', -0.7, 0.62, 0.2, 'culpado', 'sonnet'], ['glm', -1.22, -0.62, 0.25, 'susto', 'sonnet']];
+  for (const [q, x, z, g, cara, alvo] of F) D.emPe(q, 0, [x, 0, z], g).cara(0, cara, 0).olha(0, alvo, 0).mao(0, 'E', [0.13, 0.42, 0.32], 0).mao(0, 'D', [-0.13, 0.42, 0.32], 0); { const g = D.A.glm; g.vai(0, [null, 0.34, null], null, 0); g.caixas.push({t0: 0, t1: 999}); }
+  D.coisa('caixote', 0, 999, () => ({p: [0.52, 0.15, 1.72], r: [0, 0.15, 0]}), 'caixote_capa'); D.coisa('vasoColado', 0, 999, () => ({p: [0.52, 0.3, 1.72], r: [0, -0.1, 0], s: 1.2}), 'vaso_capa');
   parada(D, {pos: [0.05, 1.12, 5.4], alvo: [0.05, 0.94, 0.9], fov: 26, abertura: 0.35}); return D;
 };
 /** cara a cara: a caçula contra a mãe, e os cinco lá atrás em pânico */
