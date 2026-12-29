@@ -1,6 +1,8 @@
 // A encenação da cena da mentira combinada, plano a plano.
 import {clamp, lerp, suave, Vec} from './direcao';
 import {abraco, acareacao, deepseek, glm, haiku, luna, mimo, qwen, sentenca, verdadeira} from './cenas_cozinha';
+import {abre, dez, espuma, faxina, forno, sobremesa, volta} from './cenas_faxina';
+import {contrario, entrega, etiqueta, fim, juri, noite, praia, presente, quarto} from './cenas_fim';
 import {atua, cam, casa, Ctx, quando, todos} from './pecas';
 const V: Vec = [0, 1.76, -2.23], CHAO: Vec = [-0.42, 0.14, -0.26];
 export const vaso = (c: Ctx) => {
@@ -47,4 +49,4 @@ export const verdade = (c: Ctx) => {
   D.plano(ve + 1.0, (s) => { const k = suave(s / 0.32); return cam([lerp(0.9, 0.42, k), lerp(1.95, 1.8, k), lerp(0.9, -0.35, k) - s * 0.04], V, 27, {abertura: 0.7}); });
   casa(c, ti); A.qwen.em(ti, [1.72, 0, 0.55], -0.4); D.emPe('sonnet', ti, [2.6, 0, -1.2], -0.7).cara(ti, 'desconfiado', 0).olha(ti, 'mimo', 0).mao(ti, 'ED', [0.27, 0.34, 0.14], 0); todos(c, ti, (a) => a.cara(ti, 'culpado', 0).olha(ti, 'sonnet', 0), 0); todos(c, ti + 1.1, (a, x) => a.olha(x, 'camera', 0.35), 0.4); D.viaja(ti, cam([0.9, 1.65, 4.9], [0.5, 1.42, -0.9], 38, {abertura: 0.5}), cam([0.7, 1.7, 5.4], [0.5, 1.46, -0.9], 38, {abertura: 0.5}), 3.3);
 };
-export const CENAS: Record<string, (c: Ctx) => void> = {vaso, sofa, ideias, verdade, mimo, luna, verdadeira, abraco, haiku, deepseek, qwen, glm, acareacao, sentenca};
+export const CENAS: Record<string, (c: Ctx) => void> = {vaso, sofa, ideias, verdade, mimo, luna, verdadeira, abraco, haiku, deepseek, qwen, glm, acareacao, sentenca, faxina, forno, espuma, dez, volta, abre, sobremesa, noite, quarto, presente, entrega, etiqueta, contrario, juri, praia, fim};

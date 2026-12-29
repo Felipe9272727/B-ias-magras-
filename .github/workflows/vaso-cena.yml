@@ -27,7 +27,7 @@ jobs:
             /video/scripts/vaso_audio.py
       - id: m
         run: |
-          M=$(head -1 video/remotion/vaso_cena.txt); echo "modo=$M" >> $GITHUB_OUTPUT; echo "partes=$(python3 -c "print(list(range({'video':20,'lista':6}.get('$M',8))))")" >> $GITHUB_OUTPUT
+          M=$(head -1 video/remotion/vaso_cena.txt); echo "modo=$M" >> $GITHUB_OUTPUT; echo "partes=$(python3 -c "print(list(range({'video':20,'lista':14}.get('$M',8))))")" >> $GITHUB_OUTPUT
       - &node
         uses: actions/setup-node@v4
         with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
