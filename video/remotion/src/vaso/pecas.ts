@@ -89,7 +89,7 @@ export const tiraCaco = (c: Ctx, t: number, p: Vec = [0.34, 0.52, 0.38]) => c.A.
 export const chegaMae = (c: Ctx, t: number, ate: Vec, giro: number, o: {pausa?: number} = {}) => {
   const {D} = c, M = D.A.sonnet, p = o.pausa ?? 0, k = (x: number) => D.porta.em(x)[0]; D.porta.poe(t, 0, 0).poe(t + 0.08, 0.4, 0.95).poe(t + 0.68, 1, 1.0);
   D.emPe('sonnet', t, [2.58, 0, -3.24], 0).cara(t, 'feliz', 0).apoia(t, 'D', (x) => macaneta(k(x)), (x) => { const a = 1.55 * k(x); return [Math.sin(a), 0, Math.cos(a)]; }, {d: 0, cima: [0.3, 1, 0], raio: 0.04, fecha: 0.5}); M.mao(t, 'E', [0.3, 0.36, 0.22], 0);
-  M.vai(t + 0.1, [2.62, 0, -2.84], 0, 0.95).mao(t + 1.12, 'D', [-0.3, 0.36, 0.22], 0.4); const fim = M.anda(t + 1.1 + p, [[2.7, 0, -2.4], ate], {vel: 1.25, giro}); D.fixa(t, fim + 0.05, 'sonnet'); return fim;
+  M.vai(t + 0.1, [2.62, 0, -2.84], 0, 0.95).mao(t + 0.7, 'D', [-0.3, 0.36, 0.22], 0.5); const fim = M.anda(t + 1.1 + p, [[2.7, 0, -2.4], ate], {vel: 1.25, giro}); D.fixa(t, fim + 0.05, 'sonnet'); return fim;
 };
 /** abraço no chão: a mãe se inclina, as mãos dela vão às costas da filha e a filha encosta o rosto na barriga dela */
 export const abraca = (c: Ctx, t: number, fim: number, q: string, x: number, z: number, g: number, d = 0.45) => {
