@@ -31,6 +31,8 @@ export class Trocas<T> {
   constructor(public v0: T) {}
   poe(t: number, v: T) { this.ks.push({t, v, n: this.ks.length}); this.ok = false; return this; }
   em(t: number): T { if (!this.ok) { this.ks.sort((a, b) => a.t - b.t || a.n - b.n); this.ok = true; } let r = this.v0; for (const k of this.ks) { if (k.t > t) break; r = k.v; } return r; }
+  /** valor de antes, valor de agora e quando trocou */
+  par(t: number): {a: T; b: T; t: number} { this.em(t); let a = this.v0, b = this.v0, q = -1e9; for (const k of this.ks) { if (k.t > t) break; if (k.v !== b) { a = b; b = k.v; q = k.t; } } return {a, b, t: q}; }
   desde(t: number): number { this.em(t); let r = -1e9; for (const k of this.ks) { if (k.t > t) break; r = k.t; } return r; }
 }
 

@@ -21,6 +21,7 @@ jobs:
             /video/remotion/src/vaso/
             /video/remotion/src/fonts.ts
             /video/remotion/public/fonts/
+            /video/remotion/public/vaso/
       - &node
         uses: actions/setup-node@v4
         with: {node-version: 20, cache: npm, cache-dependency-path: video/remotion/package-lock.json}
