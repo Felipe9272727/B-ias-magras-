@@ -148,7 +148,7 @@ jobs:
           (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
           R=$(echo "$MODO" | awk '{print $2}'); R=${R:-$GITHUB_RUN_ID}; gh run download $R -R $GITHUB_REPOSITORY -p 'parte-*' -D p; mkdir -p q o
           i=0; for f in $(ls p/*/l_*.jpg | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do cp $f q/$(printf %04d $i).jpg; i=$((i+1)); done; echo $i quadros
-          ffmpeg -v error -y -framerate 1 -i q/%04d.jpg -vf "scale=512:-2:flags=lanczos,tile=3x3:padding=3" -fps_mode vfr -q:v 5 o/f_%02d.jpg; ls o | wc -l; du -sh o
+          ffmpeg -v error -y -framerate 1 -i q/%04d.jpg -vf "scale=640:-2:flags=lanczos,tile=3x3:padding=3" -fps_mode vfr -q:v 5 o/f_%02d.jpg; ffmpeg -v error -y -framerate 1 -i q/%04d.jpg -vf "scale=480:-2:flags=lanczos,tile=4x4:padding=3" -fps_mode vfr -q:v 4 o/g_%02d.jpg; ls o | wc -l; du -sh o
       - uses: actions/upload-artifact@v4
         with: {name: folhas9, path: o, retention-days: 5, compression-level: 0}
   junta:

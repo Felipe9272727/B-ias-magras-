@@ -191,7 +191,7 @@ export class Direcao {
     const a = this.A[q], o = this.A[x]; if (o.lugar.em(t)[1] < -5) return false; const kc = q === 'luna' ? 1.2 : 1, P = a.pose(t), e = a.escala * kc, g = P.giro + P.cy, b = a.no(t, [0, 0.63 + 0.27 * kc, 0]), V = (v: Vec) => new THREE.Vector3(...v); const rosto = ([[0.12, 0.05, 0.24], [-0.12, 0.05, 0.24], [0, -0.11, 0.3], [0.2, -0.06, 0.15], [-0.2, -0.06, 0.15]] as Vec[]).map(([l, y, z]) => new THREE.Vector3(b[0] + (Math.cos(g) * l + Math.sin(g) * z) * e, b[1] + y * e, b[2] + (Math.cos(g) * z - Math.sin(g) * l) * e));
     const C = V(c.pos), F = V(c.alvo).sub(C).normalize(), R = new THREE.Vector3(-F.z, 0, F.x).normalize(), U = new THREE.Vector3().crossVectors(R, F), tv = Math.tan((c.fov * PI) / 360), th = tv * 1.778; const vista = (s: THREE.Vector3) => { const d = s.clone().sub(C); return [d.dot(R), d.dot(U), d.dot(F)]; }; const B = vista(V(b)), rs = (0.32 * e) / B[2];
     for (const [s0, r] of this.esferas(o, t)) {
-      const s = V(s0), m = vista(s); if (s.distanceTo(C) < r + 0.16) return true; if (m[2] < 0.05) continue;
+      const s = V(s0), m = vista(s); if (s.distanceTo(C) < r + 0.32) return true; if (m[2] < 0.05) continue;
       for (const h of rosto) { const d = h.clone().sub(C), u = s.clone().sub(C).dot(d) / d.lengthSq(); if (u > 0.03 && u < 0.97 && C.clone().addScaledVector(d, u).distanceTo(s) < r * 0.97) return true; }
       const rr = r / m[2]; if (m[2] < B[2] - 0.12 && (rs + rr - Math.hypot(m[0] / m[2] - B[0] / B[2], m[1] / m[2] - B[1] / B[2])) / (2 * rs) > 0.2) return true;
       if (m[2] < B[2] * 0.66 && (Math.abs(m[0] / m[2]) - rr) / th < 0.92 && (m[1] / m[2] + rr) / tv > -0.45 && (m[1] / m[2] - rr) / tv < 0.95) return true;
