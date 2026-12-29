@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {caixa, caps, cil, esf, fofo, funde, grupo, malha, mat, noLugar, recorte, rnd, torno, toro, tuboCurvo, Vec} from './massa';
 import {OBJ, texto2d} from './objetos';
-export const MESA = 0.76, BANCO: Vec = [-1.12, 0.66, 0.1], MAE_COZ: Vec = [1.3, 0, -0.06], CARRINHO: Vec = [-2.36, 0, -0.56], PIA: Vec = [0.05, 0.93, -2.3];
+export const MESA = 0.76, BANCO: Vec = [-1.12, 0.66, 0.1], MAE_COZ: Vec = [1.3, 0, -0.06], CARRINHO: Vec = [-2.36, 0, -0.42], PIA: Vec = [0.05, 0.93, -2.3];
 const FUNDO = -2.62, LADO = 3.6; const MAD = (c: string) => mat(c, {rug: 0.55, relevo: 1.7, verniz: 0.25}), PANO = (c: string) => mat(c, {rug: 0.95, pano: 0.8, relevo: 1.8}), LATA = (c: string) => mat(c, {rug: 0.35, verniz: 0.5, relevo: 0.8});
 const chapa = (w: number, h: number, m: THREE.Material, p: Vec, r: Vec = [0, 0, 0]) => { const x = malha(new THREE.PlaneGeometry(w, h), m, p, r); x.castShadow = false; return x; };
 const repete = (t: THREE.CanvasTexture, a: number, b: number) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(a, b); return t; };

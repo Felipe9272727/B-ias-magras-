@@ -15,7 +15,7 @@ export type Movel = {x: number; z: number; w?: number; d?: number; giro?: number
 /** o que não anda, por cômodo (x, z, tamanho e altura) */
 export const MOVEIS: Record<string, Movel[]> = {
   sala: [{x: 0, z: -0.78, w: 2.78, d: 0.86, topo: 0.92}, {x: 0, z: -2.3, w: 2.58, d: 0.5, topo: 3}, {x: -3.1, z: 0.35, w: 1.05, d: 0.6, giro: 1.15, topo: 1.26}, {x: -3.35, z: -1.95, r: 0.26, topo: 1}, {x: -1.58, z: -2.2, r: 0.24, topo: 1.7}],
-  cozinha: [{x: -0.25, z: -2.32, w: 3.74, d: 0.64, topo: 0.9}, {x: 2.35, z: -2.28, w: 0.95, d: 0.66, topo: 0.95}, {x: -2.72, z: -2.2, w: 0.88, d: 0.74, giro: 0.18, topo: 3}, {x: 0, z: 0.05, r: 0.6, topo: 0.76}, {x: -2.36, z: -0.56, w: 0.74, d: 0.48, giro: 0.6, topo: 0.9}],
+  cozinha: [{x: -0.25, z: -2.32, w: 3.74, d: 0.64, topo: 0.9}, {x: 2.35, z: -2.28, w: 0.95, d: 0.66, topo: 0.95}, {x: -2.72, z: -2.2, w: 0.88, d: 0.74, giro: 0.18, topo: 3}, {x: 0, z: 0.05, r: 0.6, topo: 0.76}, {x: -2.36, z: -0.42, w: 0.74, d: 0.48, giro: 0.6, topo: 0.9}],
   quarto: [{x: 0, z: -1.15, w: 4.62, d: 2.1, topo: 0.8}],
 };
 const PAREDE: Record<string, [number, number]> = {sala: [3.9, -2.62], cozinha: [3.6, -2.62], quarto: [3.5, -2.3]};
