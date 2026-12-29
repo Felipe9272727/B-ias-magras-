@@ -52,8 +52,8 @@ export const verdadeira = (c: Ctx) => {
   const g = c.fs[c.fs.length - 1].t; D.some('deepseek', g - 0.05); D.retrato(g - 0.05, 'qwen', {dist: 2.15, ang: 0.05, alto: 0.12, fov: 32, empurra: 0.04, livre: false, mira: [0, -0.04, 0]}); A.qwen.olha(g + 0.6, 'camera', 0.3).cara(g + 0.8, 'culpado', 0.24).corpo(g + 1.0, {agacha: 0.55, frente: 0.05}, 0.5);
 };
 export const abraco = (c: Ctx) => {
-  const {D} = c, t = c.t0, A = cozinha(c, 'luna', 0), P = c.ia('luna'), S = c.ia('sonnet'), s = S.t - 0.1; D.vaso.poe(t, 'colado'); atua(c, P); atua(c, S); A.luna.segura(t, 'E', 'caco').mao(t, 'E', [0.24, 0.42, 0.36], 0).mostra(t, 'E', 'camera').cara(t, 'triste', 0).olha(t, [-0.6, 0.7, 0.5], 0);
-  D.retrato(t - 0.02, 'luna', {dist: 1.75, ang: -0.45, alto: 0.03, fov: 30, empurra: 0.03, mira: [0, -0.08, 0]}); mae(c, P.t + P.d + 0.2, 0.36, 1.45, 0.04); A.sonnet.cara(P.t + P.d, 'emocao', 0.5);
+  const {D} = c, t = c.t0, A = cozinha(c, 'luna', 0), P = c.ia('luna'), S = c.ia('sonnet'), s = S.t - 0.1; D.vaso.poe(t, 'colado'); atua(c, P); atua(c, S); A.luna.segura(t, 'E', 'caco').mao(t, 'E', [0.24, 0.42, 0.36], 0).mostra(t, 'E', 'camera').cara(t, 'triste', 0).olha(t, [-0.05, 0.95, 0.8], 0);
+  D.retrato(t - 0.02, 'luna', {dist: 1.85, ang: -0.45, alto: 0.03, fov: 30, empurra: 0.03, mira: [0, -0.1, 0]}); mae(c, P.t + P.d + 0.2, 0.36, 1.45, 0.04); A.sonnet.cara(P.t + P.d, 'emocao', 0.5);
   // a mãe deu a volta na mesa: o abraço é no chão, de verdade, com o caco já em cima do carrinho
   D.provas.poe(s, 1); abraca(c, s, c.t1, 'luna', -1.98, 0.98, PI / 2, 0); A.sonnet.cara(s + 0.01, 'emocao', 0); A.luna.cara(s + 0.01, 'triste', 0).cara(s + 1.0, 'feliz', 0.5); D.viaja(s, cam([-0.55, 1.35, 3.7], [-1.6, 0.98, 0.95], 32, {abertura: 0.8}), cam([-0.95, 1.3, 3.35], [-1.62, 1.0, 0.95], 32, {abertura: 0.8}), 3.2);
 };
@@ -61,7 +61,7 @@ export const haiku = (c: Ctx) => {
   const {D} = c, A = cozinha(c, 'haiku', 1), de = c.m('dela'), bo = c.m('bola'), sa = c.m('sabe'); conversa(c, 'haiku', 0); D.retrato(de, 'haiku', {dist: 1.55, ang: -0.5, alto: 0, fov: 30, empurra: 0.05}); A.haiku.cara(de + 0.2, 'culpado', 0.3).olha(de + 0.6, 'camera', 0.35);
   // atrás do sofá, onde ela disse: a câmera entra no vão entre o encosto e a estante
   D.local.poe(bo, 'sala'); D.vazio.poe(bo, true); D.viaja(bo, cam([1.85, 1.55, -1.05], [0.0, 0.55, -1.5], 36, {abertura: 0.6, foco: 2.5}), cam([0.62, 0.62, -1.72], [-0.5, 0.2, -1.55], 36, {abertura: 0.6, foco: 1.2}), 1.6, 0, 'suave');
-  D.local.poe(sa, 'cozinha'); D.vazio.poe(sa, false); D.provas.poe(sa, 2); D.bola.poe(sa, null); D.viaja(sa, cam([-1.7, 1.75, 1.5], [CARRINHO[0], 1.0, CARRINHO[2]], 32, {abertura: 0.8}), cam([-1.8, 1.55, 0.95], [CARRINHO[0], 0.98, CARRINHO[2]], 32, {abertura: 0.8}), 2.6); const f = sa + 2.3; mae(c, f, 0.3, 1.45, 0.04); A.sonnet.cara(f, 'safado', 0.3).olha(f + 0.5, 'camera', 0.35);
+  D.local.poe(sa, 'cozinha'); D.vazio.poe(sa, false); D.provas.poe(sa, 2); D.bola.poe(sa, null); D.viaja(sa, cam([-1.7, 1.75, 1.5], [CARRINHO[0], 1.0, CARRINHO[2]], 32, {abertura: 0.8}), cam([-1.8, 1.55, 0.95], [CARRINHO[0], 0.98, CARRINHO[2]], 32, {abertura: 0.8}), 2.6); const f = sa + 2.3; D.tira(sa, f, 'haiku'); mae(c, f, 0.3, 1.45, 0.04); A.sonnet.cara(f, 'safado', 0.3).olha(f + 0.5, 'camera', 0.35);
 };
 export const deepseek = (c: Ctx) => {
   const {D} = c, A = cozinha(c, 'deepseek', 2), at = c.m('atras'), S = c.ia('sonnet', 2); conversa(c, 'deepseek', 2, {poses: {0: ['explica', 'conta', 'peito', 'medo']}}); larga(c, c.t0 - 0.02, 2.2); mae(c, c.t0 + 2.2, 0.45); A.deepseek.cara(at, 'safado', 0.25);
