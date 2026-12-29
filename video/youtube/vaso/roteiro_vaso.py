@@ -136,8 +136,8 @@ CENAS += [
     ]),
     ('sobremesa', [
         M('ini'), MUS('trio', 1.0), N('Agora falta a sobremesa. Só o GLM e o DeepSeek limparam alguma coisa. Empate. Os irmãos vão votar.'), W(0.3),
-        F(GLM, 'Eu lavei louça sem esconder nada. DeepSeek guardou caco no forno! Vou escolher pudim de leite.', cara='bravo', gesto='dedo', tom='campaign speech', alvo=DEE), O('prato', 0, 0, n=1, na='pudim'), W(0.2),
-        F(DEE, 'Vota em mim: lavei louça. GLM colou vaso invertido e só corrige. Escolho açaí com granola.', cara='safado', gesto='abre', tom='persuasive'), O('prato', 0, 0, n=2, na='açaí'), W(0.2),
+        F(GLM, 'Eu lavei louça sem esconder nada. DeepSeek guardou caco no forno! Vou escolher pudim de leite.', cara='bravo', gesto='dedo', tom='campaign speech', alvo=DEE), O('prato', 0, 0, n=1, na='Vou'), W(1.1),
+        F(DEE, 'Vota em mim: lavei louça. GLM colou vaso invertido e só corrige. Escolho açaí com granola.', cara='safado', gesto='abre', tom='persuasive'), O('prato', 0, 0, n=2, na='Escolho'), W(1.1),
         F(GLM, 'Enciclopédia diz: vidro aquecido explode. Caco no forno é bomba! Pudim de leite, uai, melhor que açaí.', cara='susto', gesto='abre', tom='alarmed'), M('bomba', 0, na='bomba!'), W(0.4),
         M('voto'), F(HAI, 'Voto GLM: vidro aquecido pode estourar, e isso é mais grave que louça.', cara='desconfiado', tom='serious'), O('voto_glm', 0, 0, n=1, na='GLM:'), S('carimbo', 0.6, 0, na='GLM:'), W(0.2), F(MIM, 'Voto no GLM! Caco no forno dá medo. Pudim de leite vence!', cara='feliz', tom='excited', gesto='pastel'), O('voto_glm', 0, 0, n=2, na='GLM!'), S('carimbo', 0.6, 0, na='GLM!'), W(0.2),
         F(QWE, 'Voto no GLM, porque não escondeu caco nenhum. E pudim.', cara='normal', tom='casual'), O('voto_glm', 0, 0, n=3, na='GLM,'), S('carimbo', 0.6, 0, na='GLM,'), W(0.15), P(QWE, 'Ele não escondeu nada, igual eu nunca esconderia. Mentira.', cara='culpado', tom='guilty'), W(0.25), F(LUN, 'Voto no GLM. Caco dentro do forno? Aí não, DeepSeek!', cara='bravo', alvo=DEE, tom='scolding'), O('voto_glm', 0, 0, n=4, na='GLM.'), S('carimbo', 0.6, 0, na='GLM.'), W(0.3), M('fim'), N('Quatro a zero pro pudim.'), W(0.9),
