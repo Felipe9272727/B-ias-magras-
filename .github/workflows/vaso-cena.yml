@@ -5,6 +5,7 @@ on:
     branches: ["vaso-cena"]
 permissions:
   contents: read
+  actions: read
 jobs:
   preparo:
     runs-on: ubuntu-latest
@@ -36,7 +37,24 @@ jobs:
         run: |
           npm ci --no-audit --no-fund > /dev/null
           npx tsc --noEmit --skipLibCheck --jsx react-jsx --module es2022 --moduleResolution bundler --target es2022 --strict --resolveJsonModule --esModuleInterop --lib DOM,DOM.Iterable,ES2022 src/vaso/index.tsx
+  # "olha <rodada>": folhas grandes (3x3, 1 quadro por segundo, com o tempo escrito) de um filme ja montado em outra rodada
+  olha:
+    needs: preparo
+    if: startsWith(needs.preparo.outputs.modo, 'olha')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {GH_TOKEN: "${{ github.token }}"}
+    steps:
+      - run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null) || true
+          R=$(echo "${{ needs.preparo.outputs.modo }}" | awk '{print $2}'); gh run download $R -R $GITHUB_REPOSITORY -n cena -D c; mkdir o
+          faz() { ffmpeg -v error -y -ss $2 -t $3 -copyts -i c/cena.mp4 -an -vf "select='not(mod(round(t*30)\,30))',scale=640:-2,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{eif\:round(t)\:d}s':x=6:y=6:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.65:boxborderw=4,tile=3x3:padding=4" -fps_mode vfr -q:v 4 o/$1_%02d.jpg; }
+          faz p1 0 331 & faz p2 330 330 & faz p3 659 296 & wait; ls -la o | head -120
+      - uses: actions/upload-artifact@v4
+        with: {name: folhas, path: o, retention-days: 7, compression-level: 0}
   som:
+    needs: preparo
+    if: needs.preparo.outputs.modo == 'video' || needs.preparo.outputs.modo == 'previa'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -48,6 +66,7 @@ jobs:
         with: {name: som, path: audio.flac, retention-days: 5}
   parte:
     needs: preparo
+    if: contains(fromJSON('["video","previa","lista","folha"]'), needs.preparo.outputs.modo)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
