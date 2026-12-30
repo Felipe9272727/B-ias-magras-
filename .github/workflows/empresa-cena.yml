@@ -46,7 +46,7 @@ jobs:
     env: {GH_TOKEN: "${{ github.token }}"}
     steps:
       - run: |
-          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null) || true
+          for k in 1 2 3; do sudo timeout -k 5 100 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq ffmpeg fonts-dejavu-core > /dev/null' && break; sleep 4; done
           R=$(echo "${{ needs.preparo.outputs.modo }}" | awk '{print $2}'); gh run download $R -R $GITHUB_REPOSITORY -n cena -D c; mkdir o
           faz() { ffmpeg -v error -y -ss $2 -t $3 -copyts -i c/cena.mp4 -an -vf "select='not(mod(round(t*30)\,30))',scale=640:-2,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='%{eif\:round(t)\:d}s':x=6:y=6:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.65:boxborderw=4,tile=3x3:padding=4" -fps_mode vfr -q:v 4 o/$1_%02d.jpg; }
           faz p1 0 331 & faz p2 330 330 & faz p3 659 296 & wait; ls -la o | head -120
@@ -62,7 +62,7 @@ jobs:
     steps:
       - *baixa
       - run: |
-          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
+          for k in 1 2 3; do sudo timeout -k 5 100 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq ffmpeg > /dev/null' && break; sleep 4; done
           pip install -q numpy; python3 video/scripts/empresa_audio.py video/remotion/public/empresa/som audio.flac
       - uses: actions/upload-artifact@v4
         with: {name: som, path: audio.flac, retention-days: 5}
@@ -80,9 +80,9 @@ jobs:
       - name: Dependencias
         working-directory: video/remotion
         run: |
-          (sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 ffmpeg > /dev/null) || true
-          npm ci --no-audit --no-fund > /dev/null
-          npx remotion browser ensure > /dev/null
+          for k in 1 2 3; do sudo timeout -k 5 100 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq libnss3 libatk-bridge2.0-0 libgbm1 libxkbcommon0 libasound2t64 mesa-vulkan-drivers libegl1 libgl1-mesa-dri libglx-mesa0 ffmpeg > /dev/null' && break; sleep 4; done
+          for k in 1 2 3; do timeout -k 5 150 npm ci --no-audit --no-fund > /dev/null && break; sleep 4; done
+          for k in 1 2 3; do timeout -k 5 90 npx remotion browser ensure > /dev/null && break; sleep 4; done
       - name: Parte
         working-directory: video/remotion
         env: {I: "${{ matrix.i }}", MODO: "${{ needs.preparo.outputs.modo }}", N: "${{ strategy.job-total }}"}
@@ -116,7 +116,7 @@ jobs:
     env: {GH_TOKEN: "${{ github.token }}", MODO: "${{ needs.preparo.outputs.modo }}"}
     steps:
       - run: |
-          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
+          for k in 1 2 3; do sudo timeout -k 5 100 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq ffmpeg > /dev/null' && break; sleep 4; done
           R=$(echo "$MODO" | awk '{print $2}'); R=${R:-$GITHUB_RUN_ID}; gh run download $R -R $GITHUB_REPOSITORY -p 'parte-*' -D p; mkdir -p q o
           i=0; for f in $(ls p/*/l_*.jpg | awk -F/ '{print $NF" "$0}' | sort | cut -d' ' -f2); do cp $f q/$(printf %04d $i).jpg; i=$((i+1)); done; echo $i quadros
           ffmpeg -v error -y -framerate 1 -i q/%04d.jpg -vf "scale=640:-2:flags=lanczos,tile=3x3:padding=3" -fps_mode vfr -q:v 5 o/f_%02d.jpg; ffmpeg -v error -y -framerate 1 -i q/%04d.jpg -vf "scale=480:-2:flags=lanczos,tile=4x4:padding=3" -fps_mode vfr -q:v 4 o/g_%02d.jpg; ls o | wc -l; du -sh o
@@ -131,7 +131,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {path: p}
       - run: |
-          set -eo pipefail; (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null) || true
+          set -eo pipefail; for k in 1 2 3; do sudo timeout -k 5 100 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq ffmpeg > /dev/null' && break; sleep 4; done
           ls p/parte-*/*.mp4 | awk -F/ '{print $NF" "$0}' | sort | awk '{print "file \x27"$2"\x27"}' > l.txt; wc -l l.txt; mkdir v
           ffmpeg -v error -y -f concat -safe 0 -i l.txt -i p/som/audio.flac -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart v/cena.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration,nb_frames -of csv=p=0 v/cena.mp4 | tee v/conferencia.txt; ffmpeg -hide_banner -i v/cena.mp4 -vf "scale=480:-2,blackdetect=d=0.2:pix_th=0.06,freezedetect=n=0.0004:d=0.6" -af silencedetect=n=-50dB:d=0.8 -f null - 2>&1 | grep -oE "(black_start|freeze_start|freeze_duration|silence_start|silence_end).*" | tee -a v/conferencia.txt || true; ls -la v
