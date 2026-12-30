@@ -62,14 +62,14 @@ def monta():
             if k in 'NFP':
                 w, d, boca = feito[id(x)]; e = dict(t=round(t, 3), d=round(d, 3), k=k, tx=x.get('legenda') or x['tx'], boca=boca, cena=nome)
                 e['pal'] = palavras((w or '').replace('.wav', ''), e['tx'], d - (0.35 if k == 'P' else 0))
-                for c in ('q', 'alvo', 'cara', 'gesto', 'curto', 'de'):
+                for c in ('q', 'alvo', 'cara', 'gesto', 'curto', 'de', 'carta', 'lado'):
                     if c in x: e[c] = x[c]
                 falas.append(e)
                 if w: sons.append(dict(arq=w, t=round(t, 3), vol=1.0, tipo='voz', q='narrador' if k == 'N' else x['q'], d=round(d, 3)))
                 t += d + RESP[k]
             elif k == 'W': t += x['s']
             elif k == 'M': assert f"{nome}.{x['n']}" not in marcas, (nome, x['n']); marcas[f"{nome}.{x['n']}"] = round(te + x['dt'], 3)
-            elif k == 'S': sons.append(dict(arq=x['som'], t=round(te + x['dt'], 3), vol=x['vol'], tipo='sfx'))
+            elif k == 'S': sons.append(dict(arq=x['som'], t=round(te + x['dt'], 3), vol=x['vol'], tipo='sfx', **({'ate': x['ate']} if 'ate' in x else {})))
             elif k == 'MUS': musicas.append(dict(id=x['id'], t=round(te + x['dt'], 3), vol=x['vol']))
             elif k == 'O':
                 if x['tipo'] in ('voto', 'quantas'): v = LOG[x.get('log', 1)]['rodadas'][x['rod'] - 1]; x = {**x, 'quem': {a: b['voto' if x['tipo'] == 'voto' else 'quantas'] for a, b in v['votos'].items()}, 'caiu': v['caiu'] if isinstance(v['caiu'], list) else [v['caiu']]}

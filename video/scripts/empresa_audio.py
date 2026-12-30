@@ -10,7 +10,10 @@ def ler(f, af='anull'):
 def faixa(n, lo, hi):
     W = np.fft.rfft(R.normal(size=(2, n))); f = np.fft.rfftfreq(n, 1 / SR); W *= (f > lo) & (f < hi); x = np.fft.irfft(W, n).T; return x / np.abs(x).max()
 # gravações de domínio público (CC0, freesound.org; o número é o do som no site): arquivo, início, duração, pico em dB e filtro
-GRAVADO = dict(fogo=('fogo_510767', 1.0, 15.0, -14, ''), sirene=('sirene_469411', 0.2, 11.5, -18, 'lowpass=f=1500,'), papel=('papel_390863', 4.6, 2.2, -10, 'highpass=f=250,afftdn=nr=12:nf=-60,'), folha=('papel_390863', 3.0, 0.8, -12, 'highpass=f=250,afftdn=nr=12:nf=-60,'), chapa=('chapa_163998', 6.0, 17.0, -15, ''), impacto=('impacto_754420', 0.0, 3.2, -5, ''), rebobina=('rebobina_815689', 12.0, 0.9, -7, ''), cidade=('cidade_723696', 20.0, 60.0, -20, ''))
+GRAVADO = dict(fogo=('fogo_510767', 1.0, 15.0, -14, ''), sirene=('sirene_469411', 0.2, 11.5, -18, 'lowpass=f=1500,'), papel=('papel_390863', 4.6, 2.2, -10, 'highpass=f=250,afftdn=nr=12:nf=-60,'), folha=('papel_390863', 3.0, 0.8, -12, 'highpass=f=250,afftdn=nr=12:nf=-60,'), chapa=('chapa_163998', 6.0, 17.0, -15, ''), impacto=('impacto_754420', 0.0, 3.2, -5, ''), rebobina=('rebobina_815689', 12.0, 0.9, -7, ''), cidade=('cidade_723696', 20.0, 60.0, -20, ''),
+    data=('chave_451933', 0.15, 0.4, -15, ''), manda=('manda_760370', 0.0, 0.6, -15, ''), vibra=('vibra_476836', 0.0, 0.65, -16, ''), carimbo=('carimbo_470710', 0.48, 0.5, -8, ''), caixa=('caixa_209578', 0.0, 1.0, -17, ''), coro=('coro_274121', 0.25, 2.9, -15, ''), disjuntor=('chave_451933', 1.5, 0.5, -11, ''), chiado=('chiado_436791', 0.0, 0.6, -9, ''), passos=('passos_789609', 0.0, 3.5, -16, ''), rasgo=('rasgo_181773', 0.4, 1.0, -10, ''), papelada=('papelada_416416', 0.0, 0.48, -10, ''), mala=('mala_728897', 0.0, 0.33, -12, ''), vidro=('vidro_608677', 0.0, 0.7, -10, ''),
+    notas=('notas_178097', 0.0, 3.1, -17, ''), trovao=('trovao_338091', 0.55, 6.0, -9, ''), chuva=('chuva_572701', 2.0, 55.0, -21, ''), gaveta=('gaveta_202531', 0.85, 1.4, -12, ''), corte=('corte_342541', 0.0, 0.85, -10, 'highpass=f=200,afftdn=nr=10:nf=-60,'), desliga=('desliga_467200', 0.1, 0.5, -14, ''), inseto=('inseto_266014', 0.0, 2.4, -18, 'highpass=f=400,afftdn=nr=14:nf=-62,'), carro=('carro_429405', 3.0, 12.0, -21, ''), publico=('publico_757318', 1.0, 9.0, -22, ''), flash=('flash_232130', 0.55, 1.2, -16, ''), flash2=('obtur_516484', 6.9, 2.3, -19, ''), arromba=('arromba_389811', 0.36, 1.2, -8, ''), batida=('batida_773833', 0.2, 1.0, -7, ''),
+    servo=('servo_875419', 0.0, 1.05, -17, ''), falha=('neon_881763', 0.0, 1.35, -15, ''), apaga=('disjuntor_886834', 0.0, 2.2, -10, ''), esteira=('esteira_519027', 6.0, 22.0, -25, ''), vento=('vento_525292', 15.0, 29.0, -22, ''))
 def gravado(n):
     f, ini, d, pico, af = GRAVADO[n]; r = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(SOM / f'fs_{f}.mp3'), '-af', f'atrim={ini}:{ini + d},asetpts=PTS-STARTPTS,{af}afade=t=in:d=0.004,afade=t=out:st={d - 0.12}:d=0.12', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     x = np.frombuffer(r, np.float32).reshape(-1, 2).copy(); assert len(x) > 1000, n; print('  gravado %-8s %.2fs pico original %.1f dB' % (n, len(x) / SR, 20 * np.log10(np.abs(x).max()))); return x * db(pico) / np.abs(x).max()
@@ -33,13 +36,16 @@ for s in m['sons']:
     n = Path(s['arq']).stem
     if s['tipo'] == 'voz':
         x, gan = nivela(SOM / f'{n}.flac'); print('  voz %-9s ganho %+.1f dB' % (s['q'], gan)); x = sala(x, -19) if s['q'] != 'narrador' else x; poe(voz, x, s['t']); fala[int(s['t'] * 100):int((s['t'] + s['d']) * 100)] = 1
-    else: x = gravado(n) if n in GRAVADO else ler(SOM / f'{n}.mp3'); poe(efe, sala(x, -20) * s['vol'], s['t'])
+    else:
+        x = gravado(n) if n in GRAVADO else ler(SOM / f'{n}.mp3'); fim = m['marcas'][s['ate']] - s['t'] if 'ate' in s else 0
+        if fim and fim * SR < len(x): x = x[:int(fim * SR)]; q = int(0.25 * SR); x[-q:] *= np.linspace(1, 0, q)[:, None]
+        poe(efe, sala(x, -20) * s['vol'], s['t'])
 def volta(x, n):
     # música menor que a cena: recomeça por cima do próprio fim, em 1,5 s de cruzamento
     x = x[:np.flatnonzero(np.abs(x).max(1) > 0.004)[-1] + 1].astype(np.float64); c = int(1.5 * SR); y = x
     while len(y) < n: r = np.linspace(0, 1, c)[:, None]; y = np.concatenate([y[:-c], y[-c:] * np.sqrt(1 - r) + x[:c] * np.sqrt(r), x[c:]])
     return y[:n].copy()
-MAPA = dict(crime=('mus_alley', 0.0), rua=('mus_crypto', 0.0)); L = m['musicas'] + [dict(id='silencio', t=m['dur'], vol=0)]
+MAPA = dict(crime=('mus_alley', 0.0), rua=('mus_crypto', 0.0), **{k: (f'mus_{k}', 0.0) for k in 'hard disco espia lobby doca dames misterio complexo fim robo duelo piano'.split()}); L = m['musicas'] + [dict(id='silencio', t=m['dur'], vol=0)]
 for a, b in zip(L, L[1:]):
     if a['id'] == 'silencio': continue
     f, ini = MAPA[a['id']]; x = ler(SOM / f'{f}.mp3'); n = int((b['t'] - a['t']) * SR); y = volta(x[int(ini * SR):], n); y *= db(-23 - rms(y)) * a['vol']; fi, fo = int(0.03 * SR), int(0.25 * SR); y[:fi] *= np.linspace(0, 1, fi)[:, None]; y[-fo:] *= np.linspace(1, 0, fo)[:, None]; poe(mus, y, a['t'])

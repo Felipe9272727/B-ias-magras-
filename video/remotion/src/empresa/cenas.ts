@@ -1,16 +1,15 @@
 // A cena de teste: a Neon queimando as provas, a calçada de oito anos antes, as três rivais e a cidade. Câmera e gestos em função do tempo.
 import * as THREE from 'three';
 import {Camera, clamp, Clima, lerp, Marca, MARCAS, mix, onda, Palco, rnd, suave, vai, Vec} from './base';
+import {passa, poseChapa, voo} from './comum';
+import {montaFilme} from './filme';
 import {Calcada, cedula, ESPATULA, espatula, folha, LUGAR, maco, Sala} from './cenarios';
 import {Cidade} from './cidade';
-import {espelha, Exec, Pose} from './gente';
+import {Exec, Pose} from './gente';
 import {DUR, marca} from './tempo';
-const M = {frente: marca('fogo.frente'), pensa: marca('fogo.pensa'), some: marca('fogo.some'), volta: marca('fogo.volta'), rua: marca('calcada.ini'), nota: marca('calcada.nota'), regra: marca('regra.ini'), opus: marca('regra.opus'), astra: marca('regra.astra'), neon: marca('regra.neon'), cidade: marca('regra.cidade'), anos: marca('regra.anos'), segredo: marca('regra.segredo'), titulo: marca('regra.titulo')};
-/** uma viagem de câmera de a até b, com começo e fim macios, mas nunca parada */
-const voo = (t: number, a: number, b: number, c0: Camera, c1: Camera): Camera => { const u = clamp((t - a) / (b - a)), k = lerp(u, suave(u), 0.55); return {pos: mix(c0.pos, c1.pos, k), alvo: mix(c0.alvo, c1.alvo, k), fov: lerp(c0.fov, c1.fov, k), rola: lerp(c0.rola ?? 0, c1.rola ?? 0, k)}; };
+const FILME = marca('paz.ini'), M = {frente: marca('fogo.frente'), pensa: marca('fogo.pensa'), some: marca('fogo.some'), volta: marca('fogo.volta'), rua: marca('calcada.ini'), nota: marca('calcada.nota'), regra: marca('regra.ini'), opus: marca('regra.opus'), astra: marca('regra.astra'), neon: marca('regra.neon'), cidade: marca('regra.cidade'), anos: marca('regra.anos'), segredo: marca('regra.segredo'), titulo: marca('regra.titulo')};
 /** quando cada folha é solta em cima do fogo; a última vai junto com o maço inteiro */
 const QUEDA = [1.0, 3.6, 4.95, 6.25, 8.3, 9.6, 10.9], TODAS = [...QUEDA, M.some + 0.06];
-const passa = (t: number, a: number, b: number, c: number, d: number) => vai(t, a, b) * (1 - vai(t, c, d));
 /** a Neon na sala: a direita mostra a folha, solta, busca outra no maço da esquerda; no fim joga tudo */
 const poseFogo = (t: number): Pose => {
   const jogou = vai(t, M.some - 0.1, M.some + 0.26), porta = passa(t, M.frente + 0.55, M.frente + 0.95, M.frente + 2.0, M.frente + 2.5), lente = passa(t, 1.3, 1.65, 2.35, 2.7), pavor = vai(t, M.pensa - 0.3, M.pensa + 0.4), brava = vai(t, M.some - 0.45, M.some - 0.1); let busca = 0, abre = 0;
@@ -21,15 +20,11 @@ const poseFogo = (t: number): Pose => {
     D: [D[0] + onda(t * 9, 3) * treme, D[1] + onda(t * 1.3, 2) * 0.006, D[2] + onda(t * 10, 7) * treme], dD: mix(mix([0.22, 0.27, 0.93], [0.35, 0, 0.94], busca), [0.12, -0.25, 0.95], jogou), pD: mix([0, -0.95, 0.27], [0, -1, 0.05], busca), mD: 'pinca', fechaD: lerp(lerp(0.75, 0.34, abre), 0.12, jogou),
     olho: 1 + porta * 0.25 + pavor * 0.12 + lente * 0.1, triste: (0.45 + pavor * 0.4) * (1 - brava), raiva: brava * 0.9, olhaX: onda(t * 1.6, 4) * 0.45 * pavor * (1 - brava) - porta, olhaY: -0.55 * (1 - Math.max(pavor * (1 - brava), lente, porta))};
 };
-/** na chapa: a esquerda mexe a espátula, a direita segura a nota (a Astra faz tudo no espelho) */
-const poseChapa = (q: Marca, t: number, alto: number, extra: Partial<Pose>): Pose => {
-  const s = LUGAR[q], mx = onda(t * 1.9, s) * 0.03, mz = onda(t * 2.6, s + 4) * 0.035, W = mix([-0.17, 0.2, 0.34], [-0.23, 0.36, 0.36], alto), p: Pose = {x: s, z: -0.12, gira: 0, inclina: 0.05, E: [ESPATULA.W[0] + mx, ESPATULA.W[1], ESPATULA.W[2] + mz], dE: ESPATULA.d, pE: ESPATULA.p, mE: 'punho', fechaE: 0.95, D: [W[0], W[1] + onda(t * 1.5, s + 1) * 0.008, W[2]], dD: [0.12, 0.12, 0.98], pD: [0, 0.98, -0.12], mD: 'pinca', fechaD: 0.75, olho: 1};
-  return {...(q === 'astra' ? espelha(p) : p), ...extra};
-};
 export const monta = (p: Palco) => {
-  const sala = new Sala(), rua = new Calcada(), cid = new Cidade(), terno = {} as Record<Marca, Exec>, avental = {} as Record<Marca, Exec>; p.cena.add(sala.g, rua.g, cid.g); const topo = new THREE.DirectionalLight('#7f93ff', 0.9); topo.position.set(40, 80, 30); const ceu = new THREE.Group(); ceu.add(topo, new THREE.HemisphereLight('#3b4aa0', '#ff9a4a', 0.5)); p.cena.add(ceu);
-  for (const q of MARCAS) { terno[q] = new Exec(q); avental[q] = new Exec(q, true); sala.g.add(terno[q].raiz); rua.g.add(avental[q].raiz); const l = q === 'astra' ? -1 : 1, n = cedula(), esp = (v: Vec): Vec => [v[0] * l, v[1], v[2]]; n.position.set(l * 0.062, -0.029, 0); n.rotation.z = Math.PI - l * 0.07; avental[q].pega(l > 0 ? -1 : 1, n, 'pinca'); avental[q].prende(l, esp(ESPATULA.W), esp(ESPATULA.d), esp(ESPATULA.p), espatula(l)); }
+  const sala = new Sala(), rua = new Calcada(), cid = new Cidade(), terno = {} as Record<Marca, Exec>, avental = {} as Record<Marca, Exec>, notas = {} as Record<Marca, THREE.Object3D>; p.cena.add(sala.g, rua.g, cid.g); const topo = new THREE.DirectionalLight('#7f93ff', 0.9); topo.position.set(40, 80, 30); const ceu = new THREE.Group(); ceu.add(topo, new THREE.HemisphereLight('#3b4aa0', '#ff9a4a', 0.5)); p.cena.add(ceu);
+  for (const q of MARCAS) { terno[q] = new Exec(q); avental[q] = new Exec(q, true); p.cena.add(terno[q].raiz, avental[q].raiz); const l = q === 'astra' ? -1 : 1, n = cedula(), esp = (v: Vec): Vec => [v[0] * l, v[1], v[2]]; n.position.set(l * 0.062, -0.029, 0); n.rotation.z = Math.PI - l * 0.07; notas[q] = n; avental[q].pega(l > 0 ? -1 : 1, n, 'pinca'); avental[q].prende(l, esp(ESPATULA.W), esp(ESPATULA.d), esp(ESPATULA.p), espatula(l)); }
   const neon = terno.neon, naMao = folha(), monte = maco(), gancho = neon.pega(-1, naMao, 'pinca'), solta = TODAS.map(() => folha()), chuva = Array.from({length: 14}, (_, i) => folha(i % 2 ? 'RECIBOS' : 'CONTRATO', i % 2 ? 'POR FORA' : 'DA MERENDA')); naMao.position.y = -0.1385; neon.pega(1, monte, 'bandeja'); sala.g.add(...solta, ...chuva);
+  const filme = montaFilme({p, sala, rua, cid, ceu, terno, avental, notas, naMao, monte, fogoCena: (t) => fogoCena(t), soltas: [...solta, ...chuva]});
   // o vidro das cabeças reflete o ambiente com força própria
   p.cena.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshPhysicalMaterial) { m.envMap = p.cena.environment; m.envMapIntensity = 1.3; } });
   // de onde cada folha cai: a posição exata da mão no instante em que ela abre
@@ -75,8 +70,8 @@ export const monta = (p: Palco) => {
     return [{...cam, fov: cam.fov - 4.5 * olho, alvo: [cam.alvo[0], cam.alvo[1] + 0.07 * olho, cam.alvo[2]]}, {expo: 1.2, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.3}];
   };
   return (t0: number) => {
-    const t = Math.min(t0, DUR - 0.001); sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; let r: [Camera, Clima];
-    if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.segredo - 0.1) r = cidadeCena(t, false); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
+    const t = Math.min(t0, DUR - 0.001); sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; for (const q of MARCAS) { for (const e of [terno[q], avental[q]]) { e.raiz.visible = false; e.raiz.scale.setScalar(1); } notas[q].visible = true; } filme.esconde(); let r: [Camera, Clima];
+    if (t >= FILME) r = filme.cena(t); else if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.segredo - 0.1) r = cidadeCena(t, false); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
     p.desenha(r[0], r[1], t);
   };
 };
