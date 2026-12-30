@@ -6,6 +6,7 @@ import {montaFilme} from './filme';
 import {Calcada, cedula, ESPATULA, espatula, folha, LUGAR, maco, Sala} from './cenarios';
 import {Cidade} from './cidade';
 import {Exec, Pose} from './gente';
+import {ensaio} from './ensaio';
 import {DUR, marca} from './tempo';
 const FILME = marca('paz.ini'), M = {frente: marca('fogo.frente'), pensa: marca('fogo.pensa'), some: marca('fogo.some'), volta: marca('fogo.volta'), rua: marca('calcada.ini'), nota: marca('calcada.nota'), regra: marca('regra.ini'), opus: marca('regra.opus'), astra: marca('regra.astra'), neon: marca('regra.neon'), cidade: marca('regra.cidade'), anos: marca('regra.anos'), segredo: marca('regra.segredo'), titulo: marca('regra.titulo')};
 /** quando cada folha é solta em cima do fogo; a última vai junto com o maço inteiro */
@@ -64,12 +65,14 @@ export const monta = (p: Palco) => {
     const cam = voo(t, M.segredo, M.titulo, {pos: [-0.35, 1.5, 3.7], alvo: [0, 1.5, -0.5], fov: 38}, {pos: [0.25, 1.55, 3.05], alvo: [0, 1.52, -0.5], fov: 38}), olho = vai(t, M.segredo + 4.15, M.segredo + 4.42), para = passa(t, M.segredo + 2.5, M.segredo + 2.85, M.segredo + 4.15, M.segredo + 4.32), lente = vai(t, M.segredo + 4.17, M.segredo + 4.38);
     MARCAS.forEach((q, i) => {
       const e = terno[q], x = (i - 1) * 1.02, z = i === 1 ? -0.35 : -0.55, gira = -x * 0.1, reto = Math.atan2(cam.pos[0] - x, cam.pos[2] - z) - gira, lado = i === 0 ? 1 : i === 2 ? -1 : Math.sin((t - M.segredo - 2.5) * 3.6) > 0 ? 1 : -1; e.raiz.visible = true;
-      const corpo: Partial<Pose> = i === 0 ? {E: [0.07, 0.02, -0.18], D: [-0.07, 0, -0.19], dE: [-0.5, -0.8, -0.1], dD: [0.5, -0.8, -0.1], pE: [0, 0, 1], pD: [0, 0, 1]} : i === 1 ? {E: [0.078, 0.13, 0.235], D: [-0.078, 0.13, 0.235], dE: [-0.42, 0.62, 0.66], dD: [0.42, 0.62, 0.66], pE: [-0.9, -0.3, -0.2], pD: [0.9, -0.3, -0.2], fechaE: 0.1, fechaD: 0.1} : {E: [0.245, 0.07, 0.02], dE: [-0.45, -0.6, 0.6], pE: [-0.8, 0.2, -0.4], fechaE: 0.6, D: [-0.25, -0.03, 0.09], fechaD: 0.45, palmaD: -1.4};
+      const corpo: Partial<Pose> = i === 0 ? {E: [0.07, 0.02, -0.18], D: [-0.07, 0, -0.19], dE: [-0.5, -0.8, -0.1], dD: [0.5, -0.8, -0.1], pE: [0, 0, 1], pD: [0, 0, 1]} : i === 1 ? {E: [0.078, 0.13, 0.235], D: [-0.078, 0.13, 0.235], dE: [-0.42, 0.62, 0.66], dD: [0.42, 0.62, 0.66], pE: [-0.9, -0.3, -0.2], pD: [0.9, -0.3, -0.2], fechaE: 0.1, fechaD: 0.1} : {E: [0.245, 0.07, 0.02], dE: [-0.45, -0.6, 0.6], pE: [-0.8, 0.2, -0.4], fechaE: 0.6, D: [-0.25, -0.03, 0.09], fechaD: 0.45};
       e.aplica({E: [0.25, -0.03, 0.09], D: [-0.25, -0.03, 0.09], ...corpo, x, z, gira, torce: para * lado * 0.05, cabY: para * lado * 0.13 + lente * reto, cabX: 0.03 - lente * 0.02, cabZ: lente * (i - 1) * -0.07, olhaX: para * lado * 1.15, olho: 1 - para * 0.45 + lente * 0.12, sorri: 0.8 + lente * 0.2, raiva: para * 0.5 + lente * 0.35}, t);
     });
     return [{...cam, fov: cam.fov - 4.5 * olho, alvo: [cam.alvo[0], cam.alvo[1] + 0.07 * olho, cam.alvo[2]]}, {expo: 1.2, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.3}];
   };
+  let prova: ReturnType<typeof ensaio> | null = null;
   return (t0: number) => {
+    if (t0 >= 10000) { p.cena.children.forEach((o) => { o.visible = false; }); prova ??= ensaio(p); const [c, k] = prova(Math.floor(t0 - 10000)); p.desenha(c, k, 1); return; }
     const t = Math.min(t0, DUR - 0.001); sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; for (const q of MARCAS) { for (const e of [terno[q], avental[q]]) { e.raiz.visible = false; e.raiz.scale.setScalar(1); } notas[q].visible = true; } filme.esconde(); let r: [Camera, Clima];
     if (t >= FILME) r = filme.cena(t); else if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.segredo - 0.1) r = cidadeCena(t, false); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
     p.desenha(r[0], r[1], t);
