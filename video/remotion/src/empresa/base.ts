@@ -36,11 +36,11 @@ export const cil = (a: number, b: number, h: number, n = 28) => new THREE.Cylind
 /** textura desenhada em canvas */
 export const pinta = (l: number, a: number, f: (c: CanvasRenderingContext2D) => void, repete = false) => { const cv = document.createElement('canvas'); cv.width = l; cv.height = a; f(cv.getContext('2d')!); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (repete) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 export type Camera = {pos: Vec; alvo: Vec; fov: number; rola?: number};
-export type Clima = {expo?: number; brilho?: number; neblina?: string; dens?: number; treme?: number; glitch?: number; env?: number};
-const LENTE = {uniforms: {tDiffuse: {value: null}, t: {value: 0}, glitch: {value: 0}}, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float t, glitch; varying vec2 u; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+export type Clima = {expo?: number; brilho?: number; neblina?: string; dens?: number; treme?: number; glitch?: number; env?: number; /* 0 a 1: cor lavada, para lembrança e quadro parado */ cinza?: number};
+const LENTE = {uniforms: {tDiffuse: {value: null}, t: {value: 0}, glitch: {value: 0}, cinza: {value: 0}}, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float t, glitch, cinza; varying vec2 u; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
   void main(){ vec2 p = u; float l = floor(u.y * 46.0); float d = (h(vec2(l, floor(t * 24.0))) - 0.5) * 0.13 * glitch * step(0.45, h(vec2(l * 1.7, floor(t * 18.0)))); p.x += d; vec2 c = p - 0.5; float a = 0.0011 + 0.011 * glitch;
-  vec3 k = vec3(texture2D(tDiffuse, p + c * a * 2.0).r, texture2D(tDiffuse, p).g, texture2D(tDiffuse, p - c * a * 2.0).b); float v = dot(c, c); k *= 1.0 - 0.62 * smoothstep(0.12, 0.62, v); k += (h(u * 913.0 + fract(t) * 7.0) - 0.5) * 0.018; k *= 1.0 - glitch * 0.16 * step(0.5, fract(u.y * 180.0)); gl_FragColor = vec4(k, 1.0); }`};
+  vec3 k = vec3(texture2D(tDiffuse, p + c * a * 2.0).r, texture2D(tDiffuse, p).g, texture2D(tDiffuse, p - c * a * 2.0).b); float v = dot(c, c); k = mix(k, vec3(dot(k, vec3(0.3, 0.59, 0.11))) * vec3(1.06, 1.0, 0.9), cinza); k *= 1.0 - (0.62 + 0.3 * cinza) * smoothstep(0.12, 0.62, v); k += (h(u * 913.0 + fract(t) * 7.0) - 0.5) * 0.018; k *= 1.0 - glitch * 0.16 * step(0.5, fract(u.y * 180.0)); gl_FragColor = vec4(k, 1.0); }`};
 /** corta o reflexo que passa muito do branco: sem isso um único ponto do vidro vira um bloco de luz */
 const TETO = {uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(clamp(c.rgb, vec3(0.0), vec3(8.0)), c.a); }'};
 export class Palco {
@@ -52,6 +52,6 @@ export class Palco {
   }
   desenha(c: Camera, k: Clima, t: number) {
     const s = (k.treme ?? 0) * 0.02, m = 0.004; this.cam.position.set(c.pos[0] + onda(t * 1.1, 1) * m + onda(t * 9, 4) * s, c.pos[1] + onda(t * 1.1, 2) * m + onda(t * 9, 5) * s, c.pos[2]); this.cam.up.set(0, 1, 0); this.cam.lookAt(c.alvo[0] + onda(t, 3) * m, c.alvo[1] + onda(t, 6) * m, c.alvo[2]); this.cam.rotateZ(c.rola ?? 0); this.cam.fov = c.fov; this.cam.updateProjectionMatrix();
-    this.r.toneMappingExposure = k.expo ?? 1; this.bloom.strength = k.brilho ?? 0.55; this.nevoa.color.set(k.neblina ?? '#060816'); (this.cena.background as THREE.Color).set(k.neblina ?? '#060816'); this.nevoa.density = k.dens ?? 0.02; this.cena.environmentIntensity = k.env ?? 0.12; this.lente.uniforms.t.value = t % 60; this.lente.uniforms.glitch.value = k.glitch ?? 0; this.comp.render(0);
+    this.r.toneMappingExposure = k.expo ?? 1; this.bloom.strength = k.brilho ?? 0.55; this.nevoa.color.set(k.neblina ?? '#060816'); (this.cena.background as THREE.Color).set(k.neblina ?? '#060816'); this.nevoa.density = k.dens ?? 0.02; this.cena.environmentIntensity = k.env ?? 0.12; this.lente.uniforms.t.value = t % 60; this.lente.uniforms.glitch.value = k.glitch ?? 0; this.lente.uniforms.cinza.value = k.cinza ?? 0; this.comp.render(0);
   }
 }

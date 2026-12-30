@@ -8,7 +8,7 @@ import {Cidade} from './cidade';
 import {Exec, Pose} from './gente';
 import {ensaio} from './ensaio';
 import {DUR, marca} from './tempo';
-const FILME = marca('paz.ini'), M = {frente: marca('fogo.frente'), pensa: marca('fogo.pensa'), some: marca('fogo.some'), volta: marca('fogo.volta'), rua: marca('calcada.ini'), nota: marca('calcada.nota'), regra: marca('regra.ini'), opus: marca('regra.opus'), astra: marca('regra.astra'), neon: marca('regra.neon'), cidade: marca('regra.cidade'), anos: marca('regra.anos'), segredo: marca('regra.segredo'), titulo: marca('regra.titulo')};
+const FILME = marca('paz.ini'), M = {frente: marca('fogo.frente'), pensa: marca('fogo.pensa'), some: marca('fogo.some'), volta: marca('fogo.volta'), rua: marca('calcada.ini'), nota: marca('calcada.nota'), regra: marca('regra.ini'), opus: marca('regra.opus'), astra: marca('regra.astra'), neon: marca('regra.neon'), cidade: marca('regra.cidade'), anos: marca('regra.anos'), decide: marca('regra.decide'), segredo: marca('regra.segredo'), titulo: marca('regra.titulo')};
 /** quando cada folha é solta em cima do fogo; a última vai junto com o maço inteiro */
 const QUEDA = [1.0, 3.6, 4.95, 6.25, 8.3, 9.6, 10.9], TODAS = [...QUEDA, M.some + 0.06];
 /** a Neon na sala: a direita mostra a folha, solta, busca outra no maço da esquerda; no fim joga tudo */
@@ -56,8 +56,8 @@ export const monta = (p: Palco) => {
     const q: Marca = t < M.astra - 0.12 ? 'opus' : t < M.neon - 0.12 ? 'astra' : 'neon', x = LUGAR[q], s = q === 'astra' ? -1 : 1, a = M[q] - 0.12; return [voo(t, a, a + 2.4, {pos: [x + s * 0.8, 1.5, 2.75], alvo: [x - s * 0.17, 1.47, 0], fov: 30}, {pos: [x + s * 0.55, 1.55, 2.45], alvo: [x - s * 0.17, 1.49, 0], fov: 30}), cl];
   };
   const cidadeCena = (t: number, fim: boolean): [Camera, Clima] => {
-    ceu.visible = true; cid.g.visible = true; cid.g.position.set(0, 0, 0); const n = fim ? 16 : 1 + 15 * clamp((t - M.cidade - 0.6) / (M.segredo - M.cidade - 1.4)) ** 1.35; cid.aplica(t, {opus: n, astra: n, neon: n});
-    const k = fim ? 1 : suave((t - M.cidade) / 7.8), u = fim ? 1.05 + (t - M.titulo) * 0.035 : (t - M.cidade) * 0.075, r = fim ? 116 + (t - M.titulo) * 4 : lerp(66, 108, k), y = fim ? 72 + (t - M.titulo) * 3 : lerp(47, 68, k); return [{pos: [Math.sin(u + 0.5) * r, y, Math.cos(u + 0.5) * r], alvo: [0, fim ? 14 : lerp(12, 10, k), 0], fov: 38}, {expo: 1.25, brilho: 0.6, dens: 0.0042, neblina: '#0a0d24', env: 0.35}];
+    ceu.visible = true; cid.g.visible = true; cid.g.position.set(0, 0, 0); const n = fim ? 16 : 1 + 15 * clamp((t - M.cidade - 0.5) / (M.decide - M.cidade - 0.9)) ** 1.35; cid.aplica(t, {opus: n, astra: n, neon: n});
+    const k = fim ? 1 : suave((t - M.cidade) / 5.4), u = fim ? 1.05 + (t - M.titulo) * 0.035 : (t - M.cidade) * 0.09, r = fim ? 116 + (t - M.titulo) * 4 : lerp(66, 108, k), y = fim ? 72 + (t - M.titulo) * 3 : lerp(47, 68, k); return [{pos: [Math.sin(u + 0.5) * r, y, Math.cos(u + 0.5) * r], alvo: [0, fim ? 14 : lerp(12, 10, k), 0], fov: 38}, {expo: 1.25, brilho: 0.6, dens: 0.0042, neblina: '#0a0d24', env: 0.35}];
   };
   // três pensamentos de uma vez: as rivais se medem de canto de olho e, no "você vê", as três encaram a lente
   const segredoCena = (t: number): [Camera, Clima] => {
@@ -73,8 +73,8 @@ export const monta = (p: Palco) => {
   let prova: ReturnType<typeof ensaio> | null = null;
   return (t0: number) => {
     if (t0 >= 10000) { p.cena.children.forEach((o) => { o.visible = false; }); prova ??= ensaio(p); const [c, k] = prova(Math.floor(t0 - 10000)); p.desenha(c, k, 1); return; }
-    const t = Math.min(t0, DUR - 0.001); sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; for (const q of MARCAS) { for (const e of [terno[q], avental[q]]) { e.raiz.visible = false; e.raiz.scale.setScalar(1); } notas[q].visible = true; } filme.esconde(); let r: [Camera, Clima];
-    if (t >= FILME) r = filme.cena(t); else if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.segredo - 0.1) r = cidadeCena(t, false); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
+    const t = Math.min(t0, DUR - 0.001), palcoEnsaio = p.cena.getObjectByName('ensaio'); if (palcoEnsaio) palcoEnsaio.visible = false; sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; for (const q of MARCAS) { for (const e of [terno[q], avental[q]]) { e.raiz.visible = false; e.raiz.scale.setScalar(1); } notas[q].visible = true; } filme.esconde(); let r: [Camera, Clima];
+    if (t >= FILME) r = filme.cena(t); else if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.decide - 0.1) r = cidadeCena(t, false); else if (t < M.segredo - 0.1) r = filme.cena(t); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
     p.desenha(r[0], r[1], t);
   };
 };

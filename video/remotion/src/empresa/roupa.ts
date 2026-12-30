@@ -72,7 +72,7 @@ export const aventalDe = (M: Modelo) => {
 /** o corpo que fica por baixo do avental encolhe um pouco: a calça nunca fura o pano quando a perna se mexe */
 export const porBaixo = (M: Modelo) => {
   const pronto = PANOS.get('baixo' + M.id); if (pronto) return pronto; const m = mede(M), e = m.e, g = M.pecas.find((p) => p.tipo === 'corpo')!.geo, r = new THREE.BufferGeometry(), P = new Float32Array(m.pos.length * 3);
-  m.pos.forEach((p, i) => { const a = Math.abs(Math.atan2(p.x, p.z - m.cz)), k = (m.braco[i] > 0.2 ? 0 : 1) * macio(a, 2.4, 1.8) * macio(p.y, 0.54 * e, 0.64 * e) * macio(p.y, 1.29 * e, 1.19 * e) * lerp(0.013, 0.036, macio(p.y, 1.08 * e, 0.92 * e)), n = m.nor[i]; P[i * 3] = p.x - n.x * k; P[i * 3 + 1] = p.y - n.y * k; P[i * 3 + 2] = p.z - n.z * k; });
+  m.pos.forEach((p, i) => { const a = Math.abs(Math.atan2(p.x, p.z - m.cz)), k = (m.braco[i] > 0.2 ? 0 : 1) * macio(a, 2.4, 1.8) * macio(p.y, 0.54 * e, 0.64 * e) * macio(p.y, 1.29 * e, 1.19 * e) * lerp(0.013, 0.036, macio(p.y, 1.08 * e, 0.92 * e)), n = m.nor[i], h = Math.max(1e-4, Math.hypot(n.x, n.z)), R = Math.max(1e-4, Math.hypot(p.x, p.z - m.cz)), w = macio(h, 0.35, 0.85); P[i * 3] = p.x - lerp(p.x / R, n.x / h, w) * k; P[i * 3 + 1] = p.y; P[i * 3 + 2] = p.z - lerp((p.z - m.cz) / R, n.z / h, w) * k; });
   for (const n in g.attributes) r.setAttribute(n, n === 'position' ? new THREE.BufferAttribute(P, 3) : g.attributes[n]); r.setIndex(g.index); PANOS.set('baixo' + M.id, r); return r;
 };
 /** o desenho de cada marca: formas nossas, nada de logotipo */
