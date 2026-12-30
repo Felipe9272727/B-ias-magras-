@@ -1,6 +1,6 @@
 // Peças das telas: emblemas, fontes, mola e as palavras de cada fala no tempo certo.
 import React from 'react';
-import {COR, Marca} from './base';
+import {clamp, COR, lerp, Marca, suave} from './base';
 import {Fala} from './tempo';
 export const POP = 'Poppins, sans-serif', MONO = 'JetBrains Mono, monospace';
 export const mola = (s: number, d = 0.4) => { const u = s / d; return u <= 0 ? 0 : u >= 1.5 ? 1 : 1 - Math.exp(-5.8 * u) * Math.cos(u * 9); };
@@ -9,3 +9,10 @@ export const Olho: React.FC<{s: number; cor: string}> = ({s, cor}) => <svg width
 /* a voz precisa ler "iá" com acento; na tela é IA */ const naTela = (w: string) => w.replace(/^iás/i, 'IAs').replace(/^iá/i, 'IA');
 export const FRACA = new Set(['e', 'o', 'a', 'os', 'as', 'um', 'uma', 'de', 'da', 'do', 'das', 'dos', 'em', 'na', 'no', 'pra', 'pro', 'que', 'com', 'se', 'só', 'eu', 'ela']);
 export const palavras = (f: Fala) => { const P = f.tx.split(' ').map(naTela); return P.map((w, i) => ({w, t: f.t + (f.pal?.[i] ?? (f.d * i) / P.length)})); };
+// ---------- números e textos grandes
+export const SOMBRA = '0 0 22px rgba(0,0,0,.8), 0 6px 0 rgba(0,0,0,.5)', OURO = '#ffe27a', RUIM = '#ff4b4b', BOM = '#58e07a';
+export const grana = (v: number) => (v < 1000 ? `R$ ${Math.round(v)}` : v < 1e6 ? `R$ ${Math.round(v / 1000)} MIL` : `R$ ${(v / 1e6).toFixed(1).replace('.', ',')} MI`), cheio = (v: number) => 'R$ ' + Math.round(v).toString().replace(/\B(?=(\d{3})+$)/g, '.');
+/** bloco que entra com um pulo e sai antes do corte; fica sobre uma sombra macia para o texto ler em qualquer fundo */
+export const Bloco: React.FC<{s: number; d: number; x: number; y: number; dir?: boolean; c?: boolean; /* sem a sombra macia atrás */ nu?: boolean; children: React.ReactNode}> = ({s, d, x, y, dir, c, nu, children}) => { if (s < 0 || s > d) return null; const k = mola(s, 0.42); return <div style={{position: 'absolute', [dir ? 'right' : 'left']: x, top: y, textAlign: c ? 'center' : dir ? 'right' : 'left', opacity: Math.min(clamp(s / 0.09), clamp((d - s) / 0.18)), transform: `${c ? 'translateX(-50%) ' : ''}scale(${lerp(1.45, 1, k)})`, transformOrigin: c ? '50% 40%' : dir ? '100% 40%' : '0% 40%'}}>{nu ? null : <div style={{position: 'absolute', inset: '-60px -130px', zIndex: -1, background: 'radial-gradient(closest-side, rgba(4,5,12,.66), rgba(4,5,12,.44) 52%, rgba(4,5,12,0))'}} />}{children}</div>; };
+export const G: React.FC<{tx: string; cor?: string; tam?: number}> = ({tx, cor = OURO, tam = 150}) => <div style={{font: `900 ${tam}px/${Math.round(tam * 1.02)}px ${POP}`, letterSpacing: -tam * 0.025, color: cor, whiteSpace: 'nowrap', textShadow: `0 0 44px ${cor}77, 0 0 5px rgba(0,0,0,.6), 0 10px 26px #000`}}>{tx}</div>, L: React.FC<{tx: string; tam?: number; cor?: string}> = ({tx, tam = 46, cor = '#fff'}) => <div style={{font: `800 ${tam}px/${Math.round(tam * 1.25)}px ${POP}`, letterSpacing: 2, color: cor, whiteSpace: 'nowrap', textShadow: SOMBRA}}>{tx}</div>;
+export const conta = (t: number, a: number, d: number, de: number, ate: number) => lerp(de, ate, suave((t - a) / d));
