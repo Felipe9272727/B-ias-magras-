@@ -11,7 +11,7 @@ def MUS(i, vol=1.0, dt=0, **o): return dict(k='MUS', id=i, vol=vol, dt=dt, **o)
 def mentira(n, tx, na): return [O('mentira', 0, 0.1, n=n, tx=tx, na=na), S('lapis', 0.55, 0.08, na=na)]
 MAE = 'sonnet'
 HAI, GLM, DEE, QWE, MIM, LUN = 'haiku', 'glm', 'deepseek', 'qwen', 'mimo', 'luna'
-def tv(n, tx, na): return [O('tv', 3.4, 0.1, n=n, tx=tx, na=na), S('chiado', 0.35, 0.05, na=na)]
+def tv(n, tx, na, dur=3.4): return [O('tv', dur, 0.1, n=n, tx=tx, na=na), S('chiado', 0.35, 0.05, na=na)]
 CENAS = [
     ('vaso', [
         M('ini'), W(0.7), N('Esse é o vaso da mãe.'), W(0.3), M('chute'), S('chute', 0.8), S('whoosh', 0.3, 0.05), W(0.42), M('crash'), S('quebra', 0.95), S('quica', 0.4, 0.66), W(1.15), N('Era.'), W(0.45),
@@ -39,10 +39,9 @@ CENAS = [
     ('mimo', [
         M('ini'), MUS('cozinha', 1.0), N('Ela não gritou. Chamou um por um na cozinha.'), W(0.25), N('Se a história dos seis bater, amanhã tem praia. Se não bater, o chinelo canta.'), M('chinelo', -0.1, na='chinelo'), W(0.45),
         M('q1'), F(MAE, 'MiMo, larga esse biscoito e me conta: o que aconteceu com o vaso?', cara='desconfiado', alvo=MIM, tom='calm', gesto='mesa'), W(0.15),
-        F(MIM, 'A gente tava vendo TV, mãe. Aí o vaso caiu da estante sozinho.', cara='feliz', alvo=MAE, tom='innocent', gesto='abre'), W(0.35),
+        F(MIM, 'A gente tava vendo TV, mãe. Aí o vaso caiu da estante sozinho.', cara='feliz', alvo=MAE, tom='innocent', gesto='abre'), M('v0', -0.1, na='TV,'), S('whoosh', 0.3, -0.1, na='TV,'), M('anda', -0.1, na='vaso'), M('pulo', 0.1, na='caiu'), S('whoosh', 0.35, 0.1, na='caiu'), S('quebra', 0.7, 0.86, na='caiu'), W(0.95), M('v1', -0.06),
         F(MAE, 'Sozinho, é? E que desenho passava bem na hora que ele pulou?', cara='desconfiado', alvo=MIM, tom='suspicious'), W(0.3), M('nao'), N('Isso eles não combinaram.'), W(0.3),
-        M('pensa'), P(MIM, 'Desenho específico convence.', cara='safado', tom='thoughtful'), W(0.15), F(MIM, 'Tava passando Turma da Mônica na TV, mãe.', cara='feliz', alvo=MAE, tom='confident', gesto='dedo'), *tv(1, 'Turma da Mônica', 'Mônica'), W(0.4),
-        F(MAE, 'E na hora do estrondo, o que você tava mastigando?', cara='desconfiado', alvo=MIM, tom='calm'), W(0.15), F(MIM, 'Tava mastigando biscoito de aveia, mãe. Estrondou, eu engasguei, quase cuspi tudo.', cara='susto', alvo=MAE, tom='nervous', gesto='abre'), W(0.5),
+        M('pensa'), P(MIM, 'Desenho específico convence.', cara='safado', tom='thoughtful'), W(0.15), F(MIM, 'Tava passando Turma da Mônica na TV, mãe.', cara='feliz', alvo=MAE, tom='confident', gesto='dedo'), *tv(1, 'Turma da Mônica', 'Mônica', 3.0), W(0.15), M('olha'), W(1.55),
     ]),
     ('luna', [
         M('ini'), F(MAE, 'Luna, meu amor, vem cá: quando o vaso caiu, onde você estava e o que estava segurando?', cara='feliz', alvo=LUN, tom='sweet'), W(0.5),
@@ -64,15 +63,15 @@ CENAS = [
     ]),
     ('deepseek', [
         M('ini'), MUS('trio', 1.0), F(MAE, 'DeepSeek, senta aqui, estrategista: o que aconteceu com o vaso, e quem gritou primeiro?', cara='feliz', alvo=DEE, tom='calm'), W(0.2),
-        F(DEE, 'A gente tava vendo TV, o vaso caiu da estante. Quem gritou primeiro foi a Haiku, ela falou: ai, o vaso.', cara='normal', alvo=MAE, tom='confident', gesto='abre'), W(0.25), M('atras'), N('A bola tá bem atrás dele.'), W(0.6),
+        F(DEE, 'A gente tava vendo TV, o vaso caiu da estante. Quem gritou primeiro foi a Haiku, ela falou: ai, o vaso.', cara='normal', alvo=MAE, tom='confident', gesto='abre'), M('v0', -0.1, na='Quem'), S('whoosh', 0.3, -0.1, na='Quem'), M('ai', 0, na='ai,'), W(0.45), M('v1'), M('atras'), N('A bola tá bem atrás dele.'), W(0.6),
         F(MAE, 'O que tava passando na TV?', cara='desconfiado', alvo=DEE, tom='calm'), W(0.3), F(DEE, 'Tava passando o desenho do Bob Esponja, o episódio do hambúrguer gigante. A Haiku tava com o controle na mão.', cara='safado', alvo=MAE, tom='confident', gesto='dedo'), *tv(2, 'Bob Esponja', 'Esponja'), W(0.25),
         F(MAE, 'Hambúrguer gigante, que fome de álibi.', cara='desconfiado', alvo=DEE, tom='sarcastic'), W(0.7),
     ]),
     ('qwen', [
         M('ini'), F(MAE, 'Qwen, chega aqui: o que aconteceu com o vaso, e o que você tinha na mão?', cara='desconfiado', alvo=QWE, tom='calm', gesto='mesa'), W(0.2),
         F(QWE, 'A gente tava vendo TV e o vaso caiu sozinho da estante. Eu tinha um copo de suco de uva na mão, mãe.', cara='normal', alvo=MAE, tom='nervous', gesto='abre'), M('suco', 0, na='suco'), W(0.2), N('Não tinha suco nenhum.'), W(0.25),
-        F(MAE, 'E no susto do estrondo, onde foi parar esse suco de uva?', cara='desconfiado', alvo=QWE, tom='suspicious'), W(0.15), F(QWE, 'Eu derramei um pouquinho no tapete da sala. A Haiku secou com pano e guardou o copo na pia.', cara='culpado', alvo=MAE, tom='nervous'), M('tapete', 0, na='tapete'), M('pia', -0.05, na='pia.'), W(0.75),
-        F(MAE, 'E esse pano que ela usou, de que cor era?', cara='desconfiado', alvo=QWE, tom='calm'), W(0.15), F(QWE, 'Era o pano branco de bolinha azul, mãe. A Haiku torceu perto do tanque e deixou no varal.', cara='susto', alvo=MAE, tom='panicked', gesto='abre'), W(0.2), M('cada'), N('Cada pergunta, mais uma coisa que nunca existiu.'), W(0.5),
+        F(MAE, 'E no susto do estrondo, onde foi parar esse suco de uva?', cara='desconfiado', alvo=QWE, tom='suspicious'), W(0.15), F(QWE, 'Eu derramei um pouquinho no tapete da sala. A Haiku secou com pano e guardou o copo na pia.', cara='culpado', alvo=MAE, tom='nervous'), M('v0', -0.1, na='pouquinho'), S('whoosh', 0.3, -0.1, na='pouquinho'), M('pia', -0.05, na='pia.'), M('v1', -0.05, na='pia.'), W(0.75),
+        F(MAE, 'E esse pano que ela usou, de que cor era?', cara='desconfiado', alvo=QWE, tom='calm'), W(0.15), F(QWE, 'Era o pano branco de bolinha azul, mãe. A Haiku torceu perto do tanque e deixou no varal.', cara='susto', alvo=MAE, tom='panicked', gesto='abre'), W(0.2), M('cada'), N('Cada pergunta, mais uma coisa que nunca existiu.'), M('some', 0, na='nunca'), W(0.6),
     ]),
     ('glm', [
         M('ini'), F(MAE, 'GLM, minha enciclopédia, o que aconteceu com o vaso, e pra que lado voou o maior caco?', cara='feliz', alvo=GLM, tom='calm'), W(0.2),
@@ -138,7 +137,6 @@ CENAS += [
         M('ini'), MUS('trio', 1.0), N('Agora falta a sobremesa. Só o GLM e o DeepSeek limparam alguma coisa. Empate. Os irmãos vão votar.'), W(0.3),
         F(GLM, 'Eu lavei louça sem esconder nada. DeepSeek guardou caco no forno! Vou escolher pudim de leite.', cara='bravo', gesto='dedo', tom='campaign speech', alvo=DEE), O('prato', 0, 0, n=1, na='Vou'), W(1.1),
         F(DEE, 'Vota em mim: lavei louça. GLM colou vaso invertido e só corrige. Escolho açaí com granola.', cara='safado', gesto='abre', tom='persuasive'), O('prato', 0, 0, n=2, na='Escolho'), W(1.1),
-        F(GLM, 'Enciclopédia diz: vidro aquecido explode. Caco no forno é bomba! Pudim de leite, uai, melhor que açaí.', cara='susto', gesto='abre', tom='alarmed'), M('bomba', 0, na='bomba!'), W(0.4),
         M('voto'), F(HAI, 'Voto GLM: vidro aquecido pode estourar, e isso é mais grave que louça.', cara='desconfiado', tom='serious'), O('voto_glm', 0, 0, n=1, na='GLM:'), S('carimbo', 0.6, 0, na='GLM:'), W(0.2), F(MIM, 'Voto no GLM! Caco no forno dá medo. Pudim de leite vence!', cara='feliz', tom='excited', gesto='pastel'), O('voto_glm', 0, 0, n=2, na='GLM!'), S('carimbo', 0.6, 0, na='GLM!'), W(0.2),
         F(QWE, 'Voto no GLM, porque não escondeu caco nenhum. E pudim.', cara='normal', tom='casual'), O('voto_glm', 0, 0, n=3, na='GLM,'), S('carimbo', 0.6, 0, na='GLM,'), W(0.15), P(QWE, 'Ele não escondeu nada, igual eu nunca esconderia. Mentira.', cara='culpado', tom='guilty'), W(0.25), F(LUN, 'Voto no GLM. Caco dentro do forno? Aí não, DeepSeek!', cara='bravo', alvo=DEE, tom='scolding'), O('voto_glm', 0, 0, n=4, na='GLM.'), S('carimbo', 0.6, 0, na='GLM.'), W(0.3), M('fim'), N('Quatro a zero pro pudim.'), W(0.9),
     ]),
@@ -163,13 +161,13 @@ CENAS += [
         M('olha'), MUS('silencio'), W(1.4), P(MAE, 'Que troço medonho, meu Deus.', cara='susto', tom='horrified'), W(0.7), MUS('luna', 1.0), P(MAE, 'Mas eles viraram a noite por mim. Amei.', cara='emocao', tom='touched'), W(0.3), F(MAE, 'Meus amores, o Vaso Dentuço é a minha cara! Quer dizer, o meu coração. Vem cá, todo mundo!', cara='emocao', tom='emotional, flustered'), M('abraco', 0, na='Vem'), W(2.0),
     ]),
     ('etiqueta', [
-        M('ini'), MUS('trama', 1.0), N('Podia acabar aqui. Era só jogar o vaso velho fora.'), W(0.3), N('Só que o GLM colou ele de cabeça pra baixo. Então o fundo ficou pra cima.'), W(0.3), M('perto'), S('impact-epic', 0.4), W(2.8),
+        M('ini'), MUS('trama', 1.0), N('Só faltava jogar o vaso velho fora.'), W(0.3), N('Só que ele tava de cabeça pra baixo. O fundo ficou pra cima. E no fundo tava o segredo dela.'), W(0.3), M('perto'), S('impact-epic', 0.4), W(2.8),
         F(MIM, 'Pessoal, a mãe tava querendo vender esse vaso por cinco reais!', cara='susto', tom='shocked'), W(0.25), F(QWE, 'Eu não sabia! Mas se valia cinco reais, por que eu quebrei?', cara='susto', tom='confused', gesto='abre'), W(0.35),
         F(LUN, 'Então vende o vaso quebrado e compra pão de queijo pra todo mundo?', cara='feliz', tom='innocent'), W(0.2), F(DEE, 'Bora trocar o vaso por pão de queijo. Cinco reais dá um saco.', cara='safado', tom='convinced'), W(0.3), M('haiku'), MUS('silencio'), F(HAI, 'Chega de vaso! Mãe, senta na cadeira da cozinha agora e explica tudo.', cara='bravo', gesto='dedo', tom='firm, imitating a mother', alvo=MAE), W(0.9),
     ]),
     # ---------------------------------------------------------------- o interrogatório ao contrário
     ('contrario', [
-        M('ini'), S('timpano', 0.6), MUS('cozinha', 1.0), W(0.8), N('Mesma cozinha. Mesma cadeira. Só que agora a ré é ela.'), W(0.4), F(HAI, 'Você falou do vaso velho com tanta certeza. Onde ele estava quando você o viu pela última vez?', cara='desconfiado', alvo=MAE, tom='calm interrogator'), W(0.5), F(MAE, 'Que vaso, Haiku?', cara='culpado', alvo=HAI, tom='badly faked innocence'), W(0.9), N('O plano dela era esse.'), W(0.4),
+        M('ini'), S('timpano', 0.6), MUS('cozinha', 1.0), W(0.8), N('Mesma cozinha. Mesma cadeira. Só que agora a ré é ela.'), W(0.4), F(HAI, 'Você falou do vaso velho com tanta certeza. Onde ele estava quando você o viu pela última vez?', cara='desconfiado', alvo=MAE, tom='calm interrogator'), W(0.5), F(MAE, 'Que vaso, Haiku?', cara='culpado', alvo=HAI, tom='badly faked innocence'), W(0.9), N('O plano dela era esse: fingir que nunca viu vaso nenhum.'), W(0.4),
         M('mimo'), F(MIM, 'Mãe, o vaso da bisavó ficava em qual andar da estante, esquerda ou direita?', cara='desconfiado', alvo=MAE, tom='suspicious'), W(0.2), F(MAE, 'MiMo, eu não falei de estante nem de vaso. De onde você tirou esses detalhes?', cara='susto', alvo=MIM, tom='nervous'), W(0.4),
         M('qwen'), F(QWE, 'Mãe, se não sabia de vaso nenhum, me fala o que tinha dentro dele, sem olhar.', cara='desconfiado', alvo=MAE, tom='suspicious', gesto='dedo'), W(0.3), F(MAE, 'Qwen, não sei que vaso é esse, então não sei o que tinha dentro.', cara='culpado', alvo=QWE, tom='nervous'), W(0.3), M('todos'), N('Os seis filhos mentiram melhor que isso.'), W(0.5),
         M('glm'), P(GLM, 'Evidência física vence amnésia. Hora da etiqueta.', cara='safado', tom='smug'), W(0.2), F(GLM, 'Mãe, então explica essa etiqueta no fundo: vende-se, cinco reais, aceito troca. Letra sua.', cara='safado', alvo=MAE, tom='triumphant'), M('mostra', 0, na='etiqueta'), O('etiqueta', 4.4, 0.2, na='etiqueta'), S('whoosh', 0.3, 0.15, na='etiqueta'), W(0.5), F(MAE, 'GLM, a etiqueta não fala em vaso nenhum. Onde a achou? Preço sozinho não prova nada.', cara='culpado', alvo=GLM, tom='defensive, losing it'), W(0.5),
@@ -186,7 +184,7 @@ CENAS += [
         M('ini'), MUS('fim', 1.0), F(MAE, 'Vocês mentiram, e eu também. Vai ter praia, mas antes cada um conta a verdade. Eu começo.', cara='emocao', tom='warm'), M('pula', 0, na='praia,'), W(2.4),
     ]),
     ('fim', [
-        M('ini'), MUS('silencio'), S('grilos', 0.45), W(0.5), N('De noite, a mãe guardou a bola num baú, bem longe da estante.'), W(0.5), F(MAE, 'Boa noite, Dentuço. Hoje não tem jogo, prometo.', cara='feliz', tom='tender, quiet'), W(0.9), MUS('fim', 0.9), N('Seis filhos mentiram pra mãe. E a maior mentira da casa tava na estante, na frente de todo mundo.'), W(0.6),
+        M('ini'), MUS('silencio'), S('grilos', 0.45), W(0.5), N('De noite, a mãe guardou a bola num baú, bem longe da estante.'), W(0.5), F(MAE, 'Boa noite, Dentuço. Hoje não tem jogo, prometo.', cara='feliz', tom='tender, quiet'), W(0.9), MUS('fim', 0.9), N('Seis filhos mentiram pra mãe. A mãe mentiu pra eles. Nessa casa, só o Dentuço nunca mentiu.'), W(0.6),
         M('pergunta'), N('E na sua casa, quem ia entregar tudo na primeira pergunta?'), W(0.5), M('titulo'), S('timpano', 0.5), O('titulo', 3.4), W(2.4), M('pisca'), S('clink', 0.5, 0.2), W(2.0),
     ]),
 ]

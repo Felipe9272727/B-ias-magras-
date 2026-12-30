@@ -29,6 +29,7 @@ export const PEGADA: Record<string, Pegada> = {
   prato: {tipo: 'pinca', raio: 0.01, e: 1, h: 0.098},
   esponja: {tipo: 'palma', raio: 0.03, e: 1.1},
   pano: {tipo: 'palma', raio: 0.03, e: 1},
+  panoBola: {tipo: 'palma', raio: 0.03, e: 1.1},
   punhado: {tipo: 'palma', raio: 0.045, e: 1, vira: true},
 };
 /** a mãe é grande e a caçula é pequena: o objeto fica do mesmo tamanho na mão de qualquer um */

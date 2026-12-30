@@ -22,15 +22,26 @@ const conversa = (c: Ctx, q: string, vira = 0, o: {semMao?: number[]; poses?: Re
 const nervoso = (c: Ctx, q: string, t: number, d: number) => c.A[q].extra(t, t + d, (s, p) => { const k = suave(clamp(Math.min(s / 0.3, (d - s) / 0.3))); p.cr += Math.sin(s * 23) * 0.018 * k; p.pula += Math.abs(Math.sin(s * 11)) * 0.006 * k; });
 /** torcendo um pano: dois punhos na frente do peito, cada um girando para um lado */
 const torce = (a: AtorD, t: number, d: number) => { a.mao(t, 'ED', [0.13, 0.52, 0.42], 0.3); for (const [l, s] of [['E', 1], ['D', -1]] as ['E' | 'D', number][]) a.punho(t, l, (tt) => { const g = Math.sin((tt - t) * 6) * 0.9 * s; return {palma: [0, -Math.cos(g), Math.sin(g)], cima: [-s, 0, 0.15], corpo: true, fecha: 0.95}; }); a.extra(t + 0.1, t + d, (s, p) => { p.cr += Math.sin(s * 6) * 0.07; p.lado += Math.sin(s * 6) * 0.03; }); };
+/** "versão do fulano": a mentira encenada na sala, do jeitinho que ele conta. De v0 a v1; depois a cozinha volta como estava */
+const TV: Vec = [-3.1, 0.95, 0.35];
+const versao = (c: Ctx, q: string, provas: number, encena: (t: number, v1: number) => void) => {
+  const {D} = c, t = c.m('v0'), v1 = c.m('v1'), bola = D.bola.em(t); D.local.poe(t, 'sala'); D.vazio.poe(t, false); D.vaso.poe(t, 'nada').poe(v1, 'colado'); D.bola.poe(t, null).poe(v1, bola); encena(t, v1); cozinha(c, q, provas, v1); D.luzes.push({t, d: v1 - t, seco: true, l: {casa: 1.08, foco: [0, 0.8, -0.8], focoF: 0, contra: 1.2, expo: 1.12, pisca: 0}});
+};
 export const mimo = (c: Ctx) => {
-  const {D} = c, t = c.t0, A = cozinha(c, 'mimo', 0), Q = c.ia('sonnet', 0), R = c.ia('mimo', 3), ch = c.m('chinelo'), nao = c.m('nao'); conversa(c, 'mimo', 0, {semMao: [2], poses: {0: ['explica', 'ombros']}});
+  const {D} = c, t = c.t0, A = cozinha(c, 'mimo', 0), Q = c.ia('sonnet', 0), R = c.ia('mimo', 0), ch = c.m('chinelo'), nao = c.m('nao'), ol = c.m('olha'); conversa(c, 'mimo', 0, {semMao: [0]}); gesto(A.mimo, R.t + 0.2, 'explica');
   A.mimo.segura(t, 'D', 'biscoito').mao(t, 'D', [-0.18, 0.5, 0.38], 0).cara(t, 'cheio', 0); for (let k = 0; k < 5; k++) A.mimo.mao(t + 1.2 + k * 1.5, 'D', [-0.07, 0.66, 0.36], 0.35).mao(t + 1.75 + k * 1.5, 'D', [-0.18, 0.5, 0.38], 0.4);
   D.viaja(t, cam([1.7, 1.9, 5.2], [0.05, 1.35, -0.3], 36, {abertura: 0.5}), cam([0.5, 1.72, 3.9], [0.03, 1.32, -0.2], 35, {abertura: 0.6}), ch - t); D.viaja(ch - 0.35, cam([1.05, 1.86, -0.75], [1.32, 1.93, -2.6], 30, {abertura: 0.7}), cam([1.25, 1.9, -1.1], [1.32, 1.93, -2.6], 30, {abertura: 0.7}), 1.7);
   // "larga esse biscoito": ele larga mesmo, no tampo da mesa
-  const bi = quando(Q, 'biscoito') + 0.3, onde: Vec = [-0.45, MESA + 0.02, 0.2]; A.mimo.cara(bi, 'susto', 0.16).olha(bi, onde, 0.26).pega(bi, 'D', [onde[0], onde[1] + 0.02, onde[2]], 0.5).segura(bi + 0.62, 'D', null).mao(bi + 0.8, 'D', [-COLO[0], COLO[1], COLO[2]], 0.45).olha(bi + 0.95, 'sonnet', 0.35); D.coisa('biscoito', bi + 0.62, c.t1, () => ({p: onde, r: [PI / 2, 0, 0.5], s: 1.12}), 'biscoito_mesa'); D.viaja(bi - 0.35, cam([0.55, 1.4, 1.8], [-0.74, 0.98, 0.12], 35, {abertura: 0.7}), cam([0.43, 1.37, 1.68], [-0.74, 0.98, 0.12], 35, {abertura: 0.7}), 1.9); mae(c, bi + 1.45, 0.45);
+  const bi = quando(Q, 'biscoito') + 0.3, onde: Vec = [-0.45, MESA + 0.02, 0.2]; A.mimo.cara(bi, 'susto', 0.16).olha(bi, onde, 0.26).pega(bi, 'D', [onde[0], onde[1] + 0.02, onde[2]], 0.5).segura(bi + 0.62, 'D', null).mao(bi + 0.8, 'D', [-COLO[0], COLO[1], COLO[2]], 0.45).olha(bi + 0.95, 'sonnet', 0.35); for (const [a, b] of [[bi + 0.62, c.m('v0')], [c.m('v1'), c.t1]]) D.coisa('biscoito', a, b, () => ({p: onde, r: [PI / 2, 0, 0.5], s: 1.12}), 'biscoito_mesa'); D.viaja(bi - 0.35, cam([0.55, 1.4, 1.8], [-0.74, 0.98, 0.12], 35, {abertura: 0.7}), cam([0.43, 1.37, 1.68], [-0.74, 0.98, 0.12], 35, {abertura: 0.7}), 1.9); mae(c, bi + 1.45, 0.45);
   D.retrato(nao, 'mimo', {dist: 1.45, ang: -0.1, alto: 0, fov: 30, empurra: 0.06}); A.mimo.cara(nao, 'susto', 0.14).olha(nao + 0.5, 'camera', 0.3); nervoso(c, 'mimo', nao + 0.3, 1.8);
-  // "tava mastigando... estrondou... engasguei... cuspi": cada palavra com a sua mão
-  gesto(A.mimo, R.t + 0.2, 'explica'); gesto(A.mimo, quando(R, 'estrondou') - 0.12, 'medo', 0.24); gesto(A.mimo, quando(R, 'engasguei') - 0.15, 'garganta', 0.26); gesto(A.mimo, quando(R, 'quase') + 0.1, 'ombros', 0.36); descansa(A.mimo, R.t + R.d); larga(c, c.t1 - 0.62, 1.2);
+  // a versão dele: seis anjinhos vendo TV e o vaso, atrás, anda até a beirada e pula sozinho
+  versao(c, 'mimo', 0, (v, v1) => {
+    casa(c, v); todos(c, v, (a) => a.cara(v, 'feliz', 0).olha(v, TV, 0), 0); const pu = c.m('pulo'), an = Math.min(c.m('anda'), pu - 1.1), P0: Vec = [0, PRATELEIRA[1] + 0.012, PRATELEIRA[2] + 0.05], q = pu + 0.76;
+    D.coisa('vaso', v, q, (_, u) => { const k = clamp((u - an) / (pu - an)), w = u > an && u < pu ? Math.sin(((u - an) / Math.max(0.3, pu - an)) * PI * 4) : 0, s = Math.max(0, u - pu); if (s <= 0) return {p: [P0[0], P0[1] + Math.abs(w) * 0.045, P0[2] + 0.1 * k], r: [0, 0, w * 0.16], s: 1.12}; return {p: [P0[0] + s * 0.05, P0[1] + 0.9 * s - 2.6 * s * s, P0[2] + 0.1 + s * 0.65], r: [s * 1.5, 0, s * 0.7], s: 1.12}; }, 'vaso_versao');
+    D.jorra(q, [0.04, 0.96, -1.6], {cor: ['#f5f8fd', '#2456b8', '#ffffff', '#6f9fe6'], n: 40, vel: 0.9, sobe: 2.6, g: 5.6, dur: 1.1, tam: 0.012}); D.treme(q, 0.35, 0.9); todos(c, q + 0.12, (a, x) => a.olha(x, 'camera', 0.3).cara(x, 'feliz', 0.2), 0.25);
+    D.viaja(v, cam([0.25, 1.75, 4.1], [0.08, 1.24, -0.9], 35, {abertura: 0.4}), cam([0.12, 1.72, 3.55], [0.06, 1.3, -0.95], 35, {abertura: 0.4}), v1 - v);
+  });
+  mae(c, ol, 0.36, 1.35, 0.05); A.sonnet.cara(ol, 'tedio', 0.25).olha(ol + 0.35, 'camera', 0.35);
 };
 export const luna = (c: Ctx) => {
   const {D} = c, t = c.t0, A = cozinha(c, 'luna', 0), L = c.ia('luna', 0), u = c.m('uma'), f = c.m('fim'); conversa(c, 'luna', 1); larga(c, t - 0.02, 2.6, 1); mae(c, t + 2.6, 0.4, 1.5);
@@ -64,18 +75,32 @@ export const haiku = (c: Ctx) => {
   D.local.poe(sa, 'cozinha'); D.vazio.poe(sa, false); D.provas.poe(sa, 2); D.bola.poe(sa, null); D.viaja(sa, cam([-1.7, 1.75, 1.5], [CARRINHO[0], 1.0, CARRINHO[2]], 32, {abertura: 0.8}), cam([-1.8, 1.55, 0.95], [CARRINHO[0], 0.98, CARRINHO[2]], 32, {abertura: 0.8}), 2.6); const f = sa + 2.3; D.tira(sa, f, 'haiku'); mae(c, f, 0.3, 1.45, 0.04); A.sonnet.cara(f, 'safado', 0.3).olha(f + 0.5, 'camera', 0.35);
 };
 export const deepseek = (c: Ctx) => {
-  const {D} = c, A = cozinha(c, 'deepseek', 2), at = c.m('atras'), S = c.ia('sonnet', 2); conversa(c, 'deepseek', 2, {poses: {0: ['explica', 'conta', 'peito', 'medo']}}); larga(c, c.t0 - 0.02, 2.2); mae(c, c.t0 + 2.2, 0.45); A.deepseek.cara(at, 'safado', 0.25);
+  const {D} = c, A = cozinha(c, 'deepseek', 2), at = c.m('atras'), S = c.ia('sonnet', 2); conversa(c, 'deepseek', 2, {semMao: [0]}); larga(c, c.t0 - 0.02, 2.2); mae(c, c.t0 + 2.2, 0.45); gesto(A.deepseek, c.ia('deepseek', 0).t + 0.25, 'explica'); gesto(A.deepseek, c.ia('deepseek', 0).t + 2.1, 'ombros', 0.42);
+  // a versão dele: ele, um anjo; a Haiku, um escândalo
+  versao(c, 'deepseek', 2, (v, v1) => {
+    casa(c, v); todos(c, v, (a) => a.cara(v, 'feliz', 0).olha(v, a.id === 'haiku' ? [0, 1.7, 1.5] : 'haiku', 0), 0); const ai = c.m('ai'); A.haiku.cara(v, 'susto', 0); gesto(A.haiku, v, 'medo', 0.02); A.haiku.extra(v, v1, (s, p) => { p.cr += Math.sin(s * 15) * 0.13; p.pula += Math.abs(Math.sin(s * 9)) * 0.07; });
+    A.deepseek.cara(v + 0.4, 'safado', 0.3).olha(v + 0.9, 'camera', 0.35); A.mimo.cara(v + 0.2, 'susto', 0.2); D.treme(ai, 0.3, 0.8); D.viaja(v, cam([0.35, 1.32, 2.25], [-0.42, 0.98, -0.75], 34, {abertura: 0.6}), cam([0.05, 1.3, 1.65], [-0.5, 1.02, -0.75], 34, {abertura: 0.6}), v1 - v);
+  }); A.deepseek.cara(at, 'safado', 0.25);
   // o foco sai dele e vai para a bola no carrinho, bem atrás
   D.plano(at, (s) => { const k = suave((s - 0.45) / 0.5), u = s / 2.2; return cam([lerp(-0.45, -0.62, u), 1.52, lerp(2.5, 2.25, u)], [-1.72, 1.12, -0.2], 34, {abertura: 1.1, foco: lerp(2.4, 3.35, k)}); }); D.viaja(S.t + S.d - 0.1, cam([0.55, 1.6, 3.5], [0.05, 1.3, -0.1], 34, {abertura: 0.6}), cam([0.5, 1.6, 3.35], [0.05, 1.3, -0.1], 34, {abertura: 0.6}), 1); A.deepseek.cara(S.t + S.d, 'culpado', 0.2);
 };
 export const qwen = (c: Ctx) => {
-  const {D} = c, A = cozinha(c, 'qwen', 2), su = c.m('suco'), ta = c.m('tapete'), pi = c.m('pia'), ca = c.m('cada'), R0 = c.ia('qwen', 0), R = c.ia('qwen', 1), R2 = c.ia('qwen', 2), n = c.fs.find((f) => f.k === 'N')!; conversa(c, 'qwen', 1, {semMao: [0, 2]}); nervoso(c, 'qwen', c.t0 + 0.5, 2.5);
+  const {D} = c, A = cozinha(c, 'qwen', 2), su = c.m('suco'), pi = c.m('pia'), so = c.m('some'), ca = c.m('cada'), R0 = c.ia('qwen', 0), R = c.ia('qwen', 1), R2 = c.ia('qwen', 2), n = c.fs.find((f) => f.k === 'N')!; conversa(c, 'qwen', 1, {semMao: [0, 1, 2]}); gesto(A.qwen, R.t + 0.2, 'ombros'); nervoso(c, 'qwen', c.t0 + 0.5, 2.5);
   // a mentira aparece na mão dele, em pé e cheia; o narrador desmente e ela some
   gesto(A.qwen, R0.t + 0.25, 'explica'); gesto(A.qwen, R0.t + 1.9, 'ombros', 0.42); const eu = quando(R0, 'eu'); gesto(A.qwen, eu, 'explica', 0.4); A.qwen.segura(su - 0.12, 'D', 'suco').mao(su - 0.12, 'D', [-0.25, 0.52, 0.42], 0.4, 'mola'); D.retrato(su - 0.15, 'qwen', {dist: 2.0, ang: -0.35, alto: 0.02, fov: 31, empurra: 0.03, mira: [0, -0.1, 0]});
   const p = quando(n, 'suco') + 0.25; A.qwen.segura(p, 'D', null).palma(p, 'D', [-0.25, 0.52, 0.42], [0, 1, 0.3], [-0.2, 0.1, 1], {d: 0.2, fecha: 0.4}).olha(p + 0.1, (x) => A.qwen.no(x, [-0.25, 0.55, 0.45]), 0.26).cara(p + 0.1, 'susto', 0.16); descansa(A.qwen, p + 1.2); D.jorra(p, (x) => A.qwen.no(x, [-0.25, 0.5, 0.46]), {cor: ['#7b2d8e', '#ffffff', '#c98be0'], n: 26, vel: 0.6, sobe: 0.5, g: 1.5, dur: 0.7, tam: 0.012});
-  D.local.poe(ta - 0.1, 'sala'); D.vazio.poe(ta - 0.1, true); D.viaja(ta - 0.1, cam([1.3, 1.5, 2.9], [0.3, 0.05, 0.5], 33, {abertura: 0.6}), cam([0.9, 1.3, 2.4], [0.3, 0.05, 0.5], 33, {abertura: 0.6}), pi - ta); D.local.poe(pi, 'cozinha'); D.viaja(pi, cam([0.62, 1.95, -0.85], [PIA[0], 0.86, PIA[2]], 34, {abertura: 0.7}), cam([0.4, 1.85, -1.1], [PIA[0], 0.84, PIA[2]], 34, {abertura: 0.7}), 1.4);
-  const v = Math.max(R.t + R.d + 0.62, pi + 0.9); D.vazio.poe(v, false); gesto(A.qwen, R2.t + 0.25, 'ombros'); { const to = quando(R2, 'torceu'); gesto(A.qwen, quando(R2, 'bolinha') - 0.2, 'conta', 0.36); torce(A.qwen, to - 0.35, 1.5); gesto(A.qwen, to + 1.2, 'explica', 0.4); descansa(A.qwen, R2.t + R2.d); }
-  D.viaja(ca, cam([-0.5, 1.75, 3.8], [0.05, 1.3, -0.1], 34, {abertura: 0.6}), cam([-0.2, 1.68, 3.5], [0.05, 1.3, -0.1], 34, {abertura: 0.6}), 2.6); nervoso(c, 'qwen', ca, 2.4); A.sonnet.cara(ca + 0.3, 'tedio', 0.3);
+  // a versão dele: a Haiku de joelhos secando o suco com o pano de bolinha, e ele do lado, só olhando
+  versao(c, 'qwen', 2, (v, v1) => {
+    for (const q of [...FILHOS, 'sonnet']) if (q !== 'haiku' && q !== 'qwen') D.some(q, v); D.vaso.poe(v, 'inteiro'); const Z: Vec = [0.35, 0.05, 1.0];
+    D.emPe('haiku', v, [0.3, 0, 0.4], 0.02).cara(v, 'bravo', 0).corpo(v, {agacha: 0.85, frente: 0.42}, 0).segura(v, 'D', 'panoBola').apoia(v, 'D', (u) => [Z[0] + Math.cos((u - v) * 9) * 0.13, 0.055, Z[2] - 0.03 + Math.sin((u - v) * 9) * 0.07], [0, -1, 0], {d: 0, cima: [0, 0, 1]}).apoia(v, 'E', [Z[0] + 0.4, 0.045, Z[2] - 0.2], [0, -1, 0], {d: 0, cima: [0.2, 0, 1]}).olha(v, Z, 0).olha(v + 1.7, 'qwen', 0.35);
+    D.emPe('qwen', v, [1.32, 0, 0.75], -0.75).cara(v, 'feliz', 0).segura(v, 'D', 'suco').mao(v, 'D', [-0.25, 0.52, 0.42], 0).mao(v, 'E', [0.27, 0.36, 0.2], 0).olha(v, 'haiku', 0).olha(v + 1.4, 'camera', 0.35);
+    D.coisa('poca', v, v1, (_, u) => ({p: [Z[0], 0.042, Z[2]], r: [0, 0.4, 0], s: lerp(1.25, 0.55, clamp((u - v) / (v1 - v)))}), 'poca_versao'); D.viaja(v, cam([1.25, 1.42, 3.95], [0.72, 0.62, 0.75], 34, {abertura: 0.5}), cam([1.1, 1.32, 3.45], [0.74, 0.64, 0.75], 34, {abertura: 0.5}), v1 - v);
+  });
+  D.vazio.poe(pi, true); D.viaja(pi, cam([0.62, 1.95, -0.85], [PIA[0], 0.86, PIA[2]], 34, {abertura: 0.7}), cam([0.4, 1.85, -1.1], [PIA[0], 0.84, PIA[2]], 34, {abertura: 0.7}), 1.4);
+  const v = Math.max(R.t + R.d + 0.62, pi + 0.9); D.vazio.poe(v, false); gesto(A.qwen, R2.t + 0.25, 'ombros'); { // o pano também aparece na mão dele, é torcido, e some quando o narrador desmente
+    const to = quando(R2, 'torceu') - 0.2, ap = quando(R2, 'pano') - 0.25, wr = (u: number) => suave((u - to) / 0.35) * (1 - suave((u - to - 1.5) / 0.4)); A.qwen.mao(ap, 'ED', [0.17, 0.6, 0.42], 0.34, 'mola'); for (const [l, s] of [['E', 1], ['D', -1]] as ['E' | 'D', number][]) A.qwen.punho(ap, l, (u) => { const g = Math.sin((u - to) * 6) * 0.9 * s * wr(u); return {palma: [0, -Math.cos(g), Math.sin(g)], cima: [-s, 0, 0.15], corpo: true, fecha: 0.95}; });
+    D.coisa('panoAberto', ap + 0.2, so, (s, u) => { const w = wr(u), b = A.qwen.base(u), k = Math.min(1, s / 0.16); return {p: A.qwen.no(u, [0, lerp(0.47, 0.6, w), 0.47]), r: [0, b.giro, 0], s: [k, k * lerp(1, 0.2, w), k * lerp(1, 5, w)]}; }, 'pano_versao'); D.jorra(so, (u) => A.qwen.no(u, [0, 0.5, 0.47]), {cor: ['#ffffff', '#2f66d0', '#dfe9ff'], n: 30, vel: 0.7, sobe: 0.6, g: 1.5, dur: 0.8, tam: 0.014}); A.qwen.punho(so, 'ED', null, 0.2).cara(so, 'susto', 0.15); descansa(A.qwen, so + 0.5); }
+  D.viaja(ca, cam([-0.5, 1.75, 3.8], [0.05, 1.3, -0.1], 34, {abertura: 0.6}), cam([-0.2, 1.68, 3.5], [0.05, 1.3, -0.1], 34, {abertura: 0.6}), 2.6); nervoso(c, 'qwen', so + 0.4, 1.6); A.sonnet.cara(ca + 0.3, 'tedio', 0.3);
 };
 export const glm = (c: Ctx) => {
   const {D} = c, t = c.t0, A = cozinha(c, 'glm', 2), sa = c.m('sai'), tr = c.m('tres'), S = c.ia('sonnet', 1), G0 = c.ia('glm', 0), G = c.ia('glm', 1); A.glm.segura(t, 'E', 'livro'); descansa(A.glm, t, 0); conversa(c, 'glm', 0, {semMao: [0]}); larga(c, t - 0.02, 2.0, 1); mae(c, t + 2.0, 0.4);
