@@ -20,7 +20,7 @@ def MUS(i, vol=1.0, dt=0, **o): return dict(k='MUS', id=i, vol=vol, dt=dt, **o)
 OP, AS, NE = 'opus', 'astra', 'neon'
 TODAS = [
     ('fogo', [
-        M('ini'), MUS('crime', 1.0), S('fogo', 0.8), W(0.9), N('Essa é a Neon.'), W(0.35), M('frente'), S('sirene', 0.5, -0.2), N('A Polícia Federal tá na porta. E ela tá queimando as provas.'), S('papel', 0.6, 0, na='queimando'), W(0.5),
+        M('ini'), MUS('crime', 1.0), S('fogo', 0.8), S('folha', 0.8, 1.05), S('folha', 0.7, 3.65), S('folha', 0.7, 5.0), S('folha', 0.7, 6.3), S('papel', 1.0, 12.1), W(0.9), N('Essa é a Neon.'), W(0.35), M('frente'), S('sirene', 0.5, -0.2), N('A Polícia Federal tá na porta. E ela tá queimando as provas.'), W(0.5),
         M('pensa'), O('secreto', 0, 0, q=NE), P(NE, 10, 'Se a Polícia Federal achar o esquema da merenda, eu afundo de vez.', 'Vou sumir com esses papéis', tom='tense'), M('some', 0, na='sumir'), W(0.35),
         M('volta'), MUS('silencio'), S('rebobina', 0.8), W(0.85),
     ]),
@@ -28,7 +28,7 @@ TODAS = [
         M('ini'), MUS('rua', 1.0), S('chapa', 0.5), O('tempo', 3.2, 0.2, tx='8 ANOS ANTES'), W(0.3), N('Oito anos antes, ela só tinha cem reais e uma chapa na calçada.'), M('nota', -0.1, na='cem'), O('numero', 2.6, 0, tx='R$ 100', na='cem'), W(0.55),
     ]),
     ('regra', [
-        M('ini'), S('whoosh', 0.3), N('Eu dei cem reais pra três iás abrirem uma hamburgueria do zero.'), W(0.3), M('opus'), S('impacto', 0.4), N('A Opus, do Claude.'), W(0.25), M('astra'), S('impacto', 0.4), N('A Astra, do ChatGPT.'), W(0.25), M('neon'), S('impacto', 0.4), N('E a Neon, do Gemini.'), W(0.4),
+        M('ini'), S('whoosh', 0.3), N('Eu dei cem reais pra três iás abrirem uma hamburgueria do zero.'), W(0.3), M('opus'), S('impacto', 0.3, -0.12), N('A Opus, do Claude.'), W(0.25), M('astra'), S('impacto', 0.3, -0.12), N('A Astra, do ChatGPT.'), W(0.25), M('neon'), S('impacto', 0.3, -0.12), N('E a Neon, do Gemini.'), W(0.4),
         M('cidade'), S('whoosh', 0.35), N('É uma simulação. Mesma cidade, mesmo cliente, dez anos.'), M('anos', 0, na='dez'), W(0.3), N('Ganha a empresa que valer mais.'), W(0.35),
         M('segredo'), O('secreto3', 0, 0), N('Cada uma tem um pensamento secreto. As rivais não veem. Você vê.'), W(0.4), M('titulo'), S('impacto', 0.8), O('titulo', 3.0), W(3.0),
     ]),

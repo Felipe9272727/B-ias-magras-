@@ -15,11 +15,11 @@ const passa = (t: number, a: number, b: number, c: number, d: number) => vai(t, 
 const poseFogo = (t: number): Pose => {
   const jogou = vai(t, M.some - 0.1, M.some + 0.26), porta = passa(t, M.frente + 0.55, M.frente + 0.95, M.frente + 2.0, M.frente + 2.5), lente = passa(t, 1.3, 1.65, 2.35, 2.7), pavor = vai(t, M.pensa - 0.3, M.pensa + 0.4), brava = vai(t, M.some - 0.45, M.some - 0.1); let busca = 0, abre = 0;
   for (const q of QUEDA) { const d = t - q; if (d > -0.05 && d < 1.05) { busca = passa(d, 0.12, 0.5, 0.62, 1.02); abre = passa(d, -0.05, 0.06, 0.5, 0.6); } }
-  const treme = pavor * (1 - brava) * 0.006, D = mix(mix([-0.13, 0.33, 0.37], [0, 0.31, 0.31], busca), [-0.13, 0.26, 0.43], jogou);
-  return {x: 0, z: 0.28, gira: 0, inclina: 0.1 + jogou * 0.08, torce: porta * 0.16, cabX: 0.24 - porta * 0.2 - lente * 0.24 - pavor * 0.2 * (1 - brava) + jogou * 0.1, cabY: porta * 0.85 + lente * 0.06 + onda(t * 2, 9) * 0.07 * pavor, cabZ: -0.04 - pavor * 0.05,
-    E: mix([0.19, 0.18, 0.31], [0.2, 0.27, 0.42], jogou), dE: mix([-0.3, 0.12, 0.94], [-0.3, -0.25, 0.92], jogou), pE: mix([0, 0.98, -0.12], [-0.9, -0.35, -0.2], jogou), mE: jogou > 0.5 ? 'solta' : 'bandeja', fechaE: lerp(0.15, 0.1, jogou),
-    D: [D[0] + onda(t * 9, 3) * treme, D[1] + onda(t * 1.3, 2) * 0.006, D[2] + onda(t * 10, 7) * treme], dD: mix(mix([0.22, 0.27, 0.93], [0.28, 0.05, 0.95], busca), [0.12, -0.25, 0.95], jogou), pD: mix([0, -0.95, 0.27], [0, -1, 0.05], busca), mD: 'pinca', fechaD: lerp(lerp(0.75, 0.34, abre), 0.12, jogou),
-    olho: 1 + porta * 0.25 + pavor * 0.12 + lente * 0.1, triste: (0.45 + pavor * 0.4) * (1 - brava), raiva: brava * 0.9, olhaX: onda(t * 1.6, 4) * 0.45 * pavor * (1 - brava) + porta, olhaY: -0.55 * (1 - Math.max(pavor * (1 - brava), lente, porta))};
+  const treme = pavor * (1 - brava) * 0.006, D = mix(mix([-0.13, 0.33, 0.37], [0.098, 0.242, 0.32], busca), [-0.13, 0.26, 0.43], jogou);
+  return {x: 0, z: 0.28, gira: 0, inclina: 0.1 + jogou * 0.08, torce: porta * -0.14, cabX: 0.24 - porta * 0.2 - lente * 0.24 - pavor * 0.2 * (1 - brava) + jogou * 0.1, cabY: porta * -0.78 + lente * 0.06 + onda(t * 2, 9) * 0.07 * pavor, cabZ: -0.04 - pavor * 0.05,
+    E: mix([0.25, 0.13, 0.29], [0.2, 0.27, 0.42], jogou), dE: mix([-0.1, 0.12, 0.98], [-0.3, -0.25, 0.92], jogou), pE: mix([0, 0.98, -0.12], [-0.9, -0.35, -0.2], jogou), mE: jogou > 0.5 ? 'solta' : 'bandeja', fechaE: lerp(0.15, 0.1, jogou),
+    D: [D[0] + onda(t * 9, 3) * treme, D[1] + onda(t * 1.3, 2) * 0.006, D[2] + onda(t * 10, 7) * treme], dD: mix(mix([0.22, 0.27, 0.93], [0.35, 0, 0.94], busca), [0.12, -0.25, 0.95], jogou), pD: mix([0, -0.95, 0.27], [0, -1, 0.05], busca), mD: 'pinca', fechaD: lerp(lerp(0.75, 0.34, abre), 0.12, jogou),
+    olho: 1 + porta * 0.25 + pavor * 0.12 + lente * 0.1, triste: (0.45 + pavor * 0.4) * (1 - brava), raiva: brava * 0.9, olhaX: onda(t * 1.6, 4) * 0.45 * pavor * (1 - brava) - porta, olhaY: -0.55 * (1 - Math.max(pavor * (1 - brava), lente, porta))};
 };
 /** na chapa: a esquerda mexe a espátula, a direita segura a nota (a Astra faz tudo no espelho) */
 const poseChapa = (q: Marca, t: number, alto: number, extra: Partial<Pose>): Pose => {
@@ -28,8 +28,10 @@ const poseChapa = (q: Marca, t: number, alto: number, extra: Partial<Pose>): Pos
 };
 export const monta = (p: Palco) => {
   const sala = new Sala(), rua = new Calcada(), cid = new Cidade(), terno = {} as Record<Marca, Exec>, avental = {} as Record<Marca, Exec>; p.cena.add(sala.g, rua.g, cid.g); const topo = new THREE.DirectionalLight('#7f93ff', 0.9); topo.position.set(40, 80, 30); const ceu = new THREE.Group(); ceu.add(topo, new THREE.HemisphereLight('#3b4aa0', '#ff9a4a', 0.5)); p.cena.add(ceu);
-  for (const q of MARCAS) { terno[q] = new Exec(q); avental[q] = new Exec(q, true); sala.g.add(terno[q].raiz); rua.g.add(avental[q].raiz); const l = q === 'astra' ? -1 : 1, n = cedula(), esp = (v: Vec): Vec => [v[0] * l, v[1], v[2]]; n.position.y = -0.027; n.rotation.z = Math.PI; avental[q].pega(l > 0 ? -1 : 1, n, 'pinca'); avental[q].prende(l, esp(ESPATULA.W), esp(ESPATULA.d), esp(ESPATULA.p), espatula(l)); }
+  for (const q of MARCAS) { terno[q] = new Exec(q); avental[q] = new Exec(q, true); sala.g.add(terno[q].raiz); rua.g.add(avental[q].raiz); const l = q === 'astra' ? -1 : 1, n = cedula(), esp = (v: Vec): Vec => [v[0] * l, v[1], v[2]]; n.position.set(l * 0.062, -0.029, 0); n.rotation.z = Math.PI - l * 0.07; avental[q].pega(l > 0 ? -1 : 1, n, 'pinca'); avental[q].prende(l, esp(ESPATULA.W), esp(ESPATULA.d), esp(ESPATULA.p), espatula(l)); }
   const neon = terno.neon, naMao = folha(), monte = maco(), gancho = neon.pega(-1, naMao, 'pinca'), solta = TODAS.map(() => folha()), chuva = Array.from({length: 14}, (_, i) => folha(i % 2 ? 'RECIBOS' : 'CONTRATO', i % 2 ? 'POR FORA' : 'DA MERENDA')); naMao.position.y = -0.1385; neon.pega(1, monte, 'bandeja'); sala.g.add(...solta, ...chuva);
+  // o vidro das cabeças reflete o ambiente com força própria
+  p.cena.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshPhysicalMaterial) { m.envMap = p.cena.environment; m.envMapIntensity = 1.3; } });
   // de onde cada folha cai: a posição exata da mão no instante em que ela abre
   const saida = TODAS.map((q) => { neon.aplica(poseFogo(q), q); gancho.rotation.set(0, 0, 0); neon.raiz.updateMatrixWorld(true); const a = new THREE.Vector3(), b = new THREE.Quaternion(); naMao.matrixWorld.decompose(a, b, new THREE.Vector3()); return {a, b}; }); neon.aplica(poseFogo(M.some + 0.08), M.some + 0.08); neon.raiz.updateMatrixWorld(true); const joga = monte.localToWorld(new THREE.Vector3(0, 0.15, 0)), R = new THREE.Quaternion(), EU = new THREE.Euler();
   const fogoCena = (t: number): [Camera, Clima] => {
@@ -39,7 +41,7 @@ export const monta = (p: Palco) => {
     solta.forEach((f, k) => { const d = t - TODAS[k]; f.visible = d >= 0 && d < 0.56; if (!f.visible) return; const {a, b} = saida[k], u = clamp(d / 0.5); f.position.set(lerp(a.x, 0.02, u * u), Math.max(0.42, a.y - 0.25 * d - 1.75 * d * d), lerp(a.z, 0.92, u)); f.quaternion.copy(b).multiply(R.setFromEuler(EU.set(-d * 2.1, Math.sin(d * 7) * 0.25, Math.sin(d * 9 + k) * 0.22))); f.scale.setScalar(1 - clamp((d - 0.4) / 0.16) * 0.75); });
     chuva.forEach((f, k) => { const d = t - M.some - 0.1 - k * 0.018; f.visible = d > 0 && d < 0.95 + rnd(k) * 0.5; if (!f.visible) return; const dentro = k < 9, a = rnd(k * 3) * 6.28, x1 = dentro ? Math.cos(a) * 0.1 : Math.cos(a) * 0.85, z1 = 0.92 + (dentro ? Math.sin(a) * 0.1 : Math.sin(a) * 0.55), kk = clamp(d / 0.8); f.position.set(lerp(joga.x, x1, kk), Math.max(dentro ? 0.4 : 0.01, joga.y + 0.7 * d - 1.85 * d * d), lerp(joga.z, z1, kk)); f.rotation.set(-1.4 - d * (2 + rnd(k) * 4), d * (rnd(k + 2) - 0.5) * 7, d * 3); });
     const cl: Clima = {expo: 1.12, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.16};
-    if (t < 1.75) return [t < 0.8 ? voo(t, 0, 0.8, {pos: [0.24, 1.09, 1.86], alvo: [-0.03, 1.02, 0.77], fov: 25}, {pos: [0.2, 1.1, 1.78], alvo: [-0.03, 1.03, 0.77], fov: 25}) : voo(t, 0.8, 1.75, {pos: [0.2, 1.1, 1.78], alvo: [-0.03, 1.03, 0.77], fov: 25}, {pos: [0.12, 1.5, 2.3], alvo: [0, 1.64, 0.36], fov: 31}), cl];
+    if (t < 1.75) return [t < 0.8 ? voo(t, 0, 0.8, {pos: [0.2, 1.1, 1.84], alvo: [0.01, 1.02, 0.77], fov: 25}, {pos: [0.17, 1.11, 1.76], alvo: [0.01, 1.03, 0.77], fov: 25}) : voo(t, 0.8, 1.75, {pos: [0.17, 1.11, 1.76], alvo: [0.01, 1.03, 0.77], fov: 25}, {pos: [0.12, 1.5, 2.3], alvo: [0, 1.64, 0.36], fov: 31}), cl];
     if (t < M.frente) return [voo(t, 1.75, M.frente, {pos: [0.12, 1.5, 2.3], alvo: [0, 1.64, 0.36], fov: 31}, {pos: [0.05, 1.53, 2.15], alvo: [0, 1.66, 0.36], fov: 31}), cl];
     if (t < M.pensa) return [voo(t, M.frente, M.pensa, {pos: [-1.35, 0.72, 3.75], alvo: [0.12, 1.22, 0.1], fov: 37, rola: 0.02}, {pos: [-0.8, 0.82, 3.05], alvo: [0.06, 1.28, 0.1], fov: 37}), {...cl, treme: 0.22}];
     if (t < M.some - 0.12) return [voo(t, M.pensa, M.some, {pos: [0.72, 1.74, 2.35], alvo: [0.33, 1.69, 0.36], fov: 28}, {pos: [0.55, 1.74, 2.05], alvo: [0.31, 1.7, 0.36], fov: 28}), cl];
@@ -64,13 +66,13 @@ export const monta = (p: Palco) => {
   // três pensamentos de uma vez: as rivais se medem de canto de olho e, no "você vê", as três encaram a lente
   const segredoCena = (t: number): [Camera, Clima] => {
     sala.g.visible = true; sala.provas.visible = false; cid.g.visible = true; cid.g.position.set(4, -27, -128); cid.aplica(t); naMao.visible = monte.visible = false; [...solta, ...chuva].forEach((f) => { f.visible = false; });
-    const cam = voo(t, M.segredo, M.titulo, {pos: [-0.35, 1.5, 3.7], alvo: [0, 1.5, -0.5], fov: 38}, {pos: [0.25, 1.55, 3.05], alvo: [0, 1.52, -0.5], fov: 38}), para = passa(t, M.segredo + 2.5, M.segredo + 2.85, M.segredo + 4.15, M.segredo + 4.32), lente = vai(t, M.segredo + 4.17, M.segredo + 4.38);
+    const cam = voo(t, M.segredo, M.titulo, {pos: [-0.35, 1.5, 3.7], alvo: [0, 1.5, -0.5], fov: 38}, {pos: [0.25, 1.55, 3.05], alvo: [0, 1.52, -0.5], fov: 38}), olho = vai(t, M.segredo + 4.15, M.segredo + 4.42), para = passa(t, M.segredo + 2.5, M.segredo + 2.85, M.segredo + 4.15, M.segredo + 4.32), lente = vai(t, M.segredo + 4.17, M.segredo + 4.38);
     MARCAS.forEach((q, i) => {
       const e = terno[q], x = (i - 1) * 1.02, z = i === 1 ? -0.35 : -0.55, gira = -x * 0.1, reto = Math.atan2(cam.pos[0] - x, cam.pos[2] - z) - gira, lado = i === 0 ? 1 : i === 2 ? -1 : Math.sin((t - M.segredo - 2.5) * 3.6) > 0 ? 1 : -1; e.raiz.visible = true;
       const corpo: Partial<Pose> = i === 0 ? {E: [0.07, 0.02, -0.18], D: [-0.07, 0, -0.19], dE: [-0.5, -0.8, -0.1], dD: [0.5, -0.8, -0.1], pE: [0, 0, 1], pD: [0, 0, 1]} : i === 1 ? {E: [0.078, 0.13, 0.235], D: [-0.078, 0.13, 0.235], dE: [-0.42, 0.62, 0.66], dD: [0.42, 0.62, 0.66], pE: [-0.9, -0.3, -0.2], pD: [0.9, -0.3, -0.2], fechaE: 0.1, fechaD: 0.1} : {E: [0.245, 0.07, 0.02], dE: [-0.45, -0.6, 0.6], pE: [-0.8, 0.2, -0.4], fechaE: 0.6, D: [-0.25, -0.03, 0.09], fechaD: 0.45, palmaD: -1.4};
       e.aplica({E: [0.25, -0.03, 0.09], D: [-0.25, -0.03, 0.09], ...corpo, x, z, gira, torce: para * lado * 0.05, cabY: para * lado * 0.13 + lente * reto, cabX: 0.03 - lente * 0.02, cabZ: lente * (i - 1) * -0.07, olhaX: para * lado * 1.15, olho: 1 - para * 0.45 + lente * 0.12, sorri: 0.8 + lente * 0.2, raiva: para * 0.5 + lente * 0.35}, t);
     });
-    return [cam, {expo: 1.2, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.3}];
+    return [{...cam, fov: cam.fov - 4.5 * olho, alvo: [cam.alvo[0], cam.alvo[1] + 0.07 * olho, cam.alvo[2]]}, {expo: 1.2, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.3}];
   };
   return (t0: number) => {
     const t = Math.min(t0, DUR - 0.001); sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; let r: [Camera, Clima];
