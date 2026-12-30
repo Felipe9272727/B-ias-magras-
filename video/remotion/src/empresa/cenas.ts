@@ -1,0 +1,57 @@
+// A cena de teste: a Neon queimando as provas, a calçada de oito anos antes, as três rivais e a cidade. Câmera e gestos em função do tempo.
+import * as THREE from 'three';
+import {Camera, clamp, Clima, lerp, Marca, MARCAS, mix, onda, Palco, rnd, suave, vai, Vec} from './base';
+import {Calcada, cedula, folha, LUGAR, Sala} from './cenarios';
+import {Cidade} from './cidade';
+import {Exec, Pose} from './gente';
+import {cenaEm, DUR, marca, voz} from './tempo';
+const M = {frente: marca('fogo.frente'), pensa: marca('fogo.pensa'), some: marca('fogo.some'), volta: marca('fogo.volta'), rua: marca('calcada.ini'), nota: marca('calcada.nota'), regra: marca('regra.ini'), opus: marca('regra.opus'), astra: marca('regra.astra'), neon: marca('regra.neon'), cidade: marca('regra.cidade'), anos: marca('regra.anos'), segredo: marca('regra.segredo'), titulo: marca('regra.titulo')};
+export const TEMPOS = M;
+/** uma viagem de câmera de a até b, com começo e fim macios, mas nunca parada */
+const voo = (t: number, a: number, b: number, c0: Camera, c1: Camera): Camera => { const u = clamp((t - a) / (b - a)), k = lerp(u, suave(u), 0.55); return {pos: mix(c0.pos, c1.pos, k), alvo: mix(c0.alvo, c1.alvo, k), fov: lerp(c0.fov, c1.fov, k), rola: lerp(c0.rola ?? 0, c1.rola ?? 0, k)}; };
+const QUEDA = [1.75, 3.7, 4.9, 6.2, 8.6, 10.1, 11.3];
+export const monta = (p: Palco) => {
+  const sala = new Sala(), rua = new Calcada(), cid = new Cidade(), terno = {} as Record<Marca, Exec>, avental = {} as Record<Marca, Exec>; p.cena.add(sala.g, rua.g, cid.g); const topo = new THREE.DirectionalLight('#7f93ff', 0.9); topo.position.set(40, 80, 30); const baixo = new THREE.HemisphereLight('#3b4aa0', '#ff9a4a', 0.5), ceu = new THREE.Group(); ceu.add(topo, baixo); p.cena.add(ceu);
+  for (const q of MARCAS) { terno[q] = new Exec(q); avental[q] = new Exec(q, true); sala.g.add(terno[q].raiz); rua.g.add(avental[q].raiz); }
+  const solta = QUEDA.map(() => folha()), pilha = folha('RECIBOS', 'POR FORA'), mao = folha(), chuva = Array.from({length: 14}, (_, i) => folha(i % 2 ? 'RECIBO' : 'CONTRATO', i % 2 ? 'POR FORA' : 'DA MERENDA')), notas = {} as Record<Marca, THREE.Mesh>; sala.g.add(pilha, mao, ...solta, ...chuva); for (const q of MARCAS) { notas[q] = cedula(); rua.g.add(notas[q]); } const X = new THREE.Vector3();
+  const pulso = (e: Exec, l: 'E' | 'D'): Vec => { e.raiz.updateMatrixWorld(true); (l === 'E' ? e.maoE : e.maoD).localToWorld(X.set(0, 0.1, 0)); return [X.x, X.y, X.z]; };
+  const fogoCena = (t: number): [Camera, Clima] => {
+    sala.g.visible = true; for (const q of MARCAS) terno[q].raiz.visible = q === 'neon'; const jogou = vai(t, M.some - 0.1, M.some + 0.28), u = QUEDA.reduce((a, q) => Math.max(a, t > q - 0.75 && t < q + 0.45 ? (t < q ? vai(t, q - 0.75, q - 0.05) : 1 - vai(t, q, q + 0.45)) : 0), 0), olhaPorta = vai(t, M.frente + 0.9, M.frente + 1.3) * (1 - vai(t, M.frente + 2.3, M.frente + 2.8)), pavor = vai(t, M.pensa - 0.3, M.pensa + 0.4);
+    const pose: Pose = {x: 0, z: 0.28, gira: 0, inclina: 0.1 + jogou * 0.12, torce: olhaPorta * 0.2, cabX: 0.2 - olhaPorta * 0.2 - pavor * 0.16 + jogou * 0.22, cabY: olhaPorta * 0.85 + onda(t * 2, 9) * 0.08 * pavor, cabZ: -0.04, E: jogou > 0 ? mix([0.17, 0.2, 0.33], [0.2, 0.16, 0.5], jogou) : [0.17, 0.2, 0.33], D: mix([-0.12, 0.26, 0.36], [-0.05, 0.24, 0.47], u), fechaE: 0.75 * (1 - jogou), fechaD: 0.75 - 0.6 * vai(t, 0, 0) * 0, palmaE: 0.4, palmaD: -0.4, olho: 1 + olhaPorta * 0.25 + pavor * 0.12, triste: 0.45 + pavor * 0.4, raiva: 0, boca: voz('neon', t), olhaX: onda(t * 1.6, 4) * 0.5 * pavor + olhaPorta, olhaY: -0.5 * (1 - pavor)};
+    terno.neon.aplica(pose, t); const forte = QUEDA.reduce((a, q) => Math.max(a, t > q + 0.3 ? Math.exp(-(t - q - 0.3) * 1.7) : 0), 0) * 0.6 + (t > M.some + 0.25 ? 1.5 * Math.exp(-(t - M.some - 0.25) * 0.5) : 0); sala.aplica(t, 0.35 + forte, vai(t, M.frente - 0.3, M.frente + 0.6)); cid.g.visible = true; cid.g.position.set(4, -27, -128); cid.aplica(t);
+    // folha na mão, folha caindo, monte da outra mão
+    const h = pulso(terno.neon, 'D'), i = QUEDA.findIndex((q) => t < q), prox = i < 0 ? 1e9 : QUEDA[i], ant = i > 0 ? QUEDA[i - 1] : i < 0 ? QUEDA[QUEDA.length - 1] : -9; mao.visible = i >= 0 && t > ant + 0.55 && t < M.some; mao.position.set(h[0] + 0.02, h[1] - 0.14, h[2] + 0.05); mao.rotation.set(-0.16 + onda(t * 2.4, 2) * 0.07, 0.14 + onda(t * 1.8, 5) * 0.12, 0.05); void prox;
+    solta.forEach((f, k) => { const d = t - QUEDA[k]; f.visible = d >= 0 && d < 0.5; if (f.visible) { f.position.set(lerp(h[0] + 0.02, 0, clamp(d * 2.4)), Math.max(0.36, h[1] - 0.14 - 2.3 * d * d), lerp(h[2] + 0.05, 0.92, clamp(d * 2.4))); f.rotation.set(-0.16 - d * 2.6, 0.14 + d * 1.6, 0.05 + d); f.scale.setScalar(1 - clamp((d - 0.32) / 0.18) * 0.7); } });
+    const e = pulso(terno.neon, 'E'); pilha.visible = t < M.some; pilha.position.set(e[0] - 0.03, e[1] - 0.1, e[2] + 0.05); pilha.rotation.set(-0.5, -0.32, -0.12); chuva.forEach((f, k) => { const d = t - M.some - 0.08 - k * 0.018; f.visible = d > 0 && d < 0.95 + rnd(k) * 0.5; if (!f.visible) return; const dentro = k < 9, a = rnd(k * 3) * 6.28, x1 = dentro ? Math.cos(a) * 0.1 : Math.cos(a) * 0.85, z1 = 0.92 + (dentro ? Math.sin(a) * 0.1 : Math.sin(a) * 0.55), kk = clamp(d / 0.8); f.position.set(lerp(e[0], x1, kk), Math.max(dentro ? 0.38 : 0.01, e[1] + 0.55 * d - 1.75 * d * d), lerp(e[2], z1, kk)); f.rotation.set(-0.5 - d * (2 + rnd(k) * 4), d * (rnd(k + 2) - 0.5) * 7, d * 3); });
+    const cl: Clima = {expo: 1.12, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.16};
+    if (t < M.frente) return [t < 1.95 ? voo(t, 0, 1.95, {pos: [0.42, 1.2, 1.85], alvo: [-0.02, 1.03, 0.72], fov: 23}, {pos: [0.3, 1.2, 1.7], alvo: [0, 1.02, 0.74], fov: 23}) : voo(t, 1.95, M.frente, {pos: [0.3, 1.2, 1.7], alvo: [0, 1.02, 0.74], fov: 23}, {pos: [0.16, 1.45, 2], alvo: [0, 1.62, 0.35], fov: 26}), cl];
+    if (t < M.pensa) return [voo(t, M.frente, M.pensa, {pos: [-1.35, 0.72, 3.75], alvo: [0.12, 1.22, 0.1], fov: 37, rola: 0.02}, {pos: [-0.8, 0.82, 3.05], alvo: [0.06, 1.28, 0.1], fov: 37}), {...cl, treme: 0.25}];
+    if (t < M.some - 0.12) return [voo(t, M.pensa, M.some, {pos: [0.72, 1.74, 2.25], alvo: [0.26, 1.68, 0.3], fov: 27}, {pos: [0.46, 1.74, 1.72], alvo: [0.2, 1.7, 0.3], fov: 27}), cl];
+    return [voo(t, M.some - 0.12, M.volta, {pos: [0.95, 2.5, 2.35], alvo: [0, 0.95, 0.6], fov: 36}, {pos: [0.55, 2.3, 2.75], alvo: [0, 1.05, 0.55], fov: 36}), {...cl, treme: 0.5}];
+  };
+  const ruaCena = (t: number): [Camera, Clima] => {
+    rua.g.visible = true; rua.aplica(t); cid.g.visible = true; cid.g.position.set(0, -2, -124); cid.aplica(t); const so = t < M.regra;
+    for (const q of MARCAS) { const e = avental[q], x = LUGAR[q], ini = M[q], meu = vai(t, ini - 0.25, ini + 0.3) * (1 - vai(t, ini + 1.9, ini + 2.4)), n = q === 'neon' ? vai(t, M.nota - 0.5, M.nota + 0.15) * (1 - 0.5 * vai(t, M.regra, M.regra + 0.8)) : 0.5, v = q === 'neon' && !so ? Math.max(n, meu) : q === 'neon' ? n : 0.5 + meu * 0.5, chapa = onda(t * 2.1, x) * 0.05;
+      const base: Pose = {x, z: -0.12, gira: 0, inclina: 0.05, E: [0.2 + chapa, 0.16, 0.4], D: mix([-0.2, 0.2, 0.36], [-0.21, 0.5, 0.36], v), fechaE: 0.85, fechaD: 0.8, palmaE: 0.2, palmaD: -0.3, cabX: 0.12 - meu * 0.12, cabY: (q === 'opus' ? 0.32 : q === 'neon' ? -0.32 : 0) * vai(t, M.regra, M.regra + 1) * (1 - meu), sorri: 1, olho: 1, olhaY: -0.3 * (1 - meu)};
+      if (q === 'opus') { base.raiva = 0.35 * meu; base.sorri = 0.7; base.E = mix(base.E, [0.27, 0.1, 0.12], meu); base.palmaE = lerp(0.2, 1.3, meu); } if (q === 'astra') { base.cabZ = 0.14 * meu; base.E = mix(base.E, [0.02, 0.36, 0.2], meu); base.fechaE = lerp(0.85, 0.15, meu); base.palmaE = lerp(0.2, 2.7, meu); } if (q === 'neon' && so) { base.cabX = lerp(0.2, 0, n); base.cabY = -0.25 * n; base.olhaX = -0.6 * n; base.sorri = n; }
+      e.aplica(base, t); const h = pulso(e, 'D'), c = notas[q]; c.position.set(h[0] + 0.02, h[1] + 0.055, h[2] + 0.02); c.rotation.set(-0.1 + onda(t * 2, x) * 0.1, 0.12, 0.08 + onda(t * 1.4, x + 2) * 0.06); }
+    const cl: Clima = {expo: 1.08, brilho: 0.42, dens: 0.0085, neblina: '#0b0d20', env: 0.2};
+    if (so) return [voo(t, M.rua, M.regra, {pos: [4.35, 1.2, 4.6], alvo: [2.72, 1.16, 0], fov: 33}, {pos: [3.35, 1.45, 3.1], alvo: [2.66, 1.3, 0], fov: 33}), {...cl, glitch: 0.5 * (1 - vai(t, M.rua, M.rua + 0.35))}];
+    if (t < M.opus - 0.12) return [voo(t, M.regra, M.opus, {pos: [2.1, 1.25, 6.6], alvo: [1, 1.15, 0], fov: 40}, {pos: [-0.5, 1.45, 7.3], alvo: [-0.1, 1.22, 0], fov: 40}), cl];
+    const q: Marca = t < M.astra - 0.12 ? 'opus' : t < M.neon - 0.12 ? 'astra' : 'neon', x = LUGAR[q], s = q === 'astra' ? -1 : 1, a = M[q] - 0.12; return [voo(t, a, a + 2.4, {pos: [x + s * 0.95, 1.5, 2.65], alvo: [x + s * 0.12, 1.45, 0], fov: 30}, {pos: [x + s * 0.7, 1.56, 2.3], alvo: [x + s * 0.12, 1.48, 0], fov: 30}), cl];
+  };
+  const cidadeCena = (t: number, fim: boolean): [Camera, Clima] => {
+    ceu.visible = true; cid.g.visible = true; cid.g.position.set(0, 0, 0); const k = fim ? 1 : clamp((t - M.cidade - 0.6) / (M.segredo - M.cidade - 1.4)), n = 1 + 25 * k ** 1.6; cid.aplica(t, {opus: Math.min(26, n * 1.05), astra: n * 0.95, neon: fim ? 5 : n * (k < 0.62 ? 0.95 : Math.max(0.18, 0.95 - (k - 0.62) * 2.2))});
+    const u = fim ? 0.75 + (t - M.titulo) * 0.03 : (t - M.cidade) * 0.075, r = fim ? 118 + (t - M.titulo) * 4 : lerp(46, 104, suave((t - M.cidade) / 7.6)), y = fim ? 74 + (t - M.titulo) * 3 : lerp(27, 66, suave((t - M.cidade) / 7.6)); return [{pos: [Math.sin(u + 0.5) * r, y, Math.cos(u + 0.5) * r], alvo: [0, fim ? 14 : 9, 0], fov: 38}, {expo: 1.25, brilho: 0.75, dens: 0.0042, neblina: '#0a0d24', env: 0.35}];
+  };
+  const segredoCena = (t: number): [Camera, Clima] => {
+    sala.g.visible = true; sala.aplica(t, 0.25, 0); cid.g.visible = true; cid.g.position.set(4, -27, -128); cid.aplica(t); mao.visible = pilha.visible = false; [...solta, ...chuva].forEach((f) => { f.visible = false; });
+    MARCAS.forEach((q, i) => { const e = terno[q]; e.raiz.visible = true; const x = (i - 1) * 1.02, para = vai(t, M.segredo + 1.9 + i * 0.15, M.segredo + 2.5 + i * 0.15) * (1 - vai(t, M.segredo + 3.9, M.segredo + 4.3)), lado = i === 0 ? 1 : i === 2 ? -1 : Math.sin((t - M.segredo) * 1.5) > 0 ? 1 : -1; e.aplica({x, z: i === 1 ? -0.35 : -0.55, gira: -x * 0.12, E: i === 1 ? [-0.1, 0.12, 0.22] : [0.25, -0.02, 0.1], D: i === 1 ? [0.1, 0.1, 0.24] : [-0.25, -0.02, 0.1], fechaE: 0.5, fechaD: 0.5, palmaE: i === 1 ? 2.4 : 1.4, palmaD: i === 1 ? -2.4 : -1.4, cabY: para * lado * 0.12, olhaX: para * lado * 1.15, olho: 1 - para * 0.45, sorri: 0.8, raiva: para * 0.5}, t); });
+    return [voo(t, M.segredo, M.titulo, {pos: [-0.35, 1.5, 3.7], alvo: [0, 1.5, -0.5], fov: 38}, {pos: [0.25, 1.55, 3.05], alvo: [0, 1.52, -0.5], fov: 38}), {expo: 1.2, brilho: 0.5, dens: 0.0055, neblina: '#0a0c1e', env: 0.3}];
+  };
+  return (t0: number) => {
+    const t = Math.min(t0, DUR - 0.001); sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; void cenaEm; let r: [Camera, Clima];
+    if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.segredo - 0.1) r = cidadeCena(t, false); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
+    p.desenha(r[0], r[1], t);
+  };
+};
