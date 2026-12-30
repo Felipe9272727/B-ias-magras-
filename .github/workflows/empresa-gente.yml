@@ -46,6 +46,12 @@ jobs:
           ~/blender/blender -b -P video/scripts/gente_blender.py -- ~/rb saida /tmp/g.json gestos > /tmp/g.log 2>&1 &
           wait; cat /tmp/a0.log /tmp/a1.log /tmp/a2.log /tmp/g.log | grep -v "^Fra:\|^Saved\|^ Time\|^$\|Data are loaded\|Read blend\|glTF export" > saida/log.txt; tail -c 6000 saida/log.txt; cp ~/rb/LICENSE* saida/ 2>/dev/null || true; ls -la saida
           montage -label '%t' saida/retratos/*.png -tile 9x -geometry 240x427+2+2 -background '#222' -fill white saida/retratos.jpg
+      # as pessoas ficam num ramo so delas; o render busca de la
+      - name: Guarda no ramo empresa-gente-saida
+        run: |
+          mkdir -p ../sai && cp saida/*.glb saida/gestos.json saida/log.txt ../sai/ && cp ~/rb/LICENSE* ../sai/LICENSE-Microsoft-Rocketbox.txt; cd ../sai; git init -q -b empresa-gente-saida; git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Pessoas e gestos (Microsoft Rocketbox, MIT)"
+          git push -q -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git empresa-gente-saida; du -sh .
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: gente, path: saida, retention-days: 14}
