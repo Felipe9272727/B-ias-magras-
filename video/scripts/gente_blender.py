@@ -53,11 +53,11 @@ def gesto(g, primeiro):
     if primeiro: print('   gesto', g['id'], 'fps', fps, 'quadros', a, b, 'escala', esc, 'ossos', len(ossos), ossos[:80])
     Q, T = array('h'), array('f')
     for f in range(ini, fim + 1, passo):
-        bpy.context.scene.frame_set(f)
+        bpy.context.scene.frame_set(f); W = arm.matrix_world.copy()   # a bacia do Biped anda no objeto Bip01, que e o proprio armature: por isso a matriz e lida a cada quadro
         for n in ossos:
-            x = arm.pose.bones[n]; m = x.parent.matrix.inverted_safe() @ x.matrix if x.parent else BASE @ rot @ x.matrix; q = m.to_quaternion(); Q.extend(int(round(max(-1, min(1, v)) * 32767)) for v in (q.x, q.y, q.z, q.w))
-        r = arm.pose.bones[ossos[0]]; v = (BASE @ rot @ r.matrix).to_translation() * esc; T.extend([v.x, v.y, v.z])
-    n = len(T) // 3; print('  ', g['id'], n, 'amostras', round(n * passo / fps, 1), 's'); return dict(id=g['id'], fps=fps / passo, n=n, ossos=ossos, q=base64.b64encode(Q.tobytes()).decode(), t=[round(x, 4) for x in T])
+            x = arm.pose.bones[n]; m = x.parent.matrix.inverted_safe() @ x.matrix if x.parent else BASE @ W @ x.matrix; q = m.normalized().to_quaternion(); Q.extend(int(round(max(-1, min(1, v)) * 32767)) for v in (q.x, q.y, q.z, q.w))
+        r = arm.pose.bones[ossos[0]]; v = (BASE @ W @ r.matrix).to_translation(); T.extend([v.x, v.y, v.z])
+    n = len(T) // 3; print('  ', g['id'], n, 'amostras', round(n * passo / fps, 1), 's', 'bacia', [round(v, 3) for v in T[:3]], [round(v, 3) for v in T[-3:]]); return dict(id=g['id'], fps=fps / passo, n=n, ossos=ossos, q=base64.b64encode(Q.tobytes()).decode(), t=[round(x, 4) for x in T])
 if MODO in ('tudo', 'avatares'):
     for i, e in enumerate(EL['avatares']): avatar(e, i == 0)
 if MODO in ('tudo', 'gestos'):
