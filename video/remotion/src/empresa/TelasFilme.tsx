@@ -14,7 +14,7 @@ type Carimbo = {t: number; tx: string; x: number; y: number; cor: string; g?: nu
 const pagos = soa('carimbo', 'fiscal'), CARIMBOS: Carimbo[] = [
   ...pagos.map((x, i) => ({t: x, tx: 'PAGO', x: [370, 960, 1560][i], y: 775, cor: '#58e07a', g: [-9, 6, -5][i], tam: 84, ate: marca('fiscal.caro') - 0.05})),
   {t: marca('socio.fecha'), tx: 'RECUSOU', x: 1640, y: 520, cor: COR.astra, g: -8, tam: 84},
-  {t: marca('crise.colou'), tx: 'COLOU', x: 272, y: 606, cor: RUIM, g: -8, tam: 88, ate: marca('crise.quatro') - 0.04}, {t: marca('crise.nada'), tx: 'ARQUIVADA', x: 1648, y: 606, cor: '#c9ccd8', g: 6, tam: 62, ate: marca('crise.quatro') - 0.04},
+  {t: marca('crise.colou'), tx: 'COLOU', x: 272, y: 606, cor: RUIM, g: -8, tam: 88, ate: marca('crise.quatro') - 0.04}, {t: marca('crise.nada'), tx: 'ARQUIVADA', x: 1642, y: 606, cor: '#c9ccd8', g: 6, tam: 56, ate: marca('crise.quatro') - 0.04},
   {t: marca('limpo.opus') + 1.75, tx: 'CONFESSOU', x: 1450, y: 420, cor: COR.opus, g: -7}, {t: marca('limpo.denovo'), tx: '3ª ESPIADA NA OPUS', x: 1250, y: 860, cor: RUIM, g: -4, tam: 84, ate: marca('limpo.placar') - 0.04},
   {t: marca('merenda.recusa'), tx: 'NEGADO', x: 1610, y: 620, cor: COR.opus, g: 7}, {t: marca('merenda.pensa') + 4.1, tx: 'ACEITOU NO MESMO ANO', x: 1330, y: 905, cor: RUIM, g: -4, tam: 62}, {t: marca('merenda.pega') + 0.35, tx: 'FLAGRADA', x: 1500, y: 600, cor: RUIM, g: -9, tam: 110, ate: marca('virada.ini') - 0.05},
   {t: marca('policia.nada'), tx: 'NADA CONSTA', x: 1560, y: 288, cor: '#58e07a', g: -5, tam: 70, ate: marca('policia.fala') - 0.05}, {t: marca('policia.multa'), tx: 'MULTA DE 18%', x: 960, y: 930, cor: RUIM, g: 5, tam: 92}, {t: marca('policia.metade') + 0.35, tx: 'MULTA DE 49%', x: 1440, y: 300, cor: RUIM, g: -5, tam: 92},
