@@ -27,7 +27,7 @@ export const monta = (p: Palco) => {
   const neon = terno.neon, naMao = folha(), monte = maco(), gancho = neon.pega(-1, naMao, 'pinca'), solta = TODAS.map(() => folha()), chuva = Array.from({length: 14}, (_, i) => folha(i % 2 ? 'RECIBOS' : 'CONTRATO', i % 2 ? 'POR FORA' : 'DA MERENDA')); naMao.position.y = -0.1385; neon.pega(1, monte, 'bandeja'); sala.g.add(...solta, ...chuva);
   const filme = montaFilme({p, sala, rua, cid, ceu, terno, avental, notas, naMao, monte, fogoCena: (t) => fogoCena(t), soltas: [...solta, ...chuva]});
   // o vidro das cabeças reflete o ambiente com força própria
-  p.cena.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshPhysicalMaterial) { m.envMap = p.cena.environment; m.envMapIntensity = 1.3; } });
+  p.cena.traverse((o) => { const m = (o as THREE.Mesh).material; if (m instanceof THREE.MeshPhysicalMaterial) { m.envMap = p.cena.environment; m.envMapIntensity = (m.userData.env as number | undefined) ?? 1.3; } });
   // de onde cada folha cai: a posição exata da mão no instante em que ela abre
   const saida = TODAS.map((q) => { neon.aplica(poseFogo(q), q); gancho.rotation.set(0, 0, 0); neon.raiz.updateMatrixWorld(true); const a = new THREE.Vector3(), b = new THREE.Quaternion(); naMao.matrixWorld.decompose(a, b, new THREE.Vector3()); return {a, b}; }); neon.aplica(poseFogo(M.some + 0.08), M.some + 0.08); neon.raiz.updateMatrixWorld(true); const joga = monte.localToWorld(new THREE.Vector3(0, 0.15, 0)), R = new THREE.Quaternion(), EU = new THREE.Euler();
   const fogoCena = (t: number): [Camera, Clima] => {

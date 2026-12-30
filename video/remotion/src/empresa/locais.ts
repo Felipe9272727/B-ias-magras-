@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {caixa, cil, clamp, COR, foto, grupo, lerp, malha, Marca, MARCAS, mat, NOME, onda, pinta, rnd, Vec, vidraca} from './base';
+import {carro} from './carro';
 export const desenhaSimbolo = (c: CanvasRenderingContext2D, q: Marca, x: number, y: number, r: number, olhos = true, traco = 0.13) => {
   c.save(); c.translate(x, y); c.lineJoin = 'round'; c.beginPath(); if (q === 'astra') c.arc(0, 0, r * 0.84, 0, Math.PI * 2); else { const n = q === 'opus' ? 6 : 4, a0 = q === 'opus' ? Math.PI / 6 : 0; for (let i = 0; i < n; i++) { const a = a0 + (i / n) * Math.PI * 2; c.lineTo(Math.sin(a) * r, Math.cos(a) * r); } c.closePath(); } c.fillStyle = 'rgba(8,9,18,.92)'; c.fill(); c.strokeStyle = COR[q]; c.lineWidth = r * traco; c.stroke(); if (q === 'astra') { c.beginPath(); c.ellipse(0, 0, r * 1.2, r * 0.3, -0.25, 0, Math.PI * 2); c.lineWidth = r * traco * 0.6; c.stroke(); } if (olhos) { c.fillStyle = '#fff'; for (const l of [-1, 1]) c.fillRect(l * r * 0.27 - r * 0.075, -r * 0.3, r * 0.15, r * 0.4); } c.restore();
 };
@@ -15,14 +16,6 @@ export const centro = (fundo: string, tinta: string, tam: number, fonte = 'Poppi
 /** luz de néon escrita, para somar por cima de uma placa escura */
 const neonTex = (tx: string, cor: string) => pinta(1600, 280, (c) => { c.fillStyle = '#000'; c.fillRect(0, 0, 1600, 280); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 176px Poppins'; c.lineJoin = 'round'; c.strokeStyle = cor; for (const [w, a] of [[54, 0.05], [38, 0.09], [24, 0.18], [14, 0.95]]) { c.globalAlpha = a; c.lineWidth = w; c.strokeText(tx, 800, 150); } c.globalAlpha = 1; c.lineWidth = 5; c.strokeStyle = '#ffffff'; c.strokeText(tx, 800, 150); });
 /** carro por perfil recortado; comprimento em x, frente em +x */
-export const carro = (cor: string, policia = false) => {
-  const g = new THREE.Group(), lata = mat(cor, {r: 0.2, m: 0.45, env: 3}), vidro = mat('#070b14', {r: 0.06, m: 0.3, env: 4}), corte = (P: [number, number][], larg: number, m: THREE.Material, b = 0.05) => { const s = new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(x, y))), e = new THREE.ExtrudeGeometry(s, {depth: larg - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.8, bevelSegments: 4}); e.translate(0, 0, -(larg - 2 * b) / 2); return malha(e, m); };
-  g.add(corte([[-2.2, 0.3], [-2.24, 0.74], [-2.05, 0.86], [-1.3, 0.92], [1.0, 0.9], [1.95, 0.78], [2.2, 0.62], [2.22, 0.3]], 1.76, lata), corte([[-1.75, 0.86], [-1.05, 1.34], [0.35, 1.36], [1.12, 0.86]], 1.5, vidro, 0.07), corte([[-1.0, 1.33], [0.3, 1.34], [0.22, 1.42], [-0.92, 1.41]], 1.4, lata, 0.04));
-  for (const x of [-1.38, 1.4]) for (const z of [-0.8, 0.8]) g.add(malha(cil(0.33, 0.33, 0.2, 32), mat('#0c0c10', {r: 0.85}), [x, 0.33, z], [Math.PI / 2, 0, 0]), malha(cil(0.19, 0.19, 0.215, 18), mat('#8d929f', {r: 0.3, m: 0.9}), [x, 0.33, z], [Math.PI / 2, 0, 0]));
-  for (const z of [-0.62, 0.62]) g.add(malha(new THREE.SphereGeometry(0.1, 18, 12), new THREE.MeshBasicMaterial({color: new THREE.Color('#fff1cf').multiplyScalar(3.2)}), [2.17, 0.64, z]), malha(caixa(0.04, 0.09, 0.34), new THREE.MeshBasicMaterial({color: new THREE.Color('#ff2020').multiplyScalar(1.6)}), [-2.25, 0.7, z])); g.add(malha(caixa(0.05, 0.13, 0.7), mat('#0a0a0e', {r: 0.4}), [2.23, 0.46, 0]));
-  if (policia) { const t = pinta(700, 160, (c) => { c.fillStyle = '#e8eaf0'; c.fillRect(0, 0, 700, 160); c.fillStyle = '#10131c'; c.font = '900 108px Poppins'; c.textAlign = 'center'; c.fillText('POLÍCIA', 350, 118); }), p = new THREE.MeshStandardMaterial({map: t, roughness: 0.5}); for (const l of [1, -1]) g.add(malha(new THREE.PlaneGeometry(2, 0.42), p, [-0.15, 0.63, l * 0.885], [0, l > 0 ? 0 : Math.PI, 0])); g.add(malha(caixa(0.2, 0.05, 1.1), mat('#14161f'), [-0.3, 1.45, 0])); }
-  return g;
-};
 /** barra de luz da viatura: vermelho e azul alternados */
 class Giro { g = new THREE.Group(); private a: THREE.MeshBasicMaterial[]; constructor() { this.a = ['#ff1828', '#2257ff'].map((c) => new THREE.MeshBasicMaterial({color: c})); this.a.forEach((m, i) => this.g.add(malha(caixa(0.18, 0.11, 0.5), m, [0, 0, i ? 0.28 : -0.28]))); } aplica(t: number, k: number) { this.a.forEach((m, i) => m.color.set(i ? '#2257ff' : '#ff1828').multiplyScalar(0.25 + 4 * k * Math.max(0, Math.sin(t * 7.2 + i * Math.PI)) ** 3)); } }
 export const LOJA: Record<Marca, number> = {opus: -4.7, astra: 0, neon: 4.7};

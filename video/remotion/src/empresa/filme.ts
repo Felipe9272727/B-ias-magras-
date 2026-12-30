@@ -113,9 +113,9 @@ export const montaFilme = (k: Kit) => {
   /** as fotos da capa: 0 a Neon queimando com a polícia já atrás; 1 as três com o dinheiro */
   const capa = (n: number): [Camera, Clima] => {
     if (n === 1) { garagem(3, 0.6); caixote.visible = pilha.g.visible = true; caixote.position.set(0, 0, 0.75); pilha.g.position.set(0, 0.5, 0.75); pilha.aplica(170); MARCAS.forEach((q, i) => T(q, (i - 1) * 0.86, i === 1 ? -0.05 : 0.08, (i - 1) * -0.2, 3, {...(i === 1 ? JUNTAS : i ? DUAS_CINTURA : COSTAS), olho: 1.1, sorri: 1, raiva: 0.45, cabX: 0.02, cabY: (i - 1) * -0.08})); return [cam([0, 1.42, 3.25], [0, 1.33, 0.1], 35), {...GAR, expo: 1.35}]; }
-    const r = k.fogoCena(2.2); entrada.visible = false; sala.aplica(2.2, 0.75, 1); chaveS.parent!.visible = true; chaveS.intensity = 30; acento.color.set('#ff3046'); acento.intensity = 9;
+    const r = k.fogoCena(2.2); entrada.visible = false; sala.aplica(2.2, 1.2, 1); chaveS.parent!.visible = true; chaveS.intensity = 30; acento.color.set('#ff3046'); acento.intensity = 9;
     ([[0, -0.74, -0.78, 0.32], [2, 0.52, -0.95, -0.3], [1, -1.42, -1.25, 0.42]] as [number, number, number, number][]).forEach(([i, x, z, g]) => em(pf[i], x, z, g, 3 + i, {...(i === 2 ? CINTURA : COSTAS), cabY: 0.02, cabX: 0.12}));
-    return [cam([0.4, 1.36, 2.62], [0.4, 1.42, 0.2], 35), {...r[1], expo: 1.32}];
+    return [cam([0.42, 1.5, 3.35], [0.42, 1.24, 0.2], 35), {...r[1], expo: 1.32}];
   };
   return {
     capa,
