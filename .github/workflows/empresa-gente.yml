@@ -1,0 +1,54 @@
+name: Empresa gente (pessoas e gestos)
+on:
+  push:
+    branches: ["empresa-gente"]
+permissions:
+  contents: write
+jobs:
+  converte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /video/scripts/gente_*
+      - uses: actions/cache@v4
+        id: b
+        with: {path: ~/blender, key: blender-4.2.3}
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 imagemagick > /dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
+          ~/blender/blender --version | head -1
+      - name: Rocketbox (so o que precisa)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/microsoft/Microsoft-Rocketbox ~/rb; cd ~/rb; git sparse-checkout init --no-cone
+          python3 - > .git/info/sparse-checkout <<'P'
+          import json, os
+          e = json.load(open(os.environ['GITHUB_WORKSPACE'] + '/video/scripts/gente_elenco.json')); print('/LICENSE*')
+          for a in e['avatares']: n = a['pasta'].split('/')[1]; b = f"/Assets/Avatars/{a['pasta']}"; print(f'{b}/Export/{n}.fbx'); print(f'{b}/Textures/*'); print(f'!{b}/Textures/*specular*')
+          for g in e['gestos']: print('/Assets/Animations/' + g['arq'])
+          P
+          git checkout -q master; du -sh Assets; ls
+      - name: Converte em paralelo
+        run: |
+          mkdir -p saida
+          python3 - <<'P'
+          import json
+          e = json.load(open('video/scripts/gente_elenco.json')); a, g = e['avatares'], e['gestos']
+          for k in range(3): json.dump(dict(avatares=a[k::3], gestos=[]), open(f'/tmp/a{k}.json', 'w'))
+          json.dump(dict(avatares=[], gestos=g), open('/tmp/g.json', 'w'))
+          P
+          for k in 0 1 2; do ~/blender/blender -b -P video/scripts/gente_blender.py -- ~/rb saida /tmp/a$k.json avatares > /tmp/a$k.log 2>&1 & done
+          ~/blender/blender -b -P video/scripts/gente_blender.py -- ~/rb saida /tmp/g.json gestos > /tmp/g.log 2>&1 &
+          wait; cat /tmp/a0.log /tmp/a1.log /tmp/a2.log /tmp/g.log | grep -v "^Fra:\|^Saved\|^ Time\|^$\|Data are loaded\|Read blend\|glTF export" > saida/log.txt; tail -c 6000 saida/log.txt; cp ~/rb/LICENSE* saida/ 2>/dev/null || true; ls -la saida
+          montage -label '%t' saida/retratos/*.png -tile 9x -geometry 240x427+2+2 -background '#222' -fill white saida/retratos.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: gente, path: saida, retention-days: 14}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: gente-ver, path: "saida/retratos.jpg\nsaida/log.txt", retention-days: 14}
