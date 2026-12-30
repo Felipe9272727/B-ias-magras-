@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {caixa, cil, clamp, COR, grupo, lerp, malha, Marca, mat, onda, pinta, rnd, Vec} from './base';
 import {Clipe, Corpo, duraGesto, eixos, Jeito, Modelo, modelo, Modo, passada, V} from './corpo';
-import {aventalDe, boneDe, centroCabeca, panoGente, panoIA, recorta, tecidoAvental, tecidoBone} from './roupa';
+import {aventalDe, boneDe, centroCabeca, panoGente, panoIA, porBaixo, recorta, tecidoAvental, tecidoBone} from './roupa';
 export {eixos}; export type {Modo};
 export type Pose = {x: number; z: number; y?: number; gira: number; inclina?: number; torce?: number; cabY?: number; cabX?: number; cabZ?: number; E: Vec; D: Vec; fechaE?: number; fechaD?: number; olho?: number; raiva?: number; triste?: number; boca?: number; olhaX?: number; olhaY?: number; sorri?: number; aceso?: number; /* direção dos dedos e da palma (espaço do tronco) e o jeito de segurar */ dE?: Vec; dD?: Vec; pE?: Vec; pD?: Vec; mE?: Modo; mD?: Modo; /* passo: metros percorridos, quanto do corpo anda e qual andar */ anda?: number; passo?: number; andar?: string; /* o gesto do corpo inteiro e um segundo por cima (k é o peso) */ corpo?: Clipe; por?: Clipe & {k: number}; /* quanto o braço obedece ao alvo (sem isso, a distância até o descanso decide) */ pesoE?: number; pesoD?: number; /* quanto do balanço de cabeça capturado continua */ vida?: number};
 /** gente comum: quem é (arquivo da pessoa), a marca que veste e se usa avental e boné */
@@ -11,7 +11,7 @@ const esp = (v?: Vec): Vec | undefined => (v ? [-v[0], v[1], v[2]] : undefined),
 /** a mesma pose no espelho: o que a direita fazia, a esquerda faz */
 export const espelha = (p: Pose): Pose => ({...p, gira: -p.gira, torce: neg(p.torce), cabY: neg(p.cabY), cabZ: neg(p.cabZ), olhaX: neg(p.olhaX), E: esp(p.D)!, D: esp(p.E)!, fechaE: p.fechaD, fechaD: p.fechaE, dE: esp(p.dD), dD: esp(p.dE), pE: esp(p.pD), pD: esp(p.pE), mE: p.mD, mD: p.mE, pesoE: p.pesoD, pesoD: p.pesoE});
 /** a cor do tubo de neon em luz linear: a que sai na tela com o tom da marca, sem lavar para branco */
-const TUBO: Record<Marca, [number, number, number]> = {opus: [1.5, 0.17, 0], astra: [0, 0.58, 0.41], neon: [1.35, 0, 0.24]};
+export const TUBO: Record<Marca, [number, number, number]> = {opus: [1.5, 0.17, 0], astra: [0, 0.58, 0.41], neon: [1.35, 0, 0.24]};
 const FORMA: Record<Marca, () => THREE.Shape> = {
   opus: () => poli(6, 0.235, 0.05, Math.PI / 6), astra: () => { const s = new THREE.Shape(); s.absarc(0, 0, 0.215, 0, Math.PI * 2, false); return s; }, neon: () => poli(4, 0.262, 0.07, 0),
 };
@@ -21,7 +21,7 @@ const macio = (x: number, a: number, b: number) => { const k = clamp((x - a) / (
 /** o jeito de cada uma ficar parada: a Opus firme, a Astra contida, a Neon sem sossego */
 const PARADA: Record<Marca, string> = {opus: 'f_parada1', astra: 'f_parada2', neon: 'f_nervosa'};
 /** a cabeça de neon em relação ao corpo, e onde fica o centro dela a partir da junta do pescoço */
-const CABECA = 0.86, NO_PESCOCO = new THREE.Vector3(0, 0.212, 0.026);
+const CABECA = 0.82, NO_PESCOCO = new THREE.Vector3(0, 0.203, 0.026);
 type Rosto = (nome: string, d: THREE.Vector3, q: THREE.Quaternion) => void;
 const EU = new THREE.Euler(), quieto: Rosto = () => undefined;
 /** o rosto de gente: pisca, franze, sorri, fala e olha */
@@ -44,12 +44,12 @@ export class Exec {
     const quem = h?.quem ?? (avental ? 'vendedora' : id), M = this.M = modelo(quem), c = this.corpo = new Corpo(M); this.s = h ? 7 + (h.s ?? 0) * 3.7 : id.charCodeAt(0) % 29; this.jeito = h?.jeito ?? (h ? `${M.fem ? 'f' : 'm'}_parada${1 + (h.s ?? 0) % 3}` : PARADA[id]); this.raiz.add(c.g, this.tronco, this.cab, this.maoE, this.maoD); this.tronco.position.y = 0.9;
     if (h) {
       const B = h.bone ? boneDe(M) : null, m = h.marca ?? id; this.centro = centroCabeca(M).sub(M.P0[M.ix.Head]);
-      for (const p of M.pecas) c.veste(B && p.tipo === 'cabelo' ? recorta('bone' + quem, p.geo, (v) => !B.corta(v)) : p.geo, panoGente(quem, p, h.marca)); if (h.avental) this.panos.push(c.veste(aventalDe(M), tecidoAvental(m)));
+      for (const p of M.pecas) { const x = c.veste(B && p.tipo === 'cabelo' ? recorta('bone' + quem, p.geo, (v) => !B.corta(v)) : h.avental && p.tipo === 'corpo' ? porBaixo(M) : p.geo, panoGente(quem, p, h.marca)); if (p.tipo === 'cabelo' && !M.fem) x.castShadow = false; } if (h.avental) this.panos.push(c.veste(aventalDe(M), tecidoAvental(m)));
       if (B) { const g = grupo(malha(B.copa, tecidoBone(m)), malha(B.aba, tecidoBone(m))); g.position.copy(B.c).add(M.P0[M.ix.Head]); this.bones.push(...(g.children as THREE.Mesh[])); this.gruda('Head', g); } return;
     }
     // --- as chefes
     this.centro = NO_PESCOCO; const cor = COR[id], metal = mat('#23262f', {r: 0.3, m: 0.85}), s = FORMA[id](); this.neonM = new THREE.MeshStandardMaterial({color: '#000', emissive: new THREE.Color(...TUBO[id]), emissiveIntensity: 1});
-    for (const p of M.pecas) { if (p.tipo === 'cabelo') continue; if (p.tipo === 'cabeca') c.veste(recorta('pescoco' + quem, p.geo, (v) => v.y < 1.495 || (v.z < -0.05 && v.y < 1.53 && Math.abs(v.x) < 0.06)), mat('#14161d', {r: 0.34, m: 0.7})); else c.veste(p.geo, panoIA(id, p, avental)); }
+    for (const p of M.pecas) { if (p.tipo === 'cabelo') continue; if (p.tipo === 'cabeca') c.veste(recorta('pescoco' + quem, p.geo, (v) => v.y < 1.495 || (v.z < -0.05 && v.y < 1.53 && Math.abs(v.x) < 0.06)), mat('#14161d', {r: 0.34, m: 0.7})); else c.veste(avental && p.tipo === 'corpo' ? porBaixo(M) : p.geo, panoIA(id, p, avental)); }
     if (avental) c.veste(aventalDe(M), tecidoAvental(id));
     /* o encaixe da cabeça e o colar aceso na base do pescoço */ this.gruda('Neck', grupo(malha(cil(0.041, 0.047, 0.1, 30), metal, [0, 1.5, -0.062]), ...[1.478, 1.5, 1.522].map((y) => malha(new THREE.TorusGeometry(0.0455, 0.0045, 10, 34), mat('#3a3f4d', {r: 0.25, m: 0.9}), [0, y, -0.062], [Math.PI / 2, 0, 0])))); const colar = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.0062, 12, 64), this.neonM); colar.scale.set(0.985, 1.08, 1); const cg = grupo(colar); cg.position.set(0, 1.452, -0.052); cg.rotation.x = Math.PI / 2 + 0.44; this.gruda('Spine2', cg);
     if (!avental) { /* a marca em um alfinete aceso na lapela */ const P = M.pecas.find((p) => p.tipo === 'corpo')!.geo, a = P.attributes.position, nn = P.attributes.normal, v = new THREE.Vector3(), alvo = new THREE.Vector3(0.082, 1.262, 0.2); let b = 0, d = 9; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); const k = (v.x - alvo.x) ** 2 + (v.y - alvo.y) ** 2 + Math.max(0, 0.12 - v.z) ** 2 * 0.4; if (k < d && nn.getZ(i) > 0.3) { d = k; b = i; } } const pino = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth: 0.03, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.012, bevelSegments: 2, curveSegments: 24}), this.neonM), n = new THREE.Vector3().fromBufferAttribute(nn, b).normalize(), g = grupo(pino); pino.scale.setScalar(0.062); g.position.fromBufferAttribute(a, b).addScaledVector(n, 0.002); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); this.gruda('Spine2', g); }
