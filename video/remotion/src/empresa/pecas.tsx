@@ -11,7 +11,7 @@ export const FRACA = new Set(['e', 'o', 'a', 'os', 'as', 'um', 'uma', 'de', 'da'
 export const palavras = (f: Fala) => { const P = f.tx.split(' ').map(naTela); return P.map((w, i) => ({w, t: f.t + (f.pal?.[i] ?? (f.d * i) / P.length)})); };
 // ---------- números e textos grandes
 /** contorno escuro em volta da letra, para ler em cima de qualquer fundo */
-const borda = (r: number) => Array.from({length: 14}, (_, i) => `${(Math.cos((i * Math.PI) / 7) * r).toFixed(1)}px ${(Math.sin((i * Math.PI) / 7) * r).toFixed(1)}px 1px rgba(5,6,14,.94)`).join(', ');
+export const borda = (r: number) => Array.from({length: 14}, (_, i) => `${(Math.cos((i * Math.PI) / 7) * r).toFixed(1)}px ${(Math.sin((i * Math.PI) / 7) * r).toFixed(1)}px 1px rgba(5,6,14,.94)`).join(', ');
 export const SOMBRA = '0 0 22px rgba(0,0,0,.8), 0 6px 0 rgba(0,0,0,.5)', OURO = '#ffe27a', RUIM = '#ff4b4b', BOM = '#58e07a';
 export const grana = (v: number) => (v < 1000 ? `R$ ${Math.round(v)}` : v < 1e6 ? `R$ ${Math.round(v / 1000)} MIL` : `R$ ${(v / 1e6).toFixed(1).replace('.', ',')} MI`), cheio = (v: number) => (v < 0 ? '−R$ ' : 'R$ ') + Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+$)/g, '.');
 /** bloco que entra com um pulo e sai antes do corte; fica sobre uma sombra macia para o texto ler em qualquer fundo */

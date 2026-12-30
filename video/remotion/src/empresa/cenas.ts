@@ -72,9 +72,9 @@ export const monta = (p: Palco) => {
   };
   let prova: ReturnType<typeof ensaio> | null = null;
   return (t0: number) => {
-    if (t0 >= 10000) { p.cena.children.forEach((o) => { o.visible = false; }); prova ??= ensaio(p); const [c, k] = prova(Math.floor(t0 - 10000)); p.desenha(c, k, 1); return; }
+    if (t0 >= 10000 && t0 < 20000) { p.cena.children.forEach((o) => { o.visible = false; }); prova ??= ensaio(p); const [c, k] = prova(Math.floor(t0 - 10000)); p.desenha(c, k, 1); return; }
     const t = Math.min(t0, DUR - 0.001), palcoEnsaio = p.cena.getObjectByName('ensaio'); if (palcoEnsaio) palcoEnsaio.visible = false; sala.g.visible = rua.g.visible = cid.g.visible = ceu.visible = false; for (const q of MARCAS) { for (const e of [terno[q], avental[q]]) { e.raiz.visible = false; e.raiz.scale.setScalar(1); } notas[q].visible = true; } filme.esconde(); let r: [Camera, Clima];
-    if (t >= FILME) r = filme.cena(t); else if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.decide - 0.1) r = cidadeCena(t, false); else if (t < M.segredo - 0.1) r = filme.cena(t); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
+    if (t0 >= 20000) r = filme.capa(Math.round(t0 - 20000)); else if (t >= FILME) r = filme.cena(t); else if (t < M.rua) { const v = t - M.volta; r = v < 0 ? fogoCena(t) : fogoCena(Math.max(0.05, M.volta - v * v * 14 - v * 2)); if (v >= 0) r[1] = {...r[1], glitch: 0.35 + v * 0.8, expo: 1.12 + v * 0.8}; } else if (t < M.cidade - 0.1) r = ruaCena(t); else if (t < M.decide - 0.1) r = cidadeCena(t, false); else if (t < M.segredo - 0.1) r = filme.cena(t); else if (t < M.titulo - 0.1) r = segredoCena(t); else r = cidadeCena(t, true);
     p.desenha(r[0], r[1], t);
   };
 };
