@@ -2,14 +2,14 @@
 # 60 qps. O bicho doente fica no buraco, em primeiro plano; a familia larga a concha na pedra e vai embora.
 import bpy, sys, math, random
 from mathutils import Vector, noise
-P, S, Q, *_r = sys.argv[sys.argv.index('--') + 1:]; AM = int(_r[0]) if _r else 24; GIRO = float(_r[1]) if len(_r) > 1 else 1.2
+P, S, Q, *_r = sys.argv[sys.argv.index('--') + 1:]; AM = int(_r[0]) if _r else 24; GIRO = float(_r[1]) if len(_r) > 1 else 4.8
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; FPS = 60; sc.render.fps = FPS
 s01 = lambda x: max(0, min(1, x)); suave = lambda x: s01(x) ** 3 * (s01(x) * (s01(x) * 6 - 15) + 10); vai = lambda t, a, b: suave((t - a) / (b - a)); mix = lambda a, b, k: a + (b - a) * k
 # --- chao: areia com ondulacao, um buraco para o doente
 BUR = Vector((0, 0)); PED = Vector((-2.35, 3.3))
 def alt(x, y):
     h = .10 * noise.noise(Vector((x * .35, y * .35, 1))) + .028 * noise.noise(Vector((x * 1.3, y * 1.3, 5))) + .008 * noise.noise(Vector((x * 5, y * 5, 9)))
-    d = math.hypot(x, y); h += -.16 * math.exp(-(d / .55) ** 4) + .05 * math.exp(-((d - .82) / .2) ** 2); return h
+    d = math.hypot(x, y); h += -.085 * math.exp(-(d / .62) ** 4) + .022 * math.exp(-((d - .9) / .2) ** 2); return h
 def chao():
     N = 420; T = 26; V = []; F = []
     for j in range(N + 1):
@@ -35,7 +35,7 @@ def poe(o, p, esc, giro=0, afunda=.0, achata=1):
 L9 = modelo('rock_09'); LB = modelo('namaqualand_boulder_02'); LS = modelo('namaqualand_boulder_05')
 def lado(L): return max(max(o.dimensions) for o in L)
 bpy.context.view_layer.update()
-pedra, dim = poe(LS[0], PED, 1.75 / lado(LS), .5, .16, .5); bpy.context.view_layer.update()
+pedra, dim = poe(LS[0], PED, 1.75 / lado(LS), .5, .66, .42); bpy.context.view_layer.update()
 random.seed(7)
 for (x, y, e, g) in [(-6.5, 9.5, 5.0, .3), (5.6, 10.5, 6.0, 2.2), (9.5, 5.5, 3.4, 4.0), (-9.5, 4.2, 3.0, 1.2)]: poe(LB[0], (x, y), e / lado(LB), g, .12)
 for i in range(46):
@@ -86,29 +86,33 @@ def trilha(x, y, esc, vel, q0, q, g0, g1, dur, sentido):
     return x, y, mix(g0, g1, vai(q, q0, q0 + dur))
 for o in novos: o.hide_render = True
 # quem ficou para tras: no buraco, de frente para a camera, palido
-doe, ad = bicho('doente', .62, (.86, .88, .92)); doe.location = (0, 0, alt(0, 0) + .012); doe.rotation_euler = (.0, .04, .35); s = faixa(ad, 'doente', 1, .55, 8, mist=0); s.extrapolation = 'HOLD'
+doe, ad = bicho('doente', .74, (.86, .88, .92)); doe.location = (0, 0, alt(0, 0) + .012); doe.rotation_euler = (.0, .04, .35); s = faixa(ad, 'doente', 1, .55, 8, mist=0); s.extrapolation = 'HOLD'
 # a mae: chega de lado, larga a concha, vira, olha para ele e vai embora
 mae, am = bicho('mae', .92); EM = .92; T = dict(chega=246, larga=250, desce=292, sobe=330, vira=374, foge=466); VE, VS = 2.5, 3.0
 ANDAM.append((mae, am, EM, lambda q: (0, 0, math.pi, True)))
-faixa(am, 'parado', 1, 1, 6, mist=0).extrapolation = 'HOLD'; faixa(am, "anda", 1, VE, 10.2, mist=0); LG = faixa(am, 'larga', T['larga']); vi = faixa(am, 'vira', T['vira'], 1.0); vi.extrapolation = 'HOLD_FORWARD'; fg = faixa(am, 'anda', T['foge'], VS, 24, mist=8); fg.use_reverse = True
+faixa(am, 'parado', 1, 1, 6, mist=0).extrapolation = 'HOLD'; faixa(am, "anda", 1, VE, 10.2, mist=0); LG = faixa(am, 'larga', T['larga']); vi = faixa(am, 'vira', T['vira'], 1.0); vi.extrapolation = 'HOLD_FORWARD'; fg = faixa(am, 'anda', T['foge'], VS, 24, mist=8)
+MAO = []
 def ponta():
-    b = [x for x in am.pose.bones if x.name.startswith('pinca') and x.name.endswith('_mao')]; bpy.context.view_layer.update(); return max((am.matrix_world @ x.tail for x in b), key=lambda v: v.y)
+    bpy.context.view_layer.update()
+    if not MAO:  # a pinca que a acao de largar abaixa: a grande
+        q0 = sc.frame_current; sc.frame_set(T['larga'] + 60); b = [x.name for x in am.pose.bones if x.name.startswith('pinca') and x.name.endswith('_mao')]; MAO.append(max(b, key=lambda n: (am.matrix_world @ am.pose.bones[n].tail).y)); sc.frame_set(q0); bpy.context.view_layer.update(); print('PINCA QUE CARREGA', MAO)
+    return am.matrix_world @ am.pose.bones[MAO[0]].tail
 bpy.context.view_layer.update()
 def topo(x, y):
     dg = bpy.context.evaluated_depsgraph_get(); ok, p, nn, _, ob, _ = sc.ray_cast(dg, Vector((x, y, 6)), Vector((0, 0, -1))); return (p.z, nn.z) if ok else (alt(x, y), 1)
-XP = PED.x + .3; perfil = [(k * .03, *topo(XP, PED.y - 1.3 + k * .03)) for k in range(60)]; mx_ = max(z for _, z, _ in perfil); sobe_ = next(d for d, z, nz in perfil if z > .72 * mx_ and nz > .8); CP = Vector((XP, PED.y - 1.3 + sobe_ + .15)); zt = topo(*CP)[0]; print('PEDRA perfil', [round(z, 2) for _, z, _ in perfil][::4], 'CP', CP, zt)
+XP = PED.x + .3; perfil = [(k * .03, *topo(XP, PED.y - 1.3 + k * .03)) for k in range(60)]; mx_ = max(z for _, z, _ in perfil); sobe_ = next(d for d, z, nz in perfil if z > .6 * mx_ and nz > .7); CP = Vector((XP, PED.y - 1.3 + sobe_ + .13)); zt = topo(*CP)[0]; print('PEDRA perfil', [round(z, 2) for _, z, _ in perfil][::4], 'CP', CP, zt)
 # ate onde a pinca pode descer sem entrar na pedra
 melhor = None
 for f in range(0, 63, 3):
     sc.frame_set(T['larga'] + f); assenta(0); v = ponta(); print('PINCA', f, tuple(round(c, 3) for c in v))
-    if f > 8 and melhor is None and v.z < zt + .16 or f == 60 and melhor is None: melhor = (f, v.copy())
+    if f > 8 and melhor is None and v.z < zt + .075 or f == 60 and melhor is None: melhor = (f, v.copy())
 FD, D = melhor; PM = Vector((CP.x - D.x, CP.y - D.y)); print('PARA EM', FD, 'mae em', PM)
 LG.use_animated_time = True; LG.action_frame_end = 120
 for q, v in ((T['larga'], 0), (T['desce'], FD), (T['desce'] + 14, FD), (T['sobe'] + 24, 0)): LG.strip_time = v; LG.keyframe_insert('strip_time', frame=q)
 def onde_mae(q):
     if q < T['chega']: x, y, g = trilha(0, 0, EM, VE, 0, q, math.pi, math.pi, 1, 1); fx, fy, _ = trilha(0, 0, EM, VE, 0, T['chega'], math.pi, math.pi, 1, 1); return PM.x + x - fx, PM.y + y - fy, g, True
     if q < T['foge']: return PM.x, PM.y, math.pi, True
-    return (*trilha(PM.x, PM.y, EM, VS, T['foge'], q, math.pi * 2, math.pi * 2 - .6, 70, -1), False)
+    return (*trilha(PM.x, PM.y, EM, VS, T['foge'], q, math.pi * 2, math.pi * 2 + .75, 80, 1), False)
 ANDAM[0] = (mae, am, EM, onde_mae)
 # dois da familia, mais longe, que nem chegam perto
 def irmao(i, x, y, g, e, v):
@@ -119,16 +123,16 @@ for i, c in enumerate([(-3.75, 4.9, .25, .8, 2.6), (-4.6, 4.1, .6, .55, 3.0)]): 
 def concha():
     V, F, N, R = [], [], 40, 16
     for r in range(R + 1):
-        for a in range(N): t = r / R; w = a / N * 2 * math.pi; rr = .15 * t * (1 + .05 * math.cos(w * 11) * t) * (1 + .18 * math.cos(w)); V.append((rr * math.cos(w), rr * math.sin(w), .075 * t ** 2.1 + .004 * math.cos(w * 22) * t))
+        for a in range(N): t = r / R; w = a / N * 2 * math.pi; rr = .125 * t * (1 + .05 * math.cos(w * 11) * t) * (1 + .18 * math.cos(w)); V.append((rr * math.cos(w), rr * math.sin(w), .075 * t ** 2.1 + .004 * math.cos(w * 22) * t))
     for r in range(R):
         for a in range(N): F.append((r * N + a, r * N + (a + 1) % N, (r + 1) * N + (a + 1) % N, (r + 1) * N + a))
     m = bpy.data.meshes.new('concha'); m.from_pydata(V, [], F); m.polygons.foreach_set('use_smooth', [True] * len(F)); o = bpy.data.objects.new('concha', m); sc.collection.objects.link(o); md = o.modifiers.new('g', 'SOLIDIFY'); md.thickness = .012; o.modifiers.new('s', 'SUBSURF').render_levels = 1
     M = bpy.data.materials.new('concha'); M.use_nodes = True; b = M.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.78, .62, .5, 1); b.inputs['Roughness'].default_value = .32; b.inputs['Coat Weight'].default_value = .35; m.materials.append(M)
-    A = bpy.data.materials.new('alga'); A.use_nodes = True; b = A.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.07, .14, .035, 1); b.inputs['Roughness'].default_value = .28; b.inputs['Coat Weight'].default_value = .6
+    A = bpy.data.materials.new('alga'); A.use_nodes = True; b = A.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.022, .042, .010, 1); b.inputs['Roughness'].default_value = .28; b.inputs['Coat Weight'].default_value = .6
     random.seed(3)
     for i in range(16):
         cu = bpy.data.curves.new('alga', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .006; cu.extrude = .010; sp = cu.splines.new('BEZIER'); sp.bezier_points.add(3); w = random.uniform(0, 6.28)
-        for k, pt in enumerate(sp.bezier_points): rr = random.uniform(.02, .1); w += random.uniform(.6, 1.8); pt.co = (rr * math.cos(w), rr * math.sin(w), .035 + random.uniform(0, .05)); pt.handle_left_type = pt.handle_right_type = 'AUTO'
+        for k, pt in enumerate(sp.bezier_points): rr = random.uniform(.01, .08); w += random.uniform(.6, 1.8); pt.co = (rr * math.cos(w), rr * math.sin(w), .035 + random.uniform(0, .05)); pt.handle_left_type = pt.handle_right_type = 'AUTO'
         c = bpy.data.objects.new('alga', cu); cu.materials.append(A); sc.collection.objects.link(c); c.parent = o
     return o
 con = concha(); POUSO = Vector((CP.x, CP.y, zt + .012))
@@ -148,11 +152,11 @@ Z0 = alt(0, 0)
 def camera(q):
     t = q / FPS
     if q <= 245:   # 1. por cima do doente, a familia la no fundo; o foco sai dele e vai para a mae
-        k = vai(t, 0, 4.1); p = Vector((mix(1.05, .86, k), mix(-2.15, -1.98, k), Z0 + mix(.42, .5, k))); a = Vector((mix(-.28, -.75, k), mix(.6, 1.5, k), Z0 + .16)); olha(q, p, a, 40, mix(2.2, 4.6, vai(t, 1.6, 2.7)), 1.1)
+        k = vai(t, 0, 4.1); p = Vector((mix(1.05, .86, k), mix(-1.95, -1.72, k), Z0 + mix(.5, .6, k))); a = Vector((mix(-.28, -.75, k), mix(.6, 1.5, k), Z0 + .26)); olha(q, p, a, 40, mix(2.2, 4.6, vai(t, 1.6, 2.7)), 1.1)
     elif q <= 560: # 2. a pedra: solta a concha, vira as costas
-        k = (q - 246) / 314; p = Vector((PED.x + mix(2.15, 1.9, k), PED.y - mix(1.75, 1.95, k), zt + mix(.42, .5, k))); a = Vector((PED.x + .28, PED.y - .55, zt + .02)); olha(q, p, a, 46, (Vector((CP.x, CP.y, zt)) - p).length, 1.6)
+        k = (q - 246) / 314; p = Vector((PED.x + mix(1.5, 1.75, k), PED.y - mix(2.15, 2.0, k), zt + mix(.62, .7, k))); a = Vector((PED.x + mix(.25, .4, k), PED.y - .5, zt + .1)); olha(q, p, a, 46, (Vector((CP.x, CP.y, zt)) - p).length, 1.6)
     else:          # 3. o doente olha a comida que nao alcanca
-        k = (q - 561) / 340; p = Vector((mix(-.78, -.66, k), mix(-1.28, -1.2, k), Z0 + mix(.26, .3, k))); a = Vector((.02, 0, Z0 + .13)); olha(q, p, a, 58, (Vector((0, -.12, Z0 + .15)) - p).length, 1.6)
+        k = (q - 561) / 340; p = Vector((mix(-.78, -.66, k), mix(-1.28, -1.2, k), Z0 + mix(.34, .4, k))); a = Vector((.02, 0, Z0 + .16)); olha(q, p, a, 58, (Vector((0, -.12, Z0 + .15)) - p).length, 1.6)
 # --- render
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; sc.cycles.samples = AM; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transmission_bounces = 1; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; r.use_persistent_data = True; r.use_motion_blur = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -.1; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
