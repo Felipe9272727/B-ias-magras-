@@ -394,7 +394,7 @@ function medeLinhas(
   const tams = new Array<number>(n).fill(tamDest);
 
   if (n > 1) {
-    const tetoSec = Math.min(tamVert, tamDest * 0.74);
+    const tetoSec = Math.min(tamVert, tamDest * 0.88);
     const maxSec = tams
       .map((_, i) => (i === idx ? Infinity : tamMaxLarg[i]))
       .filter(v => Number.isFinite(v));
@@ -755,7 +755,7 @@ function criaQuadro(
       corDestaque: BRANCO,
       corNormal: misturaCor(BRANCO, acento, 0.28),
       sombraCor: 'rgba(10,12,16,0.45)',
-      pesoDestaque: 1.55,
+      pesoDestaque: 1.25,
       gapRel: 0.32,
       semente: seed,
     });
@@ -969,7 +969,7 @@ function criaPapelao(
       fonteNormal: '800 {S}px Poppins',
       corDestaque: '#1b1815',
       corNormal: '#26211c',
-      pesoDestaque: 1.5,
+      pesoDestaque: 1.22,
       gapRel: 0.28,
       inclinacaoMax: 0.022,
       semente: seed + 31,
@@ -1269,10 +1269,11 @@ function criaFaixa(
     desenhaLinhas(c, linhas, destaque, mx, my, cw - mx * 2, ch - my * 2, {
       fonteDestaque: '900 {S}px Poppins',
       fonteNormal: '800 {S}px Poppins',
-      corDestaque: corTema,
+      corDestaque: TINTA_ESCURA,
       corNormal: '#1e2229',
+      sublinhadoDestaque: corTema,
       sombraCor: 'rgba(30,26,22,0.12)',
-      pesoDestaque: 1.55,
+      pesoDestaque: 1.3,
       gapRel: 0.24,
       semente: seed,
     });
@@ -1467,10 +1468,10 @@ function criaPapel(
     const altTxt = ch - my - ch * 0.10 - topoTxt;
     desenhaLinhas(c, linhas, destaque, padX, topoTxt, cw - mx * 2.15, altTxt, {
       fonteDestaque: '900 {S}px Poppins',
-      fonteNormal: '700 {S}px "JetBrains Mono"',
+      fonteNormal: '800 {S}px Poppins',
       corDestaque: TINTA_ESCURA,
       corNormal: '#2c2e32',
-      pesoDestaque: 1.65,
+      pesoDestaque: 1.22,
       gapRel: 0.34,
       semente: seed,
       sublinhadoDestaque: acento,
@@ -1689,10 +1690,10 @@ function criaAcrilico(
 
     desenhaLinhas(c, linhas, destaque, cw * 0.02, ch * 0.10, cw * 0.96, ch * 0.80, {
       fonteDestaque: '900 {S}px Poppins',
-      fonteNormal: '700 {S}px "JetBrains Mono"',
+      fonteNormal: '800 {S}px Poppins',
       corDestaque: '#181e24',
       corNormal: '#2d3740',
-      pesoDestaque: 1.55,
+      pesoDestaque: 1.25,
       gapRel: 0.30,
       alinhamento: 'left',
       semente: seed,
@@ -1913,10 +1914,10 @@ function criaEtiqueta(
     const th = baseY - ty - (baseY - topoArea) * 0.06;
     desenhaLinhas(c, linhas, destaque, tx, ty, tw, th, {
       fonteDestaque: '900 {S}px Poppins',
-      fonteNormal: '700 {S}px "JetBrains Mono"',
+      fonteNormal: '800 {S}px Poppins',
       corDestaque: '#1e1710',
       corNormal: '#2c2218',
-      pesoDestaque: 1.5,
+      pesoDestaque: 1.22,
       gapRel: 0.30,
       semente: seed,
       sublinhadoDestaque: corAcento,
@@ -2164,7 +2165,7 @@ function criaDiploma(
       fonteNormal: '800 {S}px Poppins',
       corDestaque: '#221d17',
       corNormal: '#3d3428',
-      pesoDestaque: 1.5,
+      pesoDestaque: 1.22,
       gapRel: 0.30,
       semente: seed,
       sublinhadoDestaque: corOuroTinta,
@@ -2231,7 +2232,7 @@ function criaAdesivo(
       corNormal: BRANCO,
       contornoCor: corContorno,
       contornoRazao: 0.065,
-      pesoDestaque: 1.5,
+      pesoDestaque: 1.22,
       gapRel: 0.26,
       semente: seed,
     });
