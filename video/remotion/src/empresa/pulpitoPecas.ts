@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {caixa, COR, foto, grupo, malha, type Marca, mat, NOME, pinta, rnd, type Vec} from './base.ts';
-import {desenhaSimbolo} from './locais.ts';
+import {caixa, COR, foto, grupo, malha, type Marca, mat, NOME, pinta, rnd, type Vec} from './base';
+import {desenhaSimbolo} from './locais';
 
 const TAU = Math.PI * 2;
 const INCLINA = 0.1;
