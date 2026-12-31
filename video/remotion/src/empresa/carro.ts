@@ -219,14 +219,14 @@ export const carro = (cor: string, policia = false, placa = 'CEM1D00'): THREE.Gr
   grupo.name = policia ? 'Sedã — polícia' : 'Sedã';
 
   const pintura = new THREE.MeshPhysicalMaterial({
-    color: policia ? '#e9ebf1' : cor,
-    metalness: policia ? 0.30 : 0.48,
-    roughness: policia ? 0.255 : 0.225,
+    color: policia ? '#b4bac6' : cor,
+    metalness: policia ? 0.05 : 0.48,
+    roughness: policia ? 0.42 : 0.25,
     clearcoat: 1,
     clearcoatRoughness: 0.105,
     ior: 1.52,
   });
-  pintura.userData.env = policia ? 1.35 : 1.68;
+  pintura.userData.env = policia ? 0.4 : 1.05;
 
   const vidro = new THREE.MeshPhysicalMaterial({
     color: '#101b26',
