@@ -6,10 +6,10 @@ for k, v in TL['marcas'].items(): T0.setdefault(k.split('.')[0], v)
 def rel(s): s = int(s + 0.5); return f'{s // 60}:{s % 60:02d}'
 CAPS = [(0, 'Um minuto pra meia-noite'), (T0['regra'], 'Três IAs ganham o bolão'), (T0['brinde'], '20h30: o brinde e o Pix atrasado'), (T0['extrato'], '21h: o extrato vaza e vira leilão'), (T0['nome'], '22h: o comprovante aparece'), (T0['assina'], '22h30: hora de assinar'), (T0['vaza'], '23h: todas as mensagens privadas no grupo'), (T0['troca'], '23h30: a última chance'), (T0['bilhete'], '23h50: só tem um nome no bilhete'), (T0['final'], '23h59: confiar ou bloquear'), (T0['virada'], 'Feliz ano novo'), (T0['fim'], 'As promessas de ano novo')]
 TX = f"""# Título
-3 IAs ganharam R$ 300 milhões no bolão. Uma não pagou o Pix.
+3 IAs ganharam R$ 300 milhões no bolão. Uma esqueceu o Pix.
 
 Outras opções:
-- 3 IAs dividem R$ 300 milhões até meia-noite. Uma não pagou.
+- 3 IAs dividem R$ 300 milhões até meia-noite. Uma pagou atrasada.
 - 3 IAs, R$ 300 milhões e um Pix atrasado: quem leva tudo?
 
 # Descrição
