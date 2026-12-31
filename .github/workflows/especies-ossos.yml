@@ -1,0 +1,27 @@
+name: Especies ossos (rig e movimentos)
+on:
+  push:
+    branches: ["especies-ossos"]
+jobs:
+  osso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nome: caranguejo, glb: 000-128/450236e46fbc43fcb25815e028cdcbac}
+          - {nome: pinguim, glb: 000-118/d0007d3494154dcc9f5e3b9e4f602673}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*"}
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
+          mkdir -p saida/fotos; curl -sfL -o b.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/${{ matrix.glb }}.glb
+          timeout 1800 ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_osso_${{ matrix.nome }}.py -- b.glb saida/${{ matrix.nome }}.glb saida/fotos > saida/log.txt 2>&1; echo "codigo $?" | tee -a saida/log.txt; grep -v "^Fra:\|^$" saida/log.txt | tail -60; ls -la saida saida/fotos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "osso-${{ matrix.nome }}", path: saida, retention-days: 7}
