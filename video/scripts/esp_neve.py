@@ -10,10 +10,12 @@ RO, BO = modelo('rock_09'), modelo('namaqualand_boulder_02')
 for m in {m for o in RO + BO for m in o.data.materials if m}: cobre_de_neve(m, .52)
 random.seed(4)
 for x, y, t, g in ((-7.5, 11, 7, .4), (-1.5, 15, 9, 2.1), (6.5, 12, 8, 3.7), (12, 9, 6, 5.0), (-12, 6, 5, 1.0)): poe(BO[0], (x, y), t, g, .15, 1.25, alt)
-for i in range(34):
-    r, a = random.uniform(2.6, 9), random.uniform(0, 6.28); x, y = r * math.cos(a), r * math.sin(a)
-    if not (abs(x) < 2.4 and y < 3): poe(RO[0], (x, y), random.uniform(.12, .6), random.uniform(0, 6), .35, 1, alt)
+for i in range(12):
+    r, a = random.uniform(5.5, 11), random.uniform(0, 6.28); x, y = r * math.cos(a), r * math.sin(a)
+    if not (abs(x) < 2.4 and y < 3): poe(RO[0], (x, y), random.uniform(.5, 1.3), random.uniform(0, 6), .35, 1, alt)
 CA, PI_, PF = Especie('caranguejo', math.pi), Especie('pinguim', -math.pi / 2), Especie('pinguim_faixa', -math.pi / 2)
+for m in {m for o in PF.mal for m in o.data.materials if m and 'faixa' in m.name}:
+    n_ = m.node_tree; b_ = next(x for x in n_.nodes if x.type == 'BSDF_PRINCIPLED'); [n_.links.remove(l) for k in ('Base Color', 'Emission Color') for l in list(b_.inputs[k].links)]; n_.links.new(mistura(n_, ruido(n_, 60, 8, .3, .75), (.30, .155, .018), (.56, .34, .07)), b_.inputs['Base Color']); b_.inputs['Emission Strength'].default_value = 0; b_.inputs['Metallic'].default_value = 0; b_.inputs['Roughness'].default_value = .6
 rnd = random.Random(8); FRIO = (.72, .80, .95)
 def anda(p0, p1, q0, q1, g=None):
     """de p0 a p1 entre os quadros, com o nariz no rumo do caminho; g = rumo final"""
@@ -30,14 +32,14 @@ for i, (p, g, e, dest, q0) in enumerate((((-.30, -.30), 1.3, .72, (.02, .42), 43
     f = anda(p, dest, q0, q0 + 150, None) if dest else (lambda q, p=p, g=g: (*p, g)); h = (lambda q, f=f, g=g, q0=q0: (lambda r: (r[0], r[1], g + ((r[2] - g + math.pi) % (2 * math.pi) - math.pi) * vai(q, q0 - 45, q0)))(f(q))) if dest else f
     z = CA.nasce(f'car{i}', e, FRIO, .34, h); z.faz('doente', 1 - 37 * i, .5, 14, 0, True)
     if dest: z.faz('anda', q0 - 40, 1.7, 190 / 60 * 1.7, 14, tras=False)
-NV = Flocos(5200, (9, 9, 5), (-5.2, -1.6, -1.1), .0085, (.92, .95, 1), .55, 5, 2.6); N2 = Flocos(500, (2.2, 2.2, 1.6), (-5.6, -1.7, -1.0), .0045, (.95, .97, 1), .6, 9, 5.)
+NV = Flocos(6000, (9, 9, 5), (-5.2, -1.6, -1.1), .0060, (.92, .95, 1), .45, 5, 1.9); N2 = Flocos(500, (2.2, 2.2, 1.6), (-5.6, -1.7, -1.0), .0036, (.95, .97, 1), .5, 9, 4.)
 ceu_liso((.42, .50, .62), AR, .95); sol((.55, .75, .42), 2.1, (1, .86, .70), .10)
 for m in bpy.data.materials:
     if m.use_nodes: nevoa(m, AR, 3.6, 15)
 def quadro(q):
     assenta(q, alt)
-    if q < S2: k = (q - S1) / (S2 - S1); p = Vector((mix(-1.75, -1.35, k), mix(-3.0, -2.75, k), alt(-1.5, -2.9) + mix(.42, .5, k))); a = Vector((mix(.15, .2, k), 1.2, .62)); olha(p, a, 48, mix(5.2, 3.6, vai(q, 60, 260)), 1.8)
-    elif q < S3: k = (q - S2) / (S3 - S2); p = Vector((mix(-2.05, -1.55, k), mix(-1.85, -1.75, k), alt(-1.8, -1.8) + mix(.36, .42, k))); olha(p, (mix(.1, .05, k), .5, mix(.78, .62, k)), 40, (.15, .5, .7), 2.2)
-    else: k = (q - S3) / (FIM - S3); p = Vector((mix(-.42, -.30, k), mix(-1.42, -1.18, k), alt(-.35, -1.3) + mix(.20, .24, k))); olha(p, (mix(.12, .16, k), .55, mix(.46, .55, k)), 34, (.1, .35, .35), 2.0)
+    if q < S2: k = (q - S1) / (S2 - S1); p = Vector((mix(-1.25, -.75, k), mix(-3.75, -3.45, k), alt(-1, -3.6) + mix(.40, .50, k))); olha(p, (mix(.35, .25, k), 1.0, mix(.86, .74, k)), 40, mix(6.2, 4.4, vai(q, 60, 260)), 1.8)
+    elif q < S3: k = (q - S2) / (S3 - S2); p = Vector((mix(-1.75, -1.15, k), mix(-2.55, -2.35, k), alt(-1.5, -2.5) + mix(.42, .50, k))); olha(p, (mix(.25, .2, k), .6, mix(.80, .72, k)), 31, (.2, .7, .8), 2.2)
+    else: k = (q - S3) / (FIM - S3); p = Vector((mix(-.62, -.34, k), mix(-1.62, -1.22, k), alt(-.45, -1.4) + mix(.17, .23, k))); olha(p, (mix(.16, .22, k), .55, mix(.40, .43, k)), 31, (.1, .30, .25), 2.0)
     d = cam.matrix_world.to_3x3() @ Vector((0, 0, -1)); NV.vai(q, tuple(cam.location + d * 4.2)); N2.vai(q, tuple(cam.location + d * 1.4))
-filma(quadro, .05)
+filma(quadro, .32)
