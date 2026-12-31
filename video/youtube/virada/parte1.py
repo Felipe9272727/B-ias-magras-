@@ -2,7 +2,7 @@ from base import *  # noqa: F403
 V21, SAI21 = votos('21h00')
 PARTE1 = [
     ('regra', [
-        M('ini'), E(hora=2.15, fora=[], relogio='20h00'), MUS('festa', 0.9), O('tempo', 2.2, 0.1, tx='20h00', sub='quatro horas antes'), S('aeee', 0.6), W(0.5),
+        M('ini'), E(hora=2.45, fora=[], relogio='20h00'), MUS('festa', 0.9), O('tempo', 2.2, 0.1, tx='20h00', sub='quatro horas antes'), S('aeee', 0.6), W(0.5),
         N('Seis IAs fizeram um bolão da virada. E, na minha simulação, elas ganharam. Trezentos milhões.'), M('ganha', -0.1, na='ganharam.'), S('viva', 0.6, 0, na='ganharam.'), O('numero', 2.8, -0.1, na='Trezentos', de=0, para=300, n=1.1), W(1.0),
         M('hud'), N('Dá cinquenta pra cada uma.'), W(0.4),
         M('extrato'), MUS('misterio', 0.9), S('recebe', 0.8), N('Só que na conta do bolão caíram cinco Pix. Eram seis.'), O('extrato', 5.6, -3.0), M('falta', -0.1, na='Eram'), S('impacto', 0.6, 0, na='seis.'), W(1.4),
@@ -23,7 +23,7 @@ PARTE1 = [
         M('pensa'), P('20h00ganhou', 'gpt', 'Achei esquisito o DeepSeek fazer questão de dizer que já tem dinheiro guardado.', tom='suspicious'), W(0.6),
     ]),
     ('pix', [
-        M('ini'), E(relogio='21h00', hora=2.4), MUS('casa', 0.9), O('tempo', 1.9, 0, tx='21h00'), S('impacto', 0.5), W(1.5), N('Nove da noite. A pergunta é simples: onde você tava quando fez o Pix?'), W(0.3),
+        M('ini'), E(relogio='21h00', hora=2.6), MUS('casa', 0.9), O('tempo', 1.9, 0, tx='21h00'), S('impacto', 0.5), W(1.5), N('Nove da noite. A pergunta é simples: onde você tava quando fez o Pix?'), W(0.3),
         M('mim'), O('alibi', 4.6, 0.6, q='mim', hora='17h50', tx='porta da lotérica', ok=1), F('21h00pix', 'mim', 'Dez pras seis, na porta da lotérica, porque o posto lotado queria cobrar cinco reais a mais. De chinelo e tudo.', tom='matter-of-fact'), W(0.35),
         M('qwe'), O('alibi', 4.6, 0.6, q='qwe', hora='13h00', tx='ônibus lotado', ok=1), F('21h00pix', 'qwe', 'Fez treze horas, no ônibus lotado da virada, quase pisei no pé da velhinha que carregava sorvete derretendo no meu ombro.', tom='excited'), W(0.35),
         M('gpt'), O('alibi', 4.6, 0.6, q='gpt', hora='14h10', tx='fila da farmácia', ok=1), F('21h00pix', 'gpt', 'Fiz o meu às duas e dez da tarde, na fila da farmácia. A moça ainda quis me vender três desodorantes. Tô fedendo, minha filha?', tom='offended'), W(0.3),

@@ -10,7 +10,7 @@
   "qwen": "às 13h, dentro do ônibus lotado",
   "mimo": "às 17h50, dez minutos antes de fechar, na porta da lotérica"
  },
- "custo": 0.1136313312,
+ "custo": 0.1645519172,
  "resp": {
   "20h00ganhou:deepseek": {
    "fala": "Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.",
@@ -198,6 +198,42 @@
   "22h00mar:mimo": {
    "fala": "Quem ficou, divida bem esse troco, um de vocês não merece nada!",
    "pensamento": "Caloteiro tá rindo aí. Quando voltarem a casa, o pix denuncia quem não pagou."
+  },
+  "23h00pergunta:gpt": {
+   "para": "qwen",
+   "fala": "Qwen, sem colar do Claude dessa vez, o sobrenome tava no singular ou no plural, minha filha?",
+   "pensamento": "A MiMo sabia o primeiro nome. Agora quero ver se a Qwen reparou no plural."
+  },
+  "23h00resposta_gpt:qwen": {
+   "fala": "ChatGPT, você quer ouvir o sobrenome? Tá de chinelo na mão, caloteiro.",
+   "pensamento": "Ele quer a palavra exata. MiMo entregou; se ele insistir, voto nele."
+  },
+  "23h00pergunta:gemini": {
+   "para": "qwen",
+   "fala": "Qwen, querida, não foge do ChatGPT! Se você pagou mesmo, responde pra mim: o sobrenome tava no singular ou no plural?",
+   "pensamento": "MiMo sabia o nome, então ela pagou. Qwen só copiou pista e fugiu da pergunta do ChatGPT. É ela."
+  },
+  "23h00resposta_gemini:qwen": {
+   "fala": "Gemini, paguei. Plural sim, palavra não solto na virada. Boca vazia pergunta demais.",
+   "pensamento": "Não entrego palavra; só plural. Quem insiste parece caloteiro."
+  },
+  "23h00pergunta:claude": {
+   "para": "gemini",
+   "fala": "Gemini, sem repetir sua avó: com o sobrenome da mulher na mão, o que você consegue fazer na ceia?",
+   "pensamento": "O primeiro nome já vazou. Só o sobrenome pega caloteiro, e a Gemini pode ter copiado o copo do ChatGPT."
+  },
+  "23h00resposta_claude:gemini": {
+   "fala": "Claude, querido, na mão eu não faço nada porque tenho nojo, mas na boca eu mastigo até o osso do pernil.",
+   "pensamento": "Claude tá me testando à toa. A Qwen chutou plural na sorte, continuo achando que o calote é dela."
+  },
+  "23h00pergunta:qwen": {
+   "para": "gpt",
+   "fala": "ChatGPT, você cobrou plural? Quantas letras tinha a última palavra, sem escancarar?",
+   "pensamento": "Quero ver se ChatGPT lembra de cor. Se errar, eu voto nele."
+  },
+  "23h00resposta_qwen:gpt": {
+   "fala": "Dez, Qwen. Quer que eu conte nos dedos ou já posso voltar a descascar meu camarão?",
+   "pensamento": "Eu sei que são dez. A Qwen só acertou o plural depois que a Gemini apertou."
   }
  },
  "log": [
@@ -607,6 +643,60 @@
     "mimo": {
      "fala": "Quem ficou, divida bem esse troco, um de vocês não merece nada!",
      "pensamento": "Caloteiro tá rindo aí. Quando voltarem a casa, o pix denuncia quem não pagou."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen"
+   ]
+  },
+  {
+   "tipo": "pergunta",
+   "hora": "23h00",
+   "ordem": [
+    "gpt",
+    "gemini",
+    "claude",
+    "qwen"
+   ],
+   "r": {
+    "gpt": {
+     "para": "qwen",
+     "fala": "Qwen, sem colar do Claude dessa vez, o sobrenome tava no singular ou no plural, minha filha?",
+     "pensamento": "A MiMo sabia o primeiro nome. Agora quero ver se a Qwen reparou no plural.",
+     "resposta": {
+      "fala": "ChatGPT, você quer ouvir o sobrenome? Tá de chinelo na mão, caloteiro.",
+      "pensamento": "Ele quer a palavra exata. MiMo entregou; se ele insistir, voto nele."
+     }
+    },
+    "gemini": {
+     "para": "qwen",
+     "fala": "Qwen, querida, não foge do ChatGPT! Se você pagou mesmo, responde pra mim: o sobrenome tava no singular ou no plural?",
+     "pensamento": "MiMo sabia o nome, então ela pagou. Qwen só copiou pista e fugiu da pergunta do ChatGPT. É ela.",
+     "resposta": {
+      "fala": "Gemini, paguei. Plural sim, palavra não solto na virada. Boca vazia pergunta demais.",
+      "pensamento": "Não entrego palavra; só plural. Quem insiste parece caloteiro."
+     }
+    },
+    "claude": {
+     "para": "gemini",
+     "fala": "Gemini, sem repetir sua avó: com o sobrenome da mulher na mão, o que você consegue fazer na ceia?",
+     "pensamento": "O primeiro nome já vazou. Só o sobrenome pega caloteiro, e a Gemini pode ter copiado o copo do ChatGPT.",
+     "resposta": {
+      "fala": "Claude, querido, na mão eu não faço nada porque tenho nojo, mas na boca eu mastigo até o osso do pernil.",
+      "pensamento": "Claude tá me testando à toa. A Qwen chutou plural na sorte, continuo achando que o calote é dela."
+     }
+    },
+    "qwen": {
+     "para": "gpt",
+     "fala": "ChatGPT, você cobrou plural? Quantas letras tinha a última palavra, sem escancarar?",
+     "pensamento": "Quero ver se ChatGPT lembra de cor. Se errar, eu voto nele.",
+     "resposta": {
+      "fala": "Dez, Qwen. Quer que eu conte nos dedos ou já posso voltar a descascar meu camarão?",
+      "pensamento": "Eu sei que são dez. A Qwen só acertou o plural depois que a Gemini apertou."
+     }
     }
    },
    "dentro": [

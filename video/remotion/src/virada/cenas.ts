@@ -44,6 +44,10 @@ export const fora2 = (c: Ctx) => {
   const p = c.m('para'); D.viaja(p, cam([0.3, 1.4, 3.4], [0, 1.0, -1.0], 36, {abertura: 0.6}), cam([0, 1.3, 2.9], [0, 1.02, -1.0], 36, {abertura: 0.6}), 3); olham(c, p, 'camera', 'normal', [sai]); D.retrato(p + 2.4, sai, {dist: 1.9, ang: 0.12, alto: 0.15, fov: 32, mira: [0, -0.08, 0], empurra: 0.05}); c.A[sai].cara(p + 2.4, 'feliz', 0.2).olha(p + 2.4, 'camera', 0.2);
   const n = c.m('nada'); geral(c, n, 'frente', 3); todos(c, n, (q, i) => { c.A[q].cara(n, 'feliz', 0.2).olha(n + i * 0.1, GENTE.filter((x) => !['dee', sai].includes(x))[(i + 1) % 4], 0.3); }, [sai]); const d = c.m('dee'); D.retrato(d, 'dee', {dist: 1.9, ang: -0.15, alto: 0.15, fov: 32, mira: [0, -0.08, 0], empurra: 0.05}); c.A.dee.cara(d, 'safado', 0.3); leva(c, 'dee', c.ia('dee').t + c.ia('dee').d + 0.1); const k = c.m('conta'); noMarCam(c, k, 6);
 };
+export const prova = (c: Ctx) => {
+  roda(c, c.t0); automatica(c, ['tudo', 'esquerda', 'frente', 'direita']); const {D} = c; D.viaja(c.t0, cam([0.8, 1.2, -3.0], [0, 0.55, -5.4], 40, {abertura: 0.5}), cam([1.6, 1.7, 5.6], [0.1, 1.0, -1.6], 38, {abertura: 0.5}), 3.4, 0, 'suave'); geral(c, c.t0 + 2.2, 'tudo', 4); const g = c.m('gem'); D.retrato(g - 0.05, 'gem', {dist: 1.8, ang: -0.2, alto: 0.03, fov: 30, empurra: 0.06}); c.A.gem.cara(g, 'susto', 0.25).cara(g + 2.2, 'safado', 0.4).olha(g + 2.6, 'qwe', 0.4);
+  const a = c.m('aperto'); olham(c, a + 0.4, 'qwe', 'desconfiado', ['gem']); const s = c.m('soma'); D.viaja(s - 0.05, cam([0.3, 1.5, 3.9], [0, 1.0, -1.0], 36, {abertura: 0.6}), cam([0, 1.3, 2.9], [0, 1.03, -1.0], 36, {abertura: 0.6}), 6); todos(c, s, (q, i) => { c.A[q].cara(s + 0.3, 'normal', 0.2).olha(s + 0.4 + i * 0.12, 'camera', 0.3).cara(s + 3.4 + i * 0.1, 'desconfiado', 0.25).olha(s + 3.4 + i * 0.1, vivos(c, s)[(i + 1) % 4], 0.3); });
+};
 /** quadros de capa (tempos 2000 e 2001, fora do filme): o caloteiro na frente, os outros comemorando atrás */
 export const capas = (D: Direcao) => {
   for (const [n, t] of [[0, 2000], [1, 2001]] as const) {
@@ -54,5 +58,5 @@ export const capas = (D: Direcao) => {
     D.plano(t - 0.5, () => n ? {pos: [0, 1.0, 4.1], alvo: [0, 0.92, 0], fov: 36, abertura: 0.5, foco: 2.6} : {pos: [-0.55, 0.95, 3.3], alvo: [-0.35, 1.0, 0], fov: 38, abertura: 0.6, foco: 2.6});
   }
 };
-export const CENAS: Record<string, (c: Ctx) => void> = {regra, festa, pix, aperta, fora1, pista, cola, fora2};
+export const CENAS: Record<string, (c: Ctx) => void> = {regra, festa, pix, aperta, fora1, pista, cola, fora2, prova};
 void clamp; void lerp; void onda;

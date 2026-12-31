@@ -2,7 +2,7 @@ from base import *  # noqa: F403
 V22, SAI22 = votos('22h00')
 PARTE2 = [
     ('pista', [
-        M('ini'), E(relogio='22h00', hora=2.6), MUS('bossa', 0.9), O('tempo', 1.9, 0, tx='22h00'), S('impacto', 0.5), W(1.6), N('Dez da noite. Alguém lembra de um detalhe: quem fez o Pix de verdade viu na tela o nome de quem recebe.'), W(0.3),
+        M('ini'), E(relogio='22h00', hora=2.78), MUS('bossa', 0.9), O('tempo', 1.9, 0, tx='22h00'), S('impacto', 0.5), W(1.6), N('Dez da noite. Alguém lembra de um detalhe: quem fez o Pix de verdade viu na tela o nome de quem recebe.'), W(0.3),
         M('nome'), S('recebe', 0.8), O('prova', 4.6, 0.2, sub='O NOME QUE APARECE NO PIX', tx='CREMILDA DENTADURAS'), W(0.4), N('E o nome é esse. Cremilda Dentaduras.'), W(1.3),
         M('regra'), N('Cada um dá uma pista, sem falar o nome. O DeepSeek ia se ferrar aqui. Se ele ainda tivesse na roda.'), M('mar', -0.1, na='ainda'), W(0.7),
         M('gpt'), F('22h00pista', 'gpt', 'Quando eu vi o nome, lembrei do copo que meu sogro deixa na mesinha de cabeceira.', tom='amused'), W(0.35),
