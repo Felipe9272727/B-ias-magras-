@@ -6,7 +6,7 @@ import {monta} from './cenas';
 import {carregaGente} from './corpo';
 import {ELENCO} from './elenco';
 import {Capa} from './capa';
-import {Telas} from './Telas';
+import {Telas} from './TelasBolao';
 import {cenaEm, DUR} from './tempo';
 const Filme: React.FC<{guia?: boolean; tempos?: number[]; interno?: number}> = ({guia, tempos, interno = 960}) => {
   const f = useCurrentFrame(), {fps, width, height} = useVideoConfig(), t = tempos ? tempos[Math.min(f, tempos.length - 1)] : f / fps, ref = useRef<HTMLCanvasElement>(null), dir = useRef<((t: number) => void) | null>(null), [pronto, setPronto] = useState(false), [h] = useState(() => delayRender('palco', {timeoutInMilliseconds: 240000}));
