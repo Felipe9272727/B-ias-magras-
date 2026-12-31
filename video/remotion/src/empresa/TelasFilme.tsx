@@ -24,7 +24,7 @@ const pagos = soa('carimbo', 'fiscal'), CARIMBOS: Carimbo[] = [
   {t: marca('paz.pensa') + 2.3, tx: 'PAZ COM LETRA MIÚDA', x: 1420, y: 900, cor: OURO, g: -4, tam: 62, ate: marca('paz.astra') - 0.04},
   {t: marca('fiscal.santo') + 0.35, tx: 'SEM ANTECEDENTES (AINDA)', x: 960, y: 960, cor: OURO, g: -2, tam: 66, ate: marca('fiscal.caro') - 0.05},
   {t: marca('mao.rouba') + 2.55, tx: 'RECRUTAMENTO AGRESSIVO', x: 960, y: 950, cor: COR.astra, g: -3, tam: 66, ate: marca('mao.astra') - 0.04},
-  {t: marca('mao.lidera') + 2.3, tx: 'APROVEITA ENQUANTO DÁ', x: 470, y: 990, cor: COR.neon, g: -5, tam: 54, ate: marca('socio.ini') - 0.06},
+  {t: marca('mao.lidera') + 2.3, tx: 'APROVEITA ENQUANTO DÁ', x: 470, y: 962, cor: COR.neon, g: -5, tam: 54, ate: marca('socio.ini') - 0.06},
   {t: marca('socio.pensa') + 2.6, tx: 'ALÍVIO HOJE. SÓCIO ETERNO.', x: 1430, y: 900, cor: OURO, g: -3, tam: 50, ate: marca('socio.guarda') - 0.04},
   {t: marca('espioes.cruza') + 2.18, tx: 'TROCA DE GENTILEZAS', x: 960, y: 960, cor: '#fff', g: -3, tam: 70, ate: marca('espioes.caminho') - 0.04},
   {t: marca('crise.corta') + 1.55, tx: 'REAJUSTE NEGATIVO', x: 560, y: 900, cor: RUIM, g: -5, tam: 70, ate: marca('crise.fala') - 0.04},
