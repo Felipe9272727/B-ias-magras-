@@ -610,7 +610,7 @@ def importar(arquivo):
                     f"Índice de material inválido em {obj.name}."
                 )
 
-                mat = mesh.materials[indice]
+                mat = mesh.materials[indice].original  # a copia avaliada some na proxima atualizacao e derrubava o Blender
                 no, imagem = localizar_imagem(mat)
 
                 if material is None:
