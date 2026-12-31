@@ -12,10 +12,10 @@ jobs:
       - uses: actions/cache@v4
         with: {path: ~/blender, key: blender-4.2.3}
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 fonts-ebgaramond fonts-montserrat > /dev/null || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 fonts-ebgaramond fonts-montserrat > /dev/null
           [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sfL --retry 6 --retry-all-errors --retry-delay 5 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
           mkdir -p saida; ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_mapa.py -- $PWD/saida > saida/log.txt 2>&1; echo "codigo $?" | tee -a saida/log.txt; grep -i "error\|Traceback\|RELEVO\|PRONTO\|line\|codigo" saida/log.txt | tail -20
-          if [ -f video/scripts/esp_painel.py ]; then pip install -q pillow numpy; python3 video/scripts/esp_painel.py saida; fi
+          ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_silhueta.py -- $PWD/video/especies3d $PWD/saida > saida/log2.txt 2>&1; grep "SIL\|Error\|line" saida/log2.txt | tail; sudo apt-get install -y -qq ffmpeg > /dev/null; pip install -q pillow numpy; python3 video/scripts/esp_painel.py saida 2>&1 | tail -15
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: mapa, path: saida, retention-days: 5}
