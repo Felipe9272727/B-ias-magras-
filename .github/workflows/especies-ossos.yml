@@ -11,6 +11,7 @@ jobs:
       matrix:
         include:
           - {nome: caranguejo, glb: 000-128/450236e46fbc43fcb25815e028cdcbac}
+          - {nome: pinguim, glb: 000-118/d0007d3494154dcc9f5e3b9e4f602673}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*"}

@@ -218,10 +218,11 @@ def verificar_blender():
 
 
 def ativar(obj):
-    if bpy.context.object and bpy.context.object.mode != 'OBJECT':
+    if bpy.context.view_layer.objects.active and bpy.context.view_layer.objects.active.mode != 'OBJECT':
         bpy.ops.object.mode_set(mode='OBJECT')
 
-    bpy.ops.object.select_all(action='DESELECT')
+    for outro in bpy.context.view_layer.objects:
+        outro.select_set(False)
 
     obj.hide_set(False)
     obj.hide_viewport = False
@@ -1292,11 +1293,15 @@ def material_preto():
 
 def fechar_solas(p, f, uv, material, nome_uv):
     """a sola fica aberta de proposito: encosta no chao e ninguem ve"""
-    mesh = criar_mesh("Pinguim", p, f, uv, nome_uv)
+    # faces repetidas ou com ponto duplicado derrubam o Blender na hora de atualizar a cena
+    ordem = np.sort(f, axis=1); boas = (ordem[:, 0] != ordem[:, 1]) & (ordem[:, 1] != ordem[:, 2]); _, unicas = np.unique(ordem, axis=0, return_index=True); mascara = np.zeros(len(f), bool); mascara[unicas] = True; mascara &= boas
+    log(f"Faces repetidas ou degeneradas: {np.count_nonzero(~mascara)}; UV finito: {np.isfinite(uv).all()}; pontos finitos: {np.isfinite(p).all()}")
+    p, f, uv = compactar(p, f[mascara], uv[mascara]); mesh = criar_mesh("Pinguim", p, f, uv, nome_uv)
+    log(f"Malha corrigida pelo validador: {mesh.validate(verbose=True, clean_customdata=False)}")
     mesh.materials.clear(); mesh.materials.append(material); mesh.materials.append(material_preto())
     mesh.polygons.foreach_set("material_index", [0] * len(mesh.polygons)); mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons)); mesh.update()
     exigir(mesh.uv_layers.active is not None, "O UV foi perdido.")
-    obj = bpy.data.objects.new("Pinguim", mesh); bpy.context.scene.collection.objects.link(obj); ativar(obj)
+    obj = bpy.data.objects.new("Pinguim", mesh); bpy.context.scene.collection.objects.link(obj); log("Atualizando a cena."); bpy.context.view_layer.update(); log("Cena atualizada."); ativar(obj)
     return obj
 
 
