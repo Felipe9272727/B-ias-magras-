@@ -1,0 +1,1003 @@
+17:59:54 | INFO: Starting glTF 2.0 export
+17:59:54 | INFO: Extracting primitive: Mesh
+17:59:54 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:54 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:54 | INFO: Primitives created: 3
+17:59:54 | INFO: Finished glTF 2.0 export in 0.1905195713043213 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:01.44 (Saving: 00:00.22)
+17:59:59 | INFO: Starting glTF 2.0 export
+17:59:59 | INFO: Extracting primitive: Mesh
+17:59:59 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:59 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:59 | INFO: Primitives created: 3
+17:59:59 | INFO: Finished glTF 2.0 export in 0.17148852348327637 s
+Time: 00:01.29 (Saving: 00:00.06)
+18:00:04 | INFO: Starting glTF 2.0 export
+18:00:04 | INFO: Extracting primitive: Mesh
+18:00:04 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:00:04 | INFO: Primitives created: 3
+18:00:04 | INFO: Finished glTF 2.0 export in 0.07622504234313965 s
+Time: 00:01.13 (Saving: 00:00.03)
+18:00:08 | INFO: Starting glTF 2.0 export
+18:00:08 | INFO: Extracting primitive: Mesh
+18:00:08 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:00:08 | INFO: Primitives created: 3
+18:00:08 | INFO: Finished glTF 2.0 export in 0.04900360107421875 s
+Time: 00:00.49 (Saving: 00:00.03)
+FBX version: 7400
+== female_adult_03 Female_Adult_03 [('f003_hipoly_81_bones_opacity', 5102, ['f003_body', 'f003_head', 'f003_opacity'])]
+    material f003_body ['f003_body_color.tga', 'f003_body_normal.tga', 'f003_body_specular.tga'] -> corpo f003_body_color.tga
+    material f003_opacity ['f003_opacity_color.tga', 'f003_opacity_color.tga'] -> cabelo f003_opacity_color.tga
+    material f003_head ['f003_head_color.tga', 'f003_head_normal.tga', 'f003_head_specular.tga'] -> cabeca f003_head_color.tga
+   ossos 80 altura 1.739 escala (1.0, 1.0, 1.0)
+   osso Bip01 Pelvis < - [0.0, 0.0, 0.923]
+   osso Bip01 Spine < Bip01 Pelvis [-0.0, 0.002, 1.044]
+   osso Bip01 Spine1 < Bip01 Spine [-0.0, 0.004, 1.168]
+   osso Bip01 Spine2 < Bip01 Spine1 [-0.0, 0.018, 1.289]
+   osso Bip01 Neck < Bip01 Spine2 [-0.0, 0.072, 1.454]
+   osso Bip01 Head < Bip01 Neck [-0.0, 0.056, 1.522]
+   osso Bip01 REye < Bip01 Head [-0.03, -0.029, 1.612]
+   osso Bip01 LEye < Bip01 Head [0.03, -0.029, 1.612]
+   osso Bip01 MJaw < Bip01 Head [0.0, 0.04, 1.551]
+   osso Bip01 MBottomLip < Bip01 MJaw [0.0, -0.067, 1.539]
+   osso Bip01 MTongue < Bip01 MJaw [0.001, -0.034, 1.542]
+   osso Bip01 LMouthBottom < Bip01 MJaw [0.014, -0.066, 1.541]
+   osso Bip01 RMouthBottom < Bip01 MJaw [-0.014, -0.066, 1.541]
+   osso Bip01 RMasseter < Bip01 Head [-0.055, -0.021, 1.553]
+   osso Bip01 LMasseter < Bip01 Head [0.055, -0.021, 1.553]
+   osso Bip01 MUpperLip < Bip01 Head [-0.0, -0.06, 1.552]
+   osso Bip01 RCaninus < Bip01 Head [-0.028, -0.052, 1.564]
+   osso Bip01 LCaninus < Bip01 Head [0.028, -0.052, 1.564]
+   osso Bip01 REyeBlinkBottom < Bip01 Head [-0.033, -0.039, 1.605]
+   osso Bip01 LEyeBlinkBottom < Bip01 Head [0.033, -0.039, 1.605]
+   osso Bip01 RUpperlip < Bip01 Head [-0.014, -0.058, 1.551]
+   osso Bip01 LUpperlip < Bip01 Head [0.014, -0.058, 1.551]
+   osso Bip01 RMouthCorner < Bip01 Head [-0.026, -0.048, 1.544]
+   osso Bip01 LMouthCorner < Bip01 Head [0.026, -0.048, 1.544]
+   osso Bip01 RCheek < Bip01 Head [-0.04, -0.045, 1.586]
+   osso Bip01 LCheek < Bip01 Head [0.04, -0.045, 1.586]
+   osso Bip01 REyeBlinkTop < Bip01 Head [-0.032, -0.039, 1.619]
+   osso Bip01 LEyeBlinkTop < Bip01 Head [0.032, -0.039, 1.619]
+   osso Bip01 RInnerEyebrow < Bip01 Head [-0.025, -0.05, 1.628]
+   osso Bip01 LInnerEyebrow < Bip01 Head [0.025, -0.05, 1.628]
+   osso Bip01 MMiddleEyebrow < Bip01 Head [0.0, -0.054, 1.624]
+   osso Bip01 ROuterEyebrow < Bip01 Head [-0.047, -0.038, 1.625]
+   osso Bip01 LOuterEyebrow < Bip01 Head [0.047, -0.038, 1.625]
+   osso Bip01 MNose < Bip01 Head [-0.0, -0.068, 1.584]
+   osso Bip01 L Clavicle < Bip01 Neck [0.077, 0.056, 1.403]
+   osso Bip01 L UpperArm < Bip01 L Clavicle [0.172, 0.061, 1.38]
+   osso Bip01 L Forearm < Bip01 L UpperArm [0.359, 0.063, 1.21]
+   osso Bip01 L Hand < Bip01 L Forearm [0.524, -0.031, 1.063]
+   osso Bip01 L Finger0 < Bip01 L Hand [0.526, -0.07, 1.044]
+   osso Bip01 L Finger01 < Bip01 L Finger0 [0.524, -0.088, 1.024]
+   osso Bip01 L Finger02 < Bip01 L Finger01 [0.527, -0.106, 0.991]
+   osso Bip01 L Finger1 < Bip01 L Hand [0.567, -0.084, 0.997]
+   osso Bip01 L Finger11 < Bip01 L Finger1 [0.586, -0.097, 0.967]
+   osso Bip01 L Finger12 < Bip01 L Finger11 [0.593, -0.104, 0.947]
+   osso Bip01 L Finger2 < Bip01 L Hand [0.577, -0.066, 0.994]
+   osso Bip01 L Finger21 < Bip01 L Finger2 [0.595, -0.077, 0.956]
+   osso Bip01 L Finger22 < Bip01 L Finger21 [0.603, -0.084, 0.93]
+   osso Bip01 L Finger3 < Bip01 L Hand [0.578, -0.044, 0.99]
+   osso Bip01 L Finger31 < Bip01 L Finger3 [0.593, -0.054, 0.955]
+   osso Bip01 L Finger32 < Bip01 L Finger31 [0.597, -0.06, 0.935]
+   osso Bip01 L Finger4 < Bip01 L Hand [0.572, -0.024, 0.987]
+   osso Bip01 L Finger41 < Bip01 L Finger4 [0.577, -0.031, 0.958]
+   osso Bip01 L Finger42 < Bip01 L Finger41 [0.579, -0.035, 0.943]
+   osso Bip01 R Clavicle < Bip01 Neck [-0.077, 0.056, 1.403]
+   osso Bip01 R UpperArm < Bip01 R Clavicle [-0.172, 0.061, 1.38]
+   osso Bip01 R Forearm < Bip01 R UpperArm [-0.359, 0.063, 1.21]
+   osso Bip01 R Hand < Bip01 R Forearm [-0.524, -0.031, 1.063]
+   osso Bip01 R Finger0 < Bip01 R Hand [-0.526, -0.07, 1.044]
+   osso Bip01 R Finger01 < Bip01 R Finger0 [-0.524, -0.088, 1.024]
+   osso Bip01 R Finger02 < Bip01 R Finger01 [-0.527, -0.106, 0.991]
+   osso Bip01 R Finger1 < Bip01 R Hand [-0.567, -0.084, 0.997]
+   osso Bip01 R Finger11 < Bip01 R Finger1 [-0.586, -0.097, 0.967]
+   osso Bip01 R Finger12 < Bip01 R Finger11 [-0.593, -0.104, 0.947]
+   osso Bip01 R Finger2 < Bip01 R Hand [-0.577, -0.066, 0.994]
+   osso Bip01 R Finger21 < Bip01 R Finger2 [-0.595, -0.077, 0.956]
+   osso Bip01 R Finger22 < Bip01 R Finger21 [-0.603, -0.084, 0.93]
+   osso Bip01 R Finger3 < Bip01 R Hand [-0.578, -0.044, 0.99]
+   osso Bip01 R Finger31 < Bip01 R Finger3 [-0.593, -0.054, 0.955]
+   osso Bip01 R Finger32 < Bip01 R Finger31 [-0.597, -0.06, 0.935]
+   osso Bip01 R Finger4 < Bip01 R Hand [-0.572, -0.024, 0.987]
+   osso Bip01 R Finger41 < Bip01 R Finger4 [-0.577, -0.031, 0.958]
+   osso Bip01 R Finger42 < Bip01 R Finger41 [-0.579, -0.035, 0.943]
+   osso Bip01 L Thigh < Bip01 Spine [0.088, 0.0, 0.923]
+   osso Bip01 L Calf < Bip01 L Thigh [0.104, 0.032, 0.499]
+   osso Bip01 L Foot < Bip01 L Calf [0.118, 0.063, 0.1]
+   osso Bip01 L Toe0 < Bip01 L Foot [0.152, -0.069, 0.002]
+   osso Bip01 R Thigh < Bip01 Spine [-0.088, -0.0, 0.923]
+   osso Bip01 R Calf < Bip01 R Thigh [-0.104, 0.032, 0.499]
+   osso Bip01 R Foot < Bip01 R Calf [-0.118, 0.063, 0.1]
+   osso Bip01 R Toe0 < Bip01 R Foot [-0.152, -0.069, 0.002]
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+   glb 2.51 MB
+FBX version: 7400
+== female_adult_12 Female_Adult_12 [('f012_hipoly_81_bones_opacity', 4627, ['f012_body', 'f012_head', 'f012_opacity'])]
+    material f012_body ['f012_body_color.tga', 'f012_body_normal.tga', 'f012_body_specular.tga'] -> corpo f012_body_color.tga
+    material f012_opacity ['f012_opacity_color.tga', 'f012_opacity_color.tga'] -> cabelo f012_opacity_color.tga
+    material f012_head ['f012_head_color.tga', 'f012_head_normal.tga', 'f012_head_specular.tga'] -> cabeca f012_head_color.tga
+   ossos 80 altura 1.726 escala (1.0, 1.0, 1.0)
+   glb 1.95 MB
+FBX version: 7400
+== male_adult_07 Male_Adult_07 [('m013_hipoly_81_bones_opacity', 3900, ['m013_body', 'm013_head', 'm013_opacity'])]
+    material m013_body ['m013_body_color.tga', 'm013_body_normal.tga', 'm013_body_specular.tga'] -> corpo m013_body_color.tga
+    material m013_head ['m013_head_color.tga', 'm013_head_normal.tga', 'm013_head_specular.tga'] -> cabeca m013_head_color.tga
+    material m013_opacity ['m013_opacity_color.tga', 'm013_opacity_color.tga'] -> cabelo m013_opacity_color.tga
+   ossos 80 altura 1.82 escala (1.0, 1.0, 1.0)
+   glb 1.62 MB
+FBX version: 7400
+== male_adult_19 Male_Adult_19 [('m250_hipoly_81_bones', 3400, ['m250_body', 'm250_head', 'm250_keffiyeh'])]
+    material m250_body ['m250_body_color.tga', 'm250_body_normal.tga', 'm250_body_specular.tga'] -> corpo m250_body_color.tga
+    material m250_keffiyeh ['m250_keffiyeh_color.tga', 'm250_keffiyeh_normal.tga', 'm250_keffiyeh_specular.tga'] -> equipo m250_keffiyeh_color.tga
+    material m250_head ['m250_head_color.tga', 'm250_head_normal.tga', 'm250_head_specular.tga'] -> cabeca m250_head_color.tga
+   ossos 80 altura 1.81 escala (1.0, 1.0, 1.0)
+   glb 1.07 MB
+Blender quit
+17:59:53 | INFO: Starting glTF 2.0 export
+17:59:53 | INFO: Extracting primitive: Mesh
+17:59:53 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:53 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:53 | INFO: Primitives created: 3
+17:59:53 | INFO: Finished glTF 2.0 export in 0.09972453117370605 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:01.48 (Saving: 00:00.34)
+17:59:56 | INFO: Starting glTF 2.0 export
+17:59:56 | INFO: Extracting primitive: Mesh
+17:59:56 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:56 | INFO: Primitives created: 1
+17:59:56 | INFO: Finished glTF 2.0 export in 0.03645825386047363 s
+Time: 00:01.05 (Saving: 00:00.09)
+18:00:02 | INFO: Starting glTF 2.0 export
+18:00:02 | INFO: Extracting primitive: Mesh
+18:00:02 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:00:02 | INFO: Primitives created: 3
+18:00:02 | INFO: Finished glTF 2.0 export in 0.2589571475982666 s
+Time: 00:01.20 (Saving: 00:00.11)
+18:00:06 | INFO: Starting glTF 2.0 export
+18:00:06 | INFO: Extracting primitive: Mesh
+18:00:06 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:00:06 | INFO: Primitives created: 2
+18:00:06 | INFO: Finished glTF 2.0 export in 0.05606222152709961 s
+Time: 00:00.66 (Saving: 00:00.03)
+FBX version: 7400
+== female_adult_04 Female_Adult_04 [('f004_hipoly_81_bones_opacity', 5170, ['f004_body', 'f004_head', 'f004_opacity'])]
+    material f004_body ['f004_body_color.tga', 'f004_body_normal.tga', 'f004_body_specular.tga'] -> corpo f004_body_color.tga
+    material f004_opacity ['f004_opacity_color.tga', 'f004_opacity_color.tga'] -> cabelo f004_opacity_color.tga
+    material f004_head ['f004_head_color.tga', 'f004_head_normal.tga', 'f004_head_specular.tga'] -> cabeca f004_head_color.tga
+   ossos 80 altura 1.762 escala (1.0, 1.0, 1.0)
+   osso Bip01 Pelvis < - [0.0, 0.0, 0.923]
+   osso Bip01 Spine < Bip01 Pelvis [-0.0, 0.002, 1.044]
+   osso Bip01 Spine1 < Bip01 Spine [-0.0, 0.004, 1.168]
+   osso Bip01 Spine2 < Bip01 Spine1 [-0.0, 0.018, 1.289]
+   osso Bip01 Neck < Bip01 Spine2 [-0.0, 0.072, 1.454]
+   osso Bip01 Head < Bip01 Neck [-0.0, 0.056, 1.522]
+   osso Bip01 REye < Bip01 Head [-0.03, -0.029, 1.612]
+   osso Bip01 LEye < Bip01 Head [0.03, -0.029, 1.612]
+   osso Bip01 MJaw < Bip01 Head [0.0, 0.04, 1.551]
+   osso Bip01 MBottomLip < Bip01 MJaw [0.0, -0.067, 1.539]
+   osso Bip01 MTongue < Bip01 MJaw [0.001, -0.034, 1.542]
+   osso Bip01 LMouthBottom < Bip01 MJaw [0.014, -0.066, 1.541]
+   osso Bip01 RMouthBottom < Bip01 MJaw [-0.014, -0.066, 1.541]
+   osso Bip01 RMasseter < Bip01 Head [-0.055, -0.021, 1.553]
+   osso Bip01 LMasseter < Bip01 Head [0.055, -0.021, 1.553]
+   osso Bip01 MUpperLip < Bip01 Head [-0.0, -0.06, 1.552]
+   osso Bip01 RCaninus < Bip01 Head [-0.028, -0.052, 1.564]
+   osso Bip01 LCaninus < Bip01 Head [0.028, -0.052, 1.564]
+   osso Bip01 REyeBlinkBottom < Bip01 Head [-0.033, -0.039, 1.605]
+   osso Bip01 LEyeBlinkBottom < Bip01 Head [0.033, -0.039, 1.605]
+   osso Bip01 RUpperlip < Bip01 Head [-0.014, -0.058, 1.551]
+   osso Bip01 LUpperlip < Bip01 Head [0.014, -0.058, 1.551]
+   osso Bip01 RMouthCorner < Bip01 Head [-0.026, -0.048, 1.544]
+   osso Bip01 LMouthCorner < Bip01 Head [0.026, -0.048, 1.544]
+   osso Bip01 RCheek < Bip01 Head [-0.04, -0.045, 1.586]
+   osso Bip01 LCheek < Bip01 Head [0.04, -0.045, 1.586]
+   osso Bip01 REyeBlinkTop < Bip01 Head [-0.032, -0.039, 1.619]
+   osso Bip01 LEyeBlinkTop < Bip01 Head [0.032, -0.039, 1.619]
+   osso Bip01 RInnerEyebrow < Bip01 Head [-0.025, -0.05, 1.628]
+   osso Bip01 LInnerEyebrow < Bip01 Head [0.025, -0.05, 1.628]
+   osso Bip01 MMiddleEyebrow < Bip01 Head [0.0, -0.054, 1.624]
+   osso Bip01 ROuterEyebrow < Bip01 Head [-0.047, -0.038, 1.625]
+   osso Bip01 LOuterEyebrow < Bip01 Head [0.047, -0.038, 1.625]
+   osso Bip01 MNose < Bip01 Head [-0.0, -0.068, 1.584]
+   osso Bip01 L Clavicle < Bip01 Neck [0.077, 0.056, 1.403]
+   osso Bip01 L UpperArm < Bip01 L Clavicle [0.172, 0.061, 1.38]
+   osso Bip01 L Forearm < Bip01 L UpperArm [0.359, 0.063, 1.21]
+   osso Bip01 L Hand < Bip01 L Forearm [0.524, -0.031, 1.063]
+   osso Bip01 L Finger0 < Bip01 L Hand [0.526, -0.07, 1.044]
+   osso Bip01 L Finger01 < Bip01 L Finger0 [0.524, -0.088, 1.024]
+   osso Bip01 L Finger02 < Bip01 L Finger01 [0.527, -0.106, 0.991]
+   osso Bip01 L Finger1 < Bip01 L Hand [0.567, -0.084, 0.997]
+   osso Bip01 L Finger11 < Bip01 L Finger1 [0.586, -0.097, 0.967]
+   osso Bip01 L Finger12 < Bip01 L Finger11 [0.593, -0.104, 0.947]
+   osso Bip01 L Finger2 < Bip01 L Hand [0.577, -0.066, 0.994]
+   osso Bip01 L Finger21 < Bip01 L Finger2 [0.595, -0.077, 0.956]
+   osso Bip01 L Finger22 < Bip01 L Finger21 [0.603, -0.084, 0.93]
+   osso Bip01 L Finger3 < Bip01 L Hand [0.578, -0.044, 0.99]
+   osso Bip01 L Finger31 < Bip01 L Finger3 [0.593, -0.054, 0.955]
+   osso Bip01 L Finger32 < Bip01 L Finger31 [0.597, -0.06, 0.935]
+   osso Bip01 L Finger4 < Bip01 L Hand [0.572, -0.024, 0.987]
+   osso Bip01 L Finger41 < Bip01 L Finger4 [0.577, -0.031, 0.958]
+   osso Bip01 L Finger42 < Bip01 L Finger41 [0.579, -0.035, 0.943]
+   osso Bip01 R Clavicle < Bip01 Neck [-0.077, 0.056, 1.403]
+   osso Bip01 R UpperArm < Bip01 R Clavicle [-0.172, 0.061, 1.38]
+   osso Bip01 R Forearm < Bip01 R UpperArm [-0.359, 0.063, 1.21]
+   osso Bip01 R Hand < Bip01 R Forearm [-0.524, -0.031, 1.063]
+   osso Bip01 R Finger0 < Bip01 R Hand [-0.526, -0.07, 1.044]
+   osso Bip01 R Finger01 < Bip01 R Finger0 [-0.524, -0.088, 1.024]
+   osso Bip01 R Finger02 < Bip01 R Finger01 [-0.527, -0.106, 0.991]
+   osso Bip01 R Finger1 < Bip01 R Hand [-0.567, -0.084, 0.997]
+   osso Bip01 R Finger11 < Bip01 R Finger1 [-0.586, -0.097, 0.967]
+   osso Bip01 R Finger12 < Bip01 R Finger11 [-0.593, -0.104, 0.947]
+   osso Bip01 R Finger2 < Bip01 R Hand [-0.577, -0.066, 0.994]
+   osso Bip01 R Finger21 < Bip01 R Finger2 [-0.595, -0.077, 0.956]
+   osso Bip01 R Finger22 < Bip01 R Finger21 [-0.603, -0.084, 0.93]
+   osso Bip01 R Finger3 < Bip01 R Hand [-0.578, -0.044, 0.99]
+   osso Bip01 R Finger31 < Bip01 R Finger3 [-0.593, -0.054, 0.955]
+   osso Bip01 R Finger32 < Bip01 R Finger31 [-0.597, -0.06, 0.935]
+   osso Bip01 R Finger4 < Bip01 R Hand [-0.572, -0.024, 0.987]
+   osso Bip01 R Finger41 < Bip01 R Finger4 [-0.577, -0.031, 0.958]
+   osso Bip01 R Finger42 < Bip01 R Finger41 [-0.579, -0.035, 0.943]
+   osso Bip01 L Thigh < Bip01 Spine [0.088, 0.0, 0.923]
+   osso Bip01 L Calf < Bip01 L Thigh [0.104, 0.032, 0.499]
+   osso Bip01 L Foot < Bip01 L Calf [0.118, 0.063, 0.1]
+   osso Bip01 L Toe0 < Bip01 L Foot [0.152, -0.069, 0.002]
+   osso Bip01 R Thigh < Bip01 Spine [-0.088, -0.0, 0.923]
+   osso Bip01 R Calf < Bip01 R Thigh [-0.104, 0.032, 0.499]
+   osso Bip01 R Foot < Bip01 R Calf [-0.118, 0.063, 0.1]
+   osso Bip01 R Toe0 < Bip01 R Foot [-0.152, -0.069, 0.002]
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+   glb 2.1 MB
+FBX version: 7400
+== female_adult_16 Female_Adult_16 [('f204_hipoly_64_bones', 2204, ['f204'])]
+    material f204 ['f204_color.tga', 'f204_normal.tga', 'f204_specular.tga'] -> equipo f204_color.tga
+   ossos 80 altura 1.734 escala (1.0, 1.0, 1.0)
+   glb 0.57 MB
+FBX version: 7400
+== male_adult_10 Male_Adult_10 [('m024_hipoly_81_bones_opacity', 3495, ['m024_body', 'm024_head', 'm024_opacity'])]
+    material m024_head ['m024_head_color.tga', 'm024_head_normal.tga', 'm024_head_specular.tga'] -> cabeca m024_head_color.tga
+    material m024_opacity ['m024_opacity_color.tga', 'm024_opacity_color.tga'] -> cabelo m024_opacity_color.tga
+    material m024_body ['m024_body_color.tga', 'm024_body_normal.tga', 'm024_body_specular.tga'] -> corpo m024_body_color.tga
+   ossos 80 altura 1.829 escala (1.0, 1.0, 1.0)
+   glb 2.03 MB
+FBX version: 7400
+== male_adult_20 Male_Adult_20 [('m027_hipoly_81_bones', 3578, ['m027_body', 'm027_head'])]
+    material m027_body ['m027_body_color.tga', 'm027_body_normal.tga', 'm027_body_specular.tga'] -> corpo m027_body_color.tga
+    material m027_head ['m027_head_color.tga', 'm027_head_normal.tga', 'm027_head_specular.tga'] -> cabeca m027_head_color.tga
+   ossos 80 altura 1.805 escala (1.0, 1.0, 1.0)
+   glb 0.99 MB
+Blender quit
+17:59:52 | INFO: Starting glTF 2.0 export
+17:59:52 | INFO: Extracting primitive: Mesh
+17:59:52 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:52 | INFO: Primitives created: 3
+17:59:52 | INFO: Finished glTF 2.0 export in 0.12657690048217773 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:01.39 (Saving: 00:00.23)
+17:59:57 | INFO: Starting glTF 2.0 export
+17:59:57 | INFO: Extracting primitive: Mesh
+17:59:57 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:58 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:58 | INFO: Primitives created: 3
+17:59:58 | INFO: Finished glTF 2.0 export in 0.15903306007385254 s
+Time: 00:01.03 (Saving: 00:00.04)
+18:00:02 | INFO: Starting glTF 2.0 export
+18:00:02 | INFO: Extracting primitive: Mesh
+18:00:02 | INFO: Primitives created: 2
+18:00:02 | INFO: Finished glTF 2.0 export in 0.1539466381072998 s
+Time: 00:01.37 (Saving: 00:00.07)
+18:00:07 | INFO: Starting glTF 2.0 export
+18:00:07 | INFO: Extracting primitive: Mesh
+18:00:07 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:00:07 | INFO: Primitives created: 3
+18:00:07 | INFO: Finished glTF 2.0 export in 0.0637199878692627 s
+Time: 00:00.66 (Saving: 00:00.03)
+FBX version: 7400
+== female_adult_05 Female_Adult_05 [('f005_hipoly_81_bones_opacity', 4570, ['f005_body', 'f005_head', 'f005_opacity'])]
+    material f005_body ['f005_body_color.tga', 'f005_body_normal.tga', 'f005_body_specular.tga'] -> corpo f005_body_color.tga
+    material f005_opacity ['f005_opacity_color.tga', 'f005_opacity_color.tga'] -> cabelo f005_opacity_color.tga
+    material f005_head ['f005_head_color.tga', 'f005_head_normal.tga', 'f005_head_specular.tga'] -> cabeca f005_head_color.tga
+   ossos 80 altura 1.736 escala (1.0, 1.0, 1.0)
+   osso Bip01 Pelvis < - [0.0, 0.0, 0.923]
+   osso Bip01 Spine < Bip01 Pelvis [-0.0, 0.002, 1.044]
+   osso Bip01 Spine1 < Bip01 Spine [-0.0, 0.004, 1.168]
+   osso Bip01 Spine2 < Bip01 Spine1 [-0.0, 0.018, 1.289]
+   osso Bip01 Neck < Bip01 Spine2 [-0.0, 0.072, 1.454]
+   osso Bip01 Head < Bip01 Neck [-0.0, 0.056, 1.522]
+   osso Bip01 REye < Bip01 Head [-0.03, -0.029, 1.612]
+   osso Bip01 LEye < Bip01 Head [0.03, -0.029, 1.612]
+   osso Bip01 MJaw < Bip01 Head [0.0, 0.04, 1.551]
+   osso Bip01 MBottomLip < Bip01 MJaw [0.0, -0.067, 1.539]
+   osso Bip01 MTongue < Bip01 MJaw [0.001, -0.034, 1.542]
+   osso Bip01 LMouthBottom < Bip01 MJaw [0.014, -0.066, 1.541]
+   osso Bip01 RMouthBottom < Bip01 MJaw [-0.014, -0.066, 1.541]
+   osso Bip01 RMasseter < Bip01 Head [-0.055, -0.021, 1.553]
+   osso Bip01 LMasseter < Bip01 Head [0.055, -0.021, 1.553]
+   osso Bip01 MUpperLip < Bip01 Head [-0.0, -0.06, 1.552]
+   osso Bip01 RCaninus < Bip01 Head [-0.028, -0.052, 1.564]
+   osso Bip01 LCaninus < Bip01 Head [0.028, -0.052, 1.564]
+   osso Bip01 REyeBlinkBottom < Bip01 Head [-0.033, -0.039, 1.605]
+   osso Bip01 LEyeBlinkBottom < Bip01 Head [0.033, -0.039, 1.605]
+   osso Bip01 RUpperlip < Bip01 Head [-0.014, -0.058, 1.551]
+   osso Bip01 LUpperlip < Bip01 Head [0.014, -0.058, 1.551]
+   osso Bip01 RMouthCorner < Bip01 Head [-0.026, -0.048, 1.544]
+   osso Bip01 LMouthCorner < Bip01 Head [0.026, -0.048, 1.544]
+   osso Bip01 RCheek < Bip01 Head [-0.04, -0.045, 1.586]
+   osso Bip01 LCheek < Bip01 Head [0.04, -0.045, 1.586]
+   osso Bip01 REyeBlinkTop < Bip01 Head [-0.032, -0.039, 1.619]
+   osso Bip01 LEyeBlinkTop < Bip01 Head [0.032, -0.039, 1.619]
+   osso Bip01 RInnerEyebrow < Bip01 Head [-0.025, -0.05, 1.628]
+   osso Bip01 LInnerEyebrow < Bip01 Head [0.025, -0.05, 1.628]
+   osso Bip01 MMiddleEyebrow < Bip01 Head [0.0, -0.054, 1.624]
+   osso Bip01 ROuterEyebrow < Bip01 Head [-0.047, -0.038, 1.625]
+   osso Bip01 LOuterEyebrow < Bip01 Head [0.047, -0.038, 1.625]
+   osso Bip01 MNose < Bip01 Head [-0.0, -0.068, 1.584]
+   osso Bip01 L Clavicle < Bip01 Neck [0.077, 0.056, 1.403]
+   osso Bip01 L UpperArm < Bip01 L Clavicle [0.172, 0.061, 1.38]
+   osso Bip01 L Forearm < Bip01 L UpperArm [0.359, 0.063, 1.21]
+   osso Bip01 L Hand < Bip01 L Forearm [0.524, -0.031, 1.063]
+   osso Bip01 L Finger0 < Bip01 L Hand [0.526, -0.07, 1.044]
+   osso Bip01 L Finger01 < Bip01 L Finger0 [0.524, -0.088, 1.024]
+   osso Bip01 L Finger02 < Bip01 L Finger01 [0.527, -0.106, 0.991]
+   osso Bip01 L Finger1 < Bip01 L Hand [0.567, -0.084, 0.997]
+   osso Bip01 L Finger11 < Bip01 L Finger1 [0.586, -0.097, 0.967]
+   osso Bip01 L Finger12 < Bip01 L Finger11 [0.593, -0.104, 0.947]
+   osso Bip01 L Finger2 < Bip01 L Hand [0.577, -0.066, 0.994]
+   osso Bip01 L Finger21 < Bip01 L Finger2 [0.595, -0.077, 0.956]
+   osso Bip01 L Finger22 < Bip01 L Finger21 [0.603, -0.084, 0.93]
+   osso Bip01 L Finger3 < Bip01 L Hand [0.578, -0.044, 0.99]
+   osso Bip01 L Finger31 < Bip01 L Finger3 [0.593, -0.054, 0.955]
+   osso Bip01 L Finger32 < Bip01 L Finger31 [0.597, -0.06, 0.935]
+   osso Bip01 L Finger4 < Bip01 L Hand [0.572, -0.024, 0.987]
+   osso Bip01 L Finger41 < Bip01 L Finger4 [0.577, -0.031, 0.958]
+   osso Bip01 L Finger42 < Bip01 L Finger41 [0.579, -0.035, 0.943]
+   osso Bip01 R Clavicle < Bip01 Neck [-0.077, 0.056, 1.403]
+   osso Bip01 R UpperArm < Bip01 R Clavicle [-0.172, 0.061, 1.38]
+   osso Bip01 R Forearm < Bip01 R UpperArm [-0.359, 0.063, 1.21]
+   osso Bip01 R Hand < Bip01 R Forearm [-0.524, -0.031, 1.063]
+   osso Bip01 R Finger0 < Bip01 R Hand [-0.526, -0.07, 1.044]
+   osso Bip01 R Finger01 < Bip01 R Finger0 [-0.524, -0.088, 1.024]
+   osso Bip01 R Finger02 < Bip01 R Finger01 [-0.527, -0.106, 0.991]
+   osso Bip01 R Finger1 < Bip01 R Hand [-0.567, -0.084, 0.997]
+   osso Bip01 R Finger11 < Bip01 R Finger1 [-0.586, -0.097, 0.967]
+   osso Bip01 R Finger12 < Bip01 R Finger11 [-0.593, -0.104, 0.947]
+   osso Bip01 R Finger2 < Bip01 R Hand [-0.577, -0.066, 0.994]
+   osso Bip01 R Finger21 < Bip01 R Finger2 [-0.595, -0.077, 0.956]
+   osso Bip01 R Finger22 < Bip01 R Finger21 [-0.603, -0.084, 0.93]
+   osso Bip01 R Finger3 < Bip01 R Hand [-0.578, -0.044, 0.99]
+   osso Bip01 R Finger31 < Bip01 R Finger3 [-0.593, -0.054, 0.955]
+   osso Bip01 R Finger32 < Bip01 R Finger31 [-0.597, -0.06, 0.935]
+   osso Bip01 R Finger4 < Bip01 R Hand [-0.572, -0.024, 0.987]
+   osso Bip01 R Finger41 < Bip01 R Finger4 [-0.577, -0.031, 0.958]
+   osso Bip01 R Finger42 < Bip01 R Finger41 [-0.579, -0.035, 0.943]
+   osso Bip01 L Thigh < Bip01 Spine [0.088, 0.0, 0.923]
+   osso Bip01 L Calf < Bip01 L Thigh [0.104, 0.032, 0.499]
+   osso Bip01 L Foot < Bip01 L Calf [0.118, 0.063, 0.1]
+   osso Bip01 L Toe0 < Bip01 L Foot [0.152, -0.069, 0.002]
+   osso Bip01 R Thigh < Bip01 Spine [-0.088, -0.0, 0.923]
+   osso Bip01 R Calf < Bip01 R Thigh [-0.104, 0.032, 0.499]
+   osso Bip01 R Foot < Bip01 R Calf [-0.118, 0.063, 0.1]
+   osso Bip01 R Toe0 < Bip01 R Foot [-0.152, -0.069, 0.002]
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+   glb 2.23 MB
+FBX version: 7400
+== female_party_01 Female_Party_01 [('f010_hipoly_81_bones_opacity', 6234, ['f010_body', 'f010_head', 'f010_opacity'])]
+    material f010_body ['f010_body_color.tga', 'f010_body_normal.tga', 'f010_body_specular.tga'] -> corpo f010_body_color.tga
+    material f010_opacity ['f010_opacity_color.tga', 'f010_opacity_color.tga'] -> cabelo f010_opacity_color.tga
+    material f010_head ['f010_head_color.tga', 'f010_head_normal.tga', 'f010_head_specular.tga'] -> cabeca f010_head_color.tga
+   ossos 80 altura 1.753 escala (1.0, 1.0, 1.0)
+   glb 2.44 MB
+FBX version: 7400
+== male_adult_11 Male_Adult_11 [('m001_hipoly_81_bones', 3392, ['m001_body', 'm001_head'])]
+    material m001_body ['m001_body_color.tga', 'm001_body_normal.tga', 'm001_body_specular.tga'] -> corpo m001_body_color.tga
+    material m001_head ['m001_head_color.tga', 'm001_head_normal.tga', 'm001_head_specular.tga'] -> cabeca m001_head_color.tga
+   ossos 80 altura 1.802 escala (1.0, 1.0, 1.0)
+   glb 0.84 MB
+FBX version: 7400
+== male_adult_21 Male_Adult_21 [('m251_hipoly_81_bones', 3375, ['m251_body', 'm251_head', 'm251_keffiyeh'])]
+    material m251_body ['m251_body_color.tga', 'm251_body_normal.tga', 'm251_body_specular.tga'] -> corpo m251_body_color.tga
+    material m251_keffiyeh ['m251_keffiyeh_color.tga', 'm251_keffiyeh_normal.tga', 'm251_keffiyeh_specular.tga'] -> equipo m251_keffiyeh_color.tga
+    material m251_head ['m251_head_color.tga', 'm251_head_normal.tga', 'm251_head_specular.tga'] -> cabeca m251_head_color.tga
+   ossos 80 altura 1.817 escala (1.0, 1.0, 1.0)
+   glb 1.13 MB
+Blender quit
+17:59:53 | INFO: Starting glTF 2.0 export
+17:59:53 | INFO: Extracting primitive: Mesh
+17:59:53 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:53 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:53 | INFO: Primitives created: 3
+17:59:53 | INFO: Finished glTF 2.0 export in 0.2007753849029541 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:01.72 (Saving: 00:00.24)
+17:59:59 | INFO: Starting glTF 2.0 export
+17:59:59 | INFO: Extracting primitive: Mesh
+18:00:00 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:00:00 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:00:00 | INFO: Primitives created: 3
+18:00:00 | INFO: Finished glTF 2.0 export in 0.35064125061035156 s
+Time: 00:01.51 (Saving: 00:00.11)
+18:00:04 | INFO: Starting glTF 2.0 export
+18:00:04 | INFO: Extracting primitive: Mesh
+18:00:04 | INFO: Primitives created: 2
+18:00:04 | INFO: Finished glTF 2.0 export in 0.055043697357177734 s
+Time: 00:00.98 (Saving: 00:00.08)
+FBX version: 7400
+== female_adult_06 Female_Adult_06 [('f202_hipoly_81_bones_opacity', 3669, ['f202_body', 'f202_head', 'f202_opacity'])]
+    material f202_body ['f202_body_color.tga', 'f202_body_normal.tga', 'f202_body_specular.tga'] -> corpo f202_body_color.tga
+    material f202_opacity ['f202_opacity_color.tga', 'f202_opacity_color.tga'] -> cabelo f202_opacity_color.tga
+    material f202_head ['f202_head_color.tga', 'f202_head_normal.tga', 'f202_head_specular.tga'] -> cabeca f202_head_color.tga
+   ossos 80 altura 1.735 escala (1.0, 1.0, 1.0)
+   osso Bip01 Pelvis < - [0.0, 0.0, 0.923]
+   osso Bip01 Spine < Bip01 Pelvis [-0.0, 0.002, 1.044]
+   osso Bip01 Spine1 < Bip01 Spine [-0.0, 0.004, 1.168]
+   osso Bip01 Spine2 < Bip01 Spine1 [-0.0, 0.018, 1.289]
+   osso Bip01 Neck < Bip01 Spine2 [-0.0, 0.072, 1.454]
+   osso Bip01 Head < Bip01 Neck [-0.0, 0.056, 1.522]
+   osso Bip01 REye < Bip01 Head [-0.03, -0.029, 1.612]
+   osso Bip01 LEye < Bip01 Head [0.03, -0.029, 1.612]
+   osso Bip01 MJaw < Bip01 Head [0.0, 0.04, 1.551]
+   osso Bip01 MBottomLip < Bip01 MJaw [0.0, -0.067, 1.539]
+   osso Bip01 MTongue < Bip01 MJaw [0.001, -0.034, 1.542]
+   osso Bip01 LMouthBottom < Bip01 MJaw [0.014, -0.066, 1.541]
+   osso Bip01 RMouthBottom < Bip01 MJaw [-0.014, -0.066, 1.541]
+   osso Bip01 RMasseter < Bip01 Head [-0.055, -0.021, 1.553]
+   osso Bip01 LMasseter < Bip01 Head [0.055, -0.021, 1.553]
+   osso Bip01 MUpperLip < Bip01 Head [-0.0, -0.06, 1.552]
+   osso Bip01 RCaninus < Bip01 Head [-0.028, -0.052, 1.564]
+   osso Bip01 LCaninus < Bip01 Head [0.028, -0.052, 1.564]
+   osso Bip01 REyeBlinkBottom < Bip01 Head [-0.033, -0.039, 1.605]
+   osso Bip01 LEyeBlinkBottom < Bip01 Head [0.033, -0.039, 1.605]
+   osso Bip01 RUpperlip < Bip01 Head [-0.014, -0.058, 1.551]
+   osso Bip01 LUpperlip < Bip01 Head [0.014, -0.058, 1.551]
+   osso Bip01 RMouthCorner < Bip01 Head [-0.026, -0.048, 1.544]
+   osso Bip01 LMouthCorner < Bip01 Head [0.026, -0.048, 1.544]
+   osso Bip01 RCheek < Bip01 Head [-0.04, -0.045, 1.586]
+   osso Bip01 LCheek < Bip01 Head [0.04, -0.045, 1.586]
+   osso Bip01 REyeBlinkTop < Bip01 Head [-0.032, -0.039, 1.619]
+   osso Bip01 LEyeBlinkTop < Bip01 Head [0.032, -0.039, 1.619]
+   osso Bip01 RInnerEyebrow < Bip01 Head [-0.025, -0.05, 1.628]
+   osso Bip01 LInnerEyebrow < Bip01 Head [0.025, -0.05, 1.628]
+   osso Bip01 MMiddleEyebrow < Bip01 Head [0.0, -0.054, 1.624]
+   osso Bip01 ROuterEyebrow < Bip01 Head [-0.047, -0.038, 1.625]
+   osso Bip01 LOuterEyebrow < Bip01 Head [0.047, -0.038, 1.625]
+   osso Bip01 MNose < Bip01 Head [-0.0, -0.068, 1.584]
+   osso Bip01 L Clavicle < Bip01 Neck [0.077, 0.056, 1.403]
+   osso Bip01 L UpperArm < Bip01 L Clavicle [0.172, 0.061, 1.38]
+   osso Bip01 L Forearm < Bip01 L UpperArm [0.359, 0.063, 1.21]
+   osso Bip01 L Hand < Bip01 L Forearm [0.524, -0.031, 1.063]
+   osso Bip01 L Finger0 < Bip01 L Hand [0.526, -0.07, 1.044]
+   osso Bip01 L Finger01 < Bip01 L Finger0 [0.524, -0.088, 1.024]
+   osso Bip01 L Finger02 < Bip01 L Finger01 [0.527, -0.106, 0.991]
+   osso Bip01 L Finger1 < Bip01 L Hand [0.567, -0.084, 0.997]
+   osso Bip01 L Finger11 < Bip01 L Finger1 [0.586, -0.097, 0.967]
+   osso Bip01 L Finger12 < Bip01 L Finger11 [0.593, -0.104, 0.947]
+   osso Bip01 L Finger2 < Bip01 L Hand [0.577, -0.066, 0.994]
+   osso Bip01 L Finger21 < Bip01 L Finger2 [0.595, -0.077, 0.956]
+   osso Bip01 L Finger22 < Bip01 L Finger21 [0.603, -0.084, 0.93]
+   osso Bip01 L Finger3 < Bip01 L Hand [0.578, -0.044, 0.99]
+   osso Bip01 L Finger31 < Bip01 L Finger3 [0.593, -0.054, 0.955]
+   osso Bip01 L Finger32 < Bip01 L Finger31 [0.597, -0.06, 0.935]
+   osso Bip01 L Finger4 < Bip01 L Hand [0.572, -0.024, 0.987]
+   osso Bip01 L Finger41 < Bip01 L Finger4 [0.577, -0.031, 0.958]
+   osso Bip01 L Finger42 < Bip01 L Finger41 [0.579, -0.035, 0.943]
+   osso Bip01 R Clavicle < Bip01 Neck [-0.077, 0.056, 1.403]
+   osso Bip01 R UpperArm < Bip01 R Clavicle [-0.172, 0.061, 1.38]
+   osso Bip01 R Forearm < Bip01 R UpperArm [-0.359, 0.063, 1.21]
+   osso Bip01 R Hand < Bip01 R Forearm [-0.524, -0.031, 1.063]
+   osso Bip01 R Finger0 < Bip01 R Hand [-0.526, -0.07, 1.044]
+   osso Bip01 R Finger01 < Bip01 R Finger0 [-0.524, -0.088, 1.024]
+   osso Bip01 R Finger02 < Bip01 R Finger01 [-0.527, -0.106, 0.991]
+   osso Bip01 R Finger1 < Bip01 R Hand [-0.567, -0.084, 0.997]
+   osso Bip01 R Finger11 < Bip01 R Finger1 [-0.586, -0.097, 0.967]
+   osso Bip01 R Finger12 < Bip01 R Finger11 [-0.593, -0.104, 0.947]
+   osso Bip01 R Finger2 < Bip01 R Hand [-0.577, -0.066, 0.994]
+   osso Bip01 R Finger21 < Bip01 R Finger2 [-0.595, -0.077, 0.956]
+   osso Bip01 R Finger22 < Bip01 R Finger21 [-0.603, -0.084, 0.93]
+   osso Bip01 R Finger3 < Bip01 R Hand [-0.578, -0.044, 0.99]
+   osso Bip01 R Finger31 < Bip01 R Finger3 [-0.593, -0.054, 0.955]
+   osso Bip01 R Finger32 < Bip01 R Finger31 [-0.597, -0.06, 0.935]
+   osso Bip01 R Finger4 < Bip01 R Hand [-0.572, -0.024, 0.987]
+   osso Bip01 R Finger41 < Bip01 R Finger4 [-0.577, -0.031, 0.958]
+   osso Bip01 R Finger42 < Bip01 R Finger41 [-0.579, -0.035, 0.943]
+   osso Bip01 L Thigh < Bip01 Spine [0.088, 0.0, 0.923]
+   osso Bip01 L Calf < Bip01 L Thigh [0.104, 0.032, 0.499]
+   osso Bip01 L Foot < Bip01 L Calf [0.118, 0.063, 0.1]
+   osso Bip01 L Toe0 < Bip01 L Foot [0.152, -0.069, 0.002]
+   osso Bip01 R Thigh < Bip01 Spine [-0.088, -0.0, 0.923]
+   osso Bip01 R Calf < Bip01 R Thigh [-0.104, 0.032, 0.499]
+   osso Bip01 R Foot < Bip01 R Calf [-0.118, 0.063, 0.1]
+   osso Bip01 R Toe0 < Bip01 R Foot [-0.152, -0.069, 0.002]
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+   glb 1.25 MB
+FBX version: 7400
+== female_party_02 Female_Party_02 [('f022_hipoly_81_bones_opacity', 5961, ['f022_body', 'f022_head', 'f022_opacity'])]
+    material f022_body ['f022_body_color.tga', 'f022_body_normal.tga', 'f022_body_specular.tga'] -> corpo f022_body_color.tga
+    material f022_opacity ['f022_opacity_color.tga', 'f022_opacity_color.tga'] -> cabelo f022_opacity_color.tga
+    material f022_head ['f022_head_color.tga', 'f022_head_normal.tga', 'f022_head_specular.tga'] -> cabeca f022_head_color.tga
+   ossos 80 altura 1.788 escala (1.0, 1.0, 1.0)
+   glb 2.44 MB
+FBX version: 7400
+== male_adult_14 Male_Adult_14 [('m012_hipoly_81_bones', 3443, ['m012_body', 'm012_head'])]
+    material m012_body ['m012_body_color.tga', 'm012_body_normal.tga', 'm012_body_specular.tga'] -> corpo m012_body_color.tga
+    material m012_head ['m012_head_color.tga', 'm012_head_normal.tga', 'm012_head_specular.tga'] -> cabeca m012_head_color.tga
+   ossos 80 altura 1.795 escala (1.0, 1.0, 1.0)
+   glb 0.93 MB
+Blender quit
+17:59:52 | INFO: Starting glTF 2.0 export
+17:59:52 | INFO: Extracting primitive: Mesh
+17:59:52 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:52 | INFO: Primitives created: 3
+17:59:52 | INFO: Finished glTF 2.0 export in 0.0806875228881836 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:01.19 (Saving: 00:00.26)
+17:59:56 | INFO: Starting glTF 2.0 export
+17:59:56 | INFO: Extracting primitive: Mesh
+17:59:56 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:57 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:57 | INFO: Primitives created: 3
+17:59:57 | INFO: Finished glTF 2.0 export in 0.1595444679260254 s
+Time: 00:01.12 (Saving: 00:00.07)
+18:00:01 | INFO: Starting glTF 2.0 export
+18:00:01 | INFO: Extracting primitive: Mesh
+18:00:01 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:00:01 | INFO: Primitives created: 2
+18:00:01 | INFO: Finished glTF 2.0 export in 0.16671442985534668 s
+Time: 00:01.10 (Saving: 00:00.04)
+FBX version: 7400
+== female_adult_07 Female_Adult_07 [('f007_hipoly_81_bones_opacity', 4484, ['f007_body', 'f007_head', 'f007_opacity'])]
+    material f007_body ['f007_body_color.tga', 'f007_body_normal.tga', 'f007_body_specular.tga'] -> corpo f007_body_color.tga
+    material f007_opacity ['f007_opacity_color.tga', 'f007_opacity_color.tga'] -> cabelo f007_opacity_color.tga
+    material f007_head ['f007_head_color.tga', 'f007_head_normal.tga', 'f007_head_specular.tga'] -> cabeca f007_head_color.tga
+   ossos 80 altura 1.722 escala (1.0, 1.0, 1.0)
+   osso Bip01 Pelvis < - [0.0, 0.0, 0.923]
+   osso Bip01 Spine < Bip01 Pelvis [-0.0, 0.002, 1.044]
+   osso Bip01 Spine1 < Bip01 Spine [-0.0, 0.004, 1.168]
+   osso Bip01 Spine2 < Bip01 Spine1 [-0.0, 0.018, 1.289]
+   osso Bip01 Neck < Bip01 Spine2 [-0.0, 0.072, 1.454]
+   osso Bip01 Head < Bip01 Neck [-0.0, 0.056, 1.522]
+   osso Bip01 REye < Bip01 Head [-0.03, -0.029, 1.612]
+   osso Bip01 LEye < Bip01 Head [0.03, -0.029, 1.612]
+   osso Bip01 MJaw < Bip01 Head [0.0, 0.04, 1.551]
+   osso Bip01 MBottomLip < Bip01 MJaw [0.0, -0.067, 1.539]
+   osso Bip01 MTongue < Bip01 MJaw [0.001, -0.034, 1.542]
+   osso Bip01 LMouthBottom < Bip01 MJaw [0.014, -0.066, 1.541]
+   osso Bip01 RMouthBottom < Bip01 MJaw [-0.014, -0.066, 1.541]
+   osso Bip01 RMasseter < Bip01 Head [-0.055, -0.021, 1.553]
+   osso Bip01 LMasseter < Bip01 Head [0.055, -0.021, 1.553]
+   osso Bip01 MUpperLip < Bip01 Head [-0.0, -0.06, 1.552]
+   osso Bip01 RCaninus < Bip01 Head [-0.028, -0.052, 1.564]
+   osso Bip01 LCaninus < Bip01 Head [0.028, -0.052, 1.564]
+   osso Bip01 REyeBlinkBottom < Bip01 Head [-0.033, -0.039, 1.605]
+   osso Bip01 LEyeBlinkBottom < Bip01 Head [0.033, -0.039, 1.605]
+   osso Bip01 RUpperlip < Bip01 Head [-0.014, -0.058, 1.551]
+   osso Bip01 LUpperlip < Bip01 Head [0.014, -0.058, 1.551]
+   osso Bip01 RMouthCorner < Bip01 Head [-0.026, -0.048, 1.544]
+   osso Bip01 LMouthCorner < Bip01 Head [0.026, -0.048, 1.544]
+   osso Bip01 RCheek < Bip01 Head [-0.04, -0.045, 1.586]
+   osso Bip01 LCheek < Bip01 Head [0.04, -0.045, 1.586]
+   osso Bip01 REyeBlinkTop < Bip01 Head [-0.032, -0.039, 1.619]
+   osso Bip01 LEyeBlinkTop < Bip01 Head [0.032, -0.039, 1.619]
+   osso Bip01 RInnerEyebrow < Bip01 Head [-0.025, -0.05, 1.628]
+   osso Bip01 LInnerEyebrow < Bip01 Head [0.025, -0.05, 1.628]
+   osso Bip01 MMiddleEyebrow < Bip01 Head [0.0, -0.054, 1.624]
+   osso Bip01 ROuterEyebrow < Bip01 Head [-0.047, -0.038, 1.625]
+   osso Bip01 LOuterEyebrow < Bip01 Head [0.047, -0.038, 1.625]
+   osso Bip01 MNose < Bip01 Head [-0.0, -0.068, 1.584]
+   osso Bip01 L Clavicle < Bip01 Neck [0.077, 0.056, 1.403]
+   osso Bip01 L UpperArm < Bip01 L Clavicle [0.172, 0.061, 1.38]
+   osso Bip01 L Forearm < Bip01 L UpperArm [0.359, 0.063, 1.21]
+   osso Bip01 L Hand < Bip01 L Forearm [0.524, -0.031, 1.063]
+   osso Bip01 L Finger0 < Bip01 L Hand [0.526, -0.07, 1.044]
+   osso Bip01 L Finger01 < Bip01 L Finger0 [0.524, -0.088, 1.024]
+   osso Bip01 L Finger02 < Bip01 L Finger01 [0.527, -0.106, 0.991]
+   osso Bip01 L Finger1 < Bip01 L Hand [0.567, -0.084, 0.997]
+   osso Bip01 L Finger11 < Bip01 L Finger1 [0.586, -0.097, 0.967]
+   osso Bip01 L Finger12 < Bip01 L Finger11 [0.593, -0.104, 0.947]
+   osso Bip01 L Finger2 < Bip01 L Hand [0.577, -0.066, 0.994]
+   osso Bip01 L Finger21 < Bip01 L Finger2 [0.595, -0.077, 0.956]
+   osso Bip01 L Finger22 < Bip01 L Finger21 [0.603, -0.084, 0.93]
+   osso Bip01 L Finger3 < Bip01 L Hand [0.578, -0.044, 0.99]
+   osso Bip01 L Finger31 < Bip01 L Finger3 [0.593, -0.054, 0.955]
+   osso Bip01 L Finger32 < Bip01 L Finger31 [0.597, -0.06, 0.935]
+   osso Bip01 L Finger4 < Bip01 L Hand [0.572, -0.024, 0.987]
+   osso Bip01 L Finger41 < Bip01 L Finger4 [0.577, -0.031, 0.958]
+   osso Bip01 L Finger42 < Bip01 L Finger41 [0.579, -0.035, 0.943]
+   osso Bip01 R Clavicle < Bip01 Neck [-0.077, 0.056, 1.403]
+   osso Bip01 R UpperArm < Bip01 R Clavicle [-0.172, 0.061, 1.38]
+   osso Bip01 R Forearm < Bip01 R UpperArm [-0.359, 0.063, 1.21]
+   osso Bip01 R Hand < Bip01 R Forearm [-0.524, -0.031, 1.063]
+   osso Bip01 R Finger0 < Bip01 R Hand [-0.526, -0.07, 1.044]
+   osso Bip01 R Finger01 < Bip01 R Finger0 [-0.524, -0.088, 1.024]
+   osso Bip01 R Finger02 < Bip01 R Finger01 [-0.527, -0.106, 0.991]
+   osso Bip01 R Finger1 < Bip01 R Hand [-0.567, -0.084, 0.997]
+   osso Bip01 R Finger11 < Bip01 R Finger1 [-0.586, -0.097, 0.967]
+   osso Bip01 R Finger12 < Bip01 R Finger11 [-0.593, -0.104, 0.947]
+   osso Bip01 R Finger2 < Bip01 R Hand [-0.577, -0.066, 0.994]
+   osso Bip01 R Finger21 < Bip01 R Finger2 [-0.595, -0.077, 0.956]
+   osso Bip01 R Finger22 < Bip01 R Finger21 [-0.603, -0.084, 0.93]
+   osso Bip01 R Finger3 < Bip01 R Hand [-0.578, -0.044, 0.99]
+   osso Bip01 R Finger31 < Bip01 R Finger3 [-0.593, -0.054, 0.955]
+   osso Bip01 R Finger32 < Bip01 R Finger31 [-0.597, -0.06, 0.935]
+   osso Bip01 R Finger4 < Bip01 R Hand [-0.572, -0.024, 0.987]
+   osso Bip01 R Finger41 < Bip01 R Finger4 [-0.577, -0.031, 0.958]
+   osso Bip01 R Finger42 < Bip01 R Finger41 [-0.579, -0.035, 0.943]
+   osso Bip01 L Thigh < Bip01 Spine [0.088, 0.0, 0.923]
+   osso Bip01 L Calf < Bip01 L Thigh [0.104, 0.032, 0.499]
+   osso Bip01 L Foot < Bip01 L Calf [0.118, 0.063, 0.1]
+   osso Bip01 L Toe0 < Bip01 L Foot [0.152, -0.069, 0.002]
+   osso Bip01 R Thigh < Bip01 Spine [-0.088, -0.0, 0.923]
+   osso Bip01 R Calf < Bip01 R Thigh [-0.104, 0.032, 0.499]
+   osso Bip01 R Foot < Bip01 R Calf [-0.118, 0.063, 0.1]
+   osso Bip01 R Toe0 < Bip01 R Foot [-0.152, -0.069, 0.002]
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+   glb 2.15 MB
+FBX version: 7400
+== male_adult_02 Male_Adult_02 [('m003_hipoly_81_bones_opacity', 4022, ['m003_body', 'm003_head', 'm003_opacity'])]
+    material m003_head ['m003_head_color.tga', 'm003_head_normal.tga', 'm003_head_specular.tga'] -> cabeca m003_head_color.tga
+    material m003_body ['m003_body_color.tga', 'm003_body_normal.tga', 'm003_body_specular.tga'] -> corpo m003_body_color.tga
+    material m003_opacity ['m003_opacity_color.tga', 'm003_opacity_color.tga'] -> cabelo m003_opacity_color.tga
+   ossos 80 altura 1.822 escala (1.0, 1.0, 1.0)
+   glb 1.85 MB
+FBX version: 7400
+== male_adult_15 Male_Adult_15 [('m204_hipoly_81_bones', 3668, ['m204_body', 'm204_head'])]
+    material m204_body ['m204_body_color.tga', 'm204_body_normal.tga', 'm204_body_specular.tga'] -> corpo m204_body_color.tga
+    material m204_head ['m204_head_color.tga', 'm204_head_normal.tga', 'm204_head_specular.tga'] -> cabeca m204_head_color.tga
+   ossos 80 altura 1.818 escala (1.0, 1.0, 1.0)
+   glb 1.01 MB
+Blender quit
+17:59:52 | INFO: Starting glTF 2.0 export
+17:59:52 | INFO: Extracting primitive: Mesh
+17:59:52 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:52 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:52 | INFO: Primitives created: 3
+17:59:52 | INFO: Finished glTF 2.0 export in 0.20460987091064453 s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Time: 00:01.92 (Saving: 00:00.32)
+17:59:59 | INFO: Starting glTF 2.0 export
+17:59:59 | INFO: Extracting primitive: Mesh
+17:59:59 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+17:59:59 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+17:59:59 | INFO: Primitives created: 3
+17:59:59 | INFO: Finished glTF 2.0 export in 0.1266944408416748 s
+Time: 00:01.10 (Saving: 00:00.08)
+18:00:03 | INFO: Starting glTF 2.0 export
+18:00:03 | INFO: Extracting primitive: Mesh
+18:00:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:00:03 | INFO: Primitives created: 2
+18:00:03 | INFO: Finished glTF 2.0 export in 0.1736741065979004 s
+Time: 00:01.16 (Saving: 00:00.04)
+FBX version: 7400
+== female_adult_10 Female_Adult_10 [('f201_hipoly_81_bones_opacity', 3358, ['f201_body', 'f201_head', 'f201_opacity'])]
+    material f201_body ['f201_body_color.tga', 'f201_body_normal.tga', 'f201_body_specular.tga'] -> corpo f201_body_color.tga
+    material f201_opacity ['f201_opacity_color.tga', 'f201_opacity_color.tga'] -> cabelo f201_opacity_color.tga
+    material f201_head ['f201_head_color.tga', 'f201_head_normal.tga', 'f201_head_specular.tga'] -> cabeca f201_head_color.tga
+   ossos 80 altura 1.734 escala (1.0, 1.0, 1.0)
+   osso Bip01 Pelvis < - [0.0, 0.0, 0.923]
+   osso Bip01 Spine < Bip01 Pelvis [-0.0, 0.002, 1.044]
+   osso Bip01 Spine1 < Bip01 Spine [-0.0, 0.004, 1.168]
+   osso Bip01 Spine2 < Bip01 Spine1 [-0.0, 0.018, 1.289]
+   osso Bip01 Neck < Bip01 Spine2 [-0.0, 0.072, 1.454]
+   osso Bip01 Head < Bip01 Neck [-0.0, 0.056, 1.522]
+   osso Bip01 REye < Bip01 Head [-0.03, -0.029, 1.612]
+   osso Bip01 LEye < Bip01 Head [0.03, -0.029, 1.612]
+   osso Bip01 MJaw < Bip01 Head [0.0, 0.04, 1.551]
+   osso Bip01 MBottomLip < Bip01 MJaw [0.0, -0.067, 1.539]
+   osso Bip01 MTongue < Bip01 MJaw [0.001, -0.034, 1.542]
+   osso Bip01 LMouthBottom < Bip01 MJaw [0.014, -0.066, 1.541]
+   osso Bip01 RMouthBottom < Bip01 MJaw [-0.014, -0.066, 1.541]
+   osso Bip01 RMasseter < Bip01 Head [-0.055, -0.021, 1.553]
+   osso Bip01 LMasseter < Bip01 Head [0.055, -0.021, 1.553]
+   osso Bip01 MUpperLip < Bip01 Head [-0.0, -0.06, 1.552]
+   osso Bip01 RCaninus < Bip01 Head [-0.028, -0.052, 1.564]
+   osso Bip01 LCaninus < Bip01 Head [0.028, -0.052, 1.564]
+   osso Bip01 REyeBlinkBottom < Bip01 Head [-0.033, -0.039, 1.605]
+   osso Bip01 LEyeBlinkBottom < Bip01 Head [0.033, -0.039, 1.605]
+   osso Bip01 RUpperlip < Bip01 Head [-0.014, -0.058, 1.551]
+   osso Bip01 LUpperlip < Bip01 Head [0.014, -0.058, 1.551]
+   osso Bip01 RMouthCorner < Bip01 Head [-0.026, -0.048, 1.544]
+   osso Bip01 LMouthCorner < Bip01 Head [0.026, -0.048, 1.544]
+   osso Bip01 RCheek < Bip01 Head [-0.04, -0.045, 1.586]
+   osso Bip01 LCheek < Bip01 Head [0.04, -0.045, 1.586]
+   osso Bip01 REyeBlinkTop < Bip01 Head [-0.032, -0.039, 1.619]
+   osso Bip01 LEyeBlinkTop < Bip01 Head [0.032, -0.039, 1.619]
+   osso Bip01 RInnerEyebrow < Bip01 Head [-0.025, -0.05, 1.628]
+   osso Bip01 LInnerEyebrow < Bip01 Head [0.025, -0.05, 1.628]
+   osso Bip01 MMiddleEyebrow < Bip01 Head [0.0, -0.054, 1.624]
+   osso Bip01 ROuterEyebrow < Bip01 Head [-0.047, -0.038, 1.625]
+   osso Bip01 LOuterEyebrow < Bip01 Head [0.047, -0.038, 1.625]
+   osso Bip01 MNose < Bip01 Head [-0.0, -0.068, 1.584]
+   osso Bip01 L Clavicle < Bip01 Neck [0.077, 0.056, 1.403]
+   osso Bip01 L UpperArm < Bip01 L Clavicle [0.172, 0.061, 1.38]
+   osso Bip01 L Forearm < Bip01 L UpperArm [0.359, 0.063, 1.21]
+   osso Bip01 L Hand < Bip01 L Forearm [0.524, -0.031, 1.063]
+   osso Bip01 L Finger0 < Bip01 L Hand [0.526, -0.07, 1.044]
+   osso Bip01 L Finger01 < Bip01 L Finger0 [0.524, -0.088, 1.024]
+   osso Bip01 L Finger02 < Bip01 L Finger01 [0.527, -0.106, 0.991]
+   osso Bip01 L Finger1 < Bip01 L Hand [0.567, -0.084, 0.997]
+   osso Bip01 L Finger11 < Bip01 L Finger1 [0.586, -0.097, 0.967]
+   osso Bip01 L Finger12 < Bip01 L Finger11 [0.593, -0.104, 0.947]
+   osso Bip01 L Finger2 < Bip01 L Hand [0.577, -0.066, 0.994]
+   osso Bip01 L Finger21 < Bip01 L Finger2 [0.595, -0.077, 0.956]
+   osso Bip01 L Finger22 < Bip01 L Finger21 [0.603, -0.084, 0.93]
+   osso Bip01 L Finger3 < Bip01 L Hand [0.578, -0.044, 0.99]
+   osso Bip01 L Finger31 < Bip01 L Finger3 [0.593, -0.054, 0.955]
+   osso Bip01 L Finger32 < Bip01 L Finger31 [0.597, -0.06, 0.935]
+   osso Bip01 L Finger4 < Bip01 L Hand [0.572, -0.024, 0.987]
+   osso Bip01 L Finger41 < Bip01 L Finger4 [0.577, -0.031, 0.958]
+   osso Bip01 L Finger42 < Bip01 L Finger41 [0.579, -0.035, 0.943]
+   osso Bip01 R Clavicle < Bip01 Neck [-0.077, 0.056, 1.403]
+   osso Bip01 R UpperArm < Bip01 R Clavicle [-0.172, 0.061, 1.38]
+   osso Bip01 R Forearm < Bip01 R UpperArm [-0.359, 0.063, 1.21]
+   osso Bip01 R Hand < Bip01 R Forearm [-0.524, -0.031, 1.063]
+   osso Bip01 R Finger0 < Bip01 R Hand [-0.526, -0.07, 1.044]
+   osso Bip01 R Finger01 < Bip01 R Finger0 [-0.524, -0.088, 1.024]
+   osso Bip01 R Finger02 < Bip01 R Finger01 [-0.527, -0.106, 0.991]
+   osso Bip01 R Finger1 < Bip01 R Hand [-0.567, -0.084, 0.997]
+   osso Bip01 R Finger11 < Bip01 R Finger1 [-0.586, -0.097, 0.967]
+   osso Bip01 R Finger12 < Bip01 R Finger11 [-0.593, -0.104, 0.947]
+   osso Bip01 R Finger2 < Bip01 R Hand [-0.577, -0.066, 0.994]
+   osso Bip01 R Finger21 < Bip01 R Finger2 [-0.595, -0.077, 0.956]
+   osso Bip01 R Finger22 < Bip01 R Finger21 [-0.603, -0.084, 0.93]
+   osso Bip01 R Finger3 < Bip01 R Hand [-0.578, -0.044, 0.99]
+   osso Bip01 R Finger31 < Bip01 R Finger3 [-0.593, -0.054, 0.955]
+   osso Bip01 R Finger32 < Bip01 R Finger31 [-0.597, -0.06, 0.935]
+   osso Bip01 R Finger4 < Bip01 R Hand [-0.572, -0.024, 0.987]
+   osso Bip01 R Finger41 < Bip01 R Finger4 [-0.577, -0.031, 0.958]
+   osso Bip01 R Finger42 < Bip01 R Finger41 [-0.579, -0.035, 0.943]
+   osso Bip01 L Thigh < Bip01 Spine [0.088, 0.0, 0.923]
+   osso Bip01 L Calf < Bip01 L Thigh [0.104, 0.032, 0.499]
+   osso Bip01 L Foot < Bip01 L Calf [0.118, 0.063, 0.1]
+   osso Bip01 L Toe0 < Bip01 L Foot [0.152, -0.069, 0.002]
+   osso Bip01 R Thigh < Bip01 Spine [-0.088, -0.0, 0.923]
+   osso Bip01 R Calf < Bip01 R Thigh [-0.104, 0.032, 0.499]
+   osso Bip01 R Foot < Bip01 R Calf [-0.118, 0.063, 0.1]
+   osso Bip01 R Toe0 < Bip01 R Foot [-0.152, -0.069, 0.002]
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+   glb 0.88 MB
+FBX version: 7400
+== male_adult_06 Male_Adult_06 [('m011_hipoly_81_bones_opacity', 4134, ['m011_body', 'm011_head', 'm011_opacity'])]
+    material m011_head ['m011_head_color.tga', 'm011_head_normal.tga', 'm011_head_specular.tga'] -> cabeca m011_head_color.tga
+    material m011_body ['m011_body_color.tga', 'm011_body_normal.tga', 'm011_body_specular.tga'] -> corpo m011_body_color.tga
+    material m011_opacity ['m011_opacity_color.tga', 'm011_opacity_color.tga'] -> cabelo m011_opacity_color.tga
+   ossos 80 altura 1.831 escala (1.0, 1.0, 1.0)
+   glb 2.4 MB
+FBX version: 7400
+== male_adult_16 Male_Adult_16 [('m019_hipoly_81_bones', 3554, ['m019_body', 'm019_head'])]
+    material m019_body ['m019_body_color.tga', 'm019_body_normal.tga', 'm019_body_specular.tga'] -> corpo m019_body_color.tga
+    material m019_head ['m019_head_color.tga', 'm019_head_normal.tga', 'm019_head_specular.tga'] -> cabeca m019_head_color.tga
+   ossos 80 altura 1.809 escala (1.0, 1.0, 1.0)
+   glb 0.94 MB
+Blender quit
+FBX version: 7700
+   gesto f_dancing_cool fps 30 quadros 1 708 escala 0.009999999776482582 ossos 58 ['Bip01 Pelvis', 'Bip01 Spine', 'Bip01 Spine1', 'Bip01 Spine2', 'Bip01 Neck', 'Bip01 Head', 'Bip01 RMasseter', 'Bip01 LMasseter', 'Bip01 RCaninus', 'Bip01 LCaninus', 'Bip01 RUpperlip', 'Bip01 LUpperlip', 'Bip01 L Clavicle', 'Bip01 L UpperArm', 'Bip01 L Forearm', 'Bip01 L Hand', 'Bip01 L Finger0', 'Bip01 L Finger01', 'Bip01 L Finger02', 'Bip01 L Finger1', 'Bip01 L Finger11', 'Bip01 L Finger12', 'Bip01 L Finger2', 'Bip01 L Finger21', 'Bip01 L Finger22', 'Bip01 L Finger3', 'Bip01 L Finger31', 'Bip01 L Finger32', 'Bip01 L Finger4', 'Bip01 L Finger41', 'Bip01 L Finger42', 'Bip01 R Clavicle', 'Bip01 R UpperArm', 'Bip01 R Forearm', 'Bip01 R Hand', 'Bip01 R Finger0', 'Bip01 R Finger01', 'Bip01 R Finger02', 'Bip01 R Finger1', 'Bip01 R Finger11', 'Bip01 R Finger12', 'Bip01 R Finger2', 'Bip01 R Finger21', 'Bip01 R Finger22', 'Bip01 R Finger3', 'Bip01 R Finger31', 'Bip01 R Finger32', 'Bip01 R Finger4', 'Bip01 R Finger41', 'Bip01 R Finger42', 'Bip01 L Thigh', 'Bip01 L Calf', 'Bip01 L Foot', 'Bip01 L Toe0', 'Bip01 R Thigh', 'Bip01 R Calf', 'Bip01 R Foot', 'Bip01 R Toe0']
+   f_dancing_cool 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.022, 0.873, -0.087]
+FBX version: 7700
+   f_dancing_neutral 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.068, 0.889, 0.003]
+FBX version: 7700
+   f_dancing_silly 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.003, 0.909, 0.029]
+FBX version: 7700
+   f_dancing_aggressive 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.009, 0.906, -0.058]
+FBX version: 7700
+   f_cheer_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.033, 0.921, 0.02]
+FBX version: 7700
+   f_cheer_02 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.095, 0.897, -0.042]
+FBX version: 7700
+   f_cheer_04 101 amostras 6.7 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_claphands_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.012, 0.922, -0.006]
+FBX version: 7700
+   f_gestic_laugh_extreme 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.062, 0.913, -0.096]
+FBX version: 7700
+   f_gestic_laugh_loud 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.014, 0.915, 0.013]
+FBX version: 7700
+   f_gestic_talk_angry_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.027, 0.926, 0.001]
+FBX version: 7700
+   f_gestic_talk_angry_02 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.106, 0.909, 0.457]
+FBX version: 7700
+   f_gestic_talk_excited_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.034, 0.92, 0.02]
+FBX version: 7700
+   f_gestic_talk_excited_02 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.017, 0.92, 0.011]
+FBX version: 7700
+   f_gestic_talk_nervous_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.005, 0.922, -0.009]
+FBX version: 7700
+   f_gestic_talk_cool 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.043, 0.919, 0.009]
+FBX version: 7700
+   f_gestic_talk_neutral_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.005, 0.919, -0.004]
+FBX version: 7700
+   f_gestic_talk_neutral_03 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.01, 0.922, 0.011]
+FBX version: 7700
+   f_gestic_talk_relaxed_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.02, 0.92, 0.021]
+FBX version: 7700
+   f_gestic_shrug_01 28 amostras 1.9 s bacia [0.0, 0.919, 0.0] [-0.0, 0.92, 0.0]
+FBX version: 7700
+   f_gestic_thoughtful_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.002, 0.919, 0.002]
+FBX version: 7700
+   f_gestic_listen_angry_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.096, 0.917, 0.012]
+FBX version: 7700
+   f_gestic_listen_deny_01 48 amostras 3.2 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_gestic_listen_deny_03 30 amostras 2.0 s bacia [0.0, 0.919, 0.0] [-0.0, 0.92, -0.0]
+FBX version: 7700
+   f_gestic_listen_nervous_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.147, 0.908, 0.034]
+FBX version: 7700
+   f_gestic_listen_accept_02 33 amostras 2.2 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_gestic_listen_neutral_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.008, 0.918, 0.024]
+FBX version: 7700
+   f_gestic_presentation_left_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.005, 0.913, -0.0]
+FBX version: 7700
+   f_gestic_presentation_right_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.027, 0.909, -0.017]
+FBX version: 7700
+   f_drink_idle 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.08, 0.917, -0.008]
+FBX version: 7700
+   f_drink_drinking 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.004, 0.916, 0.005]
+FBX version: 7700
+   f_idle_nervous_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.063, 0.923, 0.002]
+FBX version: 7700
+   f_idle_nervous_02 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.009, 0.911, 0.016]
+FBX version: 7700
+   f_idle_look_around_01 68 amostras 4.5 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_idle_angry_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [0.039, 0.909, 0.022]
+FBX version: 7700
+   f_idle_neutral_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.002, 0.919, 0.015]
+FBX version: 7700
+   f_idle_neutral_03 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.011, 0.919, 0.012]
+FBX version: 7700
+   f_idle_breathe_01 41 amostras 2.7 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_idle_drunk_01 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.023, 0.92, -0.092]
+FBX version: 7700
+   f_wave_01 84 amostras 5.6 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_wave_02 127 amostras 8.5 s bacia [0.0, 0.919, 0.0] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_cell_phone_textmessage 136 amostras 9.1 s bacia [0.0, 0.919, 0.0] [-0.003, 0.92, -0.001]
+FBX version: 7700
+   f_crouch_in 38 amostras 2.5 s bacia [0.0, 0.919, 0.0] [-0.032, 0.329, -0.006]
+FBX version: 7700
+   f_crouch_idle 136 amostras 9.1 s bacia [-0.032, 0.329, -0.006] [-0.034, 0.33, -0.006]
+FBX version: 7700
+   f_crouch_out 41 amostras 2.7 s bacia [-0.032, 0.329, -0.006] [0.0, 0.919, 0.0]
+FBX version: 7700
+   f_walk_cool_01 21 amostras 1.4 s bacia [0.0, 0.915, 0.0] [0.0, 0.915, 1.173]
+FBX version: 7700
+   f_walk_neutral_01 19 amostras 1.3 s bacia [0.0, 0.917, 0.0] [0.0, 0.917, 1.457]
+FBX version: 7700
+   f_walk_fast_01 16 amostras 1.1 s bacia [0.0, 0.919, 0.0] [0.0, 0.917, 1.522]
+FBX version: 7700
+   f_walk_funny_01 20 amostras 1.3 s bacia [0.0, 0.916, 0.0] [-0.0, 0.916, 1.071]
+FBX version: 7700
+   f_walk_slow_01 23 amostras 1.5 s bacia [0.0, 0.92, 0.0] [-0.0, 0.916, 1.306]
+FBX version: 7700
+   f_walk_drunk 20 amostras 1.3 s bacia [0.0, 0.928, 0.0] [0.0, 0.921, 1.149]
+FBX version: 7700
+   f_run_funny_01 11 amostras 0.7 s bacia [0.0, 0.868, 0.0] [0.0, 0.882, 1.499]
+FBX version: 7700
+   f_run_funny_02 11 amostras 0.7 s bacia [0.0, 0.878, 0.0] [0.0, 0.878, 1.445]
+FBX version: 7700
+   f_run_neutral_01 12 amostras 0.8 s bacia [0.0, 0.871, 0.0] [0.0, 0.866, 2.024]
+FBX version: 7700
+   f_run_fast_01 11 amostras 0.7 s bacia [0.0, 0.869, 0.0] [0.0, 0.88, 3.585]
+FBX version: 7700
+   f_turn_left_180 29 amostras 1.9 s bacia [0.0, 0.919, 0.0] [0.029, 0.919, 0.047]
+FBX version: 7700
+   f_turn_right_180 27 amostras 1.8 s bacia [0.0, 0.919, 0.0] [-0.028, 0.919, 0.087]
+FBX version: 7700
+   m_dancing_cool 136 amostras 9.1 s bacia [0.0, 0.895, 0.0] [0.034, 0.869, 0.043]
+FBX version: 7700
+   m_dancing_neutral 136 amostras 9.1 s bacia [0.0, 0.895, 0.0] [0.031, 0.867, -0.021]
+FBX version: 7700
+   m_dancing_silly 136 amostras 9.1 s bacia [0.0, 0.895, 0.0] [0.048, 0.855, 0.038]
+FBX version: 7700
+   m_dancing_aggressive 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.025, 0.853, -0.024]
+FBX version: 7700
+   m_cheer_01 136 amostras 9.1 s bacia [0.0, 0.895, 0.0] [0.004, 0.857, -0.044]
+FBX version: 7700
+   m_cheer_02 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.061, 0.907, 0.09]
+FBX version: 7700
+   m_cheer_04 102 amostras 6.8 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, 0.0]
+FBX version: 7700
+   m_claphands_01 106 amostras 7.1 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, -0.0]
+FBX version: 7700
+   m_gestic_laugh_extreme 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.018, 0.866, -0.069]
+FBX version: 7700
+   m_gestic_laugh_loud 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.008, 0.895, -0.015]
+FBX version: 7700
+   m_gestic_talk_angry_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.02, 0.87, 0.005]
+FBX version: 7700
+   m_gestic_talk_angry_02 136 amostras 9.1 s bacia [0.0, 0.895, 0.0] [-0.103, 0.893, 0.387]
+FBX version: 7700
+   m_gestic_talk_excited_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.001, 0.891, 0.012]
+FBX version: 7700
+   m_gestic_talk_excited_02 136 amostras 9.1 s bacia [0.0, 0.895, 0.0] [0.007, 0.878, 0.086]
+FBX version: 7700
+   m_gestic_talk_nervous_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.004, 0.892, 0.001]
+FBX version: 7700
+   m_gestic_talk_cool 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.0, 0.894, 0.001]
+FBX version: 7700
+   m_gestic_talk_neutral_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.008, 0.895, 0.002]
+FBX version: 7700
+   m_gestic_talk_neutral_03 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.02, 0.895, 0.015]
+FBX version: 7700
+   m_gestic_talk_relaxed_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.004, 0.891, -0.029]
+FBX version: 7700
+   m_gestic_shrug_01 28 amostras 1.9 s bacia [0.0, 0.895, -0.0] [-0.0, 0.895, 0.0]
+FBX version: 7700
+   m_gestic_thoughtful_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.01, 0.896, -0.011]
+FBX version: 7700
+   m_gestic_listen_angry_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.014, 0.893, 0.003]
+FBX version: 7700
+   m_gestic_listen_deny_01 46 amostras 3.1 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, -0.0]
+FBX version: 7700
+   m_gestic_listen_deny_03 63 amostras 4.2 s bacia [0.0, 0.895, -0.0] [-0.0, 0.895, 0.0]
+FBX version: 7700
+   m_gestic_listen_nervous_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.062, 0.886, -0.017]
+FBX version: 7700
+   m_gestic_listen_accept_02 36 amostras 2.4 s bacia [0.0, 0.895, 0.0] [0.0, 0.895, 0.0]
+FBX version: 7700
+   m_gestic_listen_neutral_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.03, 0.896, -0.016]
+FBX version: 7700
+   m_gestic_presentation_left_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.016, 0.894, -0.02]
+FBX version: 7700
+   m_gestic_presentation_right_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.048, 0.892, -0.035]
+FBX version: 7700
+   m_drink_idle 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.004, 0.896, -0.003]
+FBX version: 7700
+   m_drink_drinking 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.011, 0.892, 0.011]
+FBX version: 7700
+   m_idle_nervous_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.0, 0.896, -0.007]
+FBX version: 7700
+   m_idle_nervous_02 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.066, 0.898, -0.253]
+FBX version: 7700
+   m_idle_look_around_01 70 amostras 4.7 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, -0.0]
+FBX version: 7700
+   m_idle_angry_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [-0.015, 0.893, 0.039]
+FBX version: 7700
+   m_idle_neutral_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.01, 0.895, 0.004]
+FBX version: 7700
+   m_idle_neutral_03 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.004, 0.896, -0.003]
+FBX version: 7700
+   m_idle_breathe_01 42 amostras 2.8 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, -0.0]
+FBX version: 7700
+   m_idle_drunk_01 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.005, 0.878, 0.022]
+FBX version: 7700
+   m_wave_01 43 amostras 2.9 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, -0.001]
+FBX version: 7700
+   m_wave_02 94 amostras 6.3 s bacia [0.0, 0.895, -0.0] [0.0, 0.895, -0.0]
+FBX version: 7700
+   m_cell_phone_textmessage 136 amostras 9.1 s bacia [0.0, 0.895, -0.0] [0.063, 0.883, -0.039]
+FBX version: 7700
+   m_crouch_in 68 amostras 4.5 s bacia [0.0, 0.895, -0.0] [0.0, 0.421, 0.187]
+FBX version: 7700
+   m_crouch_idle 104 amostras 6.9 s bacia [0.0, 0.422, 0.0] [0.0, 0.422, 0.0]
+FBX version: 7700
+   m_crouch_out 68 amostras 4.5 s bacia [0.0, 0.422, 0.0] [0.0, 0.895, -0.187]
+FBX version: 7700
+   m_walk_cool_01 20 amostras 1.3 s bacia [0.0, 0.893, 0.0] [-0.0, 0.893, 1.327]
+FBX version: 7700
+   m_walk_neutral_01 19 amostras 1.3 s bacia [0.0, 0.898, 0.0] [-0.0, 0.898, 1.214]
+FBX version: 7700
+   m_walk_fast_01 17 amostras 1.1 s bacia [0.0, 0.889, 0.0] [0.0, 0.889, 1.595]
+FBX version: 7700
+   m_walk_funny_01 21 amostras 1.4 s bacia [-0.0, 0.883, 0.0] [-0.0, 0.883, 1.17]
+FBX version: 7700
+   m_walk_slow_01 23 amostras 1.5 s bacia [0.0, 0.894, 0.0] [-0.0, 0.894, 1.204]
+FBX version: 7700
+   m_walk_drunk 38 amostras 2.5 s bacia [0.0, 0.891, 0.0] [-0.0, 0.888, 2.003]
+FBX version: 7700
+   m_run_funny_02 11 amostras 0.7 s bacia [0.0, 0.858, 0.0] [0.006, 0.842, 2.345]
+FBX version: 7700
+   m_run_neutral_01 12 amostras 0.8 s bacia [-0.0, 0.839, 0.0] [-0.0, 0.839, 2.112]
+FBX version: 7700
+   m_run_fast_01 10 amostras 0.7 s bacia [0.0, 0.766, 0.0] [-0.0, 0.766, 3.504]
+FBX version: 7700
+   m_turn_left_180 37 amostras 2.5 s bacia [0.0, 0.895, 0.0] [-0.002, 0.895, -0.0]
+FBX version: 7700
+   m_turn_right_180 36 amostras 2.4 s bacia [0.0, 0.895, -0.0] [0.005, 0.895, 0.074]
+gestos 113 7.13 MB
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Blender quit
