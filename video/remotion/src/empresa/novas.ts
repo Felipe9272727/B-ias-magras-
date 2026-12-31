@@ -1,6 +1,7 @@
 // As tomadas que o filme ganhou na versão longa, primeira metade: das decisões até os espiões.
 import {Camera, clamp, Clima, lerp, Marca, MARCAS, mix, onda, rnd, suave, vai, Vec} from './base';
 import {LUGAR} from './cenarios';
+import {cortes} from './cortes';
 import {andar, cam, COSTAS, DUAS_CINTURA, encara, fala, faz, fone, JUNTAS, LADOS, noTronco, passa, pulpito, pulsoPara, retrato, so, voo} from './comum';
 import {baque, cai, montaExtras, pula} from './extras';
 import {LOJA} from './locais';
@@ -69,6 +70,7 @@ export const novas = (F: Pecas) => {
   L('espioes.caminho', (t, a, b) => { avenida(t, {}); chefeNaLoja('astra', t, 0.7); chefeNaLoja('neon', t, 0.6); const v = passa(t, a + 2.85, a + 3.1, a + 9, a + 10); fotografa(0, 1.35, 4.7, Math.PI + 0.16, t, [a + 0.4, a + 1.35, a + 2.3], {y: -0.17, cabY: -0.9 * v}); fotografa(1, 3.35, 4.7, Math.PI - 0.16, t, [a + 0.85, a + 1.85, a + 2.6], {y: -0.17, cabY: 0.9 * v}); return [voo(t, a, b, cam([2.35, 2.05, 9.6], [2.35, 1.85, 0.6], 37), cam([2.35, 1.95, 8.5], [2.35, 1.86, 0.6], 36)), AV]; });
   void gigante; void espias; void onda; void rnd; void suave; void CID;
   novas2(F, X, {naBancada, falaCarne, camCarne, chefeNaLoja, aperto});
+  cortes(F, X);
 };
 /** braços abertos dos dois lados, mostrando o que comprou */
 const mixBracos = (k: number): P => ({E: mix([0.25, -0.03, 0.09], [0.52, 0.26, 0.24], k), D: mix([-0.25, -0.03, 0.09], [-0.52, 0.26, 0.24], k), dE: mix([0, -0.95, 0.2], [0.86, 0.1, 0.45], k), dD: mix([0, -0.95, 0.2], [-0.86, 0.1, 0.45], k), pE: mix([-1, 0, 0.1], [-0.1, 0.9, 0.35], k), pD: mix([1, 0, 0.1], [0.1, 0.9, 0.35], k), fechaE: 0.15, fechaD: 0.15});
