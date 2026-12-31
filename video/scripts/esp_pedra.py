@@ -135,7 +135,7 @@ def concha():
         for k, pt in enumerate(sp.bezier_points): rr = random.uniform(.01, .08); w += random.uniform(.6, 1.8); pt.co = (rr * math.cos(w), rr * math.sin(w), .035 + random.uniform(0, .05)); pt.handle_left_type = pt.handle_right_type = 'AUTO'
         c = bpy.data.objects.new('alga', cu); cu.materials.append(A); sc.collection.objects.link(c); c.parent = o
     return o
-con = concha(); POUSO = Vector((CP.x, CP.y, zt + .012))
+con = concha(); POUSO = Vector((CP.x, CP.y, zt - .012))
 def leva(q):
     """a concha vai pendurada na pinca ate a hora de soltar"""
     k = vai(q, T['desce'], T['desce'] + 9); v = ponta() - Vector((0, 0, .075)); con.location = v.lerp(POUSO, k); con.rotation_euler = (mix(.25, .05, k), mix(-.2, -.06, k), .4)
@@ -148,18 +148,50 @@ nb = bpy.data.objects.new('ar', bpy.data.meshes.new('ar'))
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.dof.use_dof = True; cam.data.sensor_width = 36
 def olha(q, p, a, lente, foco, f):
     cam.location = p; cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y'); cam.data.lens = lente; cam.data.dof.focus_distance = foco; cam.data.dof.aperture_fstop = f
-Z0 = alt(0, 0)
+Z0 = alt(0, 0); S4, S5, S6, FIM = 1005, 1245, 1470, 1740
+# a deusa: um halo no ceu, so aparece no ultimo plano
+CEU = Vector((-9, 60, 27)); hal = bpy.data.objects.new('halo', bpy.data.meshes.new('halo')); hal.data.from_pydata([(-30, 0, -30), (30, 0, -30), (30, 0, 30), (-30, 0, 30)], [], [(0, 1, 2, 3)]); sc.collection.objects.link(hal); hal.location = CEU; hal.rotation_euler = (0, 0, 0); hal.visible_shadow = hal.visible_diffuse = False
+HM = bpy.data.materials.new('halo'); HM.use_nodes = True; hn = HM.node_tree; hn.nodes.clear(); L_ = hn.links.new; N_ = hn.nodes.new
+def conta(op, a, b=None):
+    m = N_('ShaderNodeMath'); m.operation = op
+    for k, v in enumerate((a, b)):
+        if v is None: continue
+        if isinstance(v, (int, float)): m.inputs[k].default_value = v
+        else: L_(v, m.inputs[k])
+    return m.outputs[0]
+co = N_('ShaderNodeTexCoord'); sx = N_('ShaderNodeSeparateXYZ'); L_(co.outputs['Object'], sx.inputs[0]); X, Z = sx.outputs['X'], sx.outputs['Z']; RR = conta('SQRT', conta('ADD', conta('MULTIPLY', X, X), conta('MULTIPLY', Z, Z)))
+def anel(r0, l, f): d = conta('DIVIDE', conta('SUBTRACT', RR, r0), l); return conta('MULTIPLY', conta('EXPONENT', conta('MULTIPLY', conta('MULTIPLY', d, d), -1)), f)
+fil = N_('ShaderNodeTexNoise'); fil.noise_dimensions = '4D'; fil.inputs['Scale'].default_value = 3.2; fil.inputs['Detail'].default_value = 6; dir_ = N_('ShaderNodeVectorMath'); dir_.operation = 'NORMALIZE'; L_(co.outputs['Object'], dir_.inputs[0]); L_(dir_.outputs[0], fil.inputs['Vector'])
+raios = conta('MULTIPLY', conta('MULTIPLY', conta('POWER', fil.outputs['Fac'], 3), 5), conta('EXPONENT', conta('MULTIPLY', RR, -.13)))
+forca = conta('ADD', conta('ADD', conta('ADD', anel(11, .55, 1.0), anel(11.6, 2.6, .22)), conta('ADD', anel(0, 1.6, 2.2), anel(0, 5, .35))), conta('ADD', raios, anel(20, .9, .16)))
+abre_ = N_('ShaderNodeValue'); borda = conta('SUBTRACT', 1, conta('SMOOTH_MIN', conta('DIVIDE', RR, 29), 1)); tot = conta('MULTIPLY', conta('MULTIPLY', forca, abre_.outputs[0]), borda)
+em = N_('ShaderNodeEmission'); em.inputs['Color'].default_value = (.12, .95, .72, 1); L_(conta('MULTIPLY', tot, 2.4), em.inputs['Strength']); tr = N_('ShaderNodeBsdfTransparent'); ad_ = N_('ShaderNodeAddShader'); L_(em.outputs[0], ad_.inputs[0]); L_(tr.outputs[0], ad_.inputs[1]); ou = N_('ShaderNodeOutputMaterial'); L_(ad_.outputs[0], ou.inputs['Surface']); hal.data.materials.append(HM)
+AZ, EL = math.atan2(.22, -.9), math.asin(.36 / math.sqrt(.9 ** 2 + .22 ** 2 + .36 ** 2))
+def luz(q):
+    '''o sol fica parado, menos no seculo que passa: ai ele da a volta varias vezes em cima da pedra'''
+    az, el, b, ceu = AZ, EL, 1, .55
+    if S4 <= q < S5:
+        w = 2 * math.pi * 4 * vai(q, S4 + 14, S5 - 14); al = math.sin(w + .42); az = AZ - w; el = max(.03, .9 * al); b = max(0, min(1, (al + .06) / .3)); ceu = .05 + .5 * b
+    v = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); sol.rotation_euler = v.to_track_quat('Z', 'Y').to_euler(); sol.data.energy = 4.6 * b; n.nodes['Background'].inputs['Strength'].default_value = ceu; mp.inputs['Rotation'].default_value = (0, 0, GIRO)
+    k = vai(q, S6 + 45, S6 + 130); abre_.outputs[0].default_value = k * (1 + .06 * math.sin(q * .05)); fil.inputs['W'].default_value = q * .006; hal.hide_render = k <= 0
+    hal.rotation_euler = (0, q * .0012, 0); con.hide_render = False
 def camera(q):
     t = q / FPS
     if q <= 245:   # 1. por cima do doente, a familia la no fundo; o foco sai dele e vai para a mae
         k = vai(t, 0, 4.1); p = Vector((mix(1.05, .86, k), mix(-1.95, -1.72, k), Z0 + mix(.5, .6, k))); a = Vector((mix(-.28, -.75, k), mix(.6, 1.5, k), Z0 + .26)); olha(q, p, a, 40, mix(2.2, 4.6, vai(t, 1.6, 2.7)), 1.1)
     elif q <= 560: # 2. a pedra: solta a concha, vira as costas
         k = (q - 246) / 314; p = Vector((PED.x + mix(1.75, 1.95, k), PED.y - mix(2.1, 1.95, k), zt + mix(.34, .42, k))); a = Vector((PED.x + mix(.25, .4, k), PED.y - .3, zt + .24)); olha(q, p, a, 46, (Vector((CP.x, CP.y, zt)) - p).length, 1.6)
+    elif q >= S6:   # 6. sobe do bicho para o ceu
+        k = vai(q, S6, S6 + 150); p = Vector((.62, -2.1, Z0 + .5)); a = Vector((0, 0, Z0 + .15)).lerp(CEU + Vector((0, 0, -5)), 0); d0 = (a - p).normalized(); d1 = (CEU + Vector((0, 0, -4)) - p).normalized(); d = d0.lerp(d1, k); olha(q, p, p + d * 10, mix(42, 34, k), mix(2.1, 40, vai(q, S6 + 10, S6 + 70)), 1.4)
+    elif q >= S5:   # 5. sozinho, visto de cima, a camera subindo devagar
+        k = (q - S5) / (S6 - S5); p = Vector((mix(.5, .9, k), mix(-1.5, -2.3, k), Z0 + mix(1.9, 3.3, k))); olha(q, p, Vector((-.1, .25, Z0)), 40, p.length, 3)
+    elif q >= S4:   # 4. cem anos na mesma pedra, camera parada
+        k = (q - S4) / (S5 - S4); p = Vector((PED.x + mix(1.5, 1.42, k), PED.y - mix(2.0, 1.92, k), zt + .36)); olha(q, p, Vector((PED.x + .28, PED.y, zt + .2)), 42, (Vector((CP.x, CP.y, zt)) - p).length, 1.8)
     else:          # 3. o doente olha a comida que nao alcanca
-        k = (q - 561) / 340; p = Vector((mix(1.02, .92, k), mix(-1.3, -1.18, k), Z0 + mix(.3, .38, k))); a = Vector((mix(-.03, -.12, k), mix(0, .12, k), Z0 + .2)); f = mix((Vector((0, -.12, Z0 + .15)) - p).length, (Vector((CP.x, CP.y, zt)) - p).length, vai(q, 735, 800)); olha(q, p, a, 50, f, 1.0)
+        k = (q - 561) / (S4 - 561); p = Vector((mix(1.02, .92, k), mix(-1.3, -1.18, k), Z0 + mix(.3, .38, k))); a = Vector((mix(-.03, -.12, k), mix(0, .12, k), Z0 + .2)); f = mix((Vector((0, -.12, Z0 + .15)) - p).length, (Vector((CP.x, CP.y, zt)) - p).length, vai(q, 800, 880)); olha(q, p, a, 50, f, 1.0)
 # --- render
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; sc.cycles.samples = AM; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transmission_bounces = 1; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; r.use_persistent_data = True; r.use_motion_blur = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -.1; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
 L = []
 for x in Q.split(','): a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1) if b else [int(a)]
-for q in L: sc.frame_set(q); assenta(q); leva(q); camera(q); r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)
+for q in L: sc.frame_set(q); assenta(q); leva(q); luz(q); camera(q); r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)

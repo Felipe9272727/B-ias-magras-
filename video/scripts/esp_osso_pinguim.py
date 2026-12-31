@@ -3412,7 +3412,7 @@ def configurar_exportacao(arquivo):
             opcoes = {item.identifier for item in prop.enum_items}
 
             exigir(
-                valor in opcoes,
+                not opcoes or valor in opcoes,  # lista vazia = o Blender so monta as opcoes na hora
                 f"Valor {valor} indisponível para {nome}. "
                 f"Valores possíveis: {sorted(opcoes)}"
             )
@@ -3449,7 +3449,7 @@ def configurar_exportacao(arquivo):
         if prop.type == 'ENUM':
             opcoes = {item.identifier for item in prop.enum_items}
 
-            if valor not in opcoes:
+            if opcoes and valor not in opcoes:
                 continue
 
         kwargs[nome] = valor

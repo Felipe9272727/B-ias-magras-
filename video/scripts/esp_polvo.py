@@ -35,14 +35,14 @@ ys, xs = np.nonzero(ouro); print('ONDE O OURO', [np.percentile(ys, q) for q in (
 # so apaga o ouro que faz letra: o que fica cercado de roxo
 roxo = (h > .58) & (h < .85) & (s > .2); viz = roxo.astype(np.float32)
 for _ in range(14): viz = (viz + np.roll(viz, 1, 0) + np.roll(viz, -1, 0) + np.roll(viz, 1, 1) + np.roll(viz, -1, 1)) / 5
-letra = (eh > .03) & (eh < .22) & (es > .2) & (ev > .12)
-furo = cresce(letra, 7) if letra.sum() > 200 else cresce(ouro & (viz > .12), 5); print('LETRA', int(furo.sum())); c = rgb.copy(); c[furo] = 0; ok = (~furo).astype(np.float32)
+YY, XX = np.mgrid[0:H, 0:W]; YY = H - 1 - YY; dx, dy = (640 - 598) / 65.3, (946 - 896) / 65.3; ao = (XX - 598) * dx + (YY - 896) * dy; pe = np.abs((XX - 598) * dy - (YY - 896) * dx)  # a faixa onde o autor escreveu o nome
+anelz = cresce((ev > .1) & (eh > .38) & (eh < .72), 4); furo = (ao > -10) & (ao < 76) & (pe < 15) & ~anelz; print('LETRA', int(furo.sum())); c = rgb.copy(); c[furo] = 0; ok = (~furo).astype(np.float32)
 soma, peso = c * ok[..., None], ok.copy()
 for _ in range(140):
     s2 = sum(np.roll(soma, d, e) for d, e in ((1, 0), (-1, 0), (1, 1), (-1, 1))); p2 = sum(np.roll(peso, d, e) for d, e in ((1, 0), (-1, 0), (1, 1), (-1, 1)))
     cheio = furo & (p2 > 0) & (peso == 0); soma[cheio] = (s2[cheio] / p2[cheio][:, None]); peso[cheio] = 1
     if not (furo & (peso == 0)).any(): break
-rgb = soma; h, s, v = hsv(rgb); anel = np.clip((ev - .08) / .25, 0, 1) * ((eh > .38) & (eh < .72) & (es > .15)) * ~furo; corpo = np.clip((s - .12) / .16, 0, 1) * ((h >= .575) & (h < .92))
+rgb = soma; h, s, v = hsv(rgb); anel = cresce((ev > .1) & (eh > .38) & (eh < .72), 1).astype(np.float32); anel = np.maximum(anel, .5 * cresce(anel > 0, 1)); corpo = np.clip((s - .12) / .16, 0, 1) * ((h >= .575) & (h < .92))
 rng = np.random.default_rng(4); gr = rng.random((H // 16, W // 16)); yy, xx = np.mgrid[0:H, 0:W] / 16.0; y0, x0 = yy.astype(int) % gr.shape[0], xx.astype(int) % gr.shape[1]; fy, fx = yy % 1, xx % 1; y1, x1 = (y0 + 1) % gr.shape[0], (x0 + 1) % gr.shape[1]; man = (gr[y0, x0] * (1 - fx) + gr[y0, x1] * fx) * (1 - fy) + (gr[y1, x0] * (1 - fx) + gr[y1, x1] * fx) * fy
 claro, escuro = np.array([.80, .52, .27]), np.array([.36, .17, .08]); k = np.clip(man * .8 + .1, 0, 1)[..., None]; novo = (claro * (1 - k) + escuro * k) * (v / max(1e-3, float(np.median(v[corpo > .5]))))[..., None]
 rgb = rgb * (1 - corpo[..., None]) + np.clip(novo, 0, 1) * corpo[..., None]; rgb = rgb * (1 - anel[..., None]) + np.array([.05, .42, .95]) * anel[..., None]
@@ -56,8 +56,7 @@ for l in list(b.inputs['Roughness'].links): nt.links.remove(l)
 b.inputs['Roughness'].default_value = .3
 # --- malha: de 690 mil para ~90 mil faces, com os pesos
 for o in mal:
-    n0 = len(o.data.polygons); bpy.context.view_layer.objects.active = o; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = .4; o.modifiers.move(len(o.modifiers) - 1, 0)
-    import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); a0 = len(bm.verts); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=max(o.dimensions) * 2e-5); print('SOLDA', a0, '->', len(bm.verts), 'bordas', sum(e.is_boundary for e in bm.edges)); bm.to_mesh(o.data); bm.free(); o.data.update(); bpy.ops.object.modifier_apply(modifier='d'); print('MALHA', o.name, n0, '->', len(o.data.polygons), 'sem peso', sum(1 for q in o.data.vertices if not q.groups))
+    print('MALHA', o.name, len(o.data.polygons))  # inteira: reduzir com os bracos esticados quebra as pontas quando eles enrolam
 # --- tamanho 1 e pe no chao, na altura mais baixa do movimento
 def cx(passo=20):
     lo, hi = Vector([1e9] * 3), Vector([-1e9] * 3)
