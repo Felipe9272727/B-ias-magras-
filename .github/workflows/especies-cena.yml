@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        q: ["300,301,302 1", "300,301,302 8", "300,301,302 24", "300,301,302 12:2", "640,641,642 1", "640,641,642 24", "640,641,642 12:2", "1060,1075,1090,1110,1130,1150,1170,1190 12"]
+        q: ["620-649 8", "650-679 8", "620-634 24", "635-649 24", "650-664 24", "665-679 24", "1330-1359 8", "1330-1344 24", "1345-1359 24"]
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/"}
@@ -25,3 +25,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "q-${{ strategy.job-index }}", path: saida, retention-days: 5}
+  compara:
+    needs: foto
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: d}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p a b saida; cp d/q-0/fotos/*.jpg d/q-1/fotos/*.jpg d/q-6/fotos/*.jpg a/; cp d/q-[2-5]/fotos/*.jpg d/q-7/fotos/*.jpg d/q-8/fotos/*.jpg b/
+          for v in "620 60 anda" "1330 30 alto"; do set -- $v
+            n=$(printf %05d $1); A="-framerate 60 -start_number $1 -i a/%05d.jpg"; B="-framerate 60 -start_number $1 -i b/%05d.jpg"
+            ffmpeg -v error -y $A $B -filter_complex "[0]crop=480:540:240:0[x];[1]crop=480:540:240:0[y];[x][y]hstack" -frames:v $2 -crf 14 -pix_fmt yuv420p saida/$3.mp4
+            ffmpeg -hide_banner $A $B -frames:v $2 -lavfi "[0][1]ssim" -f null - 2>&1 | grep SSIM | tee -a saida/medida.txt
+            for k in a b; do echo "$3 $k tremor entre quadros:" | tee -a saida/medida.txt; ffmpeg -v error -framerate 60 -start_number $1 -i $k/%05d.jpg -frames:v $2 -vf "tblend=all_mode=difference,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -f null - | grep YAVG | sed 's/.*=//' | awk 'NR>1{s+=$1;n++}END{print s/n}' | tee -a saida/medida.txt; done
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: compara, path: saida, retention-days: 5}
