@@ -18,6 +18,6 @@ export const montaAvisos = (L: Lugares) => {
   for (const l of [1, -1]) vaga.add(malha(cil(0.006, 0.006, 0.5, 6), mat('#2a2d36', {r: 0.6}), [l * 0.72, 0.48, 0]));
   foraDaLuz(poe('pal', (t) => t < marca('vaza.ini'), 'faixa', ['LEILÃO DE HOJE:', '1 ASSINATURA'], [1.8, 0.56], [1.7, 2.34, -1.13], [0, 0, 0.012], 'astra', 0), 0.6);
   foraDaLuz(poe('pal', desde('vaza.ini'), 'faixa', ['LOTE DISPUTADO:', '1 OPUS'], [1.8, 0.56], [1.7, 2.34, -1.13], [0, 0, 0.012], 'opus', 0), 0.6);
-  foraDaLuz(poe('ter', sempre, 'faixa', ['FELIZ ANO NOVO', 'PIX ATÉ AS 20h'], [2.3, 0.7], [0.2, 0.42, -3.05], [0, 0, 0.012], 'opus', 0), 0.5);
+  foraDaLuz(poe('ter', sempre, 'faixa', ['FELIZ ANO NOVO', 'PIX ATÉ AS 20h'], [2.3, 0.7], [0.2, 0.42, -2.93], [0, 0, 0.012], 'opus', 0), 0.5);
   return {/** maquina: de quem é a esteira que está na tela (ou nada) */ aplica: (t: number, maquina?: Marca) => { for (const x of lista) x.o.visible = x.vale(t, maquina); }};
 };
