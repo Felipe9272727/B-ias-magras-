@@ -145,10 +145,10 @@ const estampa = (l: number, a: number, mu: number, mv: number, repete: boolean, 
 const texCasca = () => estampa(1024, 1024, 224 / 1024, 224 / 1024, false, (u, v, o) => {
   const x = (u - 0.5) * 224, y = (v - 0.5) * 224, q = hypot(x, y), a = atan2(x, y) / TAU + 0.5, cintura = degrau(50, 92, q);
   const largo = chapado(x / 19, y / 19, 256, 256, 3), medio = chapado(x / 6.5, y / 6.5, 256, 256, 41), fino = chapado(x / 2.4, y / 2.4, 256, 256, 77), po = chapado(x / 1.05, y / 1.05, 256, 256, 120);
-  const n = 30, c = a * n, k = floor(c), alto = lerp(66, 94, rnd(k * 3.7 + 1)), lado = (c - k - 0.5 - 0.5 * (rnd(k * 5.1 + 2) - 0.5) - 0.12 * sin(q / 8 + k)) * (TAU / n) * q, prega = (k % 3 ? 1 : 0) * degrau(alto, alto + 16, q) * sino(lado / (0.55 + 0.4 * rnd(k + 6)));
+  const n = 30, c = a * n, k = floor(c), alto = lerp(66, 94, rnd(k * 3.7 + 1)), lado = (c - k - 0.5 - 0.5 * (rnd(k * 5.1 + 2) - 0.5) - 0.12 * sin(q / 6 + k * 2.3)) * (TAU / n) * q, prega = (0.35 + 0.65 * rnd(k + 9)) * degrau(alto, alto + 26, q) * sino(lado / (1.1 + 1.3 * rnd(k + 6)));
   const b = graos(x / 8, y / 8, 256, 256, 15), rb = 0.05 + 0.08 * rnd(b.n), bolha = b.n % 4 === 0 ? sqrt(max(0, 1 - (b.d / rb) ** 2)) : 0, w = graos(x / 5, y / 5, 256, 256, 200), poro = w.n % 5 === 0 ? 1 - degrau(0.03, 0.08, w.d) : 0;
-  o.h = 0.1 * medio + 0.03 * fino + 0.012 * po - 0.3 * prega + 0.1 * bolha - 0.07 * poro;
-  const forno = degrau(0.05, 0.65, largo * 0.8 + medio * 0.3), pinta = degrau(0.3, 0.6, fino + 0.4 * medio), m = 0.98 + 0.02 * po - 0.12 * prega - 0.05 * bolha - 0.15 * poro - 0.06 * pinta;
+  o.h = 0.1 * medio + 0.03 * fino + 0.012 * po - 0.24 * prega + 0.1 * bolha - 0.07 * poro;
+  const forno = degrau(0.05, 0.65, largo * 0.8 + medio * 0.3), pinta = degrau(0.3, 0.6, fino + 0.4 * medio), m = 0.98 + 0.02 * po - 0.035 * prega - 0.05 * bolha - 0.15 * poro - 0.035 * pinta;
   o.r = m * (1 - 0.06 * forno); o.g = m * (1 - 0.14 * forno - 0.03 * bolha - 0.03 * pinta); o.b = m * (1 - 0.21 * forno - 0.05 * bolha - 0.05 * pinta); o.x = lerp(1, 0.35, cintura) * (0.9 + 0.15 * medio); o.y = 0.9 + 0.08 * fino + 0.1 * cintura;
 });
 /** miolo cortado: 36 mm que se repetem, com poros grandes e pequenos */
@@ -181,11 +181,11 @@ const texTomate = () => estampa(512, 512, 124 / 512, 124 / 512, false, (u, v, o)
 const texCasco = () => estampa(512, 512, 0.031, 0.06, false, (u, v, o) => {
   if (u < 0.5) {
     const w = u * 2, f = chapado(w * 5, v * 16, 256, 256, 12), leque = w * (1 - 0.3 * v) * 11 + 0.15 * f, risco = (x: number) => max(0, 1 - 3.2 * abs(casa(x, 1) - 0.5)), veia = max(risco(leque), 0.6 * risco(leque * 2 + 0.25) * degrau(0.35, 0.6, v)), arco = abs(hypot(w / 0.66, v / 0.36) - 1), dobra = 1 - degrau(0.015, 0.06, arco);
-    o.h = 0.055 * veia - 0.12 * dobra + 0.02 * f; const m = 0.95 - 0.17 * veia + 0.08 * f - 0.28 * dobra; o.r = m; o.g = m * (1 - 0.08 * veia); o.b = m * (1 - 0.12 * veia); return;
+    o.h = 0.055 * veia - 0.06 * dobra + 0.02 * f; const m = 0.97 - 0.1 * veia + 0.1 * f - 0.15 * dobra; o.r = m; o.g = m * (1 - 0.08 * veia); o.b = m * (1 - 0.12 * veia); return;
   }
   if (v < 0.5) return;
   // escudo: âmbar claro com duas manchas castanhas que se encostam atrás
-  const x = (u - 0.75) * 4 * 7.2, z = (v - 0.75) * 4 * 6.2, f = chapado(x / 1.7, z / 1.7, 256, 256, 33), m1 = hypot((abs(x) - 2.35) / 2.35, (z - 0.35 + 0.2 * abs(x)) / 2.9), m2 = hypot(x / 2.6, (z + 2) / 1.35), mancha = max(degrau(1.12, 0.8, m1 + 0.22 * f), degrau(1.15, 0.8, m2 + 0.15 * f)), claro: Vec = [0.68 + 0.05 * f, 0.42 + 0.05 * f, 0.17], escuro: Vec = [0.27 + 0.04 * f, 0.09, 0.04], c = mescla(claro, escuro, 0.93 * mancha);
+  const x = (u - 0.75) * 4 * 7.2, z = (v - 0.75) * 4 * 6.2, f = chapado(x / 1.7, z / 1.7, 256, 256, 33), m1 = hypot((abs(x) - 2.35) / 2.35, (z - 0.35 + 0.2 * abs(x)) / 2.9), m2 = hypot(x / 2.6, (z + 2) / 1.35), mancha = max(degrau(1.12, 0.8, m1 + 0.22 * f), degrau(1.15, 0.8, m2 + 0.15 * f)), claro: Vec = [0.5 + 0.05 * f, 0.285 + 0.04 * f, 0.1], escuro: Vec = [0.17 + 0.03 * f, 0.06, 0.03], c = mescla(claro, escuro, 0.93 * mancha);
   o.r = c[0]; o.g = c[1]; o.b = c[2]; o.h = 0.05 * f;
 });
 
@@ -199,12 +199,12 @@ const MAT = {
   gergelim: uma(() => pele('gergelim', 0.4, {roughness: 0.42})),
   carne: uma(() => { const t = texCarne(); return pele('carne', 0.45, {map: t.cor, normalMap: t.rel, normalScale: v2(0.9), roughness: 0.95, roughnessMap: t.dado}); }),
   queijo: uma(() => pele('queijo', 0.42, {roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.24, emissive: '#7a3a00', emissiveIntensity: 0.16})),
-  alface: uma(() => { const t = texAlface(); return pele('alface', 0.4, {map: t.cor, normalMap: t.rel, normalScale: v2(0.8), roughness: 0.5, side: THREE.DoubleSide, emissive: '#1d3307', emissiveIntensity: 0.3}); }),
-  salada: uma(() => { const t = texTomate(); return pele('tomate e cebola', 0.5, {map: t.cor, normalMap: t.rel, normalScale: v2(0.8), roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.14, emissive: '#4a0a02', emissiveIntensity: 0.14}); }),
+  alface: uma(() => { const t = texAlface(); return pele('alface', 0.18, {map: t.cor, normalMap: t.rel, normalScale: v2(0.8), roughness: 0.58, side: THREE.DoubleSide, emissive: '#1d3307', emissiveIntensity: 0.3}); }),
+  salada: uma(() => { const t = texTomate(); return pele('tomate e cebola', 0.5, {map: t.cor, normalMap: t.rel, normalScale: v2(0.8), roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.2, emissive: '#4a0a02', emissiveIntensity: 0.14}); }),
   molho: uma(() => pele('molho', 0.5, {roughness: 0.34, clearcoat: 0.6, clearcoatRoughness: 0.14, emissive: '#5a3a14', emissiveIntensity: 0.1})),
   louca: uma(() => pele('louça', 0.42, {roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.1})),
-  casco: uma(() => { const t = texCasco(); return pele('casco', 0.85, {map: t.cor, normalMap: t.rel, normalScale: v2(0.8), roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.18, clearcoatNormalMap: t.rel, clearcoatNormalScale: v2(0.4)}); }),
-  bicho: uma(() => pele('pernas e corpo', 0.75, {roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.2})),
+  casco: uma(() => { const t = texCasco(); return pele('casco', 0.5, {map: t.cor, normalMap: t.rel, normalScale: v2(0.8), roughness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.28, clearcoatNormalMap: t.rel, clearcoatNormalScale: v2(0.4)}); }),
+  bicho: uma(() => pele('pernas e corpo', 0.4, {roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3})),
   sombra: uma(() => new THREE.MeshBasicMaterial({color: '#120a07', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -400}))
 };
 const BRANCO: Vec = [1, 1, 1];
@@ -310,14 +310,14 @@ const chao1 = (r: number, a: number) => 51.2 + 0.017 * r * cos(a - 2.4) - verga(
 /** a rodela de cima vergou onde passa da de baixo */
 const chao2 = (r: number, a: number) => chao1(min(r, 66), a) + T1.h + 0.1 - verga(r - beira1(a), 0.017);
 const topo2 = (r: number, a: number) => { const b = beira2(a); return chao2(min(r, b), a) + T2.h - verga(r - b, 0.07); };
-const CASCA_T = tom('#b0200f'), CASCA_T2 = tom('#c23318'), SEMENTE_T = tom('#dcbd7c');
+const CASCA_T = tom('#ab2411'), CASCA_T2 = tom('#c0411f'), SEMENTE_T = tom('#c8984a');
 const rodela = (F: Forma, T: typeof T1, chao: (r: number, a: number) => number, chanfro: number, fase: number, sementes: number) => {
   const n = 60, por = (b: number, d: number, h: number): Vec => { const R = T.R * (1 + 0.012 * sin(5 * b + fase) + 0.008 * sin(3 * b + 2 * fase)) + d, x = T.c * sin(T.a) + R * sin(b), z = T.c * cos(T.a) + R * cos(b); return [x, chao(hypot(x, z), atan2(x, z)) + h, z]; }, uv = (p: Vec): [number, number] => [0.5 + (p[0] - T.c * sin(T.a)) / 124, 0.5 + (p[2] - T.c * cos(T.a)) / 124], luz = (b: number) => 1 + 0.06 * nuvem(b * 4, fase, 3);
   F.grade(n, 2, (i, j) => { const p = por(volta(i / n), [-22, -7, -0.8][j], 0); return [p, vezes(BRANCO, 0.8), ...uv(p)]; });
   F.grade(n, 4, (i, j) => { const b = volta(i / n), k = j / 4; return [por(b, [-0.8, 0.1, 0.55, 0.1, -0.8][j] + chanfro * (k - 0.5), T.h * [0, 0.13, 0.5, 0.87, 1][j]), vezes(mescla(CASCA_T, CASCA_T2, degrau(0.6, 1, k)), luz(b)), 0.004, 0.004]; });
   F.grade(n, 4, (i, j) => { const p = por(volta(i / n), [-0.8, -4, -9, -15, -26][j] + chanfro * 0.5, T.h + [0, 0.12, 0.1, 0.05, 0][j]); return [p, BRANCO, ...uv(p)]; });
   // sementes de verdade nos gomos perto da beira
-  for (let k = 0; k < sementes; k++) { const p = por(T.a + (k - 4) * 0.2 + 0.1 * rnd(k + fase), -6.4 - 5 * rnd(k * 3 + fase) + chanfro * 0.5, T.h - 0.05), q = new THREE.Vector3(...p); gergelim(F, q, new THREE.Vector3(0, 1, 0), T.a + (k - 4) * 0.2 + PI / 2 + rnd(k) - 0.5, 0.95, SEMENTE_T, tom('#a8541c')); }
+  for (let k = 0; k < sementes; k++) { const p = por(T.a + (k - 4) * 0.2 + 0.1 * rnd(k + fase), -6.4 - 5 * rnd(k * 3 + fase) + chanfro * 0.5, T.h - 0.45), q = new THREE.Vector3(...p); gergelim(F, q, new THREE.Vector3(0, 1, 0), T.a + (k - 4) * 0.2 + PI / 2 + rnd(k) - 0.5, 0.85, SEMENTE_T, tom('#a8541c')); }
 };
 /** argola de cebola roxa: faixa chata com a pele por fora e o corte branco em cima; deita no que encontra e tomba onde passa da beira */
 const ROXO = tom('#6b1f47'), ROXO2 = tom('#96406f'), LILAS = tom('#bd8fae'), CEBOLA = tom('#d6c6cf');
@@ -338,16 +338,16 @@ const salada = (F: Forma) => {
 };
 /** alface crespa: cada coluna é uma tira de folha que sai da pilha, no comprimento certo, e vai dobrando para cima e para baixo; o babado vem de duas ondas, a larga desde o meio e a miúda só na beira */
 type Folha = {n: number; de: number; ate: number; s: number; r0: number; y0: (a: number) => number; /** raio onde a folha se solta */ livre: (a: number) => number; comp: (a: number) => number; /** quanto pende, em radianos */ cai: (a: number) => number; forca: number; piso: (r: number, a: number) => number; teto: (r: number, a: number) => number};
-const TIRA = [0, 0.3, 0.5, 0.63, 0.74, 0.83, 0.91, 0.965, 1], VERDE = [tom('#86a340'), tom('#4c7f22'), tom('#94bc4c')];
+const TIRA = [0, 0.3, 0.5, 0.63, 0.74, 0.83, 0.91, 0.965, 1], VERDE = [tom('#6f962a'), tom('#4a7f1e'), tom('#94bd48')];
 const folha = (F: Forma, q: Folha) => {
   const {n, s} = q, inteira = q.ate - q.de > 6, nj = TIRA.length - 1;
   const P = Array.from({length: n + 1}, (_, i): Canto[] => {
-    const a = inteira ? volta(i / n, 0.62) : lerp(q.de, q.ate, i / n), X = sin(a), Z = cos(a), ponta = inteira ? 1 : degrau(0, 0.2, i / n) * degrau(1, 0.8, i / n), L = q.comp(a) * (0.55 + 0.45 * ponta) + 0.9 * (rnd((inteira ? i % n : i) * 1.7 + s) - 0.5), solta = q.livre(a) - q.r0;
-    const f1 = 20 * a + 2.4 * nuvem(X * 2.6, s, Z * 2.6) + s, f2 = 47 * a + 2.8 * nuvem(X * 6, s + 4, Z * 6), A1 = q.forca * (0.66 + 0.55 * nuvem(X * 2, s + 9, Z * 2)), A2 = q.forca * (0.55 + 0.5 * nuvem(X * 3.5, s + 13, Z * 3.5)), C = nuvem(X * 3.5, s + 17, Z * 3.5), cai = q.cai(a);
+    const a = inteira ? volta(i / n, 0.62) : lerp(q.de, q.ate, i / n), X = sin(a), Z = cos(a), ponta = inteira ? 1 : degrau(0, 0.2, i / n) * degrau(1, 0.8, i / n), L = q.comp(a) * (0.55 + 0.45 * ponta) + 1.6 * nuvem(X * 16, s + 21, Z * 16), solta = q.livre(a) - q.r0;
+    const f1 = 20 * a + 2.4 * nuvem(X * 2.6, s, Z * 2.6) + s, f2 = 41 * a + 2 * nuvem(X * 4, s + 4, Z * 4), A1 = q.forca * (0.66 + 0.55 * nuvem(X * 2, s + 9, Z * 2)), A2 = q.forca * (0.55 + 0.5 * nuvem(X * 3.5, s + 13, Z * 3.5)), C = nuvem(X * 3.5, s + 17, Z * 3.5), cai = q.cai(a);
     const larga = (l: number) => degrau(solta - 2, solta + 10, l), miuda = (l: number) => degrau(L - 14, L, l); let r = q.r0, y = q.y0(a), l = 0;
     return TIRA.map((k): Canto => {
       while (l < L * k - 1e-6) { const d = min(1.2, L * k - l), t = larga(l) * (cai + A1 * sin(f1 + 0.4 * sin(f1))) + miuda(l) * (A2 * sin(f2) + C); l += d; r += d * cos(t); y = min(max(y + d * sin(t), q.piso(r, a) + 0.5), q.teto(r, a) - 0.3); }
-      const cor = mescla(mescla(VERDE[0], VERDE[1], degrau(0.35, 0.75, k)), VERDE[2], 0.75 * degrau(0.84, 1, k)); return [polar(r, a + (-1.9 * larga(l) * sin(2 * f1) + 0.9 * miuda(l) * cos(f2)) / r, y), vezes(cor, 0.9 + 0.2 * clamp(0.5 + (y - q.y0(a)) / 16)), (a * 5) / TAU, k];
+      const cor = mescla(mescla(VERDE[0], VERDE[1], degrau(0.35, 0.75, k)), VERDE[2], 0.75 * degrau(0.84, 1, k)); return [polar(r, a + (-0.8 * larga(l) * sin(2 * f1) + 0.35 * miuda(l) * cos(f2)) / r, y), vezes(cor, 0.9 + 0.2 * clamp(0.5 + (y - q.y0(a)) / 16)), (a * 5) / TAU, k];
     });
   });
   F.grade(n, nj, (i, j) => P[i][nj - j]);
@@ -358,26 +358,27 @@ const folhas = (F: Forma) => {
   folha(F, {n: 64, de: -1.45, ate: 0.1, s: 4.3, r0: 55, y0: () => 50.4, livre, comp: () => 31, cai: (a) => 0.3 + 0.4 * onda(a, 8), forca: 0.9, piso: (r, a) => altoQueijo(r, a) + 1.3, teto}); folha(F, {n: 68, de: 0.75, ate: 2.5, s: 8.9, r0: 55, y0: () => 50.4, livre, comp: () => 32, cai: (a) => 0.05 + 0.4 * onda(a, 11), forca: 0.9, piso: (r, a) => altoQueijo(r, a) + 1.3, teto});
   // duas pontas logo abaixo do pão, uma de cada lado: tapam o vão e caem sobre a cebola
   const alto = {r0: 56, y0: (a: number) => fundoPao(56, a) - 0.7, livre: () => 69, piso: (r: number) => (r < 72 ? 65.5 : -99), teto: (r: number, a: number) => (r < 71 ? fundoPao(r, a) : 200)};
-  folha(F, {...alto, n: 64, de: 1.02, ate: 2.75, s: 12.4, comp: () => 28, cai: (a) => -0.35 + 0.4 * onda(a, 14), forca: 0.85}); folha(F, {...alto, n: 40, de: -2.2, ate: -0.92, s: 16.1, comp: () => 27, cai: (a) => -0.3 + 0.4 * onda(a, 17), forca: 0.85});
+  folha(F, {...alto, n: 64, de: 1.02, ate: 2.75, s: 12.4, comp: () => 28, cai: (a) => -0.35 + 0.4 * onda(a, 14), forca: 0.85}); folha(F, {...alto, n: 50, de: -2.5, ate: -0.72, s: 16.1, comp: () => 27, cai: (a) => -0.55 + 0.3 * onda(a, 17), forca: 0.7, piso: (r, a) => (r < beira1(a) ? chao1(r, a) + T1.h : -99)});
 };
 /** ponto e normal de um caminho [raio, altura] a l milímetros do começo; S = distância já andada em cada ponto */
 const segue = (P: number[][], S: number[], l: number): number[] => { let k = 0; while (k < S.length - 2 && S[k + 1] < l) k++; const f = (l - S[k]) / (S[k + 1] - S[k] || 1), a = P[max(0, k - 1)], b = P[min(P.length - 1, k + 2)], dx = b[0] - a[0], dy = b[1] - a[1], m = hypot(dx, dy) || 1; return [lerp(P[k][0], P[k + 1][0], f), lerp(P[k][1], P[k + 1][1], f), -dy / m, dx / m]; };
 /** molho que o peso do pão espremeu: poças gordas na beira, com pingos de ponta redonda [onde, comprimento, meia largura], em mm ao longo da volta */
 type Poca = {a: number; w: number; sai: number; pingos: [number, number, number][]};
-const MOLHO = tom('#d9c49a'), POCAS: Poca[] = [{a: 0.1, w: 27, sai: 2.2, pingos: [[-13, 6, 5], [7, 14, 4.8]]}, {a: 0.98, w: 14, sai: 1.8, pingos: [[1, 7, 5]]}];
+const MOLHO = tom('#cfb88b'), POCAS: Poca[] = [{a: 0.1, w: 28, sai: 3.2, pingos: [[-14, 6, 6.5], [6, 15, 5.8]]}, {a: 0.98, w: 15, sai: 2.6, pingos: [[1, 8, 6]]}];
 const TRILHO = [1, 0.76, 0.56, 0.4, 0.28, 0.185, 0.115, 0.062, 0.024, 0, 0];
 const molho = (F: Forma, veg: Contorno) => {
   for (const q of POCAS) {
-    const pingo = (x: number) => q.pingos.reduce((s, [c, l, w]) => s + l * (0.8 * sqrt(max(0, 1 - ((x - c) / w) ** 4)) + 0.2 * sino((x - c) / (1.6 * w))), 0), X: number[] = [], NI = 7;
-    for (let x = -q.w; x < q.w; x += min(2.8, ...q.pingos.map(([c, , w]) => max(0.8, (abs(x + 0.4 - c) - w) * 0.5)))) X.push(x); X.push(q.w);
+    const pingo = (x: number) => q.pingos.reduce((s, [c, l, w]) => s + l * (0.62 * sqrt(max(0, 1 - ((x - c) / w) ** 2)) + 0.38 * sino((x - c) / (1.15 * w))), 0), X: number[] = [], NI = 7;
+    for (let x = -q.w; x < q.w; x += min(2.8, ...q.pingos.map(([c, , w]) => max(0.95, (abs(x + 0.4 - c) - 1.4 * w) * 0.5)))) X.push(x); X.push(q.w);
     // o caminho: sai de dentro, dobra na beira do pão e desce por fora do que encontra; depois alisa para os quatro lados
     let P = X.map((x) => { const a = q.a + x / 70, y0 = fundoPao(66, a) - 2.6, R = max(67.8, veg.raio(a, y0 - 1, 3, 2) + 0.3), p: number[][] = []; for (let i = 0; i <= NI; i++) p.push([lerp(53, R - 0.8, i / NI), y0]); let r = R - 0.3; for (let i = 0; i < 24; i++) { const y = y0 - 0.9 - i; r = max(veg.raio(a, y, 3, 1) + 0.2, r - 0.6); p.push([r, y]); } return p; });
     for (let v = 0; v < 4; v++) P = P.map((p, i) => p.map((z, k) => [0, 1].map((m) => (4 * z[m] + P[max(0, i - 1)][k][m] + P[min(P.length - 1, i + 1)][k][m] + p[max(0, k - 1)][m] + p[min(p.length - 1, k + 1)][m]) / 8)));
     const S = P.map((p) => { const L = [0]; for (let k = 1; k < p.length; k++) L.push(L[k - 1] + hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])); return L; }), fim = (x: number, i: number) => lerp(3, S[i][NI] + q.sai, sqrt(max(0, 1 - abs(x / q.w) ** 3))) + pingo(x);
+    const beirada = X.flatMap((x, i) => { const d = i < X.length - 1 ? X[i + 1] - x : 0.5; return [0, 0.5].map((k) => [x + k * d, fim(x + k * d, i)]); });
     F.grade(X.length - 1, TRILHO.length - 1, (i, j) => {
       // a grossura nasce da distância até a beira: por isso toda ponta fica redonda
-      const x = X[i], L = fim(x, i), l = L * (1 - TRILHO[j]), t = min(1, (L - l) / hypot(1, clamp((fim(x + 0.3, i) - fim(x - 0.3, i)) / 0.6, -12, 12)) / 3), [r, y, nr, ny] = segue(P[i], S[i], l);
-      const g = j === TRILHO.length - 1 ? -1.6 : sqrt(max(0, 1 - (1 - t) ** 2)) * (2.5 + 1.4 * sino((l - S[i][NI]) / 3.6) + 0.7 * nuvem(x / 8, l / 8, q.w) + 1.2 * min(1, pingo(x) / 5) * sino((L - l - 3.4) / 3)); return [polar(r + nr * g, q.a + x / 70, y + ny * g), MOLHO];
+      const x = X[i], L = fim(x, i), l = L * (1 - TRILHO[j]), t = min(1, min(L - l, ...beirada.map(([u, h]) => hypot(u - x, max(0, h - l)))) / 3.8), [r, y, nr, ny] = segue(P[i], S[i], l);
+      const g = j === TRILHO.length - 1 ? -1.6 : sqrt(max(0, 1 - (1 - t) ** 2)) * (2.9 + 1.1 * sino((l - S[i][NI]) / 4) + 0.7 * nuvem(x / 8, l / 8, q.w) + 1.2 * min(1, pingo(x) / 5) * sino((L - l - 3.4) / 3)); return [polar(r + nr * g, q.a + x / 70, y + ny * g), MOLHO];
     }, true);
   }
 };
@@ -418,7 +419,7 @@ export const pratoLanche = (): THREE.Group => {
 };
 
 // ---------- barata
-const CASCO = tom('#6b2e16'), CASCO_ESCURO = tom('#461a0b'), CASCO_BEIRA = tom('#955720'), AMBAR = tom('#86491d'), CLARO = tom('#8f5a28'), CASTANHO = tom('#5a2611'), ESCURO = tom('#2a1008'), PRETO = tom('#0d0706');
+const CASCO = tom('#4c1e0e'), CASCO_ESCURO = tom('#2f1007'), CASCO_BEIRA = tom('#6e3a15'), AMBAR = tom('#673412'), CLARO = tom('#6d4019'), CASTANHO = tom('#431b0c'), ESCURO = tom('#200c06'), PRETO = tom('#0d0706');
 /** tubo que segue os pontos, com um raio e uma cor em cada um; achata deixa mais alto que largo */
 const tubo = (F: Forma, P: Vec[], R: number[], cor: (k: number) => Vec, lados = 6, achata = 1) => {
   const V = P.map((p) => new THREE.Vector3(...p)), t = V.map((_, k) => V[min(V.length - 1, k + 1)].clone().sub(V[max(0, k - 1)]).normalize()); let N = new THREE.Vector3(0, 1, 0); if (abs(t[0].y) > 0.95) N.set(1, 0, 0);
@@ -429,7 +430,7 @@ const espinho = (F: Forma, p: THREE.Vector3, d: THREE.Vector3, comp: number, r: 
 /** bola achatada, de baixo para cima */
 const bola = (F: Forma, c: Vec, r: Vec, ni: number, nj: number, cor: (p: Vec) => Vec, gira = 0) => F.grade(ni, nj, (i, j) => { const a = (i / ni) * TAU, e = (j / nj - 0.5) * PI, x = r[0] * cos(e) * sin(a), y = r[1] * sin(e), z = r[2] * cos(e) * cos(a), p: Vec = [c[0] + x, c[1] + y * cos(gira) - z * sin(gira), c[2] + y * sin(gira) + z * cos(gira)]; return [p, cor(p), 0.75, 0.2]; });
 /** beira de fora da asa, da base à ponta, e a linha do dorso */
-const ASA = [[5.1], [6.1], [6.75], [7], [7], [6.8], [6.3], [5.4], [3.9], [0.9]], DORSO = [[9.3], [9.8], [9.7], [9.4], [9], [8.5], [7.9], [7.2], [6.5], [5.9]];
+const ASA = [[5.1], [6.1], [6.75], [7], [7], [6.85], [6.5], [5.9], [4.8], [2]], DORSO = [[9.3], [9.8], [9.7], [9.4], [9], [8.5], [7.9], [7.2], [6.5], [5.9]];
 const altoAsa = (x: number, s: number) => { const X = curva(ASA, s)[0]; return curva(DORSO, s)[0] - 0.03 * x * x - 1.7 * min(1.2, abs(x) / X) ** 5; };
 const asas = (F: Forma) => {
   for (const l of [-1, 1]) { // a esquerda (+x) fica por cima e passa do meio
