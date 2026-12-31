@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {Boneco, IDS} from './atores';
 import {Direcao, GENTE, PoseX} from './direcao';
 import {CADEIRA, OBJ, veste} from './coisas';
+import './elenco';
 import {Cenario} from './praia';
 import {clamp, esf, grupo, malha, mat, noLugar, rnd, suave} from './massa';
 import {Palco} from './palco';

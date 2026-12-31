@@ -13,7 +13,7 @@ T.SAI = R / 'video/remotion/public/virada'; (T.SAI / 'som').mkdir(parents=True, 
 c = sys.argv[1]
 if c in ('contar', 'gerar'):
     from concurrent.futures import ThreadPoolExecutor
-    L = V.falas(); novo = [p for p in L if not (V.CRU / f'{V.nome(*p)}.mp3').exists()]; print(len(L), 'falas,', len(novo), 'novas, letras', sum(len(t) for _, t in novo), 'do roteiro inteiro', sum(len(t) for _, t in L))
+    L = [x for x in V.falas() if len(sys.argv) < 3 or (sys.argv[2] == 'ias' and x[0] != 'narrador') or (sys.argv[2] == 'narrador' and x[0] == 'narrador')]; novo = [p for p in L if not (V.CRU / f'{V.nome(*p)}.mp3').exists()]; print(len(L), 'falas,', len(novo), 'novas, letras', sum(len(t) for _, t in novo), 'do roteiro inteiro', sum(len(t) for _, t in L))
     if c == 'gerar':
         with ThreadPoolExecutor(4) as p: r = list(p.map(V.gera, novo))
         print('letras', sum(max(0, x[0]) for x in r), 'falhas', [x for x in r if x[0] < 0])

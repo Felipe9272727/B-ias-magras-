@@ -1,6 +1,6 @@
 // A encenação de cada cena da virada. O automático cuida das falas; aqui entram as viradas, os votos e as gags.
-import {clamp, GENTE, lerp, onda, rnd, Vec} from './direcao';
-import {brinda, cam, Ctx, danca, estoura, foguete, geral, mare, mostra, ondada, automatica, roda, salva, treme, vivos, votar} from './pecas';
+import {clamp, Direcao, GENTE, lerp, onda, rnd, Vec} from './direcao';
+import {brinda, cam, Ctx, danca, estoura, estouraD, foguete, geral, mare, mostra, ondada, automatica, roda, salva, treme, vivos, votar} from './pecas';
 
 const todos = (c: Ctx, t: number, f: (q: string, i: number) => void, menos: string[] = []) => vivos(c, t).forEach((q, i) => { if (!menos.includes(q)) f(q, i); });
 const olham = (c: Ctx, t: number, alvo: string | Vec, cara?: string, menos: string[] = []) => todos(c, t, (q, i) => { if (q === alvo) return; const z = t + rnd(i + t) * 0.35; c.A[q].olha(z, alvo, 0.3); if (cara) c.A[q].cara(z, cara, 0.2); }, menos);
@@ -43,6 +43,16 @@ export const fora2 = (c: Ctx) => {
   roda(c, c.t0); automatica(c, ['tudo']); const {D} = c, sai = c.tela('voto')!.caiu![0]; urna(c, 'sai'); const s = c.m('sai'); D.retrato(s, sai, {dist: 1.8, ang: -0.15, alto: 0.02, fov: 30, empurra: 0.05}); c.A[sai].cara(s, 'triste', 0.2); const o = c.m('onda'); mare(c, sai, o, 1, {dur: 4.2}); const f = c.ia(sai); D.viaja(f.t + 1.6, cam([0.9, 1.25, -1.6], [1.5, 0.75, -4.4], 36, {abertura: 0.6}), cam([1.2, 1.1, -2.6], [1.7, 0.6, -5.4], 34, {abertura: 0.6}), 4, 0, 'suave');
   const p = c.m('para'); D.viaja(p, cam([0.3, 1.4, 3.4], [0, 1.0, -1.0], 36, {abertura: 0.6}), cam([0, 1.3, 2.9], [0, 1.02, -1.0], 36, {abertura: 0.6}), 3); olham(c, p, 'camera', 'normal', [sai]); D.retrato(p + 2.4, sai, {dist: 1.9, ang: 0.12, alto: 0.15, fov: 32, mira: [0, -0.08, 0], empurra: 0.05}); c.A[sai].cara(p + 2.4, 'feliz', 0.2).olha(p + 2.4, 'camera', 0.2);
   const n = c.m('nada'); geral(c, n, 'frente', 3); todos(c, n, (q, i) => { c.A[q].cara(n, 'feliz', 0.2).olha(n + i * 0.1, GENTE.filter((x) => !['dee', sai].includes(x))[(i + 1) % 4], 0.3); }, [sai]); const d = c.m('dee'); D.retrato(d, 'dee', {dist: 1.9, ang: -0.15, alto: 0.15, fov: 32, mira: [0, -0.08, 0], empurra: 0.05}); c.A.dee.cara(d, 'safado', 0.3); leva(c, 'dee', c.ia('dee').t + c.ia('dee').d + 0.1); const k = c.m('conta'); noMarCam(c, k, 6);
+};
+/** quadros de capa (tempos 2000 e 2001, fora do filme): o caloteiro na frente, os outros comemorando atrás */
+export const capas = (D: Direcao) => {
+  for (const [n, t] of [[0, 2000], [1, 2001]] as const) {
+    const A = D.A, fundo = ['mim', 'gpt', 'gem', 'cla', 'qwe']; for (const q of GENTE) D.cad[q].poe(t - 0.5, [0, -9, 0, 0, 0], 0);
+    fundo.forEach((q, i) => { const a = A[q]; a.zera(t - 0.5).em(t - 0.5, n ? [-1.7 + i * 0.85, 0, -0.6 + Math.abs(i - 2) * 0.12] : [-0.75 + i * 0.86, 0, -1.7 + Math.abs(i - 2) * 0.16], 0); a.cara(t - 0.5, n ? 'bravo' : 'rindo', 0); a.olha(t - 0.5, n ? 'dee' : 'ceu', 0); if (n) a.aponta(t - 0.5, 'dee', {l: i > 2 ? 'D' : 'E', d: 0.1, ate: t + 9, vira: 0.3}); else { a.segura(t - 0.5, 'D', i % 2 ? 'copo' : 'taca'); a.mao(t - 0.5, 'D', [-0.34, 0.98, 0.16], 0); a.mao(t - 0.5, 'E', [0.42, 0.96, 0.12], 0); } });
+    const d = A.dee; d.zera(t - 0.5).em(t - 0.5, n ? [0, 0, 1.5] : [-1.25, 0, 0.7], n ? 0 : 0.22); d.cara(t - 0.5, 'culpado', 0); d.olha(t - 0.5, 'camera', 0); d.segura(t - 0.5, 'D', 'pix'); d.mao(t - 0.5, 'D', [-0.33, 0.7, 0.36], 0); if (n) d.mao(t - 0.5, 'E', [0.3, 0.9, 0.2], 0);
+    for (const [x, y, c, k] of [[-3, 9.5, '#ffcf5a', 0.42], [5, 10.5, '#ff5a7a', 0.55], [10, 7.5, '#6fe0ff', 0.36], [-9, 7, '#9dff8a', 0.5], [1.5, 7, '#ffffff', 0.62]] as [number, number, string, number][]) estouraD(D, t - k, x, y, c, 1.25);
+    D.plano(t - 0.5, () => n ? {pos: [0, 1.0, 4.1], alvo: [0, 0.92, 0], fov: 36, abertura: 0.5, foco: 2.6} : {pos: [-0.55, 0.95, 3.3], alvo: [-0.35, 1.0, 0], fov: 38, abertura: 0.6, foco: 2.6});
+  }
 };
 export const CENAS: Record<string, (c: Ctx) => void> = {regra, festa, pix, aperta, fora1, pista, cola, fora2};
 void clamp; void lerp; void onda;
