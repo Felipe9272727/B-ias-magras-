@@ -1290,182 +1290,12 @@ def material_preto():
 
 
 def fechar_solas(p, f, uv, material, nome_uv):
-    log("Fechando as bordas de corte com material preto.")
-
-    mesh = criar_mesh("Pinguim_Malha", p, f, uv, nome_uv)
-
-    mesh.materials.append(material)
-    mesh.materials.append(material_preto())
-
-    bm = bmesh.new()
-
-    try:
-        bm.from_mesh(mesh)
-        bm.verts.ensure_lookup_table()
-        bm.edges.ensure_lookup_table()
-
-        bordas = [
-            e for e in bm.edges
-            if e.is_boundary
-            and max(v.co.z for v in e.verts) < 0.024
-        ]
-
-        outras = [
-            e for e in bm.edges
-            if e.is_boundary
-            and max(v.co.z for v in e.verts) >= 0.024
-        ]
-
-        if outras:
-            aviso(
-                f"A digitalização contém {len(outras)} arestas abertas "
-                "fora da região das solas. Elas serão preservadas."
-            )
-
-        if bordas:
-            adj = defaultdict(list)
-
-            for e in bordas:
-                a, b = e.verts
-                adj[a].append(b)
-                adj[b].append(a)
-
-            irregulares = [v for v in adj if len(adj[v]) != 2]
-
-            exigir(
-                not irregulares,
-                f"O contorno da sola possui {len(irregulares)} vértices "
-                "com ramificações. Não é seguro fechar automaticamente."
-            )
-
-            visitados = set()
-            aneis = []
-
-            for inicio in adj:
-                if inicio in visitados:
-                    continue
-
-                anel = []
-                anterior = None
-                atual = inicio
-
-                while True:
-                    exigir(
-                        atual not in visitados,
-                        "Contorno de sola autointersectado topologicamente."
-                    )
-
-                    visitados.add(atual)
-                    anel.append(atual)
-
-                    vizinhos = adj[atual]
-                    proximo = (
-                        vizinhos[0] if vizinhos[0] != anterior else vizinhos[1]
-                    )
-
-                    anterior, atual = atual, proximo
-
-                    if atual == inicio:
-                        break
-
-                    exigir(
-                        len(anel) <= len(adj),
-                        "Falha ao percorrer o contorno da sola."
-                    )
-
-                exigir(len(anel) >= 3, "Contorno de sola degenerado.")
-                aneis.append(anel)
-
-            chao = min(-0.0038, min(v.co.z for v in adj) - 0.00035)
-
-            criadas = 0
-
-            for anel in aneis:
-                baixos = []
-
-                for v in anel:
-                    novo = bm.verts.new((v.co.x, v.co.y, chao))
-                    baixos.append(novo)
-
-                n = len(anel)
-
-                for i in range(n):
-                    j = (i + 1) % n
-
-                    face = bm.faces.new((
-                        anel[i], anel[j], baixos[j], baixos[i]
-                    ))
-
-                    face.material_index = 1
-                    criadas += 1
-
-                borda_inferior = []
-
-                for i in range(n):
-                    j = (i + 1) % n
-                    e = bm.edges.get((baixos[i], baixos[j]))
-
-                    exigir(e is not None, "Falha ao criar a borda inferior.")
-                    borda_inferior.append(e)
-
-                resultado = bmesh.ops.holes_fill(
-                    bm,
-                    edges=borda_inferior,
-                    sides=0
-                )
-
-                tampas = resultado.get("faces", [])
-
-                exigir(tampas, "O Blender não conseguiu fechar uma sola.")
-
-                for face in tampas:
-                    face.material_index = 1
-                    criadas += 1
-
-                exigir(
-                    all(not e.is_boundary for e in borda_inferior),
-                    "Uma sola permaneceu aberta depois do preenchimento."
-                )
-
-            log(
-                f"Solas: {len(aneis)} contornos, "
-                f"{criadas} faces de fechamento."
-            )
-
-        else:
-            aviso(
-                "Não surgiram contornos abertos junto ao chão. "
-                "Os pés parecem já estar fechados."
-            )
-
-        # so as tampas tem mais de tres lados; o resto ja e triangulo (BEAUTY em tudo derrubava o Blender)
-        bm.verts.ensure_lookup_table(); bm.edges.ensure_lookup_table(); bm.faces.ensure_lookup_table()
-        grandes = [f for f in bm.faces if f.is_valid and len(f.verts) > 3]
-        log(f"Triangulando {len(grandes)} faces com mais de tres lados.")
-        if grandes:
-            bmesh.ops.triangulate(bm, faces=grandes, quad_method='FIXED', ngon_method='EAR_CLIP')
-        log("Triangulado.")
-        bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.is_valid])
-        log("Normais refeitas.")
-
-        bm.normal_update()
-        bm.to_mesh(mesh)
-
-    finally:
-        bm.free()
-
-    mesh.update(calc_edges=True)
-
-    exigir(mesh.uv_layers.active is not None, "O UV foi perdido no fechamento.")
-
-    for poly in mesh.polygons:
-        poly.use_smooth = poly.material_index == 0
-
-    obj = bpy.data.objects.new("Pinguim", mesh)
-    bpy.context.scene.collection.objects.link(obj)
-
-    ativar(obj)
-
+    """a sola fica aberta de proposito: encosta no chao e ninguem ve"""
+    mesh = criar_mesh("Pinguim", p, f, uv, nome_uv)
+    mesh.materials.clear(); mesh.materials.append(material); mesh.materials.append(material_preto())
+    mesh.polygons.foreach_set("material_index", [0] * len(mesh.polygons)); mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons)); mesh.update()
+    exigir(mesh.uv_layers.active is not None, "O UV foi perdido.")
+    obj = bpy.data.objects.new("Pinguim", mesh); bpy.context.scene.collection.objects.link(obj); ativar(obj)
     return obj
 
 
@@ -4316,7 +4146,7 @@ def main():
 
     p, limiar = detectar_tabua(p, f, uv, textura)
 
-    p, f, uv = refinar_base(p, f, uv)
+    # sem refinar: a sola nunca aparece
 
     campo = campo_de_corte(p, f, uv, textura, limiar)
 
