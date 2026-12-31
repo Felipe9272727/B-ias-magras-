@@ -1,2 +1,2 @@
 peca
-[{"peca":"geral"},{"peca":"fila"},{"peca":"um","ids":["gpt"]},{"peca":"rosto","ids":["cla"],"cara":"rindo"}]
+[{"peca":"um","ids":["gpt"],"sem":true,"hora":1},{"peca":"um","ids":["gpt"],"giro":1.2,"sem":true,"hora":1},{"peca":"um","ids":["gpt"],"giro":3.14,"sem":true,"hora":1},{"peca":"rosto","ids":["gpt"],"cara":"rindo","sem":true,"hora":1},{"peca":"rosto","ids":["gpt"],"cara":"desconfiado","hora":3},{"peca":"rosto","ids":["gpt"],"cara":"normal","giro":0.6,"sem":true,"hora":1},{"peca":"rosto","ids":["gpt"],"cara":"susto","giro":-0.5,"sem":true,"hora":1},{"peca":"um","ids":["gpt"],"mao":[-0.35,0.95,0.2],"hora":3}]
