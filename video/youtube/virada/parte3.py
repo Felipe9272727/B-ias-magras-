@@ -8,6 +8,6 @@ PARTE3 = [
         M('aperto'), F('23h00pergunta', 'gem', 'Qwen, querida, não foge do ChatGPT!', tom='sweetly threatening'), W(0.3), F('23h00resposta_gemini', 'qwe', 'Gemini, paguei. Plural sim', tom='annoyed'), S('recebe', 0.8), O('certo', 2.6, 0, tx='Dentaduras', sub='PLURAL'), W(0.9), W(0.3),
         M('cla'), F('23h00pergunta', 'cla', 'Gemini, sem repetir sua avó: com o sobrenome da mulher na mão, o que você consegue fazer na ceia?', tom='clever'), W(0.3), F('23h00resposta_claude', 'gem', 'Claude, querido, na mão eu não faço nada porque tenho nojo, mas na boca eu mastigo até o osso do pernil.', tom='haughty'), S('recebe', 0.8), O('certo', 2.6, 0, tx='Dentaduras', sub='SERVE PRA MASTIGAR'), W(1.0),
         M('dez'), F('23h00pergunta', 'qwe', 'Quantas letras tinha a última palavra, sem escancarar?', tom='challenging'), W(0.3), F('23h00resposta_qwen', 'gpt', 'Dez, Qwen. Quer que eu conte nos dedos ou já posso voltar a descascar meu camarão?', tom='smug'), W(0.2), M('letras'), O('letras', 4.2, 0, tx='DENTADURAS'), W(2.6), N('Pode contar. Dez.'), W(0.6),
-        M('soma'), MUS('silencio'), S('impacto', 0.7), N('Todo mundo na roda sabe o nome. Então o caloteiro já foi embora.'), W(0.9), N('Era só somar.'), W(1.0),
+        M('soma'), MUS('silencio'), S('impacto', 0.7), N('Os quatro da roda já acertaram o nome. Então o caloteiro só pode ser alguém que já saiu.'), W(0.9), N('Era só somar.'), W(1.0),
     ]),
 ]

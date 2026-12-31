@@ -56,7 +56,7 @@ export class Olho {
     const ps = Math.max(f.ps, pisca), pi = Math.max(f.pi, pisca * 0.35);
     this.ps.rotation.x = lerp(-1.25, 1.2, ps); this.pi.rotation.x = lerp(1.3, -1.15, pi);
     this.tampa.rotation.z = -this.lado * clamp(f.sa, -1, 1) * 0.3;
-    this.pup.rotation.set(-olhar[1] * 0.5, olhar[0] * 0.62, 0); this.pup.scale.set(f.pup, f.pup, 1 + Math.max(0, 1 - f.pup) * 0.21);
+    this.pup.rotation.set(-olhar[1] * 0.5, clamp(olhar[0], -0.8, 0.8) * 0.62, 0); this.pup.scale.set(f.pup, f.pup, 1 + Math.max(0, 1 - f.pup) * 0.21);
     /* o brilho do olho some quando a palpebra passa por cima dele */
     { const cima = -this.ps.rotation.x, baixo = -this.pi.rotation.x, vis = (e: number, m: number) => clamp(Math.min(cima - e, e - baixo) / m); const g1 = vis(0.22 + olhar[1] * 0.5, 0.16), g2 = vis(-0.19 + olhar[1] * 0.5, 0.1); this.reflexo.visible = g1 > 0.02; this.r2.visible = g2 > 0.02; this.reflexo.scale.setScalar(Math.max(0.02, g1)); this.r2.scale.setScalar(Math.max(0.02, g2)); }
     const r = this.r; const alt = f.sh + (this.lado > 0 ? f.sd : -f.sd * 0.55);
@@ -112,7 +112,7 @@ export type Pose = {
   x: number; y: number; z: number; giro: number; agacha: number; frente: number; lado: number;
   cy: number; cp: number; cr: number; ox: number; oy: number; rosto: Rosto; fala: number;
   me: Vec; md: Vec; passo: number; anda: number; pula: number; vira: number; senta?: number; semSinal?: boolean; mundoE?: Vec; mundoD?: Vec; kE?: number; kD?: number; tam?: number;
-  dedoE?: number; dedoD?: number; pe?: number; ergue?: number; piscaX?: number; arrX?: number; arrZ?: number; arrY?: number; vE?: Vec; vD?: Vec; obst?: [number, number, number, number][]; segE?: string | null; segD?: string | null;
+  dedoE?: number; dedoD?: number; palma?: number; pe?: number; ergue?: number; piscaX?: number; arrX?: number; arrZ?: number; arrY?: number; vE?: Vec; vD?: Vec; obst?: [number, number, number, number][]; segE?: string | null; segD?: string | null;
 };
 export const POSE0: Pose = {x: 0, y: 0, z: 0, giro: 0, agacha: 0, frente: 0, lado: 0, cy: 0, cp: 0, cr: 0, ox: 0, oy: 0, rosto: R0, fala: 0, me: [0.34, 0.27, 0.1], md: [-0.34, 0.27, 0.1], passo: 0, anda: 0, pula: 0, vira: 0};
 
@@ -162,10 +162,10 @@ export class Boneco {
     const ciclo = 3.1 + rnd(s) * 1.9; const fase = (t + s * 3.7) % ciclo; const pisca = fase < 0.16 ? Math.sin((fase / 0.16) * Math.PI) : 0;
     const mx = Math.sin(t * 0.37 + s * 5) * 0.06, my = Math.sin(t * 0.29 + s * 3) * 0.05;
     for (const o of this.olhos) o.aplica(p.rosto, [p.ox + mx, p.oy + my], o.lado > 0 ? Math.max(pisca, p.piscaX ?? 0, p.rosto.pisc) : Math.max(pisca, p.piscaX ?? 0) * (1 - p.rosto.pisc)); // pisc = piscadela de um olho só
-    this.boca.desenha(p.rosto, p.fala);
+    this.boca.desenha(this.id === 'cla' && p.fala < 0.06 && p.rosto.abre < 0.07 ? {...p.rosto, larg: p.rosto.larg * 0.55, curva: p.rosto.curva * 0.75} : p.rosto, p.fala);
     for (const b of this.boch) b.scale.setScalar(Math.max(0.001, p.rosto.boch * (1 + Math.sin(t * 9 + s) * 0.05 * p.rosto.boch)));
     for (const m of this.moles) m.o.rotation.set(m.r.x - (p.arrX ?? 0) * m.f * 1.1 - (p.arrY ?? 0) * m.y, m.r.y, m.r.z + (p.arrZ ?? 0) * m.f * 1.1 + Math.sin(t * 1.3 + s + m.f) * 0.012 * m.f);
-    this.gotas.forEach((g, i) => { const ch = p.rosto.choro > 0.4 && this.olhos.length > 0, u = (t * (ch ? 0.85 : 0.55) + i * 0.37 + s) % 1, q = Math.sin(u * Math.PI); g.visible = p.rosto.suor > 0.4 || ch; if (ch) { const o = this.olhos[i % this.olhos.length], e = o.g.position, [cx, cy, cz, rx, ry, rz] = CRANIO[this.id], x = e.x + Math.sign(e.x) * (i > 1 ? 0.035 : -0.005), y = e.y - o.r * 1.0 - u * 0.17; g.position.set(x, y, cz + rz * Math.sqrt(Math.max(0.05, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)) + 0.014); g.scale.set(1.05 * q, 1.8 * q, 0.8 * q); } else { g.position.set((i - 1) * 0.17 + 0.05, 0.47 - u * 0.24, 0.235 + Math.sin(u * 3) * 0.035); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); } });
+    this.gotas.forEach((g, i) => { const ch = p.rosto.choro > 0.4 && this.olhos.length > 0, u = (t * (ch ? 0.85 : 0.55) + i * 0.37 + s) % 1, q = Math.sin(u * Math.PI); g.visible = p.rosto.suor > 0.4 || ch; if (ch) { const o = this.olhos[i % this.olhos.length], e = o.g.position, [cx, cy, cz, rx, ry, rz] = CRANIO[this.id], x = e.x + Math.sign(e.x) * (i > 1 ? 0.035 : -0.005), y = e.y - o.r * 1.0 - u * 0.17; g.position.set(x, y, cz + rz * Math.sqrt(Math.max(0.05, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)) + 0.014); g.scale.set(1.05 * q, 1.8 * q, 0.8 * q); } else { const [cx, cy, cz, rx, ry, rz] = CRANIO[this.id] ?? [0, 0.27, 0, 0.3, 0.3, 0.27], sg = i === 1 ? -1 : 1, x = cx + sg * rx * (0.76 + i * 0.05 + u * 0.05), y = cy + ry * (0.42 - u * 0.85); g.position.set(x, y, cz + rz * Math.sqrt(Math.max(0.05, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)) + 0.016); g.scale.set(0.8 * q, 1.4 * q, 0.7 * q); } });
     // ---- braços: mão no alvo (perto do corpo ou num ponto da sala), cotovelo resolvido, sem atravessar cabeça, tronco nem mesa
     this.raiz.updateMatrix(); this.tomba.updateMatrix(); this.corpo.updateMatrix(); const X = new THREE.Matrix4().multiplyMatrices(this.raiz.matrix, this.tomba.matrix).multiply(this.corpo.matrix), Xi = X.clone().invert(); const esc = this.escala * (p.tam ?? 1);
     const lo = this.larguraOmbro, rb = this.rBraco; for (const [o, l] of this.ombros) o.position.set(l * lo, this.ombroY, 0); const LISO = (x: number) => { const q = clamp(x); return q * q * (3 - 2 * q); };
@@ -190,7 +190,7 @@ export class Boneco {
       const ante = H.clone().sub(C).normalize(); const folga = clamp(0.5 - d * 0.62, 0.03, 0.4); const Qv = A.clone().lerp(H, 0.5).add(new THREE.Vector3(l * folga * 0.62, -folga * 0.6, -folga * 0.22)); const dv = H.clone().sub(Qv).normalize(); if (vel && !aponta) dv.addScaledVector(new THREE.Vector3(clamp(vel[0], -3, 3), clamp(vel[1], -3, 3), clamp(vel[2], -3, 3)), -0.07 * perto).normalize(); if (aponta > 0) dv.lerp(dir, aponta).normalize();
       const an = ante.angleTo(dv); if (an > 0.7) dv.lerp(ante, 1 - 0.7 / an).normalize();
       const y = dv.clone().negate(); const xr = new THREE.Vector3(1, l * 0.35, -l * 0.45); xr.addScaledVector(y, -xr.dot(y)).normalize(); const z = new THREE.Vector3().crossVectors(xr, y); mao.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xr, y, z));
-      const G = this.dedos[n++]; const cheia = !!seg || !!this.cheia[l > 0 ? 'E' : 'D']; const c0 = cheia ? 1 : lerp(0.42 + Math.sin(t * 0.9 + s + l) * 0.05, 0.22, clamp(kk)), ci = lerp(c0, 0.02, aponta), cd = lerp(c0, 1, aponta); G.prox.rotation.x = 0.12 + cd * 1.35; G.dist.rotation.x = 0.12 + cd * 1.45; G.iprox.rotation.x = 0.1 + ci * 1.35; G.idist.rotation.x = 0.08 + ci * 1.45; G.pol.rotation.set(0.25 + cd * 0.75, 0, -l * lerp(0.95, 0.25, cd));
+      const G = this.dedos[n++]; const cheia = !!seg || !!this.cheia[l > 0 ? 'E' : 'D']; const c0 = cheia ? 1 : lerp(lerp(0.42 + Math.sin(t * 0.9 + s + l) * 0.05, 0.22, clamp(kk)), 0.03, clamp((p.palma ?? 0) * l)), ci = lerp(c0, 0.02, aponta), cd = lerp(c0, 1, aponta); G.prox.rotation.x = 0.12 + cd * 1.35; G.dist.rotation.x = 0.12 + cd * 1.45; G.iprox.rotation.x = 0.1 + ci * 1.35; G.idist.rotation.x = 0.08 + ci * 1.45; G.pol.rotation.set(0.25 + cd * 0.75, 0, -l * lerp(0.95, 0.25, cd));
     }
     // pernas: o pé que está no chão anda para trás na mesma velocidade em que o corpo vai para a frente (não desliza)
     for (const [m, pe, l] of [[this.pE, this.peE, 1], [this.pD, this.peD, -1]] as [Membro, THREE.Group, number][]) {

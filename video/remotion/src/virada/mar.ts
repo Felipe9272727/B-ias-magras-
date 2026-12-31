@@ -2091,7 +2091,7 @@ export class Mar {
     const flash = this.u.clarao.value as THREE.Color;
 
     flash.set(e.cor);
-    flash.multiplyScalar(clamp(e.clarao) * 0.6);
+    flash.multiplyScalar(clamp(e.clarao) * 0.36);
 
     this.pontos.visible = noite > 0.012;
 
