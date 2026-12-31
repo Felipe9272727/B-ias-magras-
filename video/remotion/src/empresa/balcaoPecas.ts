@@ -1544,7 +1544,6 @@ function rotuloCaixa(rotulo: [string, string]): THREE.MeshStandardMaterial {
       c.moveTo(x, 220);
       c.lineTo(x + 2, 220 - h);
       c.lineTo(x + 7, 220);
-      c.closePathOnFill;
       c.fill();
     }
   });
