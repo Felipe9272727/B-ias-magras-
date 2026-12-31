@@ -1,0 +1,28 @@
+name: Especies bichos (mede e fotografa)
+on:
+  push:
+    branches: ["especies-bichos"]
+jobs:
+  bicho:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nome: caranguejo, glb: 000-128/450236e46fbc43fcb25815e028cdcbac}
+          - {nome: polvo_aneis, glb: 000-022/7e93da2a6a6d45c9aa1b7d342375d5ca}
+          - {nome: polvo_oito, glb: 000-140/cb4a3b204b994a9888fcf3ddb23f27fb}
+          - {nome: pinguim, glb: 000-118/d0007d3494154dcc9f5e3b9e4f602673}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*"}
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
+          mkdir -p saida; curl -sfL -o b.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/${{ matrix.glb }}.glb; ls -la b.glb | tee saida/${{ matrix.nome }}.txt
+          ~/blender/blender -b -P video/scripts/esp_bichos.py -- b.glb ${{ matrix.nome }} saida 2>&1 | grep -i "error\|saved" ; ls saida
+      - uses: actions/upload-artifact@v4
+        with: {name: "bicho-${{ matrix.nome }}", path: saida, retention-days: 5}
