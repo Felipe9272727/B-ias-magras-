@@ -83,7 +83,7 @@ export const banco = (c: Ctx) => {
 export const fecha = (c: Ctx) => {
   roda(c, c.t0); automatica(c, ['tudo', 'frente']); const {D, A} = c; const f = c.fs.filter((x) => x.k === 'F'); f.forEach((x) => A[x.q!].olha(x.t - 0.1, 'camera', 0.3)); const w = c.fs[c.fs.findIndex((x) => x.q === 'qwe') + 1]; D.retrato(w.t - 0.05, 'cla', {dist: 1.8, ang: 0.16, alto: 0.02, fov: 30, empurra: 0.05}); A.cla.cara(w.t, 'normal', 0.2).olha(w.t, 'camera', 0.3);
   const m = c.m('moral'); brinda(c, 'cla', m - 0.1, c.m('pergunta') + 1, 'taca'); D.retrato(m, 'cla', {dist: 2.1, ang: -0.16, alto: 0.02, fov: 32, mira: [0, -0.12, 0], empurra: 0.03}); A.cla.cara(m, 'safado', 0.3).olha(m, 'camera', 0.3); const p = c.m('pergunta'); geral(c, p, 'frente', 5); salva(c, p, c.t1 + 1, 0.4); GENTE.forEach((q) => { if (q !== 'cla') A[q].cara(p + 0.3, 'feliz', 0.3).olha(p + 0.2, 'camera', 0.3); });
-  /* a praia dá o troco: a última onda leva o certinho */ const o = p + 5.0; D.viaja(o - 0.6, cam([1.2, 1.9, 5.6], [0, 0.9, -1.8], 40, {abertura: 0.4}), cam([0.4, 1.6, 4.4], [0.4, 0.9, -3.2], 40, {abertura: 0.4}), 6, 0, 'suave'); mare(c, 'cla', o, 4, {dur: 3.6, semCam: true}); A.gpt.cara(o + 0.8, 'rindo', 0.3).olha(o + 0.4, 'cla', 0.3);
+  /* a praia dá o troco: a última onda leva o certinho */ const o = p + 5.0; D.viaja(o - 0.6, cam([0.6, 1.7, 4.3], [0.2, 1.05, -1.8], 40, {abertura: 0.4}), cam([0.3, 1.6, 3.0], [0.7, 1.15, -3.6], 42, {abertura: 0.4}), 5, 0, 'suave'); mare(c, 'cla', o, 4, {dur: 3.6, semCam: true}); A.gpt.cara(o + 0.8, 'rindo', 0.3).olha(o + 0.4, 'cla', 0.3);
 };
 /** quadros de capa (tempos 2000 e 2001, fora do filme): o caloteiro na frente, os outros comemorando atrás */
 export const capas = (D: Direcao) => {

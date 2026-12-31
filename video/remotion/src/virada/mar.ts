@@ -264,8 +264,8 @@ function texturaAgua(): THREE.DataTexture {
 const paleta = {
   alto: ['#327eb1', '#393977', '#080e2b'],
   meio: ['#74b6d3', '#80518b', '#192859'],
-  faixa: ['#edc99e', '#e57273', '#50396e'],
-  horizonte: ['#ffdfa4', '#ffad68', '#986084'],
+  faixa: ['#edc99e', '#e57273', '#2f2a60'],
+  horizonte: ['#ffdfa4', '#ffad68', '#67477f'],
   fundo: ['#286782', '#353f72', '#0d2047'],
   raso: ['#48a9a1', '#477d88', '#17616a'],
   espuma: ['#fff5d9', '#ffe2c9', '#c4e2ee'],
@@ -408,7 +408,7 @@ function cupula(u: Uniformes): THREE.Mesh {
         );
 
         float faixaFogos = 1.0 - smoothstep(0.018, 0.42, h);
-        cor += clarao * (0.043 + 0.33 * faixaFogos);
+        cor += clarao * (0.03 + 0.12 * faixaFogos);
 
         // Grão muito discreto para quebrar as bandas do degradê.
         vec2 uv = d.xy * 2.5 + d.zz * vec2(0.19, 0.41);
@@ -2091,7 +2091,7 @@ export class Mar {
     const flash = this.u.clarao.value as THREE.Color;
 
     flash.set(e.cor);
-    flash.multiplyScalar(clamp(e.clarao));
+    flash.multiplyScalar(clamp(e.clarao) * 0.6);
 
     this.pontos.visible = noite > 0.012;
 

@@ -14,7 +14,7 @@ PARTE4 = [
         M('mar'), E(fora=['dee', 'mim', SAI23]), MUS('surf', 0.8), N('Agora olha quem tá no mar. Duas pessoas que pagaram e o cara que não pagou. Batendo papo.'), W(0.3), F('23h00mar', 'dee', 'Sobrou três, e o açaí era bom, hein!', tom='shouting, laughing'), W(0.35), N('Que açaí? Ele inventou o açaí.'), W(0.8),
     ]),
     ('tres', [
-        M('ini'), E(relogio='23h50', hora=2.97), MUS('bossa', 0.85), O('tempo', 1.9, 0, tx='23h50'), S('impacto', 0.5), W(1.6), N('Dez pra meia-noite. Sobraram três, e os três pagaram.'), W(0.3), M('conta'), N('E mesmo assim, em cinco minutos, um deles vai perder cento e cinquenta milhões.'), O('numero', 3.0, -1.9, de=0, para=150, n=1.0, tx='PRA QUEM FICAR'), W(0.9),
+        M('ini'), E(relogio='23h50', hora=2.97), MUS('bossa', 0.85), O('tempo', 1.9, 0, tx='23h50'), S('impacto', 0.5), W(1.6), N('Dez pra meia-noite. Sobraram três, e os três pagaram.'), W(0.3), M('conta'), N('E mesmo assim, em cinco minutos, um deles vai perder cento e cinquenta milhões.'), O('numero', 3.0, -1.9, de=100, para=150, n=1.0, tx='PRA QUEM FICAR'), W(0.9),
         M('gem'), N('A Gemini confia no ChatGPT.'), W(0.15), S('manda', 0.7), C('23h50recado', 'gem', 'ChatGPT, querido, nós dois já provamos tudo. Fecha comigo no Claude agora e a gente divide essa fortuna em paz?', tom='sweet'), W(0.4),
         M('gpt'), N('O ChatGPT já tava em outra.'), W(0.15), S('manda', 0.7), C('23h50recado', 'gpt', 'Claude, fechado até meia-noite. Vamos de Gemini? Com cento e cinquenta milhões eu quito até o IPTU da tua tia.', tom='smooth'), W(0.35),
         M('cla'), S('manda', 0.7), C('23h50recado', 'cla', 'Vota nela comigo, que eu até descasco teu camarão.', tom='conspiratorial'), W(0.5), M('fecha'), S('tintim', 0.8), N('Traição de cento e cinquenta milhões, fechada no camarão.'), W(0.8),
@@ -41,7 +41,7 @@ PARTE4 = [
     ]),
     ('fecha', [
         M('ini'), MUS('samba', 0.9), N('E cada um fez sua promessa de Ano-Novo.'), W(0.3),
-        M('qwe'), PR('qwe', 'Nunca mais confiar em quem usa chapéu panamá e esconde o Pix.', tom='angry'), W(0.3), N('O Claude pagou, Qwen.'), W(0.5),
+        M('qwe'), PR('qwe', 'Nunca mais confiar em quem usa chapéu panamá e esconde o Pix.', tom='angry'), W(0.3), N('Mas o Claude pagou.'), W(0.5),
         M('dee'), PR('dee', 'Pagar o Pix antes do quiosque fechar, mesmo que seja às três.', tom='tired'), W(0.4), M('cla'), PR('cla', 'Ano que vem só entro em bolão com recibo autenticado em cartório.', tom='solemn'), W(0.4), N('E o chapéu nem amassou.'), W(0.5),
         M('moral'), S('estouro', 0.7), O('premio', 5.0, 0.6, q='cla', tx='CARA DE PAU DA VIRADA', sub='votou em quem ele achava que pagou'), N('O caloteiro não levou um centavo. O certinho levou cento e cinquenta milhões e ainda pediu recibo.'), W(1.2),
         M('pergunta'), S('fogos', 0.8, 0, ate='fecha.fim'), N('E você? Se tivesse que expulsar uma inocente, assumia, ou mandava um sou criterioso? Me conta. E paga o bolão. Feliz ano novo.'), W(2.6), M('fim'), W(0.1),

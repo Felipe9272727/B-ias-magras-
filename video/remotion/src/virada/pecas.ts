@@ -18,7 +18,8 @@ export const GERAL: Record<string, [Camera, Camera]> = {
   alto: [cam([2.4, 4.3, 7.0], [0.1, 0.4, -1.4], 42, {abertura: 0.3}), cam([1.0, 3.8, 6.6], [0, 0.5, -1.4], 42, {abertura: 0.3})], mar: [cam([0.9, 1.15, -1.7], [0, 0.42, -5.6], 40, {abertura: 0.6}), cam([0.2, 1.05, -2.1], [-0.05, 0.42, -5.6], 40, {abertura: 0.6})],
   mesa: [cam([-1.9, 1.5, 2.4], [-3.1, 0.62, -0.75], 34, {abertura: 0.8}), cam([-2.5, 1.35, 2.0], [-3.05, 0.66, -0.75], 34, {abertura: 0.8})], ceu: [cam([0.4, 1.0, 7.6], [0, 3.6, -8], 42, {abertura: 0.2}), cam([-0.2, 1.1, 7.0], [0, 4.1, -8], 42, {abertura: 0.2})],
 };
-export const geral = (c: Ctx, t: number, k: string, d = 5) => { c.D.viaja(t, GERAL[k][0], GERAL[k][1], d); };
+/** com pouca gente na roda o plano aberto chega mais perto, para não sobrar areia vazia */
+export const geral = (c: Ctx, t: number, k: string, d = 5) => { const z = vivos(c, t).length <= 3 && ['frente', 'tudo', 'esquerda', 'direita'].includes(k) ? 0.24 : 0, perto = (x: Camera): Camera => ({...x, pos: x.pos.map((p, i) => lerp(p, x.alvo[i], z)) as Vec}); c.D.viaja(t, perto(GERAL[k][0]), perto(GERAL[k][1]), d); };
 export const vivos = (c: Ctx, t: number) => { const e = estadoEm(t + 0.01); return GENTE.filter((q) => !e.fora.includes(q)); };
 /** arruma a praia: quem está no bolão senta na roda, quem saiu fica no mar */
 export const roda = (c: Ctx, t: number, o: {so?: string[]} = {}) => { const e = estadoEm(t + 0.01), V = vivos(c, t); for (const q of GENTE) { const i = V.indexOf(q), k = e.fora.indexOf(q); if (o.so && !o.so.includes(q)) c.D.some(q, t); else if (i >= 0) c.D.senta(q, t, i, V.length); else if (k >= 0) c.D.boia(q, t, k).cara(t, k % 2 ? 'bravo' : 'tedio', 0); else c.D.some(q, t); } return V; };
@@ -113,6 +114,6 @@ export const passeio = (c: Ctx, q: string, t: number, tapa: number, n: number) =
 };
 /** um estouro no céu, longe, atrás do mar */
 export const estoura = (c: Ctx, t: number, x: number, y: number, cor: string, f = 1) => estouraD(c.D, t, x, y, cor, f);
-export const estouraD = (D: Direcao, t: number, x: number, y: number, cor: string, f = 1) => { const z = -27; D.fogos.push({t, cor, f: 0.75 * f}); const claro = ['#fff4d0', cor, cor]; for (let i = 0; i < 6; i++) D.jorra(t - 0.7 + i * 0.1, [x, lerp(0.5, y, i / 6), z], {cor: ['#ffd9a0'], n: 4, vel: 0.2, sobe: 2, g: 1, dur: 0.4, tam: 0.05, luz: 2.5}); D.jorra(t, [x, y, z], {cor: claro, n: Math.round(150 * f), vel: 4.6 * f, sobe: 0, g: 1.1, dur: 1.9, tam: 0.085, abre: 1, luz: 3.4, esfera: 1}); };
+export const estouraD = (D: Direcao, t: number, x: number, y: number, cor: string, f = 1) => { const z = -27; D.fogos.push({t, cor, f: 0.75 * f}); const claro = ['#fff4d0', cor, cor]; for (let i = 0; i < 6; i++) D.jorra(t - 0.7 + i * 0.1, [x, lerp(0.5, y, i / 6), z], {cor: ['#ffd9a0'], n: 5, vel: 0.2, sobe: 2, g: 1, dur: 0.45, tam: 0.07, luz: 2.5}); D.jorra(t, [x, y, z], {cor: claro, n: Math.round(120 * f), vel: 8.6 * f, sobe: 0, g: 1.3, dur: 2.1, tam: 0.085, abre: 1, luz: 3.4, esfera: 1}); };
 export const salva = (c: Ctx, t0: number, t1: number, passo = 0.45, f = 1) => { const C = ['#ffcf5a', '#ff5a7a', '#6fe0ff', '#9dff8a', '#c79bff', '#ffffff']; let i = Math.round(t0 * 3); for (let t = t0; t < t1; t += passo * (0.7 + rnd(i) * 0.6), i++) estoura(c, t, (rnd(i + 0.2) - 0.5) * 26, 6.5 + rnd(i + 0.4) * 6.5, C[i % 6], f * (0.75 + rnd(i + 0.7) * 0.5)); };
 void MAR; void noMar;
