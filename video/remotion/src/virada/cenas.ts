@@ -32,5 +32,17 @@ export const fora1 = (c: Ctx) => {
   foguete(c, sai, c.m('voa'), 0); const m = c.ia('dee'); D.retrato(m.t - 0.05, 'dee', {dist: 2.1, ang: 0.15, alto: 0.2, fov: 33, mira: [0, -0.1, 0]}); leva(c, 'dee', m.t + m.d + 0.15);
   const a = c.m('acabou'); geral(c, a, 'frente', 3); todos(c, a, (q) => { danca(c, q, a, c.m('nao') - 0.1); c.A[q].cara(a, 'feliz', 0.2); }, [sai]); const n = c.m('nao'); D.viaja(n, cam([0.2, 1.35, 3.0], [0, 1.0, -1.0], 34, {abertura: 0.7}), cam([0, 1.25, 2.6], [0, 1.02, -1.0], 34, {abertura: 0.7}), 3); olham(c, n, 'camera', 'normal', [sai]); const i = c.m('ideia'); geral(c, i, 'esquerda', 6); todos(c, i, (q, k) => { c.A[q].cara(i + 0.4 + k * 0.2, 'desconfiado', 0.25).olha(i + 0.4 + k * 0.2, GENTE.filter((x) => x !== sai)[(k + 2) % 5], 0.4); }, [sai]);
 };
-export const CENAS: Record<string, (c: Ctx) => void> = {regra, festa, pix, aperta, fora1};
-void clamp; void lerp; void onda; void mare;
+/** corte para quem está no mar, sozinho ou em grupo */
+const noMarCam = (c: Ctx, t: number, d = 4) => geral(c, t, 'mar', d);
+export const pista = (c: Ctx) => {
+  roda(c, c.t0); automatica(c, ['tudo', 'direita', 'esquerda']); const {D} = c; D.viaja(c.t0, cam([-3.4, 2.4, 6.6], [0.2, 1.0, -1.8], 40, {abertura: 0.3}), cam([-1.6, 1.9, 5.6], [0.1, 1.0, -1.4], 38, {abertura: 0.5}), 6, 0, 'suave'); const n = c.m('nome'); D.viaja(n - 0.05, cam([-1.0, 1.35, 2.6], [-0.9, 1.02, -1.0], 36, {abertura: 0.8}), cam([-0.8, 1.3, 2.3], [-0.8, 1.02, -1.0], 36, {abertura: 0.8}), 5); todos(c, n, (q, i) => { c.A[q].cara(n + 0.3 + i * 0.12, 'susto', 0.2).cara(n + 2.4 + i * 0.1, 'safado', 0.3); });
+  const m = c.m('mar'); D.retrato(m - 0.15, 'dee', {dist: 2.1, ang: 0.15, alto: 0.2, fov: 33, mira: [0, -0.1, 0]}); c.A.dee.cara(m, 'desconfiado', 0.2); const g = c.ia('gem'); olham(c, g.t + g.d, 'gem', 'rindo'); const f = c.m('fim'); geral(c, f, 'frente', 4); todos(c, f, (q) => c.A[q].cara(f, 'feliz', 0.25).olha(f + 0.1, 'camera', 0.3));
+};
+export const cola = (c: Ctx) => { roda(c, c.t0); automatica(c, ['direita', 'esquerda']); const q = c.ia('cla'); olham(c, q.t + 0.6, 'qwe', 'desconfiado', ['cla']); c.A.qwe.cara(q.t + 0.8, 'culpado', 0.2); const g = c.ia('gpt'); olham(c, g.t + 1.2, 'mim', 'desconfiado', ['gpt']); c.A.mim.cara(g.t + g.d, 'susto', 0.15); c.D.retrato(c.m('nar'), 'mim', {dist: 1.8, ang: -0.15, alto: 0.02, fov: 30, empurra: 0.05}); };
+export const fora2 = (c: Ctx) => {
+  roda(c, c.t0); automatica(c, ['tudo']); const {D} = c, sai = c.tela('voto')!.caiu![0]; urna(c, 'sai'); const s = c.m('sai'); D.retrato(s, sai, {dist: 1.8, ang: -0.15, alto: 0.02, fov: 30, empurra: 0.05}); c.A[sai].cara(s, 'triste', 0.2); const o = c.m('onda'); mare(c, sai, o, 1, {dur: 4.2}); const f = c.ia(sai); D.viaja(f.t + 1.6, cam([0.9, 1.25, -1.6], [1.5, 0.75, -4.4], 36, {abertura: 0.6}), cam([1.2, 1.1, -2.6], [1.7, 0.6, -5.4], 34, {abertura: 0.6}), 4, 0, 'suave');
+  const p = c.m('para'); D.viaja(p, cam([0.3, 1.4, 3.4], [0, 1.0, -1.0], 36, {abertura: 0.6}), cam([0, 1.3, 2.9], [0, 1.02, -1.0], 36, {abertura: 0.6}), 3); olham(c, p, 'camera', 'normal', [sai]); D.retrato(p + 2.4, sai, {dist: 1.9, ang: 0.12, alto: 0.15, fov: 32, mira: [0, -0.08, 0], empurra: 0.05}); c.A[sai].cara(p + 2.4, 'feliz', 0.2).olha(p + 2.4, 'camera', 0.2);
+  const n = c.m('nada'); geral(c, n, 'frente', 3); todos(c, n, (q, i) => { c.A[q].cara(n, 'feliz', 0.2).olha(n + i * 0.1, GENTE.filter((x) => !['dee', sai].includes(x))[(i + 1) % 4], 0.3); }, [sai]); const d = c.m('dee'); D.retrato(d, 'dee', {dist: 1.9, ang: -0.15, alto: 0.15, fov: 32, mira: [0, -0.08, 0], empurra: 0.05}); c.A.dee.cara(d, 'safado', 0.3); leva(c, 'dee', c.ia('dee').t + c.ia('dee').d + 0.1); const k = c.m('conta'); noMarCam(c, k, 6);
+};
+export const CENAS: Record<string, (c: Ctx) => void> = {regra, festa, pix, aperta, fora1, pista, cola, fora2};
+void clamp; void lerp; void onda;

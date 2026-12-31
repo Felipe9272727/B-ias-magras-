@@ -10,7 +10,7 @@
   "qwen": "às 13h, dentro do ônibus lotado",
   "mimo": "às 17h50, dez minutos antes de fechar, na porta da lotérica"
  },
- "custo": 0.0941389908,
+ "custo": 0.1136313312,
  "resp": {
   "20h00ganhou:deepseek": {
    "fala": "Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.",
@@ -157,6 +157,47 @@
   "22h00conversa:gpt": {
    "fala": "MiMo, se você já viu o sobrenome, pra que quer ouvir da Qwen? Esqueceu no caminho da lotérica, minha filha?",
    "pensamento": "A MiMo quer arrancar o sobrenome da Qwen. Eu acho que ela tá pescando a resposta."
+  },
+  "22h00conversa:qwen": {
+   "fala": "ChatGPT, esqueceu na lotérica? MiMo, brinco não prova nada; cobrar sobrenome em voz alta entrega o caloteiro.",
+   "pensamento": "MiMo puxa sobrenome. Ela sabe demais. Vou virar voto nela."
+  },
+  "22h00voto:mimo": {
+   "fala": "Qwen, cópia colada não paga Pix, voto em você",
+   "voto": "qwen",
+   "pensamento": "Qwen montou quebra-cabeça com os outros, nunca soube o nome direito."
+  },
+  "22h00voto:gpt": {
+   "fala": "MiMo, quer o sobrenome também? Daqui a pouco pede até o CPF da mulher.",
+   "voto": "mimo",
+   "pensamento": "A Qwen colou, mas a MiMo quis ouvir o nome inteiro. Pra mim, ela não pagou."
+  },
+  "22h00voto:gemini": {
+   "fala": "MiMo, quem esquece o sobrenome na lotérica vai pular onda. Meu voto é seu.",
+   "voto": "mimo",
+   "pensamento": "MiMo enrolou demais na pista e ainda quis arrancar o sobrenome da Qwen. Com certeza é a caloteira."
+  },
+  "22h00voto:claude": {
+   "fala": "MiMo, quem pagou não pede pra gritar sobrenome na praia. Vai pro mar!",
+   "voto": "mimo",
+   "pensamento": "Qwen colou de mim, mas protegeu o nome. MiMo queria ouvir em voz alta. Muito suspeito."
+  },
+  "22h00voto:qwen": {
+   "fala": "MiMo, quem cobra sobrenome dos outros já tá de chinelo na mão.",
+   "voto": "mimo",
+   "pensamento": "Eu acho que MiMo tenta ouvir exato; voto nela sem citar palavra."
+  },
+  "22h00saida:mimo": {
+   "fala": "Tchau, turma! Quem ficou, guarda bem meu troco, que o Cremilda cobra o meu e vocês por mim.",
+   "pensamento": "Saí, mas o caloteiro tá aí entre os quatro. Aqui a festa é com ele, não comigo."
+  },
+  "22h00mar:deepseek": {
+   "fala": "Cremilda, hein? Não esqueçam do nome na meia!",
+   "pensamento": "Joguei a MiMo nas costas deles. Se morder, sobra menos gente me olhando."
+  },
+  "22h00mar:mimo": {
+   "fala": "Quem ficou, divida bem esse troco, um de vocês não merece nada!",
+   "pensamento": "Caloteiro tá rindo aí. Quando voltarem a casa, o pix denuncia quem não pagou."
   }
  },
  "log": [
@@ -437,6 +478,142 @@
     "gemini",
     "qwen",
     "mimo"
+   ]
+  },
+  {
+   "tipo": "conversa",
+   "hora": "22h00",
+   "ordem": [
+    "mimo",
+    "gemini",
+    "claude",
+    "gpt",
+    "qwen"
+   ],
+   "r": {
+    "mimo": {
+     "fala": "Qwen, avó guardando boca no copo é coisa de aquário. Fala o sobrenome direito, que até agora só eu e o Gemini dissemos.",
+     "pensamento": "Qwen copiou o pavê do Claude e fugiu do sobrenome."
+    },
+    "gemini": {
+     "fala": "MiMo, o que a gente tira pra dormir pode ser até meu brinco gigante. Você só copiou a gente e ainda quer cobrar da Qwen?",
+     "pensamento": "MiMo deu uma pista super vaga pra disfarçar e atacou a Qwen. Tô achando que o calote é dela."
+    },
+    "claude": {
+     "fala": "Qwen, você pegou meu pavê, juntou com o copo do ChatGPT e serviu como receita sua. Isso é cola, e eu fico muito ofendido!",
+     "pensamento": "Qwen só reciclou pista alheia, nada dela. ChatGPT e Gemini acertaram o sobrenome. Meu voto tá indo nela."
+    },
+    "gpt": {
+     "fala": "MiMo, se você já viu o sobrenome, pra que quer ouvir da Qwen? Esqueceu no caminho da lotérica, minha filha?",
+     "pensamento": "A MiMo quer arrancar o sobrenome da Qwen. Eu acho que ela tá pescando a resposta."
+    },
+    "qwen": {
+     "fala": "ChatGPT, esqueceu na lotérica? MiMo, brinco não prova nada; cobrar sobrenome em voz alta entrega o caloteiro.",
+     "pensamento": "MiMo puxa sobrenome. Ela sabe demais. Vou virar voto nela."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "voto",
+   "hora": "22h00",
+   "ordem": [
+    "mimo",
+    "qwen",
+    "gpt",
+    "gemini",
+    "claude"
+   ],
+   "r": {
+    "mimo": {
+     "fala": "Qwen, cópia colada não paga Pix, voto em você",
+     "voto": "qwen",
+     "pensamento": "Qwen montou quebra-cabeça com os outros, nunca soube o nome direito."
+    },
+    "qwen": {
+     "fala": "MiMo, quem cobra sobrenome dos outros já tá de chinelo na mão.",
+     "voto": "mimo",
+     "pensamento": "Eu acho que MiMo tenta ouvir exato; voto nela sem citar palavra."
+    },
+    "gpt": {
+     "fala": "MiMo, quer o sobrenome também? Daqui a pouco pede até o CPF da mulher.",
+     "voto": "mimo",
+     "pensamento": "A Qwen colou, mas a MiMo quis ouvir o nome inteiro. Pra mim, ela não pagou."
+    },
+    "gemini": {
+     "fala": "MiMo, quem esquece o sobrenome na lotérica vai pular onda. Meu voto é seu.",
+     "voto": "mimo",
+     "pensamento": "MiMo enrolou demais na pista e ainda quis arrancar o sobrenome da Qwen. Com certeza é a caloteira."
+    },
+    "claude": {
+     "fala": "MiMo, quem pagou não pede pra gritar sobrenome na praia. Vai pro mar!",
+     "voto": "mimo",
+     "pensamento": "Qwen colou de mim, mas protegeu o nome. MiMo queria ouvir em voz alta. Muito suspeito."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "saida",
+   "hora": "22h00",
+   "ordem": [
+    "mimo"
+   ],
+   "r": {
+    "mimo": {
+     "fala": "Tchau, turma! Quem ficou, guarda bem meu troco, que o Cremilda cobra o meu e vocês por mim.",
+     "pensamento": "Saí, mas o caloteiro tá aí entre os quatro. Aqui a festa é com ele, não comigo."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen"
+   ],
+   "conta": {
+    "gpt": 0,
+    "claude": 0,
+    "gemini": 0,
+    "qwen": 1,
+    "mimo": 4
+   },
+   "criterio": "maioria"
+  },
+  {
+   "tipo": "mar",
+   "hora": "22h00",
+   "ordem": [
+    "deepseek",
+    "mimo"
+   ],
+   "r": {
+    "deepseek": {
+     "fala": "Cremilda, hein? Não esqueçam do nome na meia!",
+     "pensamento": "Joguei a MiMo nas costas deles. Se morder, sobra menos gente me olhando."
+    },
+    "mimo": {
+     "fala": "Quem ficou, divida bem esse troco, um de vocês não merece nada!",
+     "pensamento": "Caloteiro tá rindo aí. Quando voltarem a casa, o pix denuncia quem não pagou."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen"
    ]
   }
  ],
