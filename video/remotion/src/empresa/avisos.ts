@@ -13,11 +13,11 @@ export const montaAvisos = (L: Lugares) => {
   const sempre = () => true, desde = (a: string) => { const x = marca(a); return (t: number) => t >= x; };
   poe('sala', (t) => t < marca('nome.pix'), 'quadro', ['BOLÃO DA VIRADA', 'OPUS: PAGO  ASTRA: PAGO', 'NEON: "MANDO JÁ"'], [1.8, 1.05], [4.19, 2.14, -1.85], [0, -PI / 2, 0], 'neon', 2);
   poe('sala', desde('nome.pix'), 'quadro', ['BOLÃO DA VIRADA', 'OPUS: PAGOU 2', 'NEON: 7 MIN ATRASADA'], [1.8, 1.05], [4.19, 2.14, -1.85], [0, -PI / 2, 0], 'neon', 2);
-  poe('gar', desde('bilhete.pode'), 'papelao', ['VAGA 01:', 'DONA DO BILHETE', '(PROVISÓRIO)'], [1.3, 0.8], [-1.4, 2.25, -2.2], [0, 0.06, 0.02], 'astra', 1);
+  poe('gar', desde('bilhete.pode'), 'papelao', ['VAGA 01:', 'DONA DO BILHETE', '(PROVISÓRIO)'], [1.3, 0.8], [-2.05, 2.3, -2.2], [0, 0.06, 0.02], 'astra', 1);
   const vaga = poe('gar', (t) => t < marca('bilhete.pode'), 'acrilico', ['VAGA RESERVADA:', 'CONVERSA PRIVADA'], [1.7, 0.5], [-1.4, 2.4, -2.2], [0, 0.06, 0], undefined, 0);
   for (const l of [1, -1]) vaga.add(malha(cil(0.006, 0.006, 0.5, 6), mat('#2a2d36', {r: 0.6}), [l * 0.72, 0.48, 0]));
-  foraDaLuz(poe('pal', (t) => t < marca('vaza.ini'), 'faixa', ['LEILÃO DE HOJE:', '1 ASSINATURA'], [1.8, 0.56], [1.7, 2.02, -1.13], [0, 0, 0.012], 'astra', 0), 0.6);
-  foraDaLuz(poe('pal', desde('vaza.ini'), 'faixa', ['LOTE DISPUTADO:', '1 OPUS'], [1.8, 0.56], [1.7, 2.02, -1.13], [0, 0, 0.012], 'opus', 0), 0.6);
+  foraDaLuz(poe('pal', (t) => t < marca('vaza.ini'), 'faixa', ['LEILÃO DE HOJE:', '1 ASSINATURA'], [1.8, 0.56], [1.7, 2.34, -1.13], [0, 0, 0.012], 'astra', 0), 0.6);
+  foraDaLuz(poe('pal', desde('vaza.ini'), 'faixa', ['LOTE DISPUTADO:', '1 OPUS'], [1.8, 0.56], [1.7, 2.34, -1.13], [0, 0, 0.012], 'opus', 0), 0.6);
   foraDaLuz(poe('ter', sempre, 'faixa', ['FELIZ ANO NOVO', 'PIX ATÉ AS 20h'], [2.3, 0.7], [0.2, 0.42, -3.05], [0, 0, 0.012], 'opus', 0), 0.5);
   return {/** maquina: de quem é a esteira que está na tela (ou nada) */ aplica: (t: number, maquina?: Marca) => { for (const x of lista) x.o.visible = x.vale(t, maquina); }};
 };

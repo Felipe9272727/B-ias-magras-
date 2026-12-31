@@ -1887,8 +1887,7 @@ function texturaBilhete(): THREE.CanvasTexture {
 
 function texturaProposta(
   q: Marca,
-  linhas: string[],
-): THREE.CanvasTexture {
+  linhas: string[], titulo?: string): THREE.CanvasTexture {
   const w = 1260;
   const h = 1620;
 
@@ -1907,7 +1906,7 @@ function texturaProposta(
     c.fillStyle = tinta;
     textoAjustado(
       c,
-      'PROPOSTA DA ' + NOME[q],
+      titulo ?? 'PROPOSTA DA ' + NOME[q],
       w * 0.5,
       154,
       1160,
@@ -2127,9 +2126,10 @@ export function bilheteMao(): THREE.Group {
 export function propostaPapel(
   q: Marca,
   linhas: string[],
+  titulo?: string,
 ): THREE.Group {
   const resultado = montarPapel(
-    texturaProposta(q, linhas),
+    texturaProposta(q, linhas, titulo),
     0.21,
     0.27,
     1620,

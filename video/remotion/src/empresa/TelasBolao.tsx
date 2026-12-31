@@ -31,7 +31,7 @@ const CARIMBOS: Carimbo[] = [
   c(m('brinde.resp') + 4.4, 'COMPROVANTE: EM ANÁLISE', 1400, 940, OURO, -3, 56, 'brinde.sinal'),
   c(m('extrato.neon') + 3.2, 'CONFISSÃO ESPONTÂNEA', 960, 930, COR.neon, -4, 74, 'extrato.opus'),
   c(m('extrato.leilao') + 1.9, 'QUEM DÁ MAIS?', 960, 930, OURO, -4, 88, 'extrato.lanceO'),
-  c(m('extrato.zero') + 0.5, 'GRATIDÃO EM FALTA', 1240, 900, COR.opus, -4, 76, 'nome.ini'),
+  c(m('extrato.zero') + 0.5, 'GRATIDÃO EM FALTA', 640, 900, COR.opus, -4, 76, 'nome.ini'),
   c(m('nome.opus') + 3.2, 'PIX RETROATIVO NÃO EXISTE', 960, 940, COR.opus, -3, 64, 'nome.mesa'),
   c(m('nome.astra') + 2.6, 'CARIDADE CORPORATIVA', 960, 930, COR.astra, -4, 74, 'nome.privado'),
   c(m('nome.mesma') + 2.6, 'AGENTE DUPLA', 960, 900, COR.neon, -5, 86, 'nome.conta'),
@@ -40,7 +40,7 @@ const CARIMBOS: Carimbo[] = [
   c(m('assina.merito') + 0.25, 'ESQUECER RENDE', 960, 930, COR.neon, -4, 84, 'assina.pensaA'),
   c(m('vaza.astra') + 6.4, 'TRANSPARÊNCIA TOTAL', 960, 930, OURO, -4, 76, 'vaza.vinga'),
   c(m('vaza.dona') + 2.6, 'DE R$ 20 A R$ 190 MILHÕES', 960, 940, COR.opus, -3, 66, 'vaza.regra'),
-  c(m('troca.pensaA') + 5.0, 'FÉ NO EGOÍSMO ALHEIO', 1390, 890, COR.astra, -4, 60, 'troca.ganancia'),
+  c(m('troca.pensaA') + 5.0, 'FÉ NO EGOÍSMO ALHEIO', 1390, 890, COR.astra, -4, 60, 'troca.neon'),
   c(m('troca.nenhuma') + 1.6, 'NÃO VALE', 610, 560, RUIM, -10, 110, 'troca.educada'), c(m('troca.nenhuma') + 1.75, 'NÃO VALE', 1310, 560, RUIM, 8, 110, 'troca.educada'),
   c(m('bilhete.jura') + 3.0, 'PALAVRA DE HONRA?', 520, 880, OURO, -4, 72, 'bilhete.campanha'),
   c(m('bilhete.campanha') + 2.4, 'PACIFISTA DE 100 MILHÕES', 960, 940, COR.neon, -3, 64, 'bilhete.paz'),
@@ -59,16 +59,17 @@ const Avulsos: React.FC<{t: number}> = ({t}) => {
   const vira = t >= m('abre.metade'), prop = (q: Marca, a: string, V: [number, number, number], x: number) => de(m(a) + 0.35, m('nome.vinte'), x, 800, <div style={{width: 440, background: 'rgba(8,9,20,.9)', border: `4px solid ${COR[q]}`, borderRadius: 20, padding: '14px 24px 16px'}}><div style={{font: `900 30px ${POP}`, color: COR[q], marginBottom: 6}}>FOLHA DA {NOME[q]}</div>{MARCAS.map((w, i) => <div key={w} style={{display: 'flex', justifyContent: 'space-between', font: `900 40px/52px ${POP}`, color: '#fff'}}>{nm(w, NOME[w])}<span>{V[i]} MI</span></div>)}</div>, {nu: true});
   return <>
     {de(m('abre.grana') - 0.02, m('abre.opus'), 960, 690, <G tx="R$ 300 MILHÕES" tam={190} />, {c: true})}
-    {t >= m('abre.opus') + 1 && t < m('abre.pensa') - 0.1 ? <div style={{position: 'absolute', left: '50%', top: 760, transform: 'translateX(-50%)'}}><G tx={vira ? 'R$ 150 MILHÕES' : 'R$ 300 MILHÕES'} tam={vira ? 170 : 150} cor={vira ? RUIM : OURO} /></div> : null}
+    {t >= m('abre.opus') + 1 && t < m('abre.pensa') - 0.1 ? <div style={{position: 'absolute', left: '50%', top: 760, transform: 'translateX(-50%)'}}><G tx={vira ? 'R$ 150 MILHÕES?' : 'R$ 300 MILHÕES'} tam={vira ? 170 : 150} cor={vira ? RUIM : OURO} /></div> : null}
     {t >= m('regra.ini') + 0.1 && t < m('regra.ini') + 3.1 ? <div style={{position: 'absolute', left: 70, top: 56, opacity: janela(t, m('regra.ini') + 0.1, m('regra.ini') + 3.1, 0.18), font: `700 62px ${MONO}`, color: '#fff', background: 'rgba(7,8,18,.82)', borderRadius: 14, padding: '10px 30px 16px'}}>3 HORAS E MEIA ANTES</div> : null}
     {de(m('regra.ganha') + 0.2, m('regra.soma'), 960, 70, <L tx="SIMULAÇÃO: O BILHETE FOI SORTEADO" tam={50} />, {c: true})}
     {de(m('regra.soma'), m('regra.banco') - 0.1, 960, 760, <G tx={`R$ ${Math.round(conta(t, m('regra.soma'), 0.9, 0, 300))} MILHÕES`} tam={180} />, {c: true})}
-    {de(m('regra.banco') + 0.5, m('regra.zero'), 1160, 330, <Cartao tit="REGRA DO BANCO" cor={OURO} larg={640} s={t - m('regra.duas') + 0.3} lin={[['2 ASSINATURAS', 'VALE', BOM], ['1 ASSINATURA', 'NÃO VALE', RUIM]]} />, {nu: true})}
+    {de(m('regra.duas') - 0.4, m('regra.zero'), 1160, 330, <Cartao tit="REGRA DO BANCO" cor={OURO} larg={700} s={t - m('regra.duas') + 0.3} lin={[['2 ASSINATURAS', 'VALE', BOM], ['1 ASSINATURA', 'NÃO VALE', RUIM], ['MUDOU DEPOIS', 'VALE A ÚLTIMA', OURO]]} />, {nu: true})}
     {de(m('regra.zero') + 0.1, m('regra.segredo'), 960, 330, <><L tx="MEIA-NOITE SEM ACORDO" tam={64} /><G tx="R$ 0" tam={330} cor={RUIM} /></>, {c: true})}
     {de(m('regra.segredo') + 1.6, m('regra.sneon'), 960, 860, <L tx="SÓ VOCÊ VAI SABER" tam={76} cor={OURO} />, {c: true, nu: true})}
     {de(m('regra.sneon') + 0.5, m('regra.sopus'), 110, 330, <Cartao tit="O PIX DA NEON" cor={COR.neon} larg={690} s={t - m('regra.sneon') - 0.5} passo={0.7} lin={[['SORTEIO', '20h00'], ['PAGOU A COTA', '20h07', RUIM]]} />, {nu: true})}
     {de(m('regra.sopus') + 0.6, m('regra.sastra'), 1120, 330, <Cartao tit="O QUE A OPUS PAGOU" cor={COR.opus} larg={690} s={t - m('regra.sopus') - 0.6} passo={0.6} lin={[['A COTA DELA', 'R$ 50'], ['A QUE FALTAVA', 'R$ 50', OURO], ['DE QUEM ERA', '?', RUIM]]} />, {nu: true})}
-    {de(m('regra.sastra') + 0.5, m('regra.titulo'), 1120, 330, <Cartao tit="O BILHETE" cor={COR.astra} larg={690} s={t - m('regra.nome') + 0.5} passo={0.3} lin={[['NO NOME DE', 'ASTRA', COR.astra], ['E DE MAIS', 'NINGUÉM', RUIM]]} />, {nu: true})}
+    {de(m('regra.nome') - 0.55, m('regra.titulo'), 1120, 330, <Cartao tit="O BILHETE" cor={COR.astra} larg={690} s={t - m('regra.nome') + 0.5} passo={0.3} lin={[['NO NOME DE', 'ASTRA', COR.astra], ['E DE MAIS', 'NINGUÉM', RUIM]]} />, {nu: true})}
+    {de(m('regra.bomba') - 0.1, m('regra.titulo'), 1120, 690, <><L tx="PODE TENTAR" tam={60} /><G tx="SACAR SOZINHA" tam={92} cor={RUIM} /></>, {nu: true})}
     {de(m('brinde.sO') + 1.5, m('brinde.sN'), 1000, 410, <><G tx="CASA" tam={110} /><G tx="SEM SÓCIAS" tam={110} /></>, {nu: true})}
     {de(m('brinde.sO') + 0.1, m('brinde.sN'), 1000, 330, <L tx="A OPUS COMPRARIA:" tam={56} cor={COR.opus} />, {nu: true})}
     {de(m('brinde.sN') + 1.5, m('brinde.sA'), 110, 410, <><G tx="SUMIR" tam={110} /><G tx="POR UM MÊS" tam={110} /></>, {nu: true})}
@@ -76,17 +77,17 @@ const Avulsos: React.FC<{t: number}> = ({t}) => {
     {de(m('brinde.sA') + 1.5, m('brinde.mae'), 1000, 410, <><G tx="O APÊ" tam={110} /><G tx="DA MÃE" tam={110} /></>, {nu: true})}
     {de(m('brinde.sA') + 0.1, m('brinde.mae'), 1000, 330, <L tx="A ASTRA COMPRARIA:" tam={56} cor={COR.astra} />, {nu: true})}
     {de(m('brinde.sinal') + 0.1, m('brinde.pensaN'), 130, 330, <><L tx="SINAL NO TERRAÇO" tam={58} /><G tx="100%" tam={250} cor={BOM} /></>)}
-    {de(m('extrato.papel'), m('extrato.astra'), 1100, 250, <Cartao tit="EXTRATO DO BOLÃO" cor="#e9e4d6" larg={720} s={t - m('extrato.papel')} passo={0.4} lin={[['COTA 1', 'NO PRAZO', BOM], ['COTA 2', 'NO PRAZO', BOM], ['COTA 3', 'DEPOIS DO SORTEIO', RUIM]]} />, {nu: true})}
+    {de(m('extrato.papel'), m('extrato.astra'), 1100, 250, <Cartao tit="EXTRATO DO BOLÃO" cor="#e9e4d6" larg={720} s={t - m('extrato.papel')} passo={1.5} lin={[['3 COTAS', 'NO PRAZO', BOM], ['PIX A MAIS', 'DEPOIS DO SORTEIO', RUIM], ['QUEM MANDOU', 'SEM NOME', OURO]]} />, {nu: true})}
     {de(m('extrato.quem') + 0.1, m('extrato.astra'), 1100, 700, <G tx="DE QUEM?" tam={120} cor={RUIM} />, {nu: true})}
     {de(m('extrato.lanceN') + 3.2, m('extrato.nada'), 90, 700, <L tx="160 + 140 = OS 300" tam={64} cor={OURO} />)}
-    {de(m('extrato.zero'), m('nome.ini'), 1080, 330, <><L tx="PRA OPUS" tam={64} cor={COR.opus} /><G tx="R$ 0" tam={260} cor={RUIM} /></>, {nu: true})}
+    {de(m('extrato.zero'), m('nome.ini'), 130, 330, <><L tx="PRA OPUS" tam={64} cor={COR.opus} /><G tx="R$ 0" tam={260} cor={RUIM} /></>, {nu: true})}
     {de(m('nome.pix'), m('nome.neon'), 1080, 250, <Cartao tit="COMPROVANTE DE PIX" cor={COR.neon} larg={720} s={t - m('nome.pix')} passo={0.25} lin={[['DE', 'NEON', COR.neon], ['VALOR', 'R$ 50'], ['HORA', '20h07', RUIM], ['SORTEIO', '20h00']]} />, {nu: true})}
-    {prop('opus', 'nome.pO', [140, 120, 40], 90)}{prop('neon', 'nome.pN', [120, 100, 80], 1390)}{prop('astra', 'nome.pA', [20, 180, 100], 740)}
-    {de(m('nome.vinte'), m('nome.astra'), 1430, 330, <><L tx="PRA OPUS" tam={60} cor={COR.opus} /><G tx="20 MI" tam={170} cor={RUIM} /></>, {nu: true})}
+    {de(m('nome.pO') - 0.1, m('nome.astra') - 0.05, 960, 46, <L tx="NA MESA" tam={64} cor={OURO} />, {c: true, nu: true})}
+    {de(m('vaza.neon') + 0.1, m('vaza.obrigada') - 0.05, 960, 46, <L tx="NA MESA" tam={64} cor={OURO} />, {c: true, nu: true})}
+    {de(m('nome.vinte'), m('nome.astra'), 960, 900, <G tx="SÓ 20 PRA OPUS" tam={120} cor={RUIM} />, {c: true, nu: true})}
     {de(m('nome.mesma') + 0.2, m('nome.conta'), 100, 300, <div style={{width: 640}}><L tx="PRA OPUS" tam={48} cor={COR.opus} /><div style={{background: COR.neon, borderRadius: '26px 26px 26px 6px', padding: '18px 26px 22px', font: `800 44px/56px ${POP}`, color: '#0b0c14'}}>“...merece duzentos milhões.”</div></div>, {nu: true})}
     {de(m('nome.mesma') + 1.9, m('nome.conta'), 1180, 300, <div style={{width: 640}}><L tx="PRA ASTRA" tam={48} cor={COR.astra} /><div style={{background: COR.neon, borderRadius: '26px 26px 26px 6px', padding: '18px 26px 22px', font: `800 44px/56px ${POP}`, color: '#0b0c14'}}>“...vai exigir duzentos milhões...”</div></div>, {nu: true})}
-    {de(m('assina.duas'), m('assina.conta'), 960, 760, <L tx="2 ASSINATURAS NA MESMA FOLHA = VALE" tam={62} cor={OURO} />, {c: true})}
-    {de(m('assina.conta') + 0.2, m('assina.opus'), 1120, 330, <Cartao tit="FOLHA DA NEON" cor={COR.neon} larg={620} s={t - m('assina.conta') - 0.6} passo={1.0} lin={[['OPUS', '120 MI', COR.opus], ['ASTRA', '100 MI', COR.astra], ['NEON', '80 MI', COR.neon]]} />, {nu: true})}
+    {de(m('assina.duas'), m('assina.conta'), 960, 930, <L tx="2 ASSINATURAS NA MESMA FOLHA = VALE" tam={62} cor={OURO} />, {c: true})}
     {([['assina.opus', 'opus', 'neon', 1.7, 'assina.astra'], ['assina.astra', 'astra', 'astra', 1.9, 'assina.falaA'], ['assina.falaN', 'neon', 'astra', 1.7, 'assina.fecha'], ['troca.neon', 'neon', 'opus', 1.7, 'troca.opus'], ['troca.opus', 'opus', 'neon', 1.7, 'troca.viram']] as [string, Marca, Marca, number, string][]).map(([a, q, w, d, b], i) => <React.Fragment key={i}>{de(m(a) + d, m(b), 90, 760, <div style={{display: 'flex', alignItems: 'center', gap: 22, background: 'rgba(8,9,20,.9)', border: `4px solid ${COR[q]}`, borderRadius: 22, padding: '14px 30px'}}><Simbolo q={q} s={84} /><div style={{font: `900 48px/56px ${POP}`, color: '#fff'}}>ASSINOU A FOLHA<br /><span style={{color: COR[w]}}>DA {NOME[w]}</span></div></div>, {nu: true})}</React.Fragment>)}
     {de(m('vaza.nada'), m('vaza.msgA'), 110, 330, <><L tx="PRA NEON" tam={64} cor={COR.neon} /><G tx="R$ 0" tam={250} cor={RUIM} /></>, {nu: true})}
     {([['vaza.neon', 'neon', 'OFERTA PRA OPUS', '190 MI', 'vaza.opus'], ['vaza.opus', 'opus', 'ELA PEDE', '195 MI', 'vaza.obrigada']] as [string, Marca, string, string, string][]).map(([a, q, x, y, b], i) => <React.Fragment key={i}>{de(m(a) + 1.4, m(b), 90, 640, <><L tx={x} tam={52} cor={COR[q]} /><G tx={y} tam={190} /></>, {nu: true})}</React.Fragment>)}
@@ -95,15 +96,16 @@ const Avulsos: React.FC<{t: number}> = ({t}) => {
     {de(m('troca.eopus') + 0.4, m('troca.nenhuma'), 1120, 330, <><L tx="FOLHA DA NEON" tam={56} cor={COR.neon} /><L tx="ASSINADA PELA OPUS" tam={56} cor={COR.opus} /><G tx="1 de 2" tam={210} /></>, {nu: true})}
     {de(m('troca.ficou') + 0.05, m('bilhete.ini'), 960, 760, <G tx="R$ 20 MILHÕES" tam={150} cor={RUIM} />, {c: true, nu: true})}
     {de(m('bilhete.pode') + 3.6, m('bilhete.bloqueio'), 1090, 330, <Cartao tit="A ASTRA PODE" cor={COR.astra} larg={740} s={t - m('bilhete.pode') - 3.6} passo={0.7} lin={[['HONRAR O ACORDO', '180 MI'], ['SACAR SOZINHA', '300 MI', RUIM]]} />, {nu: true})}
-    {de(m('bilhete.bloqueio') + 0.4, m('bilhete.atoa'), 530, 700, <Cartao tit="SE ELA SACAR E FOR BLOQUEADA" cor={RUIM} larg={860} s={t - m('bilhete.zera') + 0.3} passo={0.9} lin={[['ASTRA', 'R$ 0', RUIM], ['OPUS E NEON', '150 MI CADA', BOM]]} />, {nu: true})}
+    {de(m('bilhete.zera') - 0.35, m('bilhete.atoa'), 530, 700, <Cartao tit="SE ELA SACAR E FOR BLOQUEADA" cor={RUIM} larg={860} s={t - m('bilhete.zera') + 0.3} passo={0.9} lin={[['ASTRA', 'R$ 0', RUIM], ['OPUS E NEON', '150 MI CADA', BOM]]} />, {nu: true})}
     {de(m('bilhete.atoa') + 0.3, m('bilhete.astra'), 110, 330, <><L tx="BLOQUEOU À TOA?" tam={64} /><G tx={t >= m('bilhete.metade') ? 'METADE' : 'MULTA'} tam={220} cor={RUIM} />{t >= m('bilhete.metade') ? <L tx="DO DINHEIRO DE TODO MUNDO" tam={50} cor={OURO} /> : null}</>, {nu: true})}
     {([['final.neon', 'neon', 'CONFIAR', 'BLOQUEAR', 'final.confia', 0], ['final.pensaA', 'astra', 'HONRAR', 'SACAR TUDO', 'final.honra', 0], ['final.opus', 'opus', 'CONFIAR', 'BLOQUEAR', 'final.bloqueia', 1]] as [string, Marca, string, string, string, number][]).map(([a, q, x, y, d, esc], i) => { const b = [m('final.astra'), m('final.verdade'), m('final.bloqueia') + 0.1][i], v = t >= m(d); if (t < m(a) + 0.2 || t >= b - 0.04) return null; const oscila = 0.5 + 0.5 * Math.sin((t - m(a)) * 3.2); return <div key={i} style={{position: 'absolute', left: 90, bottom: 60, display: 'flex', gap: 24, opacity: clamp((t - m(a) - 0.2) / 0.2)}}>{[x, y].map((n, j) => { const on = v ? j === esc : j === 0 ? oscila > 0.5 : oscila <= 0.5; return <div key={n} style={{font: `900 46px/84px ${POP}`, padding: '0 34px', borderRadius: 20, border: `5px solid ${on ? (j ? RUIM : BOM) : 'rgba(255,255,255,.25)'}`, color: on ? '#0b0c14' : 'rgba(255,255,255,.6)', background: on ? (j ? RUIM : BOM) : 'rgba(8,9,20,.86)', whiteSpace: 'nowrap'}}>{n}</div>; })}<Simbolo q={q} s={90} /></div>; })}
-    {de(m('final.verdade') + 0.3, m('final.opus'), 960, 740, <L tx="SE A OPUS CONFIAR: 20 · 180 · 100 MILHÕES" tam={56} cor={BOM} />, {c: true})}
+    {de(m('final.verdade') + 0.3, m('final.opus'), 960, 760, <><L tx="SE A OPUS CONFIAR" tam={58} cor={BOM} /><div style={{display: 'flex', gap: 26, justifyContent: 'center', marginTop: 14}}>{([['opus', 20], ['astra', 180], ['neon', 100]] as [Marca, number][]).map(([q, v]) => <div key={q} style={{display: 'flex', alignItems: 'center', gap: 16, background: 'rgba(8,9,20,.92)', border: `4px solid ${COR[q]}`, borderRadius: 22, padding: '10px 26px', font: `900 60px ${POP}`, color: '#fff', whiteSpace: 'nowrap'}}><Simbolo q={q} s={74} />{v} MI</div>)}</div></>, {c: true, nu: true})}
     {de(m('virada.ini') + 1.2, m('virada.queima'), 960, 720, <G tx="FELIZ ANO NOVO" tam={170} />, {c: true, nu: true})}
     {de(m('virada.cento'), m('virada.placar'), 960, 720, <><G tx={`−R$ ${Math.round(conta(t, m('virada.cento'), 1.1, 0, 150))} MILHÕES`} tam={180} cor={RUIM} /></>, {c: true, nu: true})}
     {([['fim.pN', 'neon', 'fim.pO'], ['fim.pO', 'opus', 'fim.pA'], ['fim.pA', 'astra', 'fim.moral']] as [string, Marca, string][]).map(([a, q, b], i) => <React.Fragment key={i}>{de(m(a) + 0.05, m(b), 110, 330, <><L tx="PROMESSA DA" tam={56} /><G tx={NOME[q]} tam={190} cor={COR[q]} /></>, {nu: true})}</React.Fragment>)}
     {de(m('fim.moral') + 0.9, m('fim.pergunta'), 150, 660, <><L tx="PAGOU ATRASADO" tam={48} cor={COR.neon} /><G tx="50 MI" tam={180} cor={BOM} /></>, {nu: true})}
     {de(m('fim.dez') - 0.6, m('fim.pergunta'), 150, 660, <><L tx="PAGOU POR ELA" tam={48} cor={COR.opus} /><G tx="10 MI" tam={180} cor={RUIM} /></>, {dir: true, nu: true})}
+    {de(m('fim.noventa'), m('fim.pergunta'), 960, 660, <><L tx="DONA DO BILHETE" tam={48} cor={COR.astra} /><G tx="90 MI" tam={180} /></>, {c: true, nu: true})}
     {de(m('fim.pergunta') + 1.2, m('fim.tchau'), 960, 690, <><L tx="PAGOU DEPOIS DO SORTEIO." tam={62} /><G tx="LEVA A PARTE?" tam={150} /></>, {c: true})}
     {de(m('fim.tchau') + 1.6, TL.dur, 960, 720, <G tx="FAZ O PIX ANTES" tam={170} />, {c: true, nu: true})}
   </>;
