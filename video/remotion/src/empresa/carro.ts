@@ -220,13 +220,13 @@ export const carro = (cor: string, policia = false, placa = 'CEM1D00'): THREE.Gr
 
   const pintura = new THREE.MeshPhysicalMaterial({
     color: policia ? '#b4bac6' : cor,
-    metalness: policia ? 0.05 : 0.48,
-    roughness: policia ? 0.42 : 0.25,
-    clearcoat: 1,
-    clearcoatRoughness: 0.105,
+    metalness: policia ? 0.05 : 0.3,
+    roughness: policia ? 0.42 : 0.42,
+    clearcoat: policia ? 1 : 0.75,
+    clearcoatRoughness: policia ? 0.105 : 0.24,
     ior: 1.52,
   });
-  pintura.userData.env = policia ? 0.4 : 1.05;
+  pintura.userData.env = policia ? 0.4 : 0.34;
 
   const vidro = new THREE.MeshPhysicalMaterial({
     color: '#101b26',
@@ -236,7 +236,7 @@ export const carro = (cor: string, policia = false, placa = 'CEM1D00'): THREE.Gr
     clearcoatRoughness: 0.045,
     ior: 1.50,
   });
-  vidro.userData.env = 1.55;
+  vidro.userData.env = 0.55;
 
   const borracha = mat('#101216', {r: 0.66, m: 0.03});
   const pneu = mat('#181a1e', {r: 0.83, m: 0.015});

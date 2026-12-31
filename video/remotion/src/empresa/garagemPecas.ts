@@ -1340,7 +1340,7 @@ function carroCoberto(
   const z = -4.365;
 
   const tecido = new THREE.MeshPhysicalMaterial({
-    color: '#ffffff',
+    color: '#4d545f',
     vertexColors: true,
     roughness: 0.93,
     metalness: 0,

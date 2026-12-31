@@ -28,7 +28,7 @@ export const DUAS_CINTURA: P = {E: [0.245, 0.07, 0.02], dE: [-0.45, -0.6, 0.6], 
 const junta = (a: P, b: P): P => ({...a, ...b});
 export const so = (p: P, l: 1 | -1): P => (l > 0 ? {E: p.E, dE: p.dE, pE: p.pE, mE: p.mE, fechaE: p.fechaE, pesoE: p.pesoE} : {D: p.D, dD: p.dD, pD: p.pD, mD: p.mD, fechaD: p.fechaD, pesoD: p.pesoD});
 /** celular na palma, na altura do peito; alto 0..1 sobe do lado do corpo */
-export const fone = (l: 1 | -1, t: number, alto = 1): P => { const W: Vec = mix([l * 0.25, -0.03, 0.09], [l * 0.15, 0.265 + onda(t * 1.7, 3) * 0.004, 0.285], alto), d: Vec = [l * -0.32 * alto, lerp(-0.9, 0.5, alto), lerp(0.3, 0.8, alto)], p: Vec = mix([-l, 0, 0.1], [0, 0.75, -0.65], alto); return l > 0 ? {E: W, dE: d, pE: p, mE: 'bandeja', fechaE: 0.25} : {D: W, dD: d, pD: p, mD: 'bandeja', fechaD: 0.25}; };
+export const fone = (l: 1 | -1, t: number, alto = 1): P => { const W: Vec = mix([l * 0.25, -0.03, 0.09], [l * 0.15, 0.3 + onda(t * 1.7, 3) * 0.004, 0.285], alto), d: Vec = [l * -0.28 * alto, lerp(-0.9, 0.8, alto), lerp(0.3, 0.53, alto)], p: Vec = mix([-l, 0, 0.1], [0, 0.55, -0.83], alto); return l > 0 ? {E: W, dE: d, pE: p, mE: 'bandeja', fechaE: 0.25} : {D: W, dD: d, pD: p, mD: 'bandeja', fechaD: 0.25}; };
 /** conversa: as duas mãos e a cabeça no gesto de quem está falando de verdade (a mão que segura alguma coisa continua segurando) */
 const CONVERSA = ['f_fala1', 'f_firme', 'f_fala2', 'f_firme2'];
 /* a conversa vai e volta entre 1,4 e 7,8 s da captura: sem emenda, sem tranco */

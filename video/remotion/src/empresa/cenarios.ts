@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {caixa, cil, clamp, COR, foto, grupo, lerp, malha, Marca, MARCAS, mat, NOME, pinta, rnd, Vec, vidraca} from './base';
 import {eixos, placaTexto} from './gente';
+import {equipaSala} from './salaPecas';
 const papelTex = (tit: string, sub: string) => pinta(420, 594, (c) => { c.fillStyle = '#f3efe4'; c.fillRect(0, 0, 420, 594); c.fillStyle = '#1b1b22'; c.textAlign = 'center'; c.font = '900 44px Poppins'; c.fillText(tit, 210, 142); c.font = '800 34px Poppins'; c.fillText(sub, 210, 188); c.fillStyle = 'rgba(30,30,40,.5)'; for (let i = 0; i < 10; i++) c.fillRect(44, 232 + i * 25, 200 + rnd(i * 3.3) * 130, 8); c.strokeStyle = '#c21f2c'; c.lineWidth = 9; c.save(); c.translate(275, 505); c.rotate(-0.22); c.strokeRect(-108, -36, 216, 72); c.fillStyle = '#c21f2c'; c.font = '900 40px Poppins'; c.fillText('SIGILOSO', 0, 14); c.restore(); });
 const papeis = new Map<string, THREE.MeshStandardMaterial>(), papel = (tit: string, sub: string) => { let m = papeis.get(tit); if (!m) { m = new THREE.MeshStandardMaterial({map: papelTex(tit, sub), color: '#b4afa6', roughness: 0.95, side: THREE.DoubleSide}); papeis.set(tit, m); } return m; };
 /** maço de documentos deitado: cresce em +y a partir da borda que a mão segura, com a face para +z */
@@ -25,6 +26,7 @@ export class Sala {
   g = new THREE.Group(); provas = new THREE.Group(); fogo = new Fogo(0.2); verm = new THREE.PointLight('#ff1526', 0, 16, 1.5); azul = new THREE.PointLight('#1f55ff', 0, 16, 1.5); private monta = new THREE.PointLight('#7fb2ff', 1.1, 4, 1.8);
   constructor() {
     const g = this.g, chao = foto('taco', {cor: '#5e4336', r: 0.62, env: 2, gira: true}), par = foto('reboco', {cor: '#3a4160', rel: 0.8}), ferro = mat('#11131a', {r: 0.45, m: 0.6}), mad = foto('jacaranda', {cor: '#8f7466', r: 0.75}); g.add(malha(caixa(9, 0.1, 8), chao, [0, -0.05, 0.6]), malha(caixa(9, 0.1, 8), mat('#12141d', {r: 0.95}), [0, 3.15, 0.6]), malha(caixa(0.12, 3.2, 8), par, [-4.3, 1.55, 0.6]), malha(caixa(0.12, 3.2, 8), par, [4.3, 1.55, 0.6]));
+    g.add(equipaSala());
     // janela de ponta a ponta
     g.add(malha(caixa(8.6, 0.42, 0.16), par, [0, 0.21, -3]), malha(caixa(8.6, 0.3, 0.16), par, [0, 2.98, -3])); for (let i = -3; i <= 3; i++) g.add(malha(caixa(0.055, 2.5, 0.1), ferro, [i * 1.42, 1.63, -3])); g.add(malha(caixa(8.6, 0.04, 0.08), ferro, [0, 2.15, -3]));
     for (const [x0, n] of [[-3.55, 24], [3.55, 30]] as [number, number][]) for (let i = 0; i < n; i++) g.add(malha(caixa(1.34, 0.006, 0.05), mat('#4a5064', {r: 0.6}), [x0, 2.8 - i * 0.052, -2.86], [0.55, 0, 0]));
