@@ -10,6 +10,7 @@ def acha(*n):
         f = glob.glob(f'/usr/share/fonts/**/{x}*.[ot]tf', recursive=True)
         if f: return sorted(f)[0]
     raise SystemExit('fonte: ' + str(n))
+TINTA = .56
 BOLD, SEMI = acha('Montserrat-Bold', 'Montserrat'), acha('Montserrat-SemiBold', 'Montserrat'); _f = {}
 def fo(p, t): return _f.setdefault((p, t), ImageFont.truetype(p, t))
 reg = np.array(Image.open(f'{D}/regioes.png').convert('L')).astype(int) // 7; H, W = reg.shape; RL = {k: np.array(Image.open(f'{D}/relevo_{k}.png').convert('RGB')).astype(np.float32) for k in set(IND)}
@@ -41,27 +42,27 @@ def linha(k):
 def mapa(k, t):
     a, L, fim = linha(k); dono = a[:]; mix = np.zeros((35, 4), np.float32); puls = np.zeros(35, np.float32)
     for c in range(35):
-        if a[c]: mix[c] = (*COR[a[c]], .40)
+        if a[c]: mix[c] = (*COR[a[c]], TINTA)
     rl = RL[IND[max(0, k - 1)]]; u = sv(t / .9); rl = rl * (1 - u) + RL[IND[k]] * u; var = np.zeros((H, W), np.float32); lim = {}
     for t0, d, c, de, pa, tp in L:
         p = (t - t0) / d
         if p <= 0: continue
-        al = np.array((*(COR[pa] if pa else (40, 40, 44)), .40 if pa else .0), np.float32)
+        al = np.array((*(COR[pa] if pa else (40, 40, 44)), TINTA if pa else .0), np.float32)
         if tp == 'conv' and p < 1: lim[c] = (p, al)                         # varre de um lado ao outro
         else: q = sv(p); mix[c] = mix[c] * (1 - q) + al * q if de else np.array((*al[:3], al[3] * q))
         if p >= .5: dono[c] = pa
         puls[c] = max(puls[c], max(0, 1 - p / 1.6) if p > 0 else 0)
     cam = mix[reg]
     for c, (p, al) in lim.items(): m = (reg == c) & (xx < CEN[c][0] - 115 + 230 * p); cam[m] = al
-    f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; im = rl * (1 - f) + (cam[..., :3] * (.35 + .95 * lum)) * f; im += (puls[reg][..., None]) * 46
+    f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; med = np.bincount(reg.ravel(), lum.ravel(), 35)[reg][..., None] / np.bincount(reg.ravel(), minlength=35)[reg][..., None]; im = rl * (1 - f) + (cam[..., :3] * np.clip(.62 + 1.1 * (lum - med), .30, 1.15)) * f; im += (puls[reg][..., None]) * 46
     dn = np.array([Q.index(x) + 1 if x else 0 for x in dono])[reg]; fr = ((dn != np.roll(dn, 2, 0)) | (dn != np.roll(dn, 2, 1))) & (yy > 2) & (xx > 2); fr = macia(grossa(fr, 1), 1.); im = im * (1 - DIV * .38) + np.array((255, 246, 226)) * DIV * .38; im = im * (1 - fr * .9) + np.array((255, 250, 238)) * fr * .9
     q = Image.new('RGBA', (1920, 1080), FUNDO + (255,)); mk = Image.new('L', (W, H)); ImageDraw.Draw(mk).rounded_rectangle((0, 0, W - 1, H - 1), 22, 255); q.paste(Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)), (80, 90), mk); d = ImageDraw.Draw(q)
     for c in range(35):
         if dono[c]: poe(q, sil(dono[c], 62, (255, 255, 255)), 80 + CEN[c][0], 90 + CEN[c][1])
     x = 1392; d.text((x, 78), f'ANO {G[k]["ano"]}', font=fo(BOLD, 92), fill=TXT); n = {z: dono.count(z) for z in Q}; topo = max(n.values())
     for m, z in enumerate(Q):
-        y = 226 + m * 208; d.rounded_rectangle((x, y, 1840, y + 186), 20, fill=(24, 35, 44), outline=COR[z] if n[z] == topo and topo else (44, 58, 68), width=5 if n[z] == topo and topo else 2); poe(q, sil(z, 104, COR[z]), x + 78, y + 93, False); d.text((x + 150, y + 26), NOME[z], font=fo(BOLD, 34), fill=TXT); nv = G[k]['povo'][z]['nivel'] if t > fim - 1.6 or not k else G[k - 1]['povo'][z]['nivel']; d.text((x + 150, y + 74), nv.upper(), font=fo(SEMI, 32), fill=COR[z]); d.text((1816, y + 93), str(n[z]), font=fo(BOLD, 100), fill=TXT, anchor='rm')
-        g = {None: '', True: 'DEUSA FICOU', False: 'DEUSA SUMIU'}[G[k]['povo'][z]['ficou']]; d.text((x + 150, y + 122), g, font=fo(SEMI, 27), fill=CZ)
+        y = 226 + m * 208; d.rounded_rectangle((x, y, 1840, y + 186), 20, fill=(24, 35, 44), outline=COR[z] if n[z] == topo and topo else (44, 58, 68), width=5 if n[z] == topo and topo else 2); poe(q, sil(z, 92, COR[z]), x + 66, y + 93, False); d.text((x + 128, y + 20), NOME[z], font=fo(BOLD, 34), fill=TXT); nv = G[k]['povo'][z]['nivel'] if t > fim - 1.6 or not k else G[k - 1]['povo'][z]['nivel']; d.text((x + 128, y + 72), nv.upper(), font=fo(SEMI, 32), fill=COR[z]); d.text((1822, y + 118), str(n[z]), font=fo(BOLD, 84), fill=TXT, anchor='rm')
+        g = {None: '', True: 'DEUSA FICOU', False: 'DEUSA SUMIU'}[G[k]['povo'][z]['ficou']]; d.text((x + 128, y + 122), g, font=fo(SEMI, 26), fill=CZ)
     lv = 35 - sum(n.values()); d.text((x, 872), 'TERRA LIVRE', font=fo(SEMI, 36), fill=CZ); d.text((1840, 894), str(lv), font=fo(BOLD, 84), fill=TXT if lv else (255, 120, 96), anchor='rm')
     d.rounded_rectangle((x, 948, 1840, 972), 12, fill=(36, 48, 57)); px = x
     for z in Q:
@@ -84,11 +85,12 @@ def balanca(za, zb, k, t, chance=None):
     d.text((960, 62), 'A CONTA DE CONVERTER', font=fo(BOLD, 50), fill=TXT, anchor='mt'); r = math.radians(ang); P = {za: (cx - 520 * math.cos(r), cy - 520 * math.sin(r)), zb: (cx + 520 * math.cos(r), cy + 520 * math.sin(r))}
     d.polygon([(cx, cy + 4), (cx - 74, cy + 150), (cx + 74, cy + 150)], fill=(60, 76, 88)); d.line((*P[za], *P[zb]), fill=(190, 200, 206), width=16); d.ellipse((cx - 20, cy - 20, cx + 20, cy + 20), fill=TXT)
     for z in V:
-        px, py = P[z]; un, it = V[z]; py -= 14; d.rounded_rectangle((px - 330, py - 6, px + 330, py + 12), 9, fill=(190, 200, 206)); h = 38
+        px, py = P[z]; un, it = V[z]; d.line((px, py, px, py - 44), fill=(190, 200, 206), width=16); d.ellipse((px - 13, py - 13, px + 13, py + 13), fill=TXT); py -= 52; d.rounded_rectangle((px - 330, py - 6, px + 330, py + 12), 9, fill=(190, 200, 206)); h = 34
         for lado, (v, nome, ap, cz) in enumerate(((un, 'UNIÃO', a1, 1.), (it * (1 - .5 * a3), 'INTELIGÊNCIA' if a3 < .5 else 'METADE DA INTELIGÊNCIA', a2, .62))):
             bx = px - 235 + lado * 250; c = tuple(int(x * cz + 20 * (1 - cz)) for x in COR[z])
             for s in range(math.ceil(v * ap - .01)): ch = min(1, v * ap - s); y1 = py - 10 - s * h; d.rounded_rectangle((bx, y1 - (h - 5) * ch, bx + 220, y1), 6, fill=c)
-            if ap > .1: d.text((bx + 110, py - 22 - v * ap * h), nome if len(nome) < 13 else 'METADE DA', font=fo(BOLD, 26), fill=TXT, anchor='ms' if len(nome) < 13 else 'mb'); len(nome) > 12 and d.text((bx + 110, py - 22 - v * ap * h + 4), 'INTELIGÊNCIA', font=fo(BOLD, 26), fill=TXT, anchor='mm')
+            if ap > .1:
+                for j, pal in enumerate(reversed(nome.replace(' DA ', ' DA|').split('|'))): d.text((bx + 110, py - 24 - v * ap * h - j * 32), pal, font=fo(BOLD, 28), fill=TXT, anchor='ms')
         poe(q, sil(z, 120, COR[z]), px, 180, False); d.text((px, 250), NOME[z], font=fo(BOLD, 36), fill=TXT, anchor='mt'); s = f'{peso[z]:.1f}'.replace('.0', '').replace('.', ','); d.text((px, 1012), s, font=fo(BOLD, 96), fill=COR[z], anchor='mm')
     if t > 5.4: d.text((960, 1012), 'mais um dado de 1 a 6' if not chance else f'chance de {chance}%', font=fo(SEMI, 38), fill=CZ if not chance else TXT, anchor='mm')
     return q.convert('RGB')
