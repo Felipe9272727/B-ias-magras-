@@ -22,7 +22,7 @@ export const Prancha: React.FC<{itens: Item[]}> = ({itens}) => {
         return (_t, q) => {
           const i = itens[Math.min(q, itens.length - 1)], t = i.t ?? 3 + q * 0.7, ids = i.ids ?? [...IDS], mar = i.mar ?? []; p.ilumina({...LUZ_CASA, hora: i.hora ?? 3}, t); c.g.visible = !i.sem; c.aplica(t, {hora: i.hora ?? 3, festa: 0.5}); cx.clear(); for (const id of IDS) B[id].raiz.visible = false;
           const poe = (id: string, po: Partial<Pose>) => { B[id].raiz.visible = true; B[id].aplica({...POSE0, rosto: CARAS[i.cara ?? 'feliz'], giro: i.giro ?? 0, ...(i.mao ? {md: i.mao} : {}), ...po}, t); };
-          if (i.peca === 'coisa') { const F = (COISAS as unknown as Record<string, () => import('three').Object3D>)[i.coisa ?? '']; if (F) cx.add(noLugar(F(), [0, 0, 0], [0, i.giro ?? 0, 0])); }
+          if (i.peca === 'coisa') { const F = (COISAS as unknown as {OBJ?: Record<string, () => import('three').Object3D>}).OBJ?.[i.coisa ?? ''] ?? (COISAS as unknown as Record<string, (id?: string) => import('three').Object3D>)[i.coisa ?? '']; if (F) cx.add(noLugar(F(), [0, 0, 0], [0, i.giro ?? 0, 0])); }
           else if (i.peca === 'fila') ids.forEach((id, k) => poe(id, {x: (k - (ids.length - 1) / 2) * 0.86}));
           else if (i.peca === 'geral') { const r = ids.filter((id) => !mar.includes(id)); r.forEach((id, k) => { const l = naRoda(k, r.length); poe(id, {x: l.p[0], y: l.p[1], z: l.p[2], giro: l.giro}); }); mar.forEach((id, k) => { const l = noMar(k); poe(id, {x: l.p[0], y: l.p[1], z: l.p[2], giro: l.giro, me: [0.4, 0.5, 0.15], md: [-0.4, 0.5, 0.15]}); }); }
           else ids.slice(0, 1).forEach((id) => poe(id, {}));
