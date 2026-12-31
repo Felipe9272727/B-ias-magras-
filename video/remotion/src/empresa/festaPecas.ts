@@ -1580,6 +1580,7 @@ export function mesaFesta(): THREE.Group {
 
   const linho = padrao(0.91);
   linho.map = texturaLinho();
+  linho.color.multiplyScalar(0.36);
 
   const inox = padrao(0.285, 0.73);
   inox.envMapIntensity = 1.05;

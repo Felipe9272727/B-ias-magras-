@@ -596,7 +596,7 @@ export class Fogos {
 
     const capacidade = quantidade * MAX_PARTES;
 
-    this.periodo = Math.max(VIDA, quantidade * 0.317);
+    this.periodo = Math.max(VIDA, quantidade * 0.19);
 
     this.ciclos = Array.from(
       { length: MAX_FOGOS },
