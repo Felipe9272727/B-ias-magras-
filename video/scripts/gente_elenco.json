@@ -1,565 +1,675 @@
 {
 "avatares": [
 {
-"id": "opus",
-"pasta": "Professions/Business_Female_01",
-"lado": 1536
-},
-{
-"id": "astra",
-"pasta": "Professions/Business_Female_04",
-"lado": 1536
-},
-{
-"id": "neon",
-"pasta": "Professions/Business_Female_02",
-"lado": 1536
-},
-{
-"id": "vendedora",
-"pasta": "Adults/Female_Adult_01",
-"lado": 1536
-},
-{
-"id": "primeira",
-"pasta": "Professions/Chef_Female_01",
+"id": "female_adult_03",
+"pasta": "Adults/Female_Adult_03",
 "lado": 1024
 },
 {
-"id": "func1",
-"pasta": "Professions/Business_Male_06",
+"id": "female_adult_04",
+"pasta": "Adults/Female_Adult_04",
 "lado": 1024
 },
 {
-"id": "func2",
-"pasta": "Adults/Male_Adult_08",
+"id": "female_adult_05",
+"pasta": "Adults/Female_Adult_05",
 "lado": 1024
 },
 {
-"id": "func3",
-"pasta": "Adults/Female_Adult_17",
+"id": "female_adult_06",
+"pasta": "Adults/Female_Adult_06",
 "lado": 1024
 },
 {
-"id": "func4",
-"pasta": "Adults/Male_Adult_09",
+"id": "female_adult_07",
+"pasta": "Adults/Female_Adult_07",
 "lado": 1024
 },
 {
-"id": "func5",
-"pasta": "Adults/Male_Adult_12",
+"id": "female_adult_10",
+"pasta": "Adults/Female_Adult_10",
 "lado": 1024
 },
 {
-"id": "func6",
-"pasta": "Adults/Female_Adult_08",
+"id": "female_adult_12",
+"pasta": "Adults/Female_Adult_12",
 "lado": 1024
 },
 {
-"id": "fiscal",
-"pasta": "Professions/Business_Male_07",
+"id": "female_adult_16",
+"pasta": "Adults/Female_Adult_16",
 "lado": 1024
 },
 {
-"id": "investidor",
-"pasta": "Adults/Male_Adult_03",
+"id": "female_party_01",
+"pasta": "Adults/Female_Party_01",
 "lado": 1024
 },
 {
-"id": "politico",
-"pasta": "Professions/Business_Male_02",
+"id": "female_party_02",
+"pasta": "Adults/Female_Party_02",
 "lado": 1024
 },
 {
-"id": "vendedor",
-"pasta": "Professions/Business_Male_04",
+"id": "male_adult_02",
+"pasta": "Adults/Male_Adult_02",
 "lado": 1024
 },
 {
-"id": "pf1",
-"pasta": "Professions/Police_Male_06",
+"id": "male_adult_06",
+"pasta": "Adults/Male_Adult_06",
 "lado": 1024
 },
 {
-"id": "pf2",
-"pasta": "Professions/Police_Male_07",
+"id": "male_adult_07",
+"pasta": "Adults/Male_Adult_07",
 "lado": 1024
 },
 {
-"id": "pf3",
-"pasta": "Professions/Police_Male_02",
+"id": "male_adult_10",
+"pasta": "Adults/Male_Adult_10",
 "lado": 1024
 },
 {
-"id": "cli1",
-"pasta": "Adults/Female_Adult_02",
-"lado": 768
-},
-{
-"id": "cli2",
-"pasta": "Adults/Male_Adult_01",
-"lado": 768
-},
-{
-"id": "cli3",
-"pasta": "Adults/Male_Adult_13",
-"lado": 768
-},
-{
-"id": "cli4",
-"pasta": "Adults/Female_Adult_14",
-"lado": 768
-},
-{
-"id": "cli5",
-"pasta": "Adults/Male_Adult_05",
-"lado": 768
-},
-{
-"id": "cli6",
-"pasta": "Adults/Female_Adult_15",
-"lado": 768
-},
-{
-"id": "cli7",
-"pasta": "Adults/Male_Adult_04",
-"lado": 768
-},
-{
-"id": "espiao",
-"pasta": "Adults/Male_Adult_18",
+"id": "male_adult_11",
+"pasta": "Adults/Male_Adult_11",
 "lado": 1024
 },
 {
-"id": "espiao2",
-"pasta": "Adults/Male_Adult_17",
+"id": "male_adult_14",
+"pasta": "Adults/Male_Adult_14",
+"lado": 1024
+},
+{
+"id": "male_adult_15",
+"pasta": "Adults/Male_Adult_15",
+"lado": 1024
+},
+{
+"id": "male_adult_16",
+"pasta": "Adults/Male_Adult_16",
+"lado": 1024
+},
+{
+"id": "male_adult_19",
+"pasta": "Adults/Male_Adult_19",
+"lado": 1024
+},
+{
+"id": "male_adult_20",
+"pasta": "Adults/Male_Adult_20",
+"lado": 1024
+},
+{
+"id": "male_adult_21",
+"pasta": "Adults/Male_Adult_21",
 "lado": 1024
 }
 ],
 "gestos": [
 {
-"id": "f_parada1",
-"arq": "all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+"id": "f_dancing_cool",
+"arq": "all_animations_max_motextr_static/f_dancing_cool.max.fbx",
 "ate": 9
 },
 {
-"id": "f_parada2",
-"arq": "all_animations_max_motextr_static/f_idle_neutral_03.max.fbx",
+"id": "f_dancing_neutral",
+"arq": "all_animations_max_motextr_static/f_dancing_neutral.max.fbx",
 "ate": 9
 },
 {
-"id": "f_parada3",
-"arq": "all_animations_max_motextr_static/f_idle_neutral_05.max.fbx",
+"id": "f_dancing_silly",
+"arq": "all_animations_max_motextr_static/f_dancing_silly.max.fbx",
 "ate": 9
 },
 {
-"id": "m_parada1",
-"arq": "all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+"id": "f_dancing_aggressive",
+"arq": "all_animations_max_motextr_static/f_dancing_aggressive.max.fbx",
 "ate": 9
 },
 {
-"id": "m_parada2",
-"arq": "all_animations_max_motextr_static/m_idle_neutral_03.max.fbx",
-"ate": 9
-},
-{
-"id": "m_parada3",
-"arq": "all_animations_max_motextr_static/m_idle_neutral_05.max.fbx",
-"ate": 9
-},
-{
-"id": "f_nervosa",
-"arq": "all_animations_max_motextr_static/f_idle_nervous_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_nervoso",
-"arq": "all_animations_max_motextr_static/m_idle_nervous_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_brava",
-"arq": "all_animations_max_motextr_static/f_idle_angry_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_bravo",
-"arq": "all_animations_max_motextr_static/m_idle_angry_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_espera",
-"arq": "all_animations_max_motextr_static/f_idle_waiting_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_espera",
-"arq": "all_animations_max_motextr_static/m_idle_waiting_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_olha",
-"arq": "all_animations_max_motextr_static/f_idle_look_around_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_olha",
-"arq": "all_animations_max_motextr_static/m_idle_look_around_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_fala1",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_neutral_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_fala2",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_neutral_02.max.fbx",
-"ate": 9
-},
-{
-"id": "f_firme",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_self-assured_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_firme2",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_self-assured_02.max.fbx",
-"ate": 9
-},
-{
-"id": "f_fria",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_cool.max.fbx",
-"ate": 9
-},
-{
-"id": "f_brabafala",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_angry_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_triste",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_sad_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_empolga",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_excited_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_tensa",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_nervous_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_relax",
-"arq": "all_animations_max_motextr_static/f_gestic_talk_relaxed_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_fala1",
-"arq": "all_animations_max_motextr_static/m_gestic_talk_neutral_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_fala2",
-"arq": "all_animations_max_motextr_static/m_gestic_talk_relaxed_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_fria",
-"arq": "all_animations_max_motextr_static/m_gestic_talk_cool.max.fbx",
-"ate": 9
-},
-{
-"id": "m_empolga",
-"arq": "all_animations_max_motextr_static/m_gestic_talk_excited_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_triste",
-"arq": "all_animations_max_motextr_static/m_gestic_talk_sad_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_ouve",
-"arq": "all_animations_max_motextr_static/f_gestic_listen_neutral_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_ouve",
-"arq": "all_animations_max_motextr_static/m_gestic_listen_neutral_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_nega",
-"arq": "all_animations_max_motextr_static/f_gestic_listen_deny_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_nega2",
-"arq": "all_animations_max_motextr_static/f_gestic_listen_deny_03.max.fbx",
-"ate": 9
-},
-{
-"id": "m_nega",
-"arq": "all_animations_max_motextr_static/m_gestic_listen_deny_02.max.fbx",
-"ate": 9
-},
-{
-"id": "f_aceita",
-"arq": "all_animations_max_motextr_static/f_gestic_listen_accept_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_aceita",
-"arq": "all_animations_max_motextr_static/m_gestic_listen_accept_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_ouvetriste",
-"arq": "all_animations_max_motextr_static/f_gestic_listen_sad_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_ouvetriste",
-"arq": "all_animations_max_motextr_static/m_gestic_listen_sad_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_ouvebravo",
-"arq": "all_animations_max_motextr_static/m_gestic_listen_angry_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_pensa",
-"arq": "all_animations_max_motextr_static/f_gestic_thoughtful_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_pensa",
-"arq": "all_animations_max_motextr_static/m_gestic_thoughtful_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_ombros",
-"arq": "all_animations_max_motextr_static/f_gestic_shrug_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_ombros",
-"arq": "all_animations_max_motextr_static/m_gestic_shrug_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_ri",
-"arq": "all_animations_max_motextr_static/f_gestic_laugh_loud.max.fbx",
-"ate": 9
-},
-{
-"id": "m_ri",
-"arq": "all_animations_max_motextr_static/m_gestic_laugh_loud.max.fbx",
-"ate": 9
-},
-{
-"id": "f_ribaixo",
-"arq": "all_animations_max_motextr_static/f_gestic_laugh_low.max.fbx",
-"ate": 9
-},
-{
-"id": "f_comemora",
+"id": "f_cheer_01",
 "arq": "all_animations_max_motextr_static/f_cheer_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_comemora2",
-"arq": "all_animations_max_motextr_static/f_cheer_03.max.fbx",
+"id": "f_cheer_02",
+"arq": "all_animations_max_motextr_static/f_cheer_02.max.fbx",
 "ate": 9
 },
 {
-"id": "m_comemora",
-"arq": "all_animations_max_motextr_static/m_cheer_01.max.fbx",
+"id": "f_cheer_04",
+"arq": "all_animations_max_motextr_static/f_cheer_04.max.fbx",
 "ate": 9
 },
 {
-"id": "m_comemora2",
-"arq": "all_animations_max_motextr_static/m_cheer_03.max.fbx",
-"ate": 9
-},
-{
-"id": "f_aplaude",
+"id": "f_claphands_01",
 "arq": "all_animations_max_motextr_static/f_claphands_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_aplaude",
-"arq": "all_animations_max_motextr_static/m_claphands_01.max.fbx",
+"id": "f_gestic_laugh_extreme",
+"arq": "all_animations_max_motextr_static/f_gestic_laugh_extreme.max.fbx",
 "ate": 9
 },
 {
-"id": "m_aplaude2",
-"arq": "all_animations_max_motextr_static/m_claphands_02.max.fbx",
+"id": "f_gestic_laugh_loud",
+"arq": "all_animations_max_motextr_static/f_gestic_laugh_loud.max.fbx",
 "ate": 9
 },
 {
-"id": "f_papel",
-"arq": "all_animations_max_motextr_static/f_documents_check.max.fbx",
+"id": "f_gestic_talk_angry_01",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_angry_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_pasta",
-"arq": "all_animations_max_motextr_static/f_documentfile_idle.max.fbx",
+"id": "f_gestic_talk_angry_02",
+"arq": "all_animations_max_motextr_xyz/f_gestic_talk_angry_02.max.fbx",
 "ate": 9
 },
 {
-"id": "m_anota",
-"arq": "all_animations_max_motextr_static/m_documents_note.max.fbx",
+"id": "f_gestic_talk_excited_01",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_excited_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_papel",
-"arq": "all_animations_max_motextr_static/m_documents_idle.max.fbx",
+"id": "f_gestic_talk_excited_02",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_excited_02.max.fbx",
 "ate": 9
 },
 {
-"id": "f_msg",
-"arq": "all_animations_max_motextr_static/f_cell_phone_textmessage.max.fbx",
+"id": "f_gestic_talk_nervous_01",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_nervous_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_msg",
-"arq": "all_animations_max_motextr_static/m_cell_phone_textmessage.max.fbx",
+"id": "f_gestic_talk_cool",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_cool.max.fbx",
 "ate": 9
 },
 {
-"id": "m_liga",
-"arq": "all_animations_max_motextr_static/m_cell_phone_talk_01.max.fbx",
+"id": "f_gestic_talk_neutral_01",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_neutral_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_bate",
-"arq": "all_animations_max_motextr_static/m_knock_door.max.fbx",
+"id": "f_gestic_talk_neutral_03",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_neutral_03.max.fbx",
 "ate": 9
 },
 {
-"id": "m_escuta",
-"arq": "all_animations_max_motextr_static/m_listen_door.max.fbx",
+"id": "f_gestic_talk_relaxed_01",
+"arq": "all_animations_max_motextr_static/f_gestic_talk_relaxed_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_trabalha",
-"arq": "all_animations_max_motextr_static/f_work_mid.max.fbx",
+"id": "f_gestic_shrug_01",
+"arq": "all_animations_max_motextr_static/f_gestic_shrug_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_trabalha",
-"arq": "all_animations_max_motextr_static/m_work_mid.max.fbx",
+"id": "f_gestic_thoughtful_01",
+"arq": "all_animations_max_motextr_static/f_gestic_thoughtful_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_mesa",
-"arq": "all_animations_max_motextr_static/f_work_table.max.fbx",
+"id": "f_gestic_listen_angry_01",
+"arq": "all_animations_max_motextr_static/f_gestic_listen_angry_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_mesa",
-"arq": "all_animations_max_motextr_static/m_work_table.max.fbx",
+"id": "f_gestic_listen_deny_01",
+"arq": "all_animations_max_motextr_static/f_gestic_listen_deny_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_senta",
-"arq": "all_animations_max_motextr_static/f_sit_table_idle_neutral_01.max.fbx",
+"id": "f_gestic_listen_deny_03",
+"arq": "all_animations_max_motextr_static/f_gestic_listen_deny_03.max.fbx",
 "ate": 9
 },
 {
-"id": "f_sentapensa",
-"arq": "all_animations_max_motextr_static/f_sit_table_gestic_thoughtful.max.fbx",
+"id": "f_gestic_listen_nervous_01",
+"arq": "all_animations_max_motextr_static/f_gestic_listen_nervous_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_foto",
-"arq": "all_animations_max_motextr_static/m_take_picture.max.fbx",
+"id": "f_gestic_listen_accept_02",
+"arq": "all_animations_max_motextr_static/f_gestic_listen_accept_02.max.fbx",
 "ate": 9
 },
 {
-"id": "f_foto",
-"arq": "all_animations_max_motextr_static/f_take_picture.max.fbx",
+"id": "f_gestic_listen_neutral_01",
+"arq": "all_animations_max_motextr_static/f_gestic_listen_neutral_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_acena",
-"arq": "all_animations_max_motextr_static/f_wave_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_acena",
-"arq": "all_animations_max_motextr_static/m_wave_01.max.fbx",
-"ate": 9
-},
-{
-"id": "m_apresenta",
-"arq": "all_animations_max_motextr_static/m_gestic_presentation_left_01.max.fbx",
-"ate": 9
-},
-{
-"id": "f_apresenta",
+"id": "f_gestic_presentation_left_01",
 "arq": "all_animations_max_motextr_static/f_gestic_presentation_left_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_rosto",
-"arq": "all_animations_max_motextr_static/m_idle_touch_face_01.max.fbx",
+"id": "f_gestic_presentation_right_01",
+"arq": "all_animations_max_motextr_static/f_gestic_presentation_right_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_anda",
+"id": "f_drink_idle",
+"arq": "all_animations_max_motextr_static/f_drink_idle.max.fbx",
+"ate": 9
+},
+{
+"id": "f_drink_drinking",
+"arq": "all_animations_max_motextr_static/f_drink_drinking.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_nervous_01",
+"arq": "all_animations_max_motextr_static/f_idle_nervous_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_nervous_02",
+"arq": "all_animations_max_motextr_static/f_idle_nervous_02.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_look_around_01",
+"arq": "all_animations_max_motextr_static/f_idle_look_around_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_angry_01",
+"arq": "all_animations_max_motextr_static/f_idle_angry_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_neutral_01",
+"arq": "all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_neutral_03",
+"arq": "all_animations_max_motextr_static/f_idle_neutral_03.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_breathe_01",
+"arq": "all_animations_max_motextr_static/f_idle_breathe_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_idle_drunk_01",
+"arq": "all_animations_max_motextr_static/f_idle_drunk_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_wave_01",
+"arq": "all_animations_max_motextr_static/f_wave_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_wave_02",
+"arq": "all_animations_max_motextr_static/f_wave_02.max.fbx",
+"ate": 9
+},
+{
+"id": "f_cell_phone_textmessage",
+"arq": "all_animations_max_motextr_static/f_cell_phone_textmessage.max.fbx",
+"ate": 9
+},
+{
+"id": "f_crouch_in",
+"arq": "all_animations_max_motextr_static/f_crouch_in.max.fbx",
+"ate": 9
+},
+{
+"id": "f_crouch_idle",
+"arq": "all_animations_max_motextr_static/f_crouch_idle.max.fbx",
+"ate": 9
+},
+{
+"id": "f_crouch_out",
+"arq": "all_animations_max_motextr_static/f_crouch_out.max.fbx",
+"ate": 9
+},
+{
+"id": "f_walk_cool_01",
+"arq": "all_animations_max_motextr_xy/f_walk_cool_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_walk_neutral_01",
 "arq": "all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_andarapida",
+"id": "f_walk_fast_01",
 "arq": "all_animations_max_motextr_xy/f_walk_fast_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_andafirme",
-"arq": "all_animations_max_motextr_xy/f_walk_self-assured.max.fbx",
+"id": "f_walk_funny_01",
+"arq": "all_animations_max_motextr_xy/f_walk_funny_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_andatriste",
+"id": "f_walk_slow_01",
 "arq": "all_animations_max_motextr_xy/f_walk_slow_01.max.fbx",
 "ate": 9
 },
 {
-"id": "f_corre",
+"id": "f_walk_drunk",
+"arq": "all_animations_max_motextr_xy/f_walk_drunk.max.fbx",
+"ate": 9
+},
+{
+"id": "f_run_funny_01",
+"arq": "all_animations_max_motextr_xy/f_run_funny_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_run_funny_02",
+"arq": "all_animations_max_motextr_xy/f_run_funny_02.max.fbx",
+"ate": 9
+},
+{
+"id": "f_run_neutral_01",
 "arq": "all_animations_max_motextr_xy/f_run_neutral_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_anda",
+"id": "f_run_fast_01",
+"arq": "all_animations_max_motextr_xy/f_run_fast_01.max.fbx",
+"ate": 9
+},
+{
+"id": "f_turn_left_180",
+"arq": "all_animations_max_motextr_xyz/f_turn_left_180.max.fbx",
+"ate": 9
+},
+{
+"id": "f_turn_right_180",
+"arq": "all_animations_max_motextr_xyz/f_turn_right_180.max.fbx",
+"ate": 9
+},
+{
+"id": "m_dancing_cool",
+"arq": "all_animations_max_motextr_static/m_dancing_cool.max.fbx",
+"ate": 9
+},
+{
+"id": "m_dancing_neutral",
+"arq": "all_animations_max_motextr_static/m_dancing_neutral.max.fbx",
+"ate": 9
+},
+{
+"id": "m_dancing_silly",
+"arq": "all_animations_max_motextr_static/m_dancing_silly.max.fbx",
+"ate": 9
+},
+{
+"id": "m_dancing_aggressive",
+"arq": "all_animations_max_motextr_static/m_dancing_aggressive.max.fbx",
+"ate": 9
+},
+{
+"id": "m_cheer_01",
+"arq": "all_animations_max_motextr_static/m_cheer_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_cheer_02",
+"arq": "all_animations_max_motextr_xy/m_cheer_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_cheer_04",
+"arq": "all_animations_max_motextr_static/m_cheer_04.max.fbx",
+"ate": 9
+},
+{
+"id": "m_claphands_01",
+"arq": "all_animations_max_motextr_static/m_claphands_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_laugh_extreme",
+"arq": "all_animations_max_motextr_static/m_gestic_laugh_extreme.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_laugh_loud",
+"arq": "all_animations_max_motextr_static/m_gestic_laugh_loud.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_angry_01",
+"arq": "all_animations_max_motextr_xyz/m_gestic_talk_angry_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_angry_02",
+"arq": "all_animations_max_motextr_xyz/m_gestic_talk_angry_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_excited_01",
+"arq": "all_animations_max_motextr_static/m_gestic_talk_excited_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_excited_02",
+"arq": "all_animations_max_motextr_xyz/m_gestic_talk_excited_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_nervous_01",
+"arq": "all_animations_max_motextr_static/m_gestic_talk_nervous_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_cool",
+"arq": "all_animations_max_motextr_static/m_gestic_talk_cool.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_neutral_01",
+"arq": "all_animations_max_motextr_static/m_gestic_talk_neutral_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_neutral_03",
+"arq": "all_animations_max_motextr_static/m_gestic_talk_neutral_03.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_talk_relaxed_01",
+"arq": "all_animations_max_motextr_static/m_gestic_talk_relaxed_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_shrug_01",
+"arq": "all_animations_max_motextr_static/m_gestic_shrug_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_thoughtful_01",
+"arq": "all_animations_max_motextr_static/m_gestic_thoughtful_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_listen_angry_01",
+"arq": "all_animations_max_motextr_static/m_gestic_listen_angry_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_listen_deny_01",
+"arq": "all_animations_max_motextr_static/m_gestic_listen_deny_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_listen_deny_03",
+"arq": "all_animations_max_motextr_static/m_gestic_listen_deny_03.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_listen_nervous_01",
+"arq": "all_animations_max_motextr_static/m_gestic_listen_nervous_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_listen_accept_02",
+"arq": "all_animations_max_motextr_static/m_gestic_listen_accept_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_listen_neutral_01",
+"arq": "all_animations_max_motextr_static/m_gestic_listen_neutral_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_presentation_left_01",
+"arq": "all_animations_max_motextr_static/m_gestic_presentation_left_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_gestic_presentation_right_01",
+"arq": "all_animations_max_motextr_static/m_gestic_presentation_right_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_drink_idle",
+"arq": "all_animations_max_motextr_static/m_drink_idle.max.fbx",
+"ate": 9
+},
+{
+"id": "m_drink_drinking",
+"arq": "all_animations_max_motextr_static/m_drink_drinking.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_nervous_01",
+"arq": "all_animations_max_motextr_static/m_idle_nervous_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_nervous_02",
+"arq": "all_animations_max_motextr_static/m_idle_nervous_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_look_around_01",
+"arq": "all_animations_max_motextr_static/m_idle_look_around_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_angry_01",
+"arq": "all_animations_max_motextr_static/m_idle_angry_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_neutral_01",
+"arq": "all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_neutral_03",
+"arq": "all_animations_max_motextr_static/m_idle_neutral_03.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_breathe_01",
+"arq": "all_animations_max_motextr_static/m_idle_breathe_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_idle_drunk_01",
+"arq": "all_animations_max_motextr_static/m_idle_drunk_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_wave_01",
+"arq": "all_animations_max_motextr_static/m_wave_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_wave_02",
+"arq": "all_animations_max_motextr_static/m_wave_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_cell_phone_textmessage",
+"arq": "all_animations_max_motextr_static/m_cell_phone_textmessage.max.fbx",
+"ate": 9
+},
+{
+"id": "m_crouch_in",
+"arq": "all_animations_max_motextr_xy/m_crouch_in.max.fbx",
+"ate": 9
+},
+{
+"id": "m_crouch_idle",
+"arq": "all_animations_max_motextr_static/m_crouch_idle.max.fbx",
+"ate": 9
+},
+{
+"id": "m_crouch_out",
+"arq": "all_animations_max_motextr_xy/m_crouch_out.max.fbx",
+"ate": 9
+},
+{
+"id": "m_walk_cool_01",
+"arq": "all_animations_max_motextr_xy/m_walk_cool_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_walk_neutral_01",
 "arq": "all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_anda2",
-"arq": "all_animations_max_motextr_xy/m_walk_neutral_02.max.fbx",
-"ate": 9
-},
-{
-"id": "m_andarapido",
+"id": "m_walk_fast_01",
 "arq": "all_animations_max_motextr_xy/m_walk_fast_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_andatriste",
+"id": "m_walk_funny_01",
+"arq": "all_animations_max_motextr_xy/m_walk_funny_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_walk_slow_01",
 "arq": "all_animations_max_motextr_xy/m_walk_slow_01.max.fbx",
 "ate": 9
 },
 {
-"id": "m_corre",
+"id": "m_walk_drunk",
+"arq": "all_animations_max_motextr_xy/m_walk_drunk.max.fbx",
+"ate": 9
+},
+{
+"id": "m_run_funny_02",
+"arq": "all_animations_max_motextr_xy/m_run_funny_02.max.fbx",
+"ate": 9
+},
+{
+"id": "m_run_neutral_01",
 "arq": "all_animations_max_motextr_xy/m_run_neutral_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_run_fast_01",
+"arq": "all_animations_max_motextr_xy/m_run_fast_01.max.fbx",
+"ate": 9
+},
+{
+"id": "m_turn_left_180",
+"arq": "all_animations_max_motextr_xyz/m_turn_left_180.max.fbx",
+"ate": 9
+},
+{
+"id": "m_turn_right_180",
+"arq": "all_animations_max_motextr_xyz/m_turn_right_180.max.fbx",
 "ate": 9
 }
 ]
