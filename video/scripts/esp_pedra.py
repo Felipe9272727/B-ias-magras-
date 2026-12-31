@@ -2,7 +2,7 @@
 # 60 qps. O bicho doente fica no buraco, em primeiro plano; a familia larga a concha na pedra e vai embora.
 import bpy, sys, math, random
 from mathutils import Vector, noise
-P, S, Q, *_r = sys.argv[sys.argv.index('--') + 1:]; AM = int(_r[0]) if _r else 24; GIRO = float(_r[1]) if len(_r) > 1 else 4.8
+P, S, Q, *_r = sys.argv[sys.argv.index('--') + 1:]; AM = int(_r[0].split(':')[0]) if _r else 24; REB = int(_r[0].split(':')[1]) if _r and ':' in _r[0] else 4; GIRO = float(_r[1]) if len(_r) > 1 else 4.8
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; FPS = 60; sc.render.fps = FPS
 s01 = lambda x: max(0, min(1, x)); suave = lambda x: s01(x) ** 3 * (s01(x) * (s01(x) * 6 - 15) + 10); vai = lambda t, a, b: suave((t - a) / (b - a)); mix = lambda a, b, k: a + (b - a) * k
 # --- chao: areia com ondulacao, um buraco para o doente
@@ -172,7 +172,7 @@ def luz(q):
     '''o sol fica parado, menos no seculo que passa: ai ele da a volta varias vezes em cima da pedra'''
     az, el, b, ceu = AZ, EL, 1, .55
     if S4 <= q < S5:
-        w = 2 * math.pi * 4 * vai(q, S4 + 14, S5 - 14); al = math.sin(w + .42); az = AZ - w; el = max(.03, .9 * al); b = max(0, min(1, (al + .06) / .3)); ceu = .05 + .5 * b
+        w = 2 * math.pi * 2 * vai(q, S4 + 14, S5 - 14); al = math.sin(w + .42); az = AZ - w; el = max(.03, .9 * al); b = suave((al + .25) / .75); ceu = .16 + .39 * b
     v = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); sol.rotation_euler = v.to_track_quat('Z', 'Y').to_euler(); sol.data.energy = 4.6 * b; n.nodes['Background'].inputs['Strength'].default_value = ceu; mp.inputs['Rotation'].default_value = (0, 0, GIRO)
     k = vai(q, S6 + 45, S6 + 130); abre_.outputs[0].default_value = k * (1 + .06 * math.sin(q * .05)); fil.inputs['W'].default_value = q * .006; hal.hide_render = k <= 0
     
@@ -192,7 +192,7 @@ def camera(q):
     else:          # 3. o doente olha a comida que nao alcanca
         k = (q - 561) / (S4 - 561); p = Vector((mix(1.02, .92, k), mix(-1.3, -1.18, k), Z0 + mix(.3, .38, k))); a = Vector((mix(-.03, -.12, k), mix(0, .12, k), Z0 + .2)); f = mix((Vector((0, -.12, Z0 + .15)) - p).length, (Vector((CP.x, CP.y, zt)) - p).length, vai(q, 800, 880)); olha(q, p, a, 50, f, 1.0)
 # --- render
-r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; sc.cycles.samples = AM; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transmission_bounces = 1; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; r.use_persistent_data = True; r.use_motion_blur = False
+r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; sc.cycles.samples = AM; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = REB; sc.cycles.diffuse_bounces = min(2, REB); sc.cycles.glossy_bounces = min(2, REB); sc.cycles.transmission_bounces = 1; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; r.use_persistent_data = True; r.use_motion_blur = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -.1; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
 L = []
 for x in Q.split(','): a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1) if b else [int(a)]

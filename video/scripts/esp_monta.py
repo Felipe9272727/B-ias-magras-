@@ -18,13 +18,13 @@ def espaco(d, x, y, tx, f, cor, esp):
     for c in tx: d.text((x, y), c, font=f, fill=cor); x += d.textlength(c, font=f) + esp
 def placa(topo, frase, y, cor=(255, 255, 255), tam=74, corT=(150, 240, 215)):
     im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im)
-    if topo: espaco(d, W / 2, y, topo, ImageFont.truetype(SANS, 30), corT + (255,), 7); y += 62
+    if topo: espaco(d, W / 2, y, topo, ImageFont.truetype(SANS, 36), corT + (255,), 7); y += 62
     if frase:
         f = ImageFont.truetype(ITAL, tam)
         for l in quebra(d, frase, f, 1380): d.text((W / 2, y), l, font=f, fill=cor + (255,), anchor='ma'); y += tam * 1.14
-    a = im.split()[3]; som = Image.new('RGBA', (W, H)); g = a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, int(v * 1.5))); som.putalpha(g.point(lambda v: int(v * .75))); som.paste((0, 0, 0), (0, 0, W, H)); som.putalpha(g.point(lambda v: int(v * .75))); return Image.alpha_composite(som, im)
+    a = im.split()[3]; som = Image.new('RGBA', (W, H)); g = a.filter(ImageFilter.GaussianBlur(16)).point(lambda v: min(255, int(v * 1.5))); som.putalpha(g.point(lambda v: int(v * .75))); som.paste((0, 0, 0), (0, 0, W, H)); som.putalpha(g.point(lambda v: int(v * .95))); return Image.alpha_composite(som, im)
 P = [(11.8, 16.6, placa('O QUE A DEUSA ENSINOU', '“Protejam os doentes sem compartilhar utensílios nem abandonar seus cuidados.”', 60)),
-     (21.0, 24.35, placa('O QUE O POVO ENTENDEU', '“Isolem os doentes e nunca mais os toquem.”', 90, corT=(255, 190, 150), tam=84)),
+     (21.0, 24.35, placa('O QUE O POVO ENTENDEU', '“Isolem os doentes e nunca mais os toquem.”', 90, corT=(255, 236, 214), tam=84)),
      (25.7, 29.2, placa('', '', 0))]
 im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); espaco(d, W / 2, 800, 'CHATGPT', ImageFont.truetype(SANS, 112), (255, 255, 255, 255), 26); espaco(d, W / 2, 952, 'DEUSA DOS CARANGUEJOS', ImageFont.truetype(SANS, 34), (150, 240, 215, 255), 10); g = im.split()[3].filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * .7)); so = Image.new('RGBA', (W, H), (0, 0, 0, 255)); so.putalpha(g); P[2] = (25.7, 29.2, Image.alpha_composite(so, im))
 fano = ImageFont.truetype(SANS, 96); fpe = ImageFont.truetype(SANS, 34); cache = {}
@@ -57,7 +57,7 @@ ar = le('areia'); poe(rampa(nivel(forte(ar, 1.9), -31), .15, .3), 9.5); poe(ramp
 so_ = le('sopro'); poe(rampa(nivel(so_, -28), .3, .4), 16.7); poe(rampa(nivel(so_[::-1], -31), .5, .1), 18.4)
 poe(rampa(nivel(le('ceu', 4, 4.2), -27), 1.2, .8), 24.8)
 env = np.convolve(np.abs(F) > .01, np.ones(SR // 5) / (SR // 5), 'same'); fundo *= 1 - .35 * np.clip(env * 2, 0, 1)
-mix = (F + M + fundo)[:int(D * SR)]; mix *= 10 ** (3.5 / 20); mix = np.tanh(mix / .9) * .9; print('pico', np.abs(mix).max(), 'rms', rms(mix), 'voz', rms(F), 'fundo', rms(fundo)); (mix * 32767).astype('<i2').tofile('/tmp/som.raw')
+mix = (F + M + fundo)[:int(D * SR)]; mix *= 10 ** (2.0 / 20); mix = np.tanh(mix / .72) * .72; print('pico', np.abs(mix).max(), 'rms', rms(mix), 'voz', rms(F), 'fundo', rms(fundo)); (mix * 32767).astype('<i2').tofile('/tmp/som.raw')
 # --- junta
 f = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '/tmp/som.raw', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT], stdin=sp.PIPE)
 lisa = lambda x: (lambda k: k * k * (3 - 2 * k))(max(0, min(1, x)))
