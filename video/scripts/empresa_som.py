@@ -7,6 +7,8 @@ import roteiro_empresa as RE
 sys.modules['roteiro_vaso'] = RE
 import vaso_voz as V
 V.VOZES = RE.VOZES; V.BASE = R.parent / 'empresa_voz'; V.CRU = V.BASE / 'cru'; V.CRU.mkdir(parents=True, exist_ok=True)
+import os
+if os.environ.get('ROTA'): V.rota = lambda q: os.environ['ROTA']   # ROTA=openrouter usa o crédito que já existe lá, com as mesmas vozes
 import vaso_tempo as T
 T.SAI = R / 'video/remotion/public/empresa'; (T.SAI / 'som').mkdir(parents=True, exist_ok=True); T.TOM = {}
 def pronta_fala(c):

@@ -290,7 +290,7 @@ export const carro = (cor: string, policia = false, placa = 'CEM1D00'): THREE.Gr
       c.fillRect(0, 275, 2048, 32);
       c.fillStyle = '#efd48b';
       c.fillRect(0, 267, 2048, 4);
-      texto('POLÍCIA', 1024, 163, 844, 188, '#f7f7f1');
+      texto('POLÍCIA FEDERAL', 1024, 163, 1500, 188, '#f7f7f1');
 
       c.fillStyle = '#101319';
       c.fillRect(1024, 352, 1024, 656);
@@ -300,7 +300,7 @@ export const carro = (cor: string, policia = false, placa = 'CEM1D00'): THREE.Gr
       c.fillStyle = '#efd48b';
       c.fillRect(1024, 397, 1024, 5);
       c.fillRect(1024, 957, 1024, 5);
-      texto('POLÍCIA', 1536, 695, 924, 218, '#f7f7f1');
+      texto('POLÍCIA FEDERAL', 1536, 695, 960, 150, '#f7f7f1');
     }
 
     c.fillStyle = '#e4e7e5';
