@@ -1438,14 +1438,15 @@ def fechar_solas(p, f, uv, material, nome_uv):
                 "Os pés parecem já estar fechados."
             )
 
-        bmesh.ops.triangulate(
-            bm,
-            faces=list(bm.faces),
-            quad_method='BEAUTY',
-            ngon_method='BEAUTY'
-        )
-
-        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        # so as tampas tem mais de tres lados; o resto ja e triangulo (BEAUTY em tudo derrubava o Blender)
+        bm.verts.ensure_lookup_table(); bm.edges.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+        grandes = [f for f in bm.faces if f.is_valid and len(f.verts) > 3]
+        log(f"Triangulando {len(grandes)} faces com mais de tres lados.")
+        if grandes:
+            bmesh.ops.triangulate(bm, faces=grandes, quad_method='FIXED', ngon_method='EAR_CLIP')
+        log("Triangulado.")
+        bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.is_valid])
+        log("Normais refeitas.")
 
         bm.normal_update()
         bm.to_mesh(mesh)

@@ -10,7 +10,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {nome: caranguejo, glb: 000-128/450236e46fbc43fcb25815e028cdcbac}
           - {nome: pinguim, glb: 000-118/d0007d3494154dcc9f5e3b9e4f602673}
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +21,7 @@ jobs:
           [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
           mkdir -p saida/fotos; curl -sfL -o b.glb https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/${{ matrix.glb }}.glb
           ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_principled.py -- b.glb c.glb | grep -i 'trocado\|error' || true
-          timeout 1800 ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_osso_${{ matrix.nome }}.py -- c.glb saida/${{ matrix.nome }}.glb saida/fotos > saida/log.txt 2>&1; echo "codigo $?" | tee -a saida/log.txt; grep -v "^Fra:\|^$" saida/log.txt | tail -60; ls -la saida saida/fotos
+          timeout 1800 ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_osso_${{ matrix.nome }}.py -- c.glb saida/${{ matrix.nome }}.glb saida/fotos > saida/log.txt 2>&1; echo "codigo $?" | tee -a saida/log.txt; cat /tmp/*.crash.txt 2>/dev/null | tail -40 >> saida/log.txt; grep -v "^Fra:\|^$" saida/log.txt | tail -60; ls -la saida saida/fotos
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "osso-${{ matrix.nome }}", path: saida, retention-days: 7}
