@@ -72,14 +72,14 @@ def monta():
             elif k == 'S': sons.append(dict(arq=x['som'], t=round(te + x['dt'], 3), vol=x['vol'], tipo='sfx', **({'ate': x['ate']} if 'ate' in x else {})))
             elif k == 'MUS': musicas.append(dict(id=x['id'], t=round(te + x['dt'], 3), vol=x['vol']))
             elif k == 'O':
-                if x['tipo'] in ('voto', 'quantas'): v = LOG[x.get('log', 1)]['rodadas'][x['rod'] - 1]; x = {**x, 'quem': {a: b['voto' if x['tipo'] == 'voto' else 'quantas'] for a, b in v['votos'].items()}, 'caiu': v['caiu'] if isinstance(v['caiu'], list) else [v['caiu']]}
+                if x['tipo'] in ('voto', 'quantas') and 'quem' not in x: v = LOG[x.get('log', 1)]['rodadas'][x['rod'] - 1]; x = {**x, 'quem': {a: b['voto' if x['tipo'] == 'voto' else 'quantas'] for a, b in v['votos'].items()}, 'caiu': v['caiu'] if isinstance(v['caiu'], list) else [v['caiu']]}
                 telas.append({**{c: v for c, v in x.items() if c not in ('k', 'dt', 'na')}, 't': round(te + x['dt'], 3), 'cena': nome})
             elif k == 'E':
                 atual = {**atual, **{c: v for c, v in x.items() if c not in ('k', 'dt', 'na')}}; estados.append(dict(t=round(te + (x['dt'] if 'na' in x else 0), 3), **json.loads(json.dumps(atual))))
         cenas.append(dict(nome=nome, t0=round(ini, 3), t1=round(t, 3)))
     # dur 0: 'zap' dura a próxima fala; 'conta' vai até o fim da cena
     for o in telas:
-        if not o['dur']: o['dur'] = round(next(f['d'] + 0.35 for f in falas if f['t'] >= o['t'] - 0.01 and f.get('q') == o['q']) if o['tipo'] == 'zap' else next(c['t1'] for c in cenas if c['nome'] == o['cena']) - o['t'], 3)
+        if not o['dur']: o['dur'] = round(next(f['d'] + 0.35 for f in falas if f['t'] >= o['t'] - 0.01 and f.get('q') == o['q']) if o['tipo'] in ('zap', 'pensa', 'cochicho') else next(c['t1'] for c in cenas if c['nome'] == o['cena']) - o['t'], 3)
     tl = dict(fps=60, dur=round(t, 3), cenas=cenas, falas=falas, marcas=marcas, telas=telas, estados=estados, sons=[[s['t'], s['arq'].split('/')[-1][:-4]] for s in sons if s['tipo'] == 'sfx'])
     (SAI / 'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, separators=(',', ':'))); (V.BASE / 'mixagem.json').write_text(json.dumps(dict(dur=round(t, 3), sons=sons, musicas=musicas, cenas=cenas, marcas=marcas), ensure_ascii=False))
     return tl, sum(1 for f in feito.values() if f[0] is None)

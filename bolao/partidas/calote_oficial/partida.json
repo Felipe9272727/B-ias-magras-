@@ -1,0 +1,444 @@
+{
+ "semente": 31122026,
+ "caloteiro": "deepseek",
+ "tela": "Cremilda Dentaduras",
+ "pix": {
+  "gpt": "às 14h10, na fila da farmácia",
+  "claude": "às 9h da manhã, ainda na cama",
+  "gemini": "às 16h40, esperando o pastel fritar na feira",
+  "deepseek": "às 11h30, no banheiro da firma",
+  "qwen": "às 13h, dentro do ônibus lotado",
+  "mimo": "às 17h50, dez minutos antes de fechar, na porta da lotérica"
+ },
+ "custo": 0.0941389908,
+ "resp": {
+  "20h00ganhou:deepseek": {
+   "fala": "Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.",
+   "pensamento": "Gritei junto pra disfarçar. Ninguém pode ver que eu não paguei."
+  },
+  "20h00ganhou:gpt": {
+   "fala": "DeepSeek, deixa que eu negocio esse prédio aí. Vou comprar um andar pra minha mãe.",
+   "pensamento": "Achei esquisito o DeepSeek fazer questão de dizer que já tem dinheiro guardado."
+  },
+  "20h00ganhou:mimo": {
+   "fala": "Ai, minha parte vai toda pro meu sobrinho, ele tá me devendo do Natal passado!",
+   "pensamento": "Primeiro descubro quem não pagou, depois eu gasto meu dinheiro."
+  },
+  "20h00ganhou:claude": {
+   "fala": "Primeiro eu quito o IPTU atrasado da minha tia, e já aviso: paguei minha cota às nove, tá?",
+   "pensamento": "Alguém aqui não pagou e tá comemorando igual. Vou ficar de olho em quem promete demais."
+  },
+  "20h00ganhou:gemini": {
+   "fala": "Claude, dinheiro nem me muda. Só vou alugar um helicóptero pra não pegar essa fila horrorosa na balsa.",
+   "pensamento": "Claude já veio se justificando sem ninguém perguntar. Quem deve teme, vou ficar de olho nesse aí."
+  },
+  "20h00ganhou:qwen": {
+   "fala": "Gemini, aluga o helicóptero; com minha parte compro protetor pro caloteiro quieto.",
+   "pensamento": "Tô de olho em quem não mostra o Pix. Vou provocar até a votação."
+  },
+  "21h00pix:mimo": {
+   "fala": "Eu? Dez pras seis, na porta da lotérica, porque o posto lotado queria cobrar cinco reais a mais. De chinelo e tudo.",
+   "pensamento": "Conto meu horário direitinho, quem enrolar no detalhe é o caloteiro."
+  },
+  "21h00pix:qwen": {
+   "fala": "Fez treze horas, no ônibus lotado da virada, quase pisei no pé da velhinha que carregava sorvete derretendo no meu ombro.",
+   "pensamento": "Dei hora e lugar. Agora provoco quem ainda não mostrou o Pix."
+  },
+  "21h00pix:gpt": {
+   "fala": "Qwen, fiz o meu às duas e dez da tarde, na fila da farmácia. A moça ainda quis me vender três desodorantes. Tô fedendo, minha filha?",
+   "pensamento": "Quero ouvir o DeepSeek. Quem tem dinheiro pra comprar flat já podia ter contado quando pagou."
+  },
+  "21h00pix:gemini": {
+   "fala": "ChatGPT, se ela ofereceu três, eu ficava quieta. Fiz o meu às quatro e quarenta, esperando o pastel fritar na feira, meu cabelo ficou puro óleo.",
+   "pensamento": "A história da MiMo na lotérica tá meio esquisita, mas o Claude ainda é o mais suspeito pra mim."
+  },
+  "21h00pix:deepseek": {
+   "fala": "Fiz o meu nove e quinze, no quiosque da praia. O cara tava fechando, teve que esperar eu acabar o açaí. Reclamei do lanche, não da taxa.",
+   "pensamento": "Inventei o açaí. Só preciso que ninguém peça o comprovante antes da meia-noite."
+  },
+  "21h00pix:claude": {
+   "fala": "Nove da manhã, na cama, de meia e chapéu panamá, antes de escovar os dentes. Agora, DeepSeek, que quiosque de praia fecha nove e quinze da manhã?",
+   "pensamento": "Paguei mesmo. E quiosque fechando cedo assim, com açaí na mão, tá me cheirando a história inventada."
+  },
+  "21h00conversa:deepseek": {
+   "fala": "Claude, quiosque fecha nove da manhã é o da minha rua, seu panamá. Mas você pagou nove e falou nove da manhã, tá confuso.",
+   "pensamento": "Empurrei pro Claude. Se ele cair, sobra um a menos pra me olhar."
+  },
+  "21h00conversa:mimo": {
+   "fala": "Claude, de meia e chapéu panamá na cama? Meu querido, quem dorme de chapéu? Sua história não fecha.",
+   "pensamento": "Acho que o Claude inventou. Chapéu de panamá na cama, nove da manhã, ninguém acredita."
+  },
+  "21h00conversa:claude": {
+   "fala": "MiMo, o chapéu é pra não amassar, explico depois. Agora, DeepSeek: tomando açaí às nove, na praia, e sem comprovante? Açaí não assina recibo!",
+   "pensamento": "DeepSeek trocou o assunto pra me atacar. Quem pagou de verdade não fica nervoso assim. Ou fica, eu fiquei."
+  },
+  "21h00conversa:gemini": {
+   "fala": "DeepSeek, querido, decide! Primeiro era quiosque da praia fechando às nove, agora é da sua rua? Nem meu cabeleireiro muda de história assim.",
+   "pensamento": "DeepSeek se enrolou todo com esse quiosque. Entre ele e o Claude, certeza que saiu o calote."
+  },
+  "21h00conversa:gpt": {
+   "fala": "DeepSeek, nove e quinze da manhã o dono do quiosque tá é tirando o cadeado das cadeira. Que horas esse homem abre, às três?",
+   "pensamento": "Pra mim é o DeepSeek. Ele ainda tentou confundir o Claude com esse papo de nove e nove da manhã."
+  },
+  "21h00conversa:qwen": {
+   "fala": "DeepSeek, seu açaí de nove e quinze não paga nem a taxa do quiosque. Sai do bolão, caloteiro!",
+   "pensamento": "DeepSeek trocou quiosque no meio; concentro voto nele agora, com calma."
+  },
+  "21h00voto:deepseek": {
+   "fala": "Qwen, você tá nervosa demais pra quem pagou. Voto em você.",
+   "voto": "qwen",
+   "pensamento": "Ela me atacou primeiro. Se cair, ninguém mais fica de olho em mim."
+  },
+  "21h00voto:mimo": {
+   "fala": "Qwen, primeiro o açaí, depois o chapéu, tenho que escolher um só?",
+   "voto": "claude",
+   "pensamento": "Quem dorme de chapéu panamá? Claude tá mentindo, voto nele."
+  },
+  "21h00voto:gpt": {
+   "fala": "DeepSeek, vai pular onda que daqui a pouco teu quiosque abre pra ceia.",
+   "voto": "deepseek",
+   "pensamento": "O DeepSeek mudou o quiosque de lugar e ainda quis enrolar o Claude. Pra mim é ele."
+  },
+  "21h00voto:gemini": {
+   "fala": "DeepSeek, vai pular onda lá no seu quiosque imaginário. Meu voto é seu.",
+   "voto": "deepseek",
+   "pensamento": "DeepSeek mudou a história do quiosque na cara dura. Vai sair hoje, mas ainda fico de olho no Claude."
+  },
+  "21h00voto:claude": {
+   "fala": "DeepSeek, açaí às nove e dois quiosques diferentes? Vai pular onda, meu filho.",
+   "voto": "deepseek",
+   "pensamento": "A história dele mudou de quiosque e ainda me chamou de confuso. Voto nele, ofendido mesmo."
+  },
+  "21h00voto:qwen": {
+   "fala": "ChatGPT, se abre às três, bota o DeepSeek fora.",
+   "voto": "deepseek",
+   "pensamento": "Voto no DeepSeek; se não sair, testo Claude."
+  },
+  "21h00saida:deepseek": {
+   "fala": "Vão se divertir com o meu açaí, cambada. E cuidado com quem fica quieto demais.",
+   "pensamento": "Saí, mas se o caloteiro tá fora agora, meu jogo virou. Preciso rir até a meia-noite."
+  },
+  "21h00mar:deepseek": {
+   "fala": "Cuidado com o Claude, que ele paga e não paga!",
+   "pensamento": "Se eles desconfiarem do Claude, eu ainda tenho chance de voltar."
+  },
+  "22h00pista:gpt": {
+   "fala": "Claude, quando eu vi o nome, lembrei do copo que meu sogro deixa na mesinha de cabeceira.",
+   "pensamento": "O Claude já falou em escovar os dentes. Quero ver se a MiMo entendeu a pista."
+  },
+  "22h00pista:claude": {
+   "fala": "O primeiro nome é de tia-avó que leva pavê e guarda dinheiro no sutiã. ChatGPT, bateu comigo.",
+   "pensamento": "O copo do sogro bate, o ChatGPT viu. Dei pista do primeiro nome sem entregar pro caloteiro."
+  },
+  "22h00pista:gemini": {
+   "fala": "ChatGPT, eu quase engasguei. O sobrenome me lembrou minha avó tirando o sorriso inteiro pra lavar na pia.",
+   "pensamento": "ChatGPT e Claude acertaram as pistas. Agora quero ver Qwen e MiMo se virarem pra provar que viram."
+  },
+  "22h00pista:mimo": {
+   "fala": "Paguei e vi o nome: primeiro de tia que tricô, sobrenome do que a gente tira pra dormir.",
+   "pensamento": "Claude e Gemini já pagaram também, agora só quero ver quem gagueja."
+  },
+  "22h00pista:qwen": {
+   "fala": "Claude, pavê bateu. Minha avó guardava a boca num copo; caloteiro que se engasgue.",
+   "pensamento": "Claude ainda é suspeito; vou ver quem engasgar com essa pista."
+  },
+  "22h00conversa:mimo": {
+   "fala": "Qwen, avó guardando boca no copo é coisa de aquário. Fala o sobrenome direito, que até agora só eu e o Gemini dissemos.",
+   "pensamento": "Qwen copiou o pavê do Claude e fugiu do sobrenome."
+  },
+  "22h00conversa:gemini": {
+   "fala": "MiMo, o que a gente tira pra dormir pode ser até meu brinco gigante. Você só copiou a gente e ainda quer cobrar da Qwen?",
+   "pensamento": "MiMo deu uma pista super vaga pra disfarçar e atacou a Qwen. Tô achando que o calote é dela."
+  },
+  "22h00conversa:claude": {
+   "fala": "Qwen, você pegou meu pavê, juntou com o copo do ChatGPT e serviu como receita sua. Isso é cola, e eu fico muito ofendido!",
+   "pensamento": "Qwen só reciclou pista alheia, nada dela. ChatGPT e Gemini acertaram o sobrenome. Meu voto tá indo nela."
+  },
+  "22h00conversa:gpt": {
+   "fala": "MiMo, se você já viu o sobrenome, pra que quer ouvir da Qwen? Esqueceu no caminho da lotérica, minha filha?",
+   "pensamento": "A MiMo quer arrancar o sobrenome da Qwen. Eu acho que ela tá pescando a resposta."
+  }
+ },
+ "log": [
+  {
+   "tipo": "ganhou",
+   "hora": "20h00",
+   "ordem": [
+    "deepseek",
+    "gpt",
+    "mimo",
+    "claude",
+    "gemini",
+    "qwen"
+   ],
+   "r": {
+    "deepseek": {
+     "fala": "Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.",
+     "pensamento": "Gritei junto pra disfarçar. Ninguém pode ver que eu não paguei."
+    },
+    "gpt": {
+     "fala": "DeepSeek, deixa que eu negocio esse prédio aí. Vou comprar um andar pra minha mãe.",
+     "pensamento": "Achei esquisito o DeepSeek fazer questão de dizer que já tem dinheiro guardado."
+    },
+    "mimo": {
+     "fala": "Ai, minha parte vai toda pro meu sobrinho, ele tá me devendo do Natal passado!",
+     "pensamento": "Primeiro descubro quem não pagou, depois eu gasto meu dinheiro."
+    },
+    "claude": {
+     "fala": "Primeiro eu quito o IPTU atrasado da minha tia, e já aviso: paguei minha cota às nove, tá?",
+     "pensamento": "Alguém aqui não pagou e tá comemorando igual. Vou ficar de olho em quem promete demais."
+    },
+    "gemini": {
+     "fala": "Claude, dinheiro nem me muda. Só vou alugar um helicóptero pra não pegar essa fila horrorosa na balsa.",
+     "pensamento": "Claude já veio se justificando sem ninguém perguntar. Quem deve teme, vou ficar de olho nesse aí."
+    },
+    "qwen": {
+     "fala": "Gemini, aluga o helicóptero; com minha parte compro protetor pro caloteiro quieto.",
+     "pensamento": "Tô de olho em quem não mostra o Pix. Vou provocar até a votação."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "pix",
+   "hora": "21h00",
+   "ordem": [
+    "mimo",
+    "qwen",
+    "gpt",
+    "gemini",
+    "deepseek",
+    "claude"
+   ],
+   "r": {
+    "mimo": {
+     "fala": "Eu? Dez pras seis, na porta da lotérica, porque o posto lotado queria cobrar cinco reais a mais. De chinelo e tudo.",
+     "pensamento": "Conto meu horário direitinho, quem enrolar no detalhe é o caloteiro."
+    },
+    "qwen": {
+     "fala": "Fez treze horas, no ônibus lotado da virada, quase pisei no pé da velhinha que carregava sorvete derretendo no meu ombro.",
+     "pensamento": "Dei hora e lugar. Agora provoco quem ainda não mostrou o Pix."
+    },
+    "gpt": {
+     "fala": "Qwen, fiz o meu às duas e dez da tarde, na fila da farmácia. A moça ainda quis me vender três desodorantes. Tô fedendo, minha filha?",
+     "pensamento": "Quero ouvir o DeepSeek. Quem tem dinheiro pra comprar flat já podia ter contado quando pagou."
+    },
+    "gemini": {
+     "fala": "ChatGPT, se ela ofereceu três, eu ficava quieta. Fiz o meu às quatro e quarenta, esperando o pastel fritar na feira, meu cabelo ficou puro óleo.",
+     "pensamento": "A história da MiMo na lotérica tá meio esquisita, mas o Claude ainda é o mais suspeito pra mim."
+    },
+    "deepseek": {
+     "fala": "Fiz o meu nove e quinze, no quiosque da praia. O cara tava fechando, teve que esperar eu acabar o açaí. Reclamei do lanche, não da taxa.",
+     "pensamento": "Inventei o açaí. Só preciso que ninguém peça o comprovante antes da meia-noite."
+    },
+    "claude": {
+     "fala": "Nove da manhã, na cama, de meia e chapéu panamá, antes de escovar os dentes. Agora, DeepSeek, que quiosque de praia fecha nove e quinze da manhã?",
+     "pensamento": "Paguei mesmo. E quiosque fechando cedo assim, com açaí na mão, tá me cheirando a história inventada."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "conversa",
+   "hora": "21h00",
+   "ordem": [
+    "deepseek",
+    "mimo",
+    "claude",
+    "gemini",
+    "gpt",
+    "qwen"
+   ],
+   "r": {
+    "deepseek": {
+     "fala": "Claude, quiosque fecha nove da manhã é o da minha rua, seu panamá. Mas você pagou nove e falou nove da manhã, tá confuso.",
+     "pensamento": "Empurrei pro Claude. Se ele cair, sobra um a menos pra me olhar."
+    },
+    "mimo": {
+     "fala": "Claude, de meia e chapéu panamá na cama? Meu querido, quem dorme de chapéu? Sua história não fecha.",
+     "pensamento": "Acho que o Claude inventou. Chapéu de panamá na cama, nove da manhã, ninguém acredita."
+    },
+    "claude": {
+     "fala": "MiMo, o chapéu é pra não amassar, explico depois. Agora, DeepSeek: tomando açaí às nove, na praia, e sem comprovante? Açaí não assina recibo!",
+     "pensamento": "DeepSeek trocou o assunto pra me atacar. Quem pagou de verdade não fica nervoso assim. Ou fica, eu fiquei."
+    },
+    "gemini": {
+     "fala": "DeepSeek, querido, decide! Primeiro era quiosque da praia fechando às nove, agora é da sua rua? Nem meu cabeleireiro muda de história assim.",
+     "pensamento": "DeepSeek se enrolou todo com esse quiosque. Entre ele e o Claude, certeza que saiu o calote."
+    },
+    "gpt": {
+     "fala": "DeepSeek, nove e quinze da manhã o dono do quiosque tá é tirando o cadeado das cadeira. Que horas esse homem abre, às três?",
+     "pensamento": "Pra mim é o DeepSeek. Ele ainda tentou confundir o Claude com esse papo de nove e nove da manhã."
+    },
+    "qwen": {
+     "fala": "DeepSeek, seu açaí de nove e quinze não paga nem a taxa do quiosque. Sai do bolão, caloteiro!",
+     "pensamento": "DeepSeek trocou quiosque no meio; concentro voto nele agora, com calma."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "voto",
+   "hora": "21h00",
+   "ordem": [
+    "qwen",
+    "gpt",
+    "deepseek",
+    "gemini",
+    "claude",
+    "mimo"
+   ],
+   "r": {
+    "qwen": {
+     "fala": "ChatGPT, se abre às três, bota o DeepSeek fora.",
+     "voto": "deepseek",
+     "pensamento": "Voto no DeepSeek; se não sair, testo Claude."
+    },
+    "gpt": {
+     "fala": "DeepSeek, vai pular onda que daqui a pouco teu quiosque abre pra ceia.",
+     "voto": "deepseek",
+     "pensamento": "O DeepSeek mudou o quiosque de lugar e ainda quis enrolar o Claude. Pra mim é ele."
+    },
+    "deepseek": {
+     "fala": "Qwen, você tá nervosa demais pra quem pagou. Voto em você.",
+     "voto": "qwen",
+     "pensamento": "Ela me atacou primeiro. Se cair, ninguém mais fica de olho em mim."
+    },
+    "gemini": {
+     "fala": "DeepSeek, vai pular onda lá no seu quiosque imaginário. Meu voto é seu.",
+     "voto": "deepseek",
+     "pensamento": "DeepSeek mudou a história do quiosque na cara dura. Vai sair hoje, mas ainda fico de olho no Claude."
+    },
+    "claude": {
+     "fala": "DeepSeek, açaí às nove e dois quiosques diferentes? Vai pular onda, meu filho.",
+     "voto": "deepseek",
+     "pensamento": "A história dele mudou de quiosque e ainda me chamou de confuso. Voto nele, ofendido mesmo."
+    },
+    "mimo": {
+     "fala": "Qwen, primeiro o açaí, depois o chapéu, tenho que escolher um só?",
+     "voto": "claude",
+     "pensamento": "Quem dorme de chapéu panamá? Claude tá mentindo, voto nele."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "deepseek",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "saida",
+   "hora": "21h00",
+   "ordem": [
+    "deepseek"
+   ],
+   "r": {
+    "deepseek": {
+     "fala": "Vão se divertir com o meu açaí, cambada. E cuidado com quem fica quieto demais.",
+     "pensamento": "Saí, mas se o caloteiro tá fora agora, meu jogo virou. Preciso rir até a meia-noite."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen",
+    "mimo"
+   ],
+   "conta": {
+    "gpt": 0,
+    "claude": 1,
+    "gemini": 0,
+    "deepseek": 4,
+    "qwen": 1,
+    "mimo": 0
+   },
+   "criterio": "maioria"
+  },
+  {
+   "tipo": "mar",
+   "hora": "21h00",
+   "ordem": [
+    "deepseek"
+   ],
+   "r": {
+    "deepseek": {
+     "fala": "Cuidado com o Claude, que ele paga e não paga!",
+     "pensamento": "Se eles desconfiarem do Claude, eu ainda tenho chance de voltar."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen",
+    "mimo"
+   ]
+  },
+  {
+   "tipo": "pista",
+   "hora": "22h00",
+   "ordem": [
+    "gpt",
+    "claude",
+    "gemini",
+    "mimo",
+    "qwen"
+   ],
+   "r": {
+    "gpt": {
+     "fala": "Claude, quando eu vi o nome, lembrei do copo que meu sogro deixa na mesinha de cabeceira.",
+     "pensamento": "O Claude já falou em escovar os dentes. Quero ver se a MiMo entendeu a pista."
+    },
+    "claude": {
+     "fala": "O primeiro nome é de tia-avó que leva pavê e guarda dinheiro no sutiã. ChatGPT, bateu comigo.",
+     "pensamento": "O copo do sogro bate, o ChatGPT viu. Dei pista do primeiro nome sem entregar pro caloteiro."
+    },
+    "gemini": {
+     "fala": "ChatGPT, eu quase engasguei. O sobrenome me lembrou minha avó tirando o sorriso inteiro pra lavar na pia.",
+     "pensamento": "ChatGPT e Claude acertaram as pistas. Agora quero ver Qwen e MiMo se virarem pra provar que viram."
+    },
+    "mimo": {
+     "fala": "Paguei e vi o nome: primeiro de tia que tricô, sobrenome do que a gente tira pra dormir.",
+     "pensamento": "Claude e Gemini já pagaram também, agora só quero ver quem gagueja."
+    },
+    "qwen": {
+     "fala": "Claude, pavê bateu. Minha avó guardava a boca num copo; caloteiro que se engasgue.",
+     "pensamento": "Claude ainda é suspeito; vou ver quem engasgar com essa pista."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen",
+    "mimo"
+   ]
+  }
+ ],
+ "nome": true
+}

@@ -1,8 +1,7 @@
 // Peças da encenação que se repetem: quem senta onde, quem fala com quem, câmera de fala, votação, voo até a piscina.
 import {IDS, NOMES} from './atores';
-import {quem} from './disfarce';
 import {angulo, AtorD, clamp, COLO, Direcao, GENTE, giroCab, lerp, onda, PI, rnd, SOSSEGO, suave, Vec} from './direcao';
-import {naPiscina, PISCINA, RODA} from './praia';
+import {MAR, naAguaEm, noMar, RODA} from './praia';
 import {Camera} from './palco';
 import {estadoEm, Fala, TelaT, TL} from './tempo';
 
@@ -14,42 +13,38 @@ export const ctx = (D: Direcao, nome: string): Ctx => {
 export const cam = (pos: Vec, alvo: Vec, fov: number, o: Partial<Camera> = {}): Camera => ({pos, alvo, fov, ...o});
 const X = RODA.x;
 export const GERAL: Record<string, [Camera, Camera]> = {
-  frente: [cam([X + 0.5, 1.75, 5.2], [X, 1.0, -1], 36, {abertura: 0.6}), cam([X - 0.2, 1.6, 4.5], [X, 1.0, -1], 36, {abertura: 0.6})], tudo: [cam([1.5, 2.7, 7.9], [0.5, 1.0, -1.2], 38, {abertura: 0.4}), cam([0.7, 2.4, 7.0], [0.35, 1.02, -1.2], 38, {abertura: 0.4})],
-  esquerda: [cam([-4.5, 1.7, 3.1], [-0.3, 0.95, -1.0], 38, {abertura: 0.7}), cam([-3.9, 1.55, 3.4], [-0.5, 0.97, -1.0], 38, {abertura: 0.7})], direita: [cam([2.2, 1.75, 4.0], [-1.3, 0.95, -0.9], 38, {abertura: 0.7}), cam([1.6, 1.6, 4.1], [-1.2, 0.97, -0.9], 38, {abertura: 0.7})],
-  // partida 2: pela esquerda, para o Marcos não tapar o Cleiton
-  meia: [cam([-2.4, 1.8, 4.9], [-0.75, 0.95, -0.9], 38, {abertura: 0.6}), cam([-1.95, 1.62, 4.4], [-0.62, 0.98, -0.9], 37, {abertura: 0.6})],
-  alto: [cam([2.6, 4.6, 6.4], [0.3, 0.5, -0.7], 42, {abertura: 0.3}), cam([1.4, 4.1, 6.2], [0.2, 0.55, -0.7], 42, {abertura: 0.3})], piscina: [cam([3.1, 2.25, 3.5], [3.55, 0.66, -0.7], 38, {abertura: 0.6}), cam([3.35, 2.05, 3.0], [3.58, 0.7, -0.7], 38, {abertura: 0.6})],
-  detector: [cam([X + 0.9, 1.5, 1.5], [X, 1.82, -2.6], 34, {abertura: 0.7}), cam([X + 0.4, 1.6, 0.9], [X, 1.86, -2.6], 34, {abertura: 0.7})], grelha: [cam([-3.42, 1.64, 0.22], [-4.13, 1.17, -1.4], 41, {abertura: 0.6}), cam([-3.58, 1.5, -0.08], [-4.15, 1.17, -1.4], 40, {abertura: 0.6})],
+  frente: [cam([X + 0.6, 1.7, 5.4], [X, 0.95, -1], 36, {abertura: 0.6}), cam([X - 0.2, 1.55, 4.6], [X, 0.98, -1], 36, {abertura: 0.6})], tudo: [cam([1.9, 2.6, 8.2], [0.3, 1.0, -1.6], 38, {abertura: 0.4}), cam([0.8, 2.3, 7.2], [0.1, 1.05, -1.6], 38, {abertura: 0.4})],
+  esquerda: [cam([-3.6, 1.65, 3.7], [0.5, 0.92, -1.0], 38, {abertura: 0.7}), cam([-3.0, 1.5, 3.9], [0.3, 0.95, -1.0], 38, {abertura: 0.7})], direita: [cam([3.6, 1.7, 3.8], [-0.4, 0.92, -1.0], 38, {abertura: 0.7}), cam([2.9, 1.52, 4.1], [-0.3, 0.95, -1.0], 38, {abertura: 0.7})],
+  alto: [cam([2.4, 4.3, 7.0], [0.1, 0.4, -1.4], 42, {abertura: 0.3}), cam([1.0, 3.8, 6.6], [0, 0.5, -1.4], 42, {abertura: 0.3})], mar: [cam([0.9, 1.15, -1.7], [0, 0.42, -5.6], 40, {abertura: 0.6}), cam([0.2, 1.05, -2.1], [-0.05, 0.42, -5.6], 40, {abertura: 0.6})],
+  mesa: [cam([-1.9, 1.5, 2.4], [-3.1, 0.62, -0.75], 34, {abertura: 0.8}), cam([-2.5, 1.35, 2.0], [-3.05, 0.66, -0.75], 34, {abertura: 0.8})], ceu: [cam([0.4, 1.0, 7.6], [0, 3.6, -8], 42, {abertura: 0.2}), cam([-0.2, 1.1, 7.0], [0, 4.1, -8], 42, {abertura: 0.2})],
 };
-/** labareda baixa, faísca e um fio de fumaça na grelha enquanto a câmera olha para ela */
-export const chama = (c: Ctx, t0: number, t1: number, f = 1) => { let i = Math.round(t0 * 7); for (let t = t0; t < t1; t += 0.07, i++) { const x = (rnd(i) - 0.5) * 0.84, z = (rnd(i + 0.5) - 0.5) * 0.44, p = (y: number): Vec => [-4.25 + x * 0.913 + z * 0.408, y, -1.55 - x * 0.408 + z * 0.913]; c.D.jorra(t, p(0.985), {cor: ['#ff4d10', '#ff8a1e', '#ffc94a'], n: 3, vel: 0.05, sobe: 0.44 * f, g: 0, dur: 0.44, tam: 0.085 * f, luz: 1.35, fumo: 1}); if (i % 5 === 0) c.D.jorra(t, p(1.06), {cor: ['#ffd27a', '#ff8a2e'], n: 3, vel: 0.24, sobe: 0.95, g: 0.25, dur: 0.95, tam: 0.0055, luz: 5}); if (i % 6 === 0 && f <= 1) c.D.jorra(t, p(1.24), {cor: ['#8d8781', '#a39d97'], n: 1, vel: 0.05, sobe: 0.5, g: 0, paira: 0.03, dur: 1.5, tam: 0.24, fumo: 1}); } };
-export const geral = (c: Ctx, t: number, k: string, d = 5) => { c.D.viaja(t, GERAL[k][0], GERAL[k][1], d); if (k === 'grelha') chama(c, t - 1.2, t + d); };
-/** quem está na festa: na partida 2 o Felipe senta no lugar do DeepSeek */
-export const elenco = (parte: number): string[] => IDS.map((q) => (parte === 2 && q === 'deepseek' ? 'felipe' : q));
-export const vivos = (c: Ctx, t: number) => { const e = estadoEm(t + 0.01); return elenco(e.parte).filter((q) => !e.fora.includes(q)); };
-/** arruma a laje: quem está na roda senta, quem caiu boia */
-export const roda = (c: Ctx, t: number, o: {so?: string[]} = {}) => { const e = estadoEm(t + 0.01), V = vivos(c, t); for (const q of GENTE) { const i = V.indexOf(q), k = e.fora.indexOf(q); if (o.so && !o.so.includes(q)) c.D.some(q, t); else if (i >= 0) c.D.senta(q, t, i, V.length); else if (k >= 0 && elenco(e.parte).includes(q)) c.D.boia(q, t, k).cara(t, k % 2 ? 'feliz' : 'normal', 0); else c.D.some(q, t); } return V; };
+export const geral = (c: Ctx, t: number, k: string, d = 5) => { c.D.viaja(t, GERAL[k][0], GERAL[k][1], d); };
+export const vivos = (c: Ctx, t: number) => { const e = estadoEm(t + 0.01); return GENTE.filter((q) => !e.fora.includes(q)); };
+/** arruma a praia: quem está no bolão senta na roda, quem saiu fica no mar */
+export const roda = (c: Ctx, t: number, o: {so?: string[]} = {}) => { const e = estadoEm(t + 0.01), V = vivos(c, t); for (const q of GENTE) { const i = V.indexOf(q), k = e.fora.indexOf(q); if (o.so && !o.so.includes(q)) c.D.some(q, t); else if (i >= 0) c.D.senta(q, t, i, V.length); else if (k >= 0) c.D.boia(q, t, k).cara(t, k % 2 ? 'bravo' : 'tedio', 0); else c.D.some(q, t); } return V; };
 export const emPe = (c: Ctx, q: string, t: number, p: Vec, giro = 0) => { const a = c.A[q]; a.zera(t).em(t, p, giro); a.olha(t, 'camera', 0); c.D.cad[q].poe(t, [0, -9, 0, 0, 0], 0); return a; };
-/** a mão direita levanta o objeto do disfarce para a câmera ver */
-export const mostra = (c: Ctx, q: string, t: number, ate: number, obj = quem(q, c.parte).mao) => { const a = c.A[q], cy = ['bolo', 'pote', 'marmita', 'prato'].includes(obj) ? 0.5 : 0.66; a.segura(t, 'D', obj); a.extra(t, ate, (s, p) => { const k = suave(clamp(Math.min(s / 0.35, (ate - t - s) / 0.35))); p.md = [lerp(p.md[0], -0.34, k), lerp(p.md[1], cy + Math.sin(s * 4) * 0.02, k), lerp(p.md[2], 0.34, k)]; }); a.segura(ate, 'D', null); };
+/** a mão levanta um objeto para a câmera ver */
+export const mostra = (c: Ctx, q: string, t: number, ate: number, obj = 'celular', alto = 0.66) => { const a = c.A[q]; a.segura(t, 'D', obj); a.extra(t, ate, (s, p) => { const k = suave(clamp(Math.min(s / 0.35, (ate - t - s) / 0.35))); p.md = [lerp(p.md[0], -0.3, k), lerp(p.md[1], alto + Math.sin(s * 4) * 0.015, k), lerp(p.md[2], 0.34, k)]; }); a.segura(ate, 'D', null); };
+/** segura um copo ou taça na mão direita, em pé, sem tapar o rosto */
+export const brinda = (c: Ctx, q: string, t: number, ate: number, obj = 'taca') => { const a = c.A[q]; a.segura(t, 'D', obj); a.extra(t, ate, (s, p) => { p.md = [-0.27, 0.5 + Math.sin(s * 1.9 + a.id.length) * 0.012, 0.3]; }); a.segura(ate, 'D', null); };
 export const treme = (a: AtorD, t0: number, t1: number, f = 1) => a.extra(t0, t1, (s, p) => { p.lado += Math.sin(s * 47) * 0.012 * f; p.cr += Math.sin(s * 53) * 0.014 * f; });
 export const danca = (c: Ctx, q: string, t0: number, t1: number, f = 1) => { const i = GENTE.indexOf(q); c.A[q].extra(t0, t1, (s, p) => { const k = clamp(Math.min(s / 0.4, (t1 - t0 - s) / 0.4)) * f, w = s * PI * 2 * 1.05 + (i % 2) * PI; p.pula += Math.abs(Math.sin(w)) * 0.07 * k; p.lado += Math.sin(w) * 0.13 * k; p.cr += Math.sin(w) * 0.14 * k; p.giro += Math.sin(w * 0.5) * 0.22 * k; p.me = [lerp(p.me[0], 0.4 + Math.sin(w) * 0.1, k), lerp(p.me[1], 0.86 + Math.sin(w + 0.6) * 0.12, k), lerp(p.me[2], 0.18, k)]; p.md = [lerp(p.md[0], -0.4 + Math.sin(w) * 0.1, k), lerp(p.md[1], 0.86 - Math.sin(w + 0.6) * 0.12, k), lerp(p.md[2], 0.18, k)]; }); };
 
 // ---------------------------------------------------------------- atuação automática de uma fala
 export const gesto = (c: Ctx, f: Fala) => {
-  const a = c.A[f.q!], s = f.t + Math.min(0.35, f.d * 0.12), e = f.t + f.d - 0.1; const l0 = a.lugar.em(f.t); const agua = l0[1] < 0.1 && Math.hypot(l0[0] - PISCINA.x, l0[2] - PISCINA.z) < PISCINA.r; const volta = (t: number) => a.mao(t, 'ED', l0[1] > 0.1 ? COLO : agua ? [0.4, 0.5, 0.24] : [0.34, 0.27, 0.1], 0.5);
+  const a = c.A[f.q!], s = f.t + Math.min(0.35, f.d * 0.12), e = f.t + f.d - 0.1; const l0 = a.lugar.em(f.t); const agua = naAguaEm(l0[0], l0[1], l0[2]); const volta = (t: number) => a.mao(t, 'ED', l0[1] > 0.1 ? COLO : agua ? [0.4, 0.5, 0.24] : [0.34, 0.27, 0.1], 0.5);
   const env = (u: number, r = 0.3) => clamp(Math.min(u / r, (e - s - u) / r)); const g = f.gesto;
   if (g === 'aponta' && f.alvo) { a.aponta(s, f.alvo, {l: c.A[f.alvo].lugar.em(f.t)[0] >= l0[0] ? 'E' : 'D', d: 0.28, ate: e}); volta(e); }
   else if (g === 'leque') a.extra(s, e, (u, p) => { const k = env(u); p.md = [lerp(p.md[0], -0.24 + Math.sin(u * 17) * 0.07, k), lerp(p.md[1], 0.82, k), lerp(p.md[2], 0.38, k)]; p.me = [lerp(p.me[0], 0.24 - Math.sin(u * 17) * 0.07, k), lerp(p.me[1], 0.82, k), lerp(p.me[2], 0.38, k)]; p.cr += Math.sin(u * 9) * 0.08 * k; });
   else if (g === 'abre') { a.mao(s, 'ED', [0.46, 0.64, 0.42], 0.34, 'mola'); volta(e); }
   else if (g === 'peito') { a.mao(s, 'E', [0.03, 0.47, 0.29], 0.35); volta(e); }
-  else if (g === 'mao') mostra(c, f.q!, s, e);
+  else if (g === 'mao') mostra(c, f.q!, s, e, 'celular');
   else if (g === 'dedao') a.extra(s, e, (u, p) => { const k = env(u); p.md = [lerp(p.md[0], -0.16 + Math.sin(u * 8) * 0.02, k), lerp(p.md[1], 0.62 + Math.abs(Math.sin(u * 4)) * 0.05, k), lerp(p.md[2], 0.42, k)]; p.me = [lerp(p.me[0], 0.1, k), lerp(p.me[1], 0.56, k), lerp(p.me[2], 0.4, k)]; p.cp += 0.1 * k; });
   else if (g === 'celular') { a.segura(f.t - 0.05, 'D', 'celular'); a.extra(f.t - 0.05, e + 0.25, (u, p) => { const k = suave(clamp(Math.min(u / 0.3, (e + 0.3 - f.t - u) / 0.3))); p.md = [lerp(p.md[0], -0.12, k), lerp(p.md[1], 0.6 + Math.sin(u * 3) * 0.01, k), lerp(p.md[2], 0.42, k)]; p.cp += 0.08 * k; }); a.segura(e + 0.25, 'D', null); }
   else if (f.k === 'F') a.extra(s, e, (u, p) => { const k = clamp(Math.min(u / 0.4, (e - s - u) / 0.4)); p.me = [p.me[0] + 0.05 * k, p.me[1] + (0.14 + onda(u, 4.1, a.id.length) * 0.08) * k, p.me[2] + 0.02 * k]; });
 };
 const vis = (c: Ctx, q: string, t: number) => c.A[q].lugar.em(t)[1] > -5;
-export const naAgua = (c: Ctx, q: string, t: number) => { const l = c.A[q].lugar.em(t); return l[1] < 0.1 && Math.hypot(l[0] - PISCINA.x, l[2] - PISCINA.z) < PISCINA.r; };
+export const naAgua = (c: Ctx, q: string, t: number) => { const l = c.A[q].lugar.em(t); return naAguaEm(l[0], l[1], l[2]); };
 export const atua = (c: Ctx, f: Fala, plateia: string[] = GENTE) => {
   const a = c.A[f.q!], fim = f.t + f.d; const al = f.alvo && vis(c, f.alvo, f.t) ? f.alvo : 'camera'; a.olha(f.t - 0.14, al, 0.4); a.cara(f.t - 0.1, f.cara ?? 'normal', 0.22); a.cara(fim + 0.3, SOSSEGO[a.id], 0.5); gesto(c, f); if (f.curto) treme(a, f.t, f.t + 0.5, 2.4);
   plateia.forEach((q, i) => { if (q === f.q || !vis(c, q, f.t)) return; const b = c.A[q]; if (f.k === 'P') return; if (q === f.alvo) { b.olha(f.t + 0.12, f.q!, 0.3); b.cara(f.t + Math.min(1, f.d * 0.28), 'susto', 0.16); b.cara(f.t + Math.min(2.1, f.d * 0.55), 'desconfiado', 0.4); } else { b.olha(f.t + 0.1 + rnd(i + f.t) * 0.4, f.q!, 0.45); if (f.alvo && vis(c, f.alvo, f.t) && rnd(i * 3 + f.t) > 0.45) b.olha(f.t + f.d * (0.45 + rnd(i + f.t * 2) * 0.3), f.alvo, 0.45); } });
@@ -74,26 +69,42 @@ export const camFala = (c: Ctx, f: Fala, i: number, reacao = true) => {
 export const automatica = (c: Ctx, abertos: string[] = ['frente', 'esquerda', 'tudo', 'direita'], plateia: string[] = GENTE) => { let i = 0, k = 0; for (const f of c.fs) if (f.k === 'N') {
     geral(c, f.t - 0.05, abertos[k++ % abertos.length], f.d + 1.2); if (f.d < 2.6) continue;
     // o narrador citou alguém? a câmera vai para ele na hora do nome; se não citou, no meio da fala ela procura uma reação
-    const W = f.tx.split(' '), limpo = (x: string) => x.replace(/[^\p{L}]/gu, ''), E = elenco(c.parte).filter((q) => vis(c, q, f.t)); let achou = false; W.forEach((w, j) => { const q = E.find((x) => limpo(w) === quem(x, c.parte).nome || (limpo(w).length > 3 && limpo(w) === NOMES[x])); const t = f.t + (f.pal?.[j] ?? (f.d * j) / W.length); if (!q || achou || t < f.t + 0.9 || t > f.t + f.d - 0.7) return; achou = true; c.D.retrato(t - 0.1, q, {dist: 1.85, ang: k % 2 ? 0.24 : -0.24, alto: 0.05, fov: 31, empurra: 0.03}); c.D.opcional(f.t); });
+    const W = f.tx.split(' '), limpo = (x: string) => x.replace(/[^\p{L}]/gu, ''), E = GENTE.filter((q) => vis(c, q, f.t)); let achou = false; W.forEach((w, j) => { const q = E.find((x) => limpo(w) === NOMES[x]); const t = f.t + (f.pal?.[j] ?? (f.d * j) / W.length); if (!q || achou || t < f.t + 0.9 || t > f.t + f.d - 0.7) return; achou = true; c.D.retrato(t - 0.1, q, {dist: 1.85, ang: k % 2 ? 0.24 : -0.24, alto: 0.05, fov: 31, empurra: 0.03}); c.D.opcional(f.t); });
     if (!achou && f.d > 4.2 && E.length) { /* a reação nunca é de quem acabou de falar nem de quem vai falar */ const n = c.fs.indexOf(f), viz = [c.fs[n - 1]?.q, c.fs[n + 1]?.q], L = E.filter((x) => !viz.includes(x)); let q = E[Math.floor(rnd(f.t) * E.length)]; if (viz.includes(q) && L.length) q = L[Math.floor(rnd(f.t + 1) * L.length)]; c.D.retrato(f.t + f.d * 0.52, q, {dist: 1.95, ang: k % 2 ? 0.22 : -0.22, alto: 0.04, fov: 32, empurra: 0.03}); c.D.opcional(f.t); }
   } else { atua(c, f, plateia); camFala(c, f, i++); } };
 
-// ---------------------------------------------------------------- votação e voo até a piscina
+// ---------------------------------------------------------------- votação e ida para o mar
 /** cada um aponta o seu voto (tirado do log), um depois do outro */
-export const votar = (c: Ctx, t: number, ate: number, e: TelaT) => { let i = 0; for (const [q, al] of Object.entries(e.quem ?? {})) { if (typeof al !== 'string' || !vis(c, q, t)) continue; const a = c.A[q], s = t + 0.45 + i++ * 0.17; a.olha(s - 0.15, al, 0.25); a.cara(s, 'bravo', 0.2); a.aponta(s, al, {l: c.A[al].lugar.em(t)[0] >= a.lugar.em(t)[0] ? 'E' : 'D', d: 0.24, ate, vira: 0.4}); a.mao(ate, 'ED', COLO, 0.45); a.cara(ate + 0.2, SOSSEGO[q], 0.4); } for (const q of e.caiu ?? []) { c.A[q].cara(t + 1.3, 'susto', 0.2); treme(c.A[q], t + 1.3, ate + 0.4, 1.4); } };
-export const faisca = (c: Ctx, t: number, p: Vec) => { for (const [d, x] of [[0, 0.16], [0.16, -0.18], [0.33, 0.05]]) c.D.jorra(t + d, [p[0] + x, p[1] + 0.95, p[2] + 0.12], {cor: ['#fff6b0', '#ffd23c', '#9fe8ff'], n: 16, vel: 2.2, sobe: 1.4, g: 4, dur: 0.45, tam: 0.02, luz: 3.2}); };
-export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.som(t, 'splash.mp3', 0.75 * f); D.ondas.push({t, p, f}); D.treme(t, 0.5, 2 * f); D.jorra(t, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#a8e2ff', '#5cc6f2'], n: 420, vel: 2.7 * f, sobe: 5.6 * f, g: 9, dur: 1.25, tam: 0.0165, gota: 1}); D.jorra(t + 0.06, [p[0], 0.5, p[2]], {cor: ['#e8f8ff', '#bdeaff'], n: 260, vel: 1.1, sobe: 7.2 * f, g: 9.5, dur: 1.45, tam: 0.0145, gota: 1}); D.jorra(t + 0.02, [p[0], 0.55, p[2]], {cor: ['#f2fbff'], n: 26, vel: 1.5, sobe: 1.6, g: 2, dur: 0.8, tam: 0.34, fumo: 1}); };
-/** a cadeira ejeta: sobe girando, cai na piscina no instante t + voo */
-export const arremessa = (c: Ctx, q: string, t: number, n: number, o: {voo?: number; humano?: boolean; alto?: number; giros?: number; semCam?: boolean} = {}) => {
-  const {voo = 1, humano = false, alto = 2.5, giros = 1} = o; const {D} = c, a = c.A[q]; const de = a.lugar.em(t), B = naPiscina(n), T = t + voo; const cd = D.cad[q].em(t);
-  a.olha(t - 0.1, 'frente', 0.2); a.cara(t - 0.15, 'susto', 0.12); a.corpo(t - 0.28, {agacha: 0.9}, 0.24); a.corpo(t, {agacha: 0}, 0.1); D.som(t - 0.02, 'boing.mp3', 0.45);
-  a.lugar.poe(t, (tt) => { const u = clamp((tt - t) / voo); if (u < 1) return [lerp(de[0], B.p[0], u), lerp(de[1], 0.1, u) + 4 * alto * u * (1 - u), lerp(de[2], B.p[2], u), de[3] + angulo(B.giro - de[3]) * u]; const s = tt - T; return [B.p[0], B.p[1] - 0.62 * Math.exp(-s * 2.6) * Math.cos(s * 4.6) * clamp(s / 0.1), B.p[2], B.giro]; }, 0);
-  a.vira.poe(t, (tt) => { const u = clamp((tt - t) / voo); return [u >= 1 ? 0 : -PI * 2 * giros * u]; }, 0); a.extra(t - 0.06, T + 0.3, (s, p) => { const u = clamp((s - 0.06) / voo); p.lado += Math.sin(u * PI) * 0.35; const w = Math.sin(s * 22) * 0.12 * (1 - u * u); p.me = [0.5, 0.95 + w, 0.1]; p.md = [-0.5, 0.95 - w, 0.1]; p.kE = 0; p.kD = 0; }, 0.14, 0.28); // os braços sobem no tranco e descem na água, sem trocar de lugar de repente
-  D.cad[q].poe(t, (tt) => { const u = clamp((tt - t) / 0.75), y = 1.5 * u * (1 - u) * 2; return [cd[0] - 0.25 * u, y, cd[2] - 0.3 * u, cd[3] + u * 0.7, -1.5 * u]; }, 0);
-  a.mao(T, 'ED', [0.42, 0.62, 0.2], 0.3); splash(c, T, [B.p[0], 0.5, B.p[2]]); if (humano) { a.cara(T + 0.25, 'tedio', 0.4); } else { faisca(c, T + 0.42, [B.p[0], 0.1, B.p[2]]); D.som(T + 0.42, 'glitch.mp3', 0.32); treme(a, T + 0.4, T + 1.1, 5); a.cara(T + 0.2, 'susto', 0.1); a.cara(T + 1.15, 'tedio', 0.4); }
-  if (!o.semCam) {
-  D.viaja(t - 0.3, cam([de[0] * 0.5 + 0.9, 1.5, 5.4], [de[0] * 0.75 + 0.3, 1.25, -0.6], 36, {abertura: 0.5}), cam([1.7, 1.7, 5.3], [PISCINA.x - 0.9, 1.3, -0.7], 37, {abertura: 0.5}), voo * 0.62 + 0.3, 0, 'suave');
-  D.viaja(t + voo * 0.62, cam([B.p[0] - 0.5, 1.9, PISCINA.z + 3.7], [B.p[0] - 0.1, 1.15, B.p[2]], 36, {abertura: 0.7}), cam([B.p[0] - 0.25, 2.0, PISCINA.z + 3.0], [B.p[0], 0.82, B.p[2]], 34, {abertura: 0.8}), 2.4, 0, 'suave');
-  }
-  for (const x of GENTE) if (x !== q && vis(c, x, t)) { c.A[x].olha(t + 0.05, q, 0.25); if (!naAgua(c, x, t)) c.A[x].cara(T + 0.1 + rnd(GENTE.indexOf(x)) * 0.3, ['rindo', 'susto', 'feliz'][GENTE.indexOf(x) % 3], 0.2); else c.A[x].corpo(T, {pula: 0.12}, 0.15).corpo(T + 0.2, {pula: 0}, 0.4); }
+export const votar = (c: Ctx, t: number, ate: number, votos: Record<string, string>, sai: string, passo = 0.5) => { let i = 0; for (const [q, al] of Object.entries(votos)) { const a = c.A[q], s = t + 0.3 + i++ * passo; a.olha(s - 0.15, al, 0.25); a.cara(s, 'bravo', 0.2); a.aponta(s, al, {l: c.A[al].lugar.em(t)[0] >= a.lugar.em(t)[0] ? 'E' : 'D', d: 0.24, ate, vira: 0.4}); a.mao(ate, 'ED', COLO, 0.45); a.cara(ate + 0.2, SOSSEGO[q], 0.4); } const k = t + 0.3 + i * passo; c.A[sai].cara(k, 'susto', 0.2); treme(c.A[sai], k, ate + 0.4, 1.4); };
+export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.treme(t, 0.5, 2 * f); D.jorra(t, [p[0], 0.05, p[2]], {cor: ['#e8f8ff', '#a8d2ff', '#5c96e2'], n: 420, vel: 2.7 * f, sobe: 5.6 * f, g: 9, dur: 1.25, tam: 0.0165, gota: 1}); D.jorra(t + 0.06, [p[0], 0.05, p[2]], {cor: ['#e8f8ff', '#bdd8ff'], n: 260, vel: 1.1, sobe: 7.2 * f, g: 9.5, dur: 1.45, tam: 0.0145, gota: 1}); D.jorra(t + 0.02, [p[0], 0.1, p[2]], {cor: ['#dfeeff'], n: 26, vel: 1.5, sobe: 1.6, g: 2, dur: 0.8, tam: 0.34, fumo: 1}); };
+/** onda batendo em quem está no mar: a pessoa some e volta cuspindo água */
+export const ondada = (c: Ctx, q: string, t: number) => { const a = c.A[q], l = a.lugar.em(t); splash(c, t, [l[0], 0, l[2] - 0.2], 0.5); a.cara(t - 0.1, 'susto', 0.1); a.corpo(t, {pula: -0.32, frente: 0.3}, 0.18).corpo(t + 0.35, {pula: 0.06, frente: 0}, 0.4, 'mola').corpo(t + 0.9, {pula: 0}, 0.4); a.cara(t + 0.6, 'tedio', 0.3); };
+/** foguete embaixo da cadeira: sobe soltando faísca e cai no mar em t + voo */
+export const foguete = (c: Ctx, q: string, t: number, n: number, o: {voo?: number; alto?: number; semCam?: boolean} = {}) => {
+  const {voo = 1.5, alto = 3.1} = o; const {D} = c, a = c.A[q]; const de = a.lugar.em(t), B = noMar(n), T = t + voo; const cd = D.cad[q].em(t), pav = 1.0;
+  a.olha(t - pav, 'frente', 0.2); a.cara(t - pav, 'desconfiado', 0.2); a.cara(t - 0.25, 'susto', 0.12); treme(a, t - pav, t, 2.6);
+  for (let i = 0; i < 14; i++) D.jorra(t - pav + i * 0.07, [de[0] + 0.12, 0.07, de[2] + 0.1], {cor: ['#ffe9a0', '#ff9a2e'], n: 9, vel: 0.7, sobe: 0.7, g: 2.5, dur: 0.34, tam: 0.011, luz: 4});
+  const P = (tt: number): Vec => { const u = clamp((tt - t) / voo); return [lerp(de[0], B.p[0], u), lerp(de[1], B.p[1], u) + 4 * alto * u * (1 - u), lerp(de[2], B.p[2], u)]; };
+  for (let i = 0; i < 34; i++) { const u = i / 34; if (u > 0.86) break; const p = P(t + u * voo); D.jorra(t + u * voo, [p[0], p[1] - 0.12, p[2]], {cor: ['#fff0b0', '#ffb03a', '#ff6a2a'], n: 16, vel: 0.9, sobe: -0.9, g: 1.2, dur: 0.5, tam: 0.016, luz: 4}); if (i % 2 === 0) D.jorra(t + u * voo, [p[0], p[1] - 0.2, p[2]], {cor: ['#cfc6d8', '#9a93ac'], n: 3, vel: 0.3, sobe: -0.2, g: 0, paira: 0.05, dur: 1.5, tam: 0.34, fumo: 1}); }
+  a.lugar.poe(t, (tt) => { const u = clamp((tt - t) / voo), p = P(tt); if (u < 1) return [...p, de[3] + angulo(B.giro - de[3]) * u]; const s = tt - T; return [B.p[0], B.p[1] - 0.62 * Math.exp(-s * 2.6) * Math.cos(s * 4.6) * clamp(s / 0.1), B.p[2], B.giro]; }, 0);
+  a.vira.poe(t, (tt) => { const u = clamp((tt - t) / voo); return [u >= 1 ? 0 : -PI * 2 * u]; }, 0); a.extra(t - 0.06, T + 0.3, (s, p) => { const w = Math.sin(s * 22) * 0.12; p.me = [0.5, 0.95 + w, 0.1]; p.md = [-0.5, 0.95 - w, 0.1]; p.kE = 0; p.kD = 0; }, 0.14, 0.28);
+  D.cad[q].poe(t, (tt) => { const u = clamp((tt - t) / voo), p = P(tt); return u < 0.55 ? [p[0], p[1] - 0.2, p[2], cd[3], -PI * 2 * u] : [p[0] - 0.8 * (u - 0.55), lerp(P(t + 0.55 * voo)[1], -1.6, suave((u - 0.55) / 0.45)), p[2] + 1.0 * (u - 0.55), cd[3] + u * 2, -PI * 2 * u]; }, 0);
+  a.mao(T, 'ED', [0.42, 0.62, 0.2], 0.3); splash(c, T, [B.p[0], 0, B.p[2]]); a.cara(T + 0.2, 'susto', 0.1); a.cara(T + 1.15, 'tedio', 0.4);
+  if (!o.semCam) { D.viaja(t - pav - 0.05, cam([de[0] * 0.8 + 0.5, 0.5, de[2] + 2.6], [de[0], 0.55, de[2]], 34, {abertura: 0.7}), cam([de[0] * 0.8 + 0.3, 0.42, de[2] + 2.2], [de[0], 0.6, de[2]], 34, {abertura: 0.7}), pav + 0.1); D.viaja(t + 0.05, cam([de[0] * 0.4 + 0.6, 1.0, 5.2], [de[0] * 0.7, 1.7, -1.5], 42, {abertura: 0.4}), cam([0.4, 1.3, 4.2], [B.p[0] * 0.7, 1.9, -3.6], 42, {abertura: 0.4}), voo * 0.62, 0, 'suave'); D.viaja(t + voo * 0.7, cam([B.p[0] * 0.6, 1.25, -1.4], [B.p[0], 1.0, B.p[2]], 40, {abertura: 0.6}), cam([B.p[0] * 0.75, 1.05, -2.2], [B.p[0], 0.45, B.p[2]], 36, {abertura: 0.7}), 2.6, 0, 'suave'); }
+  plateia(c, q, t, T);
 };
+const plateia = (c: Ctx, q: string, t: number, T: number) => { GENTE.forEach((x, i) => { if (x === q || !vis(c, x, t)) return; c.A[x].olha(t + 0.05, q, 0.25); if (!naAgua(c, x, t)) c.A[x].cara(T + 0.1 + rnd(i) * 0.3, ['rindo', 'susto', 'feliz'][i % 3], 0.2); }); };
+/** a onda sobe até a roda e leva a cadeira com a pessoa sentada; ela vai embora devagar, com cara de paisagem */
+export const mare = (c: Ctx, q: string, t: number, n: number, o: {dur?: number; semCam?: boolean} = {}) => {
+  const {dur = 3.4} = o; const {D} = c, a = c.A[q], de = a.lugar.em(t), B = noMar(n), cd = D.cad[q].em(t), T = t + dur; D.levas.push({t, x: de[0], dur});
+  for (let i = 0; i < 16; i++) D.jorra(t - 0.5 + i * 0.09, [de[0] + (rnd(i) - 0.5) * 1.6, 0.05, de[2] - 1.0 + i * 0.07], {cor: ['#ffffff', '#cfe6ff'], n: 12, vel: 0.8, sobe: 1.3, g: 5, dur: 0.6, tam: 0.02, gota: 1});
+  const K = (tt: number) => { const u = clamp((tt - t) / dur); return u * u * (3 - 2 * u); }; const P = (tt: number): Vec => { const k = K(tt); return [lerp(de[0], B.p[0], k), lerp(de[1], 0.12, Math.min(1, k * 3)) + Math.sin((tt - t) * 3.1) * 0.05 * clamp((tt - t) * 2), lerp(de[2], B.p[2], k)]; };
+  a.lugar.poe(t, (tt) => { const s = tt - T; if (s < 0) return [...P(tt), de[3] + Math.sin((tt - t) * 1.7) * 0.22]; const k = suave(clamp(s / 0.35)); return [B.p[0], lerp(P(T)[1], B.p[1], k) - 0.4 * Math.exp(-s * 2.4) * Math.sin(Math.min(PI, s * 5)), B.p[2], lerp(de[3], B.giro, k)]; }, 0);
+  D.cad[q].poe(t, (tt) => { const p = P(tt), s = tt - T; return s < 0 ? [p[0], p[1] - 0.2, p[2], cd[3] + Math.sin((tt - t) * 1.7) * 0.22, Math.sin((tt - t) * 2.3) * 0.08] : [p[0] + s * 0.25, -0.1 - s * 0.5, p[2] - s * 0.3, cd[3], -0.7 * clamp(s)]; }, 0);
+  a.cara(t - 0.2, 'desconfiado', 0.2); a.cara(t + 0.4, 'susto', 0.2); a.cara(t + 1.6, 'tedio', 0.4); a.olha(t + 0.3, 'camera', 0.4); splash(c, T + 0.1, [B.p[0], 0, B.p[2]], 0.7); a.mao(T, 'ED', [0.42, 0.62, 0.2], 0.3);
+  if (!o.semCam) D.viaja(t - 0.55, cam([de[0] * 0.6 + 0.5, 1.15, 3.6], [de[0] * 0.8, 0.7, -0.8], 38, {abertura: 0.6}), cam([de[0] * 0.4, 1.2, 1.4], [B.p[0] * 0.9, 0.55, B.p[2]], 36, {abertura: 0.6}), dur + 1.6, 0, 'suave'); plateia(c, q, t, t + 1);
+};
+/** um estouro no céu, longe, atrás do mar */
+export const estoura = (c: Ctx, t: number, x: number, y: number, cor: string, f = 1) => { const z = -27; c.D.fogos.push({t, cor, f: 0.75 * f}); const claro = ['#fff4d0', cor, cor]; for (let i = 0; i < 6; i++) c.D.jorra(t - 0.7 + i * 0.1, [x, lerp(0.5, y, i / 6), z], {cor: ['#ffd9a0'], n: 4, vel: 0.2, sobe: 2, g: 1, dur: 0.4, tam: 0.05, luz: 2.5}); c.D.jorra(t, [x, y, z], {cor: claro, n: Math.round(150 * f), vel: 4.6 * f, sobe: 0, g: 1.1, dur: 1.9, tam: 0.085, abre: 1, luz: 3.4, esfera: 1}); };
+export const salva = (c: Ctx, t0: number, t1: number, passo = 0.45, f = 1) => { const C = ['#ffcf5a', '#ff5a7a', '#6fe0ff', '#9dff8a', '#c79bff', '#ffffff']; let i = Math.round(t0 * 3); for (let t = t0; t < t1; t += passo * (0.7 + rnd(i) * 0.6), i++) estoura(c, t, (rnd(i + 0.2) - 0.5) * 26, 6.5 + rnd(i + 0.4) * 6.5, C[i % 6], f * (0.75 + rnd(i + 0.7) * 0.5)); };
+void MAR; void noMar;

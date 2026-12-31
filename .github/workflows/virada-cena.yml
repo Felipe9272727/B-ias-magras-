@@ -25,7 +25,7 @@ jobs:
             /video/remotion/src/fonts.ts
             /video/remotion/public/fonts/
             /video/remotion/public/virada/
-            /video/scripts/empresa_audio.py
+            /video/scripts/virada_audio.py
       - id: m
         run: |
           # 2a linha "resgate <rodada> <partes...>": refaz so essas partes e pega o resto da outra rodada
@@ -69,7 +69,7 @@ jobs:
       - *baixa
       - run: |
           for k in 1 2 3; do sudo timeout -k 5 100 bash -c 'apt-get -o DPkg::Lock::Timeout=60 update -qq && apt-get -o DPkg::Lock::Timeout=60 install -y -qq ffmpeg > /dev/null' && break; sleep 4; done
-          pip install -q numpy; python3 video/scripts/empresa_audio.py video/remotion/public/virada/som audio.flac
+          pip install -q numpy; python3 video/scripts/virada_audio.py video/remotion/public/virada/som audio.flac
       - uses: actions/upload-artifact@v4
         with: {name: som, path: audio.flac, retention-days: 5}
   parte:

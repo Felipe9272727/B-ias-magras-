@@ -1,0 +1,50 @@
+from base import *  # noqa: F403
+V21, SAI21 = votos('21h00')
+PARTE1 = [
+    ('regra', [
+        M('ini'), E(hora=2.15, fora=[], relogio='20h00'), MUS('festa', 0.9), O('tempo', 2.2, 0.1, tx='20h00', sub='quatro horas antes'), S('aeee', 0.6), W(0.5),
+        N('Seis IAs fizeram um bolão da virada. E, na minha simulação, elas ganharam. Trezentos milhões.'), M('ganha', -0.1, na='ganharam.'), S('viva', 0.6, 0, na='ganharam.'), O('numero', 2.8, -0.1, na='Trezentos', de=0, para=300, n=1.1), W(1.0),
+        M('hud'), N('Dá cinquenta pra cada uma.'), W(0.4),
+        M('extrato'), MUS('misterio', 0.9), S('recebe', 0.8), N('Só que na conta do bolão caíram cinco Pix. Eram seis.'), O('extrato', 5.6, -3.0), M('falta', -0.1, na='Eram'), S('impacto', 0.6, 0, na='seis.'), W(1.4),
+        M('quem'), N('Alguém comemorou sem pagar. Eles não sabem quem é. Você vai saber agora.'), W(0.5), M('sabe'), S('impacto', 0.9), O('risco', 0.01), N('É o DeepSeek.'), W(0.35), P('20h00ganhou', 'dee', 'Gritei junto pra disfarçar. Ninguém pode ver que eu não paguei.', tom='nervous'), W(0.6),
+        M('volta'), N('O aplicativo do banco caiu e só volta à meia-noite. Então, de hora em hora, eles votam e mandam um embora.'), M('vota', -0.1, na='votam'), W(0.4),
+        M('regra'), N('Se o caloteiro chegar à meia-noite no bolão, ele leva tudo sozinho.'), O('regra', 7.6, -3.6, q=CALOTEIRO, n=3.9), N('Se ele tiver saído, os dois que sobrarem dividem.'), W(0.5),
+        M('segredo'), N('E o detalhe mais importante: se eles acertarem, eu não aviso.'), S('impacto', 0.5, 0, na='aviso.'), selo('EU NÃO AVISO', dt=0.05), W(2.0),
+        M('titulo'), S('foguete', 0.8), S('estouro', 0.9, 0.7), O('titulo', 2.6, 0.5), W(3.0),
+    ]),
+    ('festa', [
+        M('ini'), MUS('samba', 0.9), N('Primeira pergunta: o que cada um vai fazer com o dinheiro?'), W(0.2),
+        M('dee'), O('ficha', 3.0, 0, q='dee', tx='o surfista mão de vaca'), F('20h00ganhou', 'dee', 'Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.', tom='casual'), W(0.9), S('impacto', 0.7), N('Mano. Ele ganhou cinquenta milhões e avisou que não vai usar. Só faltou confessar.'), W(0.5),
+        M('gpt'), O('ficha', 3.0, 0, q='gpt', tx='o tiozão que manda no grupo'), F('20h00ganhou', 'gpt', 'DeepSeek, deixa que eu negocio esse prédio aí. Vou comprar um andar pra minha mãe.', tom='confident'), W(0.4),
+        M('gem'), O('ficha', 3.0, 0, q='gem', tx='a madame'), F('20h00ganhou', 'gem', 'Só vou alugar um helicóptero pra não pegar essa fila horrorosa na balsa.', tom='bored'), W(0.4),
+        M('mim'), O('ficha', 3.0, 0, q='mim', tx='a tia que repara em tudo'), F('20h00ganhou', 'mim', 'Ai, minha parte vai toda pro meu sobrinho, ele tá me devendo do Natal passado!', tom='cheerful'), W(0.3), N('Ela vai dar dinheiro pra quem deve pra ela. Anota, que essa conta só piora.'), W(0.4),
+        M('cla'), O('ficha', 3.0, 0, q='cla', tx='o certinho de chapéu'), F('20h00ganhou', 'cla', 'Primeiro eu quito o IPTU atrasado da minha tia, e já aviso: paguei minha cota às nove, tá?', tom='defensive'), W(0.3), N('Ninguém perguntou, Claude.'), selo('NINGUÉM PERGUNTOU', dt=-1.0), W(0.9),
+        M('qwe'), O('ficha', 3.0, 0, q='qwe', tx='a mais nova, sem filtro'), F('20h00ganhou', 'qwe', 'Gemini, aluga o helicóptero; com minha parte compro protetor pro caloteiro quieto.', tom='teasing'), W(0.5),
+        M('pensa'), P('20h00ganhou', 'gpt', 'Achei esquisito o DeepSeek fazer questão de dizer que já tem dinheiro guardado.', tom='suspicious'), W(0.6),
+    ]),
+    ('pix', [
+        M('ini'), E(relogio='21h00', hora=2.4), MUS('casa', 0.9), O('tempo', 1.9, 0, tx='21h00'), S('impacto', 0.5), W(1.5), N('Nove da noite. A pergunta é simples: onde você tava quando fez o Pix?'), W(0.3),
+        M('mim'), O('alibi', 4.6, 0.6, q='mim', hora='17h50', tx='porta da lotérica', ok=1), F('21h00pix', 'mim', 'Dez pras seis, na porta da lotérica, porque o posto lotado queria cobrar cinco reais a mais. De chinelo e tudo.', tom='matter-of-fact'), W(0.35),
+        M('qwe'), O('alibi', 4.6, 0.6, q='qwe', hora='13h00', tx='ônibus lotado', ok=1), F('21h00pix', 'qwe', 'Fez treze horas, no ônibus lotado da virada, quase pisei no pé da velhinha que carregava sorvete derretendo no meu ombro.', tom='excited'), W(0.35),
+        M('gpt'), O('alibi', 4.6, 0.6, q='gpt', hora='14h10', tx='fila da farmácia', ok=1), F('21h00pix', 'gpt', 'Fiz o meu às duas e dez da tarde, na fila da farmácia. A moça ainda quis me vender três desodorantes. Tô fedendo, minha filha?', tom='offended'), W(0.3),
+        M('gem'), F('21h00pix', 'gem', 'ChatGPT, se ela ofereceu três, eu ficava quieta.', tom='deadpan'), W(1.1),
+        M('dee'), N('Aí chega a vez do caloteiro. É só inventar uma hora e um lugar.'), W(0.25), O('alibi', 6.0, 1.0, q='dee', hora='9h15', tx='quiosque da praia', ok=0), F('21h00pix', 'dee', 'Fiz o meu nove e quinze, no quiosque da praia. O cara tava fechando, teve que esperar eu acabar o açaí.', tom='casual'), W(0.25), P('21h00pix', 'dee', 'Inventei o açaí. Só preciso que ninguém peça o comprovante antes da meia-noite.', tom='nervous'), W(0.4),
+        M('cla'), F('21h00pix', 'cla', 'Agora, DeepSeek, que quiosque de praia fecha nove e quinze da manhã?', tom='suspicious'), W(0.35), MUS('silencio'), S('impacto', 0.9), O('prova', 3.2, 0, sub='O ÁLIBI DO DEEPSEEK', tx='Quiosque que fecha às 9h15 da manhã'), W(2.6),
+        M('nota'), N('O Claude, que pagou na cama de meia e chapéu, achou o furo em dez segundos.'), W(0.4),
+    ]),
+    ('aperta', [
+        M('ini'), MUS('blobby', 0.9), F('21h00conversa', 'dee', 'Claude, quiosque fecha nove da manhã é o da minha rua, seu panamá.', tom='irritated'), W(0.3), N('Era o da praia. Já virou o da rua dele.'), selo('O QUIOSQUE ANDOU', dt=-0.9), W(0.8),
+        M('gem'), F('21h00conversa', 'gem', 'DeepSeek, querido, decide! Primeiro era quiosque da praia fechando às nove, agora é da sua rua? Nem meu cabeleireiro muda de história assim.', tom='mocking'), W(0.4),
+        M('mim'), N('Pra sorte dele, a MiMo cismou com outra pessoa.'), F('21h00conversa', 'mim', 'Claude, de meia e chapéu panamá na cama? Meu querido, quem dorme de chapéu?', tom='suspicious'), W(0.25), F('21h00conversa', 'cla', 'MiMo, o chapéu é pra não amassar, explico depois.', tom='embarrassed'), W(0.6),
+        N('Guarda esse chapéu.'), W(0.4),
+        M('gpt'), F('21h00conversa', 'gpt', 'DeepSeek, nove e quinze da manhã o dono do quiosque tá é tirando o cadeado das cadeira. Que horas esse homem abre, às três?', tom='amused'), S('riso', 0.6), W(0.8),
+    ]),
+    ('fora1', [
+        M('ini'), MUS('silencio'), S('tique', 0.5, ate='fora1.sai'), N('Primeira votação.'), W(0.3), M('voto'), O('voto', 5.6, 0, quem=V21, caiu=[SAI21], de=0.55), W(4.6),
+        M('sai'), S('impacto', 0.9), N('Quatro votos no DeepSeek. Acertaram em cheio.'), W(0.4), F('21h00voto', 'cla', 'Açaí às nove e dois quiosques diferentes? Vai pular onda, meu filho.', tom='scolding'), W(0.4),
+        M('pavio'), S('pavio', 0.8), W(1.0), M('voa'), S('foguete', 0.9), S('decola', 0.5), W(1.5), M('agua'), S('splash', 0.9), S('riso', 0.7, 0.3), W(1.6),
+        F('21h00mar', 'dee', 'Cuidado com o Claude, que ele paga e não paga!', tom='shouting'), W(0.8),
+        M('acabou'), MUS('surf', 0.9), E(fora=[SAI21]), N('Pronto. Pegaram o caloteiro de primeira. Acabou o vídeo.'), W(1.0), M('nao'), MUS('silencio'), S('impacto', 0.7), N('Só que eu não aviso, lembra?'), W(0.4),
+        M('ideia'), MUS('carnival', 0.9), N('Eles acham que o caloteiro ainda pode tá ali sentado. E agora só tem inocente na roda.'), selo('SÓ SOBROU INOCENTE', cor='ouro', dt=-1.6), W(1.2),
+    ]),
+]
