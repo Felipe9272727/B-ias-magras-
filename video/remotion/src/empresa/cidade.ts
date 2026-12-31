@@ -59,7 +59,7 @@ const acabamento = (t: THREE.CanvasTexture, repete = false) => {
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = 2;
+  t.anisotropy = 4;
   t.needsUpdate = true;
   return t;
 };
@@ -1287,7 +1287,7 @@ function cobertura(
 ) {
   if (tipo === 9 && g.nivel >= 2) return;
 
-  g.tampo(0, y, 0, w, p, '#e9efff', detalhe(6), 0.91);
+  g.tampo(0, y + 0.06, 0, w, p, '#e9efff', detalhe(6), 0.91);
   if (g.nivel < 1) return;
 
   if (g.nivel >= 2) {
@@ -1495,7 +1495,7 @@ function predio(
       base += altura;
 
       if (i < 2) {
-        g.tampo(0, base, 0, nivel.w, nivel.p,
+        g.tampo(0, base + 0.06, 0, nivel.w, nivel.p,
           '#dbe4f4', detalhe(6));
         g.caixa(0, base - 0.14, 0, nivel.w + 0.19,
           0.14, nivel.p + 0.19, PEDRA, MARFIM, true);

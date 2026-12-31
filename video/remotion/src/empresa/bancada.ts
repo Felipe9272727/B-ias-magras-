@@ -10,6 +10,6 @@ export const bancada = (pal: Palco) => {
     const f = FOTOS[Math.min(n, FOTOS.length - 1)], t = f.t ?? 1; base.visible = true; feitas[f.peca] ??= PECAS[f.peca](); const o = feitas[f.peca]; (o.userData.aplica as ((t: number) => void) | undefined)?.(t); lugar.clear(); lugar.add(o); o.traverse((x) => { const m = (x as THREE.Mesh).material; if (m instanceof THREE.MeshPhysicalMaterial) { m.envMap = pal.cena.environment; m.envMapIntensity = (m.userData.env as number | undefined) ?? 1.3; } });
     // a luz acompanha o tamanho da peça
     const c = new THREE.Box3().setFromObject(o), s = Math.max(0.12, c.getSize(new THREE.Vector3()).length()), m = c.getCenter(new THREE.Vector3()), q = f.luz ?? 'cima', d = q === 'raso' ? [-1.5, 0.35, 0.7] : q === 'contra' ? [0.7, 0.9, -1.5] : [-0.9, 1.5, 1.05]; chave.position.set(m.x + d[0] * s * 1.6, Math.max(0.06, m.y + d[1] * s * 1.6), m.z + d[2] * s * 1.6); chave.target.position.copy(m); chave.angle = 0.46; chave.distance = 0; chave.intensity = 9.5 * (s * 1.6) ** 1.6 * (q === 'contra' ? 1.3 : 1); chave.shadow.camera.far = s * 8; chave.shadow.camera.updateProjectionMatrix(); recorte.position.set(m.x + 2, m.y + 1.4, m.z - 2);
-    pal.cena.overrideMaterial = f.argila ? argila : null; pal.cam.near = 0.01; return [{pos: f.pos, alvo: f.alvo, fov: f.fov}, {expo: 1.1, brilho: 0.3, dens: 0, neblina: '#2a2f42', env: 0.42}, t];
+    pal.cena.overrideMaterial = f.argila ? argila : null; pal.perto = 0.01; return [{pos: f.pos, alvo: f.alvo, fov: f.fov}, {expo: 1.1, brilho: 0.3, dens: 0, neblina: '#2a2f42', env: 0.42}, t];
   };
 };

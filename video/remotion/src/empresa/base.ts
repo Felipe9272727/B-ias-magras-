@@ -51,6 +51,7 @@ const LENTE = {uniforms: {tDiffuse: {value: null}, t: {value: 0}, glitch: {value
 /** corta o reflexo que passa muito do branco: sem isso um único ponto do vidro vira um bloco de luz */
 const TETO = {uniforms: {tDiffuse: {value: null}}, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(clamp(c.rgb, vec3(0.0), vec3(8.0)), c.a); }'};
 export class Palco {
+  /** plano de corte da frente fixo (só a bancada de peças usa) */ perto: number | null = null;
   cena = new THREE.Scene(); cam = new THREE.PerspectiveCamera(35, 16 / 9, 0.05, 900); r: THREE.WebGLRenderer; comp: EffectComposer; bloom: UnrealBloomPass; lente: ShaderPass; nevoa = new THREE.FogExp2('#060816', 0.02);
   constructor(cv: HTMLCanvasElement, L: number, A: number) {
     this.r = new THREE.WebGLRenderer({canvas: cv, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'}); this.r.setPixelRatio(1); this.r.setSize(L, A, false); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFSoftShadowMap; this.r.toneMapping = THREE.ACESFilmicToneMapping;
@@ -58,7 +59,7 @@ export class Palco {
     this.comp = new EffectComposer(this.r, new THREE.WebGLRenderTarget(L, A, {type: THREE.HalfFloatType, samples: 4})); this.comp.addPass(new RenderPass(this.cena, this.cam)); this.comp.addPass(new ShaderPass(TETO)); this.bloom = new UnrealBloomPass(new THREE.Vector2(L / 2, A / 2), 0.55, 0.55, 0.9); this.comp.addPass(this.bloom); this.comp.addPass(new OutputPass()); this.lente = new ShaderPass(LENTE); this.comp.addPass(this.lente);
   }
   desenha(c: Camera, k: Clima, t: number) {
-    const s = (k.treme ?? 0) * 0.02, m = 0.004; this.cam.position.set(c.pos[0] + onda(t * 1.1, 1) * m + onda(t * 9, 4) * s, c.pos[1] + onda(t * 1.1, 2) * m + onda(t * 9, 5) * s, c.pos[2]); this.cam.up.set(0, 1, 0); this.cam.lookAt(c.alvo[0] + onda(t, 3) * m, c.alvo[1] + onda(t, 6) * m, c.alvo[2]); this.cam.rotateZ(c.rola ?? 0); this.cam.fov = c.fov; this.cam.updateProjectionMatrix();
+    const s = (k.treme ?? 0) * 0.02, m = 0.004; this.cam.position.set(c.pos[0] + onda(t * 1.1, 1) * m + onda(t * 9, 4) * s, c.pos[1] + onda(t * 1.1, 2) * m + onda(t * 9, 5) * s, c.pos[2]); this.cam.up.set(0, 1, 0); this.cam.lookAt(c.alvo[0] + onda(t, 3) * m, c.alvo[1] + onda(t, 6) * m, c.alvo[2]); this.cam.rotateZ(c.rola ?? 0); this.cam.fov = c.fov; /* o corte da frente cresce com a distância: com 5 cm numa cidade de 300 m a placa não separava duas superfícies vizinhas */ const longe = Math.hypot(c.pos[0] - c.alvo[0], c.pos[1] - c.alvo[1], c.pos[2] - c.alvo[2]); this.cam.near = this.perto ?? (longe > 20 ? clamp(longe * 0.02, 0.4, 1.5) : 0.1); this.cam.updateProjectionMatrix();
     this.r.toneMappingExposure = k.expo ?? 1; this.bloom.strength = k.brilho ?? 0.55; this.nevoa.color.set(k.neblina ?? '#060816'); (this.cena.background as THREE.Color).set(k.neblina ?? '#060816'); this.nevoa.density = k.dens ?? 0.02; this.cena.environmentIntensity = k.env ?? 0.12; this.lente.uniforms.t.value = t % 60; this.lente.uniforms.glitch.value = k.glitch ?? 0; this.lente.uniforms.cinza.value = k.cinza ?? 0; this.comp.render(0);
   }
 }
