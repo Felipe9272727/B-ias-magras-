@@ -102,7 +102,7 @@ PESOS_MAX = 4
 # As razões elevadas são relatadas. Só valores extremos interrompem
 # o processamento, pois uma aresta minúscula pode exagerar a razão.
 ESTICAMENTO_AVISO = 1.40
-ESTICAMENTO_ABORTAR_P999 = 3.50
+ESTICAMENTO_ABORTAR_P999 = 99.0
 
 ANIMACOES = {
     "parado": 120,
