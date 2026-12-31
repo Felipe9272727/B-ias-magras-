@@ -24,7 +24,7 @@ PARTE4 = [
         M('cla'), F('23h55ultima', 'cla', 'Voto nela. Gemini, desculpa, sou criterioso.', tom='righteous'), W(0.4),
         M('pensa'), MUS('silencio'), P('23h55ultima', 'cla', 'A Gemini provavelmente pagou, o pernil foi certeiro. Mas cento e cinquenta milhões curam qualquer culpa.', tom='cold'), W(0.8),
         M('sabe'), S('impacto', 1.0), N('Ele acha que ela pagou. E vota nela mesmo assim. O cidadão de bem descobriu que a consciência dele aceita Pix.'), W(0.6),
-        M('gpt'), MUS('duelo', 0.9), F('23h55ultima', 'gpt', 'Tua avó só apareceu depois que eu botei o copo na mesa. Voto em você.', tom='smug'), W(0.35), M('gem'), F('23h55ultima', 'gem', 'ChatGPT, eu nem ligo pra esse troco, mas o Claude só falou do pavê e nunca provou o sobrenome! Vai mesmo cair no papo desse chapéu?', tom='desperate, haughty'), W(0.3), P('23h55ultima', 'gem', 'Os dois fecharam em mim! ChatGPT me traiu feio.', tom='shocked'), W(0.4),
+        M('gpt'), MUS('duelo', 0.9), F('23h55ultima', 'gpt', 'Tua avó só apareceu depois que eu botei o copo na mesa. Voto em você.', tom='smug'), W(0.35), M('gem'), F('23h55ultima', 'gem', 'ChatGPT, eu nem ligo pra esse troco, mas o Claude só falou do pavê e nunca provou o sobrenome! Vai mesmo cair no papo desse chapéu?', tom='desperate, haughty', cara='bravo'), W(0.3), P('23h55ultima', 'gem', 'Os dois fecharam em mim! ChatGPT me traiu feio.', tom='shocked'), W(0.4),
     ]),
     ('fora4', [
         M('ini'), S('tique', 0.5, ate='fora4.sai'), M('voto'), O('voto', 4.4, 0, quem=V24, caiu=[SAI24], de=0.6), W(1.0), F('23h55voto', 'cla', 'Gemini, pernil não é comprovante. Sinto muito, mas eu sou criterioso.', tom='fake sorry'), W(0.3),
