@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import {caixa, cil, clamp, COR, grupo, lerp, malha, Marca, mat, pinta, rnd, suave, Vec} from './base';
 import {tijolo} from './dinheiro';
-import {hamburguer} from './lanche';
 import {centro, desenhaSimbolo, Letreiro} from './locais';
 export {Boletos, Montanha, tijolo} from './dinheiro';
 export {celular, Registradora} from './balcaoPecas';
@@ -26,13 +25,7 @@ export class Empresa {
   aplica(brilho = 1) { this.mat.forEach((m) => { m.emissiveIntensity = 0.62 * brilho; }); this.luz.intensity = 0.9 * brilho; }
 }
 /** a barata: sai de baixo do pão, para e mexe as antenas */
-export class Barata {
-  g = new THREE.Group(); private pernas: THREE.Group[] = []; private ant: THREE.Mesh[] = [];
-  constructor() { const c = mat('#4b2412', {r: 0.22, m: 0.1}), e = mat('#2c150b', {r: 0.4}), corpo = malha(new THREE.SphereGeometry(0.0125, 26, 18), c, [0, 0.0085, -0.004]); corpo.scale.set(0.82, 0.42, 1.65); const t = malha(new THREE.SphereGeometry(0.0085, 22, 14), e, [0, 0.0088, 0.0145]); t.scale.set(1.05, 0.5, 0.8); this.g.add(corpo, t, malha(new THREE.SphereGeometry(0.0042, 14, 10), e, [0, 0.008, 0.0215])); for (const l of [1, -1]) { const asa = malha(new THREE.SphereGeometry(0.0118, 22, 14), mat('#6a351a', {r: 0.18}), [l * 0.0033, 0.0096, -0.0065], [0, l * 0.06, 0]); asa.scale.set(0.5, 0.42, 1.6); this.g.add(asa); for (let i = 0; i < 3; i++) { const p = new THREE.Group(); p.position.set(l * 0.007, 0.007, 0.0095 - i * 0.009); const a = malha(cil(0.0009, 0.0007, 0.013, 6), e, [l * 0.0058, 0.0015, 0], [0, 0, l * -1.25]), b = malha(cil(0.0007, 0.0004, 0.0125, 6), e, [l * 0.0147, -0.0024, 0], [0, 0, l * -2.1]); p.add(a, b); p.rotation.y = l * (i - 1) * 0.55; this.pernas.push(p); this.g.add(p); } const cv = new THREE.QuadraticBezierCurve3(new THREE.Vector3(l * 0.0015, 0.0095, 0.024), new THREE.Vector3(l * 0.011, 0.021, 0.037), new THREE.Vector3(l * 0.022, 0.0125, 0.055)), an = new THREE.Mesh(new THREE.TubeGeometry(cv, 16, 0.00036, 5), e); an.castShadow = true; this.ant.push(an); this.g.add(an); } }
-  aplica(t: number, anda: number) { this.pernas.forEach((p, i) => { const l = i < 3 ? 1 : -1; p.rotation.y = l * ((i % 3) - 1) * 0.55 + Math.sin(t * 34 + i * 2.1 + (i < 3 ? 0 : Math.PI)) * 0.36 * anda; }); this.ant.forEach((a, i) => { a.rotation.y = Math.sin(t * 7.3 + i * 2) * 0.13; a.rotation.x = Math.sin(t * 9.1 + i * 1.3) * 0.08; }); }
-}
-/** prato com o lanche da barata */
-export const pratoLanche = () => { const h = hamburguer(), g = grupo(malha(new THREE.LatheGeometry([[0.001, 0.004], [0.09, 0.004], [0.128, 0.014], [0.13, 0.017], [0.088, 0.009], [0.001, 0.009]].map(([a, b]) => new THREE.Vector2(a, b)), 60), mat('#bcc3d1', {r: 0.2})), h.g); h.g.position.y = 0.009; return g; };
+export {Barata, pratoLanche} from './lancheHeroi';
 /** tesoura aberta na ponta +x; corta 0..1 fecha as lâminas */
 export class Tesoura { g = new THREE.Group(); private L: THREE.Group[] = []; constructor() { const aco = mat('#c4cad6', {r: 0.2, m: 0.95}), cabo = mat('#19e0c0', {r: 0.5}); for (const l of [1, -1]) { const s = new THREE.Shape(); s.moveTo(-0.02, -0.011); s.lineTo(0.19, -0.001); s.lineTo(0.185, 0.004); s.lineTo(-0.02, 0.013); s.closePath(); const p = new THREE.Group(), lam = malha(new THREE.ExtrudeGeometry(s, {depth: 0.0022, bevelEnabled: false}), aco, [0, 0, l * 0.0014 - 0.0011]); if (l < 0) lam.scale.y = -1; const h = malha(caixa(0.075, 0.011, 0.005), cabo, [-0.05, l * -0.008, 0], [0, 0, l * 0.2]), an = malha(new THREE.TorusGeometry(0.026, 0.0062, 12, 30), cabo, [-0.108, l * -0.027, 0]); an.scale.x = 1.25; p.add(lam, h, an); this.L.push(p); this.g.add(p); } this.g.add(malha(cil(0.0075, 0.0075, 0.009, 18), mat('#7c8290', {r: 0.3, m: 0.9}), [0, 0, 0], [Math.PI / 2, 0, 0])); } aplica(corta: number) { this.L.forEach((p, i) => { p.rotation.z = (i ? -1 : 1) * lerp(0.34, 0.015, corta); }); } }
 /** contracheque em duas partes: a direita cai quando a tesoura fecha */

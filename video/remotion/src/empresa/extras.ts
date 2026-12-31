@@ -8,6 +8,7 @@ import {eixos, Exec} from './gente';
 import {Letreiro} from './locais';
 import {cadeira, caixaCarne, cartaz, CARTAZ, Cartas, Carrinhos, Confete, Contrato, envelope, Fabrica, Freezer, Mapa, Moscas, pacote, problema, redonda} from './objetos';
 import {CID, P, Pecas} from './palcos';
+import {patioFabrica} from './patioFabrica';
 /** some com exagero e assenta: quanto do tamanho aparece no instante d */
 export const pula = (d: number, dur = 0.42) => { const u = clamp(d / dur); return u <= 0 ? 0 : u >= 1 ? 1 : 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2; };
 /** cai de uma altura h, bate no instante m e quica uma vez */
@@ -39,7 +40,7 @@ export const montaExtras = (F: Pecas) => {
   // ---------- objetos soltos
   const cx = some1(caixaCarne()), cxMao = some1(caixaCarne(), civis[3].tronco), cxBarata = some1(caixaCarne(['CARNE', 'BARATA'])), moscas = new Moscas(); some1(moscas.g); cxMao.position.set(0, 0.0, 0.36); const probs = [0, 1, 2].map(() => some1(problema()));
   const freezer = new Freezer(); some1(freezer.g); const pacs = Array.from({length: 6}, () => some1(pacote())), pacOpus = pacote(); pacOpus.position.set(0, 0.078, 0); pacOpus.rotation.z = Math.PI; terno.opus.pega(1, pacOpus, 'bandeja'); F.some.push(pacOpus);
-  const contrato = new Contrato(); some1(contrato.g); const cad = some1(cadeira()), confete = new Confete(); some1(confete.g); const fab = {opus: new Fabrica('opus'), astra: new Fabrica('astra')}; for (const q of ['opus', 'astra'] as const) { some1(fab[q].g); fab[q].g.position.set(0, 0, 136); }
+  const contrato = new Contrato(); some1(contrato.g); const cad = some1(cadeira()), confete = new Confete(); some1(confete.g); const fab = {opus: new Fabrica('opus'), astra: new Fabrica('astra')}; for (const q of ['opus', 'astra'] as const) { some1(fab[q].g); fab[q].g.position.set(0, 0, 136); fab[q].g.add(patioFabrica()); }
   const pilhas: Record<Marca, Cartas> = {opus: new Cartas('opus', 12), astra: new Cartas('astra', 2), neon: new Cartas('neon', 9)}; for (const q of ['opus', 'astra', 'neon'] as Marca[]) some1(pilhas[q].g); const papel = some1(papelQueimado()), fogo = new Fogo(0.13); some1(fogo.g);
   /** retrato do alvo que os chefes entregam aos espiões */ const alvo = {} as Record<Marca, THREE.Group>; for (const q of ['opus', 'astra', 'neon'] as Marca[]) { const s = placaSimbolo(q, 0.15); (s.material as THREE.MeshBasicMaterial).color.setScalar(0.85); s.position.set(0, -0.125, 0.0035); alvo[q] = grupo(malha(redonda(0.2, 0.24, 0.005, 0.002), mat('#cfc8b8', {r: 0.9}), [0, -0.12, 0]), malha(caixa(0.17, 0.17, 0.002), mat('#11131c', {r: 0.7}), [0, -0.125, 0.0022]), s); } terno.astra.pega(-1, alvo.neon, 'pinca'); terno.neon.pega(-1, alvo.astra, 'pinca'); F.some.push(alvo.neon, alvo.astra, alvo.opus);
   /** envelope em pé na mão direita, pendurado pela borda de cima */ const env = (e: Exec, tx: string, q: Marca = 'opus', pardo = false, l: 1 | -1 = -1) => { const o = envelope(q, tx, pardo); o.position.y = -0.0765; e.pega(l, o, 'pinca'); F.some.push(o); return o; };
