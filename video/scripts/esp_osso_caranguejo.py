@@ -2414,8 +2414,8 @@ def animation_parameters(name, frame, duration, height, underside, stride):
 
         # Uma única tentativa de erguer o corpo, seguida de queda.
         attempt = (
-            smooth((t - 0.34) / 0.15)
-            * (1.0 - smooth((t - 0.49) / 0.085))
+            smooth((t - 0.28) / 0.24)
+            * (1.0 - smooth((t - 0.53) / 0.07))
         )
 
         tremor = (
@@ -2424,11 +2424,11 @@ def animation_parameters(name, frame, duration, height, underside, stride):
             + 0.21 * math.sin(41.0 * a + 2.0)
         )
 
-        h = underside + 0.0015 + 0.021 * attempt
+        h = underside + 0.0015 + 0.080 * attempt
         h += 0.0007 * tremor
 
-        pitch = math.radians(4.0 + 2.0 * attempt + 0.60 * tremor)
-        roll = math.radians(4.5 + 0.85 * tremor)
+        pitch = math.radians(5.0 - 9.0 * attempt + 0.60 * tremor * (1.0 + 2.0 * attempt))
+        roll = math.radians(7.5 - 3.0 * attempt + 0.85 * tremor)
         body_yaw = math.radians(1.2) * math.sin(3.0 * a)
 
     elif name == "vira":
@@ -2491,7 +2491,8 @@ def leg_target(limb, params):
 
     elif name == "doente":
         joint = limb.joints[0]
-        foot[:2] = mix(foot[:2], joint[:2], 0.32)
+        # umas patas encolhidas, outras largadas para fora
+        foot[:2] = mix(foot[:2], joint[:2], 0.30 if limb.index % 2 else -0.05)
 
         foot[1] += (
             0.016 * math.sin(1.71 * limb.index + limb.side)
@@ -2521,7 +2522,7 @@ def pose_leg(limb, params, p, weights, names, body_transform):
 
     pole = (
         rb @ unit(bend, EZ)
-        + 0.55 * EZ
+        + (0.10 if params["name"] == "doente" else 0.55) * EZ
         + 0.10 * limb.side * EX
     )
 
