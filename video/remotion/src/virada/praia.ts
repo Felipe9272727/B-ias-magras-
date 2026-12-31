@@ -9,7 +9,7 @@ export const RODA = {x: 0, z: 0.35, r: 2.0};
 export const MAR = {z: -3.6, fundo: -5.2};
 export const naRoda = (i: number, n: number): {p: Vec; giro: number} => { const ab = n <= 1 ? 0 : Math.min(1.2, 0.26 * (n - 1) * (n < 4 ? 1.25 : 1)); const a = n <= 1 ? 0 : lerp(-ab, ab, i / (n - 1)); return {p: [RODA.x + Math.sin(a) * RODA.r * 1.12, 0, RODA.z - Math.cos(a) * RODA.r * 0.75], giro: -a * 0.62}; };
 /** lugar de cada expulso, com água na cintura, na ordem em que sai */
-export const noMar = (i: number): {p: Vec; giro: number} => ({p: [[-1.9, 1.7, -0.4, 0.75][i % 4], -0.36, [-5.3, -5.5, -5.9, -5.0][i % 4]], giro: [0.25, -0.25, 0.05, -0.1][i % 4]});
+export const noMar = (i: number): {p: Vec; giro: number} => ({p: [[-1.9, 1.7, -0.55, 0.62, 2.75][i % 5], -0.36, [-5.3, -5.5, -5.9, -5.1, -4.9][i % 5]], giro: [0.25, -0.25, 0.05, -0.1, -0.3][i % 5]});
 /** está dentro do mar? (com água na cintura) */
 export const naAguaEm = (x: number, y: number, z: number) => y > -2 && y < -0.1 && z < MAR.z - 0.4 && Math.abs(x) < 9;
 /** a onda atrevida: uma língua de água com borda de espuma que sobe a areia até a roda e volta levando alguém */

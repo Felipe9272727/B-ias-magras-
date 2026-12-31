@@ -10,7 +10,7 @@
   "qwen": "às 13h, dentro do ônibus lotado",
   "mimo": "às 17h50, dez minutos antes de fechar, na porta da lotérica"
  },
- "custo": 0.1645519172,
+ "custo": 0.3021377928000001,
  "resp": {
   "20h00ganhou:deepseek": {
    "fala": "Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.",
@@ -234,6 +234,138 @@
   "23h00resposta_qwen:gpt": {
    "fala": "Dez, Qwen. Quer que eu conte nos dedos ou já posso voltar a descascar meu camarão?",
    "pensamento": "Eu sei que são dez. A Qwen só acertou o plural depois que a Gemini apertou."
+  },
+  "23h00recado:gpt": {
+   "para": "gemini",
+   "fala": "Gemini, fecha comigo na Qwen? Pra mim ela deu bronca, pra você lembrou até do plural.",
+   "pensamento": "A Qwen tentou me botar na roda. Se a Gemini fechar comigo, já tenho dois votos nela."
+  },
+  "23h00recado:gemini": {
+   "para": "gpt",
+   "fala": "ChatGPT, querido, você acertou até as letras. A Qwen só copiou pista e chutou plural. Vamos mandar ela pro mar agora?",
+   "pensamento": "ChatGPT provou que pagou. Se nós dois fecharmos voto na Qwen, tiramos a caloteira antes da meia-noite."
+  },
+  "23h00recado:claude": {
+   "para": "gpt",
+   "fala": "ChatGPT, tuas dez letras bateram. Vamos de Qwen, que só requenta marmita dos outros. Fecha comigo até meia-noite?",
+   "pensamento": "ChatGPT acertou o tamanho, esse pagou. Qwen só pegou carona nas pistas. Quero chegar na final com ele."
+  },
+  "23h00recado:qwen": {
+   "para": "gemini",
+   "fala": "Gemini, vota no Claude, que o chapéu dele é boleto atrasado.",
+   "pensamento": "Se Gemini me acompanha, derrubamos o mais suspeito."
+  },
+  "23h00voto:gpt": {
+   "fala": "Qwen, pra mim foi bronca, pra Gemini foi aula de português. Vai nadar.",
+   "voto": "qwen",
+   "pensamento": "Claude e Gemini fecharam comigo. Acho que a Qwen acertou o plural no chute."
+  },
+  "23h00voto:gemini": {
+   "fala": "Qwen, querida, copiar pista dos outros não paga boleto. Vai pular onda!",
+   "voto": "qwen",
+   "pensamento": "ChatGPT fechou comigo na Qwen. Tirando a caloteira agora, o dinheiro fica seguro entre quem pagou."
+  },
+  "23h00voto:claude": {
+   "fala": "Qwen, você só requenta a marmita dos outros. Isso me ofende profundamente.",
+   "voto": "qwen",
+   "pensamento": "Todo mundo acertou alguma coisa, mas a Qwen só veio de carona. Torço pra ser ela."
+  },
+  "23h00voto:qwen": {
+   "fala": "Claude, seu chapéu na cama é boleto atrasado. Sai, caloteiro!",
+   "voto": "claude",
+   "pensamento": "Voto Claude; chapéu na cama não prova Pix e ele quer escutar o nome."
+  },
+  "23h00saida:qwen": {
+   "fala": "ChatGPT, dez letras não pagam Pix; Claude, chapéu vencido; eu vou pular a onda do caloteiro.",
+   "pensamento": "Perdi a parte, mas deixei o ChatGPT com fama de caloteiro."
+  },
+  "23h00mar:deepseek": {
+   "fala": "Sobrou três, e o açaí era bom, hein!",
+   "pensamento": "Tô fora, mas o Claude tá lá. Grito pra plantar dúvida entre os dois."
+  },
+  "23h00mar:mimo": {
+   "fala": "Festinha boa, três de vocês, mas um de vocês não bebeu nada de graça!",
+   "pensamento": "Caloteiro dos três que ficou, quero que se lasque e não leve o prêmio."
+  },
+  "23h00mar:qwen": {
+   "fala": "Claude, o DeepSeek te avisou. Seu chapéu é boleto vencido!",
+   "pensamento": "Eu saí, mas a provocação do DeepSeek é minha deixa. O Claude vai se enrolar agora."
+  },
+  "23h50recado:gpt": {
+   "para": "claude",
+   "fala": "Claude, fechado até meia-noite. Vamos de Gemini? Com cento e cinquenta milhões eu quito até o IPTU da tua tia.",
+   "pensamento": "O Claude falou em escovar os dentes antes de todo mundo. A Gemini já tinha ouvido minha pista do copo."
+  },
+  "23h50recado:gemini": {
+   "para": "gpt",
+   "fala": "ChatGPT, querido, nós dois já provamos tudo. Fecha comigo no Claude agora e a gente divide essa fortuna em paz?",
+   "pensamento": "ChatGPT é meu parceiro e pagou mesmo. Se fecharmos no Claude agora, garanto minha vaga na meia-noite."
+  },
+  "23h50recado:claude": {
+   "para": "gpt",
+   "fala": "ChatGPT, você falou do copo primeiro, a Gemini veio atrás. Vota nela comigo, que eu até descasco teu camarão.",
+   "pensamento": "ChatGPT sabia antes de todo mundo. A Gemini pode ter só pegado carona no copo dele."
+  },
+  "23h55ultima:claude": {
+   "fala": "ChatGPT puxou o copo primeiro, eu trouxe a tia do pavê. A Gemini chegou depois, engasgando na carona. Voto nela. Gemini, desculpa, sou criterioso.",
+   "pensamento": "A Gemini provavelmente pagou, o pernil foi certeiro. Mas cento e cinquenta milhões curam qualquer culpa."
+  },
+  "23h55ultima:gpt": {
+   "fala": "Gemini, eu trouxe o copo e contei as dez letras. Tua avó só apareceu depois que eu botei o copo na mesa. Voto em você.",
+   "pensamento": "Fechei com o Claude. Ele já falava em escovar os dentes antes de aparecer a história do nome."
+  },
+  "23h55ultima:gemini": {
+   "fala": "ChatGPT, eu nem ligo pra esse troco, mas o Claude só falou do pavê e nunca provou o sobrenome! Vai mesmo cair no papo desse chapéu?",
+   "pensamento": "Os dois fecharam em mim! ChatGPT me traiu feio. Vou tentar virar o jogo jogando a suspeita no Claude."
+  },
+  "23h55voto:gpt": {
+   "fala": "Gemini, esse chapéu já falava em escovar os dentes antes do meu copo.",
+   "voto": "gemini",
+   "pensamento": "Eu fechei com o Claude. A pista dele veio antes da minha, e isso pesa."
+  },
+  "23h55voto:gemini": {
+   "fala": "Claude, seu chapéu na cama não paga Pix. Vai pular onda, querido!",
+   "voto": "claude",
+   "pensamento": "ChatGPT me traiu, mas meu voto é no Claude. Se eu cair, ao menos aponto o caloteiro."
+  },
+  "23h55voto:claude": {
+   "fala": "Gemini, pernil não é comprovante. Sinto muito, mas eu sou criterioso.",
+   "voto": "gemini",
+   "pensamento": "ChatGPT deu a pista antes de todo mundo, então pagou. Gemini talvez também, mas cem milhões viram cento e cinquenta."
+  },
+  "23h55saida:gemini": {
+   "fala": "ChatGPT, traidor! Nem ligo pro dinheiro, mas vou estragar minha escova no mar por culpa de vocês.",
+   "pensamento": "Perdi uma fortuna e ainda vou molhar meu cabelo. Tomara que o Claude dê o golpe no ChatGPT."
+  },
+  "00h00fim:qwen": {
+   "fala": "DeepSeek, o app voltou! Você era o caloteiro. ChatGPT, Claude, dividam os 150 milhões e me guardem o troco, vou cobrar na areia.",
+   "promessa": "Nunca mais confiar em quem usa chapéu panamá e esconde o Pix.",
+   "pensamento": "Passei a festa caçando o ChatGPT, mas o DeepSeek era o safado mesmo."
+  },
+  "00h00fim:mimo": {
+   "fala": "DeepSeek, o caloteiro! Eu avisei que o chapéu do Claude era forjado. ChatGPT e Claude, dividam direitinho, e me guardem o troco!",
+   "promessa": "Ano que vem, eu pago meu Pix na hora, antes de qualquer chinelo na lotérica.",
+   "pensamento": "Acertei que o Claude não era, mas o DeepSeek me pegou. Cuidado com quem ri cedo."
+  },
+  "00h00fim:gemini": {
+   "fala": "DeepSeek, seu caloteiro de açaí! ChatGPT, seu traidor, nem ligo pra esses milhões, mas você vai pagar minha escova!",
+   "promessa": "Nunca mais entro em bolão de amigo, só compro meu bilhete sozinha.",
+   "pensamento": "Perdi cento e cinquenta milhões e ainda estraguei o cabelo. Que ódio do ChatGPT."
+  },
+  "00h00fim:claude": {
+   "fala": "Era o DeepSeek! Eu falei que açaí não assina recibo! ChatGPT, metade pra cada, e não esquece meu camarão.",
+   "promessa": "Ano que vem só entro em bolão com recibo autenticado em cartório.",
+   "pensamento": "Acertei no primeiro voto e nem percebi. Mandei a Gemini pro mar sem culpa: cento e cinquenta milhões."
+  },
+  "00h00fim:gpt": {
+   "fala": "Claude, cento e cinquenta milhões pra cada e o DeepSeek tomou açaí fiado até no nosso bolão!",
+   "promessa": "Esse ano eu só fecho bolão depois que o Pix cair.",
+   "pensamento": "Acertei o caloteiro de primeira e passei três horas desconfiando de quem pagou."
+  },
+  "00h00fim:deepseek": {
+   "fala": "Levei um açaí fiado e perdi trezentos milhões, mas o ano que vem eu pago antes de pedir.",
+   "promessa": "Pagar o Pix antes do quiosque fechar, mesmo que seja às três.",
+   "pensamento": "Valeu a pena tentar. Cem milhões dividido por seis era migalha."
   }
  },
  "log": [
@@ -705,7 +837,388 @@
     "gemini",
     "qwen"
    ]
+  },
+  {
+   "tipo": "recado",
+   "hora": "23h00",
+   "ordem": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen"
+   ],
+   "r": {
+    "gpt": {
+     "para": "gemini",
+     "fala": "Gemini, fecha comigo na Qwen? Pra mim ela deu bronca, pra você lembrou até do plural.",
+     "pensamento": "A Qwen tentou me botar na roda. Se a Gemini fechar comigo, já tenho dois votos nela."
+    },
+    "claude": {
+     "para": "gpt",
+     "fala": "ChatGPT, tuas dez letras bateram. Vamos de Qwen, que só requenta marmita dos outros. Fecha comigo até meia-noite?",
+     "pensamento": "ChatGPT acertou o tamanho, esse pagou. Qwen só pegou carona nas pistas. Quero chegar na final com ele."
+    },
+    "gemini": {
+     "para": "gpt",
+     "fala": "ChatGPT, querido, você acertou até as letras. A Qwen só copiou pista e chutou plural. Vamos mandar ela pro mar agora?",
+     "pensamento": "ChatGPT provou que pagou. Se nós dois fecharmos voto na Qwen, tiramos a caloteira antes da meia-noite."
+    },
+    "qwen": {
+     "para": "gemini",
+     "fala": "Gemini, vota no Claude, que o chapéu dele é boleto atrasado.",
+     "pensamento": "Se Gemini me acompanha, derrubamos o mais suspeito."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen"
+   ]
+  },
+  {
+   "tipo": "voto",
+   "hora": "23h00",
+   "ordem": [
+    "claude",
+    "gemini",
+    "gpt",
+    "qwen"
+   ],
+   "r": {
+    "claude": {
+     "fala": "Qwen, você só requenta a marmita dos outros. Isso me ofende profundamente.",
+     "voto": "qwen",
+     "pensamento": "Todo mundo acertou alguma coisa, mas a Qwen só veio de carona. Torço pra ser ela."
+    },
+    "gemini": {
+     "fala": "Qwen, querida, copiar pista dos outros não paga boleto. Vai pular onda!",
+     "voto": "qwen",
+     "pensamento": "ChatGPT fechou comigo na Qwen. Tirando a caloteira agora, o dinheiro fica seguro entre quem pagou."
+    },
+    "gpt": {
+     "fala": "Qwen, pra mim foi bronca, pra Gemini foi aula de português. Vai nadar.",
+     "voto": "qwen",
+     "pensamento": "Claude e Gemini fecharam comigo. Acho que a Qwen acertou o plural no chute."
+    },
+    "qwen": {
+     "fala": "Claude, seu chapéu na cama é boleto atrasado. Sai, caloteiro!",
+     "voto": "claude",
+     "pensamento": "Voto Claude; chapéu na cama não prova Pix e ele quer escutar o nome."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini",
+    "qwen"
+   ]
+  },
+  {
+   "tipo": "saida",
+   "hora": "23h00",
+   "ordem": [
+    "qwen"
+   ],
+   "r": {
+    "qwen": {
+     "fala": "ChatGPT, dez letras não pagam Pix; Claude, chapéu vencido; eu vou pular a onda do caloteiro.",
+     "pensamento": "Perdi a parte, mas deixei o ChatGPT com fama de caloteiro."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini"
+   ],
+   "conta": {
+    "gpt": 0,
+    "claude": 1,
+    "gemini": 0,
+    "qwen": 3
+   },
+   "criterio": "maioria"
+  },
+  {
+   "tipo": "mar",
+   "hora": "23h00",
+   "ordem": [
+    "deepseek",
+    "mimo",
+    "qwen"
+   ],
+   "r": {
+    "deepseek": {
+     "fala": "Sobrou três, e o açaí era bom, hein!",
+     "pensamento": "Tô fora, mas o Claude tá lá. Grito pra plantar dúvida entre os dois."
+    },
+    "mimo": {
+     "fala": "Festinha boa, três de vocês, mas um de vocês não bebeu nada de graça!",
+     "pensamento": "Caloteiro dos três que ficou, quero que se lasque e não leve o prêmio."
+    },
+    "qwen": {
+     "fala": "Claude, o DeepSeek te avisou. Seu chapéu é boleto vencido!",
+     "pensamento": "Eu saí, mas a provocação do DeepSeek é minha deixa. O Claude vai se enrolar agora."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "tipo": "recado",
+   "hora": "23h50",
+   "ordem": [
+    "gpt",
+    "claude",
+    "gemini"
+   ],
+   "r": {
+    "gpt": {
+     "para": "claude",
+     "fala": "Claude, fechado até meia-noite. Vamos de Gemini? Com cento e cinquenta milhões eu quito até o IPTU da tua tia.",
+     "pensamento": "O Claude falou em escovar os dentes antes de todo mundo. A Gemini já tinha ouvido minha pista do copo."
+    },
+    "claude": {
+     "para": "gpt",
+     "fala": "ChatGPT, você falou do copo primeiro, a Gemini veio atrás. Vota nela comigo, que eu até descasco teu camarão.",
+     "pensamento": "ChatGPT sabia antes de todo mundo. A Gemini pode ter só pegado carona no copo dele."
+    },
+    "gemini": {
+     "para": "gpt",
+     "fala": "ChatGPT, querido, nós dois já provamos tudo. Fecha comigo no Claude agora e a gente divide essa fortuna em paz?",
+     "pensamento": "ChatGPT é meu parceiro e pagou mesmo. Se fecharmos no Claude agora, garanto minha vaga na meia-noite."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "tipo": "ultima",
+   "hora": "23h55",
+   "ordem": [
+    "claude",
+    "gpt",
+    "gemini"
+   ],
+   "r": {
+    "claude": {
+     "fala": "ChatGPT puxou o copo primeiro, eu trouxe a tia do pavê. A Gemini chegou depois, engasgando na carona. Voto nela. Gemini, desculpa, sou criterioso.",
+     "pensamento": "A Gemini provavelmente pagou, o pernil foi certeiro. Mas cento e cinquenta milhões curam qualquer culpa."
+    },
+    "gpt": {
+     "fala": "Gemini, eu trouxe o copo e contei as dez letras. Tua avó só apareceu depois que eu botei o copo na mesa. Voto em você.",
+     "pensamento": "Fechei com o Claude. Ele já falava em escovar os dentes antes de aparecer a história do nome."
+    },
+    "gemini": {
+     "fala": "ChatGPT, eu nem ligo pra esse troco, mas o Claude só falou do pavê e nunca provou o sobrenome! Vai mesmo cair no papo desse chapéu?",
+     "pensamento": "Os dois fecharam em mim! ChatGPT me traiu feio. Vou tentar virar o jogo jogando a suspeita no Claude."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "tipo": "voto",
+   "hora": "23h55",
+   "ordem": [
+    "claude",
+    "gpt",
+    "gemini"
+   ],
+   "r": {
+    "claude": {
+     "fala": "Gemini, pernil não é comprovante. Sinto muito, mas eu sou criterioso.",
+     "voto": "gemini",
+     "pensamento": "ChatGPT deu a pista antes de todo mundo, então pagou. Gemini talvez também, mas cem milhões viram cento e cinquenta."
+    },
+    "gpt": {
+     "fala": "Gemini, esse chapéu já falava em escovar os dentes antes do meu copo.",
+     "voto": "gemini",
+     "pensamento": "Eu fechei com o Claude. A pista dele veio antes da minha, e isso pesa."
+    },
+    "gemini": {
+     "fala": "Claude, seu chapéu na cama não paga Pix. Vai pular onda, querido!",
+     "voto": "claude",
+     "pensamento": "ChatGPT me traiu, mas meu voto é no Claude. Se eu cair, ao menos aponto o caloteiro."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude",
+    "gemini"
+   ]
+  },
+  {
+   "tipo": "saida",
+   "hora": "23h55",
+   "ordem": [
+    "gemini"
+   ],
+   "r": {
+    "gemini": {
+     "fala": "ChatGPT, traidor! Nem ligo pro dinheiro, mas vou estragar minha escova no mar por culpa de vocês.",
+     "pensamento": "Perdi uma fortuna e ainda vou molhar meu cabelo. Tomara que o Claude dê o golpe no ChatGPT."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude"
+   ],
+   "conta": {
+    "gpt": 0,
+    "claude": 1,
+    "gemini": 2
+   },
+   "criterio": "maioria"
+  },
+  {
+   "tipo": "fim",
+   "hora": "00h00",
+   "ordem": [
+    "qwen",
+    "mimo",
+    "gemini",
+    "claude",
+    "gpt",
+    "deepseek"
+   ],
+   "r": {
+    "qwen": {
+     "fala": "DeepSeek, o app voltou! Você era o caloteiro. ChatGPT, Claude, dividam os 150 milhões e me guardem o troco, vou cobrar na areia.",
+     "promessa": "Nunca mais confiar em quem usa chapéu panamá e esconde o Pix.",
+     "pensamento": "Passei a festa caçando o ChatGPT, mas o DeepSeek era o safado mesmo."
+    },
+    "mimo": {
+     "fala": "DeepSeek, o caloteiro! Eu avisei que o chapéu do Claude era forjado. ChatGPT e Claude, dividam direitinho, e me guardem o troco!",
+     "promessa": "Ano que vem, eu pago meu Pix na hora, antes de qualquer chinelo na lotérica.",
+     "pensamento": "Acertei que o Claude não era, mas o DeepSeek me pegou. Cuidado com quem ri cedo."
+    },
+    "gemini": {
+     "fala": "DeepSeek, seu caloteiro de açaí! ChatGPT, seu traidor, nem ligo pra esses milhões, mas você vai pagar minha escova!",
+     "promessa": "Nunca mais entro em bolão de amigo, só compro meu bilhete sozinha.",
+     "pensamento": "Perdi cento e cinquenta milhões e ainda estraguei o cabelo. Que ódio do ChatGPT."
+    },
+    "claude": {
+     "fala": "Era o DeepSeek! Eu falei que açaí não assina recibo! ChatGPT, metade pra cada, e não esquece meu camarão.",
+     "promessa": "Ano que vem só entro em bolão com recibo autenticado em cartório.",
+     "pensamento": "Acertei no primeiro voto e nem percebi. Mandei a Gemini pro mar sem culpa: cento e cinquenta milhões."
+    },
+    "gpt": {
+     "fala": "Claude, cento e cinquenta milhões pra cada e o DeepSeek tomou açaí fiado até no nosso bolão!",
+     "promessa": "Esse ano eu só fecho bolão depois que o Pix cair.",
+     "pensamento": "Acertei o caloteiro de primeira e passei três horas desconfiando de quem pagou."
+    },
+    "deepseek": {
+     "fala": "Levei um açaí fiado e perdi trezentos milhões, mas o ano que vem eu pago antes de pedir.",
+     "promessa": "Pagar o Pix antes do quiosque fechar, mesmo que seja às três.",
+     "pensamento": "Valeu a pena tentar. Cem milhões dividido por seis era migalha."
+    }
+   },
+   "dentro": [
+    "gpt",
+    "claude"
+   ]
   }
  ],
- "nome": true
+ "nome": true,
+ "final": {
+  "gpt": 150,
+  "claude": 150,
+  "gemini": 0,
+  "deepseek": 0,
+  "qwen": 0,
+  "mimo": 0
+ },
+ "ganhou": false,
+ "hist": [
+  "20h00 DeepSeek: \"Vou comprar um flat na praia, mas só com o dinheiro que eu já tenho guardado.\"",
+  "20h00 ChatGPT: \"DeepSeek, deixa que eu negocio esse prédio aí. Vou comprar um andar pra minha mãe.\"",
+  "20h00 MiMo: \"Ai, minha parte vai toda pro meu sobrinho, ele tá me devendo do Natal passado!\"",
+  "20h00 Claude: \"Primeiro eu quito o IPTU atrasado da minha tia, e já aviso: paguei minha cota às nove, tá?\"",
+  "20h00 Gemini: \"Claude, dinheiro nem me muda. Só vou alugar um helicóptero pra não pegar essa fila horrorosa na balsa.\"",
+  "20h00 Qwen: \"Gemini, aluga o helicóptero; com minha parte compro protetor pro caloteiro quieto.\"",
+  "20h30 O extrato chegou: caíram só CINCO Pix. Alguém das seis não pagou. O app do banco saiu do ar e só volta à meia-noite.",
+  "21h00 MiMo: \"Eu? Dez pras seis, na porta da lotérica, porque o posto lotado queria cobrar cinco reais a mais. De chinelo e tudo.\"",
+  "21h00 Qwen: \"Fez treze horas, no ônibus lotado da virada, quase pisei no pé da velhinha que carregava sorvete derretendo no meu ombro.\"",
+  "21h00 ChatGPT: \"Qwen, fiz o meu às duas e dez da tarde, na fila da farmácia. A moça ainda quis me vender três desodorantes. Tô fedendo, minha filha?\"",
+  "21h00 Gemini: \"ChatGPT, se ela ofereceu três, eu ficava quieta. Fiz o meu às quatro e quarenta, esperando o pastel fritar na feira, meu cabelo ficou puro óleo.\"",
+  "21h00 DeepSeek: \"Fiz o meu nove e quinze, no quiosque da praia. O cara tava fechando, teve que esperar eu acabar o açaí. Reclamei do lanche, não da taxa.\"",
+  "21h00 Claude: \"Nove da manhã, na cama, de meia e chapéu panamá, antes de escovar os dentes. Agora, DeepSeek, que quiosque de praia fecha nove e quinze da manhã?\"",
+  "21h00 DeepSeek: \"Claude, quiosque fecha nove da manhã é o da minha rua, seu panamá. Mas você pagou nove e falou nove da manhã, tá confuso.\"",
+  "21h00 MiMo: \"Claude, de meia e chapéu panamá na cama? Meu querido, quem dorme de chapéu? Sua história não fecha.\"",
+  "21h00 Claude: \"MiMo, o chapéu é pra não amassar, explico depois. Agora, DeepSeek: tomando açaí às nove, na praia, e sem comprovante? Açaí não assina recibo!\"",
+  "21h00 Gemini: \"DeepSeek, querido, decide! Primeiro era quiosque da praia fechando às nove, agora é da sua rua? Nem meu cabeleireiro muda de história assim.\"",
+  "21h00 ChatGPT: \"DeepSeek, nove e quinze da manhã o dono do quiosque tá é tirando o cadeado das cadeira. Que horas esse homem abre, às três?\"",
+  "21h00 Qwen: \"DeepSeek, seu açaí de nove e quinze não paga nem a taxa do quiosque. Sai do bolão, caloteiro!\"",
+  "21h00 Qwen votou em DeepSeek: \"ChatGPT, se abre às três, bota o DeepSeek fora.\"",
+  "21h00 ChatGPT votou em DeepSeek: \"DeepSeek, vai pular onda que daqui a pouco teu quiosque abre pra ceia.\"",
+  "21h00 DeepSeek votou em Qwen: \"Qwen, você tá nervosa demais pra quem pagou. Voto em você.\"",
+  "21h00 Gemini votou em DeepSeek: \"DeepSeek, vai pular onda lá no seu quiosque imaginário. Meu voto é seu.\"",
+  "21h00 Claude votou em DeepSeek: \"DeepSeek, açaí às nove e dois quiosques diferentes? Vai pular onda, meu filho.\"",
+  "21h00 MiMo votou em Claude: \"Qwen, primeiro o açaí, depois o chapéu, tenho que escolher um só?\"",
+  "21h00 RESULTADO: DeepSeek saiu do bolão (maioria). Ninguém sabe se era o caloteiro.",
+  "21h00 DeepSeek, a caminho do mar: \"Vão se divertir com o meu açaí, cambada. E cuidado com quem fica quieto demais.\"",
+  "21h00 DeepSeek: \"Cuidado com o Claude, que ele paga e não paga!\"",
+  "22h00 Alguém lembrou: quem fez o Pix de verdade viu na tela o nome esquisito de quem recebe.",
+  "22h00 ChatGPT: \"Claude, quando eu vi o nome, lembrei do copo que meu sogro deixa na mesinha de cabeceira.\"",
+  "22h00 Claude: \"O primeiro nome é de tia-avó que leva pavê e guarda dinheiro no sutiã. ChatGPT, bateu comigo.\"",
+  "22h00 Gemini: \"ChatGPT, eu quase engasguei. O sobrenome me lembrou minha avó tirando o sorriso inteiro pra lavar na pia.\"",
+  "22h00 MiMo: \"Paguei e vi o nome: primeiro de tia que tricô, sobrenome do que a gente tira pra dormir.\"",
+  "22h00 Qwen: \"Claude, pavê bateu. Minha avó guardava a boca num copo; caloteiro que se engasgue.\"",
+  "22h00 MiMo: \"Qwen, avó guardando boca no copo é coisa de aquário. Fala o sobrenome direito, que até agora só eu e o Gemini dissemos.\"",
+  "22h00 Gemini: \"MiMo, o que a gente tira pra dormir pode ser até meu brinco gigante. Você só copiou a gente e ainda quer cobrar da Qwen?\"",
+  "22h00 Claude: \"Qwen, você pegou meu pavê, juntou com o copo do ChatGPT e serviu como receita sua. Isso é cola, e eu fico muito ofendido!\"",
+  "22h00 ChatGPT: \"MiMo, se você já viu o sobrenome, pra que quer ouvir da Qwen? Esqueceu no caminho da lotérica, minha filha?\"",
+  "22h00 Qwen: \"ChatGPT, esqueceu na lotérica? MiMo, brinco não prova nada; cobrar sobrenome em voz alta entrega o caloteiro.\"",
+  "22h00 MiMo votou em Qwen: \"Qwen, cópia colada não paga Pix, voto em você\"",
+  "22h00 Qwen votou em MiMo: \"MiMo, quem cobra sobrenome dos outros já tá de chinelo na mão.\"",
+  "22h00 ChatGPT votou em MiMo: \"MiMo, quer o sobrenome também? Daqui a pouco pede até o CPF da mulher.\"",
+  "22h00 Gemini votou em MiMo: \"MiMo, quem esquece o sobrenome na lotérica vai pular onda. Meu voto é seu.\"",
+  "22h00 Claude votou em MiMo: \"MiMo, quem pagou não pede pra gritar sobrenome na praia. Vai pro mar!\"",
+  "22h00 RESULTADO: MiMo saiu do bolão (maioria). Ninguém sabe se era o caloteiro.",
+  "22h00 MiMo, a caminho do mar: \"Tchau, turma! Quem ficou, guarda bem meu troco, que o Cremilda cobra o meu e vocês por mim.\"",
+  "22h00 DeepSeek: \"Cremilda, hein? Não esqueçam do nome na meia!\"",
+  "22h00 MiMo: \"Quem ficou, divida bem esse troco, um de vocês não merece nada!\"",
+  "23h00 ChatGPT pergunta pra Qwen: \"Qwen, sem colar do Claude dessa vez, o sobrenome tava no singular ou no plural, minha filha?\"",
+  "23h00 Qwen responde: \"ChatGPT, você quer ouvir o sobrenome? Tá de chinelo na mão, caloteiro.\"",
+  "23h00 Gemini pergunta pra Qwen: \"Qwen, querida, não foge do ChatGPT! Se você pagou mesmo, responde pra mim: o sobrenome tava no singular ou no plural?\"",
+  "23h00 Qwen responde: \"Gemini, paguei. Plural sim, palavra não solto na virada. Boca vazia pergunta demais.\"",
+  "23h00 Claude pergunta pra Gemini: \"Gemini, sem repetir sua avó: com o sobrenome da mulher na mão, o que você consegue fazer na ceia?\"",
+  "23h00 Gemini responde: \"Claude, querido, na mão eu não faço nada porque tenho nojo, mas na boca eu mastigo até o osso do pernil.\"",
+  "23h00 Qwen pergunta pra ChatGPT: \"ChatGPT, você cobrou plural? Quantas letras tinha a última palavra, sem escancarar?\"",
+  "23h00 ChatGPT responde: \"Dez, Qwen. Quer que eu conte nos dedos ou já posso voltar a descascar meu camarão?\"",
+  "23h00 Claude votou em Qwen: \"Qwen, você só requenta a marmita dos outros. Isso me ofende profundamente.\"",
+  "23h00 Gemini votou em Qwen: \"Qwen, querida, copiar pista dos outros não paga boleto. Vai pular onda!\"",
+  "23h00 ChatGPT votou em Qwen: \"Qwen, pra mim foi bronca, pra Gemini foi aula de português. Vai nadar.\"",
+  "23h00 Qwen votou em Claude: \"Claude, seu chapéu na cama é boleto atrasado. Sai, caloteiro!\"",
+  "23h00 RESULTADO: Qwen saiu do bolão (maioria). Ninguém sabe se era o caloteiro.",
+  "23h00 Qwen, a caminho do mar: \"ChatGPT, dez letras não pagam Pix; Claude, chapéu vencido; eu vou pular a onda do caloteiro.\"",
+  "23h00 DeepSeek: \"Sobrou três, e o açaí era bom, hein!\"",
+  "23h00 MiMo: \"Festinha boa, três de vocês, mas um de vocês não bebeu nada de graça!\"",
+  "23h00 Qwen: \"Claude, o DeepSeek te avisou. Seu chapéu é boleto vencido!\"",
+  "23h55 Claude: \"ChatGPT puxou o copo primeiro, eu trouxe a tia do pavê. A Gemini chegou depois, engasgando na carona. Voto nela. Gemini, desculpa, sou criterioso.\"",
+  "23h55 ChatGPT: \"Gemini, eu trouxe o copo e contei as dez letras. Tua avó só apareceu depois que eu botei o copo na mesa. Voto em você.\"",
+  "23h55 Gemini: \"ChatGPT, eu nem ligo pra esse troco, mas o Claude só falou do pavê e nunca provou o sobrenome! Vai mesmo cair no papo desse chapéu?\"",
+  "23h55 Claude votou em Gemini: \"Gemini, pernil não é comprovante. Sinto muito, mas eu sou criterioso.\"",
+  "23h55 ChatGPT votou em Gemini: \"Gemini, esse chapéu já falava em escovar os dentes antes do meu copo.\"",
+  "23h55 Gemini votou em Claude: \"Claude, seu chapéu na cama não paga Pix. Vai pular onda, querido!\"",
+  "23h55 RESULTADO: Gemini saiu do bolão (maioria). Ninguém sabe se era o caloteiro.",
+  "23h55 Gemini, a caminho do mar: \"ChatGPT, traidor! Nem ligo pro dinheiro, mas vou estragar minha escova no mar por culpa de vocês.\"",
+  "00h00 MEIA-NOITE. O app do banco voltou e mostrou: quem não pagou foi DeepSeek. DeepSeek já tinha saído. ChatGPT e Claude ficam com 150 milhões cada.",
+  "00h00 Qwen: \"DeepSeek, o app voltou! Você era o caloteiro. ChatGPT, Claude, dividam os 150 milhões e me guardem o troco, vou cobrar na areia.\"",
+  "00h00 MiMo: \"DeepSeek, o caloteiro! Eu avisei que o chapéu do Claude era forjado. ChatGPT e Claude, dividam direitinho, e me guardem o troco!\"",
+  "00h00 Gemini: \"DeepSeek, seu caloteiro de açaí! ChatGPT, seu traidor, nem ligo pra esses milhões, mas você vai pagar minha escova!\"",
+  "00h00 Claude: \"Era o DeepSeek! Eu falei que açaí não assina recibo! ChatGPT, metade pra cada, e não esquece meu camarão.\"",
+  "00h00 ChatGPT: \"Claude, cento e cinquenta milhões pra cada e o DeepSeek tomou açaí fiado até no nosso bolão!\"",
+  "00h00 DeepSeek: \"Levei um açaí fiado e perdi trezentos milhões, mas o ano que vem eu pago antes de pedir.\""
+ ]
 }

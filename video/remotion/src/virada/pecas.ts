@@ -80,10 +80,10 @@ export const splash = (c: Ctx, t: number, p: Vec, f = 1) => { const {D} = c; D.t
 /** onda batendo em quem está no mar: a pessoa some e volta cuspindo água */
 export const ondada = (c: Ctx, q: string, t: number) => { const a = c.A[q], l = a.lugar.em(t); splash(c, t, [l[0], 0, l[2] - 0.2], 0.5); a.cara(t - 0.1, 'susto', 0.1); a.corpo(t, {pula: -0.32, frente: 0.3}, 0.18).corpo(t + 0.35, {pula: 0.06, frente: 0}, 0.4, 'mola').corpo(t + 0.9, {pula: 0}, 0.4); a.cara(t + 0.6, 'tedio', 0.3); };
 /** foguete embaixo da cadeira: sobe soltando faísca e cai no mar em t + voo */
-export const foguete = (c: Ctx, q: string, t: number, n: number, o: {voo?: number; alto?: number; semCam?: boolean} = {}) => {
-  const {voo = 1.5, alto = 3.1} = o; const {D} = c, a = c.A[q]; const de = a.lugar.em(t), B = noMar(n), T = t + voo; const cd = D.cad[q].em(t), pav = 1.0;
+export const foguete = (c: Ctx, q: string, t: number, n: number, o: {voo?: number; alto?: number; semCam?: boolean; pav?: number} = {}) => {
+  const {voo = 1.5, alto = 3.1} = o; const {D} = c, a = c.A[q]; const de = a.lugar.em(t), B = noMar(n), T = t + voo; const cd = D.cad[q].em(t), pav = o.pav ?? 1.0;
   a.olha(t - pav, 'frente', 0.2); a.cara(t - pav, 'desconfiado', 0.2); a.cara(t - 0.25, 'susto', 0.12); treme(a, t - pav, t, 2.6);
-  for (let i = 0; i < 14; i++) D.jorra(t - pav + i * 0.07, [de[0] + 0.12, 0.07, de[2] + 0.1], {cor: ['#ffe9a0', '#ff9a2e'], n: 9, vel: 0.7, sobe: 0.7, g: 2.5, dur: 0.34, tam: 0.011, luz: 4});
+  for (let i = 0; i < Math.round(pav * 14); i++) D.jorra(t - pav + i * 0.07, [de[0] + 0.12, 0.07, de[2] + 0.1], {cor: ['#ffe9a0', '#ff9a2e'], n: 9, vel: 0.7, sobe: 0.7, g: 2.5, dur: 0.34, tam: 0.011, luz: 4});
   const P = (tt: number): Vec => { const u = clamp((tt - t) / voo); return [lerp(de[0], B.p[0], u), lerp(de[1], B.p[1], u) + 4 * alto * u * (1 - u), lerp(de[2], B.p[2], u)]; };
   for (let i = 0; i < 34; i++) { const u = i / 34; if (u > 0.86) break; const p = P(t + u * voo); D.jorra(t + u * voo, [p[0], p[1] - 0.12, p[2]], {cor: ['#fff0b0', '#ffb03a', '#ff6a2a'], n: 16, vel: 0.9, sobe: -0.9, g: 1.2, dur: 0.5, tam: 0.016, luz: 4}); if (i % 2 === 0) D.jorra(t + u * voo, [p[0], p[1] - 0.2, p[2]], {cor: ['#cfc6d8', '#9a93ac'], n: 3, vel: 0.3, sobe: -0.2, g: 0, paira: 0.05, dur: 1.5, tam: 0.34, fumo: 1}); }
   a.lugar.poe(t, (tt) => { const u = clamp((tt - t) / voo), p = P(tt); if (u < 1) return [...p, de[3] + angulo(B.giro - de[3]) * u]; const s = tt - T; return [B.p[0], B.p[1] - 0.62 * Math.exp(-s * 2.6) * Math.cos(s * 4.6) * clamp(s / 0.1), B.p[2], B.giro]; }, 0);
@@ -103,6 +103,13 @@ export const mare = (c: Ctx, q: string, t: number, n: number, o: {dur?: number; 
   D.cad[q].poe(t, (tt) => { const p = P(tt), s = tt - T; return s < 0 ? [p[0], p[1] - 0.2, p[2], cd[3] + Math.sin((tt - t) * 1.7) * 0.22, Math.sin((tt - t) * 2.3) * 0.08] : [p[0] + s * 0.25, -0.1 - s * 0.5, p[2] - s * 0.3, cd[3], -0.7 * clamp(s)]; }, 0);
   a.cara(t - 0.2, 'desconfiado', 0.2); a.cara(t + 0.4, 'susto', 0.2); a.cara(t + 1.6, 'tedio', 0.4); a.olha(t + 0.3, 'camera', 0.4); splash(c, T + 0.1, [B.p[0], 0, B.p[2]], 0.7); a.mao(T, 'ED', [0.42, 0.62, 0.2], 0.3);
   if (!o.semCam) D.viaja(t - 0.55, cam([de[0] * 0.6 + 0.5, 1.15, 3.6], [de[0] * 0.8, 0.7, -0.8], 38, {abertura: 0.6}), cam([de[0] * 0.4, 1.2, 1.4], [B.p[0] * 0.9, 0.55, B.p[2]], 36, {abertura: 0.6}), dur + 1.6, 0, 'suave'); plateia(c, q, t, t + 1);
+};
+/** levanta da cadeira de cabeça erguida e vai andando para o mar; a onda dá um tapa na chegada. Devolve a hora do tapa */
+export const passeio = (c: Ctx, q: string, t: number, tapa: number, n: number) => {
+  const {D} = c, a = c.A[q], de = a.lugar.em(t), B = noMar(n), lado = de[0] >= 0 ? 1 : -1; a.segura(t, 'D', 'taca'); a.cara(t, 'tedio', 0.3); a.lugar.poe(t, (tt) => { const u = suave(clamp((tt - t) / 0.45)); return [de[0], lerp(de[1], 0, u), lerp(de[2], de[2] + 0.42, u), de[3]]; }, 0);
+  const fora: Vec[] = [[de[0] + lado * 0.62, 0, de[2] + 0.1], [de[0] + lado * 0.6, 0, de[2] - 1.1], [lerp(de[0], B.p[0], 0.7), 0, -3.1], B.p]; a.anda(t + 0.5, fora, {d: tapa - t - 0.5, e: 'linear', giro: B.giro}); a.extra(t + 0.4, tapa, (_s, p) => { p.md = [-0.36, 0.72, 0.24]; }, 0.4, 0.15); a.segura(tapa, 'D', null);
+  a.olha(t + 0.6, 'frente', 0.3); splash(c, tapa, [B.p[0], 0, B.p[2] - 0.25], 0.9); a.cara(tapa - 0.12, 'susto', 0.1); a.corpo(tapa, {pula: -0.4, frente: 0.4}, 0.16).corpo(tapa + 0.5, {pula: 0.05, frente: 0}, 0.4, 'mola').corpo(tapa + 1.1, {pula: 0}, 0.4); a.mao(tapa, 'ED', [0.42, 0.62, 0.2], 0.3); a.cara(tapa + 0.8, 'tedio', 0.3); a.olha(tapa + 0.8, 'camera', 0.3);
+  D.viaja(t - 0.05, cam([de[0] * 0.5 - lado * 0.4, 1.35, 3.5], [de[0], 0.95, -1.2], 38, {abertura: 0.6}), cam([de[0] * 0.5, 1.3, 1.6], [de[0] + lado * 0.3, 0.8, -3.2], 38, {abertura: 0.6}), tapa - t - 0.7, 0, 'suave'); D.viaja(tapa - 0.75, cam([B.p[0] + 0.9, 1.0, -2.3], [B.p[0], 0.6, B.p[2]], 38, {abertura: 0.6}), cam([B.p[0] + 0.5, 0.95, -2.9], [B.p[0], 0.45, B.p[2]], 36, {abertura: 0.6}), 3); plateia(c, q, tapa, tapa);
 };
 /** um estouro no céu, longe, atrás do mar */
 export const estoura = (c: Ctx, t: number, x: number, y: number, cor: string, f = 1) => estouraD(c.D, t, x, y, cor, f);
