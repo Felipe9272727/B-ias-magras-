@@ -1,2 +1,2 @@
 peca
-[{"peca":"geral"},{"peca":"fila"},{"peca":"um","ids":["gpt"]},{"peca":"rosto","ids":["cla"],"cara":"rindo"}]
+[{"peca":"geral","hora":1.6,"legenda":"20h"},{"peca":"geral","hora":2.2,"mar":["dee"],"legenda":"22h"},{"peca":"geral","hora":3,"mar":["dee","cla"],"legenda":"00h"},{"peca":"geral","hora":3,"ids":["gpt","dee","cla"],"mar":["dee","cla","gpt"],"cam":{"pos":[0.5,1.1,-1.9],"alvo":[0,0.42,-5.6],"fov":40},"legenda":"no mar"}]
