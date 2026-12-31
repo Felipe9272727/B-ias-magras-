@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {Empresa, Montanha, papelQueimado, placaPreco, placaSimbolo, tijolo} from './aderecos';
 import {caixa, Camera, cil, clamp, Clima, COR, foto, grupo, lerp, malha, Marca, mat, mix, suave, vai, Vec} from './base';
-import {Fogo} from './cenarios';
+import {Fogo} from './fogo';
 import {cam, DUAS_CINTURA, fala, fone, LADOS, poseChapa, retrato, so, voo} from './comum';
 import {eixos, Exec} from './gente';
 import {Letreiro} from './locais';
@@ -24,7 +24,7 @@ export const montaExtras = (F: Pecas) => {
   // ---------- o pátio: asfalto, postes e a cidade no fundo
   const luzP = new THREE.SpotLight('#dfe4ff', 330, 46, 0.86, 0.8, 1.62), rimP = new THREE.DirectionalLight('#8a9bff', 1.5), patioG = some1(grupo(malha(new THREE.PlaneGeometry(64, 46), foto('asfalto', {cor: '#6a7086', r: 0.6, m: 0.08, env: 1.6}), [0, 0, -11], [-Math.PI / 2, 0, 0]), luzP, luzP.target, rimP, new THREE.HemisphereLight('#4a5ab0', '#33291f', 0.95))); luzP.position.set(-7, 10, 10); luzP.target.position.set(0.4, 0.5, -2.4); luzP.castShadow = true; luzP.shadow.mapSize.set(2048, 2048); luzP.shadow.bias = -0.0007; luzP.shadow.radius = 4; rimP.position.set(5, 7, -14);
   for (const x of [-12.5, 12.5]) for (const z of [-1, -9, -17]) patioG.add(malha(cil(0.06, 0.09, 6.4, 14), mat('#262a35', {r: 0.5, m: 0.6}), [x, 3.2, z]), malha(caixa(1.1, 0.1, 0.34), new THREE.MeshBasicMaterial({color: new THREE.Color('#dfe6ff').multiplyScalar(1.9)}), [x - Math.sign(x) * 0.5, 6.35, z])); for (let i = 0; i < 9; i++) patioG.add(malha(caixa(0.09, 0.004, 15), mat('#aeb2bd', {r: 0.85}), [(i - 4) * 2.7, 0.002, -6])); patioG.add(malha(caixa(50, 0.7, 0.3), foto('mofo', {cor: '#6d7388'}), [0, 0.35, -21]));
-  /** k: quanto da luz do poste chega (os carrinhos são claros e pedem menos) */ const patio = (t: number, k = 1) => { patioG.visible = true; luzP.intensity = 330 * k; cid.g.visible = true; cid.g.position.set(0, -2, -140); cid.aplica(t); };
+  /** k: quanto da luz do poste chega (os carrinhos são claros e pedem menos) */ const patio = (t: number, k = 1) => { patioG.visible = true; luzP.intensity = 330 * k; rimP.intensity = 0.18 + 1.32 * k ** 2; cid.g.visible = true; cid.g.position.set(0, -2, -140); cid.aplica(t); };
   const carr = new Carrinhos(48); some1(carr.g);
   // ---------- gente de fora
   const civis = ['cli2', 'cli3', 'cli4', 'cli5', 'cli6', 'cli7', 'func4', 'func3', 'func6'].map((quem, i) => gente({quem, s: 41 + i})), vendedor = gente({quem: 'vendedor', s: 53}), espias = ['espiao', 'espiao2', 'cli7', 'cli3'].map((quem, i) => gente({quem, s: 61 + i})), maqs = espias.map((e) => { const m = maquinaFoto(); some1(m.g, e.tronco); return m; }), flash = some1(new THREE.PointLight('#e8f0ff', 0, 11, 1.4));
