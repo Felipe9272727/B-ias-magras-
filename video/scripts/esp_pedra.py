@@ -150,7 +150,7 @@ def olha(q, p, a, lente, foco, f):
     cam.location = p; cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y'); cam.data.lens = lente; cam.data.dof.focus_distance = foco; cam.data.dof.aperture_fstop = f
 Z0 = alt(0, 0); S4, S5, S6, FIM = 1005, 1245, 1470, 1740
 # a deusa: um halo no ceu, so aparece no ultimo plano
-CEU = Vector((-9, 60, 27)); hal = bpy.data.objects.new('halo', bpy.data.meshes.new('halo')); hal.data.from_pydata([(-30, 0, -30), (30, 0, -30), (30, 0, 30), (-30, 0, 30)], [], [(0, 1, 2, 3)]); sc.collection.objects.link(hal); hal.location = CEU; hal.rotation_euler = (0, 0, 0); hal.visible_shadow = hal.visible_diffuse = False
+CEU = Vector((-9, 60, 37)); hal = bpy.data.objects.new('halo', bpy.data.meshes.new('halo')); hal.data.from_pydata([(-30, 0, -30), (30, 0, -30), (30, 0, 30), (-30, 0, 30)], [], [(0, 1, 2, 3)]); sc.collection.objects.link(hal); hal.location = CEU; hal.rotation_euler = (0, 0, 0); hal.visible_shadow = hal.visible_diffuse = False
 HM = bpy.data.materials.new('halo'); HM.use_nodes = True; hn = HM.node_tree; hn.nodes.clear(); L_ = hn.links.new; N_ = hn.nodes.new
 def conta(op, a, b=None):
     m = N_('ShaderNodeMath'); m.operation = op
@@ -164,8 +164,9 @@ def anel(r0, l, f): d = conta('DIVIDE', conta('SUBTRACT', RR, r0), l); return co
 fil = N_('ShaderNodeTexNoise'); fil.noise_dimensions = '4D'; fil.inputs['Scale'].default_value = 3.2; fil.inputs['Detail'].default_value = 6; dir_ = N_('ShaderNodeVectorMath'); dir_.operation = 'NORMALIZE'; L_(co.outputs['Object'], dir_.inputs[0]); L_(dir_.outputs[0], fil.inputs['Vector'])
 raios = conta('MULTIPLY', conta('MULTIPLY', conta('POWER', fil.outputs['Fac'], 3), 5), conta('EXPONENT', conta('MULTIPLY', RR, -.13)))
 forca = conta('ADD', conta('ADD', conta('ADD', anel(11, .55, 1.0), anel(11.6, 2.6, .22)), conta('ADD', anel(0, 1.6, 2.2), anel(0, 5, .35))), conta('ADD', raios, anel(20, .9, .16)))
-abre_ = N_('ShaderNodeValue'); borda = conta('SUBTRACT', 1, conta('SMOOTH_MIN', conta('DIVIDE', RR, 29), 1)); tot = conta('MULTIPLY', conta('MULTIPLY', forca, abre_.outputs[0]), borda)
+abre_ = N_('ShaderNodeValue'); borda = conta('MULTIPLY', conta('SUBTRACT', 1, conta('MINIMUM', conta('DIVIDE', RR, 29), 1)), conta('MAXIMUM', conta('MINIMUM', conta('MULTIPLY', conta('ADD', Z, 21), .16), 1), 0)); tot = conta('MULTIPLY', conta('MULTIPLY', forca, abre_.outputs[0]), borda)
 em = N_('ShaderNodeEmission'); em.inputs['Color'].default_value = (.12, .95, .72, 1); L_(conta('MULTIPLY', tot, 2.4), em.inputs['Strength']); tr = N_('ShaderNodeBsdfTransparent'); ad_ = N_('ShaderNodeAddShader'); L_(em.outputs[0], ad_.inputs[0]); L_(tr.outputs[0], ad_.inputs[1]); ou = N_('ShaderNodeOutputMaterial'); L_(ad_.outputs[0], ou.inputs['Surface']); hal.data.materials.append(HM)
+FAMILIA = [o for e, a, *_ in ANDAM for o in a.children_recursive if o.type == 'MESH']
 AZ, EL = math.atan2(.22, -.9), math.asin(.36 / math.sqrt(.9 ** 2 + .22 ** 2 + .36 ** 2))
 def luz(q):
     '''o sol fica parado, menos no seculo que passa: ai ele da a volta varias vezes em cima da pedra'''
@@ -174,7 +175,8 @@ def luz(q):
         w = 2 * math.pi * 4 * vai(q, S4 + 14, S5 - 14); al = math.sin(w + .42); az = AZ - w; el = max(.03, .9 * al); b = max(0, min(1, (al + .06) / .3)); ceu = .05 + .5 * b
     v = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); sol.rotation_euler = v.to_track_quat('Z', 'Y').to_euler(); sol.data.energy = 4.6 * b; n.nodes['Background'].inputs['Strength'].default_value = ceu; mp.inputs['Rotation'].default_value = (0, 0, GIRO)
     k = vai(q, S6 + 45, S6 + 130); abre_.outputs[0].default_value = k * (1 + .06 * math.sin(q * .05)); fil.inputs['W'].default_value = q * .006; hal.hide_render = k <= 0
-    hal.rotation_euler = (0, q * .0012, 0); con.hide_render = False
+    
+    for o in FAMILIA: o.hide_render = q >= S4
 def camera(q):
     t = q / FPS
     if q <= 245:   # 1. por cima do doente, a familia la no fundo; o foco sai dele e vai para a mae

@@ -1,0 +1,40 @@
+name: Especies cena de teste inteira
+on:
+  push:
+    branches: ["especies-filme"]
+jobs:
+  quadros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix: {k: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/*.glb"}
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: ph-pedra-2}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
+          python3 video/scripts/esp_baixa.py ~/ph hdri:goegap tex:sand_01 tex:brown_mud_dry mod:rock_09 mod:namaqualand_boulder_02 mod:namaqualand_boulder_05; cp video/especies3d/*.glb ~/ph/
+          mkdir -p q; ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_pedra.py -- ~/ph $PWD/q $(seq -s, ${{ matrix.k }} 20 1740) 24 > log.txt 2>&1; c=$?; grep -i "error\|Traceback\|PARA EM" log.txt | tail -5; ls q | wc -l; exit $c
+      - uses: actions/upload-artifact@v4
+        with: {name: "f-${{ matrix.k }}", path: q, retention-days: 7}
+  monta:
+    needs: quadros
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/som/"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: f-*, path: q, merge-multiple: true}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-ebgaramond fonts-montserrat python3-pil python3-numpy > /dev/null
+          mkdir -p saida; /usr/bin/python3 video/scripts/esp_monta.py q video/especies3d/som saida/cena_teste.mp4; ls -la saida
+          ffmpeg -v error -y -i saida/cena_teste.mp4 -vf "fps=1,scale=480:270,tile=5x6" -frames:v 1 saida/folha.jpg
+      - uses: actions/upload-artifact@v4
+        with: {name: cena, path: saida, retention-days: 14}
