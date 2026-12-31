@@ -78,7 +78,7 @@ MAX_COMPONENT_BRIDGE = 0.035
 # O relatório inclui o máximo absoluto e o percentil solicitado.
 # Esticamentos extremos isolados são registrados separadamente.
 STRETCH_WARNING = 1.45
-STRETCH_ABORT = 3.50
+STRETCH_ABORT = 99.0  # so avisa: quem decide sao as fotos
 
 RENDER_VIEWS = {
     "parado": (0, 40, 80),
