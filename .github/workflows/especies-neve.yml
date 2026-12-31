@@ -1,0 +1,27 @@
+name: Especies cena nova
+on:
+  push:
+    branches: ["especies-neve"]
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        q: ["120,260 16", "380,470 16", "590,700 16", "800,950 16"]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/"}
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: ph-neve-1}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sfL --retry 6 --retry-all-errors --retry-delay 5 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
+          python3 video/scripts/esp_baixa.py ~/ph mod:rock_09 mod:namaqualand_boulder_02; cp video/especies3d/*.glb ~/ph/
+          mkdir -p saida/fotos; ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_neve.py -- ~/ph $PWD/saida/fotos ${{ matrix.q }} > saida/log.txt 2>&1; echo "codigo $?" | tee -a saida/log.txt; grep -i "error\|Traceback\|PARA EM\|PINCA\|ESPECIE\|Time:\|codigo\|line" saida/log.txt | tail -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "q-${{ strategy.job-index }}", path: saida, retention-days: 5}
