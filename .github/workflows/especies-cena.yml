@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        q: ["20,130", "240,300", "345,440", "500,540", "640,820"]
+        q: ["60,200", "300,345", "440,500", "545,575", "650,705", "820"]
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/"}

@@ -86,11 +86,11 @@ def trilha(x, y, esc, vel, q0, q, g0, g1, dur, sentido):
     return x, y, mix(g0, g1, vai(q, q0, q0 + dur))
 for o in novos: o.hide_render = True
 # quem ficou para tras: no buraco, de frente para a camera, palido
-doe, ad = bicho('doente', .74, (.86, .88, .92)); doe.location = (0, 0, alt(0, 0) + .012); doe.rotation_euler = (.0, .04, .35); s = faixa(ad, 'doente', 1, .55, 8, mist=0); s.extrapolation = 'HOLD'
+doe, ad = bicho('doente', .74, (.86, .88, .92)); doe.location = (0, 0, alt(0, 0) - .03); doe.rotation_euler = (.0, .04, .35); s = faixa(ad, 'doente', 1, .55, 8, mist=0); s.extrapolation = 'HOLD'
 # a mae: chega de lado, larga a concha, vira, olha para ele e vai embora
 mae, am = bicho('mae', .92); EM = .92; T = dict(chega=246, larga=250, desce=292, sobe=330, vira=374, foge=466); VE, VS = 2.5, 3.0
 ANDAM.append((mae, am, EM, lambda q: (0, 0, math.pi, True)))
-faixa(am, 'parado', 1, 1, 6, mist=0).extrapolation = 'HOLD'; faixa(am, "anda", 1, VE, 10.2, mist=0); LG = faixa(am, 'larga', T['larga']); vi = faixa(am, 'vira', T['vira'], 1.0); vi.extrapolation = 'HOLD_FORWARD'; fg = faixa(am, 'anda', T['foge'], VS, 24, mist=8)
+faixa(am, 'parado', 1, 1, 6, mist=0).extrapolation = 'HOLD'; faixa(am, "anda", 1, VE, 10.2, mist=0); LG = faixa(am, 'larga', T['larga']); vi = faixa(am, 'vira', T['vira'], 1.0); vi.extrapolation = 'HOLD_FORWARD'; fg = faixa(am, 'anda', T['foge'], VS, 24, mist=8); fg.use_reverse = True
 MAO = []
 def ponta():
     bpy.context.view_layer.update()
@@ -112,7 +112,7 @@ for q, v in ((T['larga'], 0), (T['desce'], FD), (T['desce'] + 14, FD), (T['sobe'
 def onde_mae(q):
     if q < T['chega']: x, y, g = trilha(0, 0, EM, VE, 0, q, math.pi, math.pi, 1, 1); fx, fy, _ = trilha(0, 0, EM, VE, 0, T['chega'], math.pi, math.pi, 1, 1); return PM.x + x - fx, PM.y + y - fy, g, True
     if q < T['foge']: return PM.x, PM.y, math.pi, True
-    return (*trilha(PM.x, PM.y, EM, VS, T['foge'], q, math.pi * 2, math.pi * 2 + .75, 80, 1), False)
+    return (*trilha(PM.x, PM.y, EM, VS, T['foge'], q, math.pi * 2, math.pi * 2 + .5, 60, -1), False)
 ANDAM[0] = (mae, am, EM, onde_mae)
 # dois da familia, mais longe, que nem chegam perto
 def irmao(i, x, y, g, e, v):
@@ -154,9 +154,9 @@ def camera(q):
     if q <= 245:   # 1. por cima do doente, a familia la no fundo; o foco sai dele e vai para a mae
         k = vai(t, 0, 4.1); p = Vector((mix(1.05, .86, k), mix(-1.95, -1.72, k), Z0 + mix(.5, .6, k))); a = Vector((mix(-.28, -.75, k), mix(.6, 1.5, k), Z0 + .26)); olha(q, p, a, 40, mix(2.2, 4.6, vai(t, 1.6, 2.7)), 1.1)
     elif q <= 560: # 2. a pedra: solta a concha, vira as costas
-        k = (q - 246) / 314; p = Vector((PED.x + mix(1.5, 1.75, k), PED.y - mix(2.15, 2.0, k), zt + mix(.62, .7, k))); a = Vector((PED.x + mix(.25, .4, k), PED.y - .5, zt + .1)); olha(q, p, a, 46, (Vector((CP.x, CP.y, zt)) - p).length, 1.6)
+        k = (q - 246) / 314; p = Vector((PED.x + mix(1.75, 1.95, k), PED.y - mix(2.1, 1.95, k), zt + mix(.34, .42, k))); a = Vector((PED.x + mix(.25, .4, k), PED.y - .3, zt + .24)); olha(q, p, a, 46, (Vector((CP.x, CP.y, zt)) - p).length, 1.6)
     else:          # 3. o doente olha a comida que nao alcanca
-        k = (q - 561) / 340; p = Vector((mix(-.78, -.66, k), mix(-1.28, -1.2, k), Z0 + mix(.34, .4, k))); a = Vector((.02, 0, Z0 + .16)); olha(q, p, a, 58, (Vector((0, -.12, Z0 + .15)) - p).length, 1.6)
+        k = (q - 561) / 340; p = Vector((mix(1.02, .92, k), mix(-1.3, -1.18, k), Z0 + mix(.3, .38, k))); a = Vector((mix(-.03, -.12, k), mix(0, .12, k), Z0 + .2)); f = mix((Vector((0, -.12, Z0 + .15)) - p).length, (Vector((CP.x, CP.y, zt)) - p).length, vai(q, 735, 800)); olha(q, p, a, 50, f, 1.0)
 # --- render
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; sc.cycles.samples = AM; sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = .03; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 2; sc.cycles.transmission_bounces = 1; sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; r.use_persistent_data = True; r.use_motion_blur = False
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = -.1; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95
