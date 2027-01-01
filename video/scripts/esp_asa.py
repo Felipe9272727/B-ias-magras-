@@ -3,7 +3,8 @@ Troca penas(s, n, comp) e asas(s, k, sobe) da base, com as mesmas chamadas. Carr
 A asa é desenhada já aberta e levada de volta à pose de descanso pela conta inversa dos ossos; 'recolhe' e 'leque' são as chaves que a fecham (dirigidas por asas); 'fechada' fica só para o código antigo mexer sem efeito."""
 ASA_U1, ASA_U2 = .265, .515           # cotovelo e ponta da mão com a asa aberta (altura do corpo = 1)
 ASA_SOBE, ASA_DOBRA = (-.36, .80), math.radians(24)   # limites: batida do braço (rad) e dobra do punho
-ASA_CORDA = .70                       # a nadadeira escaneada afina para caber dentro das coberteiras
+ASA_CORDA = .40                       # a nadadeira escaneada afina para caber dentro das coberteiras
+_abre_cob = lambda k: _sm((k - .12) / .16); _abre_pena = lambda k: _sm((k - .17) / .45)   # primeiro as coberteiras cobrem a nadadeira, depois o leque sai
 _sm = lambda x: (lambda u: u * u * (3 - 2 * u))(max(0., min(1., x)))
 def _asa_medidas(E):
     """ossos, comprimentos e miolo da nadadeira de cada lado, uma vez por espécie"""
@@ -24,7 +25,7 @@ def _asa_medidas(E):
             if len(b) < 6: M.append(None); continue
             c_, n_ = sorted(x[0] for x in b), sorted(x[1] for x in b); k = len(b) // 20; M.append(((c_[k] + c_[-1 - k]) / 2, (n_[k] + n_[-1 - k]) / 2, (c_[-1 - k] - c_[k]) / 2))
         ok = [i for i, m in enumerate(M) if m]; M = [M[min(ok, key=lambda j: abs(j - i))] for i in range(9)]
-        R[la] = dict(p1=p1, p2=p2, L1=L1, L2=L2, F=F, sg=sg, miolo=M, pai=b1.parent.name, recua=Vector((.01, .06, 0)) if la == 'L' else Vector((0, -.04, 0)))
+        R[la] = dict(p1=p1, p2=p2, L1=L1, L2=L2, F=F, sg=sg, miolo=M, pai=b1.parent.name, recua=Vector((-.010, .095, 0)) if la == 'L' else Vector((.010, -.060, 0)))
         print('ASA', la, 'braco', round(L1, 3), 'mao', round(L2, 3), 'osso x linha', [round(math.degrees(b.matrix_local.to_3x3().col[1].angle(t)), 1) for b, t in ((b1, t1), (b2, t2))], 'miolo', [tuple(round(x, 3) for x in m) for m in M[::2]], flush=True)
     E._asa = R; return R
 def _asa_pose(m, k, sobe, veste_=True):
@@ -37,7 +38,7 @@ def _asa_pose(m, k, sobe, veste_=True):
     tau = _sm((k - .30) / .55); S = []; q = m['p1'] + m['recua'] * k
     for i, t in enumerate(T):
         t0, c0, n0 = m['F'][i]; cb = Vector((sg * .20 * min(1, k * 4), 1, 0)); cd = Vector((0, 0, -1)); c = (cb - t * cb.dot(t)).normalized() * (1 - tau) + (cd - t * cd.dot(t)) * tau; c = (c - t * c.dot(t)).normalized(); n = t.cross(c); F0 = Matrix((t0, c0, n0)).transposed()
-        e = mix(1, (ASA_U1 / m['L1'], (ASA_U2 - ASA_U1) / m['L2'])[i], k) if veste_ else mix(1, 1.45, k); w = mix(1, ASA_CORDA if veste_ else 1.2, k); A = Matrix((t, c, n)).transposed() @ Matrix.Diagonal((e, w, w)) @ F0.transposed(); p = m[('p1', 'p2')[i]]; S.append((Matrix.Translation(q) @ A.to_4x4() @ Matrix.Translation(-p), q.copy(), t, c, n)); q = q + A @ (m['p2'] - p)
+        e = mix(1, (ASA_U1 / m['L1'], (ASA_U2 - ASA_U1) / m['L2'])[i], k) if veste_ else mix(1, 1.45, k); w = mix(1, ASA_CORDA, _abre_cob(k)) if veste_ else mix(1, 1.2, k); A = Matrix((t, c, n)).transposed() @ Matrix.Diagonal((e, w, w)) @ F0.transposed(); p = m[('p1', 'p2')[i]]; S.append((Matrix.Translation(q) @ A.to_4x4() @ Matrix.Translation(-p), q.copy(), t, c, n)); q = q + A @ (m['p2'] - p)
     return S
 def asas(s, k, sobe, *_):
     """abre as duas asas (k de 0 a 1) com a batida no ângulo sobe (rad, para as costas) e abre as penas junto"""
@@ -47,18 +48,18 @@ def asas(s, k, sobe, *_):
         for n, (A, *_x) in zip(('asa_1.' + la, 'asa_2.' + la), L): r = bo[n]; M = D @ A @ r.matrix_local; PB[n].matrix_basis = (Mp @ r.parent.matrix_local.inverted() @ r.matrix_local).inverted() @ M; Mp = M
     if ps:
         if not getattr(s, '_asa_sua', 0): ps.data = ps.data.copy(); s._asa_sua = 1; s.penas = ps.data.shape_keys.key_blocks['fechada']   # quem abre a asa ganha malha própria; os outros dividem uma só
-        K = ps.data.shape_keys.key_blocks; a = _sm((k - .07) / .55); b = _sm((k - .05) / .28); K['recolhe'].value = 1 - a; K['leque'].value = 4 * a * (1 - a); K['cobre'].value = 1 - b
+        K = ps.data.shape_keys.key_blocks; a = _abre_pena(k); b = _abre_cob(k); K['recolhe'].value = 1 - a; K['leque'].value = 4 * a * (1 - a); K['cobre'].value = 1 - b
 # ---------- malha
-COR_ASA = {'remige': ((.0105, .0105, .0130), (.115, .110, .108)), 'costas': ((.0115, .0115, .0140), (.085, .082, .082)), 'baixo': ((.30, .30, .31), (.52, .52, .53)), 'baixo2': ((.085, .085, .092), (.26, .26, .265)), 'braco': ((.010, .010, .012), (.010, .010, .012))}
+COR_ASA = {'remige': ((.0105, .0105, .0130), (.115, .110, .108)), 'costas': ((.0170, .0162, .0180), (.125, .118, .112)), 'baixo': ((.30, .30, .31), (.52, .52, .53)), 'baixo2': ((.085, .085, .092), (.26, .26, .265)), 'braco': ((.010, .010, .012), (.010, .010, .012))}
 def _folha(L, wf, wt, nl, tip=2.4, arco=.10, cai=.06, varre=0., raque=.0011, r=None):
     """uma pena no plano: devolve (ao longo, de lado, altura, u, v) em grade nl+1 x 7 (ou x 3 nas pequenas). wf = vexilo da frente (estreito), wt = de trás"""
     G = []; X = (-1, -.52, -.07, 0, .07, .52, 1) if nl > 6 else (-1, 0, 1); W = wf + wt
     for j in range(nl + 1):
-        v = j / nl; v = v ** .9 if nl > 6 else v; g = (.30 + .70 * min(1, v / .16) ** .7) * max(0, 1 - max(0, (v - .62) / .38) ** tip) ** .5; g = max(g, .02)
+        v = j / nl; v = 1 - (1 - v) ** 1.5 if nl > 6 else 1 - (1 - v) ** 1.25; g = (.30 + .70 * min(1, v / .16) ** .7) * max(0, 1 - max(0, (v - .62) / .38) ** tip) ** .5; g = max(g, .34 if nl > 6 else .46); rec = max(0, v - .55) ** 2 * (.34 if nl > 6 else .62)
         for x in X:
             b = x * (wf if x > 0 else wt) * g; d = 0
             if r and nl > 6 and abs(x) == 1 and .25 < v < .97: b *= r.uniform(.93, 1.02); d = r.uniform(-.006, .006) * L
-            G.append((v * L + d - .10 * abs(b) * (x != 0), b - varre * L * v * v, -cai * L * v * v - arco * b * b / W + (raque * (1 - v) + .0002 if x == 0 else 0), .5 + .5 * x, v))
+            G.append((v * L + d - .10 * abs(b) * (x != 0) - rec * L * x * x * (.35 if nl > 6 else .8), b - varre * L * v * v, -cai * L * v * v - arco * b * b / W + (raque * (1 - v) + .0002 if x == 0 else 0), .5 + .5 * x, v))
     return np.array(G, np.float64), len(X)
 def _asa_malha(E, filhote=False):
     med = _asa_medidas(E); rd = random.Random(11); V, K1, K2, K3, F, UV, C1, C2, J, W2, LA = [], [], [], [], [], [], [], [], [], [], []; nv = [0]; np3 = lambda v: np.array(v, np.float64)
@@ -81,7 +82,7 @@ def _asa_malha(E, filhote=False):
             C1.append(np.tile([*c, 1.], (n, 1))); C2.append(np.tile([*e, 1.], (n, 1))); J.append(np.full(n, j)); W2.append(np.full(n, w)); LA.append(np.full(n, la))
         grade = lambda nl, nx: [(a * nx + b, a * nx + b + 1, (a + 1) * nx + b + 1, (a + 1) * nx + b) for a in range(nl) for b in range(nx - 1)]
         # braço: fuso maciço que começa dentro do corpo
-        corda = lambda u: float(np.interp(u, [-.07, .0, .10, ASA_U1, .42, ASA_U2, .55], [.050, .060, .052, .045, .034, .018, .004])); gros = lambda u: float(np.interp(u, [-.07, .0, .10, ASA_U1, .42, ASA_U2, .55], [.030, .034, .027, .020, .014, .008, .002])); meio = lambda u: corda(u) * .55
+        corda = lambda u: float(np.interp(u, [-.07, .0, .08, ASA_U1, .42, ASA_U2, .55], [.030, .044, .050, .045, .034, .018, .004])); gros = lambda u: float(np.interp(u, [-.07, .0, .08, ASA_U1, .42, ASA_U2, .55], [.014, .022, .024, .019, .014, .008, .002])); meio = lambda u: corda(u) * .55
         def casca(u, a): h = corda(u); return meio(u) - h * math.cos(a), gros(u) * math.sin(a) * (1 - .35 * max(0, -math.cos(a)))   # a = 0 na borda da frente, 90 graus em cima
         US = np.linspace(-.07, .55, 19); N = 14
         for i, u in enumerate(US[:-1]):
@@ -95,25 +96,31 @@ def _asa_malha(E, filhote=False):
             if i == 0: solta(X[:N], None, None, Xc[:N], [tuple(range(N))], np.tile([.25, .4], (N, 1)), 'braco', ww[0], 1.)
             solta(X[N:], None, None, Xc[N:], [(a - N, (a + 1) % N - N, (a + 1) % N, a) for a in range(N)], np.tile([.25, .4], (N, 1)), 'braco', ww[1], 1.)
         # rêmiges: 3 terciárias, 11 secundárias, 10 primárias
-        R = [(-.022 + .030 * i, -2 + 2 * i, (.20, .225, .245)[i], .030, .5, 0) for i in range(3)] + [(.066 + .0205 * i, 3 + 1.1 * i, .262 + .0016 * i, .029, .45, 0) for i in range(11)] + [(.295 + .0232 * i, 15 + 62 * (i / 9) ** 1.18, (.285, .302, .320, .338, .355, .370, .380, .380, .366, .335)[i], .030 - .0008 * i, .40 - .018 * i, 1) for i in range(10)]
+        R = [(-.022 + .030 * i, -2 + 2 * i, (.20, .225, .245)[i], .030, .5, 0) for i in range(3)] + [(.066 + .0205 * i, 3 + 1.1 * i, .262 + .0016 * i, .029, .45, 0) for i in range(11)] + [(.295 + .0232 * i, 14 + 50 * (i / 9) ** 1.1, (.280, .292, .306, .321, .336, .350, .362, .370, .372, .358)[i], .032 - .0008 * i, .40 - .018 * i, 1) for i in range(10)]
         for i, (u, th, L, la_, fr, pri) in enumerate(R):
-            o, t, c, n, w = eixo(u); th = math.radians(th + rd.uniform(-1.2, 1.2)); L *= rd.uniform(.975, 1.02); W = la_ * 2; G, nx = _folha(L, W * fr, W * (1 - fr), 12, 3.0 if not pri else 2.0, .30, .055 if pri else .085, .05 + .05 * pri, .0016, rd); uv = G[:, 3:]
+            o, t, c, n, w = eixo(u); th = math.radians(th + rd.uniform(-1.2, 1.2)); L *= rd.uniform(.975, 1.02); W = la_ * 2; G, nx = _folha(L, W * fr, W * (1 - fr), 12, 3.0 if not pri else 2.2, .30, .055 if pri else .085, .05 + .05 * pri, .0016, rd); uv = G[:, 3:]
             def poe_(G, th, kl, kw, o=o, t=t, c=c, n=n): d = c * math.cos(th) + t * math.sin(th); l = t * math.cos(th) - c * math.sin(th); ro = math.radians(9); l2 = l * math.cos(ro) + n * math.sin(ro); n2_ = n * math.cos(ro) - l * math.sin(ro); return o + c * (meio(min(u, ASA_U2)) * .9) + np.outer(G[:, 0] * kl, d) + np.outer(G[:, 1] * kw, l2) + np.outer(G[:, 2], n2_)
             X = poe_(G, th, 1, 1); Xm = poe_(G, th + (math.radians(84) - th) * .55, .74, .9); ub = max(.02, u); res = max(.02, ASA_U2 * .96 - ub); lf = min(.75 * L, res); Xf = np.array([dentro(ub + g[0] / L * lf, .05 + .45 * g[1] / W + .25 * (1 - g[0] / L), .30 * (i / 12 - 1)) for g in G])
             solta(X, Xm, Xf, None, grade(12, nx), uv, 'remige', w, rd.uniform(.80, 1.25))
         # coberteiras: fileiras em volta do braço, de cima e de baixo; (ângulo, comprimento, meia largura, quantas, abre)
         for cima in (1, -1):
-            for fi, (ang, L, hw, nq, abre) in enumerate(((2, .034, .0125, 34, .25), (24, .036, .0125, 33, .3), (48, .040, .0130, 31, .4), (74, .052, .0140, 29, .6), (100, .078, .0165, 26, .8), (128, .125, .0190, 24, 1.))):
+            for fi, (ang, L, hw, nq, abre) in enumerate(((3, .040, .0115, 36, 62), (24, .040, .0120, 35, 44), (48, .044, .0130, 33, 24), (74, .054, .0140, 31, 12), (100, .080, .0165, 28, 5), (128, .125, .0190, 25, 0))):
                 if cima < 0 and fi == 0: continue
                 for i in range(nq):
-                    x = (i + .5 * (fi % 2) + rd.uniform(-.14, .14)) / nq; u = -.045 + .575 * x; o, t, c, n, w = eixo(u); ar = math.radians(ang); v, h = casca(u, ar); v2, h2 = casca(u, ar + .05); tg = np.array([v2 - v, h2 - h]); tg /= np.linalg.norm(tg); d = c * tg[0] + n * tg[1] * cima; no_ = n * tg[0] * cima - c * tg[1]
-                    th = math.radians(float(np.interp(u, [0, .28, .40, .53], [2, 12, 34, 66])) * abre + rd.uniform(-5, 5)); z = float(np.interp(u, [-.05, .02, .30, .53], [.9, 1.05, 1., .72])); kL = L * z * rd.uniform(.9, 1.12); kw = hw * rd.uniform(.92, 1.1) * (1.1 if u < .1 else 1)
+                    x = (i + .5 * (fi % 2) + rd.uniform(-.22, .22)) / nq; u = -.045 + .575 * x; o, t, c, n, w = eixo(u); ar = math.radians(ang); v, h = casca(u, ar); v2, h2 = casca(u, ar + .05); tg = np.array([v2 - v, h2 - h]); tg /= np.linalg.norm(tg); d = c * tg[0] + n * tg[1] * cima; no_ = n * tg[0] * cima - c * tg[1]
+                    th = math.radians(float(np.interp(u, [0, .28, .40, .53], [2, 11, 30, 56])) * max(0, 1 - abre / 90) + abre + rd.uniform(-6, 6)); z = float(np.interp(u, [-.05, .02, .30, .53], [.9, 1.05, 1., .72])); kL = L * z * rd.uniform(.84, 1.16); kw = hw * rd.uniform(.92, 1.1) * (1.1 if u < .1 else 1)
                     if fi == 5: d = d * .0 + c * .985 - n * cima * .10; no_ = n * cima * .985 + c * .10
                     if fi == 4: d = c * .975 - n * cima * .16; no_ = n * cima * .975 + c * .16
                     d = d / np.linalg.norm(d); l = t - d * t.dot(d); l /= np.linalg.norm(l); d, l = d * math.cos(th) + l * math.sin(th), l * math.cos(th) - d * math.sin(th); no_ = np.cross(d, l); no_ *= np.sign(no_.dot(n * cima) + 1e-6) if fi > 1 else np.sign(no_.dot(n * cima * h - c * max(0, meio(u) - v)) + 1e-9); G, nx = _folha(kL, kw, kw, 4, 2.2, .25, .05, 0, .0006); b = o + c * v + n * h * cima
-                    lev = .0008 + .0016 * (i % 2) * .5; X = b + np.outer(G[:, 0], d) + np.outer(G[:, 1], l) + np.outer(G[:, 2] + lev + G[:, 0] * .05, no_)
+                    lev = .0006 + .0012 * (i % 2) * .5; X = b + np.outer(G[:, 0], d) + np.outer(G[:, 1], l) + np.outer(G[:, 2] + lev + G[:, 0] * .035, no_)
                     Xc = np.array([dentro(max(.0, min(ASA_U2 * .96, u + g[1] * .5)), max(-.8, min(.75, -.75 * math.cos(ar) + .5 * g[0] / L * (.4 if fi < 4 else .7))), cima * (.45 * math.sin(ar) + .03)) for g in G])
                     solta(X, None, None, Xc, grade(4, nx), G[:, 3:], 'costas' if cima > 0 or fi < 2 else 'baixo2' if fi == 5 else 'baixo', w, rd.uniform(.72, 1.3))
+        # gola do ombro: penas que saem de dentro do corpo e deitam sobre a raiz da asa
+        for cima in (1, -1):
+            for fi, u0 in enumerate((-.012, -.034, -.058)):
+                for i in range(13):
+                    ar = math.radians(4 + 11.5 * (i + .5 * (fi % 2)) + rd.uniform(-3, 3)); o, t, c, n, w = eixo(u0); inc = 1.22 + .10 * fi; v, h = casca(.03, ar); v, h = meio(.03) + (v - meio(.03)) * inc, h * inc; L = (.105 if cima > 0 else .088) * rd.uniform(.85, 1.15); v1, h1 = casca(u0 + L, ar); al = o + t * L + c * (v1 + .035 * math.sin(ar)) + n * (h1 + .005) * cima; b = o + c * v + n * h * cima; d = al - b; d /= np.linalg.norm(d); fora = c * (v - meio(.03)) + n * h * cima; l = np.cross(fora, d); l /= np.linalg.norm(l); no_ = np.cross(d, l); no_ *= np.sign(no_.dot(fora)); G, nx = _folha(L, .0165, .0165, 4, 2.2, .25, .05, 0, .0006); X = b + np.outer(G[:, 0], d) + np.outer(G[:, 1], l) + np.outer(G[:, 2] + .0015 * (i % 2), no_)
+                    Xc = np.array([dentro(max(0., u0 + g[0]), -.6 * math.cos(ar), cima * .4 * math.sin(ar)) for g in G]); solta(X, None, None, Xc, grade(4, nx), G[:, 3:], 'costas' if cima > 0 or i < 3 else 'baixo', w, rd.uniform(.75, 1.25))
     V, K1, K2, K3, UV, C1, C2, J, W2, LA = [np.concatenate(x) for x in (V, K1, K2, K3, UV, C1, C2, J, W2, LA)]; me = bpy.data.meshes.new('penas'); me.from_pydata(V.tolist(), [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); li = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li); me.uv_layers.new(name='UVMap').data.foreach_set('uv', UV[li].astype(np.float32).ravel())
     for nome, c in (('corpena', C1), ('corborda', C2)): me.attributes.new(nome, 'FLOAT_COLOR', 'POINT').data.foreach_set('color', c.astype(np.float32).ravel())
     me.attributes.new('jeito', 'FLOAT', 'POINT').data.foreach_set('value', J.astype(np.float32)); me.materials.append(_mat_asa()); o = bpy.data.objects.new('penas_molde', me)
