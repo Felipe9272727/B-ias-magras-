@@ -4,7 +4,7 @@ A asa é desenhada já aberta e levada de volta à pose de descanso pela conta i
 ASA_U1, ASA_U2 = .265, .515           # cotovelo e ponta da mão com a asa aberta (altura do corpo = 1)
 ASA_SOBE, ASA_DOBRA = (-.38, .88), math.radians(24)   # limites: batida do braço (rad) e dobra do punho
 ASA_CORDA = .40                       # a nadadeira escaneada afina para caber dentro das coberteiras
-_abre_cob = lambda k: _sm((k - .20) / .05); _abre_pena = lambda k: _sm((k - .25) / .37); _abre_gola = lambda k: _sm((k - .42) / .30)   # primeiro as coberteiras cobrem a nadadeira, depois o leque sai
+_abre_cob = lambda k: _sm((k - .20) / .05); _abre_pena = lambda k: _sm((k - .25) / .37); _abre_gola = lambda k: _sm((k - .26) / .24)   # primeiro as coberteiras cobrem a nadadeira, depois o leque sai
 _sm = lambda x: (lambda u: u * u * (3 - 2 * u))(max(0., min(1., x)))
 def _asa_medidas(E):
     """ossos, comprimentos e miolo da nadadeira de cada lado, uma vez por espécie"""
@@ -35,7 +35,7 @@ def _asa_pose(m, k, sobe, veste_=True):
         t0, c0, n0 = m['F'][i]; t1 = Vector((sg * math.cos(fi), math.sin(fi), -rec)).normalized(); c1 = Vector((0, 0, -1)); c1 = (c1 - t1 * c1.dot(t1)).normalized(); R = Matrix((t1, c1, t1.cross(c1))).transposed() @ Matrix((t0, c0, n0)); t = Matrix.Identity(3).to_quaternion().slerp(R.to_quaternion(), k) @ t0
         t.y = max(t.y, -.34); t.x = sg * max(sg * t.x, .15 + .25 * min(1, k * 2)); T.append(t.normalized())   # nem para a frente do peito, nem para dentro do corpo
     a = T[0].angle(T[1]); T[1] = T[0].slerp(T[1], ASA_DOBRA / a) if a > ASA_DOBRA else T[1]
-    tau = _sm((k - .30) / .55); S = []; q = m['p1'] + m['recua'] * k
+    tau = _sm((k - .30) / .55); S = []; q = m['p1'] + m['recua'] * min(1, k * 1.7)
     for i, t in enumerate(T):
         t0, c0, n0 = m['F'][i]; cb = Vector((sg * .20 * min(1, k * 4), 1, 0)); cd = Vector((0, 0, -1)); c = (cb - t * cb.dot(t)).normalized() * (1 - tau) + (cd - t * cd.dot(t)) * tau; c = (c - t * c.dot(t)).normalized(); n = t.cross(c); F0 = Matrix((t0, c0, n0)).transposed()
         e = mix(1, (ASA_U1 / m['L1'], (ASA_U2 - ASA_U1) / m['L2'])[i], k) if veste_ else mix(1, 1.45, k); w = mix(1, ASA_CORDA, _abre_cob(k)) if veste_ else mix(1, 1.2, k); A = Matrix((t, c, n)).transposed() @ Matrix.Diagonal((e, w, w)) @ F0.transposed(); p = m[('p1', 'p2')[i]]; S.append((Matrix.Translation(q) @ A.to_4x4() @ Matrix.Translation(-p), q.copy(), t, c, n)); q = q + A @ (m['p2'] - p)
@@ -61,7 +61,7 @@ def _folha(L, wf, wt, nl, tip=2.4, arco=.10, cai=.06, varre=0., raque=.0011, r=N
         v = j / nl; v = 1 - (1 - v) ** 1.5 if nl > 6 else 1 - (1 - v) ** 1.25; g = (.30 + .70 * min(1, v / .16) ** .7) * max(0, 1 - max(0, (v - .62) / .38) ** tip) ** .5; g = max(g, (.34 if tip > 2.5 else .15) if nl > 6 else .46); rec = max(0, v - .55) ** 2 * (.34 if nl > 6 else .62)
         for x in X:
             b = x * (wf if x > 0 else wt) * g; d = 0
-            if r and nl > 6 and abs(x) == 1 and .25 < v < .97: b *= r.uniform(.93, 1.02); d = r.uniform(-.006, .006) * L
+            if r and nl > 6 and abs(x) == 1 and .25 < v < .97: b *= r.uniform(.965, 1.015); d = r.uniform(-.003, .003) * L
             G.append((v * L + d - .10 * abs(b) * (x != 0) - rec * L * x * x * (.35 if nl > 6 else .8), b - varre * L * v * v, -cai * L * v * v - arco * b * b / W + (raque * (1 - v) + .0002 if x == 0 else 0), .5 + .5 * x, v))
     return np.array(G, np.float64), len(X)
 def _asa_malha(E, filhote=False):
@@ -87,7 +87,7 @@ def _asa_malha(E, filhote=False):
         # braço: fuso maciço que começa dentro do corpo
         corda = lambda u: float(np.interp(u, [-.07, .0, .08, ASA_U1, .42, ASA_U2, .55], [.030, .044, .050, .045, .034, .018, .004])); gros = lambda u: float(np.interp(u, [-.07, .0, .08, ASA_U1, .42, ASA_U2, .55], [.014, .022, .024, .019, .014, .008, .002])); meio = lambda u: corda(u) * .55
         def casca(u, a): h = corda(u); return meio(u) - h * math.cos(a), gros(u) * math.sin(a) * (1 - .35 * max(0, -math.cos(a)))   # a = 0 na borda da frente, 90 graus em cima
-        US = np.linspace(.0, .55, 18); N = 14; fundo = lambda a, r=1.: np3(m['p1']) + np.array([-m['sg'] * .085, .035 if la == 'R' else .075, -.010]) + np.array([0, .055 * math.sin(a), .062 * math.cos(a)]) * r   # a = volta do anel
+        US = np.linspace(.0, .55, 18); N = 14; fundo = lambda a, r=1.: np3(m['p1']) * .32 + np.array([0, -.060, .470]) * .68 + np.array([0, .055 * math.sin(a), .062 * math.cos(a)]) * r   # a = volta do anel
         X0 = np.array([fundo(2 * math.pi * a / N) for a in range(N)]); solta(X0, None, None, None, [], np.tile([.25, .4], (N, 1)), 'braco', 0., 1., None, np.ones(N, bool))
         for i, u in enumerate(US[:-1]):
             X, Xc, ww = [], [], None
@@ -100,9 +100,9 @@ def _asa_malha(E, filhote=False):
             if i == 0: solta(X[:N], None, None, Xc[:N], [(a - N, (a + 1) % N - N, (a + 1) % N, a) for a in range(N)], np.tile([.25, .4], (N, 1)), 'braco', ww[0], 1.)
             solta(X[N:], None, None, Xc[N:], [(a - N, (a + 1) % N - N, (a + 1) % N, a) for a in range(N)], np.tile([.25, .4], (N, 1)), 'braco', ww[1], 1.)
         # rêmiges: 3 terciárias, 11 secundárias, 10 primárias
-        R = [(-.022 + .030 * i, -2 + 2 * i, (.20, .225, .245)[i], .030, .5, 0) for i in range(3)] + [(.066 + .0205 * i, 2 + .95 * i, .262 + .0016 * i, .029, .45, 0) for i in range(11)] + [(.295 + .0232 * i, 16 + 57 * (i / 9) ** 1.1, (.280, .292, .306, .321, .336, .350, .362, .370, .372, .358)[i], .0305 - .0009 * i, .40 - .018 * i, 1) for i in range(10)]
+        R = [(-.022 + .030 * i, -2 + 2 * i, (.20, .225, .245)[i], .030, .5, 0) for i in range(3)] + [(.066 + .0205 * i, 2 + 1.45 * i, .262 + .0016 * i, .029, .45, 0) for i in range(11)] + [(.295 + .0232 * i, 24 + 50 * (i / 9) ** 1.05, (.280, .292, .306, .321, .336, .350, .362, .370, .372, .358)[i], .0305 - .0009 * i, .40 - .018 * i, 1) for i in range(10)]
         for i, (u, th, L, la_, fr, pri) in enumerate(R):
-            o, t, c, n, w = eixo(u); th = math.radians(th + rd.uniform(-1.2, 1.2)); L *= rd.uniform(.975, 1.02); W = la_ * 2; G, nx = _folha(L, W * fr, W * (1 - fr), 12, 3.0 if not pri else 1.9, .30, .055 if pri else .085, .05 + .05 * pri, .0016, rd); uv = G[:, 3:]
+            o, t, c, n, w = eixo(u); th = math.radians(th + rd.uniform(-1.2, 1.2)); L *= rd.uniform(.975, 1.02); W = la_ * 2; G, nx = _folha(L, W * fr, W * (1 - fr), 12, 3.0 if not pri else 1.9, .30, .055 if pri else .085, .05 + .02 * pri, .0016, rd); uv = G[:, 3:]
             def poe_(G, th, kl, kw, o=o, t=t, c=c, n=n): d = c * math.cos(th) + t * math.sin(th); l = t * math.cos(th) - c * math.sin(th); ro = math.radians(9); l2 = l * math.cos(ro) + n * math.sin(ro); n2_ = n * math.cos(ro) - l * math.sin(ro); return o + c * (meio(min(u, ASA_U2)) * .9) + np.outer(G[:, 0] * kl, d) + np.outer(G[:, 1] * kw, l2) + np.outer(G[:, 2], n2_)
             X = poe_(G, th, 1, 1); Xm = poe_(G, th + (math.radians(84) - th) * .55, .74, .9); ub = max(.02, u); res = max(.02, ASA_U2 * .96 - ub); lf = min(.75 * L, res); Xf = np.array([dentro(ub + g[0] / L * lf, .05 + .45 * g[1] / W + .25 * (1 - g[0] / L), .30 * (i / 12 - 1)) for g in G])
             solta(X, Xm, Xf, None, grade(12, nx), uv, 'remige', w, rd.uniform(.80, 1.25))
@@ -148,7 +148,19 @@ def _asa_mascara(E):
     for o in E.mal + [p for p in E.pluma.values() if p not in E.mal]:
         ng = {g.index for g in o.vertex_groups if g.name.startswith('asa_')}
         if not ng or o.name.startswith('olhos'): continue
-        passo = 5 if o.name.startswith('pluma') else 1; VT = o.data.vertices; I = [i for i in range(0, len(VT), passo) if sum(g.weight for g in VT[i].groups if g.group in ng) > .40]; vg = o.vertex_groups.new(name='nadadeira'); vg.add([i + j for i in I for j in range(passo)], 1, 'REPLACE')
+        passo = 5 if o.name.startswith('pluma') else 1; VT = o.data.vertices; I = []; muda = {}; pt = o.vertex_groups['peito']
+        for i in range(0, len(VT), passo):
+            w = sum(g.weight for g in VT[i].groups if g.group in ng)
+            if w <= 0: continue
+            w2 = max(0., min(1., (w - .35) / .40))   # a axila para de puxar a pele do corpo junto com a asa
+            if w2 > .05: I.append(i)
+            if w2 < w:
+                for j in range(passo):
+                    for g in VT[i + j].groups:
+                        if g.group in ng: g.weight *= w2 / w
+                muda.setdefault(round(w - w2, 2), []).extend(range(i, i + passo))
+        for d, L in muda.items(): pt.add(L, d, 'ADD')
+        vg = o.vertex_groups.new(name='nadadeira'); vg.add([i + j for i in I for j in range(passo)], 1, 'REPLACE')
         md = o.modifiers.new('sem_nadadeira', 'MASK'); md.vertex_group = 'nadadeira'; md.invert_vertex_group = True; md.show_render = md.show_viewport = False
 _empluma_sem_asa = empluma
 def empluma(E): _empluma_sem_asa(E); _asa_mascara(E)
