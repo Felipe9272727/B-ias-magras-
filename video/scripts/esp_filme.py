@@ -35,7 +35,7 @@ ARES = {
  'seca':     (('goegap', .55, 4.8), ((-.90, .22, .40), 4.8, (1, .78, .52), .02), ((.66, .58, .50), 12, 60, .6), .75),
  'baia':     (('ivy_beach_tidal_pools', .75, 2.2), ((-.55, -.35, .62), 3.2, (1, .84, .64), .02), ((.62, .66, .70), 9, 46, .7), -.05),
  'escarpa':  (('snow_field_2_puresky', .85, .6), ((-.62, -.10, .62), 3.6, (1, .86, .68), .01), ((.56, .68, .84), 12, 95, .86), .1),
- 'nevasca':  (((.42, .50, .62), (.50, .57, .66), .95), ((.55, .75, .42), 2.1, (1, .86, .70), .10), ((.50, .57, .66), 3.6, 15, 1.), .32),
+ 'nevasca':  (((.34, .42, .55), (.44, .51, .61), .68), ((-.80, .52, .30), 3.6, (1, .84, .66), .06), ((.44, .51, .61), 3.8, 17, 1.), .12),
  'neve':     (((.44, .52, .64), (.56, .62, .70), .95), ((-.6, -.3, .5), 2.3, (1, .88, .74), .10), ((.56, .62, .70), 7, 40, .95), .25),
  'cinza':    (((.15, .12, .11), (.42, .27, .19), .85), ((.45, .85, .20), 2.6, (1, .50, .24), .06), ((.34, .25, .21), 4, 26, .95), .75),
  'noite':    (((.010, .018, .045), (.035, .055, .10), 1.), ((-.5, .55, .62), .65, (.55, .70, 1), .03), ((.030, .045, .075), 8, 50, .9), 1.15),
@@ -80,7 +80,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
     ceu, so, nev, ex = ARES[clima]; CLIMA.update(nevoa=nev, expo=ex)
     if isinstance(ceu[0], str): ds, la = ceu_foto(ceu[0], ceu[1], ceu[2], 0); la.data.energy = so[1]; la.data.color = so[2]; la.data.angle = so[3]; la.rotation_euler = Vector(so[0]).to_track_quat('Z', 'Y').to_euler()
     else: ceu_liso(*ceu); sol(so[0], so[1], so[2], so[3])
-    if clima == 'nevasca': CLIMA['ar'] = [(Flocos(6000, (9, 9, 5), (-5.2, -1.6, -1.1), .0060, (.92, .95, 1), .45, 5, 1.9), 4.2), (Flocos(260, (2.2, 2.2, 1.6), (-5.6, -1.7, -1.0), .0030, (.95, .97, 1), .5, 9, 4.), 1.5)]
+    if clima == 'nevasca': CLIMA['ar'] = [(Flocos(7000, (9, 9, 5), (-5.2, -1.6, -1.1), .0042, (.92, .95, 1), .30, 5, 2.4), 4.2), (Flocos(9000, (16, 16, 7), (-5.4, -1.6, -.9), .0055, (.88, .92, 1), .22, 6, 2.2), 9.), (Flocos(90, (2.2, 2.2, 1.6), (-5.6, -1.7, -1.0), .0022, (.95, .97, 1), .3, 9, 5.), 1.5)]
     elif clima == 'neve': CLIMA['ar'] = [(Flocos(2200, (9, 9, 5), (-.7, -.3, -.75), .0060, (.92, .95, 1), .45, 5, 1.2), 4.4)]
     elif clima == 'cinza': CLIMA['ar'] = [(Flocos(1800, (9, 9, 5), (-.35, .1, -.42), .0070, (.10, .095, .09), 0, 5, 1.), 4.2)]
     elif clima == 'fundo': CLIMA['ar'] = [(Flocos(900, (7, 7, 4), (.05, .03, -.035), .0042, (.55, .80, .90), .10, 7, 1.), 2.6)]
@@ -92,7 +92,22 @@ def especie(n):
         _esp[n] = E = Especie(n, {'caranguejo': math.pi, 'polvo': 0}.get(n, -math.pi / 2))
         if n == 'pinguim_faixa':
             for m in {m for o in E.mal for m in o.data.materials if m and 'faixa' in m.name}: n_ = m.node_tree; b_ = next(x for x in n_.nodes if x.type == 'BSDF_PRINCIPLED'); [n_.links.remove(l) for k in ('Base Color', 'Emission Color') for l in list(b_.inputs[k].links)]; n_.links.new(mistura(n_, ruido(n_, 60, 8, .3, .75), (.30, .155, .018), (.56, .34, .07)), b_.inputs['Base Color']); b_.inputs['Emission Strength'].default_value = 0; b_.inputs['Metallic'].default_value = 0; b_.inputs['Roughness'].default_value = .6
+        if n == 'polvo':   # pele viva: anel menos aceso, brilho molhado irregular, papilas
+            for m in {m for o in E.mal for m in o.data.materials if m}:
+                nt = m.node_tree; b_ = next((x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+                if not b_: continue
+                i = b_.inputs['Base Color']
+                if i.links: h = no(nt, 'ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = .70; nt.links.new(i.links[0].from_socket, h.inputs['Color']); nt.links.new(mistura(nt, ruido(nt, 3.5, 7, .35, .65, 'Object'), h.outputs['Color'], mistura(nt, 1, h.outputs['Color'], (.62, .50, .44), 'MULTIPLY')), i)
+                [nt.links.remove(l) for l in list(b_.inputs['Emission Strength'].links)]; b_.inputs['Emission Strength'].default_value *= .45; nt.links.new(mistura(nt, ruido(nt, 9, 6, .3, .7, 'Object'), (.16,) * 3, (.46,) * 3), b_.inputs['Roughness']); b_.inputs['Subsurface Weight'].default_value = .12; b_.inputs['Subsurface Scale'].default_value = .04
+                bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .004; nt.links.new(ruido(nt, 70, 5, .35, .7, 'Object'), bp.inputs['Height']); nl = b_.inputs['Normal']; nl.links and nt.links.new(nl.links[0].from_socket, bp.inputs['Normal']); nt.links.new(bp.outputs['Normal'], nl)
     return _esp[n]
+def tomba(z, pts):
+    """o bicho tomba de lado e volta: pts = [(quadro, graus), ...]; cai rápido, levanta devagar"""
+    def f(q): i = max([0] + [k for k in range(len(pts) - 1) if pts[k][0] <= q]); a, b = pts[i], pts[min(i + 1, len(pts) - 1)]; k = s01((q - a[0]) / max(1, b[0] - a[0])); z.tombo = mix(a[1], b[1], k * k if abs(b[1]) > abs(a[1]) else suave(k))
+    cada(f); return z
+def apaga_espiral(z, a, b):
+    """o ouro da espiral some da pinça entre os quadros a e b"""
+    cada(lambda q: [setattr(v, 'default_value', 1 - vai(q, a, b)) for v in z.forca])
 def rota(pts, giro=0):
     """pts = [(quadro, x, y, olhar em graus[, z])]: passa por todos, macio na saída e na chegada"""
     pts = sorted(pts); an = [pts[0][3]]
@@ -122,7 +137,7 @@ def pinguim(x=0, y=0, olhar=270, esc=1.3, rota=None, faz=(), base='parado', faix
     if penas_: pn = penas(z); pn.data.shape_keys.key_blocks['fechada'].value = 1; pn.hide_render = True
     return z
 PERNA = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}
-def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.20, nada=0):
+def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.135, nada=0):
     """oito braços calculados; anda sozinho seguindo a rota. perna = quatro braços grossos (do ano 200 em diante); palido = .9 a partir do ano 600; nada > 0 = altura nadando"""
     _n[0] += 1; i = _n[0]; f = globals()['rota'](rota or [(1, x, y, olhar)]); return Octo(especie('polvo'), f'polvo{i}', esc, f, tom=tom or ((1, 1, 1), (.90, .82, .80), (.82, .80, .92), (.95, .90, .78))[i % 4], anel=anel, grosso=PERNA if perna else None, passo=passo, alto=alto, fase=(i * .37) % 1, palido=palido, nada=nada)
 def braco(p, k, alvo, a=1, b=10 ** 9, sobra=.5):
@@ -328,7 +343,7 @@ def camera(*cortes):
     """cada corte = [(quadro, (x, y, acima do chão), (alvo x, y, z acima do chão), lente mm, abertura f), ...]; 2+ chaves = a câmera viaja macio entre elas (sempre dar 2, para nunca parar). z conta a partir do chão"""
     for c in cortes: CAM.append(sorted(c, key=lambda k: k[0]))
 def _camera(q):
-    c = [k for k in CAM if k[0][0] <= q] or CAM[:1]; c = c[-1]; i = max([0] + [k for k in range(len(c) - 1) if c[k][0] <= q]); a, b = c[i], c[min(i + 1, len(c) - 1)]; k = s01((q - a[0]) / max(1, b[0] - a[0])); k = k if len(c) == 2 else mix(k, k * k * (3 - 2 * k), .5); ch = lambda v: Vector((v[0], v[1], v[2] + alt(v[0], v[1]))); p = ch(a[1]).lerp(ch(b[1]), k); t = ch(a[2]).lerp(ch(b[2]), k); t0 = q / FPS; p += Vector((math.sin(t0 * .7), math.sin(t0 * .53 + 1), math.sin(t0 * .61 + 2))) * .004; olha(p, t, mix(a[3], b[3], k), t, mix(a[4] if len(a) > 4 else 2.8, b[4] if len(b) > 4 else 2.8, k))
+    c = [k for k in CAM if k[0][0] <= q] or CAM[:1]; c = c[-1]; i = max([0] + [k for k in range(len(c) - 1) if c[k][0] <= q]); a, b = c[i], c[min(i + 1, len(c) - 1)]; k = s01((q - a[0]) / max(1, b[0] - a[0])); k = k if len(c) == 2 else mix(k, k * k * (3 - 2 * k), .5); ch = lambda v: Vector((v[0], v[1], v[2] + alt(v[0], v[1]))); p = ch(a[1]).lerp(ch(b[1]), k); t = ch(a[2]).lerp(ch(b[2]), k); t0 = q / FPS; p += Vector((math.sin(t0 * .7), math.sin(t0 * .53 + 1), math.sin(t0 * .61 + 2))) * .004; di = (t - p).length; t = t + Vector((math.sin(t0 * 1.9) + .5 * math.sin(t0 * 4.3 + 1), 0, .7 * math.sin(t0 * 2.3 + 2) + .4 * math.sin(t0 * 5.1))) * (di * .0026); olha(p, t, mix(a[3], b[3], k), t, mix(a[4] if len(a) > 4 else 2.8, b[4] if len(b) > 4 else 2.8, k))
 for _f in sorted(glob.glob(os.path.join(AQUI, 'planos3d_*.py'))): exec(compile(open(_f, encoding='utf-8').read(), _f, 'exec'))
 globals()['p_' + PLANO]()
 if CLIMA['nome'] == 'fundo':
@@ -336,7 +351,7 @@ if CLIMA['nome'] == 'fundo':
         if m.use_nodes: [cada(lambda q, w=w: setattr(w, 'default_value', q / FPS * .35)) for w in caustica(m, 2.6, 1.25)]
 for m in list(bpy.data.materials):
     if m.use_nodes and m.name.split('.')[0] not in ('agua', 'orvalho', 'membrana', 'chama'): nevoa(m, *CLIMA['nevoa'])
-exec(compile(open(os.path.join(AQUI, 'esp_vida.py'), encoding='utf-8').read(), 'esp_vida.py', 'exec')); prepara_vida()
+exec(compile(open(os.path.join(AQUI, 'esp_vida.py'), encoding='utf-8').read(), 'esp_vida.py', 'exec')); prepara_vida(); pegadas()
 def quadro(q):
     for f in TODO: f(q)
     assenta(q, alt); bpy.context.view_layer.update(); vida(q)

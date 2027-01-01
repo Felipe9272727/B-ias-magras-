@@ -46,6 +46,7 @@ def _susto(z, q):
 def _anda(z, q): a, b = z.onde(q)[:2], z.onde(q + 4)[:2]; return s01(math.hypot(a[0] - b[0], a[1] - b[1]) / 4 * FPS / (.25 * z.esc))
 def vida_pinguim(z, q):
     t = q / FPS * z.ritmo; k = z.vida; an = _anda(z, q); pa = 1 - .75 * an; su = _susto(z, q); X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+    PB = z.arm.pose.bones; lz = PB['pe.L'].matrix.translation - PB['pe.R'].matrix.translation; ro = 8.5 * math.tanh(-lz.z / .022) * (1 if lz.x > 0 else -1) * an; _gira(z, 'tronco', Y, ro); _gira(z, 'pescoco_2', Y, -.7 * ro); _gira(z, 'asa_1.L', Y, .5 * ro); _gira(z, 'asa_1.R', Y, .5 * ro)   # no passo o corpo cai para o pé que apoia
     re = math.sin(t * 2.3 + z.fas); pe = z.arm.pose.bones['peito']; pe.matrix_basis = pe.matrix_basis @ Matrix.Diagonal((1 + .020 * re * k, 1, 1 + .030 * re * k, 1)); _gira(z, 'peito', X, -.9 * re * k)
     w = math.tanh(2.2 * ondas(t * .55, z.fas)); _gira(z, 'tronco', Y, 4.2 * w * k * pa); _gira(z, 'pescoco_1', Y, -3.0 * w * k * pa)   # peso de um pé para o outro; o pescoço compensa
     _gira(z, 'tronco', X, (1.6 * ondas(t * .8, z.fas + 2) * pa + 7 * su + (4 if CLIMA['nome'] == 'nevasca' else 0)) * k)
@@ -71,7 +72,7 @@ def vida_caranguejo(z, q):
     if z.frio: tr = z.frio * k; _gira(z, 'corpo', Z, .8 * tr * math.sin(q * 1.13 + z.fas)); [_gira(z, f'pinca_{l}_braco', Z, 1.3 * tr * math.sin(q * 1.31 + i)) for i, l in enumerate('ED')]
 def vida_polvo(o, q):
     t = q / FPS * o.ritmo; k = o.vida; su = _susto(o, q); re = math.sin(t * 2.0 + o.fas) + .25 * math.sin(t * 4.0 + 2 * o.fas); PB = o.arm.pose.bones
-    for n, a in (('Bone004_02', .030), ('Bone005_03', .030)): b = PB[n]; e = 1 + a * re * k - .05 * su; b.matrix_basis = b.matrix_basis @ Matrix.Diagonal((1 + (e - 1) * .3, e, e, 1))   # o manto enche e esvazia
+    for n, a in (('Bone004_02', .055), ('Bone005_03', .050)): b = PB[n]; e = 1 + a * re * k - .05 * su; b.matrix_basis = b.matrix_basis @ Matrix.Diagonal((1 + (e - 1) * .3, e, e, 1))   # o manto enche e esvazia
     _gira(o, 'Bone003_01', (1, 0, 0), (3.5 * ondas(t * .6, o.fas) - 9 * su) * k); _gira(o, 'Bone003_01', (0, 1, 0), 3.0 * ondas(t * .5, o.fas + 3) * k)
 def _zera(*_):
     """antes de cada quadro: osso volta ao neutro, senão o que a camada soma iria acumulando nos canais que a ação não anima"""
@@ -88,7 +89,42 @@ def prepara_vida():
         z._ag = _plano_olhar(z)
         for a, al in sorted(getattr(z, 'olhe', ()), key=lambda v: v[0]):   # o que o plano mandou olhar vale até a próxima ordem
             fim = min([v[0] for v in z.olhe if v[0] > a] + [10 ** 9]); z._ag = [v for v in z._ag if not a <= v[0] < fim] + ([(a, al)] if al is not None else []); z._ag.sort(key=lambda v: v[0])
+def pegadas():
+    """roda o plano uma vez sem render, acha onde cada pé pousou e deixa a marca no chão a partir daquele quadro"""
+    if CLIMA['onde'] not in ('praia', 'escarpa'): return
+    A = [z for z in Bicho.todos if any((Vector(z.onde(q)[:2]) - Vector(z.onde(1)[:2])).length > .12 for q in range(1, D + 1, 20))]; R = {}
+    if not A: return
+    PES = {z.n: (['pe.L', 'pe.R'] if z.tipo == 'pinguim' else [b.name for b in z.arm.data.bones if b.name.endswith('_ponta')]) for z in A}
+    for q in range(1, D + 1, 3):
+        sc.frame_set(q); assenta(q, alt)
+        for z in A:
+            if len(z.onde(q)) > 3 and z.onde(q)[3] > alt(*z.onde(q)[:2]) + .05: continue
+            for n in PES[z.n]: b = z.arm.pose.bones[n]; p = z.arm.matrix_world @ (b.tail if z.tipo != 'pinguim' else b.head); R.setdefault((z.n, n), []).append((q, p.x, p.y, p.z - alt(p.x, p.y), z.onde(q)[2]))
+    AN = ((0, .0012), (.55, .0012), (.80, .0045), (1., .0085), (1.25, .0045), (1.7, -.006)); V, F, T_ = [], [], []
+    for z in A:
+        peng = z.tipo == 'pinguim'; rx, ry, hh = ((.040, .058, 1.) if peng else (.011, .013, .55)); rx, ry, hh = rx * z.esc, ry * z.esc, hh * (1.35 if CLIMA['neve'] else .8)
+        for n in PES[z.n]:
+            L = R.get((z.n, n), []); 
+            if not L: continue
+            m = min(l[3] for l in L); ult = None; chao_ = False
+            for a, b in zip(L, L[1:]):
+                no_ = a[3] < m + .012 * z.esc and math.hypot(a[1] - b[1], a[2] - b[2]) < .012 * z.esc
+                if no_ and not chao_ and (ult is None or math.hypot(a[1] - ult[0], a[2] - ult[1]) > .05 * z.esc):
+                    ult = a[1:3]; k0 = len(V); g = a[4]; fx, fy = math.cos(g), math.sin(g); cx_, cy_ = (a[1] + fx * .035 * z.esc, a[2] + fy * .035 * z.esc) if peng else a[1:3]
+                    for r, h in AN:
+                        for s in range(14): w = 6.2832 * s / 14; u, v = ry * r * math.cos(w) * (1 + .10 * math.sin(3 * w + k0)), rx * r * math.sin(w); X, Y = cx_ + fx * u - fy * v, cy_ + fy * u + fx * v; V.append((X, Y, alt(X, Y) + .002 + h * hh)); T_.append(a[0])
+                    F += [(k0 + i * 14 + s, k0 + i * 14 + (s + 1) % 14, k0 + (i + 1) * 14 + (s + 1) % 14, k0 + (i + 1) * 14 + s) for i in range(len(AN) - 1) for s in range(14)]
+                chao_ = no_
+    if not V: return
+    o = malha_('pegadas', V, F, bpy.data.materials['chao'] if 'chao' in bpy.data.materials else bpy.data.objects['chao'].data.materials[0]); C = np.array(V, np.float32); T_ = np.array(T_); Z0 = C[:, 2].copy(); print('PEGADAS', len(V) // 84, flush=True)
+    def f(q): C[:, 2] = np.where(T_ <= q, Z0, Z0 - .05); o.data.vertices.foreach_set('co', C.ravel()); o.data.update()
+    cada(f)
 def vida(q):
+    for z in Bicho.todos:
+        if CLIMA['neve'] and len(z.onde(q)) < 4: z.eixo.location.z -= .014 if z.tipo == 'pinguim' else .008   # afunda um tico na neve
+        if getattr(z, 'tombo', 0): z.eixo.rotation_mode = 'XYZ'; z.eixo.rotation_euler = (z.eixo.rotation_euler.x, gr(z.tombo), z.eixo.rotation_euler.z); z.eixo.location.z += .10 * z.esc * abs(math.sin(gr(z.tombo)))
+        elif hasattr(z, 'tombo'): z.eixo.rotation_euler.y = 0
+    bpy.context.view_layer.update()
     for z in Bicho.todos: (vida_pinguim if z.tipo == 'pinguim' else vida_caranguejo)(z, q)
     for o in Octo.todos: vida_polvo(o, q)
     bpy.context.view_layer.update()
