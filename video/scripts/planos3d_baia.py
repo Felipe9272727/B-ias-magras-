@@ -220,316 +220,10 @@ def p_01c2():
          deriva=11, aproxima=.17, desloc=.14)
 
 
-def p_03c():
-    a, b, c, d = _tempos_baia(.13, .39, .62, .88)
-    lugar('praia', mar=True, furos=[(-1.25, .85, .62, .22)], livre=_livre_baia)
-    vulcao()
-    _mare_baia0(.05, 5.8, 1.31, 3.15, 24, 294)
-
-    antes = set(bpy.data.objects)
-    p = polvo(.04, .07, 280, .96, perna=False, tom=(1, .94, .91),
-              passo=86, alto=.085,
-              rota=[(1, .04, 1.91, 270), (65, .04, 1.54, 270),
-                    (128, .04, 1.18, 270), (181, .04, .88, 270),
-                    (225, .04, .63, 270), (264, .04, .41, 270),
-                    (292, .04, .25, 270), (315, .04, .25, 283),
-                    (348, .08, .065, 283), (372, .08, .065, 277),
-                    (401, .08, .065, 251), (433, .08, .065, 263),
-                    (D, .08, .065, 281)])
-
-    def _pulso_baia0(q):
-        primeiro = vai(q, 18, 83) - vai(q, 83, 155)
-        segundo = vai(q, 154, 230) - vai(q, 230, 291)
-        esforco = vai(q, 295, 341) - vai(q, 352, 382)
-        disfarce = vai(q, 399, 433) - vai(q, 433, 465)
-        return (.105 * primeiro + .145 * segundo + .095 * esforco
-                - .115 * vai(q, 348, 376) + .058 * disfarce
-                + .009 * math.sin(q * .105))
-
-    _manto_baia(antes, _pulso_baia0)
-
-    r = polvo(1.18, 1.39, 253, .73, perna=False, passo=74,
-              rota=[(1, 1.18, 1.39, 253), (62, 1.08, 1.05, 253),
-                    (121, .99, .72, 253), (174, .91, .43, 253),
-                    (225, .91, .43, 213), (275, .91, .43, 197),
-                    (322, .91, .43, 208), (368, .91, .43, 194),
-                    (391, .91, .43, 160), (420, 1.06, .50, 161),
-                    (D, 1.30, .64, 178)])
-    s = polvo(-1.24, .93, 15, .58, perna=False, passo=81,
-              rota=[(1, -1.24, .93, 15), (71, -1.24, .93, 346),
-                    (144, -1.24, .93, 319), (221, -1.24, .93, 340),
-                    (288, -1.24, .93, 325), (352, -1.24, .93, 344),
-                    (397, -1.24, .93, 305), (D, -1.24, .93, 327)])
-
-    for k, sinal in ((0, 1), (7, -1)):
-        braco(p, k, lambda q, sinal=sinal: _ponto_baia(
-            .06 + sinal * mix(.30, .61, vai(q, 342, 380)),
-            mix(-.19, -.42, vai(q, 299, 351)),
-            .023 + .15 * (vai(q, 268, 327) - vai(q, 342, 371))),
-              232, D, sobra=.32)
-    braco(p, 2, lambda q: _ponto_baia(
-        .51, mix(.65, .26, vai(q, 209, 281)),
-        .025 + .09 * (vai(q, 207, 260) - vai(q, 304, 355))),
-          157, 367, sobra=.23)
-    braco(r, 7, _ponto_baia(.51, .19, .105), 288, 367, sobra=.21)
-    braco(s, 0, _ponto_baia(-.74, .63, .075), 307, 399, sobra=.22)
-
-    p.olhe = [(1, (.04, .72, .06)), (70, r), (126, (.04, .11, .02)),
-              (188, (0, -.55, .16)), (244, r), (284, (.08, -.42, .02)),
-              (332, (.08, -.65, .02)), (376, (.42, -.21, .01)),
-              (413, r), (443, (0, -.56, .19))]
-    r.olhe = [(1, p), (83, (.04, .89, .03)), (153, p),
-              (240, (.30, .08, .03)), (310, p),
-              (372, (.32, -.24, .015)), (406, p), (454, None)]
-    s.olhe = [(1, p), (113, r), (195, p), (290, r), (385, p)]
-    p.sacode = [105, 250, 424]
-    r.sacode = [129, 269]
-    p.susto = [351]
-    r.susto = [373]
-    s.susto = [391]
-    estado(p, 'caido', 354, 420, .95)
-    estado(r, 'medo', 373, 431, .58)
-    tomba(p, [(1, 0), (83, 3), (142, 0), (228, -4), (281, 0),
-              (315, 7), (341, 3), (350, 5), (366, 36), (389, 30),
-              (413, 24), (441, 9), (D, 5)])
-    tomba(r, [(1, 0), (348, 0), (371, 0), (384, -13),
-              (413, -6), (449, 0)])
-    luz((1, .91, .76), 1.55, .36, 1.65, 125, 1.6, (0, 0, .32))
-    luz((.77, .88, 1), -.7, -1.9, 1.15, 82, 2.5, (0, 0, .25))
-
-    cena(1, 156, [p, r], 'aberto', mundo=_lado_baia0(186, 201),
-         altura=.18, lente=65, deriva=-8, aproxima=.16, desloc=.14)
-    cena(157, 311, p, 'busto', lado=76, altura=.53, lente=98,
-         deriva=9, aproxima=.12, desloc=.07)
-    cena(312, D, [p, r], 'inteiro', mundo=228, altura=.12, lente=67,
-         deriva=7, aproxima=-.09, desloc=.10)
 
 
-def p_05a():
-    a, b, c, d, e = _tempos_baia(.12, .34, .48, .68, .89)
-    lugar('baia', 'turvo',
-          furos=[(-1.12, -.12, .48, .21), (.12, .18, .44, .2),
-                 (1.32, .49, .5, .22)],
-          valas=[(-1.12, -.12, .12, .18, .135, .13),
-                 (.12, .18, 1.32, .49, .135, .13)], livre=_livre_baia)
-
-    def _turva_baia0(q, u, v):
-        avanço = vai(q, 27, 385)
-        X = mix(-1.50, 1.72, u)
-        Y = -.12 + (X + 1.12) * (.30 / 1.24 if X < .12 else .31 / 1.20)
-        largura = .105
-        for cx, r in ((-1.12, .38), (.12, .35), (1.32, .40)):
-            largura += .73 * r * math.exp(-((X - cx) / (.80 * r)) ** 4)
-        Y += (2 * v - 1) * largura
-        Y += .012 * math.sin(u * 27 - q * .045)
-        borda = avanço - u + .027 * math.sin(v * 8 + q * .031)
-        k = suave(s01((borda + .025) / .055))
-        margem = suave(min(1, min(v, 1 - v) * 9))
-        margem *= suave(min(1, min(u, 1 - u) * 25))
-        h = alt(X, Y)
-        Z = max(-.051, h + .008)
-        Z += .0028 * math.sin(u * 44 - q * .085 + 3 * v)
-        return X, Y, mix(min(h - .027, -.09), Z, k * margem)
-
-    _lamina_baia0('agua_turva', 106, 16, _turva_baia0,
-                  (.105, .096, .052), (.305, .255, .125), .24)
-
-    p = polvo(-1.12, .68, 274, .83, anel=True, passo=74,
-              rota=[(1, -1.12, .68, 274), (48, -1.12, .68, 258),
-                    (102, -1.12, .68, 278), (151, -1.12, .68, 307),
-                    (180, -1.15, .84, 302), (230, -1.15, .84, 325),
-                    (291, -1.15, .84, 346), (346, -1.15, .84, 315),
-                    (401, -1.15, .84, 336), (463, -1.15, .84, 359),
-                    (523, -1.15, .84, 326), (578, -1.15, .84, 302),
-                    (D, -1.15, .84, 321)])
-    r = polvo(.12, 1.02, 265, .74, palido=.32, passo=91,
-              rota=[(1, .12, 1.02, 265), (58, .12, 1.02, 248),
-                    (112, .12, 1.02, 268), (166, .12, 1.02, 237),
-                    (204, .12, 1.02, 260), (237, .12, 1.02, 284),
-                    (284, .12, 1.02, 251), (349, .12, 1.02, 271),
-                    (409, .12, 1.02, 298), (470, .12, 1.02, 274),
-                    (530, .12, 1.02, 305), (589, .12, 1.02, 280),
-                    (D, .12, 1.02, 263)])
-    s = polvo(1.37, 1.34, 257, .81, palido=.65, passo=102,
-              rota=[(1, 1.37, 1.34, 257), (68, 1.37, 1.34, 276),
-                    (130, 1.37, 1.34, 252), (190, 1.37, 1.34, 270),
-                    (249, 1.37, 1.34, 242), (309, 1.37, 1.34, 258),
-                    (366, 1.37, 1.34, 233), (415, 1.37, 1.34, 255),
-                    (467, 1.37, 1.34, 274), (527, 1.37, 1.34, 251),
-                    (576, 1.37, 1.34, 230), (D, 1.37, 1.34, 245)])
-
-    braco(p, 0, lambda q: _ponto_baia(
-        mix(-.88, -1.04, vai(q, 124, 169)),
-        mix(.09, .37, vai(q, 124, 169)),
-        .024 + .18 * (vai(q, 115, 145) - vai(q, 158, 192))),
-          1, 162, sobra=.28)
-    braco(p, 7, _ponto_baia(-.54, .22, .17), 181, 259, sobra=.24)
-    braco(p, 2, _ponto_baia(-.60, .63, .08), 355, 457, sobra=.26)
-    braco(r, 7, lambda q: _ponto_baia(
-        mix(-.08, -.24, vai(q, 207, 271)),
-        mix(.43, .36, vai(q, 207, 271)),
-        .022 + .065 * (vai(q, 153, 190) - vai(q, 208, 239))),
-          1, 285, sobra=.24)
-    braco(r, 0, lambda q: _ponto_baia(
-        mix(.38, .53, vai(q, 244, 294)), .53,
-        .03 + .13 * (1 - vai(q, 226, 275))), 149, 390, sobra=.29)
-    braco(s, 7, lambda q: _ponto_baia(
-        mix(1.17, .94, vai(q, 357, 431)),
-        mix(.81, .73, vai(q, 357, 431)),
-        .025 + .085 * (1 - vai(q, 343, 403))), 1, D, sobra=.30)
-    braco(s, 0, _ponto_baia(1.64, .76, .025), 93, 318, sobra=.24)
-
-    p.olhe = [(1, (-1.12, -.12, .02)), (67, (-.91, -.07, .02)),
-              (119, (-.63, .01, .02)), (154, r), (209, (-.15, .12, .02)),
-              (258, r), (315, s), (369, r), (426, s),
-              (488, (1.37, 1.34, 1.65)), (551, s), (602, r)]
-    r.olhe = [(1, (.12, .18, .02)), (63, p), (110, (.12, .18, .02)),
-              (161, p), (201, (-.13, .12, .01)), (243, (.31, .38, .015)),
-              (302, p), (360, s), (412, (.12, .18, .02)), (479, s),
-              (541, (1.37, 1.34, 1.48)), (594, p)]
-    s.olhe = [(1, (1.32, .49, .02)), (86, r), (155, (1.32, .49, .02)),
-              (216, r), (284, (1.12, .45, .02)), (344, r),
-              (397, (.94, .73, .02)), (455, (1.37, 1.34, 1.9)),
-              (519, r), (582, (1.30, .70, .025))]
-    p.susto = [119, 263, 394]
-    r.susto = [141, 223, 374]
-    s.susto = [247, 352]
-    p.sacode = [153, 329, 502]
-    r.sacode = [183, 323, 482]
-    s.sacode = [118, 305, 557]
-    estado(r, 'doente', 1, D + 90, .69)
-    estado(s, 'doente', 1, D + 90, .93)
-    estado(p, 'medo', 120, 227, .67)
-    estado(r, 'caido', 229, 380, .69)
-    estado(s, 'caido', 367, 532, .82)
-    tomba(r, [(1, 2), (67, 6), (126, 3), (185, 8), (216, 5),
-              (235, 27), (271, 23), (313, 29), (362, 17),
-              (412, 11), (473, 16), (541, 9), (D, 12)])
-    tomba(s, [(1, -5), (80, -9), (145, -4), (218, -10), (284, -6),
-              (341, -8), (363, -24), (396, -31), (445, -24),
-              (493, -20), (541, -13), (582, -9), (D, -12)])
-    facho('claude', s, 427, D + 90, forte=1.05, raio=.55)
-
-    cena(1, 204, (.06, .43, .07, 1.36), 'aberto',
-         mundo=261, altura=5.4, lente=54, deriva=12, aproxima=.13, desloc=0)
-    cena(205, 385, r, 'busto', lado=-49, altura=.38, lente=96,
-         deriva=-8, aproxima=.15, desloc=.13)
-    cena(386, D, [s, r], 'inteiro', mundo=_lado_baia0(308, 324),
-         altura=.19, lente=78, deriva=-12, aproxima=.19, desloc=.07)
 
 
-def p_05c():
-    a, b, c, d, e, f = _tempos_baia(.09, .28, .42, .57, .69, .91)
-    lugar('baia', 'turvo',
-          furos=[(-1.21, -.32, .48, .22), (1.31, -.32, .4, .19)],
-          livre=_livre_baia)
-
-    p = polvo(-.02, .15, 272, .91, passo=73,
-              rota=[(1, -.34, .66, 302), (53, -.18, .40, 302),
-                    (105, -.02, .15, 302), (144, -.02, .15, 276),
-                    (188, -.02, .15, 321), (232, -.02, .15, 346),
-                    (273, -.02, .15, 316), (316, -.02, .15, 267),
-                    (355, -.02, .15, 226), (401, -.02, .15, 255),
-                    (454, -.02, .15, 307), (503, -.02, .15, 341),
-                    (545, -.02, .15, 306), (592, -.02, .15, 269),
-                    (631, -.02, .15, 287), (686, -.02, .15, 307),
-                    (744, -.02, .15, 326), (786, -.02, .15, 338),
-                    (824, -.20, .27, 334), (D, -.46, .44, 330)])
-    r = polvo(-1.52, .83, 295, .74, palido=.46, passo=92,
-              rota=[(1, -1.52, .83, 295), (65, -1.52, .83, 317),
-                    (133, -1.52, .83, 288), (197, -1.52, .83, 321),
-                    (260, -1.52, .83, 295), (337, -1.52, .83, 274),
-                    (395, -1.52, .83, 305), (463, -1.52, .83, 331),
-                    (525, -1.52, .83, 304), (590, -1.52, .83, 279),
-                    (652, -1.52, .83, 302), (715, -1.52, .83, 326),
-                    (779, -1.52, .83, 295), (837, -1.52, .83, 315),
-                    (D, -1.52, .83, 301)])
-    s = polvo(1.48, .79, 242, .78, palido=.68, passo=98,
-              rota=[(1, 1.48, .79, 242), (71, 1.48, .79, 218),
-                    (132, 1.48, .79, 247), (179, 1.48, .79, 216),
-                    (218, 1.29, .68, 210), (247, 1.15, .60, 210),
-                    (284, 1.15, .60, 190), (322, 1.15, .60, 218),
-                    (367, 1.15, .60, 198), (415, 1.15, .60, 222),
-                    (469, 1.15, .60, 244), (524, 1.15, .60, 211),
-                    (585, 1.15, .60, 235), (635, 1.15, .60, 257),
-                    (694, 1.15, .60, 232), (746, 1.15, .60, 252),
-                    (790, 1.15, .60, 237), (831, 1.06, .39, 247),
-                    (862, 1.01, .23, 252), (D, 1.01, .23, 239)])
-
-    braco(p, 7, lambda q: _ponto_baia(
-        mix(-.77, -.48, vai(q, b, c)), -.27,
-        .045 + .25 * (vai(q, a, b) - vai(q, c, d))),
-          a, d, sobra=.31)
-    braco(p, 1, lambda q: _ponto_baia(
-        mix(.41, .66, vai(q, 170, 220)),
-        mix(.09, .34, vai(q, 170, 220)),
-        .045 + .26 * (vai(q, 158, 209) - vai(q, 307, 369))),
-          133, 382, sobra=.25)
-    braco(p, 2, _ponto_baia(.42, -.20, .28), 397, 498, sobra=.24)
-    braco(s, 7, lambda q: _ponto_baia(
-        mix(.94, .67, vai(q, 224, 275)),
-        mix(.22, .12, vai(q, 224, 275)),
-        .045 + .17 * (vai(q, 218, 269) - vai(q, 287, 335))),
-          168, 358, sobra=.30)
-    braco(s, 0, _ponto_baia(1.16, .16, .026), 372, 604, sobra=.24)
-    braco(r, 0, _ponto_baia(-1.29, .20, .022), 1, 201, sobra=.23)
-    braco(r, 7, _ponto_baia(-.98, .52, .16), 240, 331, sobra=.21)
-    braco(r, 2, _ponto_baia(-1.17, .22, .027), 466, 710, sobra=.24)
-
-    _entrega_baia(p, 0, .15, -.59, .77, -.27, e, 774, agua=True)
-    braco(s, 6, lambda q: _ponto_baia(
-        mix(.99, .84, vai(q, 786, 845)),
-        mix(.055, -.22, vai(q, 786, 845)),
-        .065 + .055 * (1 - vai(q, 811, 853))),
-          756, D, sobra=.24)
-
-    p.olhe = [(1, (-.02, .15, .12)), (61, s), (108, (-.1, .08, 1.9)),
-              (157, s), (200, (.62, .23, .18)), (245, s),
-              (297, (-1.21, -.32, .025)), (351, r), (393, s),
-              (442, (1.31, -.32, .025)), (487, r), (531, s),
-              (563, (-.02, .15, 2.1)), (609, (.15, -.59, .10)),
-              (661, s), (706, (.48, -.41, .10)), (759, (.77, -.27, .08)),
-              (803, s), (850, (.77, -.27, .07))]
-    s.olhe = [(1, (1.31, -.32, .015)), (65, p), (127, (-1.21, -.32, .02)),
-              (173, p), (225, (.63, .25, .20)), (264, p),
-              (311, (-1.21, -.32, .025)), (359, p), (411, r),
-              (464, (1.31, -.32, .02)), (515, p), (573, (.15, -.59, .08)),
-              (623, p), (679, (.40, -.47, .09)), (730, (.61, -.35, .09)),
-              (781, (.77, -.27, .09)), (829, p), (855, (.77, -.27, .07))]
-    r.olhe = [(1, p), (83, (-1.21, -.32, .02)), (151, s), (216, p),
-              (277, s), (340, (-1.21, -.32, .02)), (401, p),
-              (468, s), (537, p), (600, (.15, -.59, .08)),
-              (665, p), (729, s), (795, (.77, -.27, .08)), (852, s)]
-    p.susto = [142, 270, 463]
-    p.sacode = [317, 505, 583, 796]
-    s.susto = [203, 290, 485]
-    s.sacode = [239, 376, 538, 809]
-    r.susto = [226, 337]
-    r.sacode = [178, 418, 701]
-    estado(r, 'doente', 1, D + 90, .69)
-    estado(s, 'doente', 1, D + 90, .95)
-    estado(s, 'caido', 323, 452, .49)
-    estado(p, 'medo', 260, 363, .45)
-    tomba(s, [(1, 4), (75, 9), (142, 5), (208, 12), (247, 6),
-              (281, 14), (321, 9), (338, 24), (382, 20), (426, 14),
-              (477, 8), (535, 13), (592, 7), (654, 12), (714, 6),
-              (762, 11), (809, 5), (846, 16), (D, 9)])
-    tomba(p, [(1, 0), (105, 0), (159, -5), (203, 8), (245, 3),
-              (293, -7), (349, 2), (401, -6), (457, 7), (510, 2),
-              (564, -4), (615, 1), (686, 7), (747, 12),
-              (778, 9), (817, 1), (D, -3)])
-    facho('claude', p, 68, D + 90, forte=1.03, raio=.62)
-
-    cena(1, 160, [p, r, s], 'aberto', mundo=_lado_baia0(222, 238),
-         altura=1.85, lente=55, deriva=10, aproxima=.19, desloc=.05)
-    cena(161, 336, [p, s], 'inteiro', lado=155, altura=.68,
-         lente=76, deriva=-8, aproxima=.13, desloc=.06)
-    cena(337, 535, p, 'olhos', lado=-35, altura=.86, lente=105,
-         deriva=7, aproxima=.085, desloc=.13)
-    cena(536, 697, s, 'busto', lado=48, altura=.31, lente=94,
-         deriva=-9, aproxima=.11, desloc=.16)
-    cena(698, D, (.68, -.12, .105, .57), 'inteiro', mundo=283,
-         altura=1.92, lente=82, deriva=12, aproxima=.17, desloc=0)
 
 
 def p_05g():
@@ -658,362 +352,10 @@ def p_05g():
          altura=.16, lente=84, deriva=9, aproxima=.12, desloc=.04)
 
 
-def p_07d():
-    a, b, c, d, e, f = _tempos_baia(.13, .32, .47, .61, .76, .91)
-    lugar('praia', 'cinza', livre=_livre_baia)
-    vulcao()
-    portas = (-1.99, -.63, .73, 2.09)
-    for y in portas:
-        abrigo(1.84, y, .57, 183, 'barro', False)
-
-    moradores = []
-    for i, y in enumerate(portas):
-        atraso = i * 13
-        if i < 3:
-            pontos = [(1, .91, y + .12, 180),
-                      (51 + atraso, .91, y - .16, 180),
-                      (107 + atraso, .91, y + .15, 180),
-                      (164 + atraso, .91, y - .16, 180),
-                      (221 + atraso, .91, y + .15, 180),
-                      (278 + atraso, .91, y - .16, 180),
-                      (335 + atraso, .91, y + .15, 180),
-                      (392 + atraso, .91, y - .16, 180),
-                      (449 + atraso, .91, y + .15, 180),
-                      (506 + atraso, .91, y - .16, 180),
-                      (563 + atraso, .91, y + .15, 180),
-                      (620 + atraso, .91, y - .16, 180),
-                      (677 + atraso, .91, y + .15, 180),
-                      (734 + atraso, .91, y - .16, 180),
-                      (D, .91, y - .16 + (D - 734 - atraso) * .0054, 180)]
-            gestos = [('larga', 36 + atraso, .85),
-                      ('vira', 173 + atraso, .78),
-                      ('larga', 302 + atraso, .89),
-                      ('larga', 451 + atraso, .79),
-                      ('vira', 597 + atraso, .82),
-                      ('larga', 718 + atraso, .85)]
-        else:
-            pontos = [(1, .91, y + .24, 180), (65, .91, y - .11, 180),
-                      (127, .91, y + .23, 180), (190, .91, y - .12, 180),
-                      (252, .91, y + .22, 180), (313, .91, y - .12, 180),
-                      (377, .91, y + .23, 180), (432, .91, y - .07, 180),
-                      (490, .91, y + .25, 180), (535, .91, y + .25, 180),
-                      (602, .91, y - .12, 180), (638, .91, y - .12, 201),
-                      (678, .91, y - .12, 180), (731, .91, y + .17, 180),
-                      (D, .91, y - .16, 180)]
-            gestos = [('larga', 56, .8), ('vira', 191, .77),
-                      ('larga', 317, .8), ('larga', 446, .75),
-                      ('vira', 545, .85), ('larga', 617, .68),
-                      ('larga', 737, .88)]
-        z = caranguejo(.91, y, 180, .74, clara=True, rota=pontos, faz=gestos)
-        moradores.append(z)
-
-    ajudantes = []
-    for i, y in enumerate((-2.74, -1.30, .05, 1.41)):
-        x = 2.58 + .06 * (i % 2)
-        z = caranguejo(x, y, 270, .56, clara=True,
-                       rota=[(1, x, y, 270), (72, x + .29, y, 270),
-                             (146, x - .01, y, 270), (218, x + .28, y, 270),
-                             (290, x - .01, y, 270), (364, x + .29, y, 270),
-                             (435, x, y, 270), (509, x + .30, y, 270),
-                             (583, x, y, 270), (657, x + .30, y, 270),
-                             (731, x, y, 270), (D, x + .25, y, 270)],
-                       faz=[('larga', 47 + 15 * i, .73),
-                            ('vira', 254 + 11 * i, .84),
-                            ('larga', 475 + 13 * i, .79),
-                            ('larga', 682 + 9 * i, .74)])
-        ajudantes.append(z)
-
-    antes = set(bpy.data.objects)
-    p = polvo(-1.77, .03, 0, 1.09, passo=88, alto=.13,
-              rota=[(1, -1.77, -1.24, 22), (47, -1.77, -1.24, 351),
-                    (93, -1.53, -1.14, 22), (148, -1.24, -1.01, 24),
-                    (207, -.94, -.85, 28), (261, -.68, -.68, 34),
-                    (312, -.48, -.47, 46), (367, -.33, -.19, 62),
-                    (423, -.23, .12, 72), (477, -.17, .43, 79),
-                    (531, -.13, .74, 83), (583, -.10, 1.04, 84),
-                    (634, -.07, 1.33, 84), (680, -.04, 1.59, 83),
-                    (715, -.04, 1.59, 31), (745, -.04, 1.59, 358),
-                    (771, -.04, 1.59, 318), (D, -.04, 1.59, 339)])
-    _manto_baia(antes, lambda q: .105 + .024 * math.sin(q * .055)
-                 + .035 * (vai(q, 50, 116) - vai(q, 619, 702)))
-    p.frio = .57
-    p.vida = 1.23
-    cada(lambda q: setattr(p, 'frio', .68 - .32 * vai(q, 38, 149)
-                            + .25 * vai(q, 648, 768)))
-    facho('claude', p, 1, 72, forte=1.11, raio=.78)
-    braco(p, 0, lambda q: _ponto_baia(
-        mix(.49, .18, vai(q, 647, 722)),
-        mix(1.59, 1.40, vai(q, 647, 722)),
-        .035 + .17 * (1 - vai(q, 638, 706))), 525, 716, sobra=.28)
-    braco(p, 7, _ponto_baia(.36, -.47, .13), 238, 320, sobra=.25)
-    braco(p, 2, _ponto_baia(.39, .60, .09), 413, 496, sobra=.22)
-
-    ultimo = moradores[-1]
-    p.olhe = [(1, (-1.77, -1.24, 1.7)), (55, moradores[0]),
-              (109, (-1.55, -1.11, 1.9)), (143, moradores[0]),
-              (198, moradores[1]), (251, (1.28, -.63, .20)),
-              (302, moradores[1]), (362, moradores[2]),
-              (421, (1.28, .73, .19)), (482, moradores[2]),
-              (531, ultimo), (579, (1.28, 2.09, .22)),
-              (622, ultimo), (665, (.91, 1.97, .24)),
-              (705, moradores[2]), (745, ultimo), (775, (-.38, .25, .035))]
-    p.susto = [105, 283, 459, 639]
-    p.sacode = [164, 329, 517, 697, 766]
-    estado(p, 'medo', 620, 746, .50)
-    tomba(p, [(1, 0), (68, -4), (110, 5), (159, 1), (231, -5),
-              (280, 6), (336, 0), (410, 4), (463, -4), (522, 2),
-              (580, 6), (623, 3), (643, -13), (678, -7),
-              (716, 1), (756, -5), (D, -2)])
-    for i, z in enumerate(moradores):
-        y = portas[i]
-        trabalho = (1.28, y, .13)
-        q0 = (143, 252, 421, 531)[i]
-        z.olhe = [(1, trabalho), (66, ajudantes[i]), (124, trabalho),
-                  (q0, p), (q0 + 28, trabalho), (q0 + 68, ajudantes[i]),
-                  (q0 + 104, trabalho), (q0 + 168, p), (q0 + 196, trabalho)]
-        z.olhe.sort(key=lambda v: v[0])
-        z.sacode = [87 + 16 * i, 264 + 21 * i, 466 + 17 * i, 696 + 13 * i]
-        ajudantes[i].olhe = [(1, z), (119, trabalho), (214, z),
-                             (342, trabalho), (461, z), (588, trabalho), (725, z)]
-    ultimo.olhe = [(1, (1.28, 2.09, .12)), (105, ajudantes[3]),
-                   (180, (1.28, 2.09, .12)), (267, ajudantes[3]),
-                   (345, (1.28, 2.09, .12)), (423, ajudantes[3]),
-                   (497, (1.28, 2.09, .12)), (548, p),
-                   (591, (.49, 1.59, .17)), (622, p),
-                   (675, (1.28, 2.09, .12)), (731, p),
-                   (762, (1.28, 2.09, .12))]
-    ultimo.susto = [552]
-    luz((1, .87, .71), -.2, -2.1, 2.25, 155, 3.2, (0, .2, .3))
-
-    cena(1, 157, p, 'aberto', mundo=233, altura=.28, lente=60,
-         deriva=9, aproxima=.21, desloc=.19)
-    cena(158, 314, p, 'busto', lado=-69, altura=.42, lente=94,
-         deriva=-8, aproxima=.12, desloc=.16)
-    cena(315, 471, (1.13, .07, .29, 1.08), 'geral', mundo=181,
-         altura=3.25, lente=51, deriva=-9, aproxima=.10, desloc=0)
-    cena(472, 634, [p, ultimo], 'inteiro', mundo=210, altura=.53,
-         lente=83, deriva=7, aproxima=.19, desloc=.09)
-    cena(635, D, p, 'olhos', lado=-38, altura=.79, lente=106,
-         deriva=-6, aproxima=.11, desloc=.17)
 
 
-def p_08d():
-    a, b, c = _tempos_baia(.24, .53, .87)
-    lugar('praia', 'cinza',
-          livre=lambda x, y: abs(x) > 6.8 or y > 4.1 or y < -4.7,
-          pedras=22)
-    vulcao()
-
-    # A mesma curva volta a cruzar as marcas de uma passagem anterior.
-    R = 2.46
-    centro_x, centro_y = -.65, .13
-
-    def _caminho_baia0(s):
-        w = -1.68 + s / R
-        return (centro_x + R * math.cos(w),
-                centro_y + R * math.sin(w),
-                math.degrees(w) + 90)
-
-    marcas = []
-    for j in range(92):
-        w = j / 92 * 6.2832
-        r0 = R - .43 + .105 * math.sin(3 * w + .7)
-        marcas.append((centro_x + r0 * math.cos(w),
-                       centro_y + r0 * math.sin(w),
-                       math.degrees(w) + 90, -30))
-    for j in range(27):
-        x, y, g = _caminho_baia0(-4.15 + j * .153)
-        marcas.append((x, y, g, -30))
-
-    fila = []
-    for i in range(10):
-        s0 = (9 - i) * 1.115
-        escala = .81 if i == 0 else (.70 if i == 9 else .73 + .025 * (i % 3))
-        tempos = list(range(1, D, 55))
-        if i == 9:
-            tempos += [348, 376, 393, 416, 449, 475]
-        tempos = sorted(set(tempos + [D]))
-        pontos = []
-        for q in tempos:
-            passo = (q - 1) * .35 / FPS
-            if i == 9:
-                passo -= .175 * vai(q, 365, 414)
-                passo -= .065 * vai(q, 414, 448)
-            x, y, g = _caminho_baia0(s0 + passo)
-            pontos.append((q, x, y, g))
-        x, y, g = _caminho_baia0(s0)
-        z = polvo(x, y, g, escala, palido=.9, passo=62 + 3 * (i % 4),
-                  alto=.155 if i < 9 else .13, rota=pontos)
-        z.vida = 1.12 if i == 0 else .91
-        fila.append(z)
-        for q in range(1 + i % 4 * 5, D, 26):
-            passo = (q - 1) * .35 / FPS
-            if i == 9:
-                passo -= .175 * vai(q, 365, 414)
-                passo -= .065 * vai(q, 414, 448)
-            X, Y, G = _caminho_baia0(s0 + passo - .24)
-            marcas.append((X, Y, G, q + 9))
-
-    _rastro_baia0(marcas, .044)
-    professor = fila[0]
-    aluno = fila[1]
-    penultimo = fila[-2]
-    ultimo = fila[-1]
-
-    for i, z in enumerate(fila):
-        s0 = (9 - i) * 1.115
-        z.olhe = []
-        for q in range(1 + i * 2, D, 65):
-            X, Y, G = _caminho_baia0(s0 + (q - 1) * .35 / FPS + 1.05)
-            z.olhe.append((q, (X, Y, .18 if q % 3 else .055)))
-        z.sacode = [92 + 7 * i, 253 + 8 * i, 457 + 6 * i]
-        z.frio = .13 + .025 * (i % 3)
-        if 2 <= i <= 8:
-            estado(z, 'fome', 62 + 21 * i, D + 90, .26 + .035 * i)
-
-    def _aponta_baia0(q, s0, lado, alto):
-        X, Y, G = _caminho_baia0(s0 + (q - 1) * .35 / FPS + .63)
-        return _ponto_baia(X - lado * math.sin(gr(G)),
-                           Y + lado * math.cos(gr(G)), alto)
-
-    braco(professor, 0, lambda q: _aponta_baia0(q, 9 * 1.115, -.19, .23),
-          20, 114, sobra=.25)
-    braco(aluno, 0, lambda q: _aponta_baia0(q, 8 * 1.115, -.15, .18),
-          44, 139, sobra=.23)
-    braco(professor, 7, lambda q: _aponta_baia0(
-        q, 9 * 1.115, .20, .12 + .17 * (vai(q, 213, 245) - vai(q, 272, 306))),
-          172, 302, sobra=.24)
-    braco(aluno, 7, lambda q: _aponta_baia0(q, 8 * 1.115, .19, .20),
-          197, 329, sobra=.24)
-    braco(penultimo, 0, lambda q: _aponta_baia0(q, 1.115, -.16, .095),
-          286, 367, sobra=.20)
-    braco(ultimo, 7, lambda q: _aponta_baia0(
-        q, -.12, .18, .024 + .12 * (1 - vai(q, 359, 391))),
-          302, 413, sobra=.26)
-    braco(ultimo, 0, lambda q: _aponta_baia0(
-        q, -.25, -.21, .025 + .10 * vai(q, 423, 457)),
-          361, 472, sobra=.23)
-    professor.sacode = [81, 199, 282, 365, 487, 553]
-    aluno.sacode = [105, 222, 306, 389, 511]
-    penultimo.sacode = [124, 247, 348, 483]
-    ultimo.susto = [373]
-    ultimo.sacode = [146, 269, 439, 533]
-    estado(ultimo, 'fome', 1, D + 90, .67)
-    estado(ultimo, 'caido', 376, 434, .83)
-    tomba(ultimo, [(1, 0), (71, -4), (129, 3), (187, -5),
-                   (248, 3), (308, -4), (346, 4), (364, 2),
-                   (379, 19), (392, 36), (408, 29), (426, 21),
-                   (451, 8), (470, 2), (503, -5), (543, 3), (D, 0)])
-    tomba(penultimo, [(1, 0), (317, 0), (339, 8), (356, -5),
-                      (377, 1), (414, 0), (462, 4), (510, 0)])
-    luz((1, .88, .7), -.8, -1.9, 2.6, 140, 3.5, (.6, .15, .25))
-
-    X, Y, G = _caminho_baia0(2.46)
-    cena(1, 193, (centro_x, centro_y, .12, 1.26), 'geral',
-         mundo=250, altura=5.8, lente=38, deriva=17, aproxima=.09, desloc=0)
-    cena(194, 365, professor, 'busto', lado=83, altura=.23,
-         lente=89, deriva=-8, aproxima=.12, desloc=.18)
-    cena(366, D, (X, Y, .19, .72), 'inteiro', mundo=gr(0) + G - 89,
-         altura=1.89, lente=78, deriva=-5, aproxima=-.18, desloc=0)
 
 
-def p_08e():
-    a, b, c, d = _tempos_baia(.18, .43, .68, .9)
-    lugar('praia', 'tarde', livre=_livre_baia)
-    vulcao()
-    abrigo(-1.19, 1.15, .64, 299, 'barro', False)
-    abrigo(-2.55, 1.48, .59, 306, 'barro', False)
-
-    dx, dy = math.cos(gr(299)), math.sin(gr(299))
-    morador = caranguejo(
-        -1.19 + dx * .30, 1.15 + dy * .30, 29, .65, clara=True,
-        rota=[(1, -1.19 + dx * .30, 1.15 + dy * .30, 29),
-              (62, -1.19 + dx * .30, 1.15 + dy * .30, 8),
-              (119, -1.19 + dx * .30, 1.15 + dy * .30, 29),
-              (171, -1.19 + dx * .30, 1.15 + dy * .30, 29),
-              (209, -1.19 + dx * .48, 1.15 + dy * .48, 29),
-              (249, -1.19 + dx * .67, 1.15 + dy * .67, 29),
-              (279, -1.19 + dx * .67, 1.15 + dy * .67, 358),
-              (311, -1.19 + dx * .67, 1.15 + dy * .67, 333),
-              (361, -1.19 + dx * .67, 1.15 + dy * .67, 347),
-              (410, -1.19 + dx * .67, 1.15 + dy * .67, 327),
-              (459, -1.19 + dx * .67, 1.15 + dy * .67, 339),
-              (D, -1.19 + dx * .67, 1.15 + dy * .67, 325)],
-        faz=[('vira', 144, .81), ('larga', 292, .72), ('vira', 436, .61)])
-    vizinho = caranguejo(
-        -2.22, .54, 286, .66, clara=True,
-        rota=[(1, -2.37, .54, 270), (61, -2.07, .54, 270),
-              (120, -2.36, .54, 270), (181, -2.06, .54, 270),
-              (239, -2.34, .54, 270), (285, -2.34, .54, 303),
-              (331, -2.34, .54, 270), (392, -2.04, .54, 270),
-              (453, -2.34, .54, 270), (D, -2.02, .54, 270)],
-        faz=[('larga', 47, .78), ('vira', b, .7), ('larga', 371, .81)])
-
-    fundo = [(-4.03, .28, 288), (-3.24, -.26, 302),
-             (-3.83, 1.71, 315), (-3.20, 2.49, 278),
-             (-2.19, 2.68, 261), (-1.23, 2.78, 273),
-             (-.32, 2.53, 253), (.59, 2.83, 247),
-             (1.49, 2.49, 233), (2.37, 2.91, 253)]
-    multidao('caranguejo', fundo, esc=.59, moldes=3, clara=True)
-
-    antes = set(bpy.data.objects)
-    p = polvo(.79, -.04, 213, .93, palido=.9, passo=67, alto=.16,
-              rota=[(1, 1.63, -.39, 164), (57, 1.32, -.30, 164),
-                    (113, 1.01, -.21, 164), (168, .70, -.12, 164),
-                    (212, .46, -.05, 164), (249, .46, -.05, 145),
-                    (283, .46, -.05, 158), (317, .46, -.05, 178),
-                    (350, .46, -.05, 153), (390, .46, -.05, 137),
-                    (427, .46, -.05, 159), (461, .46, -.05, 186),
-                    (490, .62, -.09, 166), (D, .78, -.13, 166)])
-    _manto_baia(antes, lambda q: .029 + .009 * math.sin(q * .08)
-                 + .085 * (vai(q, 39, 112) - vai(q, 275, 340))
-                 - .055 * vai(q, 382, 448))
-
-    braco(p, 7, lambda q: _ponto_baia(
-        mix(.11, -.12, vai(q, 149, 225)),
-        mix(-.22, -.35, vai(q, 149, 225)),
-        .035 + .14 * (vai(q, 129, 183) - vai(q, 267, 329))),
-          113, 330, sobra=.27)
-    braco(p, 0, lambda q: _ponto_baia(
-        mix(-.12, .19, vai(q, 364, 425)),
-        mix(.15, .05, vai(q, 364, 425)),
-        .03 + .09 * (1 - vai(q, 357, 412))),
-          229, 415, sobra=.25)
-
-    p.olhe = [(1, (-1.19, 1.15, .48)), (57, (-2.55, 1.48, .36)),
-              (107, (-.88, .61, .20)), (153, (-1.19, 1.15, .43)),
-              (202, morador), (254, (-.86, .56, .14)), (290, morador),
-              (337, vizinho), (379, morador), (418, (-2.55, 1.48, .25)),
-              (454, morador), (493, (.47, -.32, .02))]
-    morador.olhe = [(1, (-1.19, 1.15, .10)), (70, vizinho),
-                    (131, (.70, -.12, .19)), (173, p),
-                    (225, (-.12, -.35, .08)), (260, p),
-                    (313, (.46, -.05, .32)), (354, p),
-                    (409, (-.12, .15, .03)), (438, p), (492, p)]
-    vizinho.olhe = [(1, (-2.55, 1.48, .14)), (79, morador),
-                    (140, p), (198, morador), (255, p),
-                    (309, morador), (372, (-2.55, 1.48, .14)),
-                    (430, p), (486, morador)]
-    p.sacode = [83, 187, 324, 447]
-    p.susto = [276, 386]
-    morador.sacode = [158, 352, 472]
-    vizinho.sacode = [104, 237, 396]
-    morador.vida = .72
-    p.vida = 1.18
-    estado(p, 'medo', 279, 357, .38)
-    tomba(p, [(1, 0), (56, -4), (108, 1), (157, -5),
-              (205, 0), (253, 2), (273, 0), (289, -11),
-              (315, -6), (345, 1), (382, 0), (401, 7),
-              (435, 3), (465, -4), (D, 0)])
-    luz((1, .88, .66), 1.65, -.66, 2.15,
-        lambda q: 90 + 68 * vai(q, a, b), 2.2, (.5, 0, .3))
-
-    cena(1, 173, p, 'busto', lado=74, altura=.12, lente=98,
-         deriva=-9, aproxima=.11, desloc=.17)
-    cena(174, 346, morador, 'olhos', mundo=319, altura=.64, lente=112,
-         deriva=5, aproxima=.085, desloc=.09)
-    cena(347, D, [p, morador, vizinho], 'aberto', mundo=286,
-         altura=.43, lente=102, deriva=-4, aproxima=-.13, desloc=.06)
 
 # --- redirigido na reuniao 7 (baia1)
 def _contraluz_baia1(a, b):
@@ -1048,484 +390,12 @@ def _risco_baia1(p, k, x, y, r, voltas, a, b, fim, giro=0):
     braco(p, k, _ponta_baia1, max(1, a - 50), fim, sobra=.2)
 
 
-def p_08i():
-    lugar('praia', 'cinza', livre=lambda x, y: abs(x) > 5.8 or y > 4.2 or y < -4.8)
-    vulcao()
-    horta(-1.46, .96, fil=2, col=3, passo=.18, alto=.105)
-
-    p = polvo(-.91, .19, 307, .87, palido=.9, rota=[
-        (1, -.91, .19, 344),
-        (65, -.91, .19, 322),
-        (119, -.91, .19, 282),
-        (197, -.91, .19, 267),
-        (258, -.91, .19, 289),
-        (307, -.91, .19, 318),
-        (382, -.91, .19, 311),
-        (431, -.91, .19, 334),
-        (483, -.91, .19, 21),
-        (554, -.91, .19, 8),
-        (622, -.91, .19, 340),
-        (686, -.91, .19, 7),
-        (754, -.91, .19, 18),
-        (D, -.91, .19, 32)
-    ])
-    _risco_baia1(p, 0, -.86, -.49, .19, 1.12, 111, 258, 285, giro=35)
-    _risco_baia1(p, 7, -.31, -.28, .19, 1.12, 269, 416, 464, giro=142)
-
-    braco(p, 5, lambda q: _ponto_baia(
-        -1.30, .65 + .08 * vai(q, 419, 463),
-        .08 + .21 * (vai(q, 398, 442) - vai(q, 465, 510))
-    ), 392, 508, sobra=.22)
-
-    braco(p, 1, lambda q: _ponto_baia(
-        -.54 + .13 * vai(q, 570, 632), -.06,
-        .065 + .135 * (vai(q, 536, 594) - vai(q, 627, 692))
-    ), 526, 691, sobra=.26)
-
-    visitantes = []
-    for i, (x, y) in enumerate(((.43, .47), (1.43, .62))):
-        t = 634 + 26 * i
-        g = 204 if not i else 198
-        v = .36 * 1.16 / 60
-        dx = v * math.cos(gr(g - 180))
-        dy = v * math.sin(gr(g - 180))
-        z = pinguim(x, y, 231, 1.16, rota=[
-            (1, x, y, 221 - 5 * i),
-            (71 + 14 * i, x, y, 237),
-            (143 + 14 * i, x, y, 222),
-            (211 + 14 * i, x, y, 235),
-            (281 + 14 * i, x, y, 220),
-            (352 + 14 * i, x, y, 231),
-            (414 + 14 * i, x, y, 213),
-            (477 + 14 * i, x, y, 194),
-            (536 + 14 * i, x, y, 213),
-            (595 + 14 * i, x, y, g),
-            (t, x, y, g),
-            (t + 74, x + 74 * dx, y + 74 * dy, g),
-            (t + 139, x + 139 * dx, y + 139 * dy, g),
-            (D, x + (D - t) * dx, y + (D - t) * dy, g)
-        ])
-        visitantes.append(z)
-        garra(z)
-        poe_asa(z, lambda q, i=i: .105 + (.43 if not i else .23) * (
-            vai(q, 480 + 24 * i, 556 + 24 * i) -
-            vai(q, 607 + 24 * i, 673 + 24 * i)
-        ) + .055 * vai(q, 690, 752), lambda q, i=i: .06 + .21 * (
-            vai(q, 495 + 24 * i, 554 + 24 * i) -
-            vai(q, 560 + 24 * i, 622 + 24 * i)
-        ))
-        _inclina_baia1(z, [
-            (128 + 21 * i, 155 + 21 * i, 190 + 21 * i, 13),
-            (320 + 18 * i, 346 + 18 * i, 383 + 18 * i, 10),
-            (506 + 25 * i, 539 + 25 * i, 573 + 25 * i, 23),
-            (581 + 25 * i, 600 + 25 * i, 630 + 25 * i, 13)
-        ])
-        z.fecha = lambda q, i=i: .24 + (.66 if not i else .22) * (1 - vai(q, 577, 596))
-        z.sacode = [607 + 25 * i]
-
-    aluno, outro = visitantes
-    segura(aluno, peixe(0, 0, .235, 26, solto=True), 'asa_2.R',
-           (0, .19, 0), (0, 0, 72), b=592)
-    peixe(1.35, .26, .235, 139)
-
-    p.olhe = [
-        (1, aluno), (63, outro), (103, (-.86, -.49, .02)),
-        (174, aluno), (202, (-.86, -.49, .02)),
-        (267, (-.31, -.28, .02)), (329, outro),
-        (361, (-.31, -.28, .02)), (418, (-1.46, .96, .12)),
-        (470, aluno), (536, outro), (577, aluno),
-        (615, (.1, .21, .05)), (658, aluno), (723, outro), (788, aluno)
-    ]
-    aluno.olhe = [
-        (1, p), (78, (-.86, -.49, .02)), (143, p),
-        (180, (-.86, -.49, .02)), (247, p),
-        (290, (-.31, -.28, .02)), (361, p),
-        (423, (-1.46, .96, .12)), (465, outro),
-        (503, p), (568, (.1, .21, .04)), (611, p),
-        (675, outro), (715, p), (784, None)
-    ]
-    outro.olhe = [
-        (1, aluno), (52, p), (124, (-.86, -.49, .02)),
-        (194, aluno), (238, p), (310, (-.31, -.28, .02)),
-        (378, p), (447, (-1.46, .96, .12)), (489, aluno),
-        (527, p), (590, aluno), (639, p), (701, aluno),
-        (765, p), (807, None)
-    ]
-
-    for i, (x, y, g) in enumerate((
-        (-3.32, 1.79, 320), (-2.44, 2.42, 305),
-        (-1.25, 2.75, 287), (.07, 2.93, 259), (1.41, 2.76, 241)
-    )):
-        r = polvo(x, y, g, .67 + .035 * (i % 3), palido=.9)
-        r.olhe = [(1, p), (185 + i * 19, aluno), (415 + i * 23, p), (654 + i * 21, outro)]
-
-    luz((1, .91, .79), -.3, -2.4, 2.4, 160, 3.5, (0, .3, .45))
-
-    cena(1, 155, [aluno, p], 'aberto', mundo=38, altura=1.48,
-         lente=53, deriva=-13, aproxima=.19, desloc=.04)
-    cena(156, 305, p, 'busto', lado=-64, altura=.33,
-         lente=84, deriva=9, aproxima=.12)
-    cena(306, 506, (-.67, -.21, .105, .63), 'inteiro',
-         mundo=_contraluz_baia1(247, 302), altura=2.35,
-         lente=66, deriva=-12, aproxima=.09, desloc=0)
-    cena(507, 663, aluno, 'busto', lado=43, altura=.73,
-         lente=82, deriva=-8, aproxima=-.10, desloc=.14)
-    cena(664, D, [p, aluno, outro], 'aberto',
-         mundo=_contraluz_baia1(258, 291), altura=.24,
-         lente=57, deriva=10, aproxima=-.19, desloc=.03)
 
 
-def p_09g():
-    lugar('baia', furos=[(.84, 1.4, .58, .23), (2.18, -.69, .56, .22)],
-          valas=[(-1.21, -.86, -.62, -.86, .062, .058),
-                 (-1.21, -1.04, -.62, -1.04, .062, .058)],
-          livre=_livre_baia)
-    vulcao()
-    abrigo(-1.22, 1.66, .72, 275, 'pedra', False)
-    braseiro = fogo(-1.33, .32, .32)
-    braseiro['k'] = lambda q: .79 + .34 * (vai(q, 60, 120) - vai(q, 182, 246))
-
-    antes = set(bpy.data.objects)
-    abrigo(2.43, 1.83, .72, 252, 'pedra', False)
-    pecas = [o for o in set(bpy.data.objects) - antes if o.type == 'MESH' and not o.parent]
-    pecas.sort(key=lambda o: (o.location.z, o.location.x, o.location.y, o.name))
-    montagem = []
-    for i, o in enumerate(pecas):
-        corpo = o.name.startswith('casa')
-        inicio = 476 if corpo else 475 + int(157 * i / max(1, len(pecas) - 1))
-        montagem.append((o, o.location.copy(), o.scale.copy(), inicio, corpo))
-
-    def _ergue_baia1(q):
-        for o, pos, esc, inicio, corpo in montagem:
-            u = vai(q, inicio, inicio + (168 if corpo else 22))
-            o.hide_render = u < .002
-            if corpo:
-                o.scale = (esc.x, esc.y, esc.z * max(.001, u))
-            else:
-                o.location = pos + Vector((-.075, -.055, .095)) * (1 - u)
-                o.scale = esc * max(.001, u)
-
-    cada(_ergue_baia1)
-
-    antes = set(bpy.data.objects)
-    copia = fogo(2.17, .78, .31)
-    lenha = [o for o in set(bpy.data.objects) - antes if o.name.startswith('lenha')]
-    cada(lambda q: [setattr(o, 'hide_render', q < 562 + 5 * i) for i, o in enumerate(lenha)])
-    copia['k'] = lambda q: vai(q, 604, 665)
-
-    z = pinguim(-.68, .43, 254, 1.2, rota=[
-        (1, -.48, .73, 242),
-        (63, -.68, .33, 242),
-        (103, -.68, .33, 263),
-        (157, -.68, .33, 254),
-        (192, -.68, .33, 268),
-        (250, -.70, -.09, 268),
-        (282, -.70, -.32, 268),
-        (326, -.70, -.32, 253),
-        (378, -.70, -.32, 269),
-        (426, -.70, -.32, 281),
-        (487, -.70, -.32, 301),
-        (551, -.70, -.32, 274),
-        (620, -.70, -.32, 258),
-        (D, -.70, -.32, 283)
-    ])
-    garra(z)
-    z.fecha = lambda q: .86 + .12 * (vai(q, 82, 121) - vai(q, 438, 493))
-    enxada = ferramenta('enxada', .5)
-    segura(z, enxada, 'asa_2.R', (0, .21, 0), (0, 0, 90))
-    metal = next((o for o in enxada.children if o.data.materials and
-                  o.data.materials[0].name.startswith('metal')), None)
-    if metal:
-        mt = metal.data.materials[0].copy()
-        metal.data.materials[0] = mt
-        bs = next(o for o in mt.node_tree.nodes if o.type == 'BSDF_PRINCIPLED')
-        bs.inputs['Emission Color'].default_value = (1, .19, .025, 1)
-        cada(lambda q: setattr(bs.inputs['Emission Strength'], 'default_value',
-                               1.65 * (vai(q, 83, 168) - vai(q, 205, 369))))
-
-    poe_asa(z, lambda q: .22 + .36 * (vai(q, 38, 82) - vai(q, 431, 496)),
-            lambda q: -.22 + .47 * (vai(q, 130, 180) - vai(q, 193, 266))
-            + .57 * (vai(q, 273, 302) - vai(q, 302, 324))
-            + .54 * (vai(q, 327, 357) - vai(q, 357, 381))
-            + .38 * (vai(q, 385, 411) - vai(q, 411, 438)))
-    _inclina_baia1(z, [
-        (62, 110, 163, 18), (260, 324, 344, 27),
-        (345, 381, 400, 26), (405, 438, 480, 20),
-        (526, 574, 631, 12)
-    ])
-
-    def _orienta_enxada_baia1(q):
-        if q < 42 or q > 472:
-            return
-        quente = vai(q, 42, 80) - vai(q, 163, 210)
-        cava = vai(q, 242, 276) - vai(q, 438, 472)
-        if quente > .001:
-            alvo = _ponto_baia(-1.33, .32, .18)
-            peso = quente
-        elif cava > .001:
-            u = vai(q, 287, 438)
-            h = .015 + .25 * (
-                (vai(q, 274, 301) - vai(q, 301, 324)) +
-                (vai(q, 327, 357) - vai(q, 357, 381)) +
-                (vai(q, 385, 411) - vai(q, 411, 438))
-            )
-            alvo = _ponto_baia(-1.12 + .34 * u, -.86 - .18 * vai(q, 337, 373), h)
-            peso = cava
-        else:
-            return
-        direcao = alvo - enxada.location
-        if direcao.length > .001:
-            enxada.rotation_quaternion = enxada.rotation_quaternion.slerp(
-                direcao.to_track_quat('Y', 'Z'), peso)
-
-    PRESOS.append(_orienta_enxada_baia1)
-
-    p = polvo(.61, .08, 202, .8, palido=.9, anel=True, rota=[
-        (1, .61, .08, 163),
-        (69, .61, .08, 185),
-        (139, .61, .08, 171),
-        (208, .61, .08, 192),
-        (277, .61, .08, 207),
-        (327, .61, .08, 218),
-        (382, .61, .08, 194),
-        (433, .61, .08, 119),
-        (479, .61, .08, 35),
-        (543, .92, .29, 34),
-        (603, 1.21, .48, 34),
-        (651, 1.21, .48, 48),
-        (D, 1.21, .48, 21)
-    ])
-    r = polvo(1.12, 2.02, 285, .69, palido=.9, rota=[
-        (1, 1.12, 2.02, 227),
-        (75, 1.12, 2.02, 240),
-        (145, 1.12, 2.02, 222),
-        (218, 1.12, 2.02, 237),
-        (282, 1.12, 2.02, 254),
-        (355, 1.12, 2.02, 225),
-        (418, 1.12, 2.02, 255),
-        (468, 1.12, 2.02, 305),
-        (535, 1.12, 2.02, 331),
-        (598, 1.12, 2.02, 309),
-        (655, 1.12, 2.02, 282),
-        (D, 1.12, 2.02, 318)
-    ])
-    s = polvo(2.81, -.05, 171, .63, palido=.9, rota=[
-        (1, 2.81, -.05, 174), (82, 2.81, -.05, 190),
-        (158, 2.81, -.05, 168), (229, 2.81, -.05, 184),
-        (307, 2.81, -.05, 204), (376, 2.81, -.05, 181),
-        (448, 2.81, -.05, 153), (518, 2.81, -.05, 123),
-        (589, 2.81, -.05, 106), (656, 2.81, -.05, 139),
-        (D, 2.81, -.05, 116)
-    ])
-
-    braco(p, 0, lambda q: _ponto_baia(
-        .13, -.18 - .12 * vai(q, 319, 360),
-        .04 + .13 * (vai(q, 290, 325) - vai(q, 325, 351))
-    ), 263, 384, sobra=.23)
-    braco(p, 7, lambda q: _ponto_baia(
-        1.48 + .35 * vai(q, 508, 603),
-        .78 + .28 * vai(q, 528, 608),
-        .07 + .22 * (vai(q, 500, 556) - vai(q, 571, 625))
-    ), 477, 666, sobra=.22)
-    braco(r, 0, lambda q: _ponto_baia(
-        1.67 + .13 * vai(q, 500, 575), 1.62,
-        .08 + .24 * vai(q, 486, 606) + .045 * math.sin(q * .075)
-    ), 442, 648, sobra=.23)
-    braco(s, 7, _ponto_baia(2.40, .52, .075), 514, 607, sobra=.22)
-
-    z.olhe = [
-        (1, (-1.33, .32, .2)), (74, (-1.33, .32, .1)),
-        (149, (-1.15, .29, .25)), (191, (-.91, -.86, .02)),
-        (258, (-1.19, -.86, .02)), (326, (-.67, -.86, .02)),
-        (362, (-1.17, -1.04, .02)), (414, (-.68, -1.04, .02)),
-        (474, p), (523, (-.91, -.86, .02)), (589, (-1.11, -1.04, .02)),
-        (652, (2.17, .78, .2))
-    ]
-    p.olhe = [
-        (1, z), (84, (-1.33, .32, .19)), (159, z),
-        (213, (-1.33, .32, .17)), (276, (-1.1, -.86, .03)),
-        (345, z), (390, r), (430, (1.05, .35, 2.7)),
-        (491, (2.43, 1.83, .42)), (555, r),
-        (608, (2.17, .78, .1)), (669, z)
-    ]
-    r.olhe = [
-        (1, z), (92, p), (153, (-1.33, .32, .18)),
-        (224, z), (296, p), (347, (-1.1, -.86, .03)),
-        (412, p), (465, (1.12, 2.02, 2.6)),
-        (516, (2.43, 1.83, .24)), (580, p), (644, (2.17, .78, .2))
-    ]
-    s.olhe = [
-        (1, p), (105, z), (204, p), (295, z),
-        (369, p), (442, r), (491, (2.81, -.05, 2.8)),
-        (550, (2.17, .78, .08)), (628, p), (674, (2.17, .78, .28))
-    ]
-    p.susto = [344]
-    r.sacode = [368]
-    converte(p, 'claude', 'gemini', 445)
-    converte(r, 'claude', 'gemini', 468)
-    converte(s, 'claude', 'gemini', 490)
-
-    multidao('polvo', [
-        (-3.96 + i * .81, 3.25 + .21 * (i % 2), 285 - 7 * i)
-        for i in range(10)
-    ], esc=.57, palido=.9)
-
-    cena(1, 166, [p, z], 'aberto', mundo=24, altura=.58,
-         lente=62, deriva=-11, aproxima=.21, desloc=.03)
-    cena(167, 353, z, 'inteiro', lado=-68, altura=.12,
-         lente=73, deriva=14, aproxima=.15, desloc=.13)
-    cena(354, 515, p, 'busto', mundo=284, altura=.66,
-         lente=87, deriva=10, aproxima=-.12, desloc=.1)
-    cena(516, D, (1.13, .92, .4, 1.43), 'aberto',
-         mundo=_contraluz_baia1(247, 279), altura=1.72,
-         lente=48, deriva=-13, aproxima=-.23, desloc=0)
 
 
-def p_10c():
-    lugar('praia', mar=True, livre=_livre_baia)
-    vulcao()
-    p = polvo(-.67, -.08, 315, .84, palido=.9, rota=[
-        (1, -.67, -.08, 322),
-        (61, -.67, -.08, 303),
-        (126, -.67, -.08, 317),
-        (166, -.67, -.08, 349),
-        (212, -.67, -.08, 15),
-        (272, -.67, -.08, 347),
-        (D, -.67, -.08, 6)
-    ])
-    _risco_baia1(p, 0, -.24, -.58, .19, 1.25, 52, 147, 228, giro=18)
-    braco(p, 7, lambda q: _ponto_baia(
-        -.19 + .11 * vai(q, 155, 204), .02,
-        .08 + .30 * (vai(q, 134, 184) - vai(q, 228, 290))
-    ), 110, 284, sobra=.23)
-
-    z = pinguim(.63, .18, 239, 1.19, rota=[
-        (1, .63, .18, 222),
-        (62, .63, .18, 205),
-        (123, .63, .18, 188),
-        (181, .63, .18, 148),
-        (224, .63, .18, 114),
-        (286, .63, .18, 94),
-        (D, .63, .18, 109)
-    ])
-    garra(z)
-    z.fecha = lambda q: .78 + .15 * (vai(q, 105, 151) - vai(q, 264, 317))
-    segura(z, peixe(0, 0, .21, 0, solto=True), 'asa_2.R', (0, .17, 0), (0, 0, 72))
-    poe_asa(z, lambda q: .31 + .14 * (vai(q, 52, 130) - vai(q, 272, 327)),
-            lambda q: .10 + .48 * (vai(q, 65, 145) - vai(q, 258, 320))
-            + .035 * math.sin(q * .113))
-    _inclina_baia1(z, [
-        (36, 68, 102, 12), (117, 154, 179, 16),
-        (181, 203, 226, 8), (231, 253, 279, 7),
-        (281, 303, 330, 6)
-    ])
-    p.olhe = [
-        (1, (-.24, -.58, .02)), (76, z),
-        (106, (-.24, -.58, .02)), (149, z),
-        (211, (.22, .08, .65)), (261, z), (315, (-.24, -.58, .02))
-    ]
-    z.olhe = [
-        (1, p), (47, (-.24, -.58, .02)), (103, (.39, .12, .57)),
-        (166, p), (188, (1.2, 7, .74)), (246, (3.1, 8, .8)),
-        (306, (1.8, 9, .72))
-    ]
-    p.sacode = [233]
-    tomba(p, [(1, 0), (143, 0), (169, -6), (202, 0),
-              (230, 0), (253, 5), (297, 0), (D, 0)])
-
-    multidao('pinguim', [
-        (x, y, g) for x, y, g in (
-            (-4.42, .77, 32), (-3.86, 1.32, 58), (-3.21, 1.08, 24),
-            (-2.73, 1.75, 72), (-2.12, 1.55, 104),
-            (2.31, 1.47, 94), (2.91, 1.08, 133), (3.49, 1.64, 117),
-            (4.03, .92, 148), (4.47, 1.73, 78)
-        )
-    ], esc=.86)
-
-    cena(1, 166, [p, z], 'inteiro', mundo=274, altura=.39,
-         lente=72, deriva=-7, aproxima=.17, desloc=.03)
-    cena(167, D, z, 'busto', mundo=26, altura=.91,
-         lente=98, deriva=8, aproxima=.11, desloc=.18)
 
 
-def p_12b():
-    lugar('baia', 'noite', livre=_livre_baia)
-    esquerda = estrela(-.155, -.37, .245, calor=2.8)
-    direita = estrela(.16, -.34, .235, calor=2.1)
-    pos_e = esquerda.location.copy()
-    pos_d = direita.location.copy()
-    rot_e = esquerda.rotation_euler.copy()
-    rot_d = direita.rotation_euler.copy()
-    h_e = max(.075, topo(-.155, -.37) - alt(-.155, -.37))
-    h_d = max(.075, topo(.16, -.34) - alt(.16, -.34))
-
-    def _afasta_fragmentos_baia1(q):
-        u = vai(q, 91, 144)
-        v = vai(q, 109, 165)
-        esquerda.location = pos_e + Vector((-.073 * u, -.018 * u,
-            alt(-.155 - .073 * u, -.37 - .018 * u) - alt(-.155, -.37)))
-        direita.location = pos_d + Vector((.079 * v, .017 * v,
-            alt(.16 + .079 * v, -.34 + .017 * v) - alt(.16, -.34)))
-        esquerda.rotation_euler.z = rot_e.z - gr(9) * u
-        direita.rotation_euler.z = rot_d.z + gr(11) * v
-
-    cada(_afasta_fragmentos_baia1)
-
-    p = polvo(.015, .35, 270, .88, palido=.9, anel=True, rota=[
-        (1, .015, .35, 257),
-        (58, .015, .35, 265),
-        (102, .015, .35, 247),
-        (147, .015, .35, 278),
-        (181, .015, .35, 267),
-        (207, .015, .35, 270),
-        (245, .015, .57, 270),
-        (279, .015, .57, 252),
-        (D, .015, .57, 282)
-    ])
-    p.vida = .65
-
-    def _ventosa_esquerda_baia1(q):
-        u = vai(q, 91, 144)
-        return _ponto_baia(
-            -.155 - .073 * u + .055 * vai(q, 53, 84),
-            -.37 - .018 * u,
-            h_e * .94 + .014 + .11 * vai(q, 154, 196)
-        )
-
-    def _ventosa_direita_baia1(q):
-        u = vai(q, 109, 165)
-        return _ponto_baia(
-            .16 + .079 * u - .051 * vai(q, 73, 105),
-            -.34 + .017 * u,
-            h_d * .92 + .014 + .14 * vai(q, 173, 211)
-        )
-
-    braco(p, 0, _ventosa_esquerda_baia1, 1, 164, sobra=.19)
-    braco(p, 7, _ventosa_direita_baia1, 23, 183, sobra=.2)
-    p.olhe = [
-        (1, (-.155, -.37, h_e)), (63, (.16, -.34, h_d)),
-        (101, (-.1, -.36, h_e)), (128, (.09, -.34, h_d)),
-        (159, (0, -.355, .08)), (193, (-.13, -.37, h_e)),
-        (243, (.14, -.33, h_d)), (285, (0, -.355, .055))
-    ]
-    p.susto = [133]
-    tomba(p, [(1, 0), (47, 0), (83, -5), (113, 0),
-              (148, 5), (183, 0), (229, 0), (271, -7), (D, 2)])
-
-    facho('claude', p, forte=.73, raio=.61)
-    luz((.57, .74, 1), 1.16, -.61, 1.65, 91, 1.8, (0, .16, .27))
-
-    multidao('polvo', [
-        (x, 3.49 + .19 * (i % 2), 260 + 6 * (i % 4))
-        for i, x in enumerate((-4.43, -3.76, -3.08, -2.40, -1.72,
-                                1.72, 2.40, 3.08, 3.76, 4.43))
-    ], esc=.45, palido=.9)
-
-    cena(1, 161, (0, -.355, .105, .47), 'busto',
-         mundo=302, altura=1.92, lente=105, deriva=-12,
-         aproxima=.12, desloc=0, f=7.1)
-    cena(162, D, p, 'busto', lado=-32, altura=.28,
-         lente=76, deriva=15, aproxima=-.42, desloc=.12, f=5.6)
 
 
 def p_12f():
@@ -1651,59 +521,6 @@ def p_12f():
          lente=58, deriva=11, aproxima=-.16, desloc=.04)
 
 
-def p_12h():
-    lugar('baia', furos=[(-.77, -.59, .43, .19)], livre=_livre_baia)
-    p = polvo(-.97, .16, 325, .77, palido=.9, anel=True, rota=[
-        (1, -.97, .16, 340),
-        (47, -.97, .16, 353),
-        (92, -.97, .16, 342),
-        (131, -.97, .16, 358),
-        (186, -.97, .16, 11),
-        (D, -.97, .16, 6)
-    ])
-    p.vida = .53
-    braco(p, 0, lambda q: _ponto_baia(
-        -.39 - .14 * vai(q, 100, 176), -.055,
-        .19 - .15 * vai(q, 95, 161)
-    ), 1, 142, sobra=.27)
-
-    z = pinguim(.34, .09, 226, 1.2, rota=[
-        (1, .34, .09, 207),
-        (37, .34, .09, 194),
-        (74, .34, .09, 202),
-        (101, .34, .09, 268),
-        (132, .34, .09, 350),
-        (147, .34, .09, 372),
-        (200, .713, .169, 372),
-        (D, 1.065, .244, 372)
-    ])
-    garra(z)
-    poe_asa(z, lambda q: .105 + .34 * (vai(q, 15, 48) - vai(q, 56, 92)),
-            lambda q: .11 + .13 * (vai(q, 15, 46) - vai(q, 48, 90)))
-    _inclina_baia1(z, [(22, 49, 78, 27), (114, 132, 151, 5)])
-    z.olhe = [
-        (1, p), (32, (-.39, -.055, .19)), (61, p),
-        (91, (1.6, .38, .4)), (137, (3.4, .76, .45)),
-        (184, None), (222, (3.8, .85, .45))
-    ]
-    p.olhe = [
-        (1, z), (69, (.26, .03, .51)), (93, z),
-        (156, (1.21, .27, .78)), (184, z), (232, (2.6, .57, .72))
-    ]
-    tomba(p, [(1, 0), (57, 0), (76, -5), (110, 0),
-              (153, 0), (187, 3), (D, 1)])
-
-    multidao('polvo', [
-        (-4.39, 2.73, 330), (-3.75, 3.12, 313), (-3.04, 3.4, 303),
-        (-2.32, 3.34, 281), (-1.59, 3.53, 267),
-        (1.65, 3.48, 255), (2.34, 3.24, 240), (3.03, 3.38, 226),
-        (3.73, 3.05, 214), (4.36, 2.74, 205)
-    ], esc=.48, palido=.9)
-
-    luz((1, .92, .8), .35, -2, 2.4, 96, 2.8, (0, .1, .5))
-
-    cena(1, D, p, 'aberto', mundo=276, altura=.54,
-         lente=61, deriva=41, aproxima=.61, desloc=.27, f=4.5)
 
 
 def p_13e():
@@ -2147,3 +964,2790 @@ def p_14d():
     cena(351, D, (.65, .43, .33, 1.04), 'aberto',
          mundo=227, altura=1.68, lente=63, deriva=11,
          aproxima=.16, desloc=0, f=6.3)
+
+# --- redirigido na 3 (baia2)
+def _concha_v3baia2(p, s):
+    x, y, X, Y = -.04, -.49, .76, -.29
+    r = .195
+    o = concha(x, y, r, 28, agua=True, marca=(.78, .32, .055))
+    M = liso('reflexo_agua_v3baia2', (.69, .78, .73), (1, .91, .69), .09, 32, .12, .85)
+    V, F = [], []
+    for a, b, raio, largura in ((.24, 2.12, .69, .021),
+                                (2.45, 3.86, .72, .013),
+                                (4.42, 5.35, .54, .017)):
+        n = len(V)
+        for i in range(33):
+            u = i / 32
+            w = mix(a, b, u)
+            for lado in (-1, 1):
+                d = r * (raio + lado * largura * math.sin(math.pi * u))
+                V.append((.1 * r + d * math.cos(w), d * math.sin(w), r * .36 + .0015))
+        for i in range(32):
+            j = n + 2 * i
+            F.append((j, j + 1, j + 3, j + 2))
+    reflexo = malha_('agua_na_concha', V, F, M)
+    reflexo.parent = o
+    reflexo.visible_shadow = False
+
+    def _carga_v3baia2(q):
+        u = vai(q, 678, 794)
+        v = vai(q, 635, 697) - vai(q, 762, 814)
+        cx = mix(x, X, u)
+        cy = mix(y, Y, u) - .065 * math.sin(math.pi * u)
+        return Vector((cx, cy, alt(cx, cy) - .003 + .155 * v))
+
+    def _move_concha_v3baia2(q):
+        u = vai(q, 678, 794)
+        v = vai(q, 635, 697) - vai(q, 762, 814)
+        o.location = _carga_v3baia2(q)
+        o.rotation_euler = (.025 * v * math.sin(q * .10),
+                            .034 * v * math.sin(q * .083),
+                            gr(28 - 19 * u))
+        reflexo.rotation_euler.z = .075 * v * math.sin(q * .117)
+
+    cada(_move_concha_v3baia2)
+    braco(p, 7, lambda q: _carga_v3baia2(q) + Vector((-.134, .054, .083)),
+          576, 804, sobra=.19)
+    braco(s, 0, lambda q: _carga_v3baia2(q) + Vector((
+        .143 + .11 * (1 - vai(q, 795, 839)),
+        .043 + .14 * (1 - vai(q, 789, 833)),
+        .085 + .09 * (1 - vai(q, 797, 843)))),
+          767, D + 30, sobra=.19)
+    return o
+
+
+def _conta_v3baia2(p):
+    M = liso('sulco_conta_v3baia2', (.105, .061, .032), (.22, .135, .069), .93, 48)
+    B = liso('areia_conta_v3baia2', (.52, .38, .22), (.74, .58, .36), .86, 56)
+    segmentos = [
+        (-.105, -.392, .115, -.392, 1, 1),
+        (.034, -.322, .115, -.392, 1, 1),
+        (.034, -.462, .115, -.392, 1, 1),
+        (.216, -.496, .236, -.294, 1, 1),
+        (.317, -.496, .337, -.294, 1, 1),
+        (.418, -.496, .438, -.294, 111, 150)
+    ]
+    V, F, T, partes = [], [], [], []
+    for x, y, X, Y, a, b in segmentos:
+        L = math.hypot(X - x, Y - y)
+        nx, ny = -(Y - y) / L, (X - x) / L
+        n = len(V)
+        for i in range(29):
+            u = i / 28
+            cx = mix(x, X, u)
+            cy = mix(y, Y, u)
+            irregular = .0016 * math.sin(17 * u + x * 31)
+            w = .72 + .28 * math.sin(math.pi * u) ** .45
+            for d, h in ((-.024, .002), (-.016, .009), (-.012, .005),
+                         (0, .0038), (.012, .005), (.016, .009), (.024, .002)):
+                px = cx + nx * (d * w + irregular)
+                py = cy + ny * (d * w + irregular)
+                V.append((px, py, alt(px, py) + h))
+                T.append(-20 if a == b else mix(a, b, u))
+        for i in range(28):
+            for j in range(6):
+                k = n + 7 * i + j
+                F.append((k, k + 7, k + 8, k + 1))
+                partes.append(0 if j in (2, 3) else 1)
+    o = malha_('conta_na_areia', V, F, M)
+    o.data.materials.append(B)
+    for face, parte in zip(o.data.polygons, partes):
+        face.material_index = parte
+    C = np.array(V, dtype=np.float32)
+    Z = C[:, 2].copy()
+    T = np.array(T, dtype=np.float32)
+
+    def _grava_v3baia2(q):
+        C[:, 2] = Z - .024 * (1 - np.clip((q - T + 2) / 4, 0, 1))
+        o.data.vertices.foreach_set('co', C.ravel())
+        o.data.update()
+
+    cada(_grava_v3baia2)
+    _risco_baia1(p, 0, -.384, -.392, .202, 1.65, 32, 104, 128, giro=32)
+
+    def _aponta_v3baia2(q):
+        u = vai(q, 111, 150)
+        v = vai(q, 151, 193)
+        t = vai(q, 208, 261)
+        return _ponto_baia(
+            mix(mix(.418, .438, u), -.035, v) - .14 * t,
+            mix(mix(-.496, -.294, u), -.105, v) + .13 * t,
+            .016 + .16 * (1 - vai(q, 83, 111))
+            + .275 * v - .14 * t + .065 * math.sin(math.pi * vai(q, 263, 321)))
+
+    braco(p, 7, _aponta_v3baia2, 57, 310, sobra=.18)
+
+
+def _mastiga_v3baia2(z):
+    bpy.context.view_layer.update()
+    arm = z.arm
+    osso = arm.data.bones['cabeca']
+    inversa = osso.matrix_local.inverted()
+    A = arm.matrix_world.inverted_safe()
+    blocos = []
+    cabeca = []
+    for o in z.mal:
+        if o.type != 'MESH' or o.name.lower().startswith(('pena', 'garra')):
+            continue
+        if not len(o.data.vertices):
+            continue
+        co = np.empty(len(o.data.vertices) * 3, dtype=np.float32)
+        o.data.vertices.foreach_set('co', co)
+        co = co.reshape((-1, 3))
+        R = np.array([list(linha) for linha in A @ o.matrix_world], dtype=np.float64)
+        co = co @ R[:3, :3].T + R[:3, 3]
+        blocos.append(co)
+        grupos = {g.index for g in o.vertex_groups
+                  if any(k in g.name.lower() for k in ('cabeca', 'bico', 'mandib', 'maxil'))}
+        if grupos:
+            ids = [v.index for v in o.data.vertices
+                   if any(g.group in grupos and g.weight > .42 for g in v.groups)]
+            if ids:
+                cabeca.append(co[ids])
+
+    corpo = np.concatenate(blocos, axis=0)
+    fundo = float(np.min(corpo[:, 2]))
+    topo_ = float(np.max(corpo[:, 2]))
+    H = max(.001, topo_ - fundo)
+    cranio = corpo[corpo[:, 2] > topo_ - .245 * H]
+    if cabeca:
+        selecionados = np.concatenate(cabeca, axis=0)
+        altos = selecionados[selecionados[:, 2] > topo_ - .32 * H]
+        if len(altos) > 12:
+            cranio = altos
+    centro = np.median(cranio[:, :2], axis=0)
+    candidatos = []
+    for eixo in (0, 1):
+        for sinal in (-1, 1):
+            v = np.zeros(3)
+            v[eixo] = sinal
+            transversal = np.array((-v[1], v[0], 0.))
+            proj = (cranio[:, :2] - centro) @ v[:2]
+            lat = (cranio[:, :2] - centro) @ transversal[:2]
+            faixa = np.abs(lat) < .068 * H
+            if np.any(faixa):
+                alcance = float(np.max(proj[faixa]))
+                candidatos.append((alcance, eixo, sinal))
+    _, eixo, sinal = max(candidatos)
+    direcao = np.zeros(3)
+    direcao[eixo] = sinal
+    lateral = np.array((-direcao[1], direcao[0], 0.))
+    altos = corpo[corpo[:, 2] > topo_ - .31 * H]
+    faixa = np.abs((altos[:, :2] - centro) @ lateral[:2]) < .067 * H
+    altos = altos[faixa]
+    proj = altos @ direcao
+    extremo = float(np.max(proj))
+    ponta = np.mean(altos[proj > extremo - .006 * H], axis=0)
+    ponta += direcao * (extremo - float(ponta @ direcao))
+    secao = altos[(proj > extremo - .071 * H) & (proj < extremo - .043 * H)]
+    if len(secao):
+        secao = secao[np.abs(secao[:, 2] - ponta[2]) < .055 * H]
+    baixo = float(np.min(secao[:, 2])) if len(secao) else ponta[2] - .018 * H
+    caimento = max(.008 * H, min(.034 * H, ponta[2] - baixo))
+    ponta = Vector(tuple(float(v) for v in ponta))
+    frente = Vector(tuple(float(v) for v in direcao))
+    lado = Vector(tuple(float(v) for v in lateral))
+    cima = Vector((0, 0, 1))
+    raiz = ponta - frente * (.145 * H) - cima * (caimento * 1.18)
+    ponta -= cima * (.005 * H)
+
+    M = liso('mandibula_v3baia2', (.025, .019, .013), (.115, .075, .036), .34, 38, .03, .22)
+    interior = liso('boca_v3baia2', (.20, .045, .023), (.48, .16, .065), .40, 35, 0, .24)
+    N, K = 16, 18
+    F = []
+    for i in range(K):
+        for j in range(N):
+            a = i * N + j
+            b = i * N + (j + 1) % N
+            F.append((a, b, b + N, a + N))
+    F.extend([tuple(range(N))[::-1], tuple(K * N + j for j in range(N))])
+    mandibula = malha_('bico_inferior', [(0, 0, 0)] * ((K + 1) * N), F, M)
+    mandibula.data.materials.append(interior)
+    for i, face in enumerate(mandibula.data.polygons):
+        if i < K * N and 0 <= i % N < N // 2:
+            face.material_index = 1
+
+    comprimento = .315
+    peixe_ = peixe(0, 0, comprimento, solto=True)
+    peixe_.rotation_mode = 'QUATERNION'
+    g = random.Random(731)
+    for sinal in (-1, 1):
+        olho = malha_('olho_peixe', *_bola(.009, 9, g),
+                      liso('olho_peixe_v3baia2', (.008, .009, .008), (.035, .038, .028), .13, 26, 0, .65))
+        olho.parent = peixe_
+        olho.location = (-.325 * comprimento, sinal * .060 * comprimento, .036 * comprimento)
+        olho.scale = (1, .55, 1)
+
+    def _morde_v3baia2(q):
+        abertura = .32
+        for a, b, c, intensidade in ((4, 29, 50, .34), (64, 89, 113, .48),
+                                      (133, 162, 181, .59), (182, 205, 222, .94),
+                                      (226, 248, 265, .84), (268, 291, 308, .97),
+                                      (310, 329, 348, .66)):
+            abertura += intensidade * (vai(q, a, b) - vai(q, b, c))
+        abertura = min(1, abertura)
+        m = arm.matrix_world @ arm.pose.bones['cabeca'].matrix @ inversa
+        R = m.to_3x3()
+        fw = (R @ frente).normalized()
+        sd = (R @ lado).normalized()
+        up = (R @ cima).normalized()
+        escala = max(.001, (R @ cima).length * H)
+        origem = m @ raiz
+        fim = m @ ponta
+        folga = escala * (.018 + .064 * abertura)
+        fim_baixo = fim - up * folga - fw * (.008 * escala * abertura)
+        V = []
+        for i in range(K + 1):
+            u = i / K
+            centro_ = origem.lerp(fim_baixo, u)
+            centro_ -= up * (.006 * escala * math.sin(math.pi * u))
+            largura = escala * (.034 * (1 - u) ** .73 + .003)
+            espessura = escala * (.012 * (1 - u) ** .72 + .0026)
+            for j in range(N):
+                w = 2 * math.pi * j / N
+                h = math.sin(w)
+                V.append(tuple(centro_ + sd * (largura * math.cos(w))
+                               + up * (espessura * h * (.26 if h > 0 else 1))))
+        mandibula.data.vertices.foreach_set('co', np.array(V, dtype=np.float32).ravel())
+        mandibula.data.update()
+        mordida = fim.lerp(fim_baixo, .49) - fw * (.026 * escala)
+        avanco = .038 + .017 * vai(q, 195, 223) + .015 * vai(q, 268, 306)
+        angulo = gr(-35 + 5 * math.sin(q * .084) + 6 * abertura)
+        eixo_x = (fw * math.cos(angulo) + sd * math.sin(angulo)
+                  - up * (.20 + .20 * abertura)).normalized()
+        eixo_y = up.cross(eixo_x).normalized()
+        eixo_z = eixo_x.cross(eixo_y).normalized()
+        peixe_.location = mordida + eixo_x * (.095 - avanco)
+        peixe_.rotation_quaternion = Matrix((eixo_x, eixo_y, eixo_z)).transposed().to_quaternion()
+        peixe_.scale = (1, .89, .57 + .33 * abertura)
+
+    PRESOS.append(_morde_v3baia2)
+
+
+def p_05c():
+    lugar('baia', 'turvo',
+          furos=[(-1.21, -.32, .48, .22), (1.31, -.32, .4, .19)],
+          livre=_livre_baia, pedras=24, sem=19)
+
+    p = polvo(-.10, .08, 270, .91, passo=69, alto=.125,
+              rota=[(1, -.43, .82, 294), (49, -.32, .565, 294),
+                    (97, -.21, .31, 294), (141, -.10, .08, 294),
+                    (178, -.10, .08, 318), (224, -.10, .08, 294),
+                    (276, -.10, .08, 244), (323, -.10, .08, 222),
+                    (373, -.10, .08, 265), (419, -.10, .08, 307),
+                    (468, -.10, .08, 328), (519, -.10, .08, 287),
+                    (562, -.10, .08, 269), (611, -.10, .08, 277),
+                    (651, -.10, .08, 287), (693, -.10, .08, 315),
+                    (727, .07, .025, 331), (757, .215, -.02, 335),
+                    (798, .215, -.02, 318), (840, .215, -.02, 344),
+                    (D, .215, -.02, 325)])
+
+    r = polvo(-1.52, .83, 295, .74, palido=.46, passo=91, alto=.078,
+              rota=[(1, -1.61, .84, 281), (54, -1.55, .54, 281),
+                    (91, -1.51, .34, 281), (143, -1.51, .34, 308),
+                    (198, -1.51, .34, 337), (252, -1.51, .34, 301),
+                    (301, -1.51, .34, 277), (352, -1.51, .34, 303),
+                    (408, -1.51, .34, 334), (473, -1.51, .34, 310),
+                    (529, -1.51, .34, 281), (592, -1.51, .34, 318),
+                    (653, -1.51, .34, 343), (712, -1.51, .34, 317),
+                    (768, -1.51, .34, 293), (824, -1.51, .34, 328),
+                    (D, -1.51, .34, 305)])
+
+    s = polvo(1.48, .79, 242, .78, palido=.68, passo=94, alto=.073,
+              rota=[(1, 1.48, .79, 242), (57, 1.48, .79, 221),
+                    (115, 1.48, .79, 249), (159, 1.48, .79, 232),
+                    (201, 1.33, .60, 232), (249, 1.16, .38, 232),
+                    (287, 1.16, .38, 205), (331, 1.16, .38, 222),
+                    (374, 1.16, .38, 246), (424, 1.16, .38, 218),
+                    (478, 1.16, .38, 202), (531, 1.16, .38, 238),
+                    (582, 1.16, .38, 258), (636, 1.16, .38, 235),
+                    (692, 1.16, .38, 213), (746, 1.16, .38, 242),
+                    (790, 1.16, .38, 277), (820, 1.185, .225, 279),
+                    (853, 1.185, .225, 243), (D, 1.185, .225, 227)])
+
+    estado(r, 'doente', 1, D + 90, .74)
+    estado(s, 'doente', 1, D + 90, .94)
+    estado(s, 'caido', 379, 483, .57)
+    estado(p, 'medo', 352, 506, .40)
+    r.frio = .27
+    s.frio = .48
+    cada(lambda q: setattr(s, 'frio', .48 - .22 * vai(q, 821, 866)))
+
+    braco(r, 0, lambda q: _ponto_baia(
+        -1.33 + .12 * vai(q, 94, 151), -.116,
+        .024 + .09 * (vai(q, 84, 124) - vai(q, 157, 203))),
+          38, 213, sobra=.19)
+    braco(r, 7, lambda q: _ponto_baia(
+        -1.03 + .085 * vai(q, 282, 329), .21,
+        .064 + .134 * (vai(q, 248, 295) - vai(q, 337, 386))),
+          216, 403, sobra=.20)
+    braco(r, 2, _ponto_baia(-1.68, .025, .022), 418, 748, sobra=.19)
+
+    braco(p, 0, lambda q: _ponto_baia(
+        mix(-.46, -.847, vai(q, 199, 270)) + .24 * vai(q, 322, 375),
+        mix(-.12, -.238, vai(q, 186, 258)),
+        .048 + .166 * (vai(q, 161, 218) - vai(q, 272, 317))
+        + .13 * (vai(q, 321, 355) - vai(q, 388, 428))),
+          122, 424, sobra=.20)
+    braco(p, 6, lambda q: _ponto_baia(
+        .32 + .19 * vai(q, 184, 239) - .17 * vai(q, 344, 387),
+        .043 + .088 * vai(q, 188, 234),
+        .055 + .225 * (vai(q, 152, 204) - vai(q, 260, 311))
+        + .18 * (vai(q, 317, 353) - vai(q, 370, 417))),
+          142, 437, sobra=.19)
+    braco(p, 1, lambda q: _ponto_baia(
+        -.45 + .16 * vai(q, 472, 532), -.205,
+        .035 + .225 * (vai(q, 425, 468) - vai(q, 501, 554))),
+          397, 565, sobra=.22)
+
+    braco(s, 7, lambda q: _ponto_baia(
+        .97 - .32 * vai(q, 195, 261) + .19 * vai(q, 349, 390),
+        .19 - .10 * vai(q, 217, 274),
+        .044 + .179 * (vai(q, 190, 242) - vai(q, 317, 367))),
+          152, 365, sobra=.20)
+    braco(s, 1, lambda q: _ponto_baia(
+        1.045 + .126 * vai(q, 366, 419), -.048,
+        .025 + .104 * (vai(q, 305, 345) - vai(q, 361, 395))),
+          274, 643, sobra=.19)
+
+    tigela = _concha_v3baia2(p, s)
+    facho('claude', p, 42, D + 75, forte=1.48, raio=.84)
+    luz((1, .79, .53), -.36, -.83, 1.46,
+        lambda q: 16 + 42 * vai(q, 50, 116)
+        + 46 * (vai(q, 552, 631) - vai(q, 799, 864)),
+        1.14, (.08, -.28, .12))
+
+    p.olhe = [(1, (-.10, .08, .08)), (49, r), (92, s),
+              (136, (-.10, -.12, 1.85)), (172, s),
+              (216, (.51, .11, .21)), (253, (-1.21, -.32, .025)),
+              (301, r), (348, s), (387, (1.16, .38, .10)),
+              (436, (1.31, -.32, .025)), (478, r), (516, s),
+              (557, (-.10, -.20, 1.95)), (604, (-.04, -.49, .10)),
+              (655, (-.04, -.49, .18)), (699, (.013, -.51, .24)),
+              (740, (.47, -.47, .22)), (784, (.75, -.30, .16)),
+              (824, s), (858, (.76, -.29, .075))]
+    r.olhe = [(1, (-1.21, -.32, .02)), (76, p), (134, s),
+              (192, p), (255, (-1.21, -.32, .02)), (306, p),
+              (357, s), (406, (1.16, .38, .09)), (461, p),
+              (527, s), (584, p), (639, (-.04, -.49, .1)),
+              (696, p), (753, (.58, -.39, .15)), (812, s),
+              (862, (.76, -.29, .08))]
+    s.olhe = [(1, (1.31, -.32, .02)), (70, p), (127, r),
+              (167, p), (212, (.47, .12, .20)), (263, p),
+              (312, (-1.21, -.32, .025)), (354, p),
+              (392, (1.31, -.32, .02)), (438, p),
+              (488, r), (535, p), (591, (-.04, -.49, .10)),
+              (646, p), (704, (.12, -.5, .21)),
+              (757, (.59, -.38, .19)), (798, (.76, -.29, .09)),
+              (836, p), (858, (.76, -.29, .07))]
+
+    p.susto = [116, 354, 402]
+    p.sacode = [151, 321, 504, 589, 829]
+    r.susto = [94, 277, 398]
+    r.sacode = [178, 332, 491, 678, 846]
+    s.susto = [193, 342, 378, 615]
+    s.sacode = [86, 237, 460, 559, 809]
+
+    tomba(p, [(1, 0), (51, -4), (108, 1), (151, -5),
+              (201, 5), (252, 0), (301, -8), (348, 4),
+              (379, 1), (408, -7), (463, -2), (511, 4),
+              (559, -4), (611, 2), (657, 7), (697, 10),
+              (749, 5), (790, 9), (826, 1), (D, -3)])
+    tomba(s, [(1, 4), (61, 9), (118, 4), (172, 8),
+              (223, 12), (265, 5), (317, 10), (359, 6),
+              (379, 22), (403, 25), (447, 17), (491, 8),
+              (542, 13), (598, 5), (648, 10), (708, 6),
+              (762, 11), (806, 5), (842, 14), (D, 8)])
+    tomba(r, [(1, -3), (81, -8), (149, -3), (223, -7),
+              (296, -11), (366, -4), (409, -10), (474, -5),
+              (543, -8), (615, -2), (688, -7), (764, -3),
+              (831, -8), (D, -4)])
+
+    cena(1, 157, [p, r, s], 'aberto', mundo=_lado_baia0(250, 283),
+         altura=1.92, lente=53, deriva=9, aproxima=.24, desloc=0, f=7.1)
+    cena(158, 331, (-.105, .005, .302, .99), 'busto',
+         mundo=262, altura=.64, lente=82, deriva=13,
+         aproxima=.075, desloc=0, f=7.1)
+    cena(332, 535, (.615, .195, .245, .91), 'inteiro',
+         mundo=297, altura=1.31, lente=71, deriva=-12,
+         aproxima=.15, desloc=0, f=8)
+    cena(536, 698, (-.075, -.109, .285, .98), 'busto',
+         mundo=235, altura=.54, lente=87, deriva=12,
+         aproxima=.065, desloc=0, f=7.1)
+    cena(699, D, (.591, -.275, .155, .72), 'inteiro',
+         mundo=274, altura=1.91, lente=76, deriva=-13,
+         aproxima=.20, desloc=0, f=9)
+
+
+def p_08e():
+    lugar('praia', 'tarde', livre=_livre_baia, pedras=23, sem=16)
+    vulcao()
+    abrigo(-1.19, 1.15, .64, 299, 'barro', False)
+    abrigo(-2.55, 1.48, .59, 306, 'barro', False)
+
+    morador = caranguejo(-1.19, -.025, 270, .65, clara=True,
+                         rota=[(1, -1.46, -.025, 270),
+                               (57, -1.19, -.025, 270),
+                               (99, -1.19, -.025, 301),
+                               (147, -1.19, -.025, 270),
+                               (195, -.957, -.025, 270),
+                               (247, -.704, -.025, 270),
+                               (291, -.49, -.025, 270),
+                               (322, -.49, -.025, 307),
+                               (366, -.49, -.025, 338),
+                               (413, -.49, -.025, 313),
+                               (451, -.49, -.025, 270),
+                               (D, -.816, -.025, 270)],
+                         faz=[('vira', 79, .84), ('larga', 270, .96),
+                              ('vira', 368, .78)])
+    vizinho = caranguejo(-2.55, .397, 270, .66, clara=True,
+                         rota=[(1, -2.82, .397, 270),
+                               (55, -2.553, .397, 270),
+                               (97, -2.553, .397, 293),
+                               (148, -2.553, .397, 270),
+                               (199, -2.553, .397, 270),
+                               (254, -2.281, .397, 270),
+                               (309, -2.009, .397, 270),
+                               (351, -2.009, .397, 306),
+                               (397, -2.009, .397, 327),
+                               (442, -2.009, .397, 270),
+                               (D, -2.386, .397, 270)],
+                         faz=[('larga', 43, .83), ('vira', 173, .75),
+                              ('larga', 314, .87), ('vira', 415, .74)])
+
+    multidao('caranguejo', [
+        (-4.15, .55, 304), (-3.52, -.12, 313),
+        (-4.11, 1.77, 293), (-3.68, 2.71, 303),
+        (-2.74, 2.82, 281), (-1.85, 2.69, 265),
+        (-.94, 2.75, 248), (-.07, 2.59, 261),
+        (.79, 2.88, 242), (1.66, 2.67, 231),
+        (2.52, 3.02, 246), (3.36, 2.72, 221)
+    ], esc=.59, moldes=3, clara=True)
+
+    p = polvo(.79, -.04, 213, .93, palido=.97, passo=66, alto=.135,
+              tom=(1., .985, .945),
+              rota=[(1, 1.71, -.69, 166),
+                    (56, 1.401, -.613, 166),
+                    (111, 1.092, -.536, 166),
+                    (165, .788, -.46, 166),
+                    (215, .507, -.39, 166),
+                    (257, .507, -.39, 151),
+                    (294, .507, -.39, 174),
+                    (332, .507, -.39, 192),
+                    (373, .507, -.39, 163),
+                    (409, .507, -.39, 139),
+                    (446, .507, -.39, 190),
+                    (477, .507, -.39, 254),
+                    (D, .592, -.619, 290)])
+
+    braco(p, 7, lambda q: _ponto_baia(
+        mix(.79, .048, vai(q, 94, 210)) + .15 * vai(q, 276, 325),
+        mix(-.78, -.66, vai(q, 119, 202)),
+        .046 + .225 * (vai(q, 72, 131) - vai(q, 239, 293))),
+          53, 316, sobra=.22)
+    braco(p, 0, lambda q: _ponto_baia(
+        .19 - .115 * vai(q, 224, 271) + .23 * vai(q, 368, 419),
+        -.105 + .129 * vai(q, 230, 277) - .215 * vai(q, 355, 421),
+        .033 + .125 * (vai(q, 206, 259) - vai(q, 343, 391))),
+          172, 423, sobra=.21)
+
+    p.olhe = [(1, (.85, -.84, .03)), (47, (.76, -.69, .17)),
+              (93, (.56, -.73, .23)), (136, (-1.19, 1.15, .42)),
+              (181, morador), (228, (-.72, -.025, .12)),
+              (273, morador), (311, vizinho),
+              (356, (-2.55, 1.48, .32)), (391, morador),
+              (432, (-1.19, 1.15, .26)), (467, (.43, -.88, .03)),
+              (501, (.87, -1.27, .07))]
+    morador.olhe = [(1, (-1.19, 1.15, .15)), (56, vizinho),
+                    (111, (1.09, -.53, .24)), (148, p),
+                    (194, (.23, -.64, .17)), (243, p),
+                    (289, (.08, .02, .12)), (332, p),
+                    (376, vizinho), (420, p), (465, (.51, -.39, .09)),
+                    (501, vizinho)]
+    vizinho.olhe = [(1, (-2.55, 1.48, .20)), (63, morador),
+                    (122, p), (173, morador), (216, p),
+                    (265, morador), (311, p), (353, morador),
+                    (399, p), (445, (-2.55, 1.48, .14)),
+                    (491, morador)]
+    p.sacode = [76, 164, 325, 454]
+    p.susto = [294, 391]
+    morador.sacode = [102, 189, 346, 475]
+    morador.susto = [151, 245]
+    vizinho.sacode = [77, 215, 337, 438]
+    vizinho.susto = [174, 296]
+    p.vida = 1.17
+    morador.vida = .92
+    vizinho.vida = .86
+    estado(p, 'medo', 294, 405, .42)
+
+    tomba(p, [(1, -2), (54, -5), (102, 3), (145, -4),
+              (189, 1), (229, -5), (270, 1), (294, -11),
+              (326, -6), (362, 1), (391, 7), (421, 3),
+              (455, -5), (489, -2), (D, 1)])
+    tomba(morador, [(1, 0), (74, -3), (128, 1), (178, -4),
+                     (234, 1), (275, -7), (303, 2), (353, -3),
+                     (397, 4), (449, 0), (D, -2)])
+    tomba(vizinho, [(1, 1), (69, -3), (132, 0), (193, 5),
+                     (252, 1), (309, -5), (344, 2), (411, -3),
+                     (470, 2), (D, 0)])
+
+    luz((1., .925, .785), .15, .45, 2.65,
+        lambda q: 142 + 58 * (vai(q, 23, 83) - vai(q, 159, 233)),
+        1.65, (1.02, -.49, .23))
+    luz((1., .955, .89), 1.85, -1.72, 1.62,
+        lambda q: 49 + 29 * (vai(q, 31, 95) - vai(q, 181, 244)),
+        2.15, (.76, -.42, .26))
+
+    cena(1, 174, p, 'inteiro', mundo=219, altura=.47,
+         lente=69, deriva=12, aproxima=.075, desloc=.035, f=7.1)
+    cena(175, 345, (-1.748, .635, .237, 1.39), 'inteiro',
+         mundo=263, altura=1.47, lente=65, deriva=9,
+         aproxima=.10, desloc=0, f=9)
+    cena(346, D, (-.925, .395, .31, 1.11), 'aberto',
+         mundo=282, altura=1.04, lente=55, deriva=-11,
+         aproxima=-.12, desloc=0, f=9)
+
+
+def p_10c():
+    lugar('praia', mar=True, livre=_livre_baia, pedras=22, sem=12)
+    vulcao()
+
+    p = polvo(-.59, .136, 311, .84, palido=.9, passo=72, alto=.11,
+              rota=[(1, -.69, .205, 325),
+                    (24, -.59, .136, 325),
+                    (63, -.59, .136, 291),
+                    (104, -.59, .136, 316),
+                    (146, -.59, .136, 336),
+                    (183, -.59, .136, 356),
+                    (224, -.59, .136, 337),
+                    (267, -.59, .136, 352),
+                    (302, -.59, .136, 320),
+                    (D, -.59, .136, 340)])
+    z = pinguim(.62, .16, 227, 1.19,
+                rota=[(1, .72, .305, 235),
+                      (26, .62, .16, 235),
+                      (68, .62, .16, 216),
+                      (109, .62, .16, 231),
+                      (151, .62, .16, 211),
+                      (189, .62, .16, 229),
+                      (226, .62, .16, 246),
+                      (261, .62, .16, 225),
+                      (303, .62, .16, 242),
+                      (D, .62, .16, 224)])
+    garra(z)
+    z.fecha = lambda q: .31 + .21 * (vai(q, 151, 193) - vai(q, 247, 289))
+    poe_asa(z, lambda q: .055 + .065 * (vai(q, 96, 152) - vai(q, 176, 216))
+            + .045 * (vai(q, 254, 282) - vai(q, 299, 333)),
+            lambda q: -.08 + .045 * math.sin(q * .052))
+
+    _conta_v3baia2(p)
+    _mastiga_v3baia2(z)
+    _inclina_baia1(z, [(12, 42, 72, 12), (77, 105, 135, 15),
+                       (137, 160, 185, 10), (186, 205, 224, -6),
+                       (227, 248, 266, 7), (270, 291, 309, -5),
+                       (311, 328, 346, 7)])
+
+    braco(p, 2, lambda q: _ponto_baia(
+        -.867 + .09 * vai(q, 212, 271),
+        -.117 + .155 * vai(q, 224, 277),
+        .025 + .085 * (vai(q, 171, 210) - vai(q, 247, 292))),
+          118, 309, sobra=.21)
+
+    p.olhe = [(1, (-.384, -.392, .02)),
+              (42, (-.45, -.425, .02)), (81, (-.29, -.32, .02)),
+              (108, (.418, -.496, .015)), (143, (.438, -.294, .02)),
+              (174, z), (211, (.46, -.045, .68)),
+              (249, z), (283, (.44, -.07, .65)),
+              (312, (-.384, -.392, .02)), (337, z)]
+    z.olhe = [(1, p), (38, (-.384, -.392, .02)),
+              (79, (-.25, -.39, .03)), (115, (.418, -.496, .02)),
+              (151, p), (188, (.22, -.36, .42)),
+              (222, (1.48, -1.48, .72)), (254, p),
+              (285, (1.62, -1.35, .69)), (316, (.32, -.39, .025)),
+              (338, p)]
+    p.susto = [224]
+    p.sacode = [119, 271]
+    z.sacode = [72, 181, 303]
+    z.susto = [164]
+    p.vida = 1.09
+    z.vida = .84
+    tomba(p, [(1, -2), (38, -6), (77, 2), (106, -3),
+              (142, 7), (169, 3), (196, -5), (224, -9),
+              (254, -3), (283, 5), (315, 1), (D, -3)])
+
+    multidao('pinguim', [
+        (-4.48, 1.18, 32), (-3.86, 1.64, 58),
+        (-3.23, 1.23, 24), (-2.65, 1.86, 72),
+        (-2.12, 1.38, 104), (2.27, 1.68, 94),
+        (2.91, 1.24, 133), (3.49, 1.73, 117),
+        (4.03, 1.05, 148), (4.47, 1.86, 78)
+    ], esc=.86)
+
+    cena(1, 171, (-.015, -.122, .17, 1.08), 'inteiro',
+         mundo=274, altura=2.85, lente=62, deriva=-12,
+         aproxima=.14, desloc=0, f=10)
+    cena(172, D, (.302, .077, .578, 1.078), 'busto',
+         mundo=308, altura=.89, lente=86, deriva=8,
+         aproxima=.10, desloc=0, f=8)
+
+# --- redirigido na 3 (baia0)
+def _pele_v3baia0(p, pulso=None, gordura=False, gotas=False):
+    bpy.context.view_layer.update()
+    partes = []
+    inversa = p.eixo.matrix_world.inverted_safe()
+    materiais = {}
+    for o in p.b.mal:
+        if o.type != 'MESH' or not len(o.data.vertices):
+            continue
+        if not getattr(p, 'estados', None):
+            o.data = o.data.copy()
+        for i, m in enumerate(o.data.materials):
+            if not m or not m.use_nodes:
+                continue
+            if not getattr(p, 'estados', None):
+                if m not in materiais:
+                    materiais[m] = m.copy()
+                o.data.materials[i] = materiais[m]
+            mt = o.data.materials[i]
+            if mt.get('pele_v3baia0', False):
+                continue
+            mt['pele_v3baia0'] = True
+            nt = mt.node_tree
+            bs = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if not bs:
+                continue
+            for chave, valor in (
+                ('Coat Weight', .82 if gotas else .42),
+                ('Coat Roughness', .075 if gotas else .16),
+                ('Coat IOR', 1.34)
+            ):
+                if chave in bs.inputs:
+                    bs.inputs[chave].default_value = valor
+            if gotas:
+                r = bs.inputs['Roughness']
+                for link in list(r.links):
+                    nt.links.remove(link)
+                r.default_value = .205
+                coord = no(nt, 'ShaderNodeTexCoord')
+                gota = no(nt, 'ShaderNodeTexVoronoi')
+                gota.inputs['Scale'].default_value = 31
+                nt.links.new(coord.outputs['Generated'], gota.inputs['Vector'])
+                relevo = faixa_(nt, gota.outputs['Distance'], .155, .035)
+                bp = no(nt, 'ShaderNodeBump')
+                bp.inputs['Strength'].default_value = .38
+                bp.inputs['Distance'].default_value = .009
+                nt.links.new(relevo, bp.inputs['Height'])
+                normal = bs.inputs['Normal']
+                if normal.links:
+                    nt.links.new(normal.links[0].from_socket, bp.inputs['Normal'])
+                nt.links.new(bp.outputs['Normal'], normal)
+                if 'Coat Normal' in bs.inputs:
+                    nt.links.new(bp.outputs['Normal'], bs.inputs['Coat Normal'])
+        mat = inversa @ o.matrix_world
+        pontos = [mat @ v.co for v in o.data.vertices]
+        partes.append((o, mat, pontos))
+        if len(pontos) > 160:
+            suave_ = o.modifiers.new('suaviza_pele', 'SMOOTH')
+            suave_.factor = .32
+            suave_.iterations = 3
+            if len(pontos) < 85000:
+                sub = o.modifiers.new('continuidade_pele', 'SUBSURF')
+                sub.levels = 1
+                sub.render_levels = 1
+    if not partes or pulso is None:
+        return
+    todos = [v for o, m, pts in partes for v in pts]
+    baixo = min(v.z for v in todos)
+    alto = max(v.z for v in todos)
+    h = max(.0001, alto - baixo)
+    topo_ = [v for v in todos if v.z > baixo + .66 * h]
+    cx = .5 * (min(v.x for v in topo_) + max(v.x for v in topo_))
+    cy = .5 * (min(v.y for v in topo_) + max(v.y for v in topo_))
+    chaves = []
+    for o, mat, pts in partes:
+        if max(v.z for v in pts) < baixo + .20 * h:
+            continue
+        if not o.data.shape_keys:
+            o.shape_key_add(name='Base', from_mix=False)
+        sk = o.shape_key_add(name='Manto_v3baia0', from_mix=False)
+        sk.slider_min = -.55
+        sk.slider_max = 1.35
+        inv = mat.inverted_safe()
+        for i, v in enumerate(pts):
+            u = s01((v.z - baixo) / h)
+            peso = suave(s01((u - .21) / .39))
+            if gordura:
+                largura = peso * (.52 - .17 * suave(s01((u - .75) / .25)))
+                dz = h * peso * (.075 + .025 * u)
+            else:
+                largura = .13 * peso
+                dz = h * .205 * peso * (.48 + .52 * u)
+            sk.data[i].co = inv @ Vector((
+                cx + (v.x - cx) * (1 + largura),
+                cy + (v.y - cy) * (1 + largura),
+                v.z + dz
+            ))
+        chaves.append(sk)
+
+    def _respira_v3baia0(q):
+        k = max(-.55, min(1.35, pulso(q)))
+        for sk in chaves:
+            sk.value = k
+
+    cada(_respira_v3baia0)
+
+
+def _ventosas_v3baia0(esc):
+    mt = liso('ventosa_interior', (.54, .28, .21), (.89, .63, .48),
+              .28, 37, 0, .38)
+    dentro = liso('ventosa_fundo', (.25, .095, .072), (.46, .21, .15),
+                  .33, 32, 0, .22)
+    copos = []
+    for i, r in enumerate((.025, .021, .017)):
+        r *= esc
+        n = 20
+        perfil = ((.95, -.25), (1, .07), (.87, .30),
+                  (.66, .38), (.50, .19), (.40, -.035), (.05, -.13))
+        V = [(r * a * math.cos(6.2832 * j / n),
+              r * a * math.sin(6.2832 * j / n), r * h)
+             for a, h in perfil for j in range(n)]
+        F = [(k * n + j, k * n + (j + 1) % n,
+              (k + 1) * n + (j + 1) % n, (k + 1) * n + j)
+             for k in range(len(perfil) - 1) for j in range(n)]
+        F.append(tuple((len(perfil) - 1) * n + j for j in range(n)))
+        o = malha_('ventosa', V, F, mt)
+        o.data.materials.append(dentro)
+        for pol in o.data.polygons:
+            if pol.index >= 4 * n:
+                pol.material_index = 1
+        copos.append((o, r))
+    return copos
+
+
+def _braco_v3baia0(p, k, alvo=None, a=1, b=10 ** 9, cede=None,
+                    levanta=.035, ventosas=False):
+    guia = None
+    if alvo is not None:
+        braco(p, k, alvo, a, b, sobra=.22)
+        guia = p.extra[k]
+    copos = _ventosas_v3baia0(p.esc) if ventosas else []
+
+    def _curva_v3baia0(q, s, R0, d, T):
+        e = s.esc
+        direcao = Vector((d.x, d.y, 0))
+        if direcao.length < .00001:
+            direcao = Vector((1, 0, 0))
+        direcao.normalize()
+        lateral = Vector((-direcao.y, direcao.x, 0))
+        queda = cede(q) if cede else 0
+        comprimento = min(.61 * e, max(.32 * e, .87 * T))
+        comprimento *= .88 + .12 * queda
+        fim = R0 + direcao * comprimento
+        fim += lateral * (.046 * e * math.sin(k * 2.4 + q * .028))
+        fim.z = alt(fim.x, fim.y) + .021 * e
+        w = 0
+        if guia:
+            w = vai(q, a, a + 50) * (1 - vai(q, b, b + 50))
+            guiado = guia(q, s, R0, d, T)[24]
+            apoio = R0 + d * (.55 * e)
+            apoio.z = alt(apoio.x, apoio.y) + .03
+            fim += guiado - apoio
+        delta = fim - R0
+        dist = math.hypot(delta.x, delta.y)
+        tangente = Vector((delta.x, delta.y, 0))
+        if tangente.length > .00001:
+            tangente.normalize()
+        else:
+            tangente = direcao.copy()
+        normal = Vector((-tangente.y, tangente.x, 0))
+        sobra = max(0, T - delta.length)
+        curva = min(.085 * e, .28 * sobra + .016 * e)
+        curva *= 1 if k in (0, 2, 4, 6) else -1
+        P1 = R0 + direcao * (.26 * dist)
+        P2 = fim - tangente * (.29 * dist)
+        P2 += normal * curva
+        pts = []
+        for j in range(65):
+            u = j / 64
+            v = 1 - u
+            pt = R0 * (v ** 3) + P1 * (3 * v * v * u)
+            pt += P2 * (3 * v * u * u) + fim * (u ** 3)
+            pt += normal * (curva * .49 * math.sin(2 * math.pi * u)
+                            * math.sin(math.pi * u))
+            solo = alt(pt.x, pt.y)
+            repouso = solo + e * (.021 + .027 * (1 - u))
+            raiz = R0.z + (repouso - R0.z) * suave(s01(u / .63))
+            sustentacao = levanta * e * (1 - .86 * queda)
+            raiz += sustentacao * math.sin(math.pi * u) ** 2
+            contato = mix(R0.z, fim.z, 1 - (1 - u) ** 3)
+            contato += levanta * e * math.sin(math.pi * u)
+            pt.z = max(solo + .012 * e, mix(raiz, contato, w))
+            if j == 0:
+                pt = R0.copy()
+            elif j == 64:
+                pt = fim.copy()
+                pt.z = max(pt.z, solo + .012 * e)
+            pts.append(pt)
+        for i, (o, r) in enumerate(copos):
+            j = 49 + 6 * i
+            eixo = (pts[j + 1] - pts[j - 1]).normalized()
+            face = Vector((0, -.91, .42))
+            face -= eixo * face.dot(eixo)
+            if face.length < .01:
+                face = Vector((0, 0, 1))
+            face.normalize()
+            o.location = pts[j] + face * (r * .69)
+            o.rotation_mode = 'QUATERNION'
+            o.rotation_quaternion = face.to_track_quat('Z', 'Y')
+        return pts
+
+    p.extra[k] = _curva_v3baia0
+
+
+def _poca_v3baia0(p, k, x, y, rx, ry, a, b, sentido):
+    agua = liso('agua_desenhada', (.095, .32, .35), (.35, .61, .60),
+                .105, 18, 0, .72)
+    borda = liso('areia_molhada', (.11, .085, .065), (.25, .20, .15),
+                 .28, 32, 0, .30)
+    brilho = liso('menisco_baia', (.39, .63, .61), (.71, .85, .78),
+                  .08, 24, 0, .80)
+    bs = next(n for n in agua.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bs.inputs['Transmission Weight'].default_value = .16
+    bs.inputs['IOR'].default_value = 1.33
+    n = 72
+    aneis = (.001, .18, .36, .54, .72, .84, .92, .965, .99, 1.045, 1.10)
+    V = [(0, 0, 0)] * (n * len(aneis))
+    F = [(j * n + i, (j + 1) * n + i,
+          (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n)
+         for j in range(len(aneis) - 1) for i in range(n)]
+    o = malha_('poca_pintada', V, F, agua)
+    o.data.materials.append(borda)
+    o.data.materials.append(brilho)
+    o.visible_shadow = False
+    for pol in o.data.polygons:
+        j = pol.index // n
+        if j >= 8:
+            pol.material_index = 1
+        elif j == 7:
+            pol.material_index = 2
+    raios = []
+    for i in range(n):
+        w = 6.2832 * i / n
+        r = 1 + .047 * math.sin(3 * w + x * 4) + .025 * math.sin(7 * w + y)
+        raios.append((rx * r * math.cos(w), ry * r * math.sin(w)))
+
+    def _pinta_v3baia0(q):
+        u = vai(q, a, b)
+        o.hide_render = q < a
+        if q < a:
+            return
+        escala = .045 + .955 * math.sqrt(max(0, u))
+        cx = x - sentido * rx * .44 * (1 - u)
+        cy = y + .065 * (1 - u)
+        pontos = []
+        for j, t in enumerate(aneis):
+            for dx, dy in raios:
+                X = cx + dx * t * escala
+                Y = cy + dy * t * escala
+                h = alt(X, Y)
+                onda = .0028 * math.sin(23 * t - .135 * q)
+                onda *= (1 - t) * (1 - vai(q, b, b + 85))
+                z = .012 + .008 * (1 - t * t) + onda
+                if j == 7:
+                    z = .016
+                elif j == 8:
+                    z = .010
+                elif j >= 9:
+                    z = .005 if j == 9 else .002
+                pontos.append((X, Y, h + z * min(1, .3 + 4 * u)))
+        o.data.vertices.foreach_set('co', np.array(pontos, np.float32).ravel())
+        o.data.update()
+
+    def _pincel_v3baia0(q):
+        u = vai(q, a, b)
+        w = sentido * (math.pi * .65 + 5.45 * u)
+        r = .045 + .88 * math.sqrt(max(0, u))
+        X = x - sentido * rx * .44 * (1 - u) + rx * r * math.cos(w)
+        Y = y + .065 * (1 - u) + ry * r * math.sin(w)
+        h = .027 + .105 * (1 - vai(q, a - 28, a))
+        h += .13 * vai(q, b, b + 35)
+        return _ponto_baia(X, Y, h)
+
+    cada(_pinta_v3baia0)
+    _braco_v3baia0(p, k, _pincel_v3baia0, a - 53, b + 22,
+                    levanta=.065)
+    return o
+
+
+def _partilha_v3baia0(aluno, outro, a, b):
+    comprimento = .61
+    metades = []
+    carne = liso('corte_peixe', (.51, .22, .145), (.86, .49, .30),
+                 .38, 34, 0, .19)
+    for lado in (-1, 1):
+        o = peixe(0, 0, comprimento, solto=True)
+        m = o.data
+        mat = m.materials[0]
+        n = 14
+        inicio = 0 if lado < 0 else 8
+        V = [tuple(m.vertices[j * n + i].co)
+             for j in range(inicio, inicio + 9) for i in range(n)]
+        F = [(j * n + i, j * n + (i + 1) % n,
+              (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
+             for j in range(8) for i in range(n)]
+        F.append(tuple(range(n))[::-1])
+        F.append(tuple(8 * n + i for i in range(n)))
+        m.clear_geometry()
+        m.from_pydata(V, [], F)
+        m.materials.clear()
+        m.materials.append(mat)
+        m.materials.append(carne)
+        m.polygons[-1 if lado < 0 else -2].material_index = 1
+        for pol in m.polygons:
+            pol.use_smooth = pol.index < 8 * n
+        m.update()
+        o.rotation_mode = 'QUATERNION'
+        metades.append(o)
+
+    garras = []
+    for z, la in ((aluno, 'L'), (outro, 'R')):
+        osso = 'asa_2.' + la
+        bo = z.arm.data.bones
+        l = (bo[osso].head_local - bo['asa_1.' + la].head_local).length
+        garras.append((z, osso, Vector((0, l * 1.15 * .94, 0))))
+
+    def _divide_v3baia0(q):
+        pos = [z.arm.matrix_world @ z.arm.pose.bones[n].matrix @ v
+               for z, n, v in garras]
+        L, R = pos
+        vetor = R - L
+        dist = max(.001, vetor.length)
+        eixo = vetor / dist
+        oferece = vai(q, a - 65, a - 8)
+        retira = vai(q, a, b)
+        inicial = Vector((.90, -.22, .37)).normalized()
+        frente = inicial.lerp(eixo, oferece).normalized()
+        pega = min(.235, .5 * dist)
+        meio = L + frente * mix(.145, pega, oferece)
+        if dist < .47:
+            meio = meio.lerp((L + R) * .5, oferece)
+        for i, (o, sinal) in enumerate(zip(metades, (-1, 1))):
+            mao = L if i == 0 else R
+            direcao = frente.lerp(Vector((.85, -.12, .51 * sinal)).normalized(),
+                                  .50 * retira).normalized()
+            junto = mao - direcao * sinal * min(.14, .34 * dist)
+            o.location = meio.lerp(junto, retira)
+            o.rotation_quaternion = (
+                direcao.to_track_quat('X', 'Z')
+                @ Euler((.28 + sinal * .45 * retira, 0, 0)).to_quaternion()
+            )
+
+    PRESOS.append(_divide_v3baia0)
+    return metades
+
+
+def _fragmento_v3baia0(x, y, lado, a, b):
+    o = estrela(x, y, .37, calor=2.3)
+    m = o.data
+    crosta = m.materials[0]
+    interior = brasa('mineral_aberto', (1, .32, .075), 3.1)
+    veio = liso('cristal_meteorico', (.35, .17, .056), (.83, .52, .19),
+                .24, 31, .66, .35)
+    rx, ry, rz = .293, .323, .209
+    n, an = 72, 15
+    V, F, indices = [], [], []
+    for j in range(an + 1):
+        u = j / an * math.pi * .5
+        for i in range(n):
+            w = 6.2832 * i / n
+            r = 1 + .048 * math.sin(5 * w + .4) + .024 * math.sin(9 * w)
+            r += .017 * math.sin(17 * w + 2 * u)
+            irregular = 1 + .045 * math.sin(4 * w + 7 * u) * math.sin(2 * u)
+            X = lado * rx * math.sin(u) * irregular
+            Y = ry * math.cos(u) * math.cos(w) * r
+            Z = rz * math.cos(u) * math.sin(w) * r
+            V.append((X, Y, Z))
+    for j in range(an):
+        for i in range(n):
+            f = (j * n + i, j * n + (i + 1) % n,
+                 (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
+            F.append(f if lado > 0 else f[::-1])
+            indices.append(0)
+    anterior = 0
+    for j, fator in enumerate((.91, .73, .54, .34, .15, .001)):
+        atual = len(V)
+        for i in range(n):
+            _, Y, Z = V[i]
+            recuo = .004 + .003 * math.sin(i * .75 + j * 2.2)
+            V.append((lado * recuo, Y * fator, Z * fator))
+        for i in range(n):
+            f = (anterior + i, atual + i,
+                 atual + (i + 1) % n, anterior + (i + 1) % n)
+            F.append(f if lado > 0 else f[::-1])
+            indices.append(2 if j == 0 else 1)
+        anterior = atual
+    for j, linha in enumerate((
+        ((-.23, -.04), (-.15, .018), (-.085, -.01),
+         (.015, .045), (.10, .024), (.19, .075)),
+        ((-.085, -.01), (-.075, -.076), (.00, -.13)),
+        ((.015, .045), (.037, .105), (.089, .14)),
+        ((.10, .024), (.142, -.032), (.23, -.057))
+    )):
+        base = len(V)
+        for i, (Y, Z) in enumerate(linha):
+            r = (.007 if j == 0 else .0045) * (
+                .55 if i in (0, len(linha) - 1) else 1)
+            V.extend(((-lado * .0025, Y, Z - r),
+                      (-lado * .0025, Y, Z + r)))
+        for i in range(len(linha) - 1):
+            k = base + 2 * i
+            F.append((k, k + 1, k + 3, k + 2))
+            indices.append(2)
+    m.clear_geometry()
+    m.from_pydata(V, [], F)
+    m.materials.clear()
+    for mt in (crosta, interior, veio):
+        m.materials.append(mt)
+    for pol, idx in zip(m.polygons, indices):
+        pol.material_index = idx
+        pol.use_smooth = idx == 0
+    m.update()
+    o.scale = (1, 1, 1)
+    o.rotation_mode = 'XYZ'
+    apoios = []
+    for i in range(25):
+        u = i / 24
+        ang = lado * gr(62) * u
+        ca, sa = math.cos(ang), math.sin(ang)
+        X = x + lado * (.004 + .227 * math.sin(abs(ang)) + .042 * u)
+        Y = y + lado * .022 * u
+        altura = max(
+            alt(X + ca * vx + sa * vz, Y + vy) + sa * vx - ca * vz
+            for vx, vy, vz in V[:(an + 1) * n:3]
+        )
+        apoios.append(altura + .003)
+
+    def _pose_v3baia0(q):
+        u = vai(q, a, b)
+        ang = lado * gr(62) * u
+        X = x + lado * (.004 + .227 * math.sin(abs(ang)) + .042 * u)
+        Y = y + lado * .022 * u
+        t = u * 24
+        i = min(23, int(t))
+        Z = mix(apoios[i], apoios[i + 1], t - i)
+        return Vector((X, Y, Z)), ang
+
+    def _abre_v3baia0(q):
+        pos, ang = _pose_v3baia0(q)
+        o.location = pos
+        o.rotation_euler = (0, ang, 0)
+
+    def _contato_v3baia0(q):
+        pos, ang = _pose_v3baia0(q)
+        u = vai(q, a, b)
+        busca = vai(q, b - 8, b + 45)
+        volta = vai(q, b + 45, b + 91)
+        Y = .085 - .115 * busca + .072 * volta
+        Z = .188 - .096 * u - .108 * busca + .052 * volta
+        X = -lado * (.016 + .005 * math.sin(q * .08))
+        ca, sa = math.cos(ang), math.sin(ang)
+        return pos + Vector((ca * X + sa * Z, Y, -sa * X + ca * Z))
+
+    cada(_abre_v3baia0)
+    return o, _contato_v3baia0
+
+
+def p_03c():
+    lugar('praia', mar=True, furos=[(-1.25, .85, .62, .22)],
+          pedras=20, livre=_livre_baia)
+    vulcao()
+    _mare_baia0(.05, 6.6, 1.28, 2.13, 18, 212)
+
+    p = polvo(.03, .86, 270, .96, perna=False, passo=91, alto=.043,
+              tom=(1, .94, .91), rota=[
+                  (1, .03, 1.73, 270),
+                  (58, .03, 1.40, 270),
+                  (111, .03, 1.095, 270),
+                  (153, .03, .855, 270),
+                  (192, .03, .855, 286),
+                  (237, .03, .855, 263),
+                  (281, .03, .855, 277),
+                  (308, .03, .855, 270),
+                  (341, .03, .675, 270),
+                  (366, .03, .675, 257),
+                  (403, .03, .675, 249),
+                  (439, .03, .675, 272),
+                  (D, .03, .675, 290)
+              ])
+    r = polvo(1.49, 1.48, 223, .73, perna=False, passo=83, alto=.047,
+              rota=[
+                  (1, 1.69, 1.84, 238),
+                  (60, 1.51, 1.55, 238),
+                  (113, 1.51, 1.55, 201),
+                  (166, 1.51, 1.55, 227),
+                  (230, 1.51, 1.55, 204),
+                  (283, 1.51, 1.55, 237),
+                  (331, 1.51, 1.55, 201),
+                  (369, 1.51, 1.55, 227),
+                  (413, 1.34, 1.365, 227),
+                  (444, 1.34, 1.365, 207),
+                  (D, 1.34, 1.365, 195)
+              ])
+    s = polvo(-1.72, 1.98, 336, .62, perna=False, passo=88, alto=.04,
+              rota=[
+                  (1, -1.72, 1.98, 336),
+                  (71, -1.72, 1.98, 310),
+                  (134, -1.72, 1.98, 342),
+                  (203, -1.72, 1.98, 319),
+                  (266, -1.72, 1.98, 345),
+                  (324, -1.72, 1.98, 305),
+                  (386, -1.72, 1.98, 329),
+                  (432, -1.72, 1.98, 295),
+                  (D, -1.72, 1.98, 321)
+              ])
+
+    estado(p, 'caido', 349, 435, .83)
+    estado(r, 'medo', 372, 429, .48)
+
+    def _pulso_v3baia0(q):
+        return (.14 + .69 * (vai(q, 30, 82) - vai(q, 82, 139))
+                + .86 * (vai(q, 145, 202) - vai(q, 202, 249))
+                + .67 * (vai(q, 246, 284) - vai(q, 284, 310))
+                + .80 * (vai(q, 306, 337) - vai(q, 340, 362))
+                - .39 * (vai(q, 343, 365) - vai(q, 399, 447))
+                + .28 * (vai(q, 405, 437) - vai(q, 437, 467)))
+
+    def _cede_v3baia0(q):
+        return vai(q, 341, 367) - .24 * vai(q, 410, 452)
+
+    _pele_v3baia0(p, _pulso_v3baia0, gotas=True)
+    _pele_v3baia0(r, lambda q: .22 + .29 * math.sin(q * .058 + .6),
+                  gotas=True)
+    _pele_v3baia0(s, lambda q: .20 + .21 * math.sin(q * .049 + 1.8),
+                  gotas=True)
+    for k in (1, 2, 3, 4, 5, 6):
+        _braco_v3baia0(p, k, cede=_cede_v3baia0, levanta=.051)
+    for k, sinal in ((0, -1), (7, 1)):
+        _braco_v3baia0(
+            p, k,
+            lambda q, sinal=sinal: _ponto_baia(
+                .03 + sinal * (.25 + .29 * vai(q, 339, 368)),
+                .855 - .18 * vai(q, 308, 341)
+                - .45 - .075 * vai(q, 310, 340)
+                + .13 * vai(q, 344, 372),
+                .021 + .145 * (vai(q, 292, 330) - vai(q, 341, 361))
+            ),
+            237, D, cede=_cede_v3baia0, levanta=.046
+        )
+    for z in (r, s):
+        for k in range(8):
+            _braco_v3baia0(z, k, levanta=.028)
+    _braco_v3baia0(r, 0, lambda q: _ponto_baia(
+        1.02 - .15 * vai(q, 370, 408), 1.04 - .09 * vai(q, 370, 408),
+        .033 + .095 * (vai(q, 367, 392) - vai(q, 405, 443))),
+        334, 443, levanta=.055)
+
+    p.olhe = [(1, (.03, 1.01, .04)), (54, r), (98, (.03, .74, .025)),
+              (149, (.03, .16, .09)), (188, r), (221, (.24, .25, .02)),
+              (268, (.03, .15, .04)), (310, (-.22, .24, .03)),
+              (335, (.29, .14, .02)), (363, (-.52, .32, .025)),
+              (398, r), (441, (.03, .08, .06))]
+    r.olhe = [(1, p), (72, (.03, 1.20, .03)), (111, p),
+              (161, s), (205, p), (256, (.26, .39, .02)),
+              (296, p), (370, (.56, .31, .02)), (400, p),
+              (446, (.78, .90, .02))]
+    s.olhe = [(1, p), (76, r), (126, p), (198, r), (246, p),
+              (308, (.03, .34, .025)), (389, p), (437, r)]
+    p.sacode = [90, 239, 421]
+    r.sacode = [113, 261, 430]
+    s.sacode = [137, 282]
+    p.susto = [347]
+    r.susto = [369]
+    s.susto = [386]
+    tomba(p, [(1, 0), (79, 3), (126, 0), (203, -4), (251, 1),
+              (284, 4), (308, 0), (335, -6), (344, -3),
+              (363, 23), (386, 19), (410, 16), (449, 6), (D, 4)])
+    tomba(r, [(1, 0), (131, -3), (221, 2), (340, 0),
+              (369, 0), (382, -11), (412, -6), (451, 0)])
+
+    luz((.82, .94, 1), -1.55, 1.84, 1.65, 165, 1.15, (.03, .87, .38))
+    luz((1, .91, .78), 1.55, -.42, 1.32, 89, 1.8, (.03, .87, .28))
+
+    cena(1, 150, (.0, 1.48, .30, 1.17), 'aberto',
+         mundo=_lado_baia0(258, 282), altura=1.36, lente=54,
+         deriva=-7, aproxima=.095, desloc=0, f=8)
+    cena(151, 306, (.03, .87, .37, 1.48), 'busto',
+         mundo=_lado_baia0(234, 309), altura=.57, lente=87,
+         deriva=12, aproxima=.065, desloc=0, f=8)
+    cena(307, D, (.50, .85, .225, 1.48), 'inteiro',
+         mundo=277, altura=2.35, lente=63, deriva=-10,
+         aproxima=-.085, desloc=0, f=9)
+
+
+def p_07d():
+    lugar('praia', 'cinza', pedras=17,
+          livre=lambda x, y: abs(x) > 6.3 or y > 7.1 or y < -4.8)
+    vulcao()
+    portas = (-2.13, -.71, .71, 2.13)
+    for i in range(-4, 4):
+        abrigo(.71 + 1.42 * i, 1.63, .57, 270, 'barro', False)
+    for j in range(2):
+        for i in range(-4, 5):
+            x = 1.43 * i + .32 * (j % 2)
+            abrigo(x, 3.62 + j * 1.58, .57 + .035 * ((i + j) % 3),
+                   255 + 12 * ((i + 2 * j) % 3), 'barro', False)
+
+    moradores = []
+    for i, x in enumerate(portas):
+        atraso = 11 * i
+        pontos = [(1, x - .17, .57, 270)]
+        for j in range(1, 13):
+            t = 59 * j + atraso
+            if i == 3 and t >= 490:
+                break
+            pontos.append((t, x + (.15 if j % 2 else -.17), .57, 270))
+        if i == 3:
+            pontos.extend([
+                (494, x - .19, .57, 270),
+                (533, x - .19, .57, 249),
+                (558, x - .19, .57, 270),
+                (617, x - .51, .57, 270),
+                (650, x - .51, .57, 249),
+                (679, x - .51, .57, 270),
+                (740, x - .18, .57, 270),
+                (D, x + .10, .57, 270)
+            ])
+        else:
+            ultimo_q, ultimo_x = pontos[-1][:2]
+            pontos.append((D, ultimo_x + min(.33, (D - ultimo_q) * .0055),
+                           .57, 270))
+        z = caranguejo(x, .57, 270, .74, clara=True, rota=pontos,
+                       faz=[('larga', 39 + atraso, .86),
+                            ('vira', 156 + atraso, .82),
+                            ('larga', 279 + atraso, .88),
+                            ('vira', 395 + atraso, .84),
+                            ('larga', 519 + atraso, .78),
+                            ('vira', 627 + atraso, .84),
+                            ('larga', 723 + atraso, .85)])
+        moradores.append(z)
+
+    ajudantes = []
+    for i, x in enumerate((-2.84, -1.42, 0, 1.42, 2.84)):
+        pontos = [(1, x - .145, 2.55, 270)]
+        for j in range(1, 12):
+            t = 70 * j
+            pontos.append((t, x + (.148 if j % 2 else -.145), 2.55, 270))
+        pontos.append((D, x + .054, 2.55, 270))
+        z = caranguejo(x, 2.55, 270, .56, clara=True, rota=pontos,
+                       faz=[('larga', 53 + i * 12, .81),
+                            ('vira', 216 + i * 17, .76),
+                            ('larga', 376 + i * 13, .87),
+                            ('vira', 568 + i * 11, .78),
+                            ('larga', 702 + i * 10, .89)])
+        ajudantes.append(z)
+
+    for i, x in enumerate((-3.55, 3.55)):
+        z = caranguejo(x, .55, 270, .67, clara=True,
+                       rota=[(1, x - .14, .55, 270)] + [
+                           (j * 65, x + (.18 if j % 2 else -.14), .55, 270)
+                           for j in range(1, 13)
+                       ] + [(D, x - .08, .55, 270)],
+                       faz=[('vira', 135 + i * 30, .82),
+                            ('larga', 341 + i * 23, .8),
+                            ('vira', 541 + i * 19, .88),
+                            ('larga', 699 + i * 19, .78)])
+        z.olhe = [(1, moradores[0 if i == 0 else 3]),
+                  (189, ajudantes[0 if i == 0 else 4]),
+                  (385, moradores[1 + i]), (603, ajudantes[2]),
+                  (737, moradores[0 if i == 0 else 3])]
+
+    p = polvo(-2.38, -.68, 5, 1.09, passo=86, alto=.095,
+              rota=[
+                  (1, -2.38, -.68, 38),
+                  (42, -2.38, -.68, 4),
+                  (101, -2.04, -.656, 4),
+                  (156, -1.72, -.634, 4),
+                  (211, -1.40, -.612, 4),
+                  (265, -1.09, -.590, 4),
+                  (319, -.78, -.568, 4),
+                  (373, -.47, -.546, 4),
+                  (427, -.16, -.524, 4),
+                  (482, .16, -.502, 4),
+                  (538, .485, -.479, 4),
+                  (588, .775, -.459, 4),
+                  (631, 1.025, -.442, 4),
+                  (660, 1.025, -.442, 47),
+                  (689, 1.025, -.442, 61),
+                  (720, 1.025, -.442, 17),
+                  (754, 1.025, -.442, 327),
+                  (D, 1.025, -.442, 294)
+              ])
+    p.vida = 1.21
+    p.frio = .82
+    estado(p, 'medo', 609, 722, .52)
+    _pele_v3baia0(
+        p, lambda q: .10 + .91 * vai(q, 162, 268)
+        + .038 * math.sin(q * .072) + .05 * (
+            vai(q, 276, 301) - vai(q, 305, 337)),
+        gordura=True
+    )
+    cada(lambda q: setattr(p, 'frio', .83 - .68 * vai(q, 167, 275)
+                            + .20 * vai(q, 643, 753)))
+    facho('claude', p, 1, 62, forte=1.17, raio=.82)
+
+    _braco_v3baia0(p, 7, lambda q: _ponto_baia(
+        -1.11 + .28 * vai(q, 231, 281), -.065,
+        .042 + .085 * (vai(q, 215, 252) - vai(q, 266, 294))),
+        188, 284, levanta=.06)
+    _braco_v3baia0(p, 6, lambda q: _ponto_baia(
+        -.12 + .27 * vai(q, 405, 451), .025,
+        .06 + .13 * (vai(q, 380, 422) - vai(q, 434, 468))),
+        356, 459, levanta=.065)
+    _braco_v3baia0(p, 0, lambda q: _ponto_baia(
+        1.28 + .16 * vai(q, 561, 609) - .31 * vai(q, 625, 687),
+        -.20 + .34 * vai(q, 552, 608) - .39 * vai(q, 624, 690),
+        .043 + .155 * (vai(q, 544, 592) - vai(q, 623, 677))),
+        516, 698, levanta=.075)
+
+    ultimo = moradores[-1]
+    p.olhe = [(1, (-2.38, -.68, 1.7)), (47, moradores[0]),
+              (83, (-2.15, -.65, 1.55)), (123, moradores[0]),
+              (164, (-1.49, -.59, .035)), (207, moradores[1]),
+              (251, (-1.02, -.02, .065)), (283, moradores[1]),
+              (328, (0, 1.72, .24)), (371, ajudantes[2]),
+              (416, moradores[2]), (459, (.71, 1.04, .19)),
+              (503, ultimo), (549, (2.13, 1.04, .18)),
+              (591, ultimo), (624, (1.45, .13, .14)),
+              (662, ultimo), (701, moradores[2]),
+              (742, (.68, -.83, .045)), (779, (1.36, -1.22, .03))]
+    p.sacode = [112, 271, 443, 684, 758]
+    p.susto = [91, 301, 466, 627]
+    tomba(p, [(1, 0), (62, -5), (97, 6), (144, 0),
+              (182, -4), (237, 6), (279, -3), (326, 1),
+              (392, 5), (441, -5), (483, 0), (545, 4),
+              (586, 7), (613, 4), (634, -12), (669, -7),
+              (714, 1), (751, -5), (D, -3)])
+
+    for i, z in enumerate(moradores):
+        x = portas[i]
+        q0 = (64, 225, 420, 548)[i]
+        porta = (x, 1.04, .14)
+        z.olhe = [(1, porta), (q0, p), (q0 + 31, ajudantes[i + 1]),
+                  (q0 + 72, porta), (q0 + 123, p),
+                  (q0 + 166, porta), (q0 + 211, ajudantes[i])]
+        z.sacode = [82 + i * 16, 243 + i * 19, 431 + i * 13,
+                    617 + i * 11, 736 + i * 8]
+    for i, z in enumerate(ajudantes):
+        vizinho = moradores[min(i, 3)]
+        z.olhe = [(1, vizinho), (109 + i * 9, p),
+                  (217 + i * 12, vizinho), (354 + i * 13, p),
+                  (469 + i * 9, vizinho), (602 + i * 7, p),
+                  (715 + i * 8, vizinho)]
+        z.sacode = [132 + i * 12, 385 + i * 15, 650 + i * 11]
+    ultimo.olhe = [(1, (2.13, 1.04, .125)), (75, ajudantes[4]),
+                   (147, moradores[2]), (215, (2.13, 1.04, .125)),
+                   (281, ajudantes[3]), (341, moradores[2]),
+                   (408, (2.13, 1.04, .125)), (478, ajudantes[4]),
+                   (548, p), (580, (1.40, .08, .12)),
+                   (607, p), (652, (2.13, 1.04, .125)),
+                   (692, p), (747, ajudantes[3]), (776, p)]
+    ultimo.susto = [555]
+    ultimo.sacode = [119, 317, 482, 603, 721]
+
+    luz((1, .86, .70), -2.75, -.06, 2.65, 158, 2.65, (-.4, -.4, .4))
+    luz((.78, .87, 1), 2.3, -.45, 2.1, 95, 2.15, (1.1, -.4, .4))
+
+    cena(1, 157, (-1.84, .06, .40, 1.13), 'aberto',
+         mundo=251, altura=.90, lente=58, deriva=8,
+         aproxima=.10, desloc=0, f=7.1)
+    cena(158, 314, (-1.28, -.60, .40, 1.83), 'busto',
+         mundo=317, altura=.48, lente=88, deriva=-8,
+         aproxima=.055, desloc=0, f=8)
+    cena(315, 471, (.03, 1.05, .29, 1.35), 'aberto',
+         mundo=269, altura=3.55, lente=49, deriva=-8,
+         aproxima=.055, desloc=0, f=11)
+    cena(472, 634, (1.16, .045, .30, 1.47), 'inteiro',
+         mundo=237, altura=1.33, lente=69, deriva=9,
+         aproxima=.09, desloc=0, f=8)
+    cena(635, D, (1.10, -.29, .37, 1.93), 'busto',
+         mundo=319, altura=.67, lente=82, deriva=-11,
+         aproxima=-.12, desloc=0, f=8)
+
+
+def p_08i():
+    lugar('praia', 'cinza', pedras=19,
+          livre=lambda x, y: abs(x) > 5.8 or y > 5.9 or y < -4.8)
+    vulcao()
+    horta(-1.63, -.105, fil=2, col=3, passo=.17, alto=.155)
+
+    p = polvo(-.75, .405, 270, .87, palido=.9, passo=78, alto=.075,
+              rota=[
+                  (1, -.75, .405, 353),
+                  (58, -.75, .405, 331),
+                  (117, -.75, .405, 296),
+                  (163, -.75, .405, 267),
+                  (215, -.75, .405, 253),
+                  (267, -.75, .405, 271),
+                  (318, -.75, .405, 285),
+                  (369, -.75, .405, 300),
+                  (415, -.75, .405, 272),
+                  (454, -.75, .405, 236),
+                  (494, -.75, .405, 276),
+                  (544, -.75, .405, 324),
+                  (598, -.75, .405, 354),
+                  (654, -.75, .405, 18),
+                  (716, -.75, .405, 34),
+                  (767, -.75, .405, 49),
+                  (D, -.75, .405, 65)
+              ])
+    _pele_v3baia0(p, lambda q: .18 + .19 * math.sin(q * .053))
+    _poca_v3baia0(p, 0, -1.035, -.245, .249, .187, 179, 275, -1)
+    _poca_v3baia0(p, 7, -.403, -.225, .255, .191, 326, 422, 1)
+    _braco_v3baia0(p, 2, lambda q: _ponto_baia(
+        -1.31 - .11 * vai(q, 413, 453),
+        .08 - .11 * vai(q, 419, 458),
+        .045 + .18 * (vai(q, 395, 435) - vai(q, 453, 495))),
+        373, 479, levanta=.069)
+    _braco_v3baia0(p, 6, lambda q: _ponto_baia(
+        -.24 + .14 * vai(q, 539, 582), .29,
+        .07 + .19 * (vai(q, 527, 571) - vai(q, 594, 645))),
+        508, 646, levanta=.075)
+
+    visitantes = []
+    for i, (x, y) in enumerate(((.36, .42), (1.46, .42))):
+        t = 628 + 18 * i
+        g = 83 if i == 0 else 73
+        v = .36 * 1.16 / 60
+        dx = v * math.cos(gr(g))
+        dy = v * math.sin(gr(g))
+        pontos = [
+            (1, x, y, 211 - i * 10),
+            (58 + 12 * i, x, y, 236 - 9 * i),
+            (119 + 12 * i, x, y, 212 - 6 * i),
+            (169 + 12 * i, x, y, 236 - 8 * i),
+            (229 + 12 * i, x, y, 217 - 6 * i),
+            (286 + 12 * i, x, y, 233 - 7 * i),
+            (341 + 12 * i, x, y, 220 - 6 * i),
+            (397 + 12 * i, x, y, 239 - 8 * i),
+            (450 + 12 * i, x, y, 218 - 5 * i),
+            (490 + 8 * i, x, y, 246 + 19 * i),
+            (526 + 8 * i, x, y, 261 + 18 * i),
+            (560 + 8 * i, x, y, 264 + 12 * i),
+            (583 + 8 * i, x, y, 237 if i == 0 else 306),
+            (606 + 10 * i, x, y, 162 if i == 0 else 365),
+            (t, x, y, g),
+            (t + 56, x + 56 * dx, y + 56 * dy, g),
+            (t + 112, x + 112 * dx, y + 112 * dy, g),
+            (D, x + (D - t) * dx, y + (D - t) * dy, g)
+        ]
+        z = pinguim(x, y, 220, 1.16, rota=pontos)
+        visitantes.append(z)
+        garra(z)
+        poe_asa(
+            z,
+            lambda q, i=i: .085 + .095 * (
+                vai(q, 72 + i * 17, 109 + i * 17)
+                - vai(q, 124 + i * 17, 157 + i * 17)
+            ) + (.32 if i == 0 else .30) * (
+                vai(q, 472 + 14 * i, 531 + 9 * i)
+                - vai(q, 559 + 6 * i, 610 + 7 * i)
+            ) + .065 * vai(q, 642 + 18 * i, 697 + 18 * i),
+            lambda q, i=i: .05 + .26 * (
+                vai(q, 477 + i * 15, 531 + i * 9)
+                - vai(q, 559 + i * 7, 605 + i * 8)
+            )
+        )
+        _inclina_baia1(z, [
+            (70 + 18 * i, 105 + 18 * i, 141 + 18 * i, 14),
+            (174 + 21 * i, 211 + 21 * i, 250 + 21 * i, 19),
+            (295 + 20 * i, 323 + 20 * i, 359 + 20 * i, 12),
+            (367 + 18 * i, 400 + 18 * i, 438 + 18 * i, 19),
+            (461 + 18 * i, 493 + 18 * i, 525 + 18 * i, 29),
+            (537 + 11 * i, 558 + 11 * i, 581 + 11 * i, 15)
+        ])
+        z.fecha = lambda q, i=i: (
+            .79 if i == 0 else .18 + .63 * vai(q, 509, 542)
+        )
+        z.sacode = [149 + 19 * i, 276 + 16 * i, 445 + 19 * i,
+                    586 + 15 * i, 727 + 22 * i]
+        rastros = []
+        for j in range(1, 8):
+            q = t + j * 23
+            if q > D:
+                break
+            rastros.append((x + (q - t - 10) * dx,
+                            y + (q - t - 10) * dy, g, q))
+        _rastro_baia0(rastros, largura=.048)
+
+    aluno, outro = visitantes
+    _partilha_v3baia0(aluno, outro, 550, 590)
+
+    p.olhe = [(1, aluno), (51, outro), (94, (-1.035, -.245, .02)),
+              (137, aluno), (175, (-1.035, -.245, .02)),
+              (218, (-1.15, -.31, .025)), (257, aluno),
+              (306, (-.403, -.225, .02)), (349, outro),
+              (388, (-.403, -.225, .025)), (428, (-1.63, .05, .12)),
+              (476, aluno), (524, outro), (555, (.91, .33, .45)),
+              (590, aluno), (648, outro), (697, aluno),
+              (754, outro), (796, aluno)]
+    aluno.olhe = [(1, p), (65, (-1.035, -.245, .025)),
+                  (108, p), (163, (-1.035, -.245, .025)),
+                  (204, p), (239, (-1.035, -.245, .025)),
+                  (285, p), (324, (-.403, -.225, .025)),
+                  (364, p), (403, (-.403, -.225, .025)),
+                  (445, (-1.63, -.105, .12)), (478, p),
+                  (513, outro), (539, (.91, .31, .43)),
+                  (570, outro), (598, p), (635, (.71, 2.4, .37)),
+                  (700, outro), (748, (.79, 2.8, .22)), (795, None)]
+    outro.olhe = [(1, aluno), (39, p), (93, (-1.035, -.245, .025)),
+                  (140, aluno), (185, p), (227, (-1.035, -.245, .025)),
+                  (271, aluno), (309, p), (349, (-.403, -.225, .025)),
+                  (386, aluno), (425, (-1.63, -.105, .12)),
+                  (469, aluno), (498, p), (531, (.91, .31, .43)),
+                  (563, aluno), (602, p), (653, (1.88, 2.7, .26)),
+                  (714, aluno), (766, (2.06, 3.1, .20)), (807, None)]
+    p.sacode = [72, 288, 447, 612, 772]
+    aluno.susto = [201]
+    outro.susto = [222]
+    tomba(p, [(1, 0), (74, 5), (123, 0), (205, -8),
+              (270, -3), (316, 3), (377, 8), (426, 2),
+              (455, -7), (506, 0), (568, 5), (609, 0),
+              (691, -4), (755, 3), (D, 0)])
+
+    for i, (x, y, g) in enumerate((
+        (-3.32, 1.79, 320), (-2.44, 2.42, 305),
+        (-1.25, 2.75, 287), (-.25, 3.32, 267), (1.44, 3.52, 241)
+    )):
+        r = polvo(x, y, g, .67 + .035 * (i % 3), palido=.9,
+                  rota=[(1, x, y, g)] + [
+                      (j * 76, x, y, g + (13 if (j + i) % 2 else -11))
+                      for j in range(1, 11)
+                  ] + [(D, x, y, g)])
+        r.olhe = [(1, p), (114 + i * 11, aluno),
+                  (208 + i * 13, (-1.035, -.245, .02)),
+                  (356 + i * 11, (-.403, -.225, .02)),
+                  (452 + i * 9, p), (557 + i * 9, outro),
+                  (683 + i * 12, aluno), (764 + i * 9, outro)]
+        r.sacode = [217 + i * 15, 475 + i * 11, 616 + i * 14]
+
+    luz((1, .93, .82), -.74, -1.94, 2.65, 148, 2.9, (-.26, .16, .30))
+    luz((.80, .94, 1), -1.35, 1.16, 1.38, 97, 1.15, (-.72, -.23, .025))
+
+    cena(1, 155, (-.19, .45, .41, 1.17), 'aberto',
+         mundo=_lado_baia0(249, 286), altura=1.29, lente=55,
+         deriva=8, aproxima=.13, desloc=0, f=8)
+    cena(156, 305, (-.973, -.036, .145, 1.38), 'busto',
+         mundo=239, altura=1.61, lente=78, deriva=9,
+         aproxima=.045, desloc=0, f=9)
+    cena(306, 475, (-.883, -.087, .079, 1.045), 'inteiro',
+         mundo=284, altura=3.45, lente=64, deriva=-11,
+         aproxima=.065, desloc=0, f=11)
+    cena(476, 638, (.91, .345, .54, 1.86), 'busto',
+         mundo=271, altura=.53, lente=85, deriva=-5,
+         aproxima=.055, desloc=0, f=9)
+    cena(639, D, (.33, .95, .40, 1.34), 'aberto',
+         mundo=255, altura=1.61, lente=53, deriva=10,
+         aproxima=-.14, desloc=0, f=9)
+
+
+def p_12b():
+    lugar('baia', 'noite', livre=_livre_baia)
+    esquerda, contato_e = _fragmento_v3baia0(0, -.355, -1, 79, 137)
+    direita, contato_d = _fragmento_v3baia0(0, -.355, 1, 91, 150)
+
+    p = polvo(.0, .408, 270, .98, palido=.9, anel=True,
+              passo=82, alto=.065, rota=[
+                  (1, 0, .408, 258),
+                  (45, 0, .408, 274),
+                  (82, 0, .408, 263),
+                  (119, 0, .408, 277),
+                  (151, 0, .408, 268),
+                  (187, 0, .408, 255),
+                  (219, 0, .408, 281),
+                  (250, 0, .408, 308),
+                  (286, 0, .408, 244),
+                  (D, 0, .408, 271)
+              ])
+    p.vida = .78
+    _pele_v3baia0(p, lambda q: .14 + .24 * (
+        vai(q, 55, 102) - vai(q, 108, 151))
+        + .16 * (vai(q, 191, 231) - vai(q, 242, 283)))
+    _braco_v3baia0(p, 0, contato_e, -53, 248,
+                    levanta=.145, ventosas=True)
+    _braco_v3baia0(p, 7, contato_d, -46, 264,
+                    levanta=.154, ventosas=True)
+
+    testemunhas = []
+    for i, sinal in enumerate((-1, 1)):
+        x = sinal * 1.32
+        g = 347 if sinal < 0 else 193
+        t = 140 + 19 * i
+        r = polvo(x, .005, g, .73, palido=.9, passo=80, alto=.07,
+                  rota=[
+                      (1, x, .005, g + sinal * 11),
+                      (58, x, .005, g - sinal * 13),
+                      (110, x, .005, g),
+                      (t, x, .005, g),
+                      (t + 48, sinal * 1.05, -.057, g),
+                      (t + 78, sinal * 1.05, -.057, g + sinal * 24),
+                      (t + 113, sinal * 1.05, -.057, g - sinal * 14),
+                      (D, sinal * 1.05, -.057, g)
+                  ])
+        r.olhe = [(1, p), (54 + 14 * i, (0, -.355, .30)),
+                  (104 + 15 * i, p),
+                  (143 + 18 * i, (sinal * .22, -.355, .28)),
+                  (195 + 12 * i, p),
+                  (224 + 17 * i, (sinal * .25, -.355, .27)),
+                  (267 + 12 * i, p), (306 + 9 * i, (0, -.355, .20))]
+        r.susto = [151 + 18 * i]
+        r.sacode = [89 + 16 * i, 239 + 19 * i, 299 + 13 * i]
+        tomba(r, [(1, 0), (111, 0), (148 + i * 18, 0),
+                  (165 + i * 18, sinal * 8), (195 + i * 18, 0),
+                  (240 + i * 12, -sinal * 7), (282 + i * 12, 0), (D, 0)])
+        _braco_v3baia0(
+            r, 7 if sinal < 0 else 0,
+            lambda q, sinal=sinal, i=i: _ponto_baia(
+                sinal * (.72 - .12 * vai(q, 208 + 15 * i, 252 + 15 * i)),
+                -.22 - .045 * vai(q, 220 + 15 * i, 255 + 15 * i),
+                .045 + .11 * (vai(q, 184 + 15 * i, 226 + 15 * i)
+                              - vai(q, 253 + 15 * i, 286 + 15 * i))
+            ),
+            174 + 15 * i, 281 + 15 * i, levanta=.055
+        )
+        testemunhas.append(r)
+
+    p.olhe = [(1, (-.08, -.355, .367)), (42, (.09, -.355, .367)),
+              (78, (-.035, -.355, .39)), (108, (.10, -.355, .37)),
+              (143, (0, -.355, .21)), (169, (-.235, -.36, .284)),
+              (197, (.235, -.34, .284)), (228, testemunhas[1]),
+              (259, (.24, -.33, .29)), (281, testemunhas[0]),
+              (307, (0, -.355, .22))]
+    p.susto = [128]
+    p.sacode = [64, 182, 247, 301]
+    tomba(p, [(1, 1), (41, -4), (78, 2), (110, -5),
+              (137, 4), (166, 1), (192, -6), (217, 0),
+              (247, 6), (276, -6), (303, -2), (D, 0)])
+
+    facho('claude', p, forte=.73, raio=.61)
+    luz((.58, .76, 1), 1.16, -.93, 1.76, 119, 1.35, (0, -.355, .245))
+    luz((1, .73, .42), -.87, -.44, 1.12,
+        lambda q: 39 + 48 * vai(q, 86, 143),
+        .79, (0, -.355, .255))
+
+    multidao('polvo', [
+        (x, y + .10 * (i % 2), 270 - 12 * x)
+        for y in (2.24, 3.16)
+        for i, x in enumerate((-2.82, -2.11, -1.40, -.69,
+                                .02, .73, 1.44, 2.15, 2.86))
+    ], esc=.46, palido=.9)
+
+    cena(1, 162, (0, -.355, .252, .765), 'inteiro',
+         mundo=278, altura=3.72, lente=86, deriva=-10,
+         aproxima=.045, desloc=0, f=11)
+    cena(163, D, (0, -.045, .256, .94), 'aberto',
+         mundo=255, altura=2.44, lente=61, deriva=14,
+         aproxima=-.16, desloc=0, f=9)
+
+# --- redirigido na 3 (baia1)
+def _agua_v3baia1(pocas, canais=(), turva=False, nivel=-.021):
+    xmin = min(x - r for x, y, r in pocas) - .12
+    xmax = max(x + r for x, y, r in pocas) + .12
+    ymin = min(y - r for x, y, r in pocas) - .12
+    ymax = max(y + r for x, y, r in pocas) + .12
+    nx = max(36, int((xmax - xmin) * 43))
+    ny = max(32, int((ymax - ymin) * 43))
+    V, F, pesos = [], [], []
+
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            X = mix(xmin, xmax, i / nx)
+            Y = mix(ymin, ymax, j / ny)
+            d = min(math.hypot(X - x, (Y - y) * 1.15) / r
+                    for x, y, r in pocas)
+            for x, y, a, b, largura in canais:
+                dx, dy = a - x, b - y
+                u = s01(((X - x) * dx + (Y - y) * dy) /
+                        max(.0001, dx * dx + dy * dy))
+                d = min(d, math.hypot(X - x - u * dx, Y - y - u * dy) / largura)
+            w = 1 - suave(s01((d - .98) / .30))
+            V.append((X, Y, nivel - .15 * (1 - w)))
+            pesos.append(w)
+            if i and j:
+                k = j * (nx + 1) + i
+                F.append((k - nx - 2, k - nx - 1, k, k - 1))
+
+    M, nt, bs = material('agua_partilhada_v3baia1')
+    bs.inputs['Roughness'].default_value = .17 if turva else .105
+    bs.inputs['IOR'].default_value = 1.333
+    bs.inputs['Transmission Weight'].default_value = .16 if turva else .42
+    bs.inputs['Coat Weight'].default_value = .46
+
+    geo = no(nt, 'ShaderNodeNewGeometry')
+    xyz = no(nt, 'ShaderNodeSeparateXYZ')
+    nt.links.new(geo.outputs['Position'], xyz.inputs[0])
+    ru = no(nt, 'ShaderNodeTexNoise')
+    ru.noise_dimensions = '4D'
+    ru.inputs['Scale'].default_value = 5.6
+    ru.inputs['Detail'].default_value = 5
+    ru.inputs['Roughness'].default_value = .68
+    nt.links.new(geo.outputs['Position'], ru.inputs['Vector'])
+
+    limpa = mistura(nt, ru.outputs['Fac'],
+                    (.035, .125, .145), (.19, .405, .39))
+    if turva:
+        lama = mistura(nt, ru.outputs['Fac'],
+                       (.105, .068, .024), (.46, .335, .135))
+        frente = no(nt, 'ShaderNodeValue')
+        frente.outputs[0].default_value = -1.55
+        recorte = conta(nt, 'ADD', xyz.outputs['X'],
+                        conta(nt, 'MULTIPLY',
+                              conta(nt, 'SUBTRACT', ru.outputs['Fac'], .5), .56))
+        peso = faixa_(nt, conta(nt, 'SUBTRACT', recorte, frente.outputs[0]),
+                      .16, -.15)
+        nt.links.new(mistura(nt, peso, limpa, lama), bs.inputs['Base Color'])
+        cada(lambda q: setattr(frente.outputs[0], 'default_value',
+                               -1.53 + 3.51 * vai(q, 28, 442)))
+    else:
+        nt.links.new(limpa, bs.inputs['Base Color'])
+
+    bp = no(nt, 'ShaderNodeBump')
+    bp.inputs['Strength'].default_value = .17
+    bp.inputs['Distance'].default_value = .009
+    nt.links.new(ru.outputs['Fac'], bp.inputs['Height'])
+    nt.links.new(bp.outputs['Normal'], bs.inputs['Normal'])
+    o = malha_('espelho_das_pocas', V, F, M)
+    o.visible_shadow = False
+    C = np.array(V, dtype=np.float32)
+    X, Y, Z = C[:, 0].copy(), C[:, 1].copy(), C[:, 2].copy()
+    W = np.array(pesos, dtype=np.float32)
+    circulos = []
+    for i, (x, y, r) in enumerate(pocas):
+        circulos.append((np.sqrt((X - x) ** 2 + (Y - y) ** 2), r, i))
+
+    def _ondula_v3baia1(q):
+        h = .0024 * np.sin(X * 24 + Y * 11 - q * .081)
+        h += .0015 * np.sin(Y * 35 - X * 8 + q * .057)
+        for d, r, i in circulos:
+            pulso = .5 + .5 * math.sin(q * .047 - i * 1.9)
+            h += .0036 * pulso * np.sin(d * 48 - q * .125) * np.exp(-d / r)
+        C[:, 2] = Z + h * W
+        o.data.vertices.foreach_set('co', C.ravel())
+        o.data.update()
+        ru.inputs['W'].default_value = q * .0028
+
+    cada(_ondula_v3baia1)
+    return o
+
+
+def _margem_v3baia1(x, y, r, dx=0, profundidade=.055, nivel=-.021):
+    X = x + dx
+    ys = [y + r * (.28 + .78 * i / 60) for i in range(61)]
+    Y = min(ys, key=lambda v: abs(alt(X, v) - (nivel - profundidade)))
+    return X, Y
+
+
+def _gola_v3baia1(p):
+    partes = [o for o in p.b.mal
+              if o.type == 'MESH' and len(o.data.vertices) > 24
+              and not o.name.startswith(('pena', 'garra'))]
+    if not partes:
+        return
+
+    pele = max(partes, key=lambda o: len(o.data.polygons))
+    mt = next((m for m in pele.data.materials if m), None)
+    if mt is None:
+        return
+
+    n, m = 32, 10
+    V = [(0, 0, 0)] * (n * (m + 1))
+    F = [(j * n + i, j * n + (i + 1) % n,
+          (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
+         for j in range(m) for i in range(n)]
+    F += [tuple(range(n - 1, -1, -1)),
+          tuple(range(n * m, n * (m + 1)))]
+    o = malha_('pele_interna_do_manto', V, F, mt)
+    o.hide_render = True
+    ang = np.arange(n, dtype=np.float32) * (2 * math.pi / n)
+    co, si = np.cos(ang), np.sin(ang)
+
+    def _fecha_v3baia1(q):
+        dg = bpy.context.evaluated_depsgraph_get()
+        nuvens = []
+        for parte in partes:
+            aval = parte.evaluated_get(dg)
+            nv = len(aval.data.vertices)
+            if nv < 24:
+                continue
+            C = np.empty(nv * 3, dtype=np.float32)
+            aval.data.vertices.foreach_get('co', C)
+            C = C.reshape((-1, 3))
+            A = np.array(aval.matrix_world, dtype=np.float32)
+            nuvens.append(C @ A[:3, :3].T + A[:3, 3])
+        if not nuvens:
+            return
+        P = np.concatenate(nuvens)
+        x, y, g, *h = p.onde(q)
+        base = h[0] if h else alt(x, y)
+        P = P[((P[:, 0] - x) ** 2 + (P[:, 1] - y) ** 2
+               < (.43 * p.esc) ** 2)]
+        if len(P) < 40:
+            return
+        alto = float(np.max(P[:, 2])) - base
+        if alto < .10 * p.esc:
+            return
+        secoes = []
+        for t in (.30, .38, .46, .54, .62, .70):
+            z = base + alto * t
+            faixa = P[np.abs(P[:, 2] - z) < alto * .065]
+            if len(faixa) < 8:
+                continue
+            lo = np.percentile(faixa[:, :2], 9, axis=0)
+            hi = np.percentile(faixa[:, :2], 91, axis=0)
+            centro = (lo + hi) * .5
+            raio = np.minimum((hi - lo) * .45, .19 * p.esc)
+            if min(raio) > .018 * p.esc:
+                secoes.append((z, centro, raio))
+        if len(secoes) < 2:
+            return
+        z0, c0, r0 = secoes[0]
+        z1, c1, r1 = secoes[-1]
+        limites = np.median(np.array([s[2] for s in secoes]), axis=0)
+        T = np.empty(((m + 1) * n, 3), dtype=np.float32)
+        for j in range(m + 1):
+            u = j / m
+            centro = c0 * (1 - u) + c1 * u
+            raio = np.minimum(r0 * (1 - u) + r1 * u, limites * 1.08)
+            raio *= .73 + .22 * math.sin(math.pi * u)
+            sl = slice(j * n, (j + 1) * n)
+            T[sl, 0] = centro[0] + raio[0] * co
+            T[sl, 1] = centro[1] + raio[1] * si
+            T[sl, 2] = mix(z0, z1, u)
+        o.data.vertices.foreach_set('co', T.ravel())
+        o.data.update()
+        o.hide_render = False
+
+    PRESOS.append(_fecha_v3baia1)
+    return o
+
+
+def _poeira_v3baia1():
+    M, nt, bs = material('poeira_seca_v3baia1')
+    saida = next(o for o in nt.nodes if o.type == 'OUTPUT_MATERIAL')
+    for link in list(saida.inputs['Surface'].links):
+        nt.links.remove(link)
+    volume = no(nt, 'ShaderNodeVolumePrincipled')
+    volume.inputs['Color'].default_value = (.82, .665, .465, 1)
+    volume.inputs['Anisotropy'].default_value = .18
+    geo = no(nt, 'ShaderNodeNewGeometry')
+    xyz = no(nt, 'ShaderNodeSeparateXYZ')
+    nt.links.new(geo.outputs['Position'], xyz.inputs[0])
+    vento = no(nt, 'ShaderNodeTexNoise')
+    vento.noise_dimensions = '4D'
+    vento.inputs['Scale'].default_value = .48
+    vento.inputs['Detail'].default_value = 4
+    vento.inputs['Roughness'].default_value = .62
+    nt.links.new(geo.outputs['Position'], vento.inputs['Vector'])
+    frente = no(nt, 'ShaderNodeValue')
+    frente.outputs[0].default_value = 5.8
+    densidade = no(nt, 'ShaderNodeValue')
+    densidade.outputs[0].default_value = .40
+    dist = conta(nt, 'SUBTRACT', xyz.outputs['Y'], frente.outputs[0])
+    dist = conta(nt, 'ADD', dist, conta(nt, 'MULTIPLY',
+                 conta(nt, 'SUBTRACT', vento.outputs['Fac'], .5), 3.5))
+    longe = faixa_(nt, dist, -.7, 3.8)
+    baixo = faixa_(nt, xyz.outputs['Z'], 5.0, .35)
+    massa = conta(nt, 'MULTIPLY', longe, baixo)
+    massa = conta(nt, 'MULTIPLY', massa,
+                  conta(nt, 'ADD', .36, vento.outputs['Fac']))
+    nt.links.new(conta(nt, 'MULTIPLY', massa, densidade.outputs[0]),
+                 volume.inputs['Density'])
+    nt.links.new(volume.outputs['Volume'], saida.inputs['Volume'])
+
+    V = [(-18, -4, -2), (18, -4, -2), (18, 29, -2), (-18, 29, -2),
+         (-18, -4, 7), (18, -4, 7), (18, 29, 7), (-18, 29, 7)]
+    F = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4),
+         (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    o = malha_('vento_do_deserto', V, F, M, False)
+    o.visible_shadow = False
+
+    def _vento_v3baia1(q):
+        vento.inputs['W'].default_value = q * .0036
+        frente.outputs[0].default_value = (
+            5.8 - 1.75 * vai(q, 75, 285) - 3.75 * vai(q, 359, 579)
+        )
+        densidade.outputs[0].default_value = (
+            .40 + .18 * vai(q, 155, 345) + .62 * vai(q, 408, 573)
+        )
+
+    cada(_vento_v3baia1)
+    return o
+
+
+def _enxada_v3baia1(z, alvo):
+    raiz = bpy.data.objects.new('enxada_de_lamina_nova', None)
+    sc.collection.objects.link(raiz)
+    pega = bpy.data.objects.new('empunhadura_da_enxada', None)
+    sc.collection.objects.link(pega)
+    segura(z, pega, 'asa_2.R', (0, .211, 0))
+
+    def _torno_v3baia1(nome, aneis, mt, n=24):
+        V, F = [], []
+        for y, r in aneis:
+            for i in range(n):
+                w = 2 * math.pi * i / n
+                V.append((r * math.cos(w), y, r * math.sin(w)))
+        for j in range(len(aneis) - 1):
+            for i in range(n):
+                k = j * n + i
+                l = j * n + (i + 1) % n
+                F.append((k, k + n, l + n, l))
+        F.append(tuple(range(n)))
+        F.append(tuple(range(len(V) - 1, len(V) - n - 1, -1)))
+        o = malha_(nome, V, F, mt)
+        o.parent = raiz
+        return o
+
+    madeira = liso('cabo_polido_v3baia1',
+                   (.145, .057, .018), (.49, .265, .092), .52, 32, 0, .16)
+    metal = liso('aco_novo_v3baia1',
+                 (.125, .15, .175), (.43, .475, .49), .30, 34, .87, .22)
+    fio = liso('fio_amolado_v3baia1',
+               (.44, .49, .52), (.82, .85, .84), .19, 55, .94, .18)
+    _torno_v3baia1('cabo_inteiro',
+                   [(-1.18, .016), (-1.17, .027), (-1.12, .029),
+                    (-.84, .023), (-.44, .024), (-.12, .027),
+                    (-.025, .030), (.044, .029), (.052, .021)], madeira)
+    _torno_v3baia1('olhal_de_aco',
+                   [(-.052, .033), (-.043, .043), (.042, .043),
+                    (.054, .035)], metal)
+    _torno_v3baia1('aro_do_cabo',
+                   [(-.104, .028), (-.098, .032), (-.068, .032),
+                    (-.062, .028)], metal)
+
+    V, F = [], []
+    col = 14
+    linhas = [(0, .034, .020, .022),
+              (.036, .055, .006, .017),
+              (.095, .104, -.008, .013),
+              (.168, .145, -.034, .009),
+              (.197, .153, -.047, .003)]
+    for lado in (-1, 1):
+        for h, larg, y, esp in linhas:
+            for i in range(col + 1):
+                u = 2 * i / col - 1
+                V.append((u * larg, y + esp * lado + .012 * u * u,
+                          -h + .012 * u * u * h / .197))
+    bloco = len(linhas) * (col + 1)
+    for lado in range(2):
+        for j in range(len(linhas) - 1):
+            for i in range(col):
+                k = lado * bloco + j * (col + 1) + i
+                face = (k, k + 1, k + col + 2, k + col + 1)
+                F.append(face if lado else face[::-1])
+    for j in range(len(linhas) - 1):
+        for i in (0, col):
+            k = j * (col + 1) + i
+            face = (k, k + col + 1, k + col + 1 + bloco, k + bloco)
+            F.append(face if i else face[::-1])
+    for j in (0, len(linhas) - 1):
+        for i in range(col):
+            k = j * (col + 1) + i
+            face = (k, k + bloco, k + bloco + 1, k + 1)
+            F.append(face if j else face[::-1])
+    lamina = malha_('lamina_curva_da_enxada', V, F, metal)
+    lamina.parent = raiz
+    lamina.data.materials.append(fio)
+    for lado in range(2):
+        for i in range(col):
+            lamina.data.polygons[lado * (len(linhas) - 1) * col +
+                                 (len(linhas) - 2) * col + i].material_index = 1
+    bis = lamina.modifiers.new('fio_arredondado', 'BEVEL')
+    bis.width = .0025
+    bis.segments = 3
+
+    materiais = [next(b for b in mt.node_tree.nodes
+                      if b.type == 'BSDF_PRINCIPLED') for mt in (metal, fio)]
+    for b in materiais:
+        b.inputs['Emission Color'].default_value = (1, .155, .012, 1)
+
+    def _maneja_v3baia1(q):
+        ponta = alvo(q)
+        mao = pega.location.copy()
+        v = ponta - mao
+        d = max(.205, v.length)
+        eixo = v.normalized() if v.length > .001 else Vector((0, -1, 0))
+        ang = math.asin(min(.98, .197 / d))
+        rot = eixo.to_track_quat('Y', 'Z') @ Matrix.Rotation(
+            ang, 4, 'X').to_quaternion()
+        raiz.rotation_mode = 'QUATERNION'
+        raiz.rotation_quaternion = rot
+        raiz.location = ponta - rot @ Vector((0, -.047, -.197))
+        calor = (vai(q, 172, 233) - vai(q, 268, 429))
+        for i, b in enumerate(materiais):
+            b.inputs['Emission Strength'].default_value = calor * (.62 + .19 * i)
+
+    PRESOS.append(_maneja_v3baia1)
+    return raiz
+
+
+def _canteiro_v3baia1(golpes):
+    nx, ny = 62, 38
+    V, F = [], []
+    terra = liso('terra_revolvida_v3baia1',
+                 (.072, .034, .014), (.29, .142, .057), .93, 39)
+    borda = liso('terra_da_margem_v3baia1',
+                 (.16, .093, .045), (.37, .225, .105), .88, 47)
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx, j / ny
+            x = -1.51 + 1.20 * u
+            y = -1.255 + .615 * v
+            V.append((x, y, alt(x, y) - .035))
+            if i and j:
+                k = j * (nx + 1) + i
+                F.append((k - nx - 2, k - nx - 1, k, k - 1))
+    o = malha_('canteiro_aberto_com_enxada', V, F, terra)
+    o.data.materials.append(borda)
+    for j in range(ny):
+        for i in range(nx):
+            if min(i, nx - 1 - i) < 7 or min(j, ny - 1 - j) < 6:
+                o.data.polygons[j * nx + i].material_index = 1
+    C = np.array(V, dtype=np.float32)
+    X, Y = C[:, 0].copy(), C[:, 1].copy()
+    fundo = C[:, 2].copy()
+    h = np.array([alt(x, y) for x, y, z in V], dtype=np.float32)
+    ruido_ = np.array([nz(x * 12, y * 12, .9, 4)
+                       for x, y, z in V], dtype=np.float32)
+    margem = np.minimum((.60 - np.abs(X + .91)) / .115,
+                        (.3075 - np.abs(Y + .9475)) / .085)
+    margem = np.clip(margem + ruido_ * .15, 0, 1)
+    crista = .061 * np.exp(-((np.abs(Y + .95) - .197) / .048) ** 2)
+    crista += .040 * np.exp(-((np.abs(X + .91) - .475) / .063) ** 2)
+    sulco = .031 * (np.exp(-((Y + .86) / .045) ** 2) +
+                    np.exp(-((Y + 1.04) / .045) ** 2))
+    topo_ = np.maximum(h + .025, .062 + .016 * ruido_)
+    topo_ += crista - sulco + .012 * ruido_
+    zonas = []
+    for a, x, y in golpes:
+        zonas.append((a, np.clip((.39 - np.abs(X - x)) / .15, 0, 1)))
+
+    def _abre_v3baia1(q):
+        andamento = np.zeros_like(X)
+        for a, zona in zonas:
+            andamento = np.maximum(andamento, zona * vai(q, a - 3, a + 16))
+        C[:, 2] = fundo + (topo_ - fundo) * andamento * margem
+        o.data.vertices.foreach_set('co', C.ravel())
+        o.data.update()
+
+    cada(_abre_v3baia1)
+    g = random.Random(914)
+    for a, x, y in golpes:
+        for i in range(13):
+            raio = g.uniform(.013, .036)
+            c = malha_('torrao', *_bola(raio, 7, g), terra)
+            X = x + g.uniform(-.125, .125)
+            Y = y + g.uniform(-.045, .045)
+            lado = -1 if i % 2 else 1
+            A = Vector((X, Y, max(.04, alt(X, Y) + .025)))
+            B = Vector((X + g.uniform(-.10, .10),
+                        -.95 + lado * g.uniform(.17, .245), .115 + raio * .4))
+            inicio = a + g.randint(0, 6)
+            voo = g.randint(12, 23)
+            cima = g.uniform(.055, .145)
+            giro = g.uniform(-3.5, 3.5)
+            c.scale = (1, .76, .68)
+
+            def _terra_v3baia1(q, c=c, A=A, B=B, inicio=inicio,
+                               voo=voo, cima=cima, giro=giro):
+                u = s01((q - inicio) / voo)
+                c.hide_render = q < inicio
+                c.location = A.lerp(B, u) + Vector((0, 0, 4 * cima * u * (1 - u)))
+                c.rotation_euler = (u * giro, u * giro * .42, u * giro * .8)
+
+            cada(_terra_v3baia1)
+    return o
+
+
+def _forja_v3baia1(x, y, r, giro, a, b):
+    antes = set(bpy.data.objects)
+    abrigo(x, y, r, giro, 'pedra', False)
+    pecas = [o for o in set(bpy.data.objects) - antes
+             if o.type == 'MESH' and not o.parent]
+    pecas.sort(key=lambda o: (o.location.z, o.location.x, o.name))
+    pedras = [o for o in pecas if not o.name.startswith('casa')]
+    montagem = []
+    for i, o in enumerate(pedras):
+        u = i / max(1, len(pedras) - 1)
+        inicio = a + round((b - a - 23) * u)
+        pos = o.location.copy()
+        delta = Vector((pos.x - x, pos.y - y, 0))
+        if delta.length > .001:
+            delta.normalize()
+        origem = pos + delta * (.19 + .035 * (i % 4))
+        origem.z = alt(origem.x, origem.y) + .025
+        montagem.append((o, origem, pos, o.scale.copy(),
+                         o.rotation_euler.copy(), inicio))
+    cascas = [(o, o.scale.copy()) for o in pecas if o.name.startswith('casa')]
+
+    def _constroi_v3baia1(q):
+        for o, origem, destino, escala, giro_, inicio in montagem:
+            u = vai(q, inicio, inicio + 23)
+            o.hide_render = q < inicio
+            o.scale = escala * (.68 + .32 * vai(q, inicio, inicio + 7))
+            o.location = origem.lerp(destino, u) + Vector(
+                (0, 0, .125 * math.sin(math.pi * u)))
+            o.rotation_euler = (giro_.x + .24 * (1 - u),
+                                giro_.y, giro_.z + .31 * (1 - u))
+        for o, escala in cascas:
+            u = vai(q, a + 15, b)
+            o.hide_render = u < .01
+            o.scale = (escala.x, escala.y, escala.z * max(.001, u))
+
+    cada(_constroi_v3baia1)
+
+
+def _plateia_v3baia1(pontos, esc=.48):
+    antes = set(bpy.data.objects)
+    multidao('polvo', pontos, esc=esc, palido=.9)
+    for o in set(bpy.data.objects) - antes:
+        if o.instance_type == 'COLLECTION' and o.name.startswith('figura'):
+            x, y = o.location.x, o.location.y
+            r = .29 * esc
+            apoio = max(alt(x + r * math.cos(i * math.pi / 4),
+                            y + r * math.sin(i * math.pi / 4))
+                        for i in range(8))
+            o.location.z = max(alt(x, y), apoio - .012) + .009
+
+
+def p_05a():
+    lugar('baia', 'turvo',
+          furos=[(-1.12, -.12, .48, .21), (.12, .18, .44, .2),
+                 (1.32, .49, .5, .22)],
+          valas=[(-1.12, -.12, .12, .18, .135, .13),
+                 (.12, .18, 1.32, .49, .135, .13)],
+          livre=lambda x, y: abs(x) > 3.5 or y > 2.65 or y < -3.4,
+          pedras=38, sem=19)
+
+    _agua_v3baia1([(-1.12, -.12, .49), (.12, .18, .45), (1.32, .49, .51)],
+                  [(-1.12, -.12, .12, .18, .154),
+                   (.12, .18, 1.32, .49, .154)], turva=True)
+
+    for x, y, t, g in ((-2.20, .62, .43, .8), (-1.86, 1.37, .64, 2.9),
+                       (-.97, 1.91, .32, 1.6), (.12, 2.12, .45, .1),
+                       (1.12, 2.17, .57, 2.5), (2.31, 1.55, .39, 3.2),
+                       (2.58, .91, .23, .4), (-2.07, -.71, .17, 2.3)):
+        pedra(x, y, t, g, afunda=.37, achata=.78)
+
+    px, py = _margem_v3baia1(-1.12, -.12, .48, -.045, .050)
+    rx, ry = _margem_v3baia1(.12, .18, .44, -.035, .064)
+    sx, sy = _margem_v3baia1(1.32, .49, .50, .055, .060)
+
+    p = polvo(px, py, 289, .79, anel=True, passo=76, alto=.088, rota=[
+        (1, px, py, 289), (43, px, py, 264), (82, px, py, 278),
+        (111, px, py, 310), (151, px, py, 337),
+        (202, px, py, 317), (253, px, py, 294),
+        (298, px, py, 322), (351, px, py, 347),
+        (412, px, py, 328), (467, px, py, 350),
+        (524, px, py, 314), (576, px, py, 333), (D, px, py, 345)
+    ])
+    r = polvo(rx, ry, 248, .73, palido=.32, passo=94, alto=.073, rota=[
+        (1, rx, ry, 248), (35, rx, ry, 269), (70, rx, ry, 242),
+        (104, rx, ry, 219), (147, rx, ry, 253),
+        (191, rx, ry, 234), (237, rx, ry, 208),
+        (281, rx, ry, 241), (320, rx, ry, 270),
+        (369, rx, ry, 303), (404, rx, ry, 326),
+        (454, rx, ry, 303), (505, rx, ry, 325),
+        (557, rx, ry, 289), (D, rx, ry, 313)
+    ])
+    s = polvo(sx, sy, 258, .81, palido=.65, passo=102, alto=.065, rota=[
+        (1, sx, sy, 258), (56, sx, sy, 275), (106, sx, sy, 245),
+        (158, sx, sy, 267), (209, sx, sy, 238),
+        (268, sx, sy, 255), (309, sx, sy, 231),
+        (346, sx, sy, 209), (382, sx, sy, 242),
+        (424, sx, sy, 261), (464, sx, sy, 234),
+        (508, sx, sy, 264), (546, sx, sy, 244),
+        (584, sx, sy, 216), (D, sx, sy, 236)
+    ])
+
+    estado(r, 'doente', 1, D + 90, .77)
+    estado(s, 'doente', 1, D + 90, .91)
+    estado(r, 'caido', 70, 198, .72)
+    estado(p, 'medo', 89, 278, .58)
+    estado(s, 'caido', 363, 542, .86)
+    estado(r, 'medo', 390, 502, .43)
+
+    for z in (p, r, s):
+        _gola_v3baia1(z)
+
+    p.vida, r.vida, s.vida = 1.12, .78, .64
+    r.frio, s.frio = .39, .55
+    cada(lambda q: setattr(s, 'frio', .55 - .31 * vai(q, 510, 602)))
+
+    tomba(r, [(1, 3), (38, 7), (62, 4), (76, 26), (96, 31),
+              (132, 23), (165, 28), (213, 12), (258, 17),
+              (302, 8), (361, 12), (402, 19), (443, 12),
+              (498, 17), (555, 10), (D, 13)])
+    tomba(s, [(1, -4), (60, -8), (112, -5), (178, -10),
+              (247, -5), (301, -9), (343, -4), (368, -28),
+              (389, -34), (428, -26), (466, -31), (507, -26),
+              (547, -17), (584, -11), (D, -13)])
+    tomba(p, [(1, 0), (88, 0), (109, -9), (148, -3),
+              (198, 5), (241, 1), (289, -5), (337, 1),
+              (399, -6), (458, 0), (511, 4), (567, 0), (D, 2)])
+
+    def _agua_ponta_v3baia1(x, y, h=.012):
+        return Vector((x, y, max(alt(x, y) + .012, -.021 + h)))
+
+    braco(r, 0, lambda q: _agua_ponta_v3baia1(
+        -.09 - .105 * vai(q, 58, 87), .135,
+        .024 + .115 * (vai(q, 12, 48) - vai(q, 55, 79))),
+        1, 116, sobra=.24)
+
+    braco(p, 7, lambda q: _agua_ponta_v3baia1(
+        mix(-.96, -.675, vai(q, 138, 211)),
+        mix(-.164, -.015, vai(q, 138, 211)),
+        .016 + .081 * (vai(q, 94, 140) - vai(q, 150, 188))
+        + .118 * (vai(q, 235, 258) - vai(q, 265, 296))),
+        77, 267, sobra=.21)
+
+    braco(r, 1, lambda q: _agua_ponta_v3baia1(
+        mix(-.175, -.343, vai(q, 174, 229)),
+        mix(.118, .063, vai(q, 174, 229)),
+        .018 + .075 * (vai(q, 158, 192) - vai(q, 206, 235))
+        + .078 * (vai(q, 257, 283) - vai(q, 288, 320))),
+        130, 289, sobra=.21)
+
+    braco(r, 7, lambda q: _agua_ponta_v3baia1(
+        .38 + .17 * vai(q, 286, 344), .278,
+        .015 + .084 * (vai(q, 280, 313) - vai(q, 320, 353))),
+        245, 377, sobra=.24)
+
+    braco(s, 0, lambda q: _agua_ponta_v3baia1(
+        1.155 - .192 * vai(q, 314, 371),
+        .455 - .035 * vai(q, 322, 374),
+        .017 + .129 * (vai(q, 291, 334) - vai(q, 346, 369))),
+        255, 417, sobra=.23)
+
+    braco(s, 7, lambda q: _agua_ponta_v3baia1(
+        1.58 - .12 * vai(q, 477, 557),
+        .435 + .065 * vai(q, 471, 557),
+        .015 + .064 * (vai(q, 506, 545) - vai(q, 554, 600))),
+        405, 575, sobra=.28)
+
+    braco(p, 6, lambda q: _agua_ponta_v3baia1(
+        -.762 + .07 * vai(q, 443, 504), .047,
+        .012 + .104 * (vai(q, 412, 459) - vai(q, 478, 531))),
+        366, 518, sobra=.25)
+
+    p.olhe = [(1, (-1.13, -.23, .07)), (48, (-.99, -.15, .055)),
+              (94, r), (139, (-.78, -.035, .05)),
+              (186, (-.56, .015, .045)), (229, r),
+              (262, (-.72, -.035, .09)), (306, r), (354, s),
+              (403, r), (452, s), (496, (1.37, sy, 1.8)),
+              (548, s), (594, r)]
+    r.olhe = [(1, (-.09, .135, .08)), (47, p),
+              (75, (.04, .13, .04)), (122, p),
+              (171, (-.33, .067, .04)), (213, (-.53, .02, .04)),
+              (251, p), (296, (.43, .28, .04)), (341, s),
+              (390, s), (439, (.66, .315, .04)),
+              (488, (1.37, sy, 1.7)), (536, s), (588, p)]
+    s.olhe = [(1, (1.31, .42, .053)), (55, r),
+              (105, (1.49, .43, .06)), (159, r),
+              (213, (.88, .36, .05)), (271, r),
+              (311, (1.055, .418, .05)), (350, (.94, .38, .045)),
+              (389, (1.27, .44, .045)), (435, r),
+              (476, (sx, sy, 1.95)), (526, (sx, sy, 1.27)),
+              (562, r), (601, (1.43, .46, .06))]
+
+    p.susto = [94, 257, 405]
+    r.susto = [65, 233, 389]
+    s.susto = [116, 347]
+    p.sacode = [130, 283, 438, 565]
+    r.sacode = [42, 151, 278, 416, 546]
+    s.sacode = [82, 190, 324, 448, 575]
+    facho('claude', s, 465, D + 90, forte=1.23, raio=.53)
+
+    cena(1, 154, (.075, .245, .14, 1.12), 'aberto',
+         mundo=_contraluz_baia1(276, 291), altura=3.65,
+         lente=50, deriva=-8, aproxima=.105, desloc=0, f=7.1)
+    cena(155, 307, (-.505, .015, .067, .86), 'busto',
+         mundo=276, altura=2.15, lente=82, deriva=7,
+         aproxima=.075, desloc=0, f=8)
+    cena(308, 462, (sx, sy - .115, .205, .725), 'inteiro',
+         mundo=292, altura=1.47, lente=78, deriva=-9,
+         aproxima=.065, desloc=0, f=6.3)
+    cena(463, D, (.14, .29, .215, 1.05), 'aberto',
+         mundo=_contraluz_baia1(245, 258), altura=2.02,
+         lente=58, deriva=9, aproxima=-.105, desloc=0, f=7.1)
+
+
+def p_08d():
+    lugar('praia', 'cinza',
+          livre=lambda x, y: abs(x) > 6.8 or y < -5.9,
+          pedras=16, sem=31, sobe=(4.3, .80, 11.5))
+    vulcao()
+    _poeira_v3baia1()
+
+    fila = []
+    for i in range(8):
+        y0 = .41 + (7 - i) * 1.245
+        x0 = -.49 + .071 * y0
+        passos = []
+        for q in list(range(1, D, 57)) + [D]:
+            d = .35 * (q - 1) / FPS
+            Y = y0 + d * .9975
+            X = x0 + d * .071 + .034 * math.sin(.66 * Y + .31 * i)
+            G = 86 + 2.4 * math.cos(.66 * Y + .31 * i)
+            passos.append((q, X, Y, G))
+        escala = .81 if i == 0 else .705 + .027 * (i % 3)
+        z = polvo(esc=escala, palido=.9, passo=63 + 4 * (i % 4),
+                  alto=.102 + .008 * (i % 3), rota=passos)
+        z.vida = .96 + .055 * (i % 3)
+        z.olhe = []
+        for q in range(1 + i * 2, D, 68):
+            y = y0 + .35 * (q - 1) / FPS
+            z.olhe.append((q, (-.49 + .071 * (y + .91),
+                               y + .91, .07 + .075 * (q % 3))))
+        z.sacode = [54 + 7 * i, 196 + 9 * i, 374 + 6 * i, 506 + 5 * i]
+        z.frio = .09 + .018 * (i % 3)
+        if i >= 2:
+            estado(z, 'fome', 74 + 19 * i, D + 90, .25 + .038 * i)
+        fila.append(z)
+
+    professor = polvo(esc=.77, palido=.9, passo=67, alto=.105, rota=[
+        (1, -.53, -.94, 83), (53, -.492, -.641, 83),
+        (105, -.447, -.341, 81), (158, -.401, -.038, 81),
+        (182, -.401, -.038, 29), (207, -.401, -.038, 337),
+        (245, -.401, -.038, 323), (278, -.401, -.038, 343),
+        (303, -.401, -.038, 26), (327, -.401, -.038, 85),
+        (386, -.372, .304, 85), (444, -.342, .641, 85),
+        (506, -.306, 1.001, 84), (D, -.258, 1.452, 84)
+    ])
+    aluno = polvo(esc=.70, palido=.9, passo=77, alto=.087, rota=[
+        (1, .175, -1.568, 76), (59, .258, -1.242, 76),
+        (116, .338, -.920, 76), (171, .415, -.609, 76),
+        (222, .483, -.320, 76), (244, .505, -.201, 81),
+        (266, .505, -.201, 139), (293, .505, -.201, 185),
+        (322, .505, -.201, 152), (345, .505, -.201, 128),
+        (371, .413, -.081, 128), (389, .383, -.041, 128),
+        (412, .383, -.041, 124), (434, .383, -.041, 116),
+        (486, .251, .230, 116), (540, .119, .515, 114),
+        (D, .025, .751, 109)
+    ])
+    fila.extend((professor, aluno))
+
+    professor.vida = 1.15
+    aluno.vida = .83
+    professor.frio, aluno.frio = .13, .23
+    estado(professor, 'fome', 282, D + 90, .37)
+    estado(aluno, 'fome', 1, D + 90, .69)
+    estado(aluno, 'caido', 377, 440, .86)
+
+    def _passo_v3baia1(z, q, frente, lado, altura):
+        x, y, g, *h = z.onde(q)
+        X = x + frente * math.cos(g) - lado * math.sin(g)
+        Y = y + frente * math.sin(g) + lado * math.cos(g)
+        return _ponto_baia(X, Y, altura)
+
+    braco(professor, 7, lambda q: _passo_v3baia1(
+        professor, q, .37, -.16,
+        .025 + .15 * (vai(q, 18, 55) - vai(q, 68, 106))),
+        1, 90, sobra=.24)
+    braco(aluno, 7, lambda q: _passo_v3baia1(
+        aluno, q, .33, .15,
+        .022 + .118 * (vai(q, 42, 79) - vai(q, 92, 129))),
+        19, 112, sobra=.25)
+
+    _risco_baia1(professor, 0, .018, -.332, .187, 1.68,
+                 202, 282, 290, giro=137)
+
+    braco(aluno, 0, lambda q: _ponto_baia(
+        .246 + .044 * math.cos(5.9 * vai(q, 247, 305)),
+        -.332 + .064 * math.sin(5.9 * vai(q, 247, 305)),
+        .017 + .072 * (1 - vai(q, 235, 263))
+        + .078 * vai(q, 304, 325)),
+        193, 307, sobra=.23)
+
+    braco(aluno, 6, lambda q: _passo_v3baia1(
+        aluno, q, .30, -.155,
+        .018 + .077 * (vai(q, 326, 353) - vai(q, 364, 384))),
+        303, 393, sobra=.24)
+
+    tomba(professor, [(1, 0), (51, -4), (87, 3), (130, 0),
+                      (176, 4), (215, 9), (251, 5), (284, 9),
+                      (312, 0), (369, -4), (401, 5), (434, 0),
+                      (497, -4), (550, 3), (D, 0)])
+    tomba(aluno, [(1, 0), (58, -4), (107, 3), (162, -6),
+                  (215, 2), (256, -8), (285, -4), (324, 2),
+                  (353, 5), (368, 1), (383, 27), (394, 36),
+                  (412, 30), (431, 18), (458, 5), (488, 0),
+                  (525, -5), (557, 3), (D, 0)])
+
+    professor.olhe = [
+        (1, fila[7]), (45, (-.26, .36, .15)), (88, aluno),
+        (137, (.018, -.332, .04)), (176, aluno),
+        (202, (.018, -.332, .025)), (243, (.12, -.386, .022)),
+        (280, aluno), (307, fila[7]), (350, (-.31, 1.36, .13)),
+        (402, aluno), (438, fila[7]), (497, (-.22, 2.31, .16)),
+        (549, fila[7])
+    ]
+    aluno.olhe = [
+        (1, professor), (66, (-.31, -.251, .12)), (106, professor),
+        (162, (.018, -.332, .03)), (207, professor),
+        (228, (.018, -.332, .026)), (266, (.102, -.376, .018)),
+        (298, professor), (337, (-.37, .61, .05)),
+        (375, (.287, .025, .015)), (406, professor),
+        (449, (-.24, .92, .13)), (494, professor),
+        (548, (-.22, 1.68, .15)), (578, professor)
+    ]
+    professor.sacode = [46, 127, 183, 284, 402, 485, 552]
+    aluno.sacode = [70, 151, 213, 308, 449, 526]
+    professor.susto = [401]
+    aluno.susto = [225, 373]
+
+    luz((1, .84, .64), 1.25, -1.85, 3.4, 92, 3.8, (0, .42, .2))
+
+    cena(1, 155, (-.25, 1.85, .24, 1.62), 'aberto',
+         mundo=310, altura=2.32, lente=39, deriva=-6,
+         aproxima=.095, desloc=0, f=8)
+    cena(156, 315, (.02, -.232, .145, 1.62), 'busto',
+         mundo=_contraluz_baia1(268, 283), altura=1.62,
+         lente=73, deriva=8, aproxima=.075, desloc=0, f=7.1)
+    cena(316, D, (-.085, 1.36, .22, 1.49), 'inteiro',
+         mundo=282, altura=1.03, lente=36, deriva=-7,
+         aproxima=-.19, desloc=0, f=8)
+
+
+def p_09g():
+    lugar('baia', furos=[(.84, 1.4, .58, .23), (2.18, -.69, .56, .22)],
+          valas=[(-1.21, -.86, -.62, -.86, .062, .058),
+                 (-1.21, -1.04, -.62, -1.04, .062, .058)],
+          livre=lambda x, y: abs(x) > 5.4 or y > 4.5 or y < -4.6,
+          pedras=30, sem=23)
+    vulcao()
+    _agua_v3baia1([(.84, 1.4, .59), (2.18, -.69, .57)], nivel=-.024)
+
+    abrigo(-1.22, 1.66, .72, 275, 'pedra', False)
+    braseiro = fogo(-1.33, .32, .405, forca=37)
+    braseiro['k'] = lambda q: (
+        .77 + .38 * (vai(q, 121, 198) - vai(q, 253, 322))
+        + .085 * math.sin(.081 * q)
+    )
+
+    _forja_v3baia1(2.43, 1.83, .72, 252, 536, 658)
+    antes = set(bpy.data.objects)
+    copia = fogo(2.17, .78, .405, forca=38)
+    lenha = sorted((o for o in set(bpy.data.objects) - antes
+                    if o.name.startswith('lenha')), key=lambda o: o.name)
+    for i, o in enumerate(lenha):
+        fim = o.location.copy()
+        inicio = 556 + 8 * i
+        origem = Vector((fim.x + (.25 if i % 2 else -.25),
+                         fim.y - .18, fim.z + .018))
+
+        def _lenha_v3baia1(q, o=o, fim=fim, inicio=inicio, origem=origem):
+            u = vai(q, inicio, inicio + 22)
+            o.hide_render = q < inicio
+            o.location = origem.lerp(fim, u) + Vector(
+                (0, 0, .074 * math.sin(math.pi * u)))
+
+        cada(_lenha_v3baia1)
+    copia['k'] = lambda q: vai(q, 605, 654) * (
+        .94 + .12 * math.sin(q * .093))
+
+    z = pinguim(esc=1.20, penas_=False, rota=[
+        (1, -.272, 1.191, 262), (56, -.327, .800, 262),
+        (116, -.387, .373, 262), (128, -.399, .289, 262),
+        (159, -.399, .289, 251), (198, -.399, .289, 242),
+        (231, -.399, .289, 250), (251, -.399, .289, 269),
+        (289, -.404, .016, 269), (329, -.409, -.272, 269),
+        (352, -.409, -.272, 249), (377, -.409, -.272, 258),
+        (406, -.409, -.272, 274), (442, -.409, -.272, 294),
+        (489, -.409, -.272, 325), (536, -.409, -.272, 305),
+        (581, -.409, -.272, 276), (627, -.409, -.272, 302),
+        (672, -.409, -.272, 329), (D, -.409, -.272, 335)
+    ])
+    garra(z)
+    z.fecha = lambda q: .84 + .14 * (
+        vai(q, 119, 165) - vai(q, 432, 505))
+    z.vida = .87
+    _inclina_baia1(z, [
+        (19, 47, 77, 7), (115, 156, 184, 16),
+        (185, 224, 254, 22), (278, 306, 323, 9),
+        (324, 344, 358, 27), (358, 374, 388, 29),
+        (388, 405, 429, 25), (455, 488, 524, 11),
+        (546, 580, 614, 14), (631, 665, 696, 8)
+    ])
+
+    golpes = [(344, -1.245, -.866), (374, -.939, -1.035),
+              (405, -.624, -.878)]
+    _canteiro_v3baia1(golpes)
+
+    def _fio_v3baia1(q):
+        x, y, g, *h = z.onde(q)
+        transporte = _ponto_baia(x - .832, y - .251,
+                                 .401 + .032 * math.sin(q * .103))
+        fogo_ = _ponto_baia(-1.33, .32, .145 +
+                             .032 * math.sin(q * .074))
+        quente = vai(q, 120, 177) - vai(q, 239, 273)
+        ponta = transporte.lerp(fogo_, quente)
+        if q < 282:
+            return ponta
+        chaves = [
+            (282, transporte),
+            (305, _ponto_baia(-1.275, -.651, .385)),
+            (325, _ponto_baia(-1.245, -.822, .392)),
+            (344, Vector((-1.245, -.866, .056))),
+            (351, Vector((-1.245, -.792, .081))),
+            (359, _ponto_baia(-1.109, -.892, .363)),
+            (374, Vector((-.939, -1.035, .054))),
+            (381, Vector((-.939, -.952, .086))),
+            (390, _ponto_baia(-.793, -.892, .351)),
+            (405, Vector((-.624, -.878, .057))),
+            (413, Vector((-.624, -.798, .092))),
+            (433, _ponto_baia(-.876, -.643, .256)),
+            (463, _ponto_baia(-1.212, -.525, .051)),
+            (516, _ponto_baia(-1.225, -.518, .035)),
+            (574, _ponto_baia(-1.204, -.537, .043)),
+            (634, _ponto_baia(-1.222, -.526, .034)),
+            (D, _ponto_baia(-1.225, -.520, .032))
+        ]
+        for (a, A), (b, B) in zip(chaves, chaves[1:]):
+            if q <= b:
+                return A.lerp(B, vai(q, a, b))
+        return chaves[-1][1]
+
+    _enxada_v3baia1(z, _fio_v3baia1)
+
+    p = polvo(esc=.80, palido=.9, anel=True, passo=73, alto=.095, rota=[
+        (1, .61, .08, 157), (64, .61, .08, 174),
+        (127, .61, .08, 192), (181, .61, .08, 171),
+        (233, .61, .08, 187), (292, .61, .08, 208),
+        (348, .61, .08, 223), (395, .61, .08, 209),
+        (432, .61, .08, 231), (465, .61, .08, 193),
+        (493, .61, .08, 133), (519, .61, .08, 54),
+        (536, .61, .08, 26), (591, .899, .221, 26),
+        (646, 1.187, .362, 26), (D, 1.475, .503, 26)
+    ])
+    r = polvo(esc=.69, palido=.9, passo=78, alto=.088, rota=[
+        (1, 1.12, 2.02, 228), (63, 1.12, 2.02, 246),
+        (119, 1.12, 2.02, 224), (178, 1.12, 2.02, 242),
+        (237, 1.12, 2.02, 221), (291, 1.12, 2.02, 239),
+        (352, 1.12, 2.02, 252), (407, 1.12, 2.02, 230),
+        (450, 1.12, 2.02, 251), (484, 1.12, 2.02, 268),
+        (523, 1.12, 2.02, 295), (551, 1.12, 2.02, 309),
+        (599, 1.298, 1.804, 309), (635, 1.298, 1.804, 338),
+        (671, 1.298, 1.804, 317), (D, 1.298, 1.804, 302)
+    ])
+    s = polvo(esc=.63, palido=.9, passo=68, alto=.086, rota=[
+        (1, 2.81, -.05, 171), (65, 2.81, -.05, 188),
+        (131, 2.81, -.05, 164), (195, 2.81, -.05, 182),
+        (255, 2.81, -.05, 171), (318, 2.81, -.05, 196),
+        (374, 2.81, -.05, 211), (427, 2.81, -.05, 186),
+        (467, 2.81, -.05, 167), (508, 2.81, -.05, 144),
+        (548, 2.81, -.05, 111), (579, 2.745, .119, 111),
+        (616, 2.668, .321, 111), (651, 2.668, .321, 139),
+        (D, 2.668, .321, 156)
+    ])
+
+    braco(p, 0, lambda q: _ponto_baia(
+        .253 - .125 * vai(q, 365, 412),
+        -.129 - .126 * vai(q, 377, 422),
+        .022 + .154 * (vai(q, 356, 395) - vai(q, 403, 428))),
+        323, 438, sobra=.24)
+
+    braco(p, 7, lambda q: _ponto_baia(
+        1.116 + .646 * vai(q, 548, 665),
+        .321 + .336 * vai(q, 550, 665),
+        .028 + .118 * (vai(q, 542, 585) - vai(q, 608, 646))),
+        508, 659, sobra=.23)
+
+    braco(r, 0, lambda q: _ponto_baia(
+        .90 - .08 * vai(q, 385, 450), 1.69,
+        .029 + .118 * (vai(q, 390, 427) - vai(q, 440, 478))),
+        348, 465, sobra=.25)
+
+    braco(r, 7, lambda q: _ponto_baia(
+        1.545 + .215 * vai(q, 548, 603), 1.626,
+        .065 + .252 * vai(q, 561, 630)
+        + .037 * math.sin(q * .107)),
+        505, 648, sobra=.23)
+
+    braco(s, 0, lambda q: _ponto_baia(
+        2.554 - .172 * vai(q, 553, 608),
+        .271 + .242 * vai(q, 548, 604),
+        .025 + .093 * (vai(q, 536, 568) - vai(q, 585, 611))),
+        506, 611, sobra=.24)
+
+    tomba(p, [(1, 0), (79, -3), (146, 2), (206, -5), (273, 1),
+              (327, 5), (361, 9), (392, 4), (420, 12), (449, 3),
+              (482, -4), (512, 0), (572, 5), (627, -3), (D, 2)])
+    tomba(r, [(1, 0), (94, 3), (167, -4), (228, 0), (309, 3),
+              (382, 0), (446, 9), (474, 2), (530, 0), (589, 6),
+              (646, 2), (D, 0)])
+    tomba(s, [(1, 2), (85, -2), (165, 3), (241, 0), (310, -3),
+              (388, 1), (464, 8), (498, 1), (558, -3),
+              (612, 6), (665, -2), (D, 1)])
+
+    z.olhe = [
+        (1, (-1.33, .32, .19)), (55, (-1.13, .44, .35)),
+        (108, (-1.33, .32, .24)), (154, (-1.33, .32, .12)),
+        (206, (-1.31, .31, .145)), (249, (-1.21, -.86, .025)),
+        (299, (-1.245, -.866, .06)), (343, (-1.245, -.866, .02)),
+        (368, (-.939, -1.035, .03)), (398, (-.624, -.878, .03)),
+        (434, p), (481, p), (528, r),
+        (573, (-.91, -.94, .05)), (621, (2.17, .78, .16)),
+        (664, p), (694, (2.17, .78, .31))
+    ]
+    p.olhe = [
+        (1, z), (53, (-1.22, .39, .38)), (108, z),
+        (156, (-1.33, .32, .22)), (204, (-1.33, .32, .13)),
+        (253, z), (295, (-1.245, -.866, .09)),
+        (345, (-1.245, -.866, .03)), (377, (-.939, -1.035, .04)),
+        (405, (-.624, -.878, .04)), (431, z),
+        (457, r), (479, (.61, .08, 2.05)),
+        (510, s), (541, (2.43, 1.83, .31)),
+        (586, r), (625, (2.17, .78, .11)),
+        (662, s), (692, (2.17, .78, .31))
+    ]
+    r.olhe = [
+        (1, z), (72, p), (127, z), (187, (-1.33, .32, .21)),
+        (245, z), (302, (-1.22, -.86, .065)),
+        (365, p), (413, (-.624, -.878, .04)),
+        (451, p), (486, (1.12, 2.02, 2.2)),
+        (520, (2.43, 1.83, .22)), (562, p),
+        (598, (1.76, 1.63, .19)), (637, (2.43, 1.83, .47)),
+        (678, (2.17, .78, .26))
+    ]
+    s.olhe = [
+        (1, p), (63, z), (117, p), (178, (-1.33, .32, .17)),
+        (237, z), (297, p), (354, (-1.22, -.86, .04)),
+        (409, z), (447, p), (475, r),
+        (505, (2.81, -.05, 2.12)), (544, (2.17, .78, .07)),
+        (581, (2.38, .51, .06)), (619, p),
+        (653, (2.17, .78, .25)), (686, r)
+    ]
+
+    z.sacode = [79, 268, 443, 602]
+    p.susto = [213, 364, 425]
+    r.susto = [236, 449]
+    s.susto = [257, 468]
+    p.sacode = [118, 277, 398]
+    r.sacode = [143, 304, 421]
+    s.sacode = [166, 328, 443]
+
+    converte(p, 'claude', 'gemini', 468)
+    converte(r, 'claude', 'gemini', 491)
+    converte(s, 'claude', 'gemini', 514)
+
+    _plateia_v3baia1([
+        (-4.82, 3.58, 321), (-4.08, 3.91, 311),
+        (-3.34, 3.63, 305), (-2.59, 3.94, 295),
+        (-1.84, 3.68, 281), (-1.09, 3.91, 271),
+        (-.32, 3.72, 277), (.45, 4.05, 281),
+        (1.25, 3.77, 262), (2.07, 4.03, 248),
+        (2.93, 3.74, 237), (3.76, 3.97, 226)
+    ], esc=.51)
+
+    cena(1, 208, (-.875, .463, .535, 1.29), 'inteiro',
+         mundo=_contraluz_baia1(231, 249), altura=1.12,
+         lente=64, deriva=9, aproxima=.135, desloc=0, f=6.3)
+    cena(209, 401, (-1.02, -.345, .235, 2.10), 'busto',
+         mundo=257, altura=1.23, lente=72,
+         deriva=10, aproxima=.075, desloc=0, f=8)
+    cena(402, 551, p, 'olhos',
+         mundo=226, altura=1.18, lente=89, deriva=8,
+         aproxima=-.16, desloc=.055, f=6.3)
+    cena(552, D, (1.985, .865, .345, 1.055), 'aberto',
+         mundo=_contraluz_baia1(259, 281), altura=1.87,
+         lente=52, deriva=-9, aproxima=.085, desloc=0, f=7.1)
+
+
+def p_12h():
+    lugar('baia', furos=[(-.77, -.59, .43, .19)],
+          livre=lambda x, y: abs(x) > 5.1 or y > 4.15 or y < -4.1,
+          pedras=28, sem=41)
+    _agua_v3baia1([(-.77, -.59, .445)], nivel=-.019)
+
+    for x, y, t, g in ((-1.79, .39, .29, 1.4),
+                       (-2.09, 1.04, .39, .7),
+                       (-1.42, 1.58, .25, 2.6),
+                       (.15, 1.94, .22, .2),
+                       (2.57, 1.72, .32, 2.1)):
+        pedra(x, y, t, g, afunda=.40, achata=.72)
+
+    px, py = _margem_v3baia1(-.77, -.59, .43, -.115, .047, -.019)
+    p = polvo(esc=.77, palido=.9, anel=True, passo=89, alto=.066, rota=[
+        (1, px, py, 12), (31, px, py, 23),
+        (60, px, py, 10), (82, px, py, 28),
+        (106, px, py, 15), (141, px, py, 30),
+        (183, px, py, 18), (219, px, py, 33),
+        (D, px, py, 25)
+    ])
+    p.vida = .67
+
+    z = pinguim(esc=1.2, penas_=False, rota=[
+        (1, .34, .09, 202), (19, .34, .09, 195),
+        (43, .34, .09, 203), (61, .34, .09, 209),
+        (78, .34, .09, 252), (94, .34, .09, 311),
+        (109, .34, .09, 363), (121, .34, .09, 393),
+        (161, .582, .247, 393), (205, .848, .420, 393),
+        (D, 1.120, .597, 393)
+    ])
+    garra(z)
+    z.vida = .80
+    z.fecha = lambda q: .32 + .34 * (vai(q, 17, 41) - vai(q, 48, 74))
+    _inclina_baia1(z, [(4, 16, 26, 8), (22, 43, 66, 36),
+                       (80, 94, 111, 6), (149, 168, 191, 5)])
+
+    antes = getattr(z, 'livre', None)
+
+    def _agradece_v3baia1(s, q):
+        if antes:
+            antes(s, q)
+        v = vai(q, 20, 42) - vai(q, 46, 68)
+        _gira(s, 'tronco', (1, 0, 0), 11 * v)
+        _gira(s, 'peito', (1, 0, 0), 4 * v)
+        _gira(s, 'asa_1.R', (0, 0, 1), -8 * v)
+        _gira(s, 'asa_1.L', (0, 0, 1), 5 * v)
+
+    z.livre = _agradece_v3baia1
+
+    def _despedida_v3baia1(q):
+        u = vai(q, 52, 83) - vai(q, 90, 127)
+        X = px + .315 + .058 * u
+        Y = py - .106 + .044 * u
+        return Vector((X, Y, max(alt(X, Y) + .018, -.006) + .095 * u))
+
+    braco(p, 0, _despedida_v3baia1, 13, 105, sobra=.27)
+    tomba(p, [(1, 0), (36, 1), (57, 0), (75, -10),
+              (87, -8), (108, -2), (147, 1),
+              (184, -4), (216, 1), (D, 0)])
+
+    z.olhe = [(1, p), (17, (px + .18, py - .08, .13)),
+              (33, p), (55, p), (73, (.93, -.1, .35)),
+              (99, (2.34, .67, .44)), (130, (3.23, 1.81, .4)),
+              (173, None), (208, (3.36, 2.08, .36)), (239, None)]
+    p.olhe = [(1, z), (29, (.27, .055, .47)),
+              (60, z), (88, (.34, .09, .78)), (112, z),
+              (153, (.66, .295, .81)), (185, z),
+              (221, (1.26, .704, .75)), (244, z)]
+    p.sacode = [64, 193]
+    z.sacode = [115]
+
+    _plateia_v3baia1([
+        (-4.39, 2.73, 330), (-3.75, 3.12, 313),
+        (-3.04, 3.4, 303), (-2.32, 3.34, 281),
+        (-1.59, 3.53, 267), (1.65, 3.48, 255),
+        (2.34, 3.24, 240), (3.03, 3.38, 226),
+        (3.73, 3.05, 214), (4.36, 2.74, 205)
+    ], esc=.48)
+
+    cena(1, 68, z, 'busto', mundo=229, altura=1.06,
+         lente=77, deriva=-5, aproxima=.055, desloc=.065, f=6.3)
+    cena(69, 100, (px + .025, py - .075, .184, .73), 'inteiro',
+         mundo=326, altura=1.75, lente=72, deriva=5,
+         aproxima=.045, desloc=0, f=7.1)
+    cena(101, D, (.085, -.025, .33, .925), 'aberto',
+         mundo=293, altura=1.94, lente=48, deriva=-12,
+         aproxima=-.18, desloc=0, f=8)

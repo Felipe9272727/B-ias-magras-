@@ -413,248 +413,8 @@ def p_11a():
          altura=.31, lente=67, deriva=8, aproxima=-.14, desloc=0, f=6.3)
 
 
-def p_11b():
-    lugar('escarpa', 'neve', sobe=(3.6, 1.8, 5),
-          livre=lambda x, y: abs(x) > 4.2 or y < -3.2 or y > 6)
-    vulcao()
-    abrigo(-.42, 1.39, .82, 285, 'pedra', False)
-    ninho(-1.03, -.53, .31, 1)
-    movel = _grupo_escarpa2(lambda: ninho(-.41, -.53, .31, 2))
-    concha(-.075, .24, .145, 24, agua=True)
-    horta(-.35, .34, fil=1, col=2, passo=.105, alto=.105)
-    multidao('pinguim', [
-        (x + .25 * (j % 2), 2.81 + .86 * j, 245 + 16 * (i % 3))
-        for j in range(2) for i, x in enumerate((-3.15, -2.22, -1.29, -.36, .57, 1.50, 2.43))
-    ], esc=.93)
-
-    a = _ave_escarpa2(-.89, .105, 302, 1.08, rota=[
-        (1, -.89, .105, 302), (64, -.89, .105, 278),
-        (129, -.89, .105, 311), (191, -.89, .105, 333),
-        (251, -.89, .105, 300), (318, -.89, .105, 279),
-        (386, -.89, .105, 313), (453, -.89, .105, 336),
-        (521, -.89, .105, 316), (589, -.89, .105, 337),
-        (653, -.89, .105, 312), (719, -.89, .105, 335),
-        (D, -.89, .105, 320)
-    ])
-    r = [
-        (1, .065, -.53, 180), (61, .065, -.53, 211),
-        (122, .065, -.53, 163), (184, .065, -.53, 145),
-        (247, .065, -.53, 172), (310, .065, -.53, 208),
-        (369, .065, -.53, 152), (414, .065, -.53, 115),
-        (451, .065, -.53, 62), (482, .065, -.53, 0),
-        (541, .485, -.53, 0), (558, .485, -.53, 0),
-        (619, .920, -.53, 0), (649, .920, -.53, 48),
-        (686, .920, -.53, 117), (728, .920, -.53, 160),
-        (D, .920, -.53, 178)
-    ]
-    z = _ave_escarpa2(.065, -.53, 180, 1.19, faixa=True, rota=r)
-    percurso = rota(r)
-
-    def arrasta_esc20(q):
-        dx = percurso(q)[0] - .065
-        return (dx, 0, alt(-.41 + dx, -.53) - alt(-.41, -.53))
-
-    _move_escarpa2(movel, arrasta_esc20)
-    z.fecha = lambda q: .23 + .72 * vai(q, 449, 480) * (1 - vai(q, 615, 649))
-    estado(a, 'doente', 1, D + 90, forte=.95)
-    estado(a, 'medo', 452, 673, forte=.43)
-    a.frio = .60
-    a.olhe = [(1, (-1.03, -.53, .08)), (59, z), (122, (-.41, -.53, .08)),
-              (180, z), (241, (-.075, .24, .065)), (307, (-1.03, -.53, .08)),
-              (368, z), (427, (.065, -.53, 1.55)), (483, z),
-              (527, (-.15, -.53, .075)), (582, (.18, -.53, .075)),
-              (635, z), (687, (-.075, .24, .065)), (739, z), (780, (-1.03, -.53, .08))]
-    z.olhe = [(1, (-.41, -.53, .08)), (58, (-1.03, -.53, .08)),
-              (113, a), (170, (-.075, .24, .07)), (226, a),
-              (281, (-.41, -.53, .08)), (338, a), (390, (.065, -.53, 2.8)),
-              (441, (.065, -.53, 3.2)), (473, (-.41, -.53, .08)),
-              (520, (-.13, -.53, .08)), (554, a), (591, (.25, -.53, .08)),
-              (631, (.445, -.53, .08)), (677, a), (726, (-.075, .24, .07)),
-              (762, a)]
-    a.sacode = [41, 156, 286, 397, 608, 752]
-    a.susto = [204, 505, 581]
-    z.susto = [66, 423]
-    z.sacode = [144, 262, 459, 652]
-    _inclina_escarpa2(a, (.20, .025, .09, .14, .19),
-                     (.12, .20, .245, .27, .31),
-                     (.15, .37, .42, .46, .52),
-                     (.12, .58, .62, .65, .71),
-                     (.12, .74, .79, .83, .89),
-                     (.18, .90, .95, 1, 1.12))
-    _inclina_escarpa2(z, (.18, .025, .09, .14, .20),
-                     (.12, .25, .31, .37, .43),
-                     (-.095, .46, .51, .55, .59),
-                     (.29, .57, .61, .67, .70),
-                     (.25, .70, .73, .78, .82),
-                     (.10, .88, .93, .98, 1.08))
-    facho('gemini', z, 389, 689, forte=.95, raio=.56)
-    luz((.91, .95, 1), -1.7, -2.8, 2.7, 95, 3, (-.4, .1, .4))
-
-    cena(1, 190, (-.61, -.32, .26, 1.06), 'inteiro', mundo=230,
-         altura=1.95, lente=72, deriva=11, aproxima=.14, desloc=0, f=6.3)
-    cena(191, 442, z, 'olhos', mundo=213, altura=.82,
-         lente=100, deriva=-9, aproxima=.13, desloc=.10, f=4.5)
-    cena(443, 620, [a, z], 'geral', mundo=286, altura=.50,
-         lente=46, deriva=-5, aproxima=.14, desloc=.025, f=7.1)
-    cena(621, D, [a, z], 'aberto', mundo=237, altura=1.8,
-         lente=63, deriva=10, aproxima=-.15, desloc=.02, f=6.3)
 
 
-def p_11c():
-    lugar('escarpa', 'neve',
-          livre=lambda x, y: not (-4.4 < x < 4.4 and -3.5 < y < 6.5))
-    vulcao()
-    porta = abrigo(0, -1.18, 1.18, 90)
-    porta.fecha(849, 968)
-    for x in (-1.05, 0, 1.05):
-        ninho(x, 2.29, .32, 0)
-    multidao('pinguim', [
-        (s * (2.60 + .78 * i), 3.35 + .83 * j, 256 - s * 17)
-        for s in (-1, 1) for j in range(3) for i in range(2)
-    ], esc=.91)
-
-    rc = [
-        (1, -2.85, .68, 270),
-        (69, -2.46, .68, 270),
-        (137, -2.07, .68, 270),
-        (205, -1.68, .68, 270),
-        (273, -1.29, .68, 270),
-        (341, -.90, .68, 270),
-        (416, -.47, .68, 270),
-        (461, -.47, .68, 270),
-        (528, -.855, .68, 270),
-        (595, -1.24, .68, 270),
-        (662, -1.625, .68, 270),
-        (729, -2.01, .68, 270),
-        (796, -2.395, .68, 270),
-        (863, -2.78, .68, 270),
-        (930, -3.165, .68, 270),
-        (D, -3.525, .68, 270)
-    ]
-    c = caranguejo(-2.85, .68, 270, .77, clara=True, rota=rc,
-                   faz=[('larga', 401, .86), ('vira', 468, 1.05)])
-    caminho_c = rota(rc)
-    agua = _grupo_escarpa2(lambda: concha(-.43, .19, .135, 28, agua=True))
-    ervas = _grupo_escarpa2(lambda: horta(-.70, .24, fil=1, col=2, passo=.095, alto=.085))
-
-    def oferta_c_esc20(q):
-        x, y, g = caminho_c(min(q, 416))
-        k = 1 - vai(q, 398, 444)
-        dx = x + .47
-        dy = .19 * k
-        return (dx, dy, alt(-.43 + dx, .19 + dy) - alt(-.43, .19) + .14 * k)
-
-    def ervas_esc20(q):
-        x, y, g = caminho_c(min(q, 416))
-        k = 1 - vai(q, 412, 455)
-        dx = x + .47 + .13 * k
-        dy = .18 * k
-        return (dx, dy, alt(-.70 + dx, .24 + dy) - alt(-.70, .24) + .16 * k)
-
-    _move_escarpa2(agua, oferta_c_esc20)
-    _move_escarpa2(ervas, ervas_esc20)
-
-    rp = [
-        (1, 3.78, 1.12, 180),
-        (72, 3.37, 1.12, 180),
-        (143, 2.96, 1.12, 180),
-        (214, 2.55, 1.12, 180),
-        (285, 2.14, 1.12, 180),
-        (356, 1.73, 1.12, 180),
-        (427, 1.32, 1.12, 180),
-        (498, .91, 1.12, 180),
-        (542, .66, 1.12, 180),
-        (573, .66, 1.12, 270),
-        (616, .66, .87, 270),
-        (669, .66, .87, 270),
-        (705, .66, .87, 0),
-        (776, 1.07, .87, 0),
-        (847, 1.48, .87, 0),
-        (918, 1.89, .87, 0),
-        (D, 2.325, .87, 0)
-    ]
-    p = polvo(3.78, 1.12, 180, .70, palido=.9, rota=rp, passo=64, alto=.105)
-    caminho_p = rota(rp)
-
-    for i, (x, y, g, k) in enumerate((
-        (.225, .38, 15, 1), (.48, .29, 70, 0), (.735, .39, 135, 7)
-    )):
-        grupo = _grupo_escarpa2(lambda x=x, y=y, g=g: concha(x, y, .098, g))
-        inicio = 566 + 13 * i
-        fim = 623 + 13 * i
-
-        def oferta_p_esc20(q, x=x, y=y, i=i, inicio=inicio, fim=fim):
-            px, py, pg = caminho_p(min(q, 616))
-            w = 1 - vai(q, inicio, fim)
-            dx = (px - .66) + (.10 - .045 * i) * w
-            dy = (py - .87) + .22 * w
-            return (dx, dy, alt(x + dx, y + dy) - alt(x, y) + .105 * w)
-
-        _move_escarpa2(grupo, oferta_p_esc20)
-
-        def ponta_esc20(q, x=x, y=y, desloc=oferta_p_esc20):
-            dx, dy, dz = desloc(q)
-            return Vector((x + dx, y + dy, alt(x, y) + dz + .061))
-
-        braco(p, k, ponta_esc20, 481 + i * 13, 642 + i * 13)
-
-    z = _ave_escarpa2(.48, -1.18, 108, 1.13, faixa=True, rota=[
-        (1, .48, -1.18, 108), (74, .48, -1.18, 127),
-        (148, .48, -1.18, 102), (220, .48, -1.18, 120),
-        (292, .48, -1.18, 134), (364, .48, -1.18, 110),
-        (436, .48, -1.18, 128), (507, .48, -1.18, 103),
-        (579, .48, -1.18, 83), (650, .48, -1.18, 98),
-        (717, .48, -1.18, 120), (777, .48, -1.18, 138),
-        (832, .48, -1.18, 114), (891, .48, -1.18, 145),
-        (949, .48, -1.18, 174), (D, .48, -1.18, 189)
-    ], faz=[('nega', 712, 1.05)])
-    estado(z, 'doente', 1, D + 90, forte=.84)
-    z.frio = .48
-    z.olhe = [(1, (0, 2.29, .04)), (69, (-1.05, 2.29, .04)),
-              (140, (1.05, 2.29, .04)), (210, c), (281, (-.43, .19, .05)),
-              (346, c), (413, (-.43, .19, .09)), (463, c),
-              (526, p), (589, (.48, .29, .06)), (652, p),
-              (704, (-.43, .19, .07)), (760, (.48, .29, .06)),
-              (816, (-1.0, .02, .32)), (865, (-.80, .02, .32)),
-              (911, (-.38, .02, .32)), (956, (0, -.1, .04)), (987, None)]
-    z.susto = [252, 429, 647]
-    z.sacode = [106, 327, 536, 735, 899]
-    _inclina_escarpa2(z, (.12, .03, .08, .12, .17),
-                     (.13, .20, .25, .29, .34),
-                     (.14, .36, .41, .46, .51),
-                     (.11, .54, .59, .63, .68),
-                     (.19, .68, .73, .77, .82),
-                     (.17, .83, .87, .91, .96),
-                     (.22, .95, .99, 1.03, 1.12))
-    c.olhe = [(1, (0, 0, .25)), (71, (-1.05, 2.29, .04)),
-              (138, (0, 0, .22)), (205, p), (272, (0, 0, .32)),
-              (339, (-.43, .19, .06)), (399, (0, -.5, .26)),
-              (443, (-.43, .19, .07)), (481, p), (544, (0, 0, .25)),
-              (610, p), (677, (-2.7, .3, .05)), (746, (0, 0, .28)),
-              (815, None), (884, (-3.5, .3, .05)), (952, None)]
-    c.sacode = [115, 310, 457, 697]
-    c.susto = [471]
-    p.olhe = [(1, c), (72, (0, 0, .25)), (143, (1.05, 2.29, .04)),
-              (214, c), (285, (0, 0, .22)), (356, c),
-              (427, (-.43, .19, .09)), (489, (0, -.5, .25)),
-              (550, (.48, .29, .07)), (610, (.225, .38, .06)),
-              (659, (0, -.5, .23)), (705, c), (776, (0, 0, .23)),
-              (847, (2.6, .87, .08)), (918, None), (982, (3, .9, .08))]
-    p.susto = [450, 681]
-    p.sacode = [195, 523, 733]
-    luz((.83, .91, 1), 1.45, -3.4, 2.4, 120, 2.8, (1.35, -2.1, .6))
-    luz((1, .91, .78), -.1, -.75, 1.3, 42, 1.6, (0, .5, .15))
-
-    cena(1, 173, (0, 2.29, .075, 1.18), 'aberto', mundo=287,
-         altura=2.2, lente=58, deriva=-9, aproxima=.14, desloc=0, f=7.1)
-    cena(174, 424, (-.39, .54, .185, .52), 'inteiro', mundo=285,
-         altura=.48, lente=53, deriva=-5, aproxima=.09, desloc=0, f=7.1)
-    cena(425, 644, (.37, .55, .19, .31), 'aberto', mundo=254,
-         altura=.72, lente=48, deriva=6, aproxima=.09, desloc=0, f=7.1)
-    cena(645, 818, z, 'busto', mundo=166, altura=.69,
-         lente=34, deriva=-6, aproxima=.08, desloc=.025, f=4.5)
-    cena(819, D, (.03, .27, .17, .49), 'inteiro', mundo=269,
-         altura=.47, lente=50, deriva=3, aproxima=-.08, desloc=0, f=8)
 
 
 def p_12a():
@@ -817,309 +577,10 @@ def p_12a():
          altura=1.42, lente=54, deriva=-8, aproxima=-.16, desloc=0, f=7.1)
 
 # --- redirigido na reuniao 7 (esc21)
-def p_12c():
-    lugar('escarpa', 'tarde', sobe=(3.5, 1.5, 5), pedras=24,
-          livre=lambda x, y: not (-3.3 < x < 3.3 and -2.7 < y < 3.4))
-    vulcao()
-    _forja_escarpa2(.85, 1.37, .91, 270, .485, .645)
-    fogo(1.45, -.025, .38, forca=24)
-    pedra(.13, .035, .42, 1, afunda=.28, achata=.52)
-    estrela(.13, .035, .19, z=topo(.13, .035), calor=4.2)
-
-    z = _ave_escarpa2(
-        -.43, .32, 300, 1.24, faixa=True,
-        rota=[(1, -.43, .32, 300), (370, -.43, .32, 300),
-              (414, -.43, .32, 324), (456, -.43, .32, 354),
-              (502, -.43, .32, 327), (548, -.43, .32, 304),
-              (604, -.43, .32, 316), (673, -.43, .32, 350),
-              (738, -.43, .32, 17), (812, -.43, .32, 36),
-              (873, -.43, .32, 10), (952, -.43, .32, 326)])
-    z.fecha = lambda q: .96 - .18 * _onda_escarpa2(q, .47, .54, .67, .76)
-    segura(z, ferramenta('martelo', .54), 'asa_2.R', (0, .22, 0), (0, 0, 90))
-    golpes = (.135, .257, .387)
-    poe_asa(
-        z,
-        lambda q: .54 + .30 * _onda_escarpa2(q, .455, .55, .635, .765),
-        lambda q: .055 + sum(
-            .66 * _onda_escarpa2(q, t - .095, t - .036, t - .025, t)
-            for t in golpes
-        ) + .34 * _onda_escarpa2(q, .425, .525, .625, .75))
-    _inclina_escarpa2(
-        z, (.23, .105, .135, .148, .185),
-        (.25, .227, .257, .27, .309),
-        (.29, .357, .387, .402, .448),
-        (-.12, .45, .49, .52, .565),
-        (.15, .58, .62, .65, .70),
-        (.12, .765, .81, .84, .89),
-        (.09, .91, .95, .97, 1.04))
-
-    c = caranguejo(
-        esc=.69, clara=True,
-        rota=[(1, -.95, -.85, 90), (78, -.55, -.85, 90),
-              (129, -.285, -.85, 90), (163, -.285, -.85, 90),
-              (242, .125, -.85, 90), (310, .475, -.85, 90),
-              (382, .85, -.85, 90), (416, .85, -.85, 52),
-              (451, .85, -.85, 0), (480, .85, -.85, 0),
-              (547, .85, -.505, 0), (592, .85, -.27, 0),
-              (618, .85, -.27, 0), (652, .85, -.27, 0),
-              (730, .85, .13, 0), (807, .85, .53, 0),
-              (881, .85, .91, 0), (952, .85, 1.275, 0)],
-        faz=[('larga', 146, 1.05), ('vira', 598, .92)])
-    u = caranguejo(
-        esc=.62, clara=True,
-        rota=[(1, -1.62, -1.62, 90), (77, -1.27, -1.62, 90),
-              (151, -.925, -1.62, 90), (219, -.61, -1.62, 90),
-              (284, -.61, -1.62, 90), (364, -.24, -1.62, 90),
-              (441, .12, -1.62, 90), (518, .48, -1.62, 90),
-              (598, .85, -1.62, 90), (634, .85, -1.62, 44),
-              (672, .85, -1.62, 0), (743, .85, -1.29, 0),
-              (814, .85, -.96, 0), (886, .85, -.625, 0),
-              (952, .85, -.32, 0)],
-        faz=[('larga', 280, .83), ('vira', 646, .9)])
-    v = caranguejo(
-        esc=.57, clara=True,
-        rota=[(1, -2.12, -2.32, 90), (174, -1.38, -2.32, 90),
-              (270, -.97, -2.32, 90), (348, -.97, -2.32, 90),
-              (512, -.27, -2.32, 90), (584, -.27, -2.32, 90),
-              (747, .43, -2.32, 90), (844, .845, -2.32, 90),
-              (895, .845, -2.32, 0), (952, .845, -2.08, 0)])
-    estado(c, 'medo', 132, 219, .44)
-    estado(c, 'medo', 568, 689, .65)
-    c.susto = [147, 265, 388, 592]
-    c.sacode = [644, 835]
-    u.susto = [171, 288, 411, 616]
-    v.susto = [190, 310, 433]
-    z.sacode = [396, 858]
-    z.olhe = [
-        (1, (.13, .035, .28)), (65, (1.45, -.025, .28)),
-        (100, (.13, .035, .28)), (153, c),
-        (202, (.13, .035, .28)), (274, u),
-        (318, (.13, .035, .28)), (384, (.15, .25, 2.5)),
-        (419, (.85, .44, .42)), (460, c),
-        (506, (.85, .44, .38)), (562, c),
-        (614, (1.45, -.025, .28)), (653, c),
-        (716, (.85, .6, .2)), (779, c),
-        (840, u), (899, v), (940, u)]
-    c.olhe = [
-        (1, z), (69, (.13, .035, .27)), (148, z),
-        (214, (.13, .035, .27)), (272, u), (325, z),
-        (390, (.85, .44, .35)), (451, z),
-        (505, (.85, .44, .25)), (566, (1.45, -.025, .31)),
-        (621, z), (660, (.85, .9, .18)), (724, u),
-        (771, (1.45, -.025, .25)), (827, z),
-        (885, (.85, 1.7, .16)), (940, u)]
-    u.olhe = [
-        (1, c), (81, z), (168, c), (236, (.13, .035, .23)),
-        (290, v), (357, z), (430, c), (495, (.85, .44, .24)),
-        (572, z), (616, c), (671, (1.45, -.025, .31)),
-        (734, c), (804, z), (873, c), (935, (.85, .8, .2))]
-    v.olhe = [
-        (1, u), (85, z), (168, c), (239, u), (311, z),
-        (387, c), (452, u), (525, (.85, .44, .3)),
-        (609, c), (681, u), (763, z), (842, u),
-        (920, (.85, .44, .2))]
-
-    facho('gemini', z, 356, 653, forte=1.05, raio=.67)
-    luz((1, .36, .08), .13, -.18, .53,
-        lambda q: 15 + sum(
-            48 * _onda_escarpa2(q, t - .007, t, t + .005, t + .035)
-            for t in golpes), .56, (.13, .035, .12))
-    luz((1, .88, .73), -1.75, -.85, 2.3, 105, 3, (0, .25, .5))
-    multidao('caranguejo',
-             [(-3.2 + .58 * i, 2.8 + .66 * j, 285)
-              for j in range(2) for i in range(6)],
-             esc=.52, clara=True)
-    multidao('pinguim',
-             [(2.62 + .69 * i, 1.86 + .79 * j, 222)
-              for j in range(2) for i in range(3)],
-             esc=.96)
-
-    cena(1, 166, [z, c], 'aberto', mundo=244, altura=.36,
-         lente=52, deriva=9, aproxima=.15, desloc=.06)
-    cena(167, 364, z, 'busto', lado=-57, altura=.58,
-         lente=76, deriva=8, aproxima=.11, desloc=.16)
-    cena(365, 521, z, 'olhos', lado=32, altura=.91,
-         lente=105, deriva=-7, aproxima=.09, desloc=.15)
-    cena(522, 691, c, 'inteiro', lado=-82, altura=.16,
-         lente=62, deriva=-8, aproxima=.13, desloc=.19)
-    cena(692, D, (.85, .31, .205, .49), 'aberto', mundo=95,
-         altura=.48, lente=19, deriva=-3, aproxima=-.10,
-         desloc=0, f=7.1)
 
 
-def p_12i():
-    lugar('escarpa', 'tarde', sobe=(3.0, .9, 4), pedras=21,
-          livre=lambda x, y: not (-2.9 < x < 2.9 and -1.6 < y < 2.5))
-    vulcao()
-    c = caranguejo(
-        esc=.75, clara=True,
-        rota=[(1, -.87, .29, 270), (77, -.445, .29, 270),
-              (104, -.445, .29, 270), (132, -.445, .29, 270),
-              (181, -.715, .29, 270), (251, -1.105, .29, 270),
-              (320, -1.49, .29, 270), (378, -1.815, .29, 270)],
-        faz=[('larga', 63, 1.08)])
-    u = caranguejo(
-        esc=.53, clara=True,
-        rota=[(1, .70, .43, 270), (62, .46, .43, 270),
-              (120, .46, .43, 270), (181, .70, .43, 270),
-              (257, 1.0, .43, 270), (328, 1.28, .43, 270),
-              (378, 1.48, .43, 270)],
-        faz=[('vira', 121, 1.12)])
-    estado(c, 'medo', 74, 195, .82)
-    estado(u, 'medo', 118, 198, .54)
-    c.susto = [88, 126]
-    c.sacode = [154, 241]
-    u.susto = [119]
-    u.sacode = [169]
-    c.olhe = [
-        (1, (-.39, -.11, .22)), (56, u),
-        (76, (-.15, -.19, .16)), (128, u),
-        (166, (-.15, -.19, .10)), (230, (-.15, -.19, .075)),
-        (292, (-2.5, .2, .16)), (357, None)]
-    u.olhe = [
-        (1, c), (71, (-.15, -.19, .22)), (121, c),
-        (175, (-.15, -.19, .10)), (245, c),
-        (314, (2.6, .4, .17)), (370, None)]
-
-    o = estrela(-.15, -.19, .29, calor=5)
-    destino = o.location.copy()
-    rotacao = o.rotation_euler.to_quaternion()
-    mat = o.data.materials[0]
-    emissao = next(n for n in mat.node_tree.nodes
-                   if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength']
-    quente = emissao.default_value
-    segura(c, o, 'pinca_E_mao', (0, .075, .025), (0, 12, 18), b=96)
-
-    def queda_esc21(q):
-        if q >= 96:
-            k = vai(q, 96, 110)
-            o.location = o.location.lerp(destino, k)
-            o.rotation_quaternion = o.rotation_quaternion.slerp(rotacao, k)
-            if 110 <= q < 126:
-                o.location.z += .016 * math.sin(math.pi * (q - 110) / 16)
-        emissao.default_value = quente * (1 - vai(q, 104, 275)) ** 2
-
-    PRESOS.append(queda_esc21)
-    calor = luz((1, .29, .055), -.15, -.19, .34,
-                lambda q: 24 * (1 - vai(q, 104, 275)) ** 2,
-                .48, (-.15, -.19, 0))
-    PRESOS.append(lambda q: setattr(
-        calor, 'location', o.location + Vector((0, 0, .24))))
-    luz((.81, .87, 1), -1.6, -.45, 1.6, 65, 2.4, (.05, -.10, .12))
-    multidao('caranguejo',
-             [(3.5 + .60 * i, 3.2 + .65 * j, 245)
-              for j in range(2) for i in range(5)],
-             esc=.48, clara=True)
-
-    cena(1, 153, [c, u], 'aberto', mundo=251, altura=.29,
-         lente=65, deriva=0, aproxima=0, desloc=0, f=6.3)
-    cena(154, D, (-.15, -.19, .085, .64), 'busto', mundo=277,
-         altura=.43, lente=86, deriva=0, aproxima=0, desloc=0, f=7.1)
 
 
-def p_12j():
-    lugar('escarpa', 'neve', sobe=(3.6, 1.4, 5), pedras=23,
-          livre=lambda x, y: not (-2.4 < x < 2.3 and -1.8 < y < 2.4))
-    vulcao()
-    ninho(1.30, .24, .275, 1)
-    peixe(.31, .055, .23, 35)
-    _partilha_escarpa2(.025, .015, -.34, .025, .15, .34, .245, 170)
-
-    a = _ave_escarpa2(
-        -.56, .65, 296, 1.11,
-        rota=[(1, -.56, .65, 296), (59, -.56, .65, 282),
-              (125, -.56, .65, 297), (184, -.56, .65, 275),
-              (239, -.56, .65, 245), (309, -.56, .65, 266),
-              (376, -.56, .65, 292), (442, -.56, .65, 249),
-              (480, -.56, .65, 256)])
-    b = _ave_escarpa2(
-        .60, .65, 251, 1.15,
-        rota=[(1, .60, .65, 251), (66, .60, .65, 237),
-              (138, .60, .65, 261), (203, .60, .65, 247),
-              (250, .60, .65, 267), (277, .60, .65, 215),
-              (325, .33, .46, 215), (359, .33, .46, 284),
-              (414, .33, .46, 295), (480, .33, .46, 279)],
-        faz=[('abriga', 319, 1.08)])
-    _inclina_escarpa2(
-        a, (.13, .025, .10, .13, .20),
-        (.37, .23, .34, .415, .53),
-        (.18, .575, .64, .69, .76),
-        (.12, .81, .87, .91, 1.01))
-    _inclina_escarpa2(
-        b, (.34, .035, .14, .22, .32),
-        (.10, .37, .415, .45, .51),
-        (.15, .53, .575, .61, .67))
-    a.fecha = lambda q: .27 + .63 * _onda_escarpa2(q, .18, .24, .34, .41)
-    b.fecha = lambda q: .24 + .66 * _onda_escarpa2(q, .04, .10, .17, .25)
-
-    u = caranguejo(
-        esc=.65, clara=True,
-        rota=[(1, -1.31, -.59, 90), (74, -.955, -.59, 90),
-              (127, -.955, -.59, 90), (175, -.955, -.59, 90),
-              (211, -.78, -.59, 90), (265, -.78, -.59, 90),
-              (322, -.78, -.59, 90), (372, -.78, -.59, 90),
-              (431, -.495, -.59, 90), (480, -.495, -.59, 90)],
-        faz=[('larga', 163, .72), ('vira', 291, .82)])
-    c = caranguejo(
-        esc=.64, clara=True,
-        rota=[(1, -.32, -.54, 90), (65, -.32, -.54, 90),
-              (111, -.10, -.54, 90), (155, -.10, -.54, 90),
-              (230, .26, -.54, 90), (266, .26, -.54, 90),
-              (299, .26, -.54, 90), (364, .57, -.54, 90),
-              (409, .785, -.54, 90), (437, .785, -.54, 0),
-              (480, .785, -.335, 0)],
-        faz=[('larga', 232, .86)])
-    estado(c, 'fome', 1, 434, .90)
-    estado(u, 'fome', 1, 10 ** 9, 1.)
-    estado(u, 'medo', 247, 393, .38)
-    c.frio = .55
-    u.frio = .73
-    cada(lambda q: setattr(c, 'frio', .55 * (1 - .8 * vai(q, 355, 469))))
-    c.susto = [94]
-    u.susto = [117, 272]
-    c.sacode = [190, 307]
-    u.sacode = [214, 382]
-    a.sacode = [192, 354]
-    b.sacode = [260]
-    tomba(c, [(1, 5), (62, 8), (113, 3), (171, 8),
-              (221, 5), (243, 12), (272, 4), (318, 2),
-              (374, 5), (421, 2), (480, 0)])
-    a.olhe = [
-        (1, b), (53, (.025, .015, .04)), (103, (-.14, .03, .04)),
-        (154, (-.315, .04, .04)), (192, u), (248, c),
-        (300, b), (352, u), (410, (-.315, .04, .04)), (458, u)]
-    b.olhe = [
-        (1, (.31, .055, .04)), (76, a), (122, (-.315, .04, .04)),
-        (179, c), (224, (1.30, .24, .12)), (256, c),
-        (306, (1.30, .24, .12)), (358, c), (426, u), (472, c)]
-    c.olhe = [
-        (1, (.31, .055, .04)), (58, b), (94, (-.19, .035, .04)),
-        (143, (.31, .055, .04)), (210, (1.30, .24, .10)),
-        (234, b), (277, u), (310, b),
-        (355, (.78, -.18, 1.8)), (396, (1.30, .24, .12)),
-        (440, b), (472, u)]
-    u.olhe = [
-        (1, c), (62, (.025, .015, .04)), (116, (-.315, .04, .04)),
-        (172, a), (221, c), (274, b),
-        (318, (-.315, .04, .04)), (369, c),
-        (417, a), (462, c)]
-    converte(c, 'chatgpt', 'gemini', 353)
-    luz((1, .93, .81), -1.8, -.75, 2.4, 95, 3, (0, .28, .45))
-    multidao('caranguejo',
-             [(-3.3 + .59 * i, 2.72 + .65 * j, 285)
-              for j in range(2) for i in range(6)],
-             esc=.53, clara=True)
-    multidao('pinguim',
-             [(1.85 + .68 * i, 2.14 + .80 * j, 229)
-              for j in range(2) for i in range(3)],
-             esc=.93)
-
-    cena(1, 155, [a, b, c, u], 'aberto', mundo=259, altura=.12,
-         lente=61, deriva=5, aproxima=.14, desloc=.05, f=6.3)
-    cena(156, 315, c, 'busto', lado=63, altura=.53,
-         lente=88, deriva=-8, aproxima=.13, desloc=.20)
-    cena(316, D, [b, c, u], 'inteiro', mundo=298, altura=.38,
-         lente=49, deriva=-9, aproxima=.12, desloc=.08, f=6.3)
 
 
 def p_13g():
@@ -1233,124 +694,6 @@ def p_13g():
          altura=.29, lente=58, deriva=0, aproxima=.08, desloc=0, f=7.1)
 
 
-def p_13i():
-    lugar('escarpa', 'tarde', sobe=(3.4, 1.6, 5), pedras=24,
-          livre=lambda x, y: not (-2.5 < x < 3.1 and -3.2 < y < 2.8))
-    vulcao()
-    _forja_escarpa2(.02, 1.25, .98, 270, .495, .695)
-    fogo(-.76, -.015, .34, forca=21)
-    estrela(1.32, -.27, .235, calor=0)
-    concha(.425, -.265, .165, 38, agua=True)
-
-    z = _ave_escarpa2(
-        .84, -.23, 244, 1.17, faixa=True,
-        rota=[(1, .84, -.23, 244), (68, .84, -.23, 261),
-              (137, .84, -.23, 241), (204, .84, -.23, 219),
-              (266, .84, -.23, 202), (327, .84, -.23, 222),
-              (388, .84, -.23, 198), (448, .84, -.23, 167),
-              (510, .84, -.23, 187), (573, .84, -.23, 210),
-              (627, .84, -.23, 188)])
-    _inclina_escarpa2(
-        z, (.10, .055, .12, .15, .21),
-        (.17, .23, .29, .325, .37),
-        (.36, .385, .455, .505, .565),
-        (.09, .61, .66, .70, .755),
-        (.13, .79, .84, .875, .93))
-    poe_asa(
-        z, lambda q: .055 + .18 * _onda_escarpa2(q, .38, .45, .51, .59),
-        lambda q: .025 + .08 * _onda_escarpa2(q, .385, .45, .5, .58))
-    z.fecha = lambda q: .53 - .33 * _onda_escarpa2(q, .39, .46, .51, .60)
-
-    c = caranguejo(
-        esc=.68, clara=True,
-        rota=[(1, 1.16, -.83, 90), (73, .795, -.83, 90),
-              (149, .405, -.83, 90), (224, .02, -.83, 90),
-              (254, .02, -.83, 0), (310, .02, -.545, 0),
-              (359, .02, -.295, 0), (381, .02, -.295, 0),
-              (446, .02, .035, 0), (515, .02, .385, 0),
-              (579, .02, .71, 0), (627, .02, .955, 0)],
-        faz=[('larga', 325, .85)])
-    u = caranguejo(
-        esc=.61, clara=True,
-        rota=[(1, 1.22, -1.55, 90), (72, .895, -1.55, 90),
-              (143, .57, -1.55, 90), (214, .245, -1.55, 90),
-              (263, .02, -1.55, 90), (296, .02, -1.55, 0),
-              (366, .02, -1.23, 0), (436, .02, -.91, 0),
-              (502, .02, -.61, 0), (567, .02, -.315, 0),
-              (627, .02, -.04, 0)],
-        faz=[('larga', 374, .84)])
-    v = caranguejo(
-        esc=.56, clara=True,
-        rota=[(1, 1.39, -2.23, 90), (76, 1.075, -2.23, 90),
-              (150, .765, -2.23, 90), (225, .45, -2.23, 90),
-              (302, .125, -2.23, 90), (327, .02, -2.23, 90),
-              (361, .02, -2.23, 0), (431, .02, -1.935, 0),
-              (498, .02, -1.655, 0), (565, .02, -1.375, 0),
-              (627, .02, -1.115, 0)])
-
-    estado(c, 'fome', 1, 487, .81)
-    estado(u, 'fome', 1, 582, .93)
-    estado(v, 'fome', 1, 10 ** 9, .76)
-    estado(c, 'medo', 276, 405, .33)
-    for animal, intensidade, inicio in ((c, .59, 386), (u, .64, 518), (v, .51, 570)):
-        animal.frio = intensidade
-        cada(lambda q, animal=animal, intensidade=intensidade, inicio=inicio:
-             setattr(animal, 'frio', intensidade * (1 - .72 * vai(q, inicio, inicio + 103))))
-    tomba(c, [(1, 8), (69, 12), (143, 6), (207, 10), (263, 7),
-              (320, 12), (355, 16), (396, 6), (466, 4),
-              (534, 6), (601, 2), (627, 1)])
-    tomba(u, [(1, 6), (71, 11), (138, 7), (209, 13), (269, 9),
-              (329, 6), (399, 11), (465, 7), (530, 10),
-              (586, 5), (627, 3)])
-    c.sacode = [71, 219, 369]
-    u.sacode = [96, 241, 393]
-    v.sacode = [115, 267, 418]
-    c.susto = [312]
-    u.susto = [336]
-    v.susto = [357]
-    z.olhe = [
-        (1, (1.32, -.27, .10)), (57, c), (122, u),
-        (181, c), (240, (.425, -.265, .075)), (287, c),
-        (330, (.425, -.265, .075)), (376, c),
-        (425, (.02, .4, .24)), (479, u), (540, c),
-        (588, v), (619, u)]
-    c.olhe = [
-        (1, (1.32, -.27, .10)), (62, u), (118, (1.32, -.27, .075)),
-        (178, z), (227, (.425, -.265, .075)), (273, z),
-        (311, (.425, -.265, .075)), (358, z),
-        (397, (.02, .45, .20)), (451, (.02, .1, 2.0)),
-        (487, u), (541, (-.76, -.015, .27)),
-        (595, (.02, 1.6, .20)), (624, u)]
-    u.olhe = [
-        (1, c), (75, (1.32, -.27, .10)), (131, c), (205, v),
-        (258, c), (317, z), (344, (.425, -.265, .075)),
-        (399, c), (458, (.02, .4, .20)), (503, (.02, -.4, 1.7)),
-        (561, z), (609, c)]
-    v.olhe = [
-        (1, u), (75, c), (147, u), (221, (1.32, -.27, .10)),
-        (288, c), (353, u), (422, z), (488, c),
-        (550, u), (605, (.02, .4, .20))]
-    converte(c, 'chatgpt', 'gemini', 449)
-    converte(u, 'chatgpt', 'gemini', 492)
-    converte(v, 'chatgpt', 'gemini', 534)
-    luz((1, .88, .72), -1.85, -.8, 2.6, 112, 3, (.05, .1, .5))
-    multidao('caranguejo',
-             [(1.25 + .59 * i, -3.15 - .65 * j, 90)
-              for j in range(3) for i in range(5)],
-             esc=.54, clara=True)
-    multidao('pinguim',
-             [(-3.65 + .69 * i, 3.08 + .80 * j, 257)
-              for j in range(2) for i in range(4)],
-             esc=.94)
-
-    cena(1, 191, (1.02, -.60, .14, .90), 'inteiro', mundo=316,
-         altura=1.8, lente=66, deriva=-11, aproxima=-.13,
-         desloc=0, f=6.3)
-    cena(192, 390, z, 'busto', lado=-52, altura=.36,
-         lente=72, deriva=8, aproxima=-.10, desloc=.18, f=5.6)
-    cena(391, D, (.02, .125, .225, .55), 'aberto', mundo=91,
-         altura=.49, lente=19, deriva=-3, aproxima=-.12,
-         desloc=0, f=8)
 
 
 def p_14e():
@@ -1576,3 +919,1451 @@ def p_14f():
     cena(398, D, (.335, -.315, .165, .52), 'inteiro', mundo=185,
          altura=.12, lente=19, deriva=-4, aproxima=.14,
          desloc=0, f=6.3)
+
+# --- redirigido na 3 (esc20)
+def _perfil_v3esc20(nome, x, y, z, perfil, mt, n=48, expo=1., bis=.004):
+    V, F = [], []
+    for h, rx, ry in perfil:
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            c, s = math.cos(a), math.sin(a)
+            V.append((rx * math.copysign(abs(c) ** expo, c),
+                      ry * math.copysign(abs(s) ** expo, s), h))
+    for j in range(len(perfil) - 1):
+        for i in range(n):
+            k = (i + 1) % n
+            F.append((j * n + i, j * n + k,
+                      (j + 1) * n + k, (j + 1) * n + i))
+    F.append(tuple(reversed(range(n))))
+    F.append(tuple(range((len(perfil) - 1) * n, len(perfil) * n)))
+    o = malha_(nome, V, F, mt, False)
+    o.location = (x, y, z)
+    if bis:
+        m = o.modifiers.new('acabamento', 'BEVEL')
+        m.width = bis
+        m.segments = 3
+    return o
+
+
+def _metal_v3esc20(nome, cor, quente, forca):
+    def faz_v3esc20(nt, b):
+        v = ruido(nt, 12, 5, .28, .73, 'Object')
+        nt.links.new(mistura(nt, v, cor, quente), b.inputs['Base Color'])
+        nt.links.new(mistura(nt, v, (.95, .085, .004), quente),
+                     b.inputs['Emission Color'])
+        b.inputs['Emission Strength'].default_value = forca
+        b.inputs['Metallic'].default_value = .48
+        b.inputs['Roughness'].default_value = .29
+    return _mat(nome, faz_v3esc20)
+
+
+def _fornalha_v3esc20(x, y):
+    h = alt(x, y)
+    ferro = liso('ferro_do_cadinho', (.028, .024, .021),
+                 (.125, .095, .074), .64, 26, .68)
+    _perfil_v3esc20(
+        'cadinho', x, y, h,
+        [(-.055, .187, .178), (.025, .210, .202),
+         (.185, .232, .222), (.218, .249, .237),
+         (.240, .246, .234), (.244, .216, .205),
+         (.208, .197, .187), (.128, .170, .163)],
+        ferro, 56, 1., .007)
+    mt = _metal_v3esc20('metal_fundido', (.38, .041, .003),
+                         (1, .56, .075), 3.8)
+    V, F = [(0, 0, .222)], []
+    n = 64
+    for j in range(1, 7):
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            r = j / 6
+            V.append((.207 * r * math.cos(a), .197 * r * math.sin(a),
+                      .222 + .004 * math.sin(a * 3 + r * 5)))
+    for i in range(n):
+        F.append((0, 1 + i, 1 + (i + 1) % n))
+    for j in range(5):
+        for i in range(n):
+            k = (i + 1) % n
+            F.append((1 + j * n + i, 1 + j * n + k,
+                      1 + (j + 1) * n + k, 1 + (j + 1) * n + i))
+    banho = malha_('banho_incandescente', V, F, mt)
+    banho.location = (x, y, h)
+    base = np.array(V, np.float32)
+    coords = base.copy()
+
+    def ferve_v3esc20(q):
+        t = q / FPS
+        coords[:, 2] = (base[:, 2]
+                        + .004 * np.sin(base[:, 0] * 34 + t * 4.2)
+                        + .003 * np.cos(base[:, 1] * 39 - t * 3.6))
+        banho.data.vertices.foreach_set('co', coords.ravel())
+        banho.data.update()
+
+    cada(ferve_v3esc20)
+    chama = fogo(x - .075, y + .074, .33, z=h + .213,
+                 lenha=False, forca=32)
+    chama['k'] = lambda q: .80 + .15 * math.sin(q * .057) + .05 * math.sin(q * .15)
+    fogo(x + .105, y + .067, .21, z=h + .216, lenha=False, forca=13)
+    luz((1, .23, .034), x, y, h + .44,
+        lambda q: 23 + 4 * math.sin(q * .085), .45, (x, y, h + .13))
+    return h + .222
+
+
+def _bigorna_v3esc20(x, y):
+    h = alt(x, y)
+    ferro = liso('ferro_forjado', (.052, .049, .048),
+                 (.20, .185, .16), .38, 32, .86)
+    _perfil_v3esc20(
+        'bigorna', x, y, h,
+        [(-.055, .302, .188), (.035, .302, .188),
+         (.066, .265, .155), (.096, .145, .105),
+         (.209, .128, .093), (.251, .276, .158),
+         (.281, .325, .178), (.322, .325, .178)],
+        ferro, 40, .30, .009)
+    _perfil_v3esc20(
+        'mesa_da_bigorna', x, y, h,
+        [(.319, .322, .177), (.339, .322, .177)],
+        METAL(), 40, .30, .004)
+    mt = _metal_v3esc20('metal_na_bigorna', (.33, .035, .005),
+                         (1, .36, .035), 2.35)
+    _perfil_v3esc20(
+        'metal_amolecido', x, y, h,
+        [(.339, .156, .100), (.347, .170, .111),
+         (.361, .163, .106), (.369, .144, .090)],
+        mt, 44, .72, .003)
+    o = estrela(x, y, .32, z=h + .355, calor=4.5)
+    bpy.context.view_layer.update()
+    cantos = [o.matrix_world @ Vector(p) for p in o.bound_box]
+    largura = max(p.x for p in cantos) - min(p.x for p in cantos)
+    if largura > .001:
+        o.scale *= .302 / largura
+    bpy.context.view_layer.update()
+    cantos = [o.matrix_world @ Vector(p) for p in o.bound_box]
+    o.location.x += x - (min(p.x for p in cantos) + max(p.x for p in cantos)) * .5
+    o.location.y += y - (min(p.y for p in cantos) + max(p.y for p in cantos)) * .5
+    o.location.z += h + .352 - min(p.z for p in cantos)
+    bpy.context.view_layer.update()
+    return max(h + .369, topo(x, y))
+
+
+def _martelo_v3esc20(z, x, y, h, golpes):
+    esc = .82
+    o = ferramenta('martelo', esc)
+    cabo = next(c for c in o.children if len(c.data.vertices) > 8)
+    cabeca = next(c for c in o.children if len(c.data.vertices) == 8)
+    segura(z, o, 'asa_2.R', (0, .215, 0))
+    cima = Vector((0, 0, 1))
+
+    def bate_v3esc20(q):
+        mao = o.location.copy()
+        levanta = sum(vai(q, t - 66, t - 27) *
+                      (1 - vai(q, t - 17, t)) for t in golpes)
+        volta = sum(vai(q, t + 2, t + 10) *
+                    (1 - vai(q, t + 10, t + 31)) for t in golpes)
+        descanso = vai(q, 302, 365) * (1 - vai(q, 745, 786))
+        altura = .415 * levanta + .082 * volta + .085 * descanso
+        alvo = Vector((x - .045 * levanta - .065 * descanso,
+                       y + .042 * levanta, h + altura + .16 * esc))
+        for i in range(4):
+            eixo = (alvo - mao).normalized()
+            normal = cima - eixo * eixo.dot(cima)
+            if normal.length < .0001:
+                normal = Vector((1, 0, 0))
+            normal.normalize()
+            alvo.z = h + altura + esc * (.16 * normal.z + .065 * abs(eixo.z))
+        eixo = (alvo - mao).normalized()
+        normal = cima - eixo * eixo.dot(cima)
+        if normal.length < .0001:
+            normal = Vector((1, 0, 0))
+        normal.normalize()
+        transversal = normal.cross(eixo).normalized()
+        comprimento = max(.10, (alvo - mao).length)
+        o.rotation_mode = 'QUATERNION'
+        o.rotation_quaternion = Matrix(
+            (normal, eixo, transversal)).transposed().to_quaternion()
+        cabeca.location.y = comprimento - .55 * esc
+        cabo.scale.y = (comprimento + .135) / (.80 * esc)
+        cabo.location.y = -.135 + .25 * esc * cabo.scale.y
+
+    PRESOS.append(bate_v3esc20)
+    return o
+
+
+def _fagulhas_v3esc20(x, y, h, golpes):
+    g = random.Random(1203)
+    mt = _metal_v3esc20('fagulha_de_ferro', (.90, .16, .01),
+                         (1, .72, .19), 6.)
+    for i in range(17):
+        a = g.uniform(0, 2 * math.pi)
+        velocidade = g.uniform(.36, 1.09)
+        vx, vy = math.cos(a) * velocidade, math.sin(a) * velocidade
+        vz = g.uniform(.52, 1.53)
+        atraso = g.uniform(0, 3)
+        vida = g.uniform(10, 22)
+        r = g.uniform(.003, .008)
+        o = malha_('fagulha', *_bola(r, 6, g), mt)
+        o.visible_shadow = False
+
+        def voa_v3esc20(q, o=o, vx=vx, vy=vy, vz=vz,
+                         atraso=atraso, vida=vida):
+            dt = min((q - t - atraso for t in golpes
+                      if q >= t + atraso), default=1000.)
+            o.hide_render = dt > vida
+            if o.hide_render:
+                return
+            u = dt / FPS
+            k = 1 - vai(dt, vida * .48, vida)
+            o.location = (x + vx * u, y + vy * u,
+                          h + .012 + vz * u - 3.6 * u * u)
+            o.scale = (k, k, k * 1.8)
+            o.rotation_euler = (math.atan2(vy, vz - 7.2 * u),
+                                math.atan2(vx, vz - 7.2 * u), 0)
+
+        cada(voa_v3esc20)
+
+
+def p_11b():
+    lugar('escarpa', 'neve', sobe=(3.6, 1.8, 5), pedras=14,
+          livre=lambda x, y: abs(x) > 5.1 or y < -4.6 or y > 7.5)
+    vulcao()
+    abrigo(.98, 1.54, .89, 270, 'pedra', False)
+
+    ninho(-1.16, -.62, .295, 1)
+    movel = _grupo_escarpa2(lambda: ninho(-.50, -.62, .295, 2))
+    tigela = concha(1.075, .025, .158, 252, agua=True)
+    horta(.875, .405, fil=1, col=2, passo=.108, alto=.176)
+
+    multidao('pinguim', [
+        (-4.45 + .71 * i + .14 * (j % 2), 4.85 + .88 * j,
+         291 - 11 * (i % 3))
+        for j in range(2) for i in range(3)
+    ] + [
+        (2.94 + .73 * i + .12 * j, 5.16 + .91 * j, 233 + 10 * i)
+        for j in range(2) for i in range(3)
+    ], esc=.91)
+
+    a = _ave_escarpa2(
+        -1.34, .19, 279, 1.04,
+        rota=[(1, -1.34, .19, 279),
+              (52, -1.29, -.124, 279),
+              (95, -1.29, -.124, 312),
+              (148, -1.29, -.124, 345),
+              (207, -1.29, -.124, 315),
+              (269, -1.29, -.124, 278),
+              (319, -1.29, -.124, 326),
+              (378, -1.29, -.124, 357),
+              (430, -1.29, -.124, 330),
+              (487, -1.29, -.124, 302),
+              (544, -1.29, -.124, 337),
+              (602, -1.29, -.124, 5),
+              (661, -1.29, -.124, 328),
+              (716, -1.29, -.124, 286),
+              (755, -1.29, -.124, 319),
+              (D, -1.29, -.124, 347)])
+    r = [(1, -.36, -.075, 253),
+         (57, -.36, -.075, 228),
+         (113, -.36, -.075, 188),
+         (174, -.36, -.075, 218),
+         (231, -.36, -.075, 253),
+         (288, -.36, -.075, 212),
+         (346, -.36, -.075, 182),
+         (393, -.36, -.075, 225),
+         (426, -.36, -.075, 270),
+         (466, -.36, -.075, 360),
+         (529, .082, -.075, 360),
+         (605, .615, -.075, 360),
+         (637, .615, -.075, 42),
+         (666, .615, -.075, 90),
+         (707, .615, .213, 90),
+         (742, .615, .213, 142),
+         (D, .615, .213, 191)]
+    z = _ave_escarpa2(-.36, -.075, 253, 1.17, faixa=True, rota=r)
+    percurso = rota(r)
+
+    def arrasta_v3esc20(q):
+        dx = percurso(q)[0] + .36
+        return (dx, 0, alt(-.50 + dx, -.62) - alt(-.50, -.62))
+
+    _move_escarpa2(movel, arrasta_v3esc20)
+    p0 = tigela.location.copy()
+
+    def oferece_v3esc20(q):
+        k = vai(q, 664, 711)
+        x = p0.x + .031 * k
+        y = p0.y + .306 * k
+        tigela.location = (x, y, alt(x, y) - .005)
+        tigela.rotation_euler.z = gr(252 - 17 * k)
+
+    cada(oferece_v3esc20)
+    estado(a, 'doente', 1, D + 90, .77)
+    estado(a, 'medo', 446, 568, .32)
+    estado(z, 'doente', 1, D + 90, .28)
+    a.frio = .52
+    z.frio = .16
+    a.vida = .78
+    z.vida = 1.08
+    a.sacode = [54, 149, 290, 404, 552, 704]
+    a.susto = [117, 478, 628]
+    z.susto = [77, 315, 427]
+    z.sacode = [176, 367, 619, 753]
+    tomba(a, [(1, 0), (48, 0), (61, 9), (90, 3),
+              (142, 2), (156, 7), (195, 0),
+              (275, 0), (302, 6), (352, 1),
+              (399, 1), (415, 7), (453, 2),
+              (539, 2), (559, 5), (607, 0),
+              (698, 0), (716, 5), (769, 1)])
+    a.olhe = [
+        (1, (-1.16, -.62, .095)), (55, (-.50, -.62, .09)),
+        (96, z), (154, (-1.16, -.62, .09)),
+        (208, z), (269, (-.50, -.62, .09)),
+        (311, z), (372, (-.36, -.075, 1.75)),
+        (418, z), (475, (-.45, -.62, .095)),
+        (524, (-.10, -.62, .095)), (568, (.22, -.62, .095)),
+        (609, z), (657, (1.075, .025, .09)),
+        (710, (1.106, .331, .09)), (745, (-1.16, -.62, .09)),
+        (778, z)]
+    z.olhe = [
+        (1, (-.50, -.62, .095)), (45, (-1.16, -.62, .095)),
+        (77, a), (133, (-.50, -.62, .095)), (175, a),
+        (224, (-1.16, -.62, .095)), (277, a),
+        (319, (-.74, -.44, 1.54)), (361, a),
+        (389, (-.62, -.41, 2.75)), (422, (-.35, -.35, 3.1)),
+        (454, (-.50, -.62, .095)), (499, (-.28, -.62, .095)),
+        (544, (.05, -.62, .095)), (587, (.36, -.62, .095)),
+        (613, (1.075, .025, .09)), (652, (.87, .405, .12)),
+        (679, (1.09, .16, .09)), (714, (1.106, .331, .09)),
+        (748, a), (778, (-1.16, -.62, .095))]
+    z.fecha = lambda q: (.22
+                          + .70 * vai(q, 426, 457) * (1 - vai(q, 602, 628))
+                          + .52 * vai(q, 641, 663) * (1 - vai(q, 707, 730)))
+    poe_asa(
+        z,
+        lambda q: (.10 + .44 * _onda_escarpa2(q, .528, .581, .762, .809)
+                   + .38 * _onda_escarpa2(q, .802, .839, .895, .938)),
+        lambda q: (-.15 - .37 * _onda_escarpa2(q, .533, .585, .758, .810)
+                   - .46 * _onda_escarpa2(q, .811, .849, .898, .939)))
+    _inclina_escarpa2(
+        a, (.095, .03, .067, .099, .145),
+        (.075, .17, .208, .237, .275),
+        (.09, .34, .372, .407, .45),
+        (.07, .493, .526, .55, .59),
+        (.08, .665, .701, .738, .782),
+        (.065, .85, .892, .93, .98))
+    _inclina_escarpa2(
+        z, (.15, .015, .063, .111, .17),
+        (.11, .211, .268, .304, .357),
+        (-.115, .448, .499, .535, .573),
+        (.235, .543, .585, .754, .801),
+        (.27, .805, .848, .894, .937),
+        (-.045, .944, .975, 1., 1.08))
+    facho('gemini', z, 1, 755, forte=2.15, raio=.65)
+    luz((1, .94, .85), -2.2, -1.65, 2.8, 42, 2.5, (-.64, -.26, .36))
+
+    cena(1, 178, (-.74, -.33, .39, .83), 'aberto',
+         mundo=263, altura=2.15, lente=58, deriva=8,
+         aproxima=.13, desloc=0, f=8)
+    cena(179, 417, z, 'olhos', mundo=216, altura=.88,
+         lente=93, deriva=-13, aproxima=.09, desloc=.13, f=5.6)
+    cena(418, 600, (-.39, -.40, .28, 1.22), 'inteiro',
+         mundo=278, altura=2.65, lente=55, deriva=-11,
+         aproxima=-.065, desloc=0, f=8)
+    cena(601, D, (.932, .212, .122, .89), 'busto',
+         mundo=319, altura=1.38, lente=68, deriva=-9,
+         aproxima=.15, desloc=0, f=7.1)
+
+
+def p_12c():
+    lugar('escarpa', 'tarde', sobe=(3.5, 1.5, 5), pedras=18,
+          livre=lambda x, y: abs(x) > 5.4 or y < -5.2 or y > 7.4)
+    vulcao()
+    x, y = -.225, 1.435
+    h = _bigorna_v3esc20(x, y)
+    banho = _fornalha_v3esc20(-.855, 1.665)
+    forja = _grupo_escarpa2(
+        lambda: _forja_escarpa2(0, 2.65, 2.60, 270, .535, .713))
+    for o in forja:
+        if o.type == 'MESH':
+            if o.name.startswith('casa') or (
+                    abs(o.location.x - .32) < .83
+                    and abs(o.location.y - 1.965) < .88
+                    and o.location.z > 1.18):
+                o.visible_shadow = False
+
+    golpes = (106, 199, 290, 810, 898)
+    z = _ave_escarpa2(
+        .32, 1.965, 260, 1.12, faixa=True,
+        rota=[(1, .32, 1.965, 260),
+              (58, .32, 1.965, 249),
+              (108, .32, 1.965, 264),
+              (157, .32, 1.965, 254),
+              (202, .32, 1.965, 266),
+              (247, .32, 1.965, 253),
+              (295, .32, 1.965, 266),
+              (348, .32, 1.965, 279),
+              (402, .32, 1.965, 296),
+              (455, .32, 1.965, 273),
+              (507, .32, 1.965, 248),
+              (569, .32, 1.965, 272),
+              (623, .32, 1.965, 293),
+              (686, .32, 1.965, 267),
+              (748, .32, 1.965, 248),
+              (808, .32, 1.965, 264),
+              (852, .32, 1.965, 251),
+              (902, .32, 1.965, 266),
+              (D, .32, 1.965, 284)])
+    z.fecha = lambda q: .94 - .12 * _onda_escarpa2(q, .38, .46, .71, .78)
+    poe_asa(
+        z,
+        lambda q: (.42 + .16 * sum(
+            vai(q, t - 63, t - 28) * (1 - vai(q, t - 15, t + 5))
+            for t in golpes) + .12 * _onda_escarpa2(q, .387, .463, .683, .774)),
+        lambda q: (-.18 + .85 * sum(
+            vai(q, t - 66, t - 27) * (1 - vai(q, t - 17, t))
+            for t in golpes) + .15 * _onda_escarpa2(q, .36, .448, .64, .745)))
+    _martelo_v3esc20(z, x, y, h, golpes)
+    _fagulhas_v3esc20(x, y, h, golpes)
+    _inclina_escarpa2(
+        z, *[(.23, (t - 24) / D, t / D,
+              (t + 5) / D, (t + 36) / D) for t in golpes],
+        (-.105, .357, .412, .451, .502),
+        (.105, .514, .566, .598, .652),
+        (.12, .672, .72, .747, .786))
+    z.sacode = [125, 312, 474, 711, 922]
+    z.susto = [361]
+    z.vida = 1.12
+
+    c = caranguejo(
+        esc=.69, clara=True,
+        rota=[(1, -2.13, -.99, 90),
+              (75, -1.75, -.99, 90),
+              (151, -1.36, -.99, 90),
+              (219, -1.01, -.99, 90),
+              (284, -.675, -.99, 90),
+              (335, -.675, -.99, 58),
+              (386, -.675, -.99, 24),
+              (447, -.675, -.99, 66),
+              (507, -.675, -.99, 94),
+              (560, -.675, -.99, 58),
+              (602, -.675, -.99, 28),
+              (635, -.675, -.99, 0),
+              (703, -.675, -.64, 0),
+              (775, -.675, -.27, 0),
+              (841, -.675, .07, 0),
+              (901, -.675, .38, 0),
+              (D, -.675, .642, 0)],
+        faz=[('larga', 304, .94), ('vira', 450, .85),
+             ('larga', 589, 1.08)])
+    u = caranguejo(
+        esc=.62, clara=True,
+        rota=[(1, -1.75, -1.62, 90),
+              (76, -1.40, -1.62, 90),
+              (151, -1.055, -1.62, 90),
+              (225, -.713, -1.62, 90),
+              (300, -.367, -1.62, 90),
+              (370, -.043, -1.62, 90),
+              (445, .304, -1.62, 90),
+              (516, .632, -1.62, 90),
+              (563, .632, -1.62, 135),
+              (604, .632, -1.62, 99),
+              (645, .632, -1.62, 46),
+              (672, .632, -1.62, 0),
+              (742, .632, -1.296, 0),
+              (812, .632, -.972, 0),
+              (883, .632, -.644, 0),
+              (D, .632, -.325, 0)],
+        faz=[('vira', 325, .91), ('larga', 612, .92)])
+    v = caranguejo(
+        esc=.57, clara=True,
+        rota=[(1, -2.77, -2.34, 90),
+              (78, -2.44, -2.34, 90),
+              (153, -2.12, -2.34, 90),
+              (226, -1.81, -2.34, 90),
+              (295, -1.515, -2.34, 90),
+              (362, -1.23, -2.34, 90),
+              (437, -.91, -2.34, 90),
+              (511, -.595, -2.34, 90),
+              (576, -.318, -2.34, 90),
+              (629, -.318, -2.34, 129),
+              (675, -.318, -2.34, 88),
+              (719, -.318, -2.34, 44),
+              (756, -.318, -2.34, 0),
+              (825, -.318, -2.045, 0),
+              (888, -.318, -1.776, 0),
+              (D, -.318, -1.503, 0)],
+        faz=[('larga', 352, .82), ('vira', 654, .86)])
+
+    estado(c, 'medo', 119, 187, .42)
+    estado(c, 'medo', 528, 647, .57)
+    estado(u, 'medo', 549, 655, .35)
+    c.susto = [126, 218, 309, 548, 830, 918]
+    u.susto = [148, 238, 332, 571, 852]
+    v.susto = [170, 258, 354, 593, 873]
+    c.sacode = [379, 616, 762]
+    u.sacode = [415, 647, 788]
+    v.sacode = [440, 683, 916]
+    tomba(c, [(1, 0), (124, 0), (135, 7), (174, 0),
+              (303, 0), (316, 6), (358, 0),
+              (540, 0), (557, 10), (596, 4), (638, 0),
+              (825, 0), (838, 5), (872, 0)])
+    z.olhe = [
+        (1, (-.855, 1.665, .23)), (48, (x, y, h - alt(x, y))),
+        (104, (x, y, .37)), (137, (-.855, 1.665, .27)),
+        (176, (x, y, .39)), (224, (0, .06, .68)),
+        (257, (x, y, .39)), (307, (0, .06, .64)),
+        (360, (.52, 1.51, 2.36)), (413, (.46, 1.61, 3.1)),
+        (458, (0, .06, .67)), (505, (-.68, .06, .32)),
+        (560, c), (613, u), (659, (0, .12, .28)),
+        (704, c), (752, (x, y, .38)), (807, (x, y, .39)),
+        (838, c), (871, (x, y, .39)), (923, u), (946, c)]
+    c.olhe = [
+        (1, (0, .06, .52)), (68, u), (126, (0, .06, .36)),
+        (184, (0, .06, .73)), (225, u), (282, (0, .06, .42)),
+        (310, u), (374, v), (432, (0, .06, .69)),
+        (496, (0, .06, .32)), (548, (.27, .04, .25)),
+        (589, u), (633, z), (689, (x, y, .38)),
+        (750, z), (802, (x, y, .38)), (833, z),
+        (878, (-.855, 1.665, .25)), (918, (x, y, .38)), (945, u)]
+    u.olhe = [
+        (1, c), (76, (0, .06, .52)), (147, c),
+        (206, v), (240, (0, .06, .53)), (298, c),
+        (333, v), (390, c), (451, (0, .06, .53)),
+        (515, c), (570, (.25, .06, .29)), (612, c),
+        (661, z), (726, c), (784, (x, y, .39)),
+        (851, c), (897, z), (939, v)]
+    v.olhe = [
+        (1, u), (74, c), (137, (0, .06, .52)),
+        (171, u), (235, c), (286, u),
+        (355, (0, .06, .54)), (421, c), (480, u),
+        (542, (0, .06, .39)), (594, c), (650, u),
+        (708, z), (769, c), (830, u),
+        (876, (x, y, .39)), (926, z)]
+
+    facho('gemini', z, 334, 883, forte=1.65, raio=.615)
+    luz((1, .29, .045), x, y - .115, h + .29,
+        lambda q: 17 + sum(
+            56 * vai(q, t - 3, t) * (1 - vai(q, t + 3, t + 21))
+            for t in golpes), .47, (x, y, h))
+    luz((1, .65, .32), -.55, 1.15, 1.55,
+        lambda q: 72 + 10 * math.sin(q * .067), 1.45,
+        (.21, 1.95, .55))
+    luz((1, .86, .68), .25, -.64, 1.65,
+        lambda q: 26 + 73 * vai(q, 511, 680), 1.7, (0, 1.68, .46))
+
+    multidao('caranguejo', [
+        (-4.52 + .58 * i, .36 + .68 * j, 310 + 9 * i)
+        for j in range(2) for i in range(4)
+    ], esc=.51, clara=True)
+    multidao('pinguim', [
+        (3.02 + .73 * i, .73 + .83 * j, 212 + 13 * i)
+        for j in range(2) for i in range(3)
+    ], esc=.98)
+
+    cena(1, 166, (-.56, 1.548, .34, .80), 'busto',
+         mundo=251, altura=1.28, lente=34, deriva=7,
+         aproxima=.10, desloc=0, f=8)
+    cena(167, 326, (-.025, 1.655, .54, .88), 'inteiro',
+         mundo=213, altura=.61, lente=23, deriva=5,
+         aproxima=.075, desloc=0, f=7.1)
+    cena(327, 505, z, 'olhos', mundo=286, altura=.77,
+         lente=48, deriva=-10, aproxima=.09, desloc=.09, f=5.6)
+    cena(506, 701, (-.12, -.275, .495, 1.04), 'inteiro',
+         mundo=262, altura=.40, lente=51, deriva=7,
+         aproxima=.11, desloc=0, f=8)
+    cena(702, D, (-.045, 1.035, .555, .695), 'aberto',
+         mundo=270, altura=.84, lente=58, deriva=-3,
+         aproxima=.12, desloc=0, f=9)
+
+
+def p_12j():
+    lugar('escarpa', 'neve', sobe=(3.6, 1.4, 5), pedras=17,
+          livre=lambda x, y: abs(x) > 4.5 or y < -4.1 or y > 6.8)
+    vulcao()
+    ninho(1.34, .26, .275, 1)
+    _partilha_escarpa2(-.105, .012, -.303, -.045,
+                       43 / D, 116 / D, .42, 78)
+    _partilha_escarpa2(.105, .028, .303, -.053,
+                       63 / D, 136 / D, .42, 255)
+
+    a = _ave_escarpa2(
+        -.61, .593, 315, 1.09,
+        rota=[(1, -.61, .593, 315),
+              (48, -.393, .376, 315),
+              (83, -.393, .376, 286),
+              (126, -.393, .376, 254),
+              (165, -.393, .376, 200),
+              (207, -.648, .283, 200),
+              (251, -.648, .283, 267),
+              (303, -.648, .283, 302),
+              (359, -.648, .283, 332),
+              (414, -.648, .283, 290),
+              (467, -.648, .283, 261),
+              (523, -.648, .283, 296),
+              (580, -.648, .283, 329),
+              (D, -.648, .283, 301)])
+    b = _ave_escarpa2(
+        .61, .593, 225, 1.13,
+        rota=[(1, .61, .593, 225),
+              (48, .61, .593, 225),
+              (94, .39, .373, 225),
+              (135, .39, .373, 260),
+              (178, .39, .373, 321),
+              (211, .39, .373, 340),
+              (251, .645, .280, 340),
+              (288, .645, .280, 281),
+              (321, .645, .280, 252),
+              (355, .645, .280, 282),
+              (393, .645, .280, 316),
+              (431, .645, .280, 285),
+              (479, .645, .280, 268),
+              (530, .645, .280, 295),
+              (583, .645, .280, 312),
+              (D, .645, .280, 290)],
+        faz=[('abriga', 365, .87)])
+    a.fecha = lambda q: .24 + .63 * _onda_escarpa2(q, .038, .083, .164, .215)
+    b.fecha = lambda q: .25 + .60 * _onda_escarpa2(q, .077, .128, .205, .241)
+    _inclina_escarpa2(
+        a, (.33, .005, .068, .141, .203),
+        (.115, .228, .28, .317, .36),
+        (.14, .391, .45, .485, .527),
+        (.105, .55, .60, .639, .69),
+        (.13, .719, .775, .821, .866),
+        (.09, .895, .944, .98, 1.05))
+    _inclina_escarpa2(
+        b, (.30, .043, .111, .19, .241),
+        (.10, .28, .329, .364, .403),
+        (.17, .414, .469, .507, .551),
+        (-.07, .543, .578, .611, .642),
+        (.055, .737, .797, .846, .9))
+    a.sacode = [143, 264, 398, 543]
+    b.sacode = [159, 279, 454, 606]
+    b.susto = [338]
+
+    u = caranguejo(
+        esc=.65, clara=True,
+        rota=[(1, -1.078, -.72, 90),
+              (74, -.722, -.72, 90),
+              (148, -.362, -.72, 90),
+              (187, -.362, -.72, 69),
+              (224, -.362, -.72, 101),
+              (264, -.362, -.72, 90),
+              (319, -.095, -.72, 90),
+              (361, -.095, -.72, 56),
+              (405, -.095, -.72, 27),
+              (453, -.095, -.72, 69),
+              (494, -.095, -.72, 90),
+              (548, .168, -.72, 90),
+              (593, .168, -.72, 55),
+              (D, .168, -.72, 25)],
+        faz=[('larga', 180, .81), ('vira', 353, .86),
+             ('larga', 528, .77)])
+    c = caranguejo(
+        esc=.64, clara=True,
+        rota=[(1, -.235, -.68, 90),
+              (67, .082, -.68, 90),
+              (127, .370, -.68, 90),
+              (170, .370, -.68, 110),
+              (208, .370, -.68, 73),
+              (250, .370, -.68, 90),
+              (306, .639, -.68, 90),
+              (352, .860, -.68, 90),
+              (391, 1.047, -.68, 90),
+              (424, 1.047, -.68, 47),
+              (454, 1.047, -.68, 0),
+              (505, 1.047, -.435, 0),
+              (538, 1.047, -.277, 0),
+              (570, 1.047, -.277, 55),
+              (609, 1.047, -.277, 109),
+              (D, 1.047, -.277, 141)],
+        faz=[('larga', 211, .85), ('vira', 286, .87),
+             ('larga', 310, .94)])
+    estado(c, 'fome', 1, D + 90, .91)
+    estado(u, 'fome', 1, D + 90, 1.)
+    estado(u, 'medo', 323, 491, .36)
+    estado(c, 'medo', 284, 389, .31)
+    c.frio = .58
+    u.frio = .76
+    c.vida = 1.18
+    u.vida = .94
+    cada(lambda q: setattr(c, 'frio', .58 * (1 - .82 * vai(q, 456, 554))))
+    c.susto = [86, 169, 269]
+    u.susto = [109, 192, 334, 376, 471]
+    c.sacode = [143, 229, 316, 559]
+    u.sacode = [163, 255, 410, 575]
+    tomba(c, [(1, 4), (65, 7), (90, 3), (139, 6),
+              (174, 10), (207, 5), (247, 8), (282, 4),
+              (311, 11), (335, 6), (361, 3), (399, 5),
+              (437, 2), (482, 5), (532, 2), (580, 0), (D, 1)])
+    tomba(u, [(1, 3), (64, 5), (111, 8), (143, 3),
+              (181, 4), (201, 11), (238, 6), (286, 3),
+              (332, 5), (349, 10), (387, 6), (428, 3),
+              (474, 8), (514, 4), (561, 6), (612, 3), (D, 5)])
+    a.olhe = [
+        (1, (-.105, .012, .04)), (48, (-.14, .008, .04)),
+        (89, (-.29, -.017, .04)), (123, (-.408, -.033, .04)),
+        (159, b), (209, u), (249, (-.408, -.033, .04)),
+        (292, c), (343, b), (388, c), (437, u),
+        (481, (-.408, -.033, .04)), (531, c),
+        (577, b), (619, u), (641, c)]
+    b.olhe = [
+        (1, a), (41, (.105, .028, .04)),
+        (79, (.16, .018, .04)), (115, (.33, -.01, .04)),
+        (147, (.408, -.025, .04)), (183, c),
+        (228, a), (269, c), (309, (1.34, .26, .11)),
+        (338, c), (374, (1.34, .26, .11)),
+        (413, c), (455, u), (499, c),
+        (546, (1.34, .26, .11)), (591, c), (630, u)]
+    c.olhe = [
+        (1, (.105, .028, .04)), (49, a),
+        (86, (-.27, -.013, .04)), (126, (.398, -.024, .04)),
+        (169, b), (205, (.408, -.025, .04)),
+        (247, (1.34, .26, .11)), (285, b),
+        (312, (1.34, .26, .11)), (339, b),
+        (353, (.86, -.68, 2.1)), (391, (1.047, -.68, 2.6)),
+        (427, b), (464, (1.34, .26, .11)), (508, b),
+        (546, (1.34, .26, .11)), (588, u), (629, b)]
+    u.olhe = [
+        (1, c), (47, (-.105, .012, .04)),
+        (91, (-.29, -.017, .04)), (126, (-.408, -.033, .04)),
+        (165, a), (192, c), (228, (.408, -.025, .04)),
+        (266, c), (304, b), (337, c),
+        (375, (.95, -.68, 1.55)), (413, c), (457, b),
+        (493, c), (537, (-.408, -.033, .04)),
+        (578, c), (618, (1.34, .26, .11)), (640, c)]
+
+    converte(c, 'chatgpt', 'gemini', 353)
+    luz((1, .92, .79), -1.65, -.82, 2.3, 76, 2.4, (0, .08, .24))
+    multidao('pinguim', [
+        (-4.12 + .71 * i + .15 * j, 4.65 + .91 * j, 292 - 12 * i)
+        for j in range(2) for i in range(3)
+    ] + [
+        (2.91 + .73 * i, 4.27 + .86 * j, 227 + 13 * i)
+        for j in range(2) for i in range(3)
+    ], esc=.92)
+
+    cena(1, 151, (0, .018, .085, .568), 'inteiro',
+         mundo=256, altura=2.25, lente=62, deriva=12,
+         aproxima=.115, desloc=0, f=8)
+    cena(152, 302, [c, u], 'busto', mundo=94, altura=.94,
+         lente=29, deriva=-7, aproxima=.10, desloc=.025, f=7.1)
+    cena(303, 463, (.957, -.169, .285, .84), 'inteiro',
+         mundo=309, altura=.30, lente= sixty if False else 60,
+         deriva=-10, aproxima=.095, desloc=0, f=7.1)
+    cena(464, D, (.315, -.035, .419, .825), 'aberto',
+         mundo=256, altura=1.73, lente=57, deriva=11,
+         aproxima=-.11, desloc=0, f=8)
+
+# --- redirigido na 3 (esc21)
+def _agua_v3esc21(x, y, r, giro=0):
+    o = concha(x, y, r, giro, agua=True, orvalho=True)
+    agua = liso('agua_limpa_v3esc21', (.095, .43, .58),
+                (.40, .81, .88), .115, 16, .08, .75)
+    brilho = liso('reflexo_agua_v3esc21', (.68, .91, .98),
+                  (.97, 1, 1), .08, 26, .12, .9)
+    n = 72
+    V = [(0, 0, .365 * r)]
+    F = []
+    for j in range(1, 5):
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            d = .758 * r * j / 4
+            V.append((.085 * r + d * math.cos(a),
+                      d * math.sin(a),
+                      r * (.365 + .009 * (j / 4) ** 6)))
+    for i in range(n):
+        F.append((0, 1 + i, 1 + (i + 1) % n))
+    for j in range(3):
+        for i in range(n):
+            a = 1 + j * n + i
+            b = 1 + j * n + (i + 1) % n
+            F.append((a, a + n, b + n, b))
+    superficie = malha_('agua_visivel', V, F, agua)
+    superficie.parent = o
+    for j, (radio, inicio, arco, largura) in enumerate((
+        (.63, .30, 1.75, .021),
+        (.47, 3.12, 1.26, .016),
+        (.34, .72, .92, .012),
+        (.70, 4.65, .68, .018)
+    )):
+        V, F = [], []
+        for i in range(25):
+            t = i / 24
+            a = inicio + arco * t
+            w = largura * math.sin(math.pi * t) ** .65
+            for d in (radio - w, radio + w):
+                V.append((r * (.085 + d * math.cos(a)),
+                          r * d * math.sin(a), r * .383))
+            if i:
+                k = 2 * i
+                F.append((k - 2, k - 1, k + 1, k))
+        reflexo = malha_('reflexo_na_agua', V, F, brilho)
+        reflexo.parent = o
+        cada(lambda q, reflexo=reflexo, j=j:
+             setattr(reflexo.rotation_euler, 'z',
+                     .045 * math.sin(q * .041 + j * 1.8)))
+    return o
+
+
+def _erva_v3esc21(o, r, lateral=0):
+    folha = liso('erva_fresca_v3esc21', (.035, .145, .022),
+                 (.23, .46, .075), .43, 35, 0, .16)
+    nervura = liso('nervura_v3esc21', (.20, .38, .055),
+                   (.50, .64, .13), .58, 48)
+    for i, (a, comprimento, altura) in enumerate((
+        (2.66, .76, .67), (1.93, .71, .95),
+        (1.19, .64, .78), (.48, .69, .60),
+        (3.65, .64, .44), (2.19, .48, 1.06)
+    )):
+        V, F, NV, NF = [], [], [], []
+        ca, sa = math.cos(a), math.sin(a)
+        for j in range(13):
+            t = j / 12
+            d = comprimento * t
+            h = .39 + altura * t + .15 * math.sin(math.pi * t)
+            w = (.13 + .025 * (i % 3)) * math.sin(math.pi * t) ** .76
+            x = lateral + ca * d
+            y = -.02 + sa * d
+            for u in (-1, 0, 1):
+                V.append((r * (x - sa * w * u),
+                          r * (y + ca * w * u),
+                          r * (h + .048 * (1 - abs(u)) *
+                               math.sin(math.pi * t))))
+            for u in (-1, 1):
+                NV.append((r * (x - sa * .012 * u * (1 - .7 * t)),
+                           r * (y + ca * .012 * u * (1 - .7 * t)),
+                           r * (h + .052 * math.sin(math.pi * t) + .004)))
+            if j:
+                k = 3 * j
+                F.extend(((k - 3, k - 2, k + 1, k),
+                          (k - 2, k - 1, k + 2, k + 1)))
+                k = 2 * j
+                NF.append((k - 2, k - 1, k + 1, k))
+        f = malha_('folha_de_erva', V, F, folha)
+        f.parent = o
+        f.modifiers.new('espessura', 'SOLIDIFY').thickness = .006 * r
+        n = malha_('veio_da_folha', NV, NF, nervura)
+        n.parent = o
+    return o
+
+
+def _anotacao_v3esc21(o, r):
+    papel = liso('registro_claro_v3esc21', (.61, .44, .23),
+                 (.91, .79, .51), .68, 39)
+    tinta = liso('registro_tinta_v3esc21', (.022, .026, .034),
+                 (.067, .047, .029), .62, 42)
+    azul = liso('registro_gota_v3esc21', (.025, .16, .28),
+                (.065, .35, .48), .42, 20)
+    contorno = [(-.69, .01), (-.61, -.055), (.62, -.055),
+                (.70, .02), (.70, 1.16), (.59, 1.26),
+                (-.62, 1.26), (-.69, 1.18)]
+    V = [(r * x, r * (.04 + .33 * h), r * (.35 + h))
+         for x, h in contorno]
+    placa = malha_('registro_de_doses', V, [tuple(range(8))], papel, False)
+    placa.parent = o
+    placa.modifiers.new('espessura', 'SOLIDIFY').thickness = .045 * r
+    m = placa.modifiers.new('bordas', 'BEVEL')
+    m.width = .025 * r
+    m.segments = 3
+
+    def risco_v3esc21(x0, h0, x1, h1, w=.025):
+        dx, dh = x1 - x0, h1 - h0
+        d = max(.001, math.hypot(dx, dh))
+        V = []
+        for x, h, s in ((x0, h0, -1), (x1, h1, -1),
+                        (x1, h1, 1), (x0, h0, 1)):
+            X, H = x - s * w * dh / d, h + s * w * dx / d
+            V.append((r * X, r * (-.023 + .33 * H), r * (.35 + H)))
+        marca = malha_('traco_do_registro', V, [(0, 1, 2, 3)], tinta, False)
+        marca.parent = o
+
+    gota = [(-.405, 1.12), (-.55, .90), (-.54, .80),
+            (-.47, .74), (-.36, .74), (-.29, .80), (-.28, .90)]
+    marca = malha_('gota_no_registro',
+                    [(r * x, r * (-.024 + .33 * h), r * (.35 + h))
+                     for x, h in gota],
+                    [tuple(range(len(gota)))], azul, False)
+    marca.parent = o
+    risco_v3esc21(-.57, .62, .57, .62, .016)
+    for x in (-.08, .13, .34):
+        risco_v3esc21(x, .78, x + .045, 1.08, .032)
+    for x in (-.44, -.23, -.02, .19):
+        risco_v3esc21(x, .13, x + .04, .48, .028)
+    risco_v3esc21(-.54, .17, .37, .44, .026)
+    return o
+
+
+def _porta_v3esc21(x, y, r, a, b):
+    mt = liso('laje_da_toca_v3esc21', (.17, .185, .195),
+              (.39, .405, .405), .82, 8)
+    veio = liso('veio_da_laje_v3esc21', (.115, .125, .135),
+                (.22, .235, .245), .91, 23)
+    h = alt(x, y)
+    largura = 1.10 * r
+    altura = .67 * r
+    perfil = [(-.50, .015), (-.465, -.035), (.465, -.035),
+              (.50, .018), (.50, .885), (.455, .965),
+              (.30, 1.00), (-.35, .992), (-.49, .92)]
+    V, F = [], []
+    n = len(perfil)
+    for d in (-.065, .065):
+        V.extend((u * largura, d, v * altura) for u, v in perfil)
+    F.append(tuple(range(n)))
+    F.append(tuple(range(2 * n - 1, n - 1, -1)))
+    for i in range(n):
+        j = (i + 1) % n
+        F.append((i, j, j + n, i + n))
+    laje = malha_('laje_corredica_da_entrada', V, F, mt, False)
+    laje.location = (x - largura, y, h - .06)
+    m = laje.modifiers.new('cantos_gastos', 'BEVEL')
+    m.width = .042
+    m.segments = 4
+    for i, linha in enumerate((
+        ((-.43, .71), (-.31, .67), (-.24, .60), (-.13, .58)),
+        ((.08, .18), (.15, .25), (.19, .34), (.32, .38)),
+        ((-.35, .29), (-.28, .31), (-.21, .27)),
+        ((.11, .79), (.26, .76), (.35, .80), (.43, .77))
+    )):
+        V, F = [], []
+        for j, (u, v) in enumerate(linha):
+            w = .0035 if j in (0, len(linha) - 1) else .009
+            V.extend(((u * largura, -.066, v * altura - w),
+                      (u * largura, -.066, v * altura + w)))
+            if j:
+                k = j * 2
+                F.append((k - 2, k - 1, k + 1, k))
+        risco = malha_('fissura_da_laje', V, F, veio, False)
+        risco.parent = laje
+
+    def corre_v3esc21(q):
+        k = vai(q, a, b)
+        laje.location = (x - largura * (1 - k), y,
+                         h - .06 + .012 * math.sin(k * math.pi * 5) *
+                         math.sin(k * math.pi))
+    cada(corre_v3esc21)
+    return laje
+
+
+def _pedra_v3esc21(x, y, tam, calor):
+    o = estrela(x, y, tam, calor=calor)
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ v.co for v in o.data.vertices]
+    minimo = Vector(tuple(min(v[i] for v in pts) for i in range(3)))
+    maximo = Vector(tuple(max(v[i] for v in pts) for i in range(3)))
+    centro = (minimo + maximo) * .5
+    escala = tam / max(.001, maximo.x - minimo.x, maximo.y - minimo.y)
+    altura = max(.001, (maximo.z - minimo.z) * escala)
+    ez = min(1.35, max(.72, .60 * tam / altura))
+    for vert, p in zip(o.data.vertices, pts):
+        vert.co = ((p.x - centro.x) * escala,
+                   (p.y - centro.y) * escala,
+                   (p.z - minimo.z) * escala * ez)
+    o.data.update()
+    o.rotation_euler = (0, 0, 0)
+    o.scale = (1, 1, 1)
+    apoio = max(alt(x + v.co.x, y + v.co.y) - v.co.z
+                for v in o.data.vertices)
+    o.location = (x, y, apoio - .006)
+    return o
+
+
+def p_11c():
+    lugar('escarpa', 'neve',
+          livre=lambda x, y: not (-5.8 < x < 5.8 and -5.4 < y < 7.4))
+    vulcao()
+    abrigo(0, -2.36, 2.36, 90, porta=False)
+    _porta_v3esc21(0, .105, 2.36, 857, 983)
+
+    for x, y, r in ((-1.08, 2.63, .34), (0, 2.48, .35),
+                    (1.08, 2.65, .34)):
+        ninho(x, y, r, 0)
+
+    enfermos = []
+    for i, (x, y, g, e, qual) in enumerate((
+        (-2.11, 3.19, 295, .98, 'caido'),
+        (2.08, 3.34, 232, 1.03, 'doente'),
+        (-1.34, 4.09, 255, .91, 'doente'),
+        (.46, 4.25, 206, .96, 'caido'),
+        (1.39, 4.51, 302, .89, 'velho')
+    )):
+        ave = _ave_escarpa2(x, y, g, e, rota=[
+            (1, x, y, g), (61 + i * 4, x, y, g - 13),
+            (135 + i * 4, x, y, g + 9),
+            (210 + i * 4, x, y, g - 6)],
+            faz=[('nega', 49 + i * 23, .61)] if qual == 'doente' else ())
+        estado(ave, qual, 1, D + 80, .97)
+        ave.frio = .68 if qual != 'caido' else .28
+        ave.vida = .42 if qual == 'caido' else .74
+        ave.olhe = [(1, (0, 2.48, .06)), (47 + i * 7, (-1.08, 2.63, .04)),
+                    (111 + i * 5, (0, 0, .33)), (179 + i * 4, None)]
+        enfermos.append(ave)
+    enfermos[1].susto = [57, 158]
+    enfermos[2].sacode = [81, 174]
+    tomba(enfermos[1], [(1, 3), (39, 6), (61, 18), (102, 9),
+                        (144, 13), (181, 6), (246, 11)])
+
+    antes = set(Bicho.todos)
+    multidao('pinguim', [
+        (s * (2.94 + .81 * i + .17 * (j % 2)), 4.8 + .89 * j,
+         260 - s * (18 + 8 * j))
+        for s in (-1, 1) for j in range(3) for i in range(2)
+    ], esc=.83, moldes=3)
+    for i, ave in enumerate(z for z in Bicho.todos if z not in antes):
+        estado(ave, ('doente', 'velho', 'caido')[i % 3], 1, D + 80, .9)
+        ave.frio = .45
+        ave.vida = .57
+
+    rc = [
+        (1, -2.60, .95, 270), (70, -2.20, .95, 270),
+        (139, -1.80, .95, 270), (208, -1.40, .95, 270),
+        (277, -1.00, .95, 270), (346, -.60, .95, 270),
+        (374, -.44, .95, 270), (418, -.44, .95, 266),
+        (460, -.44, .95, 270), (526, -.82, .95, 270),
+        (595, -1.22, .95, 270), (664, -1.62, .95, 270),
+        (733, -2.02, .95, 270), (802, -2.42, .95, 270),
+        (871, -2.82, .95, 270), (940, -3.22, .95, 270),
+        (D, -3.525, .95, 270)
+    ]
+    c = caranguejo(esc=.77, clara=True, rota=rc,
+                   faz=[('larga', 375, .94), ('vira', 457, .93)])
+    caminho_c = rota(rc)
+    tigela_c = _agua_v3esc21(-.46, .435, .205, 8)
+    _erva_v3esc21(tigela_c, .153, -.38)
+
+    def entrega_c_v3esc21(q):
+        x, y, g = caminho_c(min(q, 374))
+        k = 1 - vai(q, 376, 428)
+        X = x - .02
+        Y = .435 + .155 * k
+        H = alt(X, Y) - .003
+        passo = .009 * math.sin(q * .23) * (1 - vai(q, 350, 376))
+        tigela_c.location = (X, Y, H + k * (.175 + passo))
+        tigela_c.rotation_euler = (0, 0, gr(8 + 4 * k))
+    cada(entrega_c_v3esc21)
+
+    rp = [
+        (1, 3.445, 1.205, 186), (71, 3.04, 1.205, 184),
+        (141, 2.635, 1.205, 181), (211, 2.23, 1.205, 187),
+        (281, 1.825, 1.205, 193), (351, 1.42, 1.205, 203),
+        (421, 1.015, 1.205, 216), (491, .61, 1.205, 244),
+        (537, .345, 1.205, 268), (587, .345, 1.205, 278),
+        (641, .345, 1.205, 265), (681, .345, 1.205, 286),
+        (727, .345, 1.205, 346), (789, .705, 1.205, 0),
+        (859, 1.11, 1.205, 0), (929, 1.515, 1.205, 0),
+        (D, 1.885, 1.205, 0)
+    ]
+    p = polvo(esc=.70, palido=.9, rota=rp, passo=64, alto=.105)
+    caminho_p = rota(rp)
+
+    for i, (x, y, r, k, inicio, fim) in enumerate((
+        (-.035, .485, .14, 1, 539, 591),
+        (.335, .425, .15, 0, 558, 610),
+        (.705, .505, .145, 7, 577, 629)
+    )):
+        if i == 0:
+            tigela = _agua_v3esc21(x, y, r, 11)
+        elif i == 1:
+            tigela = concha(x, y, r, 0)
+            _erva_v3esc21(tigela, r)
+        else:
+            tigela = concha(x, y, r, -8)
+            _anotacao_v3esc21(tigela, r)
+
+        def posicao_v3esc21(q, x=x, y=y, inicio=inicio, fim=fim, i=i):
+            px, py, pg = caminho_p(min(q, 537))
+            w = 1 - vai(q, inicio, fim)
+            X = x + px - .345
+            Y = y + .145 * w
+            H = alt(X, Y) - .003 + w * (
+                .155 + .011 * math.sin(q * .102 + i * 1.7))
+            return Vector((X, Y, H))
+
+        cada(lambda q, tigela=tigela, posicao=posicao_v3esc21:
+             setattr(tigela, 'location', posicao(q)))
+
+        def borda_v3esc21(q, posicao=posicao_v3esc21, r=r, i=i):
+            v = posicao(q)
+            return v + Vector(((i - 1) * .018, r * 1.045, r * .52))
+
+        braco(p, k, borda_v3esc21, -60, fim - 3)
+
+    z = _ave_escarpa2(.535, -.735, 114, 1.13, faixa=True, rota=[
+        (1, .535, -.735, 114), (68, .535, -.735, 132),
+        (137, .535, -.735, 108), (204, .535, -.735, 130),
+        (271, .535, -.735, 149), (334, .535, -.735, 136),
+        (396, .535, -.735, 124), (458, .535, -.735, 140),
+        (521, .535, -.735, 107), (586, .535, -.735, 83),
+        (645, .535, -.735, 101), (698, .535, -.735, 120),
+        (746, .535, -.735, 148), (790, .535, -.735, 128),
+        (835, .535, -.735, 143), (884, .535, -.735, 156),
+        (937, .535, -.735, 131), (D, .535, -.735, 168)
+    ], faz=[('nega', 704, .94), ('nega', 900, .68)])
+    estado(z, 'doente', 1, D + 90, .91)
+    z.frio = .52
+    z.vida = .86
+    z.olhe = [
+        (1, (0, 2.48, .06)), (69, (-1.08, 2.63, .06)),
+        (137, (1.08, 2.65, .04)), (191, c),
+        (253, (-1.02, .62, .25)), (316, c),
+        (384, (-.46, .435, .21)), (431, (-.46, .435, .07)),
+        (465, c), (506, p), (561, (-.035, .485, .11)),
+        (606, (.335, .425, .13)), (647, (.705, .505, .18)),
+        (685, p), (719, (-.46, .435, .09)),
+        (761, (.705, .505, .15)), (804, p),
+        (842, (-1.08, .105, .55)), (884, (-.78, .105, .55)),
+        (932, (-.26, .105, .39)), (976, (.14, .105, .13))]
+    z.susto = [224, 401, 598, 877]
+    z.sacode = [95, 287, 450, 665, 750, 946]
+    _inclina_escarpa2(
+        z, (.10, .025, .064, .103, .146),
+        (.13, .175, .221, .261, .31),
+        (.16, .335, .389, .435, .477),
+        (.12, .49, .54, .58, .62),
+        (.19, .618, .67, .705, .75),
+        (.14, .756, .80, .84, .88),
+        (.23, .875, .927, .98, 1.08))
+    poe_asa(z, lambda q: .035 + .29 * _onda_escarpa2(
+        q, .789, .848, .891, .963),
+        lambda q: -.08 + .31 * _onda_escarpa2(
+            q, .80, .85, .89, .95))
+    z.fecha = lambda q: .32 + .47 * _onda_escarpa2(
+        q, .807, .851, .909, .967)
+
+    c.olhe = [
+        (1, (0, 0, .35)), (65, enfermos[0]), (129, z),
+        (195, (-.95, .44, .16)), (263, z), (325, p),
+        (368, (-.46, .435, .19)), (417, z),
+        (454, (-.46, .435, .08)), (485, p),
+        (548, z), (616, p), (684, (-2.2, .95, .12)),
+        (753, z), (820, None), (885, (-3.6, .95, .07)),
+        (950, None)]
+    c.sacode = [110, 247, 351, 456, 627, 793]
+    c.susto = [427, 745]
+    p.olhe = [
+        (1, c), (69, (0, 0, .24)), (137, enfermos[1]),
+        (205, c), (272, z), (342, c),
+        (409, (-.46, .435, .08)), (467, z),
+        (527, (-.035, .485, .12)), (575, (.335, .425, .15)),
+        (614, (.705, .505, .15)), (657, z),
+        (707, c), (743, z), (797, (1.6, 1.205, .11)),
+        (863, z), (930, None), (982, (2.6, 1.205, .11))]
+    p.susto = [448, 730]
+    p.sacode = [174, 362, 506, 672, 821]
+
+    luz((.84, .91, 1), -1.6, 1.4, 2.6, 102, 2.5, (0, .52, .15))
+    luz((1, .85, .68), -1.15, -1.32, 1.17,
+        lambda q: 54 + 18 * vai(q, 852, 982),
+        1.35, (.22, -.24, .49))
+    luz((.79, .88, 1), .83, -.31, 1.22,
+        lambda q: 37 - 20 * vai(q, 860, 980),
+        1.1, (-.25, .48, .12))
+
+    cena(1, 167, (0, 3.03, .20, 1.82), 'aberto',
+         mundo=282, altura=2.35, lente=48, deriva=-12,
+         aproxima=.17, desloc=0, f=11)
+    cena(168, 323, (-.49, .83, .32, .83), 'inteiro',
+         mundo=285, altura=.93, lente=44, deriva=-4,
+         aproxima=.09, desloc=0, f=12)
+    cena(324, 477, (-.44, .56, .185, .84), 'busto',
+         mundo=289, altura=1.18, lente=61, deriva=-5,
+         aproxima=.10, desloc=0, f=14)
+    cena(478, 665, (.265, .815, .265, .82), 'inteiro',
+         mundo=258, altura=1.05, lente=45, deriva=5,
+         aproxima=.12, desloc=0, f=13)
+    cena(666, 818, z, 'olhos', mundo=164, altura=.80,
+         lente=48, deriva=-8, aproxima=.08, desloc=.035, f=8)
+    cena(819, D, (.015, .025, .50, .58), 'aberto',
+         mundo=271, altura=1.19, lente=35, deriva=-3,
+         aproxima=-.075, desloc=0, f=13)
+
+
+def p_12i():
+    lugar('escarpa', 'tarde', sobe=(3.0, .9, 4), pedras=21,
+          livre=lambda x, y: not (-4.1 < x < 5.7 and -3.2 < y < 5.6))
+    vulcao()
+
+    c = caranguejo(
+        esc=.75, clara=True,
+        rota=[(1, -.89, .29, 270), (42, -.66, .29, 270),
+              (81, -.44, .29, 270), (108, -.44, .29, 266),
+              (134, -.44, .29, 270), (184, -.72, .29, 270),
+              (250, -1.09, .29, 270), (316, -1.46, .29, 270),
+              (D, -1.81, .29, 270)],
+        faz=[('larga', 65, 1.05), ('vira', 145, .92)])
+    u = caranguejo(
+        esc=.53, clara=True,
+        rota=[(1, .69, .42, 270), (62, .445, .42, 270),
+              (91, .445, .42, 270), (120, .445, .42, 266),
+              (141, .445, .42, 270), (204, .695, .42, 270),
+              (271, .96, .42, 270), (337, 1.22, .42, 270),
+              (D, 1.38, .42, 270)],
+        faz=[('vira', 119, 1.14)])
+    estado(c, 'medo', 72, 198, .80)
+    estado(u, 'medo', 113, 176, .45)
+    c.susto = [89, 139]
+    c.sacode = [165, 246, 332]
+    u.susto = [116]
+    u.sacode = [145, 221, 312]
+    c.olhe = [
+        (1, (-.58, -.075, .25)), (45, u),
+        (75, (-.15, -.19, .21)), (107, u),
+        (142, (-.15, -.19, .12)), (197, (-.15, -.19, .085)),
+        (254, u), (306, (-2.4, .29, .10)), (361, None)]
+    u.olhe = [
+        (1, (.92, 1.26, .21)), (54, c),
+        (96, (-.15, -.19, .21)), (122, (1.8, .58, .19)),
+        (173, (2.7, .42, .11)), (238, None),
+        (299, (2.3, .42, .16)), (359, None)]
+    tomba(c, [(1, 2), (49, 5), (78, 9), (98, 14),
+              (121, 5), (147, 8), (189, 3), (253, 1),
+              (315, 4), (D, 0)])
+    tomba(u, [(1, 0), (87, 2), (116, 11), (150, 3),
+              (209, 0), (277, 3), (343, 1), (D, 0)])
+
+    for i, (x, y, e, sentido) in enumerate((
+        (-1.28, 1.20, .56, 1), (.34, 1.98, .52, -1),
+        (1.84, 1.17, .55, 1)
+    )):
+        velocidade = sentido * .45 * e / 60
+        pontos = [(q, x + velocidade * (q - 1), y, 270 if i != 1 else 90)
+                  for q in (1, 69, 137, 205, 273, 341, D)]
+        passa = caranguejo(esc=e, clara=True, rota=pontos)
+        passa.olhe = [
+            (1, (x + 2 * sentido, y, .11)),
+            (74, (x + 2.4 * sentido, y + .45, .14)),
+            (148, (x + 2.8 * sentido, y, .10)),
+            (222, None), (297, (x + 3 * sentido, y, .12)),
+            (365, None)]
+        passa.sacode = [42 + 27 * i, 238 + 23 * i]
+
+    multidao('caranguejo',
+             [(-2.55 + .67 * i + .27 * j, 3.16 + .76 * j,
+               90 if j else 270)
+              for j in range(2) for i in range(6)],
+             esc=.48, clara=True)
+
+    o = _pedra_v3esc21(-.15, -.19, .325, 5)
+    destino = o.location.copy()
+    altura_pedra = max(v.co.z for v in o.data.vertices)
+    mat = o.data.materials[0]
+    emissao = next(n for n in mat.node_tree.nodes
+                   if n.type == 'BSDF_PRINCIPLED').inputs['Emission Strength']
+    quente = emissao.default_value
+    apoio = [None]
+    AQUECE.append(95)
+
+    def transporta_v3esc21(q):
+        if q < 96:
+            osso = c.arm.pose.bones['pinca_E_mao']
+            mao = c.arm.matrix_world @ (osso.head.lerp(osso.tail, .55))
+            pos = mao + Vector((.018, -.012, .066))
+            pos.z = max(pos.z, alt(pos.x, pos.y) + .105)
+            apoio[0] = pos.copy()
+            o.location = pos
+            o.rotation_euler = (0, 0, gr(-12))
+        else:
+            origem = apoio[0]
+            if origem is None:
+                origem = Vector((-.21, -.10, destino.z + .19))
+            t = s01((q - 96) / 17)
+            k = suave(t)
+            v = origem.lerp(destino, k)
+            v.z = mix(origem.z, destino.z, t * t)
+            if 113 <= q < 127:
+                v.z += .013 * math.sin(math.pi * (q - 113) / 14)
+            o.location = v
+            o.rotation_euler = (0, 0, gr(-12 * (1 - k)))
+        emissao.default_value = quente * (1 - vai(q, 114, 268)) ** 2
+    PRESOS.append(transporta_v3esc21)
+
+    calor = luz((1, .29, .055), -.15, -.19, .34,
+                lambda q: 23 * (1 - vai(q, 114, 268)) ** 2,
+                .43, (-.15, -.19, .05))
+    PRESOS.append(lambda q: setattr(
+        calor, 'location', o.location + Vector((-.055, -.042, .23))))
+    luz((.81, .89, 1), -.88, -.58, 1.75, 61, 1.8, (-.15, -.19, .08))
+
+    cena(1, 158, (-.165, .27, .225, .94), 'inteiro',
+         mundo=249, altura=.82, lente=55, deriva=12,
+         aproxima=.15, desloc=0, f=11)
+    cena(159, D, (-.15, -.19,
+                  destino.z - alt(-.15, -.19) + altura_pedra * .47, .54),
+         'busto', mundo=325, altura=.64, lente=66, deriva=-8,
+         aproxima=.115, desloc=0, f=16)
+
+
+def p_13i():
+    lugar('escarpa', 'tarde', sobe=(3.4, 1.6, 5), pedras=24,
+          livre=lambda x, y: not (-5.5 < x < 4.8 and -4.9 < y < 5.3))
+    vulcao()
+
+    _forja_escarpa2(0, 1.62, 1.24, 270, .508, .685)
+    chama = fogo(-.06, .82, .39, lenha=False, forca=30)
+    chama['k'] = lambda q: .69 + .31 * vai(q, 318, 427)
+    luz((1, .49, .19), -.14, .77, .48,
+        lambda q: 23 + 35 * vai(q, 319, 426),
+        .78, (0, .35, .19))
+
+    pedra_fria = _pedra_v3esc21(-.27, -1.46, .29, 0)
+    agua = _agua_v3esc21(.18, -.975, .226, 18)
+
+    z = _ave_escarpa2(
+        .91, -.655, 253, 1.17, faixa=True,
+        rota=[(1, .91, -.655, 253), (54, .91, -.655, 269),
+              (112, .91, -.655, 255), (167, .91, -.655, 242),
+              (222, .91, -.655, 232), (274, .91, -.655, 219),
+              (313, .91, -.655, 208), (366, .91, -.655, 174),
+              (417, .91, -.655, 143), (464, .91, -.655, 168),
+              (516, .91, -.655, 191), (573, .91, -.655, 210),
+              (D, .91, -.655, 185)])
+    _inclina_escarpa2(
+        z, (.12, .018, .077, .119, .18),
+        (.14, .194, .245, .29, .34),
+        (.32, .317, .406, .457, .514),
+        (.10, .53, .586, .637, .69),
+        (.15, .705, .77, .813, .863),
+        (.085, .87, .926, .96, 1.02))
+    poe_asa(
+        z, lambda q: .20 + .23 * _onda_escarpa2(q, .01, .094, .17, .24)
+        + .54 * _onda_escarpa2(q, .217, .35, .43, .515)
+        + .43 * _onda_escarpa2(q, .517, .588, .665, .75)
+        + .16 * _onda_escarpa2(q, .756, .822, .88, .96),
+        lambda q: -.13 + .19 * _onda_escarpa2(q, .02, .09, .16, .24)
+        - .22 * _onda_escarpa2(q, .26, .385, .455, .52)
+        + .32 * _onda_escarpa2(q, .52, .6, .66, .75))
+    z.fecha = lambda q: (
+        .65 - .54 * vai(q, 244, 285)
+        + .32 * _onda_escarpa2(q, .52, .60, .68, .76))
+
+    c = caranguejo(
+        esc=.68, clara=True,
+        rota=[(1, -1.50, -.785, 270), (68, -1.16, -.785, 270),
+              (135, -.82, -.785, 270), (190, -.54, -.785, 270),
+              (219, -.54, -.785, 310), (251, -.54, -.785, 349),
+              (282, -.54, -.785, 0), (321, -.54, -.785, 0),
+              (385, -.54, -.46, 0), (440, -.54, -.18, 0),
+              (473, -.54, -.18, 41), (505, -.54, -.18, 90),
+              (555, -.285, -.18, 90), (D, .08, -.18, 90)],
+        faz=[('larga', 267, .83), ('vira', 455, .88)])
+    u = caranguejo(
+        esc=.61, clara=True,
+        rota=[(1, -2.04, -1.44, 270), (69, -1.73, -1.44, 270),
+              (137, -1.42, -1.44, 270), (205, -1.11, -1.44, 270),
+              (249, -.91, -1.44, 270), (284, -.91, -1.44, 319),
+              (319, -.91, -1.44, 0), (384, -.91, -1.145, 0),
+              (449, -.91, -.85, 0), (514, -.91, -.555, 0),
+              (554, -.91, -.375, 0), (590, -.91, -.375, 44),
+              (D, -.91, -.375, 80)],
+        faz=[('larga', 329, .80), ('vira', 536, .95)])
+    v = caranguejo(
+        esc=.56, clara=True,
+        rota=[(1, -2.51, -2.10, 270), (70, -2.22, -2.10, 270),
+              (139, -1.93, -2.10, 270), (208, -1.64, -2.10, 270),
+              (267, -1.395, -2.10, 270), (301, -1.395, -2.10, 315),
+              (335, -1.395, -2.10, 0), (403, -1.395, -1.815, 0),
+              (471, -1.395, -1.53, 0), (539, -1.395, -1.245, 0),
+              (607, -1.395, -.96, 0), (D, -1.395, -.875, 0)],
+        faz=[('vira', 296, .94), ('larga', 555, .91)])
+
+    estado(c, 'fome', 1, 422, .86)
+    estado(u, 'fome', 1, 526, .94)
+    estado(v, 'fome', 1, D + 80, .79)
+    estado(c, 'medo', 179, 323, .37)
+    for animal, intensidade, inicio in (
+        (c, .59, 285), (u, .64, 425), (v, .51, 519)
+    ):
+        animal.frio = intensidade
+        cada(lambda q, animal=animal, intensidade=intensidade, inicio=inicio:
+             setattr(animal, 'frio',
+                     intensidade * (1 - .76 * vai(q, inicio, inicio + 107))))
+
+    tomba(c, [(1, 7), (62, 12), (121, 5), (176, 10),
+              (215, 6), (255, 13), (284, 17), (314, 6),
+              (371, 4), (430, 8), (474, 3), (530, 5),
+              (583, 2), (D, 0)])
+    tomba(u, [(1, 5), (68, 11), (131, 7), (195, 14),
+              (251, 8), (302, 5), (349, 12), (409, 7),
+              (462, 10), (517, 5), (572, 6), (D, 2)])
+    tomba(v, [(1, 5), (73, 9), (145, 6), (218, 11),
+              (279, 6), (339, 12), (403, 8), (471, 11),
+              (536, 5), (590, 7), (D, 3)])
+
+    entrega = Vector((-.025, -.92, alt(-.025, -.92) - .003))
+
+    def oferece_v3esc21(q):
+        bo = z.arm.pose.bones['asa_2.R']
+        ponta = z.arm.matrix_world @ bo.head.lerp(bo.tail, .93)
+        apoio = ponta + Vector((-.042, -.035, .034))
+        apoio.z = max(apoio.z, alt(apoio.x, apoio.y) + .085)
+        k = vai(q, 209, 280)
+        pos = apoio.lerp(entrega, k)
+        pos.z += .039 * math.sin(math.pi * k)
+        agua.location = pos
+        agua.rotation_euler = (0, 0, gr(18 - 12 * k))
+    PRESOS.append(oferece_v3esc21)
+
+    c.sacode = [64, 196, 301, 425]
+    u.sacode = [89, 222, 328, 451]
+    v.sacode = [112, 249, 352, 477]
+    c.susto = [186, 340]
+    u.susto = [211, 363]
+    v.susto = [236, 385]
+    z.susto = [87, 466]
+    z.sacode = [143, 306, 543]
+
+    z.olhe = [
+        (1, (-.27, -1.46, .095)), (48, c), (103, u),
+        (156, c), (205, (.15, -.86, .23)), (248, c),
+        (281, (-.025, -.92, .08)), (320, c),
+        (359, (0, .40, .42)), (411, (0, .82, .29)),
+        (457, c), (509, u), (565, v), (609, c)]
+    c.olhe = [
+        (1, (-.27, -1.46, .10)), (58, u),
+        (113, (-.27, -1.46, .08)), (161, z),
+        (201, (.18, -.87, .29)), (251, z),
+        (281, (-.025, -.92, .085)), (315, z),
+        (352, (0, .40, .30)), (401, (-.06, .82, .26)),
+        (446, (-.54, -.18, 2.1)), (483, u),
+        (522, (0, .40, .28)), (578, z), (616, u)]
+    u.olhe = [
+        (1, c), (63, (-.27, -1.46, .10)), (126, c),
+        (190, v), (239, z), (274, c),
+        (311, (-.025, -.92, .08)), (357, c),
+        (397, (0, .40, .30)), (449, z),
+        (488, (-.91, -.66, 1.9)), (537, c),
+        (580, (-.06, .82, .26)), (616, v)]
+    v.olhe = [
+        (1, u), (66, c), (136, (-.27, -1.46, .10)),
+        (203, u), (256, z), (307, c),
+        (358, (-.025, -.92, .08)), (408, u),
+        (467, (0, .40, .28)), (526, (-1.395, -1.30, 1.9)),
+        (566, c), (608, u)]
+
+    converte(c, 'chatgpt', 'gemini', 449)
+    converte(u, 'chatgpt', 'gemini', 488)
+    converte(v, 'chatgpt', 'gemini', 528)
+
+    luz((1, .88, .72), -1.85, -.76, 2.6, 105, 2.8,
+        (.05, -.28, .38))
+    luz((.84, .93, 1), .48, -1.65, 1.68, 43, 1.05,
+        (-.025, -.92, .08))
+
+    multidao('caranguejo',
+             [(-4.74 + .60 * i + .12 * (j % 2), -2.77 - .66 * j, 90)
+              for j in range(3) for i in range(5)],
+             esc=.54, clara=True)
+    multidao('pinguim',
+             [(s * (2.30 + .72 * i), 2.78 + .86 * j,
+               270 - s * 19)
+              for s in (-1, 1) for j in range(2) for i in range(3)],
+             esc=.91)
+
+    cena(1, 155, (-.285, -1.005, .26, 1.08), 'inteiro',
+         mundo=248, altura=1.67, lente=48, deriva=10,
+         aproxima=.14, desloc=0, f=12)
+    cena(156, 310, (-.035, -.815, .265, 1.20), 'busto',
+         mundo=292, altura=1.12, lente=63, deriva=-10,
+         aproxima=.115, desloc=0, f=13)
+    cena(311, 463, (-.185, .025, .36, .98), 'inteiro',
+         mundo=267, altura=.70, lente=46, deriva=7,
+         aproxima=.08, desloc=0, f=12)
+    cena(464, D, (-.22, -.20, .41, .88), 'aberto',
+         mundo=259, altura=1.57, lente=46, deriva=9,
+         aproxima=-.13, desloc=0, f=13)
