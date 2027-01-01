@@ -150,21 +150,21 @@ def imperio(t, m, T):
 # ---------- a conta
 def balanca(za, zb, k, chance=False):
     def g(t, m, T):
-        im, d = tela(); titulo(d, 'A CONTA DE CONVERTER', 50, 52); V = {z: G[k]['povo'][z]['barras'] for z in (za, zb)}; u = (m[1] if len(m) > 1 and not chance else T) - m[0]; q = [m[0] + u * x for x in ((.10, .30, .48, .66) if not chance else (.02, .08, .14, .20))]; a1, a2, a3, a4 = [ap(t, x, .6) for x in q]; fim = {z: V[z][2] * a1 + V[z][1] * a2 * (1 - .5 * a3) for z in V}; ang = max(-8, min(8, (fim[zb] - fim[za]) * 1.9)); r = math.radians(ang)
+        im, d = tela(); titulo(d, 'A CONTA DE CONVERTER', 50, 52); V = {z: G[k]['povo'][z]['barras'] for z in (za, zb)}; u = (m[1] if len(m) > 1 and not chance else T) - m[0]; q = [m[0] + u * x for x in ((.10, .30, .48, .66) if not chance else (.02, .08, .14, .20))]; a1, a2, a3, a4 = [ap(t, x, .6) for x in q]; fim = {z: V[z][2] * a1 + V[z][1] * a2 * (1 - .5 * a3) for z in V}; ang = max(-6, min(6, (fim[zb] - fim[za]) * 1.6)); r = math.radians(ang)
         for s, z in ((-1, za), (1, zb)):
             x = 960 + s * 455; y0 = 150; cx(d, x - 415, y0, x + 415, 770, COR[z], 5); bicho(im, z, 130, x - 300, y0 + 85); d.text((x - 210, y0 + 30), NOME[z], font=fo(BOLD, 50), fill=TXT); d.text((x - 210, y0 + 92), 'quer converter' if z == za else 'quer ficar como está', font=fo(SEMI, 38), fill=COR[z]); n = lambda v: f'{v:.1f}'.replace('.0', '').replace('.', ',')
             def lin(y, a, nome, v, c=TXT): a > 0 and camada(im, lambda d, _: (d.text((x - 365, y), nome, font=fo(SEMI, 46), fill=c), d.text((x + 370, y - 12), v, font=fo(BOLD, 74), fill=c, anchor='ra')), a)
-            lin(y0 + 190, a1, 'União', str(V[z][2])); lin(y0 + 285, a2, 'Inteligência' if a3 < .5 else f'Inteligência {V[z][1]} ÷ 2', str(V[z][1]) if a3 < .5 else n(V[z][1] / 2), TXT if a3 < .5 else VERM)
+            lin(y0 + 190, a1, 'União', str(V[z][2])); lin(y0 + 285, a2, 'Inteligência' if a3 < .5 else f'Inteligência {V[z][1]} ÷ 2', str(V[z][1]) if a3 < .5 else n(V[z][1] / 2), TXT)
             if a3 > 0: camada(im, lambda d, _: (d.line((x - 365, y0 + 392, x + 365, y0 + 392), fill=LIN, width=4), d.text((x - 365, y0 + 425), 'Total', font=fo(BOLD, 52), fill=COR[z]), d.text((x + 370, y0 + 402), n(V[z][2] + V[z][1] / 2), font=fo(BOLD, 104), fill=COR[z], anchor='ra')), a3)
             if a4 > 0: camada(im, lambda d, _: (d.text((x - 365, y0 + 540), '+ um dado', font=fo(SEMI, 46), fill=TXT), dado(d, x + 322, y0 + 562, 84, COR[z], t + s)), a4)
         if not chance or t < m[0] + u * .42:
-            y = 872; P = [(960 + s * 520 * math.cos(r), y + s * 520 * math.sin(r)) for s in (-1, 1)]; d.polygon([(960, y), (890, y + 150), (1030, y + 150)], fill=(60, 76, 88)); d.line((*P[0], *P[1]), fill=(190, 200, 206), width=16); d.ellipse((940, y - 20, 980, y + 20), fill=TXT); [bicho(im, z, 100, p[0], p[1] - 62) for z, p in zip((za, zb), P)]
+            y = 930; P = [(960 + s * 440 * math.cos(r), y + s * 440 * math.sin(r)) for s in (-1, 1)]; d.polygon([(960, y), (900, y + 130), (1020, y + 130)], fill=(60, 76, 88)); d.line((*P[0], *P[1]), fill=(190, 200, 206), width=16); d.ellipse((940, y - 20, 980, y + 20), fill=TXT); [bicho(im, z, 84, p[0], p[1] - 50) for z, p in zip((za, zb), P)]
         else:   # as 36 combinações, 10 boas
             a = ap(t, m[0] + u * .42)
             def h(d, c):
                 for i in range(6):
                     for j in range(6): on = i - j >= 2 and t > m[0] + u * .55 + (i * 6 + j) * .02; x, y = 250 + j * 84, 800 + i * 42; d.rounded_rectangle((x, y, x + 76, y + 35), 8, fill=COR[za] if on else (40, 53, 63))
-                d.text((830, 800), 'precisa tirar 2 a mais no dado', font=fo(SEMI, 46), fill=TXT); d.text((830, 860), '10 de 36', font=fo(BOLD, 60), fill=CZ); d.text((1700, 850), '28%', font=fo(BOLD, 170), fill=COR[za], anchor='rt')
+                d.text((830, 794), 'precisa tirar 2 a mais no dado', font=fo(SEMI, 46), fill=TXT); d.text((830, 905), '10 de 36', font=fo(BOLD, 72), fill=CZ); d.text((1700, 950), '28%', font=fo(BOLD, 160), fill=COR[za], anchor='rm')
             camada(im, h, a, 0)
         return im
     return g
@@ -232,7 +232,7 @@ def frase(ie, iv, z, quando='CEM ANOS DEPOIS', abre=None, fixa=None):
 E1 = 'Cada comunidade próspera deve ajudar outras a nascer e prosperar.'; CANECA = 'Unidos no bando, protejam os filhotes e partilhem comida e calor.'
 ERA_TOCA = 'Quando a toca encher, parta em grupo e ensine quem encontrar no caminho.'
 some = lambda a=.3, d=2.2: lambda t, m, T: 1 - sv((t - T * a) / d)
-def abre_risco(t, m, T): im = C.ceu(t, []); risco(45)(im, t, [0, T], T); return im
+def abre_risco(t, m, T): im = C.ceu(t, []); risco(45)(im, t, [0, 8], T); return im
 TELA = {
  '00b': frase(1, None, 'gpt'), '00d': frase(None, 1, 'gpt', fixa='Protejam os doentes sem compartilhar utensílios nem abandonar seus cuidados.'), '00e': retrato(uma('gpt', lambda t, m, T: sv(t / .7))),
  '01b': mapa(0, tn=lambda m: .4), '01c4': ficar_sumir, '01d': retrato(todas(lambda z, t, m, T: .9), extra=regra_extra),
