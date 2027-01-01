@@ -1,5 +1,5 @@
 # laboratório da asa (não entra no filme): uma pose por faixa de 100 quadros
-_POSE_ASA = [(1., 0.), (1., 0.), (.5, .15), (.5, .15), (.28, .15), (.10, .15), (1., 0.), (1., 0.), (1., .70), (1., -.36)]
+_POSE_ASA = [(1., 0.), (1., 0.), (.5, .15), (.5, .15), (.28, .15), (.22, .15), (1., 0.), (1., 0.), (1., .70), (1., -.36)]
 def _lab_asa(clima=('praia', 'praia'), **k):
     lugar(*clima, pedras=0); z = pinguim(0, 0, 270, 1.3, faixa=True, **k); z.vida = .15; z.olhe = [(1, (0, -4, .8))]
     p = lambda q: _POSE_ASA[min(len(_POSE_ASA) - 1, int((q - 1) // 100))]; poe_asa(z, lambda q: p(q)[0], lambda q: p(q)[1]); return z
