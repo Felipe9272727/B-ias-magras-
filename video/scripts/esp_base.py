@@ -61,7 +61,7 @@ class Bicho:
     """uma cópia com relógio próprio. onde(q) -> x, y, rumo (radianos, para onde o nariz aponta), z opcional"""
     todos = []
     def __init__(s, E, nome, esc, tom, neve, onde):
-        s.E, s.esc, s.onde = E, esc, onde; s.arm = arm = E.arm.copy(); arm.name = nome; arm.hide_render = False; sc.collection.objects.link(arm); arm.animation_data_clear(); arm.animation_data_create(); arm.parent = None; s.eixo = bpy.data.objects.new(nome + '_eixo', None); sc.collection.objects.link(s.eixo); arm.parent = s.eixo; arm.matrix_parent_inverse.identity(); s.eixo.scale = [esc] * 3; s.mal = []; s.inclina = 0
+        s.E, s.esc, s.onde = E, esc, onde; s.arm = arm = E.arm.copy(); arm.name = nome; arm.hide_render = False; sc.collection.objects.link(arm); arm.animation_data_clear(); arm.animation_data_create(); arm.parent = None; s.eixo = bpy.data.objects.new(nome + '_eixo', None); sc.collection.objects.link(s.eixo); arm.parent = s.eixo; arm.matrix_parent_inverse.identity(); s.eixo.scale = [esc] * 3; s.mal = []; s.inclina = 0; s.livre = None
         for m in E.mal:
             c = m.copy(); c.hide_render = False; sc.collection.objects.link(c); c.parent = arm; s.mal.append(c)
             for md in c.modifiers:
@@ -85,9 +85,46 @@ def assenta(q, alt):
     """tira o vaivém da raiz das ações de andar e põe cada bicho no seu lugar do caminho"""
     bpy.context.view_layer.update()
     for s in Bicho.todos:
+        if s.livre: s.livre(s, q)
         x, y, g, *z = s.onde(q); g = g - s.E.frente; b = s.arm.pose.bones['raiz']; d = (b.matrix @ b.bone.matrix_local.inverted()).translation; c, sn = math.cos(g), math.sin(g); s.eixo.location = (x - (c * d.x - sn * d.y) * s.esc, y - (sn * d.x + c * d.y) * s.esc, z[0] if z else alt(x, y)); s.eixo.rotation_euler = (s.inclina, 0, g)
     bpy.context.view_layer.update()
     for o in Octo.todos: o.pose(q, alt)
+def amostra(s, acao, f, peso=1.):
+    """põe no bicho a pose da ação no quadro f, sem trilha de animação (para misturar com pose calculada)"""
+    a = s.E.ac[acao]; f0, f1 = a.frame_range; f = f0 + (f - f0) % (f1 - f0); L = {}
+    for c in a.fcurves:
+        if c.data_path.startswith('pose.bones["'): _, n, r = c.data_path.split('"'); L.setdefault((n, r[2:]), {})[c.array_index] = c.evaluate(f)
+    for (n, k), v in L.items():
+        b = s.arm.pose.bones.get(n)
+        if not b: continue
+        if k == 'rotation_quaternion': b.rotation_mode = 'QUATERNION'
+        o = getattr(b, k); z = o.copy() if hasattr(o, 'copy') else Vector(o); nv = type(z)([v.get(i, z[i]) for i in range(len(z))]); setattr(b, k, z.slerp(nv, peso) if k == 'rotation_quaternion' else z.lerp(nv, peso))
+def penas(s, n=13, comp=.27):
+    """asa de voo: penas longas presas na borda de trás da nadadeira, com chave 'fechada' para quando a asa está recolhida"""
+    bo = s.arm.data.bones; V, F, G, K = [], [], [], []; sd = random.Random(2)
+    for lado in 'LR':
+        b1, b2 = bo['asa_1.' + lado], bo['asa_2.' + lado]; p1, p2 = b1.head_local, b2.head_local; t2 = (p2 - p1).normalized(); pt = p2 + t2 * ((p2 - p1).length * 1.15); y = Vector((0, 1, 0))
+        for i in range(n * 2):
+            u = i / (n * 2 - 1); seg = b1 if u < .42 else b2; c = p1.lerp(pt, .10 + .88 * u); tt = t2; yy = (y - tt * y.dot(tt)).normalized(); nn = tt.cross(yy); ab = yy.lerp(tt, .12 + .95 * u ** 2.2).normalized(); fe = (tt + yy * .10).normalized(); L = comp * (.62 + .55 * math.sin(min(1, u * 1.15) * 1.75)) * sd.uniform(.95, 1.05); la = .024 * (1 + .25 * (1 - u)); k0 = len(V); off = nn * (.004 * (i % 2) + .002 * (i % 3)); c = c + yy * .012
+            for j in range(9):
+                v = j / 8; w = la * (1 - max(0, (v - .55) / .45) ** 2.2) ** .5 * (.55 + .45 * min(1, v * 5)) if v < 1 else .001
+                for m in (-1, 0, 1):
+                    for lst, d in ((V, ab), (K, fe)): sd_ = nn.cross(d).normalized(); lst.append(c + off + d * (L * v) + sd_ * (w * m) + nn * (.10 * L * v * v * (-1) + (.004 if m == 0 else 0)))
+                    G.append(seg.name)
+            for j in range(8):
+                for m in range(2): a = k0 + j * 3 + m; F.append((a, a + 1, a + 4, a + 3))
+    me = bpy.data.meshes.new('penas'); me.from_pydata(V, [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); o = bpy.data.objects.new('penas', me); sc.collection.objects.link(o); o.parent = s.arm
+    for g in set(G): vg = o.vertex_groups.new(name=g); vg.add([i for i, x in enumerate(G) if x == g], 1, 'REPLACE')
+    o.shape_key_add(name='aberta'); k = o.shape_key_add(name='fechada'); [setattr(k.data[i], 'co', v) for i, v in enumerate(K)]; md = o.modifiers.new('a', 'ARMATURE'); md.object = s.arm
+    M, nt, b = material('pena'); nt.links.new(mistura(nt, ruido(nt, 9, 6, .3, .7, 'Object'), (.020, .021, .026), (.075, .070, .070)), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55; me.materials.append(M); s.penas = k; s.mal.append(o); return o
+def asas(s, k, sobe, ext=1.55, corda=1.25, recuo=.12):
+    """abre as duas asas de lado (k de 0 a 1), com a batida no ângulo sobe (rad, para as costas)"""
+    PB, bo = s.arm.pose.bones, s.arm.data.bones; bpy.context.view_layer.update()
+    for sg, lado in ((1, 'L'), (-1, 'R')):
+        a, b = 'asa_1.' + lado, 'asa_2.' + lado; sg = 1 if bo[a].head_local.x > 0 else -1; pai = PB[a].parent; Mp = pai.matrix.copy(); DP = Mp @ pai.bone.matrix_local.inverted(); q = None
+        for i, n in enumerate((a, b)):
+            r = bo[n]; t0 = r.matrix_local.to_3x3().col[1].normalized(); c0 = Vector((0, 1, 0)); c0 = (c0 - t0 * c0.dot(t0)).normalized(); f = sobe * (1 if i == 0 else 1.55) - (.0 if i == 0 else .10); t1 = Vector((sg * math.cos(f), math.sin(f), -recuo * (1 if i == 0 else 2.4))).normalized(); c1 = Vector((0, 0, -1)); c1 = (c1 - t1 * c1.dot(t1)).normalized(); R = Matrix((t1, c1, t1.cross(c1))).transposed() @ Matrix((t0, c0, t0.cross(c0))); R = Matrix.Identity(3).to_quaternion().slerp(R.to_quaternion(), k).to_matrix(); e, c = mix(1, ext, k), mix(1, corda, k); F0 = Matrix((t0, c0, t0.cross(c0))).transposed(); S_ = F0 @ Matrix.Diagonal((e, c, c)) @ F0.transposed(); p = r.head_local; A = R @ S_; q = p if q is None else q; M = DP @ Matrix.Translation(q) @ A.to_4x4() @ Matrix.Translation(-p) @ r.matrix_local; PB[n].matrix_basis = (Mp @ r.parent.matrix_local.inverted() @ r.matrix_local).inverted() @ M; Mp = M
+            if i == 0: q = q + A @ (bo[b].head_local - p)
 class Octo:
     """polvo com os oito braços calculados: ponta presa no chão enquanto o corpo anda, ou braço solto na água. onde(q) -> x, y, rumo"""
     todos = []; BR = [('Bone168_0163', 20), ('Bone126_0122', 21), ('Bone080_078', 23), ('Bone032_031', 24), ('Bone008_06', 24), ('Bone057_055', 23), ('Bone105_0101', 21), ('Bone148_0143', 20)]
