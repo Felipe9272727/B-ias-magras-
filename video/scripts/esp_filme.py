@@ -95,6 +95,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
     elif clima == 'seca': CLIMA['ar'] = [(Flocos(260, (6, 6, 3), (.9, .2, .05), .0034, (.72, .58, .42), .12, 7, 1.), 3.)]
 # ---------- bichos
 exec(compile(open(os.path.join(AQUI, 'esp_pena.py'), encoding='utf-8').read(), 'esp_pena.py', 'exec'))
+exec(compile(open(os.path.join(AQUI, 'esp_asa.py'), encoding='utf-8').read(), 'esp_asa.py', 'exec'))
 exec(compile(open(os.path.join(AQUI, 'esp_polvo_pele.py'), encoding='utf-8').read(), 'esp_polvo_pele.py', 'exec'))
 _esp = {}; PASSO = {'caranguejo': .133, 'pinguim': .36}
 def especie(n):
