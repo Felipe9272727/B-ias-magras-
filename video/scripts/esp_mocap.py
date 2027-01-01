@@ -49,7 +49,7 @@ class Viva:
         """passos dados até o quadro q; parado quase não corre"""
         s = v.s; i = int(math.floor(max(q, 1))) - 1
         while len(v.F) < i + 3:
-            a = v.pos[-1]; b = s.corpo(len(v.pos) + 1); d = min(.03, math.hypot(b[0] - a[0], b[1] - a[1]) / s.esc + .30 * abs(b[2] - a[2])); v.pos.append(b); v.F.append(v.F[-1] + .0011 + d / .46)
+            a = v.pos[-1]; b = s.corpo(len(v.pos) + 1); d = min(.03, math.hypot(b[0] - a[0], b[1] - a[1]) / s.esc + .30 * abs(b[2] - a[2])); v.pos.append(b); v.F.append(v.F[-1] + .0011 + d / .40)
         f = max(q, 1) - 1 - i; return v.F[i] * (1 - f) + v.F[i + 1] * f + min(0, q - 1) * .0011
     def quando(v, F):
         if F <= 0: return 1 + F / .0011
@@ -58,7 +58,7 @@ class Viva:
     def pisa(v, k, m, alcance):
         """(ponto da ventosa, rumo do terço final) do apoio m: fixos no mundo enquanto o braço apoia"""
         if (k, m) in v.pe: return v.pe[k, m]
-        s = v.s; c = v.quando((m + v.ap[k] / 2 - v.of[k]) / v.a[k]); x, y, g = s.corpo(max(1, c)); az = s.rep[k][3]; rr = random.Random(f'{s.b.arm.name}{k}/{m}'); a = az + g + math.pi / 2 + rr.uniform(-.20, .20); P0 = s.rep[k][0][0]; hip = math.hypot(P0.x - s.C.x, P0.y - s.C.y); r = hip + alcance * rr.uniform(.70, .82); v.pe[k, m] = R = (x + r * math.cos(a), y + r * math.sin(a), a, rr.uniform(.45, .95), rr.uniform(0, 40)); return R
+        s = v.s; c = v.quando((m + v.ap[k] / 2 - v.of[k]) / v.a[k]); x, y, g = s.corpo(max(1, c)); az = s.rep[k][3]; rr = random.Random(f'{s.b.arm.name}{k}/{m}'); a = az + g + math.pi / 2 + rr.uniform(-.20, .20); P0 = s.rep[k][0][0]; hip = math.hypot(P0.x - s.C.x, P0.y - s.C.y); r = hip + alcance * rr.uniform(.76, .86); v.pe[k, m] = R = (x + r * math.cos(a), y + r * math.sin(a), a, rr.uniform(.25, .75), rr.uniform(0, 40)); return R
 def _prumo(Dv, hl, a, sg, H):
     """ângulos da parte de cima do braço para ela sair do corpo, fazer barriga de lado e chegar exatamente na ventosa já no rumo do que está deitado"""
     n = len(hl); s_ = (np.cumsum(hl) - hl / 2) / hl.sum(); d = math.hypot(*Dv); hD = math.atan2(Dv[1], Dv[0]); hD = a + (hD - a + math.pi) % (2 * math.pi) - math.pi; w = _ls((s_ - .5) / .5); co = np.cos(np.pi * s_)

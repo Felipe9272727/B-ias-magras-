@@ -9,7 +9,7 @@ def p_mc2():   # solto na água e depois o jato, da esquerda para a direita
     CAM.append([(1, (-.90, -3.0, 1.20), (-.90, 0, .62), 34, 5.6), (80, (-.86, -3.0, 1.20), (-.86, 0, .62), 34, 5.6), (112, (-.64, -2.95, 1.20), (-.64, 0, .62), 34, 5.6), (D, (.78, -2.9, 1.15), (.78, 0, .62), 34, 5.6)])
 def p_mc3():   # andando na direção da câmera, um pouco de lado: 0,8 em 4 segundos
     lugar('fundo', pedras=8, livre=lambda x, y: abs(x) > 4 or y > 3); r = lambda x: [(1, x, .55, 285), (D, x + .22, -.25, 285)]; a, b = _par(r(-.98), r(.78))
-    CAM.append([(1, (-.10, -2.95, 1.05), (0, .45, .12), 32, 5.6), (D, (.14, -3.15, 1.0), (.12, -.15, .12), 32, 5.6)])
+    CAM.append([(1, (-.10, -2.95, 1.05), (0, .45, .12), 38, 5.6), (D, (.14, -3.15, 1.0), (.12, -.15, .12), 38, 5.6)])
 def _confere(zs):
     """mede nos quadros seguidos: maior salto de osso e quanto escorrega a ventosa e a ponta de quem está apoiado"""
     import atexit; an = {}; M = {z.b.arm.name: dict(salto=[0], ventosa=[0], ponta=[0], enterra=[0]) for z in zs}
