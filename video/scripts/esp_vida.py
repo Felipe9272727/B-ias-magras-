@@ -128,4 +128,5 @@ def vida(q):
     bpy.context.view_layer.update()
     for z in Bicho.todos: (vida_pinguim if z.tipo == 'pinguim' else vida_caranguejo)(z, q)
     for o in Octo.todos: vida_polvo(o, q)
+    for z in Bicho.todos + Octo.todos: _estados(z, q)
     bpy.context.view_layer.update()

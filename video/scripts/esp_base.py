@@ -213,8 +213,10 @@ class Octo:
             P0, M0, L, az = s.rep[k]; T = sum(L); R0 = D @ P0[0]; a = az + rz; d = Vector((math.cos(a), math.sin(a), 0)); esp = lambda u: e * (.040 * (1 - u) ** .8 + .003); ex = s.extra.get(k)
             if ex: pts = ex(q, s, R0, d, T)
             elif s.nada:   # solto na água: onda que corre da raiz para a ponta
-                pts = [R0]; n_ = 60; ph = k * 1.3 + s.fase * 5
-                for i in range(n_): u = i / n_; th = mix(-.95, -.15, u) + .42 * math.sin(4.2 * u - t * 1.7 + ph) * (.25 + u) + 2.4 * max(0, u - .62) ** 1.3 * (1 + .3 * math.sin(t + ph)); a_ = a + .5 * math.sin(3 * u - t * 1.1 + ph * 1.7) * u; pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
+                pts = [R0]; n_ = 60; ph = k * 1.3 + s.fase * 5; x0, y0, _ = s.corpo(max(1, q - 14)); mv = Vector((x1 - x0, y1 - y0)) / 20; jato = s01((mv.length / e - .0035) / .009); re = math.atan2(-mv.y, -mv.x) if jato > 0 else a; df = (re + .16 * (k - 3.5) / 3.5 * 2 - a + math.pi) % (2 * math.pi) - math.pi
+                for i in range(n_):   # parado: o braço abre como guarda-chuva, cai e a ponta enrola para cima; andando a jato: todos escorrem para trás
+                    u = i / n_; on = math.sin(5.2 * u - t * 1.5 + ph); th = .22 - 1.55 * s01(u / .55) ** 1.2 + (.30 + .30 * u) * on + 3.4 * max(0, u - .52) ** 1.25 * (1 + .35 * math.sin(t * .8 + ph)); a_ = a + (.55 * math.sin(3.4 * u - t * 1.0 + ph * 1.7) + .9 * (1 if k % 2 else -1) * max(0, u - .6)) * u
+                    th = mix(th, -.05 + .20 * math.sin(6 * u - t * 3.2 + ph) * u, jato * .85); a_ = a_ + df * jato * min(1, u * 3.2); pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
                 for p in pts: p.z = max(p.z, alt(p.x, p.y) + esp(.6))
             else:
                 F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.36 * e) + Vector((0, 0, .045 * e)); B2 = F - hd * min(.34 * e, .62 * lh) + Vector((0, 0, .030 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
@@ -268,13 +270,13 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
     r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; c = sc.cycles; c.samples = AM; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = REB; c.diffuse_bounces = c.glossy_bounces = min(2, REB); c.transmission_bounces = min(4, REB); c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = look; sc.view_settings.exposure = expo; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95; L = []
     for x in Q.split(','): x, *pa = x.split('/'); a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1, int(pa[0]) if pa else 1) if b else [int(a)]
-    arms = [z.arm for z in Bicho.todos + Octo.todos]; pior = [0, '']; certo = {}
+    arms = [z.arm for z in Bicho.todos + Octo.todos]; pior = [0, '']; certo = {}; feitas = [0]
     def confere(cena, dg=None):   # o render avalia o quadro de novo: a pose dele tem que ser a mesma que foi calculada
         if not CONGELA[0] or dg is None: return
         for a in arms:
             e = a.evaluated_get(dg)
             for n, m in certo.get(a.name, {}).items():
-                v = max(abs(x - y) for l, k in zip(e.pose.bones[n].matrix, m) for x, y in zip(l, k)); v > pior[0] and pior.__setitem__(slice(None), [v, f'{a.name}/{n}'])
+                feitas[0] += 1; v = max(abs(x - y) for l, k in zip(e.pose.bones[n].matrix, m) for x, y in zip(l, k)); v > pior[0] and pior.__setitem__(slice(None), [v, f'{a.name}/{n}'])
     bpy.app.handlers.frame_change_post.append(confere)
     for q in L:
         for a in arms:
@@ -284,4 +286,4 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
             if a.animation_data: a.animation_data.use_nla = False
         CONGELA[0] = True; bpy.context.view_layer.update(); certo.clear(); certo.update({a.name: {b.name: b.matrix.copy() for b in a.pose.bones} for a in arms})
         r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)
-    print('POSE NO RENDER: maior diferença', round(pior[0], 5), pior[1], flush=True); assert pior[0] < .02, 'a pose do render não é a calculada'
+    print('POSE NO RENDER: maior diferença', round(pior[0], 5), pior[1], 'em', feitas[0], 'ossos', flush=True); assert pior[0] < .02 and (feitas[0] or not arms), 'a pose do render não é a calculada'

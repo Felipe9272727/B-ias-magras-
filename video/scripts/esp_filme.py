@@ -324,10 +324,23 @@ def horta(x, y, fil=3, col=6, passo=.22, alto=.16):
                 F += [(n + u * 3 + e, n + u * 3 + e + 1, n + u * 3 + e + 4, n + u * 3 + e + 3) for u in range(6) for e in (0, 1)]
     return malha_('horta', V, F, M)
 def alga(x, y, alto=2.6, n=7, sem=1):
-    g = random.Random(sem); M = _mat('alga', lambda nt, b: (setattr(b.inputs['Base Color'], 'default_value', (.055, .075, .018, 1)), setattr(b.inputs['Roughness'], 'default_value', .35), setattr(b.inputs['Subsurface Weight'], 'default_value', .2)))
-    for i in range(n):
-        cu = bpy.data.curves.new('alga', 'CURVE'); cu.dimensions = '3D'; cu.extrude = .028 * g.uniform(.6, 1.3); cu.bevel_depth = .002; cu.resolution_u = 6; sp = cu.splines.new('NURBS'); sp.points.add(8); sp.use_endpoint_u = True; sp.order_u = 4; a, r = g.uniform(0, 6.28), g.uniform(0, .16); al = alto * g.uniform(.55, 1.1); cu.materials.append(M); o = bpy.data.objects.new('alga', cu); sc.collection.objects.link(o); X, Y = x + r * math.cos(a), y + r * math.sin(a); o.location = (X, Y, alt(X, Y) - .03); f = g.uniform(0, 6.28)
-        cada(lambda q, sp=sp, al=al, f=f, a=a: [setattr(p, 'co', (.30 * al * (k / 8) ** 1.5 * math.sin(q / FPS * .9 + f - k / 8 * 2.2) + .12 * k / 8 * al * math.cos(a), .18 * al * (k / 8) ** 1.5 * math.cos(q / FPS * .7 + f * 1.7 - k / 4) + .12 * k / 8 * al * math.sin(a), k / 8 * al, 1)) for k, p in enumerate(sp.points)])
+    """moita de alga: talo mole com folhas dos dois lados, tudo na mesma corrente"""
+    g = random.Random(sem)
+    def ma(nt, b): nt.links.new(mistura(nt, ruido(nt, 5, 6, .3, .7), (.040, .052, .012), (.135, .120, .026)), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .38; b.inputs['Subsurface Weight'].default_value = .25; b.inputs['Subsurface Scale'].default_value = .05
+    M = _mat('alga', ma); K = 16; F, B_ = [], []; nv = 0
+    for i in range(max(3, n - 2)):
+        a, r, al, f = g.uniform(0, 6.28), g.uniform(.02, .20), alto * g.uniform(.5, 1.1), g.uniform(0, 6.28); X, Y = x + r * math.cos(a), y + r * math.sin(a); z0 = alt(X, Y) - .03
+        for k in range(K + 1):   # talo de quatro lados
+            w = .011 * (1 - .6 * k / K); B_ += [(X, Y, z0, al, f, a, k / K, w * math.cos(c), w * math.sin(c), 0.) for c in (0, 1.57, 3.14, 4.71)]
+            if k: F += [(nv + (k - 1) * 4 + c, nv + (k - 1) * 4 + (c + 1) % 4, nv + k * 4 + (c + 1) % 4, nv + k * 4 + c) for c in range(4)]
+        nv += (K + 1) * 4
+        for k in range(2, K * 2):   # folhas
+            u = k / (K * 2); la = k * 2.4 + f; co = .26 * g.uniform(.7, 1.2) * (1 - .55 * u); ca, sa = math.cos(la), math.sin(la)
+            for j in range(7): v = j / 6; w = .030 * math.sin(math.pi * min(1, .12 + v * .88)) ** .7; h = co * (.55 * v - .62 * v * v); B_ += [(X, Y, z0, al, f, a, u, ca * co * v - sa * w * m, sa * co * v + ca * w * m, h) for m in (-1, 1)]
+            F += [(nv + j * 2, nv + j * 2 + 1, nv + j * 2 + 3, nv + j * 2 + 2) for j in range(6)]; nv += 14
+    B_ = np.array(B_, np.float32); o = malha_('alga', [(0, 0, 0)] * len(B_), F, M); C = np.zeros((len(B_), 3), np.float32); X, Y, z0, al, f, a, u, dx, dy, dz = B_.T
+    def anda(q): t = q / FPS; b = al * u ** 1.5; ponta = np.hypot(dx, dy); C[:, 0] = X + b * (.24 * np.sin(t * .9 + X * .5 - u * 2.2) + .05 * np.sin(t * 1.7 + f)) + .14 * u * al * np.cos(a) + dx; C[:, 1] = Y + .16 * b * np.cos(t * .7 + X * .5 - u * 2) + .14 * u * al * np.sin(a) + dy; C[:, 2] = z0 + u * al * .96 + dz + ponta * .28 * np.sin(t * 1.5 + f - u * 3 - ponta * 8); o.data.vertices.foreach_set('co', C.ravel()); o.data.update()
+    cada(anda)
 def espiral_chao(x, y, r=.28, voltas=2.6, desenha=None, apaga=None, giro=0):
     """a espiral riscada na areia. desenha=(q0, q1) vai sendo riscada; apaga=(q0, q1) o vento alisa até sumir"""
     N = 260; V, F = [], []; P_ = [(-.030, .000), (-.018, .011), (-.008, .003), (0, -.004), (.008, .003), (.018, .011), (.030, .000)]; nP = len(P_)
@@ -351,6 +364,7 @@ def camera(*cortes):
     for c in cortes: CAM.append(sorted(c, key=lambda k: k[0]))
 def _camera(q):
     c = [k for k in CAM if k[0][0] <= q] or CAM[:1]; c = c[-1]; i = max([0] + [k for k in range(len(c) - 1) if c[k][0] <= q]); a, b = c[i], c[min(i + 1, len(c) - 1)]; k = s01((q - a[0]) / max(1, b[0] - a[0])); k = k if len(c) == 2 else mix(k, k * k * (3 - 2 * k), .5); ch = lambda v: Vector((v[0], v[1], v[2] + alt(v[0], v[1]))); p = ch(a[1]).lerp(ch(b[1]), k); t = ch(a[2]).lerp(ch(b[2]), k); t0 = q / FPS; p += Vector((math.sin(t0 * .7), math.sin(t0 * .53 + 1), math.sin(t0 * .61 + 2))) * .004; di = (t - p).length; t = t + Vector((math.sin(t0 * 1.9) + .5 * math.sin(t0 * 4.3 + 1), 0, .7 * math.sin(t0 * 2.3 + 2) + .4 * math.sin(t0 * 5.1))) * (di * .0026); olha(p, t, mix(a[3], b[3], k), t, mix(a[4] if len(a) > 4 else 2.8, b[4] if len(b) > 4 else 2.8, k))
+exec(compile(open(os.path.join(AQUI, 'esp_estados.py'), encoding='utf-8').read(), 'esp_estados.py', 'exec'))
 exec(compile(open(os.path.join(AQUI, 'esp_camera.py'), encoding='utf-8').read(), 'esp_camera.py', 'exec'))
 for _f in sorted(glob.glob(os.path.join(AQUI, 'planos3d_*.py'))): exec(compile(open(_f, encoding='utf-8').read(), _f, 'exec'))
 globals()['p_' + PLANO]()
