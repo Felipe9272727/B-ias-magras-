@@ -13,7 +13,7 @@ def _rosto(z):
     o = z.arm.matrix_world; PB = z.arm.pose.bones
     if z in Octo.todos: p = o @ PB['Bone005_03'].head; return p, max(.3 * z.esc, p.z - alt(p.x, p.y) + .16 * z.esc)
     if 'cabeca' in PB: p = o @ ((PB['cabeca'].head + PB['cabeca'].tail) / 2); return p, p.z - alt(p.x, p.y) + .10 * z.esc
-    p = o @ PB['corpo'].head; return p, max(.38 * z.esc, p.z - alt(p.x, p.y) + .20 * z.esc)
+    p = o @ PB['corpo'].head; return p, .60 * z.esc   # a largura manda: pinça a pinça
 def _chao_de(z, q): return Vector(z[:2]) if isinstance(z, tuple) else sum((Vector(z.onde(max(1, q + d))[:2]) for d in (-24, -12, 0, 12, 24)), Vector((0, 0))) / 5
 def _voo(z, q): v = None if isinstance(z, tuple) else z.onde(q); return max(0, v[3] - alt(v[0], v[1])) if v and len(v) > 3 else 0
 def _centro(c, q): P = [_chao_de(z, q) for z in c['L']]; return (Vector((min(p.x for p in P), min(p.y for p in P))) + Vector((max(p.x for p in P), max(p.y for p in P)))) / 2
@@ -32,14 +32,14 @@ def _livre(p, al, c, dg):
             ok, h, _n, _i, ob, _m = sc.ray_cast(dg, o_, w, distance=max(.01, L - .30 * c['H'] - k))
             if not ok: break
             k = (h - p).length + .004; o_ = p + w * k
-            if not ob.hide_render and ob.name not in proprios and ob.data and ob.data.name != 'mar' and not ob.name.startswith(('flocos', 'pena', 'garra')): ruim += 1 if dx else 2; break
+            if not ob.hide_render and ob.name not in proprios and ob.data and ob.data.name != 'mar' and not ob.name.startswith(('flocos', 'pena', 'garra', 'facho', 'serra', 'vulcao', 'bola', 'orvalho')): ruim += 1 if dx else 2; break
     return ruim
 def arma_camera():
     """resolve cada tomada: mede o bicho na pose, escolhe a distância e o lado sem nada na frente"""
     for n, c in enumerate(CENAS):
         fat, le, fs = ENQ[c['enq']]; le = c['lente'] or le; qs = (c['a'], (c['a'] + c['b']) // 2, max(c['a'], c['b'] - 2)); M = []
         for q in qs: sc.frame_set(q); quadro(q); M.append([_rosto(z) for z in c['L']])
-        alvo = c['L'][0]; c['H'] = H = max(h for m in M for _, h in m); c['rosto'] = M[1][0][0].z - alt(M[1][0][0].x, M[1][0][0].y) - _voo(alvo, qs[1]); g = 0 if isinstance(alvo, tuple) else alvo.onde(qs[1])[2]; az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['alt'] = c['altura'] if c['altura'] is not None else (.80 if fat < 1.2 else .62); larg = 0
+        alvo = c['L'][0]; c['H'] = H = max(h for m in M for _, h in m); c['rosto'] = M[1][0][0].z - alt(M[1][0][0].x, M[1][0][0].y) - _voo(alvo, qs[1]); g = 0 if isinstance(alvo, tuple) else alvo.onde(qs[1])[2]; az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['alt'] = c['altura'] if c['altura'] is not None else (.80 if fat < 1.2 else .62); c['alt'] = c['altura'] if c['altura'] is not None else (.95 if not isinstance(alvo, tuple) and 'corpo' in (alvo.arm.pose.bones if hasattr(alvo, 'arm') else ()) else c['alt']); larg = 0
         for q in qs:
             P = [_chao_de(z, q) for z in c['L']]; r = Vector((-math.sin(az0), math.cos(az0))); X = [p.dot(r) for p in P]; larg = max(larg, max(X) - min(X) + (.9 * H if len(P) > 1 else 0))
         c['fh'] = max(fat * H, larg * 9 / 16 * 1.10); dist = c['fh'] * le / 20.25; best = None; dg = bpy.context.evaluated_depsgraph_get()

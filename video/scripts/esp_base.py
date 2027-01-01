@@ -215,8 +215,8 @@ class Octo:
             elif s.nada:   # solto na água: onda que corre da raiz para a ponta
                 pts = [R0]; n_ = 60; ph = k * 1.3 + s.fase * 5; x0, y0, _ = s.corpo(max(1, q - 14)); mv = Vector((x1 - x0, y1 - y0)) / 20; jato = s01((mv.length / e - .0035) / .009); re = math.atan2(-mv.y, -mv.x) if jato > 0 else a; df = (re + .16 * (k - 3.5) / 3.5 * 2 - a + math.pi) % (2 * math.pi) - math.pi
                 for i in range(n_):   # parado: o braço abre como guarda-chuva, cai e a ponta enrola para cima; andando a jato: todos escorrem para trás
-                    u = i / n_; on = math.sin(5.2 * u - t * 1.5 + ph); th = .22 - 1.55 * s01(u / .55) ** 1.2 + (.30 + .30 * u) * on + 3.4 * max(0, u - .52) ** 1.25 * (1 + .35 * math.sin(t * .8 + ph)); a_ = a + (.55 * math.sin(3.4 * u - t * 1.0 + ph * 1.7) + .9 * (1 if k % 2 else -1) * max(0, u - .6)) * u
-                    th = mix(th, -.05 + .20 * math.sin(6 * u - t * 3.2 + ph) * u, jato * .85); a_ = a_ + df * jato * min(1, u * 3.2); pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
+                    u = i / n_; on = math.sin(5.2 * u - t * 1.5 + ph); th = (mix(-.90, -.02, s01(u / .16)) - 1.25 * s01((u - .14) / .42) ** 1.2) + (.06 + .52 * u) * on + 3.4 * max(0, u - .52) ** 1.25 * (1 + .35 * math.sin(t * .8 + ph)); a_ = a + (.55 * math.sin(3.4 * u - t * 1.0 + ph * 1.7) + .9 * (1 if k % 2 else -1) * max(0, u - .6)) * u
+                    th = mix(th, mix(-.90, -.06, s01(u / .24)) + .20 * math.sin(6 * u - t * 3.2 + ph) * u, jato * .9); a_ = a_ + df * jato * suave(s01((u - .05) / .40)); pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
                 for p in pts: p.z = max(p.z, alt(p.x, p.y) + esp(.6))
             else:
                 F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.36 * e) + Vector((0, 0, .045 * e)); B2 = F - hd * min(.34 * e, .62 * lh) + Vector((0, 0, .030 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
