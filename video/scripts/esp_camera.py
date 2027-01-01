@@ -8,22 +8,27 @@ def cena(a, b, alvo, enq='inteiro', lado=35, altura=None, lente=None, deriva=7, 
     altura = altura da câmera em alturas do bicho (padrão: olho; .12 = rente ao chão, heroico; 2.2 = de cima). deriva = graus que a câmera gira na tomada. aproxima = quanto chega perto. desloc = espaço para onde ele olha"""
     CENAS.append(dict(a=max(1, int(a)), b=int(b), L=list(alvo) if isinstance(alvo, list) else [alvo], enq=enq, lado=lado, altura=altura, lente=lente, deriva=deriva, aproxima=aproxima, mundo=mundo, desloc=desloc, f=f, gira=gira))
 def _frente(z, q): return z.onde(q)[2] + (math.pi / 2 if z in Bicho.todos and 'corpo' in z.arm.pose.bones else 0)   # o caranguejo anda de lado: a cara fica a 90 graus do rumo
-def _rosto(z):
-    """ponto do rosto no mundo e altura total acima do chão, com a pose de agora"""
-    if isinstance(z, tuple): return Vector((z[0], z[1], alt(z[0], z[1]) + z[2])), z[3]
-    o = z.arm.matrix_world; PB = z.arm.pose.bones
-    if z in Octo.todos: p = o @ PB['Bone005_03'].head; return p, max(.3 * z.esc, p.z - alt(p.x, p.y) + .16 * z.esc)
-    if 'cabeca' in PB: p = o @ ((PB['cabeca'].head + PB['cabeca'].tail) / 2); return p, p.z - alt(p.x, p.y) + .10 * z.esc
-    p = o @ PB['corpo'].head; return p, .60 * z.esc   # a largura manda: pinça a pinça
-def _chao_de(z, q): return Vector(z[:2]) if isinstance(z, tuple) else sum((Vector(z.onde(max(1, q + d))[:2]) for d in (-24, -12, 0, 12, 24)), Vector((0, 0))) / 5
-def _voo(z, q): v = None if isinstance(z, tuple) else z.onde(q); return max(0, v[3] - alt(v[0], v[1])) if v and len(v) > 3 else 0
-def _centro(c, q): P = [_chao_de(z, q) for z in c['L']]; return (Vector((min(p.x for p in P), min(p.y for p in P))) + Vector((max(p.x for p in P), max(p.y for p in P)))) / 2
+def _corpo(z):
+    """(rosto, mínimo, máximo, tamanho) no mundo, lidos dos ossos na pose de agora: deitado, voando, encolhido ou em pé, a mira vai onde o bicho está"""
+    if isinstance(z, tuple): c = Vector((z[0], z[1], alt(z[0], z[1]) + z[2])); m = Vector((1, 1, 1)) * z[3] / 2; return c, c - m, c + m, z[3]
+    o = z.arm.matrix_world; PB = z.arm.pose.bones; oc = z in Octo.todos; L = [o @ v for b in PB for v in (b.head, b.tail)]; e = z.esc
+    lo = Vector([min(v[k] for v in L) for k in range(3)]); hi = Vector([max(v[k] for v in L) for k in range(3)])
+    if oc: topo_ = o @ PB['Bone005_03'].head; raiz = sum(((o @ PB[n].head) for n, _ in z.BR), Vector()) / len(z.BR); p = topo_.lerp(raiz, .52); hi.z = max(hi.z, topo_.z + .16 * e); return p, lo, hi, .55 * e
+    if 'cabeca' in PB: return o @ ((PB['cabeca'].head + PB['cabeca'].tail) / 2), lo - Vector((.05, .05, 0)) * e, hi + Vector((.05, .05, .08)) * e, 1.02 * e
+    return o @ PB['corpo'].head, lo - Vector((.03, .03, 0)) * e, hi + Vector((.03, .03, .03)) * e, .60 * e
+def _mede(c, q):
+    """medida da tomada num quadro: mira, chão do enquadramento, meia largura e meia altura"""
+    P = [_corpo(z) for z in c['L']]; lo = Vector([min(p[1][k] for p in P) for k in range(3)]); hi = Vector([max(p[2][k] for p in P) for k in range(3)]); R = sum((p[0] for p in P), Vector()) / len(P)
+    c['H'] = max(c.get('H', 0), max(p[3] for p in P)); perto = ENQ[c['enq']][0] < 1.2; al = R if perto else (lo + hi) / 2; r = c['r']; V = [p[0] for p in P] if perto else [Vector((x, y, 0)) for p in P for x in (p[1].x, p[2].x) for y in (p[1].y, p[2].y)]
+    return al, lo.z, max(abs((v - al).dot(r)) for v in V), max(abs(p[0].z - al.z) for p in P) if perto else (hi.z - lo.z) / 2
+def _em(c, q):
+    """mira e chão no quadro q: média macia das medidas vizinhas, para a câmera seguir sem tremer"""
+    S = c['S']; W = [math.exp(-((q - s[0]) / c['mole']) ** 2 / 2) + 1e-12 for s in S]; t = sum(W); return sum((s[1] * w for s, w in zip(S, W)), Vector()) / t, sum(s[2] * w for s, w in zip(S, W)) / t
 def _monta_tomada(c, q, az, dist):
     """(câmera, alvo) no quadro q"""
-    u = s01((q - c['a']) / max(1, c['b'] - c['a'])); az = az + gr(c['deriva'] * (u - .5) + c['gira'] * suave(u)); d = dist * (1 - c['aproxima'] * (u - .5)); fh = c['fh'] * d / dist; C = _centro(c, q); base = sum(alt(*(C + Vector((k, j)))) for k, j in ((0, 0), (.3, 0), (-.3, 0), (0, .3), (0, -.3))) / 5 + min(_voo(z, q) for z in c['L'])
-    di = Vector((math.cos(az), math.sin(az), 0)); r = Vector((-di.y, di.x, 0)); H = c['H']; zt = H + .13 * fh - fh / 2 if fh < 1.9 * H else H * .5 + .04 * fh; zt = max(zt, c['rosto'] - .12 * fh) if len(c['L']) == 1 and fh < 1.2 * H else zt
-    al = Vector((C.x, C.y, base + zt)) + r * (c['vira'] * c['desloc'] * fh * 16 / 9); p = al + di * d; p.z = base + c['alt'] * H; p.z = max(p.z, alt(p.x, p.y) + .07 + .02 * d)
-    return p, al
+    u = s01((q - c['a']) / max(1, c['b'] - c['a'])); az = az + gr(c['deriva'] * (u - .5) + c['gira'] * suave(u)); d = dist * (1 - c['aproxima'] * (u - .5)); fh = c['fh'] * d / dist; al, base = _em(c, q)
+    di = Vector((math.cos(az), math.sin(az), 0)); r = Vector((-di.y, di.x, 0)); al = al - Vector((0, 0, fh * (.15 if c['enq'] == 'busto' else .05 if c['enq'] == 'olhos' else -.04) if not isinstance(c['L'][0], tuple) else 0)) + r * (c['vira'] * c['desloc'] * fh * 16 / 9)
+    p = al + di * d; p.z = base + c['alt'] * c['H']; p.z = max(p.z, alt(p.x, p.y) + .07 + .02 * d); return p, al
 def _livre(p, al, c, dg):
     """0 = nada na frente; soma do que tapa"""
     ruim = 0; o_ = p.copy(); v = al - p; tot = v.length; v.normalize(); anda_ = 0; proprios = {m.name for z in c['L'] if not isinstance(z, tuple) for m in (z.b.mal if z in Octo.todos else z.mal)}
@@ -35,22 +40,26 @@ def _livre(p, al, c, dg):
             k = (h - p).length + .004; o_ = p + w * k
             if not ob.hide_render and ob.name not in proprios and ob.data and ob.data.name != 'mar' and not ob.name.startswith(('flocos', 'pena', 'garra', 'facho', 'serra', 'vulcao', 'bola', 'orvalho')): ruim += 1 if dx else 2; break
     return ruim
+def _so_estes():
+    """tomadas que os quadros pedidos usam (as outras não precisam ser medidas)"""
+    L = []
+    for x in Q.split(','): a, *b = x.split('/')[0].split('-'); L += list(range(int(a), int(b[0]) + 1)) if b else [int(a)]
+    O_ = sorted(CENAS, key=lambda c: c['a']); return [c for c in O_ if any(([x for x in O_ if x['a'] <= q] or O_[:1])[-1] is c for q in L)]
 def arma_camera():
-    """resolve cada tomada: mede o bicho na pose, escolhe a distância e o lado sem nada na frente"""
-    for n, c in enumerate(CENAS):
-        fat, le, fs = ENQ[c['enq']]; le = c['lente'] or le; qs = (c['a'], (c['a'] + c['b']) // 2, max(c['a'], c['b'] - 2)); M = []
-        for q in qs: sc.frame_set(q); quadro(q); M.append([_rosto(z) for z in c['L']])
-        alvo = c['L'][0]; c['H'] = H = max(h for m in M for _, h in m); c['rosto'] = M[1][0][0].z - alt(M[1][0][0].x, M[1][0][0].y) - _voo(alvo, qs[1]); g = 0 if isinstance(alvo, tuple) else _frente(alvo, qs[1]); az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['alt'] = c['altura'] if c['altura'] is not None else (.80 if fat < 1.2 else .62); c['alt'] = c['altura'] if c['altura'] is not None else (.95 if not isinstance(alvo, tuple) and 'corpo' in (alvo.arm.pose.bones if hasattr(alvo, 'arm') else ()) else c['alt']); larg = 0
-        for q in qs:
-            P = [_chao_de(z, q) for z in c['L']]; r = Vector((-math.sin(az0), math.cos(az0))); X = [p.dot(r) for p in P]; larg = max(larg, max(X) - min(X) + (.9 * H if len(P) > 1 else 0))
-        c['fh'] = max(fat * H, larg * 9 / 16 * 1.10); dist = c['fh'] * le / 20.25; best = None; dg = bpy.context.evaluated_depsgraph_get()
+    """resolve cada tomada: mede o bicho na pose ao longo dela, escolhe a distância e o lado sem nada na frente"""
+    for c in _so_estes():
+        fat, le, fs = ENQ[c['enq']]; c['le'] = le = c['lente'] or le; a, b = c['a'], max(c['a'] + 1, c['b'] - 1); n = max(4, min(14, (b - a) // 24)); qs = [round(a + (b - a) * k / (n - 1)) for k in range(n)]; c['mole'] = max(9, (b - a) / (n - 1) * .8); alvo = c['L'][0]
+        g = 0 if isinstance(alvo, tuple) else _frente(alvo, (a + b) // 2); az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['r'] = Vector((-math.sin(az0), math.cos(az0), 0)); S = []
+        for q in qs: sc.frame_set(q); quadro(q); bpy.context.view_layer.update(); S.append((q, *_mede(c, q)))
+        c['S'] = S; H = c['H']; c['alt'] = c['altura'] if c['altura'] is not None else (.95 if hasattr(alvo, 'arm') and 'corpo' in alvo.arm.pose.bones else .80 if fat < 1.2 else .62)
+        lg, at = sorted(s[3] for s in S)[-2], sorted(s[4] for s in S)[-2]; perto = fat < 1.2; c['fh'] = max(fat * H, (2 * lg + (.9 * H if perto and len(c['L']) > 1 else 0)) * 9 / 16 * 1.12, 2 * at * 1.16 + (.7 * H if perto and len(c['L']) > 1 else 0)); dist = c['fh'] * le / 20.25; best = None; dg = bpy.context.evaluated_depsgraph_get()
         for k in (0, 10, -10, 20, -20, 32, -32, 46, -46, 62, -62, 80, -80):
             az = az0 + gr(k); c['vira'] = 0 if isinstance(alvo, tuple) else max(-1, min(1, 1.6 * (math.cos(g) * -math.sin(az) + math.sin(g) * math.cos(az)))); ru = abs(k) / 100
-            for q in (qs[0], qs[2]):
-                p, al = _monta_tomada(c, q, az, dist); ru += _livre(p, al, c, dg) + (2 if topo(p.x, p.y) > p.z - .03 else 0) + (3 if p.z > alt(p.x, p.y) + 1.2 + c['alt'] * H * 1.6 else 0)
+            for q in (qs[0], qs[-1]):
+                p, al = _monta_tomada(c, q, az, dist); ru += _livre(p, al, c, dg) + (2 if topo(p.x, p.y) > p.z - .03 else 0) + (3 if p.z > alt(p.x, p.y) + 1.2 + c['alt'] * H * 1.6 + max(0, S[0][2] - alt(p.x, p.y)) else 0)
             if best is None or ru < best[0]: best = (ru, az, c['vira'], k)
             if ru < 1: break
-        c['az'], c['vira'], c['dist'] = best[1], best[2], dist; c['fst'] = c['f'] or fs + (1.5 if len(c['L']) > 1 else 0); c['le'] = le
+        c['az'], c['vira'], c['dist'] = best[1], best[2], dist; c['fst'] = c['f'] or fs + (1.5 if len(c['L']) > 1 else 0)
         print('TOMADA', c['a'], c['b'], c['enq'], 'H', round(H, 2), 'quadro', round(c['fh'], 2), 'dist', round(dist, 2), 'lente', le, 'desvio', best[3], 'tapado' if best[0] >= 1 else 'livre', round(best[0], 2), flush=True)
 def camera_cena(q):
     L = [c for c in CENAS if 'az' in c]
