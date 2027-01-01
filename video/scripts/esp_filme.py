@@ -93,6 +93,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
     elif clima == 'fundo': CLIMA['ar'] = [(Flocos(900, (7, 7, 4), (.05, .03, -.035), .0042, (.55, .80, .90), .10, 7, 1.), 2.6)]
     elif clima == 'seca': CLIMA['ar'] = [(Flocos(260, (6, 6, 3), (.9, .2, .05), .0034, (.72, .58, .42), .12, 7, 1.), 3.)]
 # ---------- bichos
+exec(compile(open(os.path.join(AQUI, 'esp_pena.py'), encoding='utf-8').read(), 'esp_pena.py', 'exec'))
 _esp = {}; PASSO = {'caranguejo': .133, 'pinguim': .36}
 def especie(n):
     if n not in _esp:
@@ -107,6 +108,7 @@ def especie(n):
                 if i.links: h = no(nt, 'ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = .70; nt.links.new(i.links[0].from_socket, h.inputs['Color']); nt.links.new(mistura(nt, ruido(nt, 3.5, 7, .35, .65, 'Object'), h.outputs['Color'], mistura(nt, 1, h.outputs['Color'], (.62, .50, .44), 'MULTIPLY')), i)
                 [nt.links.remove(l) for l in list(b_.inputs['Emission Strength'].links)]; b_.inputs['Emission Strength'].default_value *= .45; nt.links.new(mistura(nt, ruido(nt, 9, 6, .3, .7, 'Object'), (.16,) * 3, (.46,) * 3), b_.inputs['Roughness']); b_.inputs['Subsurface Weight'].default_value = .12; b_.inputs['Subsurface Scale'].default_value = .04
                 bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .004; nt.links.new(ruido(nt, 70, 5, .35, .7, 'Object'), bp.inputs['Height']); nl = b_.inputs['Normal']; nl.links and nt.links.new(nl.links[0].from_socket, bp.inputs['Normal']); nt.links.new(bp.outputs['Normal'], nl)
+        if n.startswith('pinguim'): empluma(E)
     return _esp[n]
 def tomba(z, pts):
     """o bicho tomba de lado e volta: pts = [(quadro, graus), ...]; cai rápido, levanta devagar"""
@@ -141,6 +143,7 @@ def caranguejo(x=0, y=0, olhar=270, esc=.7, rota=None, faz=(), base='parado', cl
 def pinguim(x=0, y=0, olhar=270, esc=1.3, rota=None, faz=(), base='parado', faixa=False, neve=None, penas_=True, tom=None):
     """ações: parado, anda (automática na rota, sempre de frente), abriga (inclina e abre a asa como abrigo, 152 quadros, segura), nega (vira a cara), canta"""
     z = _bicho(especie('pinguim_faixa' if faixa else 'pinguim'), 'pinguim', x, y, olhar, esc, rota, faz, tom, (.12 if CLIMA.get('nome') == 'nevasca' else 0) if neve is None else neve, 0, base)
+    if esc < .8 or PLUMA[0] != 'perto': veste(z, 'filhote' if esc < .8 else PLUMA[0], .12 if CLIMA.get('nome') == 'nevasca' else 0)
     if penas_: pn = penas(z); pn.data.shape_keys.key_blocks['fechada'].value = 1; pn.hide_render = True
     return z
 PERNA = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}

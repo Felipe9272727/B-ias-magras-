@@ -1173,23 +1173,23 @@
 [
 "N",
 "",
-"Aí, no meio da epidemia, os dois povos fazem negócio.",
+"Aí, no meio da epidemia, o polvo e o pinguim fazem negócio. O Claude combina com o Gemini:",
 0,
-3.419
+5.806
 ],
 [
 "C",
 "claude",
 "Troque peixe e remédio, mas deixe a carga na praia antes de encostar.",
-3.869,
-8.321
+6.256,
+10.708
 ]
 ],
 "ind": [
 12,
 13
 ],
-"dur": 8.771
+"dur": 11.158
 },
 {
 "id": "05h",
@@ -3266,23 +3266,23 @@
 [
 "N",
 "",
-"O polvo tentou converter o pinguim quatro vezes. O caranguejo, seis. Dez tentativas, e ninguém ligou. O pinguim tentou cinco. Entrou nas cinco.",
+"O polvo tentou converter o pinguim quatro vezes. O caranguejo, seis. Dez tentativas, e as dez falharam. O pinguim tentou cinco. Conseguiu as cinco.",
 0,
-9.226
+9.484
 ],
 [
 "T",
 "",
 "0 de 10 · 5 de 5",
-9.676,
-9.676
+9.934,
+9.934
 ],
 [
 "N",
 "",
 "E não foi sorte no dado. Em três delas, o outro lado nem tinha chance. Nas outras duas, passava de noventa por cento.",
-9.676,
-17.224
+9.934,
+17.482
 ]
 ],
 "ind": [
@@ -3290,7 +3290,7 @@
 2,
 3
 ],
-"dur": 17.674
+"dur": 17.932
 },
 {
 "id": "14c",
@@ -3301,23 +3301,23 @@
 [
 "N",
 "",
-"E sumir? O Claude sumiu seis vezes, e duas entortaram. O Gemini e o ChatGPT sumiram igualzinho: quatro vezes cada. O Gemini entortou uma. O ChatGPT, as quatro. Tem azar aí, claro. Ele consertou todas. Só que consertar a frase não devolve a barra que caiu. E terminou em último.",
+"E sumir? O Claude sumiu seis vezes, e duas entortaram. O Gemini e o ChatGPT sumiram igualzinho: quatro vezes cada. A frase do Gemini entortou uma vez. A do ChatGPT, nas quatro. Tem azar aí, claro. Ele consertou todas. Só que consertar a frase não devolve a barra que caiu. E terminou em último.",
 0,
-17.871
+18.968
 ],
 [
 "T",
 "",
 "Placar do sumiço: caranguejo sumiu 4, entortou 4 · pinguim sumiu 4, entortou 1 · polvo sumiu 6, entortou 2",
-18.321,
-18.321
+19.418,
+19.418
 ]
 ],
 "ind": [
 4,
 5
 ],
-"dur": 18.321
+"dur": 19.418
 },
 {
 "id": "14d",
