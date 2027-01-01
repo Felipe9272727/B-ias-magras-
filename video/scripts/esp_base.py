@@ -61,7 +61,9 @@ class Bicho:
     """uma cópia com relógio próprio. onde(q) -> x, y, rumo (radianos, para onde o nariz aponta), z opcional"""
     todos = []
     def __init__(s, E, nome, esc, tom, neve, onde):
-        s.E, s.esc, s.onde = E, esc, onde; s.arm = arm = E.arm.copy(); arm.name = nome; arm.hide_render = False; sc.collection.objects.link(arm); arm.animation_data_clear(); arm.animation_data_create(); arm.parent = None; s.eixo = bpy.data.objects.new(nome + '_eixo', None); sc.collection.objects.link(s.eixo); arm.parent = s.eixo; arm.matrix_parent_inverse.identity(); s.eixo.scale = [esc] * 3; s.mal = []; s.inclina = 0; s.livre = None
+        s.E, s.esc, s.onde = E, esc, onde; s.arm = arm = E.arm.copy(); arm.name = nome; arm.hide_render = False; sc.collection.objects.link(arm); arm.animation_data_clear(); arm.animation_data_create(); arm.parent = None; s.eixo = bpy.data.objects.new(nome + '_eixo', None); sc.collection.objects.link(s.eixo); arm.parent = s.eixo; arm.matrix_parent_inverse.identity(); bpy.context.view_layer.update(); s.base = E.arm.matrix_world.copy() if E.arm.parent and abs(E.arm.matrix_world.to_scale().x - 1) > .01 else None
+        if s.base: arm.matrix_basis = s.base   # o polvo vem dentro de um no com escala 0,028
+        s.eixo.scale = [esc] * 3; s.mal = []; s.inclina = 0; s.livre = None
         for m in E.mal:
             c = m.copy(); c.hide_render = False; sc.collection.objects.link(c); c.parent = arm; s.mal.append(c)
             for md in c.modifiers:
@@ -172,10 +174,10 @@ class Octo:
         for c in s.b.mal:
             c.data = c.data.copy() if not (tom or 0) else c.data
             if anel or palido:
-                a = c.data.attributes.new('repouso', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(c.data.vertices) * 3, np.float32); c.data.vertices.foreach_get('co', co); a.data.foreach_set('vector', co)
+                a = c.data.attributes.new('repouso', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(c.data.vertices) * 3, np.float32); c.data.vertices.foreach_get('co', co); B_ = np.array(b.base or Matrix(), np.float32); co = (co.reshape(-1, 3) @ B_[:3, :3].T + B_[:3, 3]).astype(np.float32).ravel(); a.data.foreach_set('vector', co)
                 for i, mt in enumerate(c.data.materials):
                     mt = mt.copy(); c.data.materials[i] = mt; nt = mt.node_tree; bs = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'); at = no(nt, 'ShaderNodeAttribute', attribute_name='repouso')
-                    if palido: nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', ruido(nt, 6, 5, .25, .6, 'Object'), palido), bs.inputs['Base Color'].links[0].from_socket, (.72, .62, .50)), bs.inputs['Base Color'])
+                    if palido: nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', ruido(nt, 6 * (b.base.to_scale().x if b.base else 1), 5, .25, .6, 'Object'), palido), bs.inputs['Base Color'].links[0].from_socket, (.72, .62, .50)), bs.inputs['Base Color'])
                     if anel:
                         d = no(nt, 'ShaderNodeVectorMath', operation='DISTANCE'); d.inputs[1].default_value = (.092, 0, .672); nt.links.new(at.outputs['Vector'], d.inputs[0]); r = no(nt, 'ShaderNodeTexNoise'); r.inputs['Scale'].default_value = 60; nt.links.new(at.outputs['Vector'], r.inputs['Vector']); x = conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', conta(nt, 'ADD', d.outputs['Value'], conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', r.outputs['Fac'], .5), .012)), .050)); m = no(nt, 'ShaderNodeMapRange'); m.inputs['From Min'].default_value = .012; m.inputs['From Max'].default_value = .008; nt.links.new(x, m.inputs['Value']); f = m.outputs['Result']; nt.links.new(mistura(nt, f, bs.inputs['Base Color'].links[0].from_socket, (.85, .50, .06)), bs.inputs['Base Color']); nt.links.new(mistura(nt, f, bs.inputs['Emission Color'].links[0].from_socket if bs.inputs['Emission Color'].links else (0, 0, 0), (.32, .17, .015)), bs.inputs['Emission Color'])
         s.eixo.rotation_euler = (0, 0, 0); s.eixo.location = (0, 0, 0); bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); s.W0 = W; s.cad = []; bo = s.arm.data.bones; s.raiz = W @ bo['_rootJoint'].children[0].children[0].head_local if False else None
@@ -186,7 +188,7 @@ class Octo:
         s.rep = []; C = sum(((W @ bo[c[0]].head_local) for c in s.cad), Vector()) / 8; s.C = C
         for c in s.cad:
             p = [W @ bo[x].head_local for x in c]; p.append(p[-1] + (p[-1] - p[-2]) * .8); h = Vector((p[4].x - C.x, p[4].y - C.y, 0)).normalized(); s.rep.append((p, s.molduras(p, h), [(p[i + 1] - p[i]).length for i in range(len(p) - 1)], math.atan2(h.y, h.x)))
-        print('POLVO', nome, 'raiz', tuple(round(v, 2) for v in C), 'compr', [round(sum(r[2]), 2) for r in s.rep], 'azim', [round(math.degrees(r[3])) for r in s.rep], flush=True)
+        print('POLVO', nome, 'base', bool(b.base), 'raiz', tuple(round(v, 2) for v in C), 'compr', [round(sum(r[2]), 2) for r in s.rep], 'azim', [round(math.degrees(r[3])) for r in s.rep], flush=True)
     @staticmethod
     def molduras(p, h):
         """tangente, lado e barriga (ventosas) em cada ponto, sem torcer ao longo do braço"""
