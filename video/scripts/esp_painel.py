@@ -10,7 +10,7 @@ def acha(*n):
         f = glob.glob(f'/usr/share/fonts/**/{x}*.[ot]tf', recursive=True)
         if f: return sorted(f)[0]
     raise SystemExit('fonte: ' + str(n))
-TINTA = .56
+TINTA = .60; MAR = .84
 BOLD, SEMI = acha('Montserrat-Bold', 'Montserrat'), acha('Montserrat-SemiBold', 'Montserrat'); _f = {}
 def fo(p, t): return _f.setdefault((p, t), ImageFont.truetype(p, t))
 reg = np.array(Image.open(f'{D}/regioes.png').convert('L')).astype(int) // 7; H, W = reg.shape; RL = {k: np.array(Image.open(f'{D}/relevo_{k}.png').convert('RGB')).astype(np.float32) for k in set(IND)}
@@ -39,22 +39,23 @@ def linha(k):
     if nv: t += len(nv) * .16 + 1.
     for c in [i * 7 + j for i, j in G[k]['conv']]: L.append((t, 1.1, c, at[c], b[c], 'conv')); at[c] = b[c]; t += 1.9
     assert at == b, (k, at, b); return a, L, t + 1.2
+def tinta(k, c): return MAR if sum(map(list, G[k]['chao']), [])[c][0].upper() == 'M' else TINTA
 def mapa(k, t):
     a, L, fim = linha(k); dono = a[:]; mix = np.zeros((35, 4), np.float32); puls = np.zeros(35, np.float32)
     for c in range(35):
-        if a[c]: mix[c] = (*COR[a[c]], TINTA)
+        if a[c]: mix[c] = (*COR[a[c]], tinta(k, c))
     rl = RL[IND[max(0, k - 1)]]; u = sv(t / .9); rl = rl * (1 - u) + RL[IND[k]] * u; var = np.zeros((H, W), np.float32); lim = {}
     for t0, d, c, de, pa, tp in L:
         p = (t - t0) / d
         if p <= 0: continue
-        al = np.array((*(COR[pa] if pa else (40, 40, 44)), TINTA if pa else .0), np.float32)
+        al = np.array((*(COR[pa] if pa else (40, 40, 44)), tinta(k, c) if pa else .0), np.float32)
         if tp == 'conv' and p < 1: lim[c] = (p, al)                         # varre de um lado ao outro
         else: q = sv(p); mix[c] = mix[c] * (1 - q) + al * q if de else np.array((*al[:3], al[3] * q))
         if p >= .5: dono[c] = pa
         puls[c] = max(puls[c], max(0, 1 - p / 1.6) if p > 0 else 0)
     cam = mix[reg]
     for c, (p, al) in lim.items(): m = (reg == c) & (xx < CEN[c][0] - 115 + 230 * p); cam[m] = al
-    f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; med = np.bincount(reg.ravel(), lum.ravel(), 35)[reg][..., None] / np.bincount(reg.ravel(), minlength=35)[reg][..., None]; im = rl * (1 - f) + (cam[..., :3] * np.clip(.62 + 1.1 * (lum - med), .30, 1.15)) * f; im += (puls[reg][..., None]) * 46
+    f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; med = np.bincount(reg.ravel(), lum.ravel(), 35)[reg][..., None] / np.bincount(reg.ravel(), minlength=35)[reg][..., None]; im = rl * (1 - f) + (cam[..., :3] * np.clip(.80 + 1.1 * (lum - med), .40, 1.15)) * f; im += (puls[reg][..., None]) * 46
     dn = np.array([Q.index(x) + 1 if x else 0 for x in dono])[reg]; fr = ((dn != np.roll(dn, 2, 0)) | (dn != np.roll(dn, 2, 1))) & (yy > 2) & (xx > 2); fr = macia(grossa(fr, 1), 1.); im = im * (1 - DIV * .38) + np.array((255, 246, 226)) * DIV * .38; im = im * (1 - fr * .9) + np.array((255, 250, 238)) * fr * .9
     q = Image.new('RGBA', (1920, 1080), FUNDO + (255,)); mk = Image.new('L', (W, H)); ImageDraw.Draw(mk).rounded_rectangle((0, 0, W - 1, H - 1), 22, 255); q.paste(Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)), (80, 90), mk); d = ImageDraw.Draw(q)
     for c in range(35):
