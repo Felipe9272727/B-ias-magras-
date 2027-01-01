@@ -7,6 +7,7 @@ def cena(a, b, alvo, enq='inteiro', lado=35, altura=None, lente=None, deriva=7, 
     lado = graus em volta do 1º bicho: 0 de frente para a cara, 35 três quartos, 90 perfil, 180 por trás (ombro); negativo = outro lado. mundo = direção fixa em graus no lugar de lado (270 = câmera ao sul, mar/serra no fundo).
     altura = altura da câmera em alturas do bicho (padrão: olho; .12 = rente ao chão, heroico; 2.2 = de cima). deriva = graus que a câmera gira na tomada. aproxima = quanto chega perto. desloc = espaço para onde ele olha"""
     CENAS.append(dict(a=max(1, int(a)), b=int(b), L=list(alvo) if isinstance(alvo, list) else [alvo], enq=enq, lado=lado, altura=altura, lente=lente, deriva=deriva, aproxima=aproxima, mundo=mundo, desloc=desloc, f=f, gira=gira))
+def _frente(z, q): return z.onde(q)[2] + (math.pi / 2 if z in Bicho.todos and 'corpo' in z.arm.pose.bones else 0)   # o caranguejo anda de lado: a cara fica a 90 graus do rumo
 def _rosto(z):
     """ponto do rosto no mundo e altura total acima do chão, com a pose de agora"""
     if isinstance(z, tuple): return Vector((z[0], z[1], alt(z[0], z[1]) + z[2])), z[3]
@@ -39,7 +40,7 @@ def arma_camera():
     for n, c in enumerate(CENAS):
         fat, le, fs = ENQ[c['enq']]; le = c['lente'] or le; qs = (c['a'], (c['a'] + c['b']) // 2, max(c['a'], c['b'] - 2)); M = []
         for q in qs: sc.frame_set(q); quadro(q); M.append([_rosto(z) for z in c['L']])
-        alvo = c['L'][0]; c['H'] = H = max(h for m in M for _, h in m); c['rosto'] = M[1][0][0].z - alt(M[1][0][0].x, M[1][0][0].y) - _voo(alvo, qs[1]); g = 0 if isinstance(alvo, tuple) else alvo.onde(qs[1])[2]; az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['alt'] = c['altura'] if c['altura'] is not None else (.80 if fat < 1.2 else .62); c['alt'] = c['altura'] if c['altura'] is not None else (.95 if not isinstance(alvo, tuple) and 'corpo' in (alvo.arm.pose.bones if hasattr(alvo, 'arm') else ()) else c['alt']); larg = 0
+        alvo = c['L'][0]; c['H'] = H = max(h for m in M for _, h in m); c['rosto'] = M[1][0][0].z - alt(M[1][0][0].x, M[1][0][0].y) - _voo(alvo, qs[1]); g = 0 if isinstance(alvo, tuple) else _frente(alvo, qs[1]); az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['alt'] = c['altura'] if c['altura'] is not None else (.80 if fat < 1.2 else .62); c['alt'] = c['altura'] if c['altura'] is not None else (.95 if not isinstance(alvo, tuple) and 'corpo' in (alvo.arm.pose.bones if hasattr(alvo, 'arm') else ()) else c['alt']); larg = 0
         for q in qs:
             P = [_chao_de(z, q) for z in c['L']]; r = Vector((-math.sin(az0), math.cos(az0))); X = [p.dot(r) for p in P]; larg = max(larg, max(X) - min(X) + (.9 * H if len(P) > 1 else 0))
         c['fh'] = max(fat * H, larg * 9 / 16 * 1.10); dist = c['fh'] * le / 20.25; best = None; dg = bpy.context.evaluated_depsgraph_get()
@@ -65,7 +66,7 @@ def _nevoa_longe(d):
     _nv[1] = d
 def horizonte(onde, clima, sem):
     """serra ao longe: neve na escarpa, morro seco no deserto, costa baixa do outro lado do mar"""
-    if clima in ('nevasca', 'cinza', 'turvo', 'fundo') or onde in ('fundo', 'baia'): return
+    if clima in ('nevasca', 'cinza', 'turvo', 'fundo', 'seca') or onde in ('fundo', 'baia'): return
     frio = onde == 'escarpa' or clima == 'neve'; rd = random.Random(sem); R0, R1, al_ = (26, 120, 30) if frio else (30, 120, 13); nA, nR = 420, 46; V = []; s0 = rd.uniform(0, 90)
     for j in range(nR + 1):
         v = j / nR; r = R0 + (R1 - R0) * v ** 1.5; env = suave(min(1, v / .45)) * (1 - .55 * suave(max(0, (v - .62) / .38)))

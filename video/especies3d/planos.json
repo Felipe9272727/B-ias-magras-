@@ -161,16 +161,16 @@
 [
 "N",
 "",
-"São trinta e cinco regiões. Quem tiver mais no ano mil, ganha.",
+"São trinta e cinco regiões. Dá pra ocupar terra vazia, convencer o vizinho ou fazer guerra. Quem tiver mais no ano mil, ganha.",
 0,
-4.0
+8.129
 ]
 ],
 "ind": [
 1,
 2
 ],
-"dur": 4.45
+"dur": 8.579
 },
 {
 "id": "01c1",
@@ -463,9 +463,9 @@
 [
 "N",
 "",
-"Cada povo tem quatro barras, de zero a dez: força, inteligência, união e fertilidade. Repara em duas: inteligência e união. Uma delas vai decidir esse jogo. E tem um detalhe: o que a deusa ensina também mexe nessas barras, mesmo quando ela não tá olhando.",
+"Cada povo tem quatro barras, de zero a dez: força, inteligência, união e fertilidade. Força é pra guerra. Fertilidade enche terra vazia. Agora repara nas outras duas: inteligência e união. Uma delas vai decidir esse jogo. E tem um detalhe: o que a deusa ensina também mexe nessas barras, mesmo quando ela não tá olhando.",
 11.095,
-27.547
+31.74
 ]
 ],
 "ind": [
@@ -473,7 +473,7 @@
 14,
 15
 ],
-"dur": 27.997
+"dur": 32.19
 },
 {
 "id": "02k",
@@ -1269,16 +1269,16 @@
 [
 "N",
 "",
-"Mesma doença, mesmo século. Um povo levou água, o outro levou canto... e o do ChatGPT levou a comida até a pedra.",
+"Mesma doença, mesmo século. Um povo levou água, o outro levou canto... e o do ChatGPT, com a frase torta, levou a comida até a pedra.",
 0,
-7.29
+8.581
 ]
 ],
 "ind": [
 19,
 20
 ],
-"dur": 7.74
+"dur": 9.031
 },
 {
 "id": "05k",
@@ -1605,23 +1605,23 @@
 [
 "N",
 "",
-"E tem fila: quem tem menos terra ocupa primeiro, e pega o que conseguir. O caranguejo ficou com oito. O pinguim caiu pra onze. E o polvo, que não perdeu nada, agora é o maior, com doze.",
+"E tem fila: quem tem menos terra ocupa primeiro, e pega o que conseguir. O caranguejo caiu de nove pra oito. O pinguim, de catorze pra onze. E o polvo, que não perdeu nada, agora é o maior, com doze.",
 0,
-11.935
+12.839
 ],
 [
 "T",
 "",
 "FILA: caranguejo 8 · pinguim 11 · polvo 12",
-12.385,
-12.385
+13.289,
+13.289
 ]
 ],
 "ind": [
 3,
 4
 ],
-"dur": 12.385
+"dur": 13.289
 },
 {
 "id": "07d",
@@ -2291,23 +2291,23 @@
 [
 "N",
 "",
-"Até aqui, o pinguim tentou converter três vezes, e levou três regiões. Os outros tentaram quatro, em cima dele. Nenhuma. E olha que um deles é o bicho mais inteligente do mapa.",
+"Até aqui, o pinguim tentou converter três vezes, e levou três regiões. Os outros dois tentaram quatro vezes converter o pinguim. Nenhuma. E olha que um deles é o bicho mais inteligente do mapa.",
 0,
-11.355
+12.452
 ],
 [
 "T",
 "",
 "Polvo de um lado, pinguim do outro. Cada barra vira um peso numa balança: união inteira, inteligência cortada ao meio, um dado em cada lado.",
-11.805,
-11.805
+12.902,
+12.902
 ]
 ],
 "ind": [
 0,
 1
 ],
-"dur": 11.805
+"dur": 12.902
 },
 {
 "id": "10b",
@@ -2556,15 +2556,15 @@
 [
 "N",
 "",
-"Agora olha quem ninguém tava olhando. De tanto dividir água e cuidar de doente, o polvo saiu de um de união pra seis. E o bicho que mal aguentava o vizinho acabou de fundar o primeiro império desse mundo.",
+"Agora olha quem ninguém tava olhando. O Claude sumiu, e dessa vez nada entortou. De tanto dividir água e cuidar de doente, o polvo, que tinha um de união lá no começo, já tem seis. E o bicho que mal aguentava o vizinho acabou de fundar o primeiro império desse mundo.",
 0,
-13.161
+17.226
 ]
 ],
 "ind": [
 7
 ],
-"dur": 13.611
+"dur": 17.676
 },
 {
 "id": "11f",
@@ -2915,15 +2915,15 @@
 [
 "N",
 "",
-"E dois caranguejos com fome ficam olhando os pinguins dividirem peixe. Um pede abrigo no ninho. E a região vai junto.",
+"E dois caranguejos com fome ficam olhando os pinguins dividirem peixe. Um pede abrigo no ninho. Os dados rolam, o pinguim ganha de novo... e a região vai junto.",
 0,
-7.548
+10.323
 ]
 ],
 "ind": [
 19
 ],
-"dur": 7.998
+"dur": 10.773
 },
 {
 "id": "12k",
@@ -3153,9 +3153,9 @@
 [
 "N",
 "",
-"Dez portas na cara.",
+"Juntando com o polvo, dez portas na cara no jogo inteiro.",
 5.74,
-6.966
+9.418
 ]
 ],
 "ind": [
@@ -3163,7 +3163,7 @@
 15,
 16
 ],
-"dur": 8.616
+"dur": 11.068
 },
 {
 "id": "13h",
@@ -3301,23 +3301,23 @@
 [
 "N",
 "",
-"E sumir? O Claude sumiu seis vezes, e duas entortaram. O Gemini e o ChatGPT sumiram igualzinho: quatro vezes cada. O Gemini entortou uma. O ChatGPT, as quatro. Tem azar aí, claro. Ele consertou todas. E terminou em último.",
+"E sumir? O Claude sumiu seis vezes, e duas entortaram. O Gemini e o ChatGPT sumiram igualzinho: quatro vezes cada. O Gemini entortou uma. O ChatGPT, as quatro. Tem azar aí, claro. Ele consertou todas. Só que consertar a frase não devolve a barra que caiu. E terminou em último.",
 0,
-14.323
+17.871
 ],
 [
 "T",
 "",
 "Placar do sumiço: caranguejo sumiu 4, entortou 4 · pinguim sumiu 4, entortou 1 · polvo sumiu 6, entortou 2",
-14.773,
-14.773
+18.321,
+18.321
 ]
 ],
 "ind": [
 4,
 5
 ],
-"dur": 14.773
+"dur": 18.321
 },
 {
 "id": "14d",

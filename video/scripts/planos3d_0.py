@@ -2,10 +2,6 @@
 def p_01c1():   # a costa com sol; a luz verde pousa no caranguejo
     lugar('praia', mar=True); caranguejo(-.1, .1, 250, .9, espiral_=True); caranguejo(1.5, .9, 230, .6); caranguejo(-1.9, 1.0, 300, .55)
     luz('chatgpt', 1.6, -.4, 2.6, lambda q: 150 * vai(q, 40, 160)); camera([(1, (-1.5, -2.0, .55), (0, .1, .25), 38), (D, (-.9, -1.7, .48), (0, .1, .25), 42)])
-def p_04i():   # Ruti paira sobre os ovos e não desce
-    lugar('escarpa', 'neve'); ninho(0, .1, .30, 2); pinguim(.75, .55, 200, 1.2, faz=[('nega', 120, .8)]); pinguim(-.9, .9, 300, 1.15)
-    z = pinguim(0, 0, 250, 1.25, rota=[(1, .9, 2.4, 250, 1.25), (D * .5, .15, .9, 262, .62), (D, -.6, 1.9, 200, 1.1)]); poe_asa(z, sobe=lambda q: .25 + .55 * math.sin(q / FPS * 6.28 * 2.2)); z.inclina = .7
-    camera([(1, (-1.5, -3.1, .55), (.1, .5, .95), 32), (D, (-.8, -2.9, .48), (0, .5, .92), 33)])
 def p_05d():   # conchas marcadas, uma por doente
     lugar('baia', 'turvo', furos=[(-1.1, .5, .75, .25), (1.2, .8, .8, .25), (.1, 2.6, 1.0, .25)]); concha(-.55, -.55, .17, 20, agua=True, marca=(.75, .30, .08)); concha(.05, -.75, .15, 80, agua=True, marca=(.10, .34, .55)); concha(.62, -.5, .17, 200, agua=True, marca=(.55, .10, .16))
     p = polvo(-.2, .25, 275, .9, tom=(1, 1, 1)); braco(p, 0, (.05, -.72, .12), 40, 400); polvo(1.25, .9, 250, .8, palido=.5); polvo(-1.3, .8, 300, .75, palido=.5)

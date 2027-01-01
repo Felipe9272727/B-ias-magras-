@@ -302,7 +302,7 @@ def garra(z, lados='LR', esc=1.):
     M = liso('garra', (.035, .032, .035), (.11, .10, .10), .38, 30, 0, .3); z.fecha = getattr(z, 'fecha', lambda q: .35)
     for la in lados:
         for k in (-1, 0, 1):
-            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .016, .215, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
+            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .015, .176, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
             def f(q, o=o, k=k, e=z.esc * esc):
                 c = z.fecha(q); p = Vector((0, 0, 0)); P_ = []; a = .1
                 for j_ in range(K + 1): u = j_ / K; r = .0125 * e * (1 - u) ** .75 * (1 + .25 * math.sin(u * 9)) + .0008; t_ = Vector((0, math.cos(a), math.sin(a))); n2 = Vector((0, -math.sin(a), math.cos(a))); P_ += [p + Vector((1, 0, 0)) * (r * math.cos(6.283 * i / n_)) + n2 * (r * math.sin(6.283 * i / n_)) for i in range(n_)]; p = p + t_ * (.0125 * e); a += .10 + .33 * c

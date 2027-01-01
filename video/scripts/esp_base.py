@@ -278,12 +278,15 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
             for n, m in certo.get(a.name, {}).items():
                 feitas[0] += 1; v = max(abs(x - y) for l, k in zip(e.pose.bones[n].matrix, m) for x, y in zip(l, k)); v > pior[0] and pior.__setitem__(slice(None), [v, f'{a.name}/{n}'])
     bpy.app.handlers.frame_change_post.append(confere)
+    import time; TP = [0, 0]
     for q in L:
+        t0 = time.time()
         for a in arms:
             if a.animation_data: a.animation_data.use_nla = True
         CONGELA[0] = False; sc.frame_set(q); quadro(q)
         for a in arms:
             if a.animation_data: a.animation_data.use_nla = False
-        CONGELA[0] = True; bpy.context.view_layer.update(); certo.clear(); certo.update({a.name: {b.name: b.matrix.copy() for b in a.pose.bones} for a in arms})
-        r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)
+        CONGELA[0] = True; bpy.context.view_layer.update(); certo.clear(); certo.update({a.name: {b.name: b.matrix.copy() for b in a.pose.bones} for a in arms}); t1 = time.time()
+        r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True); TP[0] += t1 - t0; TP[1] += time.time() - t1
+    print('TEMPO por quadro: conta', round(TP[0] / max(1, len(L)), 2), 's, imagem', round(TP[1] / max(1, len(L)), 2), 's', flush=True)
     print('POSE NO RENDER: maior diferença', round(pior[0], 5), pior[1], 'em', feitas[0], 'ossos', flush=True); assert pior[0] < .02 and (feitas[0] or not arms), 'a pose do render não é a calculada'
