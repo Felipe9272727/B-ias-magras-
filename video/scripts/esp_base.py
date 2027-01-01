@@ -1,7 +1,7 @@
 # base das cenas das espécies: exec(open(.../esp_base.py).read()) no começo de cada cena. Argumentos: <pasta> <saida> <quadros> [amostras[:rebatidas]]
 import bpy, sys, math, random, os
 import numpy as np
-from mathutils import Vector, noise
+from mathutils import Vector, Matrix, Euler, noise
 P, S, Q, *_r = sys.argv[sys.argv.index('--') + 1:]; AM = int(_r[0].split(':')[0]) if _r else 8; REB = int(_r[0].split(':')[1]) if _r and ':' in _r[0] else 4
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; FPS = 60; sc.render.fps = FPS
 s01 = lambda x: max(0, min(1, x)); suave = lambda x: s01(x) ** 3 * (s01(x) * (s01(x) * 6 - 15) + 10); vai = lambda t, a, b: suave((t - a) / (b - a)); mix = lambda a, b, k: a + (b - a) * k
@@ -87,6 +87,89 @@ def assenta(q, alt):
     for s in Bicho.todos:
         x, y, g, *z = s.onde(q); g = g - s.E.frente; b = s.arm.pose.bones['raiz']; d = (b.matrix @ b.bone.matrix_local.inverted()).translation; c, sn = math.cos(g), math.sin(g); s.eixo.location = (x - (c * d.x - sn * d.y) * s.esc, y - (sn * d.x + c * d.y) * s.esc, z[0] if z else alt(x, y)); s.eixo.rotation_euler = (s.inclina, 0, g)
     bpy.context.view_layer.update()
+    for o in Octo.todos: o.pose(q, alt)
+class Octo:
+    """polvo com os oito braços calculados: ponta presa no chão enquanto o corpo anda, ou braço solto na água. onde(q) -> x, y, rumo"""
+    todos = []; BR = [('Bone168_0163', 20), ('Bone126_0122', 21), ('Bone080_078', 23), ('Bone032_031', 24), ('Bone008_06', 24), ('Bone057_055', 23), ('Bone105_0101', 21), ('Bone148_0143', 20)]
+    def __init__(s, E, nome, esc, onde, tom=None, anel=False, grosso=None, passo=70, alto=.30, leve=0, nada=0, fase=0, palido=0):
+        Bicho.todos and None; b = Bicho(E, nome, esc, tom, 0, onde); Bicho.todos.remove(b); s.b, s.arm, s.eixo, s.esc, s.onde, s.passo, s.alto, s.nada, s.fase = b, b.arm, b.eixo, esc, onde, passo, alto, nada, fase; s.grosso = grosso or {}; Octo.todos.append(s); s.arm.animation_data_clear(); s.extra = {}; s.tilt = 0; s.rnd = random.Random(nome)
+        for pb in s.arm.pose.bones: pb.rotation_mode = 'QUATERNION'; pb.matrix_basis.identity()
+        for c in s.b.mal:
+            c.data = c.data.copy() if not (tom or 0) else c.data
+            if anel or palido:
+                a = c.data.attributes.new('repouso', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(c.data.vertices) * 3, np.float32); c.data.vertices.foreach_get('co', co); a.data.foreach_set('vector', co)
+                for i, mt in enumerate(c.data.materials):
+                    mt = mt.copy(); c.data.materials[i] = mt; nt = mt.node_tree; bs = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'); at = no(nt, 'ShaderNodeAttribute', attribute_name='repouso')
+                    if palido: nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', ruido(nt, 6, 5, .25, .6, 'Object'), palido), bs.inputs['Base Color'].links[0].from_socket, (.72, .62, .50)), bs.inputs['Base Color'])
+                    if anel:
+                        d = no(nt, 'ShaderNodeVectorMath', operation='DISTANCE'); d.inputs[1].default_value = (.092, 0, .672); nt.links.new(at.outputs['Vector'], d.inputs[0]); r = no(nt, 'ShaderNodeTexNoise'); r.inputs['Scale'].default_value = 60; nt.links.new(at.outputs['Vector'], r.inputs['Vector']); x = conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', conta(nt, 'ADD', d.outputs['Value'], conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', r.outputs['Fac'], .5), .012)), .050)); m = no(nt, 'ShaderNodeMapRange'); m.inputs['From Min'].default_value = .012; m.inputs['From Max'].default_value = .008; nt.links.new(x, m.inputs['Value']); f = m.outputs['Result']; nt.links.new(mistura(nt, f, bs.inputs['Base Color'].links[0].from_socket, (.85, .50, .06)), bs.inputs['Base Color']); nt.links.new(mistura(nt, f, bs.inputs['Emission Color'].links[0].from_socket if bs.inputs['Emission Color'].links else (0, 0, 0), (.32, .17, .015)), bs.inputs['Emission Color'])
+        s.eixo.rotation_euler = (0, 0, 0); s.eixo.location = (0, 0, 0); bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); s.W0 = W; s.cad = []; bo = s.arm.data.bones; s.raiz = W @ bo['_rootJoint'].children[0].children[0].head_local if False else None
+        for nome_, n in s.BR:
+            k = bo[nome_]; L = [k]
+            while k.children: k = k.children[0]; L.append(k)
+            s.cad.append([x.name for x in L])
+        s.rep = []; C = sum(((W @ bo[c[0]].head_local) for c in s.cad), Vector()) / 8; s.C = C
+        for c in s.cad:
+            p = [W @ bo[x].head_local for x in c]; p.append(p[-1] + (p[-1] - p[-2]) * .8); h = Vector((p[4].x - C.x, p[4].y - C.y, 0)).normalized(); s.rep.append((p, s.molduras(p, h), [(p[i + 1] - p[i]).length for i in range(len(p) - 1)], math.atan2(h.y, h.x)))
+        print('POLVO', nome, 'raiz', tuple(round(v, 2) for v in C), 'compr', [round(sum(r[2]), 2) for r in s.rep], 'azim', [round(math.degrees(r[3])) for r in s.rep], flush=True)
+    @staticmethod
+    def molduras(p, h):
+        """tangente, lado e barriga (ventosas) em cada ponto, sem torcer ao longo do braço"""
+        b = Vector((0, 0, 1)).cross(h).normalized(); R = []; ta = None
+        for i in range(len(p) - 1):
+            t = p[i + 1] - p[i]; t = t.normalized() if t.length > 1e-7 else ta
+            if ta is not None: b = ta.rotation_difference(t) @ b
+            b = (b - t * b.dot(t)).normalized(); n = b.cross(t); R.append(Matrix((t, b, n)).transposed()); ta = t
+        return R
+    def corpo(s, q): x, y, g = s.onde(q)[:3]; return x, y, g
+    def pe(s, k, q, alt):
+        """onde a ponta do braço k está pisando no quadro q: parada no chão ou no meio do passo"""
+        az = s.rep[k][3]; fa = (k * 3 % 8) / 8 + s.fase; u = q / s.passo + fa; n = math.floor(u); f = u - n; dz = .22 * math.sin(az * 0 + k * 2.4)
+        def pisa(m):
+            c = (m - fa + .62) * s.passo; x, y, g = s.corpo(c); a = az + math.pi / 2 + g + dz; r = s.esc * (.50 + .07 * math.sin(k * 1.7 + m * 2.1)); X, Y = x + r * math.cos(a), y + r * math.sin(a); return Vector((X, Y, alt(X, Y)))
+        a, b = pisa(n - 1), pisa(n); w = suave(f / .42); d = (b - a).length; p = a.lerp(b, w); p.z = max(p.z, alt(p.x, p.y)) + math.sin(math.pi * w) * min(.16 * s.esc, d * .55); return p, math.sin(math.pi * w) * s01(d / (.12 * s.esc))
+    def pose(s, q, alt):
+        x, y, g = s.corpo(q); x1, y1, _ = s.corpo(q + 6); vel = math.hypot(x1 - x, y1 - y) / 6; t = q / FPS; e = s.esc; h = s.alto * e * (1 + .035 * math.sin(t * 1.9 + s.fase * 6)); hc = sum(alt(x + .3 * e * math.cos(a), y + .3 * e * math.sin(a)) for a in (0, 1.57, 3.14, 4.71)) / 4; z = hc + h + s.nada * e + (.03 * e * math.sin(t * 1.3) if s.nada else 0); rz = g + math.pi / 2
+        s.eixo.rotation_euler = (s.tilt + .03 * math.sin(t * 1.1 + s.fase), .02 * math.sin(t * .8), rz); s.eixo.location = Vector((x, y, z)) - s.eixo.rotation_euler.to_matrix() @ s.C; bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); Wi = W.inverted(); D = W @ s.W0.inverted(); RD = D.to_3x3(); bo = s.arm.data.bones; PB = s.arm.pose.bones
+        for k, c in enumerate(s.cad):
+            P0, M0, L, az = s.rep[k]; T = sum(L); R0 = D @ P0[0]; a = az + rz; d = Vector((math.cos(a), math.sin(a), 0)); esp = lambda u: e * (.040 * (1 - u) ** .8 + .003); ex = s.extra.get(k)
+            if ex: pts = ex(q, s, R0, d, T)
+            elif s.nada:   # solto na água: onda que corre da raiz para a ponta
+                pts = [R0]; n_ = 60; ph = k * 1.3 + s.fase * 5
+                for i in range(n_): u = i / n_; th = mix(-.95, -.15, u) + .42 * math.sin(4.2 * u - t * 1.7 + ph) * (.25 + u) + 2.4 * max(0, u - .62) ** 1.3 * (1 + .3 * math.sin(t + ph)); a_ = a + .5 * math.sin(3 * u - t * 1.1 + ph * 1.7) * u; pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
+                for p in pts: p.z = max(p.z, alt(p.x, p.y) + esp(.6))
+            else:
+                F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.34 * e) + Vector((0, 0, .10 * e)); B2 = F - hd * (.20 * e) + Vector((0, 0, .05 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
+                for i in range(25): u = i / 24; w = 1 - u; pts.append(R0 * w ** 3 + B1 * (3 * w * w * u) + B2 * (3 * w * u * u) + F * u ** 3)
+                aa = math.atan2(hd.y, hd.x); p = pts[-1].copy(); ph = k * 2.1; sg = 1 if k % 2 else -1; resto = max(0, T - .95 * sum((pts[i + 1] - pts[i]).length for i in range(24))); n_ = 36; ds = max(.001, resto / n_) * 1.06; z_ = 0
+                for i in range(n_): u = i / n_; aa += sg * ds / e * (1.1 + 7.5 * u ** 2.2 + 1.3 * math.sin(t * .9 + ph + u * 4)); p = p + Vector((math.cos(aa), math.sin(aa), 0)) * ds; z_ = ar * .16 * e * math.sin(min(1, u * 1.6) * 1.57) + .02 * e * u * (1 + math.sin(t * 1.4 + ph)); p.z = alt(p.x, p.y) + esp(.45 + .55 * u) + z_; pts.append(p.copy())
+            # reparte a curva no comprimento dos ossos
+            ac = [0]
+            for i in range(len(pts) - 1): ac.append(ac[-1] + (pts[i + 1] - pts[i]).length)
+            q_ = []; j = 0; pos = 0
+            for l in [0] + L:
+                pos += l
+                while j < len(ac) - 2 and ac[j + 1] < pos: j += 1
+                q_.append(pts[j].lerp(pts[j + 1], (pos - ac[j]) / max(1e-6, ac[j + 1] - ac[j])))
+            M1 = s.molduras(q_, d); pai = PB[c[0]].parent; Mp = pai.bone.matrix_local.copy(); Mp0 = Mp
+            for i, nome in enumerate(c):
+                R = M1[i] @ M0[i].transposed(); gr = s.grosso.get(k, 1) if isinstance(s.grosso, dict) else 1; gr = 1 + (gr - 1) * min(1, i / 3) * (1 - i / len(c)) ** .5; A = Matrix.Translation(q_[i]) @ (R * gr).to_4x4() @ Matrix.Translation(-P0[i]); M = Wi @ A @ s.W0 @ bo[nome].matrix_local; r = bo[nome]; PB[nome].matrix_basis = (Mp @ r.parent.matrix_local.inverted() @ r.matrix_local).inverted() @ M; Mp = M
+        k = .5 + .5 * math.sin(t * 2.3 + s.fase * 7)
+        for i, nome in enumerate(('Bone004_02', 'Bone005_03')): PB[nome].scale = (1 + .035 * k,) * 3
+        PB['Bone003_01'].rotation_quaternion = Euler((.05 * math.sin(t * 1.1), 0, .06 * math.sin(t * .7 + 1))).to_quaternion()
+        bpy.context.view_layer.update()
+def caustica(mt, forca=1.6, esc=1.5):
+    """luz da água dançando em tudo que está virado para cima"""
+    nt = mt.node_tree; b = next((x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'), None)
+    if not b: return []
+    g = no(nt, 'ShaderNodeNewGeometry'); w = no(nt, 'ShaderNodeValue'); r = no(nt, 'ShaderNodeTexNoise', noise_dimensions='4D'); r.inputs['Scale'].default_value = esc * .8; nt.links.new(g.outputs['Position'], r.inputs['Vector']); nt.links.new(w.outputs[0], r.inputs['W']); a = no(nt, 'ShaderNodeVectorMath', operation='ADD'); nt.links.new(g.outputs['Position'], a.inputs[0]); e = no(nt, 'ShaderNodeVectorMath', operation='SCALE'); nt.links.new(r.outputs['Color'], e.inputs[0]); e.inputs['Scale'].default_value = .55; nt.links.new(e.outputs[0], a.inputs[1]); m = no(nt, 'ShaderNodeVectorMath', operation='MULTIPLY'); nt.links.new(a.outputs[0], m.inputs[0]); m.inputs[1].default_value = (1, 1, .15); v = no(nt, 'ShaderNodeTexVoronoi', feature='SMOOTH_F1'); v.inputs['Scale'].default_value = esc; v.inputs['Smoothness'].default_value = .35; nt.links.new(m.outputs[0], v.inputs['Vector']); p = conta(nt, 'POWER', conta(nt, 'MULTIPLY', v.outputs['Distance'], 1.25), 3.4); z = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Normal'], z.inputs[0]); f = conta(nt, 'MULTIPLY', p, conta(nt, 'MAXIMUM', conta(nt, 'ADD', z.outputs['Z'], .15), 0)); k = conta(nt, 'ADD', .72, conta(nt, 'MULTIPLY', f, forca)); s = b.inputs['Base Color']; c = s.links[0].from_socket if s.links else tuple(s.default_value)[:3]; vv = no(nt, 'ShaderNodeCombineXYZ'); [nt.links.new(k, i) for i in vv.inputs]; x = no(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); x.inputs['Factor'].default_value = 1; nt.links.new(vv.outputs[0], x.inputs['B'])
+    if isinstance(c, tuple): x.inputs['A'].default_value = (*c, 1)
+    else: nt.links.new(c, x.inputs['A'])
+    nt.links.new(x.outputs['Result'], s); return [w.outputs[0]]
+def ceu_foto(nome, forca, giro=0, lampada=3., cor=(1, .86, .68), ang=.02):
+    """céu fotografado; devolve a direção do sol achada no próprio céu, com uma lâmpada no mesmo lugar"""
+    w = bpy.data.worlds.new('ceu'); sc.world = w; w.use_nodes = True; nt = w.node_tree; e = no(nt, 'ShaderNodeTexEnvironment'); im = bpy.data.images.load(f'{P}/{nome}.hdr'); e.image = im; W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); lu = a.reshape(H, W, 4)[..., :3].sum(-1); lu = lu[:, :W // 4 * 4].reshape(H, -1, 4).mean(-1); j, i = np.unravel_index(lu.argmax(), lu.shape); th = (j + .5) / H * math.pi - math.pi / 2; ph = -((i + .5) / lu.shape[1] * 2 * math.pi) + math.pi + giro; ph = math.pi - (i + .5) / lu.shape[1] * 2 * math.pi + math.pi + giro if False else ph
+    m = no(nt, 'ShaderNodeMapping'); m.inputs['Rotation'].default_value = (0, 0, -giro); c = no(nt, 'ShaderNodeTexCoord'); nt.links.new(c.outputs['Generated'], m.inputs['Vector']); nt.links.new(m.outputs['Vector'], e.inputs['Vector']); cl = mistura(nt, 1, e.outputs['Color'], (6, 6, 6), 'DARKEN'); nt.links.new(cl, nt.nodes['Background'].inputs['Color']); nt.nodes['Background'].inputs['Strength'].default_value = forca; d = Vector((math.cos(ph) * math.cos(th), math.sin(ph) * math.cos(th), math.sin(th))); print('SOL DO CEU', nome, tuple(round(v, 2) for v in d), 'altura', round(math.degrees(th)), flush=True); return d, sol(d, lampada, cor, ang)
 class Flocos:
     """neve, cinza ou poeira: milhares de grãos numa malha só, levados pelo vento e dando a volta na caixa"""
     def __init__(s, n, caixa, vento, tam, cor, brilho=0, sem=5, risco=1.):

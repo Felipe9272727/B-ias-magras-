@@ -1,0 +1,57 @@
+name: Especies plano
+on:
+  push:
+    branches: ["especies-plano-*"]
+# video/especies3d/pedido.txt: <script> <primeiro> <ultimo> <maquinas> <amostras> [plano]   (maquinas 0 = so fotos dos quadros listados em <primeiro>, separados por virgula)
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: |
+          python3 - <<'E' >> $GITHUB_OUTPUT
+          import json
+          s, a, b, n, am, *r = open('video/especies3d/pedido.txt').read().split(); n = int(n); r = r[0] if r else '-'
+          if n == 0: q = a.split(','); L = [','.join(q[i::4]) for i in range(4) if q[i::4]]
+          else: a, b = int(a), int(b); c = [a + (b - a + 1) * i // n for i in range(n + 1)]; L = [f'{c[i]}-{c[i + 1] - 1}' for i in range(n)]
+          print('m=' + json.dumps([dict(s=s, q=q, am=am, r=r, i=i) for i, q in enumerate(L)]))
+          E
+  quadros:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; curl -fsSL --retry 5 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: "ph-${{ matrix.x.s }}-${{ hashFiles(format('video/scripts/{0}', matrix.x.s)) }}", restore-keys: "ph-${{ matrix.x.s }}-"}
+      - run: |
+          mkdir -p ~/ph saida/fotos; python3 video/scripts/esp_baixa.py ~/ph $(grep -m1 '^# MATERIAL:' video/scripts/${{ matrix.x.s }} | cut -d: -f2-); cp video/especies3d/*.glb ~/ph/
+          ~/blender/blender -b --python-exit-code 7 -P video/scripts/${{ matrix.x.s }} -- ~/ph $PWD/saida/fotos ${{ matrix.x.q }} ${{ matrix.x.am }} ${{ matrix.x.r }} > saida/log.txt 2>&1; c=$?; echo "codigo $c" >> saida/log.txt; grep -v "^Fra\|^Saved\|^$" saida/log.txt | tail -40; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "q-${{ matrix.x.i }}", path: saida, retention-days: 5}
+  junta:
+    needs: quadros
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: baixado}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; mkdir -p q saida; cp baixado/*/fotos/*.jpg q/; ls q | wc -l; ls q | sed 's/.jpg//' | awk 'NR>1 && $1+0 != p+1 {print "PULO", p, $1} {p=$1+0}' | head
+          read s a b n am r < video/especies3d/pedido.txt || true
+          if [ "$n" != 0 ]; then ffmpeg -v error -y -framerate 60 -start_number $a -i q/%05d.jpg -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p saida/plano.mp4; ffmpeg -v error -y -i saida/plano.mp4 -vf "fps=2,scale=480:-1,tile=5x7" -frames:v 1 saida/folha.jpg; else k=0; for f in q/*.jpg; do k=$((k+1)); cp $f q/s_$k.jpg; done; ffmpeg -v error -y -i q/s_%d.jpg -vf "scale=800:-1,tile=2x$(((k+1)/2))" -frames:v 1 saida/folha.jpg; fi
+      - uses: actions/upload-artifact@v4
+        with: {name: pronto, path: saida, retention-days: 14}

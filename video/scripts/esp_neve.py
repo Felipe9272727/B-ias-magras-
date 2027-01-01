@@ -1,3 +1,4 @@
+# MATERIAL: mod:rock_09 mod:namaqualand_boulder_02
 # ANO 400, a primeira conversão: três pinguins chegam na nevasca, abrem a asa e os caranguejos entram embaixo. 60 qps.
 import os, sys
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'esp_base.py'), encoding='utf-8').read())
