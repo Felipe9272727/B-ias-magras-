@@ -104,141 +104,22 @@ def _batida_praia(x, y, giro, t):
 
 
 
-def p_06b():
-    # O saudável empurra a tigela até a outra pinça e permanece ao lado do doente.
-    lugar('praia', 'neve', furos=[(-.97, .83, .35, .26)], sem=61)
-    a, b = _q_praia(.10), _q_praia(.62)
-    x = lambda q: mix(1.26, .38, vai(q, a, b))
-    rota = [(1, 1.26, .06, 270)] + [(q, x(q), .06, 270) for q in range(a, b, 5)] + [(b, .38, .06, 270), (D, .38, .06, 258)]
-    caranguejo(-.42, .02, 298, .78, clara=True, frio=1, base='doente', faz=[('larga', _q_praia(.67), .74)])
-    caranguejo(1.26, .06, 270, .82, clara=True, frio=1, rota=rota, faz=[('larga', _q_praia(.57), .78)])
-    c = concha(.90, -.14, .145, 55, comida=True)
-    dz = c.location.z - alt(.90, -.14)
-    cada(lambda q: setattr(c, 'location', (x(q) - .36, -.14, alt(x(q) - .36, -.14) + dz)))
-    luz('chatgpt', .3, -.7, 2.1, lambda q: 85 + 65 * vai(q, a, b), 2.7, (0, 0, .15))
-    camera([(1, (1.25, -2.12, .51), (.49, -.02, .17), 37, 5.6), (D, (.38, -1.83, .35), (0, -.03, .17), 42, 5)])
 
 
-def p_08a():
-    # Uma única entrada atrai os filhotes e o maior obriga o menor a recuar.
-    lugar('praia', 'tarde', pedras=18, sem=81, livre=lambda x, y: abs(x) > 3.5 or y > 3)
-    abrigo(.05, 1.02, .56, 270, 'barro', False)
-    a = _q_praia(.53)
-    caranguejo(-.86, .13, 275, .70, clara=True, rota=_anda_praia(-.86, .13, -.13, .12, .61, 275), faz=[('larga', _q_praia(.62), .9)])
-    caranguejo(.27, .12, 262, .43, clara=True, rota=_anda_praia(.27, .12, .94, .48, .80, 262), faz=[('vira', _q_praia(.82), .85)])
-    caranguejo(-.90, -.52, 280, .43, clara=True, rota=_anda_praia(-.90, -.52, -.28, .19, .54, 280))
-    caranguejo(.86, -.55, 265, .40, clara=True, rota=_anda_praia(.86, -.55, .29, .28, .62, 265))
-    caranguejo(-1.25, .72, 280, .46, clara=True, rota=_anda_praia(-1.25, .72, -.85, .48, .87, 280))
-    luz((1, .86, .67), .9, -2.2, 2.4, 115, 3, (0, .1, .19))
-    camera([(1, (-.82, -2.52, .63), (-.06, .16, .22), 35, 5.6), (a - 1, (-.48, -2.27, .54), (0, .12, .20), 37, 5.6)],
-           [(a, (.85, -1.80, .35), (.22, .14, .14), 41, 5), (D, (1.19, -1.68, .31), (.61, .12, .14), 43, 5)])
 
 
-def p_09a():
-    # O metal aparece no barranco e a pequena pinça testa o corte diante de um vizinho.
-    lugar('praia', 'tarde', sobe=(.92, 2.6, 3.4), pedras=18, sem=91)
-    estrela(-.36, .76, .34, calor=4.5)
-    a, b = _q_praia(.32), _q_praia(.68)
-    z = caranguejo(-1.19, .05, 278, .82, clara=True, rota=_anda_praia(-1.19, .05, -.24, .05, .31, 278), faz=[('larga', _q_praia(.38), .82), ('larga', _q_praia(.54), .95), ('larga', _q_praia(.82), .7)])
-    segura(z, ferramenta('lamina', .32), 'pinca_E_mao', (0, .055, 0), (0, 0, 85))
-    peixe(-.49, -.26, .24, 15, seco=True)
-    caranguejo(1.32, .15, 260, .64, clara=True, rota=[(1, 1.32, .15, 260), (a, 1.32, .15, 260), (b, .55, .15, 260), (_q_praia(.83), .55, .15, 225), (D, .55, .15, 245)], faz=[('larga', _q_praia(.73), .8)])
-    luz((1, .83, .62), -.6, -1.8, 2.3, 125, 2.4, (-.32, .18, .17))
-    camera([(1, (-1.49, -1.71, .49), (-.69, .38, .23), 40, 4.5), (a - 1, (-.91, -1.56, .41), (-.34, .35, .23), 42, 4.5)],
-           [(a, (.09, -1.48, .35), (-.33, -.04, .17), 44, 5), (b - 1, (-.19, -1.35, .29), (-.35, -.06, .16), 46, 5)],
-           [(b, (.84, -2.08, .43), (.13, .08, .17), 38, 5.6), (D, (.43, -1.86, .33), (.12, .06, .17), 41, 5.6)])
 
 
-def p_11g():
-    # A família se afasta e o caranguejo pede ao verde uma distância que a voz possa vencer.
-    lugar('praia', 'tarde', pedras=15, sem=117, livre=lambda x, y: abs(x) > 3.8 or y > 3.4)
-    for x in (-1.35, 1.35):
-        abrigo(x, 1.17, .48, 270, 'barro', False)
-    a, b = _q_praia(.30), _q_praia(.72)
-    caranguejo(-.77, .37, 275, .62, clara=True, rota=_anda_praia(-.77, .37, -1.43, .04, .29, 275))
-    caranguejo(.75, .37, 265, .61, clara=True, rota=_anda_praia(.75, .37, 1.42, .08, .33, 265))
-    caranguejo(-.14, -.27, 270, .84, clara=True, rota=[(1, -.14, -.27, 270), (a, -.14, -.27, 215), (_q_praia(.46), -.14, -.27, 294), (b, -.14, -.27, 280), (D, .25, -.27, 270)], faz=[('larga', _q_praia(.38), .65), ('larga', _q_praia(.62), .74), ('larga', _q_praia(.86), .75)])
-    luz('chatgpt', .63, -.94, 1.4, lambda q: 170 * vai(q, D * .26, D * .43) * (1 - .18 * vai(q, b, D)), 2.1, (-.05, -.25, .18))
-    luz((1, .86, .68), -1.7, -2.3, 2.3, 90, 3, (0, 0, .17))
-    camera([(1, (-.65, -2.76, .56), (-.10, .12, .21), 31, 5.6), (a - 1, (-.36, -2.49, .48), (-.09, .02, .20), 33, 5.6)],
-           [(a, (.64, -1.94, .36), (-.13, -.27, .19), 44, 4), (b - 1, (.20, -1.79, .29), (-.13, -.27, .19), 46, 4)],
-           [(b, (-.52, -2.51, .49), (-.05, .07, .20), 34, 5.6), (D, (-.12, -2.72, .58), (.10, .20, .22), 32, 6.3)])
 
 
-def p_11h():
-    # Uma pinça toca a concha e outra responde do outro lado do intervalo entre as casas.
-    lugar('praia', 'tarde', pedras=15, sem=118, livre=lambda x, y: abs(x) > 3.5 or y > 3.3)
-    a = _q_praia(.48)
-    for x in (-.91, .91):
-        abrigo(x, .93, .49, 270, 'barro', False)
-    caranguejo(-.91, .06, 285, .77, clara=True, faz=[('larga', _q_praia(.09), 1.05), ('larga', _q_praia(.28), 1.05)])
-    caranguejo(.91, .06, 255, .77, clara=True, faz=[('larga', _q_praia(.56), 1.05), ('larga', _q_praia(.76), 1.05)])
-    _batida_praia(-1.12, -.21, 35, .19)
-    _batida_praia(.65, -.16, 120, .66)
-    luz('chatgpt', 0, -.42, 2.3, 125, 3.2, (0, .08, .15))
-    luz((1, .84, .65), -.8, -2.2, 2.0, 85, 3, (0, 0, .13))
-    camera([(1, (-1.58, -1.92, .36), (-.94, .05, .17), 42, 4.5), (a - 1, (-1.13, -1.75, .32), (-.85, .05, .17), 43, 4.5)],
-           [(a, (1.57, -2.00, .40), (.86, .05, .17), 41, 5), (D, (1.06, -1.76, .32), (.85, .04, .17), 43, 5)])
 
 
-def p_13b():
-    # O verde volta à pedra e as tochas se extinguem uma após a outra.
-    lugar('praia', 'noite', sobe=(1.65, 2.8, 3.5), pedras=16, sem=132)
-    estrela(.02, .27, .31, calor=2.1)
-    for x, y, a, b in ((-1.12, .64, .26, .42), (.08, 1.06, .43, .61), (1.13, .65, .61, .81)):
-        _tocha_praia(x, y, .55, .18, a, b)
-    caranguejo(-1.29, -.16, 278, .76, clara=True, rota=_anda_praia(-1.29, -.16, -.49, .05, .43, 278), faz=[('larga', _q_praia(.48), .78)])
-    caranguejo(.95, -.08, 258, .72, clara=True, rota=_anda_praia(.95, -.08, .51, .38, .71, 258), faz=[('larga', _q_praia(.73), .9)])
-    luz('chatgpt', -.25, -.66, 1.8, lambda q: 190 * vai(q, D * .05, D * .30), 2.7, (0, .05, .18))
-    luz((.54, .66, .89), .4, -2.4, 2.7, 105, 3.2, (0, 0, .16))
-    camera([(1, (.95, -2.65, .53), (-.10, .22, .29), 34, 5.6), (D, (.22, -2.17, .39), (.01, .10, .23), 38, 5.6)])
 
 
-def p_14a():
-    # A câmera abre a costa iluminada e encontra os três povos ocupados junto ao fogo.
-    lugar('praia', 'noite', mar=True, pedras=22, sem=141, livre=lambda x, y: abs(x) > 3.7 or y > 3.4)
-    for x, y, alto in ((-1.67, 1.35, .62), (.47, 1.59, .61), (1.75, .64, .54), (-1.37, -.47, .48)):
-        tocha(x, y, alto, .16)
-    fogo(.04, .53, .38)
-    caranguejo(-.60, -.84, 275, .88, clara=True, rota=_anda_praia(-.60, -.84, .34, .07, .82, 275), faz=[('larga', _q_praia(.83), .9)])
-    z = pinguim(1.10, 1.12, 235, 1.14, faixa=True, faz=[('canta', _q_praia(.38), .8)])
-    garra(z)
-    p = polvo(-1.02, .64, 305, .79, anel=True, palido=.9)
-    braco(p, 0, Vector((-.57, .26, alt(-.57, .26) + .10)), _q_praia(.18), _q_praia(.78), .30)
-    luz((.62, .75, 1), -.2, -2.4, 3.2, 175, 4, (0, .25, .37))
-    camera([(1, (-.65, -2.72, .49), (-.22, .03, .33), 31, 6.3), (D, (.22, -3.14, .68), (.01, .21, .37), 29, 8)])
 
 
-def p_14g():
-    # A faixa trabalha na forja, o anel ensina no raso e a areia guarda a terceira marca.
-    lugar('praia', 'tarde', mar=True, furos=[(4.02, .24, 1.08, .095), (-.78, .76, .32, .26)], pedras=20, livre=lambda x, y: abs(x) > 6.8 or y > 3.6, sem=17)
-    a, b = _q_praia(.34), _q_praia(.68)
-    z = pinguim(-4, .11, 292, 1.22, faixa=True)
-    garra(z)
-    z.fecha = lambda q: .92
-    segura(z, ferramenta('martelo', .47), 'asa_2.R', (0, .20, 0), (0, 0, 90))
-    poe_asa(z, lambda q: .49, lambda q: .16 + .44 * abs(math.sin(q * .043)))
-    pedra(-3.44, -.08, .40, 1, afunda=.14, achata=.57)
-    fogo(-3.20, .66, .29)
-    p = polvo(4.04, .26, 255, .91, anel=True, palido=.9)
-    concha(3.70, -.34, .13, 45, agua=True)
-    braco(p, 1, lambda q: Vector((3.70, -.34, alt(3.70, -.34) + .10 + .09 * (1 - vai(q, a, D * .51)))), a, b - 1, .32)
-    polvo(5.12, -.27, 150, .48, palido=.9)
-    espiral_chao(-.24, -.34, .29, voltas=2.6, giro=20)
-    luz((1, .85, .69), -3.9, -2.1, 2.4, 135, 2.8, (-4, .1, .5))
-    luz('claude', 4.7, -.9, 2.1, 95, 2.5, (4, .1, .23))
-    camera([(1, (-4.76, -2.88, .68), (-3.94, .11, .54), 35, 5), (a - 1, (-4.30, -2.69, .61), (-3.92, .11, .54), 35, 5)],
-           [(a, (4.78, -2.29, .55), (4.19, .12, .25), 38, 5), (b - 1, (4.28, -2.08, .44), (4.07, .09, .25), 41, 5)],
-           [(b, (.48, -1.82, .81), (-.24, -.34, .025), 43, 6.3), (D, (.21, -1.60, .71), (-.24, -.34, .015), 44, 6.3)])
 
 
-def p_14h():
-    # Sem ninguém para refazer o risco, o vento apaga a espiral diante da concha vazia.
-    lugar('praia', 'tarde', mar=True, furos=[(-.78, .76, .32, .26)], sem=17)
-    _pedra_praia(False)
-    espiral_chao(-.24, -.34, .29, voltas=2.6, apaga=(_q_praia(.08), _q_praia(.91)), giro=20)
-    luz((1, .86, .69), -.8, -1.8, 1.7, 85, 2.5, (0, 0, .12))
-    camera([(1, (-.51, -1.99, .86), (-.04, -.08, .085), 39, 7.1), (D, (-.24, -1.85, .78), (-.025, -.09, .075), 39, 8)])
 
 # --- redirigido na reuniao 7 (praia0)
 def p_00c():
@@ -903,3 +784,785 @@ def p_05l():
     cena(633, D, (.46, -.245, .018, .49), 'busto',
          mundo=296, altura=2.5, lente=80, deriva=-5,
          aproxima=-.13, desloc=0, f=11)
+
+# --- redirigido na reuniao 7 (praia1)
+def _pinca_praia1(z, lado, alvo, peso):
+    osso = z.arm.pose.bones['pinca_' + lado + '_mao']
+    n = 1
+    pai = osso.parent
+    while pai and pai.name != 'corpo' and n < 3:
+        n += 1
+        pai = pai.parent
+    guia = bpy.data.objects.new('guia_pinca', None)
+    sc.collection.objects.link(guia)
+    guia.empty_display_size = .025
+    ik = osso.constraints.new('IK')
+    ik.target = guia
+    ik.chain_count = n
+    ik.use_tail = True
+    ik.use_stretch = False
+    def _move_praia1(q):
+        guia.location = alvo(q)
+        ik.influence = s01(peso(q))
+    cada(_move_praia1)
+    return guia
+
+
+def _toques_praia1(z, x, y, giro, tempos, lado='D'):
+    c = concha(x, y, .135, giro)
+    rx, ry, rz = tuple(c.rotation_euler)
+    h = alt(x, y)
+    def _pulso_praia1(q):
+        return sum(vai(q, t - 15, t) * (1 - vai(q, t, t + 10)) for t in tempos)
+    def _ponta_praia1(q):
+        k = _pulso_praia1(q)
+        return Vector((x + .022 * (1 - k), y + .036, h + .185 - .113 * k))
+    def _vibra_praia1(q):
+        v = sum(math.sin((q - t) * .76) * math.exp(-(q - t) * .105)
+                for t in tempos if q >= t)
+        c.rotation_euler = (rx + .048 * v, ry - .032 * v, rz + .095 * v)
+    _pinca_praia1(z, lado, _ponta_praia1,
+                  lambda q: vai(q, tempos[0] - 39, tempos[0] - 17) *
+                  (1 - vai(q, tempos[-1] + 13, tempos[-1] + 43)))
+    cada(_vibra_praia1)
+    return c
+
+
+def _corte_praia1(x, y, t):
+    h = alt(x, y)
+    mt = liso('pedra_cortada', (.19, .17, .15), (.43, .39, .34), .76, 32)
+    original = peixe(x, y, .39, 0, seco=True)
+    original.hide_render = True
+    original.hide_viewport = True
+    material_peixe = original.data.materials[0]
+    N = 14
+    V = [tuple(v.co) for v in original.data.vertices]
+    for lado in (-1, 1):
+        contorno = [(0, -.087), (.123, -.105), (.193, -.058),
+                    (.201, .042), (.137, .098), (0, .083)]
+        contorno = [(lado * u, v) for u, v in contorno]
+        if lado < 0:
+            contorno.reverse()
+        vertices = [(u, v, w) for w in (.004, .087) for u, v in contorno]
+        faces = [tuple(range(5, -1, -1)), tuple(range(6, 12))]
+        faces += [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)]
+        bloco = malha_('pedra_partida', vertices, faces, mt, False)
+        bis = bloco.modifiers.new('aresta', 'BEVEL')
+        bis.width = .003
+        bis.segments = 2
+        j0, j1 = (0, 10) if lado < 0 else (10, 20)
+        verts = V[j0 * N:(j1 + 1) * N]
+        faces = [(j * N + i, j * N + (i + 1) % N,
+                  (j + 1) * N + (i + 1) % N, (j + 1) * N + i)
+                 for j in range(j1 - j0) for i in range(N)]
+        faces += [tuple(range(N - 1, -1, -1)),
+                  tuple(range((j1 - j0) * N, (j1 - j0 + 1) * N))]
+        metade = malha_('meio_peixe', verts, faces, material_peixe)
+        def _cai_praia1(q, lado=lado, bloco=bloco, metade=metade):
+            k = vai(q, t, t + 29)
+            u = vai(q, t + 3, t + 39)
+            v = max(0, q - t - 29)
+            ressalto = .013 * abs(math.sin(v * .34)) * math.exp(-v * .105) if v else 0
+            dx = lado * (.079 * k + .017 * u)
+            dy = (.034 if lado < 0 else -.026) * k
+            base = mix(h, alt(x + dx, y + dy), k)
+            bloco.location = (x + dx, y + dy, base + .027 * math.sin(math.pi * k) + ressalto)
+            bloco.rotation_euler = (.045 * k, lado * .055 * k, lado * .17 * k)
+            fx = x + lado * (.106 * k + .055 * u)
+            fy = y - .112 * u + lado * .038 * k
+            metade.location = (fx, fy, mix(h + .116, alt(fx, fy) + .024, u)
+                                + .074 * math.sin(math.pi * u) + ressalto)
+            metade.rotation_euler = (1.35 + lado * .39 * u, lado * .13 * u, lado * .32 * k)
+        cada(_cai_praia1)
+
+
+def _chama_praia1(x, y, alto, tam, cor, a, b, lenha=False):
+    antes = set(bpy.data.objects)
+    viva = fogo(x, y, tam, forca=17) if lenha else tocha(x, y, alto, tam)
+    viva['k'] = lambda q: .002 + .998 * vai(q, a, b)
+    mt = None
+    for o in tuple(bpy.data.objects):
+        if o in antes:
+            continue
+        if o.type == 'LIGHT':
+            o.data.color = cor
+        elif o.type == 'MESH' and o.name.startswith('chama') and o.data.materials:
+            if mt is None:
+                mt = o.data.materials[0].copy()
+                nt = mt.node_tree
+                em = next((n for n in nt.nodes if n.type == 'EMISSION'), None)
+                if em:
+                    entrada = em.inputs['Color']
+                    if entrada.links:
+                        fonte = entrada.links[0].from_socket
+                        nt.links.new(mistura(nt, .86, fonte, cor), entrada)
+                    else:
+                        entrada.default_value = (*cor, 1)
+            o.data.materials[0] = mt
+    return viva
+
+
+def _concha_final_praia1():
+    c = _pedra_praia(False)
+    c.data.materials[0] = liso('concha_branca', (.73, .69, .61), (.98, .94, .85),
+                               .31, 18, 0, .28)
+    return c
+
+
+def _vento_praia1(a, b, quantidade=32):
+    g = random.Random(1417)
+    mt = liso('graos_de_areia', (.43, .29, .16), (.79, .63, .44), .8, 25)
+    for i in range(quantidade):
+        inicio = a + g.uniform(0, (b - a) * .65)
+        fim = min(b, inicio + g.uniform(24, 52))
+        x = g.uniform(-.89, -.56)
+        y = g.uniform(-.61, -.12)
+        d = g.uniform(.52, .87)
+        dz = g.uniform(.004, .022)
+        o = malha_('grao', *_bola(g.uniform(.0011, .0028), 4, g), mt)
+        def _sopra_praia1(q, o=o, inicio=inicio, fim=fim, x=x, y=y, d=d, dz=dz):
+            o.hide_render = q < inicio or q >= fim
+            if not o.hide_render:
+                k = s01((q - inicio) / max(1, fim - inicio))
+                X = x + d * k
+                Y = y + .045 * k + .012 * math.sin(k * 7)
+                o.location = (X, Y, alt(X, Y) + .003 + dz * abs(math.sin(k * 8)))
+        cada(_sopra_praia1)
+
+
+def p_06b():
+    lugar('praia', 'neve', furos=[(-.97, .83, .35, .26)], sem=61,
+          livre=lambda x, y: abs(x) > 3.3 or y > 3.2)
+    vulcao()
+    doente = caranguejo(-.42, .02, 294, .78, clara=True, frio=1,
+                        base='doente',
+                        rota=[(1, -.42, .02, 288), (68, -.42, .02, 277),
+                              (134, -.42, .02, 291), (194, -.42, .02, 303),
+                              (246, -.42, .02, 292), (306, -.42, .02, 286),
+                              (D, -.42, .02, 294)])
+    cuidador = caranguejo(1.26, .06, 270, .82, clara=True, frio=1,
+                          rota=[(1, 1.26, .06, 270), (19, 1.26, .06, 270),
+                                (86, .853, .06, 270), (155, .432, .06, 270),
+                                (169, .36, .06, 270), (212, .36, .06, 251),
+                                (271, .36, .06, 240), (324, .36, .06, 253),
+                                (D, .36, .06, 256)],
+                          faz=[('larga', 205, .78)])
+    estado(doente, 'doente', 1, D + 60, .93)
+    doente.frio = .92
+    cuidador.frio = .34
+    doente.vida = .75
+    cuidador.vida = 1.15
+    doente.olhe = [(1, (-.60, -.24, .02)), (45, cuidador),
+                   (103, (.45, -.17, .08)), (166, (.01, -.17, .09)),
+                   (192, cuidador), (211, (-.066, -.17, .09)),
+                   (264, cuidador), (310, (-.10, -.16, .10))]
+    cuidador.olhe = [(1, doente), (56, (.61, -.17, .08)), (113, doente),
+                     (149, (.03, -.17, .09)), (185, doente),
+                     (238, (-.08, -.17, .10)), (283, doente), (328, None)]
+    doente.susto = [184]
+    cuidador.sacode = [35, 252]
+    tomba(doente, [(1, 9), (57, 15), (89, 10), (145, 14),
+                   (184, 18), (213, 12), (259, 7), (302, 9), (D, 6)])
+    c = concha(.90, -.17, .145, 55, comida=True)
+    def _tigela_praia1(q):
+        x = cuidador.onde(q)[0] - .36 - .093 * vai(q, 199, 243)
+        y = -.17 + .026 * vai(q, 215, 253)
+        h = alt(x, y) + .012 + .023 * vai(q, 118, 166) + .041 * vai(q, 199, 242)
+        return Vector((x, y, h))
+    def _entrega_praia1(q):
+        c.location = _tigela_praia1(q)
+        c.rotation_euler.y = -.06 * vai(q, 124, 165) + .085 * vai(q, 200, 241)
+        doente.frio = .92 - .53 * vai(q, 216, 302)
+    cada(_entrega_praia1)
+    _pinca_praia1(cuidador, 'D',
+                  lambda q: _tigela_praia1(q) + Vector((.105, .027, .069)),
+                  lambda q: .96 * (1 - vai(q, 207, 241)))
+    _pinca_praia1(doente, 'E',
+                  lambda q: _tigela_praia1(q) + Vector((-.103, .023, .068)),
+                  lambda q: vai(q, 198, 224))
+    facho('chatgpt', cuidador, 1, 256, forte=.83, raio=.48)
+    for i, (x, y, g, e) in enumerate(((-1.88, .21, 312, .59),
+                                      (-1.74, 1.33, 298, .53),
+                                      (-.43, 1.65, 264, .62),
+                                      (.42, 1.32, 250, .57),
+                                      (1.32, 1.54, 235, .63),
+                                      (2.02, .64, 247, .52))):
+        z = caranguejo(x, y, g, e, clara=True, frio=.45)
+        z.frio = .32
+        z.olhe = [(1, None), (61 + i * 9, cuidador), (198 + i * 7, doente)]
+        z.sacode = [96 + 12 * i, 268 + 6 * i]
+    cena(1, 165, [cuidador, doente], 'inteiro', mundo=304, altura=1.65,
+         lente=64, deriva=-12, aproxima=.19, desloc=.04, f=5.6)
+    cena(166, D, doente, 'busto', lado=24, altura=.32, lente=76,
+         deriva=-8, aproxima=.09, desloc=.23, f=5.6)
+
+
+def p_08a():
+    lugar('praia', 'tarde', pedras=18, sem=81,
+          livre=lambda x, y: abs(x) > 3.5 or y > 3)
+    vulcao()
+    abrigo(.05, 1.02, .56, 270, 'barro', False)
+    pequeno = caranguejo(.05, -.58, 0, .43, clara=True,
+                         rota=[(1, .05, -.58, 0), (57, .05, -.401, 0),
+                               (127, .05, -.176, 0), (197, .05, .049, 0),
+                               (260, .05, .251, 0), (321, .05, .448, 0),
+                               (345, .05, .478, 0), (371, .05, .449, 0),
+                               (426, .05, .267, 0), (497, .05, .040, 0),
+                               (552, .05, -.137, 0), (D, .05, -.137, 318)],
+                         faz=[('larga', 282, .85), ('vira', 523, .83)])
+    maior = caranguejo(-.99, .02, 270, .70, clara=True,
+                       rota=[(1, -.99, .02, 270), (63, -.99, .02, 270),
+                             (129, -.645, .02, 270), (175, -.41, .02, 270),
+                             (221, -.41, .02, 309), (296, -.41, .02, 338),
+                             (363, -.41, .02, 303), (425, -.41, .02, 270),
+                             (492, -.758, .02, 270), (553, -.758, .02, 301),
+                             (D, -.758, .02, 318)],
+                       faz=[('larga', 161, .83), ('vira', 393, .9)])
+    irmao = caranguejo(-.158, .821, 270, .35, clara=True,
+                       rota=[(1, -.158, .821, 270), (85, -.158, .821, 284),
+                             (153, -.158, .821, 270), (223, -.158, .821, 270),
+                             (268, -.118, .821, 270), (338, -.118, .821, 270),
+                             (389, -.118, .821, 284), (461, -.118, .821, 269),
+                             (539, -.118, .821, 279), (D, -.118, .821, 268)],
+                       faz=[('larga', 230, .93), ('vira', 414, .84)])
+    irma = caranguejo(.258, .821, 270, .35, clara=True,
+                      rota=[(1, .258, .821, 270), (74, .258, .821, 256),
+                            (146, .258, .821, 270), (238, .258, .821, 270),
+                            (282, .218, .821, 270), (349, .218, .821, 270),
+                            (408, .218, .821, 252), (478, .218, .821, 270),
+                            (546, .218, .821, 258), (D, .218, .821, 270)],
+                      faz=[('vira', 254, .86), ('larga', 447, .85)])
+    fundo = caranguejo(.05, 1.178, 270, .34, clara=True)
+    fundo.olhe = [(1, irmao), (83, irma), (168, pequeno), (247, irmao),
+                  (316, pequeno), (389, irma), (470, pequeno), (549, irmao)]
+    fundo.sacode = [115, 306, 493]
+    pequeno.olhe = [(1, maior), (60, (.05, .49, .09)), (124, irmao),
+                    (193, irma), (249, fundo), (310, irmao), (358, irma),
+                    (402, maior), (469, (.05, .43, .07)), (535, maior),
+                    (583, (.05, -.44, .02))]
+    maior.olhe = [(1, pequeno), (77, irmao), (147, pequeno), (212, irma),
+                  (277, pequeno), (345, irmao), (398, pequeno),
+                  (460, (.05, .45, .08)), (527, pequeno), (590, None)]
+    irmao.olhe = [(1, irma), (64, pequeno), (132, maior), (201, pequeno),
+                  (268, irma), (328, pequeno), (394, fundo),
+                  (459, pequeno), (531, irma), (587, None)]
+    irma.olhe = [(1, fundo), (70, irmao), (137, pequeno), (219, irmao),
+                 (280, pequeno), (350, irmao), (407, fundo),
+                 (470, pequeno), (548, irmao), (591, None)]
+    irmao.susto = [240]
+    irma.susto = [259]
+    pequeno.susto = [348]
+    maior.sacode = [97, 368, 508]
+    estado(pequeno, 'medo', 338, 486, .75)
+    tomba(pequeno, [(1, 0), (173, 0), (216, -7), (260, 2), (317, 9),
+                    (347, 5), (368, 27), (392, 16), (419, 23),
+                    (455, 8), (493, 0), (547, -6), (D, 0)])
+    tomba(irmao, [(1, 0), (217, 0), (249, -10), (294, -5),
+                  (338, -9), (381, -4), (432, 0)])
+    tomba(irma, [(1, 0), (237, 0), (267, 12), (315, 6),
+                 (364, 10), (408, 4), (452, 0)])
+    for i, (x, y, e, dx) in enumerate(((-1.47, -.65, .43, .62),
+                                        (.98, -.59, .40, -.52),
+                                        (-1.62, .72, .46, .57),
+                                        (1.54, .44, .48, -.55),
+                                        (1.91, 1.12, .45, -.57))):
+        a = 28 + 28 * i
+        b = a + round(abs(dx) * 60 / (.45 * e))
+        z = caranguejo(x, y, 270, e, clara=True,
+                       rota=[(1, x, y, 270), (a, x, y, 270),
+                             (b, x + dx, y, 270), (b + 61, x + dx, y, 288),
+                             (D, x + dx, y, 263)])
+        z.olhe = [(1, mayor) for mayor in (maior,)] + [(a + 53, pequeno),
+                  (304 + i * 8, irmao), (407 + i * 9, pequeno), (547, None)]
+        z.sacode = [174 + 13 * i, 464 + 10 * i]
+    luz((1, .86, .67), .9, -2.2, 2.4, 115, 3, (0, .1, .19))
+    cena(1, 190, [maior, pequeno, irmao, irma], 'aberto', mundo=237,
+         altura=2.2, lente=51, deriva=11, aproxima=.22, f=6.3)
+    cena(191, 374, (.05, .408, .105, .23), 'inteiro', mundo=90,
+         altura=.53, lente=19, deriva=0, aproxima=.04, desloc=0, f=8)
+    cena(375, D, [pequeno, maior], 'busto', mundo=309, altura=.12,
+         lente=70, deriva=-9, aproxima=-.18, desloc=.08, f=5.6)
+
+
+def p_09a():
+    lugar('praia', 'tarde', sobe=(.92, 2.6, 3.4), pedras=18, sem=91,
+          livre=lambda x, y: abs(x) > 3.6 or y > 3.5)
+    vulcao()
+    estrela(-.36, .76, .34, calor=4.5)
+    operador = caranguejo(-1.19, .05, 270, .82, clara=True,
+                          rota=[(1, -1.19, .05, 270), (29, -1.19, .05, 270),
+                                (99, -.76, .05, 270), (169, -.33, .05, 270),
+                                (188, -.224, .05, 270), (249, -.224, .05, 277),
+                                (314, -.224, .05, 285), (363, -.224, .05, 272),
+                                (426, -.224, .05, 297), (496, -.224, .05, 318),
+                                (546, -.224, .05, 295), (605, -.224, .05, 280),
+                                (671, -.224, .05, 270), (741, -.654, .05, 270),
+                                (793, -.654, .05, 296), (D, -.654, .05, 310)],
+                          faz=[('larga', 201, .73), ('larga', 487, .81),
+                               ('vira', 625, .8)])
+    vizinho = caranguejo(1.32, .15, 270, .64, clara=True,
+                         rota=[(1, 1.32, .15, 270), (53, 1.32, .15, 270),
+                               (124, .98, .15, 270), (197, .63, .15, 270),
+                               (224, .53, .15, 270), (280, .53, .15, 241),
+                               (337, .53, .15, 251), (365, .53, .15, 270),
+                               (427, .827, .15, 270), (487, .827, .15, 235),
+                               (557, .827, .15, 214), (628, .827, .15, 237),
+                               (692, .827, .15, 270), (756, .52, .15, 270),
+                               (D, .52, .15, 239)],
+                         faz=[('vira', 372, 1.08), ('larga', 735, .84)])
+    operador.olhe = [(1, (-.36, .76, .24)), (67, vizinho),
+                     (121, (-.36, .76, .22)), (179, (0, -.285, .13)),
+                     (240, (.02, -.25, .34)), (296, (0, -.285, .12)),
+                     (342, (0, -.285, .025)), (399, vizinho),
+                     (459, (.04, -.18, .28)), (522, (.08, -.16, .30)),
+                     (582, (0, -.285, .04)), (644, vizinho),
+                     (706, (0, -.285, .04)), (777, vizinho), (824, None)]
+    vizinho.olhe = [(1, operador), (79, (-.36, .76, .22)), (148, operador),
+                    (209, (0, -.285, .13)), (270, (.02, -.23, .29)),
+                    (330, (0, -.285, .105)), (365, operador),
+                    (410, (.14, -.40, .03)), (475, operador),
+                    (543, (.05, -.20, .28)), (609, operador),
+                    (673, (0, -.285, .05)), (737, operador),
+                    (791, (-.14, -.37, .035)), (830, None)]
+    operador.sacode = [107, 442, 598, 804]
+    vizinho.susto = [365]
+    vizinho.sacode = [257, 482, 663]
+    estado(vizinho, 'medo', 363, 527, .95)
+    tomba(vizinho, [(1, 0), (327, 0), (365, -3), (380, -19),
+                    (412, -11), (452, -4), (485, 0), (702, 0), (739, 6), (784, 0)])
+    _corte_praia1(0, -.285, 338)
+    lamina = ferramenta('lamina', .62)
+    segura(operador, lamina, 'pinca_E_mao', (0, .055, 0), (0, 0, 85))
+    def _golpe_praia1(q):
+        return (vai(q, 304, 340) * (1 - vai(q, 356, 416)))
+    def _cabo_praia1(q):
+        k = _golpe_praia1(q)
+        u = vai(q, 423, 495)
+        return Vector((.008 + .074 * u, -.167 + .047 * u,
+                       alt(0, -.285) + .375 - .104 * k + .038 * u))
+    _pinca_praia1(operador, 'E', _cabo_praia1,
+                  lambda q: vai(q, 182, 236) * (1 - vai(q, 586, 655)))
+    def _fio_praia1(q):
+        w = vai(q, 210, 275) * (1 - vai(q, 433, 497))
+        if w <= 0:
+            return
+        origem = _cabo_praia1(q)
+        ponta = Vector((0, -.285, alt(0, -.285) + .006 + .104 * (1 - _golpe_praia1(q))))
+        direcao = (ponta - origem).normalized()
+        rot = direcao.to_track_quat('Y', 'X')
+        lamina.location = lamina.location.lerp(origem, w)
+        lamina.rotation_quaternion = lamina.rotation_quaternion.slerp(rot, w)
+    PRESOS.append(_fio_praia1)
+    multidao('caranguejo',
+             [(x, y, 255 + 12 * (i % 4))
+              for i, (x, y) in enumerate(((-3.1, .32), (-2.53, .69),
+                                           (-1.98, 1.33), (-2.82, 1.63),
+                                           (-1.31, 1.91), (1.48, 1.42),
+                                           (2.12, .82), (2.75, .45),
+                                           (2.53, 1.52), (3.13, 1.23),
+                                           (1.91, 2.11), (3.21, 2.04)))],
+             esc=.49, clara=True)
+    luz((1, .83, .62), -.6, -1.8, 2.3, 125, 2.4, (-.32, .18, .17))
+    cena(1, 181, [operador, vizinho], 'aberto', mundo=247, altura=.25,
+         lente=56, deriva=12, aproxima=.21, f=6.3)
+    cena(182, 365, (0, -.285, .127, .38), 'inteiro', mundo=315,
+         altura=1.25, lente=96, deriva=-7, aproxima=.17, desloc=0, f=8)
+    cena(366, 519, vizinho, 'olhos', lado=38, altura=.69, lente=105,
+         deriva=-6, aproxima=-.12, desloc=.14, f=4.5)
+    cena(520, 679, operador, 'busto', lado=-42, altura=.42, lente=84,
+         deriva=9, aproxima=.11, desloc=.18, f=5.6)
+    cena(680, D, (0, -.215, .075, .73), 'inteiro', mundo=245,
+         altura=2.45, lente=66, deriva=11, aproxima=-.25, desloc=0, f=8)
+
+
+def p_11g():
+    lugar('praia', 'tarde', pedras=15, sem=117,
+          livre=lambda x, y: abs(x) > 3.8 or y > 3.4)
+    vulcao()
+    for x in (-1.35, 1.35):
+        abrigo(x, 1.17, .48, 270, 'barro', False)
+    familia = caranguejo(-.77, .37, 270, .62, clara=True,
+                         rota=[(1, -.77, .37, 270), (24, -.77, .37, 270),
+                               (93, -1.09, .37, 270), (164, -1.42, .37, 270),
+                               (226, -1.42, .37, 301), (290, -1.42, .37, 334),
+                               (365, -1.42, .37, 311), (433, -1.42, .37, 290),
+                               (504, -1.42, .37, 316), (581, -1.42, .37, 338),
+                               (653, -1.42, .37, 307), (726, -1.42, .37, 288),
+                               (795, -1.42, .37, 270), (D, -1.42, .37, 293)],
+                         faz=[('vira', 203, .78), ('larga', 746, .72)])
+    vizinho = caranguejo(.75, .37, 270, .61, clara=True,
+                         rota=[(1, .75, .37, 270), (48, .75, .37, 270),
+                               (119, 1.075, .37, 270), (193, 1.41, .37, 270),
+                               (251, 1.41, .37, 233), (315, 1.41, .37, 258),
+                               (392, 1.41, .37, 223), (461, 1.41, .37, 249),
+                               (533, 1.41, .37, 217), (585, 1.41, .37, 196),
+                               (633, 1.41, .37, 222), (697, 1.41, .37, 202),
+                               (770, 1.41, .37, 236), (836, 1.41, .37, 214),
+                               (D, 1.41, .37, 228)],
+                         faz=[('vira', 232, .78), ('larga', 609, .8),
+                              ('larga', 767, .77)])
+    chama = caranguejo(-1.29, -.27, 270, .84, clara=True,
+                       rota=[(1, -1.29, -.27, 270), (66, -.882, -.27, 270),
+                             (129, -.485, -.27, 270), (174, -.202, -.27, 270),
+                             (219, -.202, -.27, 231), (273, -.202, -.27, 280),
+                             (325, -.202, -.27, 325), (375, -.202, -.27, 355),
+                             (441, -.202, -.27, 330), (506, -.202, -.27, 355),
+                             (564, -.202, -.27, 12), (617, -.202, -.27, 343),
+                             (671, -.202, -.27, 300), (693, -.202, -.27, 270),
+                             (755, -.592, -.27, 270), (820, -1.002, -.27, 270),
+                             (D, -1.34, -.27, 270)],
+                       faz=[('vira', 184, .76), ('larga', 298, .7),
+                            ('larga', 430, .75), ('larga', 566, .78),
+                            ('vira', 657, .83)])
+    chama.olhe = [(1, familia), (61, vizinho), (121, familia),
+                  (173, (-1.35, .70, .16)), (217, vizinho),
+                  (263, (-.20, -.22, 2.6)), (318, familia),
+                  (359, (-.18, -.25, 2.8)), (419, vizinho),
+                  (477, familia), (538, vizinho), (574, (.16, -.25, 1.9)),
+                  (627, vizinho), (681, familia), (739, vizinho),
+                  (802, familia), (852, vizinho)]
+    familia.olhe = [(1, chama), (75, (-1.35, .72, .16)), (143, chama),
+                    (207, vizinho), (274, chama), (342, (-1.35, .73, .14)),
+                    (413, chama), (488, vizinho), (551, chama),
+                    (620, vizinho), (693, chama), (759, vizinho),
+                    (824, chama), (862, None)]
+    vizinho.olhe = [(1, familia), (69, (1.35, .72, .14)), (137, chama),
+                    (211, (1.87, .28, .16)), (254, familia), (315, chama),
+                    (383, (1.35, .72, .14)), (445, familia), (512, chama),
+                    (557, (1.8, .08, .09)), (584, chama), (642, familia),
+                    (696, chama), (754, familia), (811, chama), (862, familia)]
+    chama.sacode = [156, 245, 489, 708]
+    familia.susto = [199]
+    vizinho.susto = [211, 584]
+    vizinho.sacode = [278, 421, 663]
+    estado(chama, 'medo', 166, 351, .64)
+    tomba(chama, [(1, 0), (138, 0), (175, 7), (203, -8), (241, 5),
+                   (285, -5), (334, 0), (407, 3), (464, -4),
+                   (528, 2), (581, -5), (637, 0), (701, 4), (753, 0)])
+    facho('chatgpt', chama, 234, 698, forte=.91, raio=.52)
+    _pinca_praia1(vizinho, 'D',
+                  lambda q: Vector((1.16, .17, alt(1.16, .17) + .19
+                                    + .115 * vai(q, 603, 631) * (1 - vai(q, 650, 682))
+                                    + .075 * vai(q, 750, 771) * (1 - vai(q, 784, 816)))),
+                  lambda q: vai(q, 586, 611) * (1 - vai(q, 812, 839)))
+    multidao('caranguejo',
+             [(s * (2.19 + .57 * j), .44 + .74 * k, 270 - s * (17 + 6 * j))
+              for s in (-1, 1) for k in range(3) for j in range(3)],
+             esc=.47, clara=True)
+    luz((1, .86, .68), -1.7, -2.3, 2.3, 90, 3, (0, 0, .17))
+    cena(1, 169, [chama, familia, vizinho], 'inteiro', mundo=296, altura=1.92,
+         lente=55, deriva=-9, aproxima=.17, f=6.3)
+    cena(170, 353, chama, 'busto', mundo=310, altura=.26, lente=85,
+         deriva=-11, aproxima=.17, desloc=.15, f=4.5)
+    cena(354, 559, chama, 'olhos', mundo=267, altura=.84, lente=105,
+         deriva=5, aproxima=.09, desloc=.16, f=4)
+    cena(560, 713, vizinho, 'busto', lado=43, altura=.46, lente=92,
+         deriva=-9, aproxima=-.06, desloc=.22, f=5)
+    cena(714, D, (0, .48, .19, 1.48), 'aberto', mundo=270, altura=1.25,
+         lente=56, deriva=0, aproxima=-.18, desloc=0, f=8)
+
+
+def p_11h():
+    lugar('praia', 'tarde', pedras=15, sem=118,
+          livre=lambda x, y: abs(x) > 3.5 or y > 3.3)
+    vulcao()
+    for x in (-1.35, 1.35):
+        abrigo(x, 1.17, .48, 270, 'barro', False)
+    esquerdo = caranguejo(-1.35, .30, 270, .77, clara=True,
+                          rota=[(1, -1.35, .30, 292), (41, -1.35, .30, 270),
+                                (104, -1.35, .30, 266), (151, -1.35, .30, 276),
+                                (193, -1.35, .30, 310), (249, -1.35, .30, 333),
+                                (305, -1.35, .30, 312), (354, -1.35, .30, 288),
+                                (403, -1.35, .30, 270), (463, -1.56, .30, 270),
+                                (D, -1.56, .30, 313)])
+    direito = caranguejo(1.35, .30, 270, .77, clara=True,
+                         rota=[(1, 1.35, .30, 249), (68, 1.35, .30, 274),
+                               (109, 1.35, .30, 243), (158, 1.35, .30, 210),
+                               (195, 1.35, .30, 242), (218, 1.35, .30, 270),
+                               (271, 1.35, .30, 274), (319, 1.35, .30, 262),
+                               (371, 1.35, .30, 220), (424, 1.35, .30, 270),
+                               (479, 1.55, .30, 270), (D, 1.55, .30, 226)])
+    a, b, c, d = 62, 134, 232, 304
+    _toques_praia1(esquerdo, -1.56, .024, 35, (a, b), 'D')
+    _toques_praia1(direito, 1.14, .024, 120, (c, d), 'D')
+    esquerdo.olhe = [(1, direito), (32, (-1.56, .024, .07)),
+                     (86, direito), (109, (-1.56, .024, .07)),
+                     (153, direito), (214, (1.35, .68, .16)),
+                     (251, direito), (282, (1.14, .024, .07)),
+                     (328, direito), (389, (-1.56, .024, .07)),
+                     (449, direito), (512, (-1.35, .72, .13))]
+    direito.olhe = [(1, (1.35, .71, .14)), (83, esquerdo),
+                    (114, (1.14, .024, .07)), (155, esquerdo),
+                    (207, (1.14, .024, .07)), (254, esquerdo),
+                    (280, (1.14, .024, .07)), (325, esquerdo),
+                    (387, (1.35, .68, .12)), (447, esquerdo), (505, None)]
+    direito.susto = [83]
+    direito.sacode = [157, 367]
+    esquerdo.susto = [252]
+    esquerdo.sacode = [328, 486]
+    estado(esquerdo, 'medo', 145, 329, .72)
+    tomba(esquerdo, [(1, 0), (46, -3), (62, 6), (76, 0),
+                      (118, -3), (134, 6), (150, 0), (190, -8),
+                      (241, -5), (263, -9), (315, -4), (354, 0)])
+    tomba(direito, [(1, 0), (85, 5), (122, 0), (159, 8), (203, 0),
+                     (216, -3), (232, 6), (246, 0), (288, -3),
+                     (304, 6), (321, 0), (376, 4), (414, 0)])
+    facho('chatgpt', esquerdo, 1, 353, forte=.65, raio=.45)
+    multidao('caranguejo',
+             [(s * (2.49 + .55 * j), .68 + .73 * k, 270 - s * 24)
+              for s in (-1, 1) for k in range(3) for j in range(2)],
+             esc=.45, clara=True)
+    luz((1, .84, .65), -.8, -2.2, 2.0, 85, 3, (0, 0, .13))
+    cena(1, 181, (-1.48, .122, .135, .51), 'busto', mundo=236,
+         altura=.46, lente=88, deriva=7, aproxima=.12, desloc=0, f=6.3)
+    cena(182, 350, direito, 'inteiro', mundo=307, altura=.17,
+         lente=82, deriva=-8, aproxima=.19, desloc=.08, f=6.3)
+    cena(351, D, (0, .56, .18, .79), 'geral', mundo=270,
+         altura=1.52, lente=45, deriva=0, aproxima=-.12, desloc=0, f=8)
+
+
+def p_13b():
+    lugar('praia', 'noite', sobe=(1.65, 2.8, 3.5), pedras=16, sem=132,
+          livre=lambda x, y: abs(x) > 3.7 or y > 3.8)
+    vulcao()
+    estrela(.02, .27, .31, calor=2.1)
+    for x, y, a, b in ((-1.12, .64, 92, 148),
+                       (.08, 1.06, 184, 242),
+                       (1.13, .65, 282, 348)):
+        viva = tocha(x, y, .55, .18)
+        viva['k'] = lambda q, a=a, b=b: 1 - vai(q, a, b)
+    guarda = caranguejo(-1.29, -.16, 270, .76, clara=True,
+                        rota=[(1, -1.29, -.16, 270), (28, -1.29, -.16, 270),
+                              (83, -1.19, -.16, 270), (131, -1.19, -.16, 322),
+                              (174, -1.19, -.16, 270), (238, -.826, -.16, 270),
+                              (299, -.48, -.16, 270), (345, -.48, -.16, 237),
+                              (389, -.48, -.16, 270), (D, -.93, -.16, 270)],
+                        faz=[('larga', 76, .86), ('larga', 217, .73),
+                             ('vira', 365, .77)])
+    vizinho = caranguejo(.95, -.08, 270, .72, clara=True,
+                          rota=[(1, .95, -.08, 250), (66, .95, -.08, 228),
+                                (125, .95, -.08, 258), (174, .95, -.08, 270),
+                                (220, .702, -.08, 270), (258, .51, -.08, 270),
+                                (305, .51, -.08, 299), (354, .51, -.08, 270),
+                                (417, .85, -.08, 270), (D, 1.125, -.08, 270)],
+                          faz=[('vira', 164, .85), ('larga', 269, .84),
+                               ('larga', 357, .71)])
+    concha(.71, -.442, .143, 112)
+    guarda.olhe = [(1, (-1.12, .64, .63)), (57, (.02, .27, .20)),
+                   (91, (-1.12, .64, .61)), (149, vizinho),
+                   (202, (.08, 1.06, .60)), (246, vizinho),
+                   (301, (1.13, .65, .59)), (351, vizinho),
+                   (403, (-1.67, -.35, .04)), (455, None)]
+    vizinho.olhe = [(1, (.02, .27, .19)), (59, guarda),
+                    (121, (-1.12, .64, .60)), (166, guarda),
+                    (211, (.08, 1.06, .60)), (261, (.71, -.442, .04)),
+                    (304, (1.13, .65, .62)), (350, (.71, -.442, .03)),
+                    (393, guarda), (439, (1.85, -.22, .04))]
+    guarda.sacode = [52, 187, 329, 423]
+    vizinho.susto = [165]
+    vizinho.sacode = [255, 373]
+    facho('chatgpt', guarda, 17, 322, forte=1.08, raio=.51)
+    _pinca_praia1(guarda, 'E',
+                  lambda q: Vector((guarda.onde(q)[0] + .21, -.27,
+                                    alt(guarda.onde(q)[0] + .21, -.27)
+                                    + .31 - .205 * vai(q, 137, 185))),
+                  lambda q: .85 * (1 - vai(q, 188, 226)))
+    _pinca_praia1(vizinho, 'D',
+                  lambda q: Vector((.70, -.38, alt(.70, -.38)
+                                    + .235 - .16 * vai(q, 251, 292))),
+                  lambda q: vai(q, 217, 253) * (1 - vai(q, 318, 363)))
+    multidao('caranguejo',
+             [(s * (1.91 + .59 * j), .21 + .73 * k, 270 - s * 27)
+              for s in (-1, 1) for k in range(3) for j in range(3)],
+             esc=.51, clara=True)
+    luz((.54, .66, .89), .4, -2.4, 2.7, 105, 3.2, (0, 0, .16))
+    cena(1, 156, [guarda, vizinho], 'aberto', mundo=203, altura=.52,
+         lente=58, deriva=10, aproxima=.18, f=6.3)
+    cena(157, 312, vizinho, 'busto', lado=44, altura=.75,
+         lente=82, deriva=-8, aproxima=.08, desloc=.18, f=5.6)
+    cena(313, D, (.08, .33, .255, 1.48), 'inteiro', mundo=297,
+         altura=1.86, lente=58, deriva=-11, aproxima=-.24, desloc=0, f=8)
+
+
+def p_14a():
+    lugar('praia', 'noite', mar=True, pedras=22, sem=141,
+          livre=lambda x, y: abs(x) > 8.5 or y > 3.4 or y < -4.8)
+    vulcao()
+    verde = (.26, 1, .72)
+    azul = (.34, .58, 1)
+    ambar = (1, .62, .28)
+    _chama_praia1(-1.67, 1.35, .62, .16, ambar, 21, 52)
+    _chama_praia1(.47, 1.59, .61, .16, azul, 44, 75)
+    _chama_praia1(1.75, .64, .54, .16, azul, 93, 123)
+    _chama_praia1(-1.37, -.47, .48, .16, verde, 67, 98)
+    _chama_praia1(.04, .53, 0, .38, ambar, 105, 143, True)
+    pontos_car = []
+    pontos_pin = []
+    pontos_pol = []
+    for i in range(24):
+        linha, coluna = divmod(i, 8)
+        x = -7.0 + 2.0 * coluna + .21 * math.sin(i * 1.8)
+        y = -3.66 + 1.84 * linha + .16 * math.cos(i * 2.3)
+        if linha == 2 and abs(x) < 2.35:
+            y = 1.12
+            x = -2.64 if x < 0 else 2.64
+        tipo = (coluna + 2 * linha) % 3
+        cor = (verde, azul, ambar)[tipo]
+        a = 1 + (i * 23) % 121
+        _chama_praia1(x, y, .41 + .08 * (i % 3), .14 + .015 * (i % 4),
+                        cor, a, a + 31)
+        ponto = (x + .42, y - .34, 143 if tipo != 0 else 270)
+        (pontos_car, pontos_pin, pontos_pol)[tipo].append(ponto)
+    multidao('caranguejo', pontos_car, esc=.53, clara=True)
+    multidao('pinguim', pontos_pin, esc=.73, faixa=True)
+    multidao('polvo', pontos_pol, esc=.53, palido=.9)
+    c = caranguejo(-.60, -.84, 270, .88, clara=True,
+                   rota=[(1, -.60, -.84, 270), (62, -.982, -.84, 270),
+                         (106, -.982, -.84, 232), (157, -.982, -.84, 270),
+                         (221, -.56, -.84, 270), (284, -.144, -.84, 270),
+                         (352, .304, -.84, 270), (396, .304, -.84, 298),
+                         (D, .304, -.84, 319)],
+                   faz=[('larga', 60, .9), ('vira', 193, .8),
+                        ('larga', 339, .83)])
+    z = pinguim(1.10, 1.12, 235, 1.14, faixa=True,
+                rota=[(1, 1.10, 1.12, 210), (47, 1.10, 1.12, 144),
+                      (97, 1.10, 1.12, 112), (153, 1.10, 1.12, 70),
+                      (204, 1.10, 1.12, 352), (259, 1.10, 1.12, 322),
+                      (323, 1.44, .85, 322), (373, 1.44, .85, 302),
+                      (D, 1.44, .85, 322)],
+                faz=[('canta', 173, .8)])
+    garra(z)
+    z.fecha = lambda q: .28 + .60 * vai(q, 187, 239) * (1 - vai(q, 319, 366))
+    poe_asa(z, lambda q: .12 + .53 * vai(q, 168, 222) * (1 - vai(q, 286, 344)),
+            lambda q: .10 + .26 * vai(q, 190, 243) - .30 * vai(q, 246, 309))
+    p = polvo(-1.02, .64, 305, .79, anel=True, palido=.9,
+              rota=[(1, -1.02, .64, 133), (51, -1.02, .64, 168),
+                    (116, -1.02, .64, 227), (174, -1.02, .64, 288),
+                    (231, -.72, .506, 336), (289, -.72, .506, 320),
+                    (349, -.72, .506, 346), (403, -.72, .506, 309),
+                    (D, -.72, .506, 327)], passo=68)
+    braco(p, 0, lambda q: Vector((-.29, .37, alt(-.29, .37) + .07
+                                   + .11 * vai(q, 228, 269) *
+                                   (1 - vai(q, 286, 332)))),
+          83, 348, .30)
+    braco(p, 7, (-1.38, 1.04, alt(-1.38, 1.04) + .13), 1, 91, .28)
+    c.olhe = [(1, (-1.37, -.47, .50)), (59, (-1.37, -.47, .20)),
+              (118, (-1.37, -.47, .55)), (181, (-.68, -.84, .03)),
+              (242, (.04, .53, .17)), (303, (.04, .53, .27)),
+              (366, (.32, -.68, .03)), (411, (.04, .53, .24))]
+    z.olhe = [(1, (.47, 1.59, .34)), (52, (.47, 1.59, .63)),
+              (116, (.47, 1.59, .72)), (172, (1.75, .64, .22)),
+              (234, (1.75, .64, .57)), (297, (1.75, .64, .17)),
+              (352, (1.75, .64, .58)), (407, (1.75, .64, .41))]
+    p.olhe = [(1, (-1.67, 1.35, .42)), (38, (-1.67, 1.35, .65)),
+              (102, (-.57, .26, .08)), (157, (.04, .53, .23)),
+              (216, (-.29, .37, .07)), (271, (.04, .53, .30)),
+              (326, (-.29, .37, .09)), (387, (.04, .53, .23))]
+    c.sacode = [135, 267, 389]
+    z.sacode = [84, 257, 382]
+    luz((.62, .75, 1), -.2, -2.4, 3.2, 175, 4, (0, .25, .37))
+    cena(1, 218, (0, -1.05, .37, 1.67), 'geral', mundo=255,
+         altura=5.7, lente=28, deriva=12, aproxima=.22, desloc=0, f=11)
+    cena(219, D, [p, c, z], 'inteiro', mundo=292, altura=.24,
+         lente=62, deriva=-10, aproxima=.13, desloc=.04, f=7.1)
+
+
+def p_14g():
+    lugar('praia', 'tarde', mar=True,
+          furos=[(4.02, .24, 1.08, .095), (-.78, .76, .32, .26)],
+          pedras=20, livre=lambda x, y: abs(x) > 6.8 or y > 3.6, sem=17)
+    vulcao()
+    z = pinguim(-4, .11, 292, 1.22, faixa=True,
+                rota=[(1, -4, .11, 292), (65, -4, .11, 308),
+                      (119, -4, .11, 286), (170, -4, .11, 269),
+                      (228, -4, .11, 298), (291, -4, .11, 317),
+                      (355, -4, .11, 293), (429, -4, .11, 307),
+                      (498, -4, .11, 282), (566, -4, .11, 300),
+                      (639, -4, .11, 316), (707, -4, .11, 291),
+                      (D, -4, .11, 309)])
+    garra(z)
+    z.fecha = lambda q: .89 + .09 * math.sin(q * .057) ** 2
+    segura(z, ferramenta('martelo', .47), 'asa_2.R', (0, .20, 0), (0, 0, 90))
+    def _martelo_praia1(q):
+        k = 1 - vai(q, 94, 135) * (1 - vai(q, 196, 242))
+        return .12 + .48 * k * abs(math.sin((q + 13) * .044))
+    poe_asa(z, lambda q: .52 - .25 * vai(q, 102, 147) *
+            (1 - vai(q, 194, 239)), _martelo_praia1)
+    pedra(-3.44, -.08, .40, 1, afunda=.14, achata=.57)
+    fogo(-3.20, .66, .29)
+    z.olhe = [(1, (-3.44, -.08, .15)), (52, (-3.56, -.13, .30)),
+              (99, (-3.89, -.035, .65)), (143, (-4, -.035, .71)),
+              (193, (-3.44, -.08, .15)), (247, (-3.20, .66, .25)),
+              (309, (-3.44, -.08, .16)), (375, (-3.62, -.09, .28)),
+              (444, (-3.44, -.08, .16)), (512, (-3.20, .66, .19)),
+              (579, (-3.44, -.08, .15)), (646, (-3.61, -.15, .30)),
+              (708, (-3.44, -.08, .15)), (761, (-3.20, .66, .23))]
+    z.sacode = [83, 217, 358, 491, 628, 745]
+    p = polvo(4.04, .26, 255, .91, anel=True, palido=.9,
+              rota=[(1, 4.04, .26, 255), (68, 4.04, .26, 272),
+                    (139, 4.04, .26, 246), (206, 4.04, .26, 268),
+                    (256, 4.04, .26, 288), (306, 4.04, .26, 253),
+                    (361, 4.04, .26, 238), (416, 4.04, .26, 261),
+                    (466, 4.04, .26, 298), (521, 4.04, .26, 269),
+                    (585, 4.04, .26, 247), (654, 4.04, .26, 274),
+                    (719, 4.04, .26, 244), (D, 4.04, .26, 261)])
+    aprendiz = polvo(5.12, -.27, 150, .48, palido=.9,
+                     rota=[(1, 5.12, -.27, 150), (73, 5.12, -.27, 169),
+                           (147, 5.12, -.27, 141), (219, 5.12, -.27, 163),
+                           (287, 5.12, -.27, 143), (344, 5.12, -.27, 172),
+                           (401, 5.12, -.27, 187), (456, 4.81, -.31, 187),
+                           (510, 4.81, -.31, 152), (576, 4.81, -.31, 171),
+                           (642, 4.81, -.31, 151), (712, 4.81, -.31, 177),
+                           (D, 4.81, -.31, 158)], passo=58)
+    concha(3.70, -.34, .13, 45, agua=True)
+    braco(p, 1, lambda q: Vector((3.70, -.34, alt(3.70, -.34) + .048
+                                   + .145 * (1 - vai(q, 298, 379))
+                                   + .085 * vai(q, 444, 486))),
+          247, 513, .32)
+    braco(aprendiz, 0, lambda q: Vector((4.34, -.36, alt(4.34, -.36) + .052
+                                          + .071 * (1 - vai(q, 437, 477)))),
+          409, 528, .23)
+    p.olhe = [(1, aprendiz), (69, (3.70, -.34, .06)), (141, aprendiz),
+              (208, (3.70, -.34, .07)), (264, aprendiz),
+              (302, (3.70, -.34, .12)), (354, (3.70, -.34, .045)),
+              (406, aprendiz), (455, (4.34, -.36, .07)),
+              (503, (3.70, -.34, .06)), (568, aprendiz),
+              (635, (3.70, -.34, .04)), (698, aprendiz),
+              (755, (3.70, -.34, .06))]
+    aprendiz.olhe = [(1, p), (78, (3.70, -.34, .06)), (151, p),
+                     (224, (3.70, -.34, .08)), (283, p),
+                     (323, (3.70, -.34, .12)), (379, (3.70, -.34, .05)),
+                     (405, p), (454, (4.34, -.36, .07)),
+                     (497, p), (552, (3.70, -.34, .06)),
+                     (619, p), (684, (3.70, -.34, .04)), (748, p)]
+    aprendiz.sacode = [122, 277, 398, 534, 673]
+    _concha_final_praia1()
+    espiral_chao(-.24, -.34, .29, voltas=2.6, giro=20)
+    _vento_praia1(597, 768, 25)
+    multidao('pinguim', [(-6.35 + .61 * i, 1.69 + .26 * (i % 2), 242 + i * 8)
+                         for i in range(5)], esc=.70, faixa=True)
+    multidao('polvo', [(5.67 + .69 * (i % 2), .45 + .69 * (i // 2), 220 + 9 * i)
+                       for i in range(6)], esc=.49, palido=.9)
+    luz((1, .85, .69), -3.9, -2.1, 2.4, 135, 2.8, (-4, .1, .5))
+    facho('claude', p, 243, 497, forte=.63, raio=.49)
+    cena(1, 244, z, 'busto', lado=-42, altura=.54, lente=83,
+         deriva=12, aproxima=.17, desloc=.13, f=5.6)
+    cena(245, 396, p, 'olhos', lado=37, altura=.72, lente=104,
+         deriva=-8, aproxima=.09, desloc=.13, f=4.5)
+    cena(397, 548, [aprendiz, p], 'inteiro', lado=154, altura=1.65,
+         lente=71, deriva=-11, aproxima=.13, desloc=.05, f=6.3)
+    cena(549, D, (-.24, -.34, .015, .36), 'aberto', mundo=302,
+         altura=2.35, lente=83, deriva=-4, aproxima=-.22, desloc=0, f=8)
+
+
+def p_14h():
+    lugar('praia', 'tarde', mar=True, furos=[(-.78, .76, .32, .26)], sem=17,
+          livre=lambda x, y: abs(x) > 2.1 or y > 2.3)
+    _concha_final_praia1()
+    risco = espiral_chao(-.24, -.34, .29, voltas=2.6,
+                         apaga=(17, 191), giro=20)
+    cada(lambda q: setattr(risco, 'hide_render', q >= 192))
+    _vento_praia1(12, 193, 47)
+    luz((1, .86, .69), -.8, -1.8, 1.7, 85, 2.5, (0, 0, .12))
+    cena(1, D, (-.012, -.176, .076, .79), 'inteiro', mundo=302,
+         altura=1.38, lente=68, deriva=0, aproxima=0, desloc=0, gira=0, f=9)
