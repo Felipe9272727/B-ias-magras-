@@ -3,7 +3,7 @@ import glob, json, math, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 D = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); G = json.load(open(f'{AQ}/../especies3d/mapa_dados.json')); IND = json.load(open(f'{D}/indice.json'))
-Q = ['claude', 'gpt', 'gemini']; NOME = dict(claude='POLVO', gpt='CARANGUEJO', gemini='PINGUIM'); POVO = dict(claude='OCTARI', gpt='KRÁVI', gemini='NIVAI'); DEUSA = dict(claude='CLAUDE', gpt='CHATGPT', gemini='GEMINI'); SIL = dict(claude='polvo_0', gpt='caranguejo_0', gemini='pinguim_35')
+Q = ['claude', 'gpt', 'gemini']; ORD = ['gpt', 'gemini', 'claude']; NOME = dict(claude='POLVO', gpt='CARANGUEJO', gemini='PINGUIM'); POVO = dict(claude='OCTARI', gpt='KRÁVI', gemini='NIVAI'); DEUSA = dict(claude='CLAUDE', gpt='CHATGPT', gemini='GEMINI'); SIL = dict(claude='polvo_0', gpt='caranguejo_0', gemini='pinguim_35')
 COR = dict(claude=(255, 170, 88), gpt=(84, 226, 176), gemini=(104, 178, 255)); FUNDO, TXT, CZ = (13, 21, 28), (255, 248, 232), (150, 160, 166)
 def acha(*n):
     for x in n:
@@ -29,19 +29,21 @@ def poe(im, s, cx, cy, sombra=True):
     if sombra: b = Image.new('RGBA', (s.width + 24, s.height + 24)); b.paste((0, 0, 0, 255), (12, 14), s.split()[3]); a = b.split()[3].filter(ImageFilter.GaussianBlur(5)).point(lambda v: min(255, int(v * .9))); b.putalpha(a); im.alpha_composite(b, (max(0, x - 12), max(0, y - 12)))
     im.alpha_composite(s, (max(0, x), max(0, y)))
 sv = lambda x: (lambda x: x * x * (3 - 2 * x))(max(0., min(1., x)))
-def linha(k):
+def linha(k, tp=None, tn=None, tc=None):
     """o que acontece no mapa do século k: lista (instante, duração, célula, de, para, tipo) e o tempo total"""
-    a = sum(G[k - 1]['mapa'], []) if k else [''] * 35; b = sum(G[k]['mapa'], []); L = []; t = .9; at = a[:]
+    a = sum(G[k - 1]['mapa'], []) if k else [''] * 35; b = sum(G[k]['mapa'], []); L = []; t = .9 if tp is None else tp; at = a[:]
     for c in [i * 7 + j for i, j in G[k]['perdas']]: L.append((t, .7, c, at[c], '', 'perda')); at[c] = ''
     if G[k]['perdas']: t += 1.6
+    t = t if tn is None else tn
     nv = [i * 7 + j for i, j in G[k]['novas']] if k else [c for c in range(35) if b[c]]
     for n, c in enumerate(sorted(nv, key=lambda c: (Q.index(b[c]), c))): L.append((t + n * .16, .45, c, at[c], b[c], 'nova')); at[c] = b[c]
     if nv: t += len(nv) * .16 + 1.
+    t = t if tc is None else tc
     for c in [i * 7 + j for i, j in G[k]['conv']]: L.append((t, 1.1, c, at[c], b[c], 'conv')); at[c] = b[c]; t += 1.9
     assert at == b, (k, at, b); return a, L, t + 1.2
 def tinta(k, c): return MAR if sum(map(list, G[k]['chao']), [])[c][0].upper() == 'M' else TINTA
-def mapa(k, t):
-    a, L, fim = linha(k); dono = a[:]; mix = np.zeros((35, 4), np.float32); puls = np.zeros(35, np.float32)
+def mapa(k, t, tp=None, tn=None, tc=None, niveis=True):
+    a, L, fim = linha(k, tp, tn, tc); dono = a[:]; mix = np.zeros((35, 4), np.float32); puls = np.zeros(35, np.float32)
     for c in range(35):
         if a[c]: mix[c] = (*COR[a[c]], tinta(k, c))
     rl = RL[IND[max(0, k - 1)]]; u = sv(t / .9); rl = rl * (1 - u) + RL[IND[k]] * u; var = np.zeros((H, W), np.float32); lim = {}
@@ -55,18 +57,18 @@ def mapa(k, t):
         puls[c] = max(puls[c], max(0, 1 - p / 1.6) if p > 0 else 0)
     cam = mix[reg]
     for c, (p, al) in lim.items(): m = (reg == c) & (xx < CEN[c][0] - 115 + 230 * p); cam[m] = al
-    f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; med = np.bincount(reg.ravel(), lum.ravel(), 35)[reg][..., None] / np.bincount(reg.ravel(), minlength=35)[reg][..., None]; im = rl * (1 - f) + (cam[..., :3] * np.clip(.80 + 1.1 * (lum - med), .40, 1.15)) * f; im += (puls[reg][..., None]) * 46
-    dn = np.array([Q.index(x) + 1 if x else 0 for x in dono])[reg]; fr = ((dn != np.roll(dn, 2, 0)) | (dn != np.roll(dn, 2, 1))) & (yy > 2) & (xx > 2); fr = macia(grossa(fr, 1), 1.); im = im * (1 - DIV * .38) + np.array((255, 246, 226)) * DIV * .38; im = im * (1 - fr * .9) + np.array((255, 250, 238)) * fr * .9
+    f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; med = np.bincount(reg.ravel(), lum.ravel(), 35)[reg][..., None] / np.bincount(reg.ravel(), minlength=35)[reg][..., None]; im = rl * (1 - f) + (cam[..., :3] * np.clip(.86 + .72 * (lum - med), .55, 1.12)) * f; im += (puls[reg][..., None]) * 78
+    dn = np.array([Q.index(x) + 1 if x else 0 for x in dono])[reg]; fr = ((dn != np.roll(dn, 2, 0)) | (dn != np.roll(dn, 2, 1))) & (yy > 2) & (xx > 2); fr = macia(grossa(fr, 2), 1.); im = im * (1 - DIV * .38) + np.array((255, 246, 226)) * DIV * .38; im = im * (1 - fr * .9) + np.array((255, 250, 238)) * fr * .9
     q = Image.new('RGBA', (1920, 1080), FUNDO + (255,)); mk = Image.new('L', (W, H)); ImageDraw.Draw(mk).rounded_rectangle((0, 0, W - 1, H - 1), 22, 255); q.paste(Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)), (80, 90), mk); d = ImageDraw.Draw(q)
     for c in range(35):
         if dono[c]: poe(q, sil(dono[c], 62, (255, 255, 255)), 80 + CEN[c][0], 90 + CEN[c][1])
     x = 1392; d.text((x, 78), f'ANO {G[k]["ano"]}', font=fo(BOLD, 92), fill=TXT); n = {z: dono.count(z) for z in Q}; topo = max(n.values())
-    for m, z in enumerate(Q):
+    for m, z in enumerate(ORD):
         y = 226 + m * 208; d.rounded_rectangle((x, y, 1840, y + 186), 20, fill=(24, 35, 44), outline=COR[z] if n[z] == topo and topo else (44, 58, 68), width=5 if n[z] == topo and topo else 2); poe(q, sil(z, 92, COR[z]), x + 66, y + 93, False); d.text((x + 128, y + 20), NOME[z], font=fo(BOLD, 34), fill=TXT); nv = G[k]['povo'][z]['nivel'] if t > fim - 1.6 or not k else G[k - 1]['povo'][z]['nivel']; d.text((x + 128, y + 72), nv.upper(), font=fo(SEMI, 32), fill=COR[z]); d.text((1822, y + 118), str(n[z]), font=fo(BOLD, 84), fill=TXT, anchor='rm')
-        g = {None: '', True: 'DEUSA FICOU', False: 'DEUSA SUMIU'}[G[k]['povo'][z]['ficou']]; d.text((x + 128, y + 122), g, font=fo(SEMI, 26), fill=CZ)
+        g = {None: '', True: 'DEUSA FICOU', False: 'DEUSA SUMIU'}[G[k]['povo'][z]['ficou']]; d.text((x + 128, y + 122), g, font=fo(SEMI, 30), fill=CZ)
     lv = 35 - sum(n.values()); d.text((x, 872), 'TERRA LIVRE', font=fo(SEMI, 36), fill=CZ); d.text((1840, 894), str(lv), font=fo(BOLD, 84), fill=TXT if lv else (255, 120, 96), anchor='rm')
     d.rounded_rectangle((x, 948, 1840, 972), 12, fill=(36, 48, 57)); px = x
-    for z in Q:
+    for z in ORD:
         w = 448 * n[z] / 35
         if w > 1: d.rectangle((px, 948, px + w - 3, 972), fill=COR[z]); px += w
     return q.convert('RGB')

@@ -11,7 +11,7 @@ M, nt, b = material('neve'); gg = no(nt, 'ShaderNodeNewGeometry'); z = no(nt, 'S
 nt.links.new(mistura(nt, f, mistura(nt, 1, imagem(nt, 'rock_face_03', 'cor', .22, False), (.62, .64, .70), 'MULTIPLY'), (.80, .85, .92)), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .62; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .6; bp.inputs['Distance'].default_value = .03; nt.links.new(ruido(nt, 22, 9, .2, .8), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
 def malha(x0, x1, y0, y1, nx, ny, px=1.):
     X = np.linspace(-1, 1, nx); X = (np.sign(X) * np.abs(X) ** px * (x1 - x0) + x0 + x1) / 2; Y = np.linspace(y0, y1, ny); V = [(x, y, alt(x, y)) for y in Y for x in X]; i = np.arange(nx * ny).reshape(ny, nx); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4).tolist(); m = bpy.data.meshes.new('chao'); m.from_pydata(V, [], F); m.polygons.foreach_set('use_smooth', [True] * len(F)); m.materials.append(M); o = bpy.data.objects.new('chao', m); sc.collection.objects.link(o)
-malha(-16, 16, -7, 9.5, 420, 330, 1.6); malha(-60, 60, 9.5, 90, 260, 200)
+malha(-60, 60, -7, 9.5, 520, 330, 2.6); malha(-90, 90, 9.5, 120, 300, 220)
 RO, BO = modelo('rock_09'), modelo('namaqualand_boulder_02'); random.seed(6)
 for m in {m for o in RO + BO for m in o.data.materials if m}: cobre_de_neve(m, .46)
 for x, y, t, g in ((-3.6, -.6, 2.2, .5), (4.4, -.2, 2.8, 2.6), (-6.8, 0, 3.0, 4.0), (-5, 17, 5, 1), (7, 15, 6, 2), (1, 24, 7, 3.3), (-14, 22, 8, .7), (15, 27, 9, 5)): poe(BO[0], (x, y), t, g, .22, 1, alt)

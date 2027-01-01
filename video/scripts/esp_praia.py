@@ -32,7 +32,7 @@ if PLANO == 'taru':
     for m in list(bpy.data.materials):
         if m.use_nodes and m.name != 'agua': nevoa(m, (.60, .68, .74), 14, 70, .8)
     def quadro(q):
-        onda(q); assenta(q, alt); x, y, _ = T1.onde(q); k = vai(q, 1, 470); j = vai(q, 440, 800); an = mix(math.radians(158), math.radians(221), vai(q, 60, 470)); ra = mix(1.15, 1.42, k); p = Vector((mix(-.25 + ra * math.cos(an), -1.25, j), mix(.1 + ra * math.sin(an), -1.15, j), alt(-1.2, -.9) + mix(mix(.50, .46, k), .62, j))); olha(p, (mix(x - .10, x + .05, j), mix(y - .05, y, j), alt(x, y) + mix(.40, .24, j)), mix(mix(62, 44, k), 36, j), Vector((x - .2, y - .1, alt(x, y) + .35)), 2.2)
+        onda(q); assenta(q, alt); x, y, _ = T1.onde(q); k = vai(q, 1, 470); j = vai(q, 440, 800); an = mix(math.radians(158), math.radians(221), vai(q, 60, 470)); ra = mix(1.15, 1.42, k); p = Vector((mix(-.25 + ra * math.cos(an), -1.25, j), mix(.1 + ra * math.sin(an), -1.15, j), alt(-1.2, -.9) + mix(mix(.50, .46, k), .62, j))); c = vai(q, 130, 400); olha(p, (mix(mix(x - .24, x - .06, c), x + .05, j), mix(mix(y + .20, y - .03, c), y, j), alt(x, y) + mix(mix(.46, .38, c), .24, j)), mix(mix(50, 44, c), 36, j), Vector((mix(x - .28, x - .2, c), mix(y + .22, y - .1, c), alt(x, y) + .42)), 2.4)
     filma(quadro, .05)
 else:
     BUR = (0, .35)

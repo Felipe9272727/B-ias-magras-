@@ -31,7 +31,7 @@ jobs:
         uses: actions/cache@v4
         with: {path: ~/blender, key: blender-4.2.3}
       - if: steps.b.outputs.cache-hit != 'true'
-        run: rm -rf ~/blender; mkdir -p ~/blender; curl -fsSL --retry 5 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+        run: rm -rf ~/blender; mkdir -p ~/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 -o b.txz $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz && tar xJf b.txz -C ~/blender --strip-components=1 && break; done; rm -f b.txz; test -x ~/blender/blender
       - uses: actions/cache@v4
         with: {path: ~/ph, key: ph-filme-1}
       - run: |

@@ -111,7 +111,7 @@ def penas(s, n=13, comp=.27):
             for j in range(9):
                 v = j / 8; w = la * (1 - max(0, (v - .55) / .45) ** 2.2) ** .5 * (.55 + .45 * min(1, v * 5)) if v < 1 else .001
                 for m in (-1, 0, 1):
-                    for lst, d, cu in ((V, ab, 1), (K, fe, .30)): sd_ = nn.cross(d).normalized(); lst.append(c + off + d * (L * v * cu) + sd_ * (w * m * (.5 + .5 * cu)) + cu * nn * (.10 * L * v * v * (-1) + (.004 if m == 0 else 0)))
+                    for lst, d, cu in ((V, ab, 1), (K, fe, .04)): sd_ = nn.cross(d).normalized(); lst.append(c + off + d * (L * v * cu) + sd_ * (w * m * (.5 + .5 * cu)) + cu * nn * (.10 * L * v * v * (-1) + (.004 if m == 0 else 0)))
                     G.append(seg.name)
             for j in range(8):
                 for m in range(2): a = k0 + j * 3 + m; F.append((a, a + 1, a + 4, a + 3))
@@ -203,7 +203,7 @@ class Octo:
         """onde a ponta do braço k está pisando no quadro q: parada no chão ou no meio do passo"""
         az = s.rep[k][3]; fa = (k * 3 % 8) / 8 + s.fase; u = q / s.passo + fa; n = math.floor(u); f = u - n; dz = .22 * math.sin(az * 0 + k * 2.4)
         def pisa(m):
-            c = (m - fa + .62) * s.passo; x, y, g = s.corpo(c); a = az + math.pi / 2 + g + dz; r = s.esc * (.50 + .07 * math.sin(k * 1.7 + m * 2.1)); X, Y = x + r * math.cos(a), y + r * math.sin(a); return Vector((X, Y, alt(X, Y)))
+            c = (m - fa + .62) * s.passo; x, y, g = s.corpo(c); a = az + math.pi / 2 + g + dz; r = s.esc * (.55 + .07 * math.sin(k * 1.7 + m * 2.1)); X, Y = x + r * math.cos(a), y + r * math.sin(a); return Vector((X, Y, alt(X, Y)))
         a, b = pisa(n - 1), pisa(n); w = suave(f / .42); d = (b - a).length; p = a.lerp(b, w); p.z = max(p.z, alt(p.x, p.y)) + math.sin(math.pi * w) * min(.16 * s.esc, d * .55); return p, math.sin(math.pi * w) * s01(d / (.12 * s.esc))
     def pose(s, q, alt):
         x, y, g = s.corpo(q); x1, y1, _ = s.corpo(q + 6); vel = math.hypot(x1 - x, y1 - y) / 6; t = q / FPS; e = s.esc; h = s.alto * e * (1 + .035 * math.sin(t * 1.9 + s.fase * 6)); hc = sum(alt(x + .3 * e * math.cos(a), y + .3 * e * math.sin(a)) for a in (0, 1.57, 3.14, 4.71)) / 4; z = hc + h + s.nada * e + (.03 * e * math.sin(t * 1.3) if s.nada else 0); rz = g + math.pi / 2
@@ -216,7 +216,7 @@ class Octo:
                 for i in range(n_): u = i / n_; th = mix(-.95, -.15, u) + .42 * math.sin(4.2 * u - t * 1.7 + ph) * (.25 + u) + 2.4 * max(0, u - .62) ** 1.3 * (1 + .3 * math.sin(t + ph)); a_ = a + .5 * math.sin(3 * u - t * 1.1 + ph * 1.7) * u; pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
                 for p in pts: p.z = max(p.z, alt(p.x, p.y) + esp(.6))
             else:
-                F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.34 * e) + Vector((0, 0, .10 * e)); B2 = F - hd * (.20 * e) + Vector((0, 0, .05 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
+                F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.36 * e) + Vector((0, 0, .045 * e)); B2 = F - hd * (.20 * e) + Vector((0, 0, .05 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
                 for i in range(25): u = i / 24; w = 1 - u; pts.append(R0 * w ** 3 + B1 * (3 * w * w * u) + B2 * (3 * w * u * u) + F * u ** 3)
                 aa = math.atan2(hd.y, hd.x); p = pts[-1].copy(); ph = k * 2.1; sg = 1 if k % 2 else -1; resto = max(0, T - .95 * sum((pts[i + 1] - pts[i]).length for i in range(24))); n_ = 36; ds = max(.001, resto / n_) * 1.06; z_ = 0
                 for i in range(n_): u = i / n_; aa += sg * ds / e * (1.1 + 7.5 * u ** 2.2 + 1.3 * math.sin(t * .9 + ph + u * 4)); p = p + Vector((math.cos(aa), math.sin(aa), 0)) * ds; z_ = ar * .16 * e * math.sin(min(1, u * 1.6) * 1.57) + .02 * e * u * (1 + math.sin(t * 1.4 + ph)); p.z = alt(p.x, p.y) + esp(.45 + .55 * u) + z_; pts.append(p.copy())

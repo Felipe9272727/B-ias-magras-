@@ -34,7 +34,7 @@ if PLANO == 'fundo':
     def tuma(q):   # vem devagar, para quando o outro aparece, vira as costas e sai
         x = mix(-.55, .18, vai(q, -200, 620)); y = mix(.25, .0, vai(q, -200, 620)); g = mix(-1.05, -.85, vai(q, 0, 500)); k = vai(q, 800, 1230); g = mix(g, -2.9, vai(q, 745, 930)); return x - 1.55 * k, y + .12 * k, g
     def outro(q): k = vai(q, 420, 800); return mix(4.0, 1.75, k), mix(2.5, 1.05, k), mix(3.55, 3.75, k)
-    T1 = Octo(PV, 'tuma', .95, tuma, anel=True, passo=84, alto=.27); T2 = Octo(PV, 'outro', .85, outro, tom=(.82, .78, .88), passo=66, alto=.28, fase=.37)
+    T1 = Octo(PV, 'tuma', .95, tuma, anel=True, passo=84, alto=.165); T2 = Octo(PV, 'outro', .85, outro, tom=(.82, .78, .88), passo=66, alto=.17, fase=.37)
     ceu_liso((.10, .42, .55), AR, .75); sol((-.25, .30, .92), 3.4, (.62, .90, 1), .12); sol((.7, .8, .35), .9, (.25, .65, 1), .3)
     for m in list(bpy.data.materials):
         if m.use_nodes: W_ += caustica(m, 2.6, 1.25); nevoa(m, AR, 1.8, 12)
@@ -60,7 +60,7 @@ else:
     poe(CO[0], (.55, -.85), .24, .8, .1, 1, alt); poe(CO[0], (2.9, -.35), .2, 3.1, .1, 1, alt)
     def anda(q): k = s01((q + 30) / 1030); k = k * k * (3 - 2 * k) * .35 + k * .65; return mix(-2.3, 1.75, k), mix(.15, .45, k) + .06 * math.sin(k * 9), mix(.10, .02, k)
     def atras(q): k = s01((q - 260) / 1100); return mix(-2.5, -.35, k), mix(.35, 1.05, k), .25
-    G = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}; T1 = Octo(PV, 'andador', .95, anda, grosso=G, passo=64, alto=.33); T2 = Octo(PV, 'segundo', .8, atras, tom=(.90, .82, .80), grosso=G, passo=58, alto=.31, fase=.41)
+    G = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}; T1 = Octo(PV, 'andador', .95, anda, grosso=G, passo=64, alto=.215); T2 = Octo(PV, 'segundo', .8, atras, tom=(.90, .82, .80), grosso=G, passo=58, alto=.205, fase=.41)
     ds, _ = ceu_foto('ivy_beach_tidal_pools', .75, 2.2, 3.2)
     for m in list(bpy.data.materials):
         if m.use_nodes and m.name != 'agua': nevoa(m, AR, 9, 46, .7)

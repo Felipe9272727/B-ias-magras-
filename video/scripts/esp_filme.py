@@ -14,7 +14,7 @@ def areia(t1, t2, e1, e2, val, mancha=(.44, .62), esp=.05):
     M, nt, b = material('chao'); f = ruido(nt, .9, 7, *mancha); c1 = mistura(nt, .4, imagem(nt, t1, 'cor', e1, False), imagem(nt, t1, 'cor', e1 * .28, False)); c2 = imagem(nt, t2, 'cor', e2, False); hs = no(nt, 'ShaderNodeHueSaturation'); hs.inputs['Value'].default_value = val; nt.links.new(mistura(nt, f, c1, c2), hs.inputs['Color']); nt.links.new(hs.outputs['Color'], b.inputs['Base Color']); nt.links.new(imagem(nt, t1, 'asp', e1), b.inputs['Roughness']); bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = esp; nt.links.new(mistura(nt, f, imagem(nt, t1, 'alt', e1), imagem(nt, t2, 'alt', e2)), bp.inputs['Height']); b2 = no(nt, 'ShaderNodeBump'); b2.inputs['Strength'].default_value = .5; b2.inputs['Distance'].default_value = .007; nt.links.new(ruido(nt, 95, 5, .2, .8), b2.inputs['Height']); nt.links.new(bp.outputs['Normal'], b2.inputs['Normal']); nt.links.new(b2.outputs['Normal'], b.inputs['Normal']); return M
 def rocha_chao(tex, esc, sat, val, tinta, bump=.05, molhado=0):
     M, nt, b = material('chao'); c = mistura(nt, .45, imagem(nt, tex, 'cor', esc, False), imagem(nt, tex, 'cor', esc * .31, False)); h = no(nt, 'ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; nt.links.new(c, h.inputs['Color']); nt.links.new(mistura(nt, 1, h.outputs['Color'], tinta, 'MULTIPLY'), b.inputs['Base Color']); bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = bump; nt.links.new(imagem(nt, tex, 'alt', esc), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
-    if molhado: nt.links.new(mistura(nt, ruido(nt, 1.1, 6, .42, .6), (.16,) * 3, (.55,) * 3), b.inputs['Roughness']); b.inputs['Coat Weight'].default_value = .25; b.inputs['Coat Roughness'].default_value = .08
+    if molhado: nt.links.new(mistura(nt, ruido(nt, 1.1, 6, .42, .6), (.30,) * 3, (.68,) * 3), b.inputs['Roughness']); b.inputs['Coat Weight'].default_value = .08; b.inputs['Coat Roughness'].default_value = .08
     else: nt.links.new(imagem(nt, tex, 'asp', esc), b.inputs['Roughness'])
     return M
 def neve_chao(rocha=True):
@@ -33,14 +33,14 @@ def mar_aberto(z):
 ARES = {
  'praia':    (('kloofendal_43d_clear_puresky', .75, 0), ((-.85, -.30, .42), 4.2, (1, .80, .56), .02), ((.60, .68, .74), 14, 70, .8), .05),
  'seca':     (('goegap', .55, 4.8), ((-.90, .22, .40), 4.8, (1, .78, .52), .02), ((.66, .58, .50), 12, 60, .6), .75),
- 'baia':     (('ivy_beach_tidal_pools', .75, 2.2), ((-.55, -.35, .62), 3.2, (1, .86, .68), .02), ((.62, .66, .70), 9, 46, .7), .05),
+ 'baia':     (('ivy_beach_tidal_pools', .75, 2.2), ((-.55, -.35, .62), 3.2, (1, .84, .64), .02), ((.62, .66, .70), 9, 46, .7), -.05),
  'escarpa':  (('snow_field_2_puresky', .85, .6), ((-.62, -.10, .62), 3.6, (1, .86, .68), .01), ((.56, .68, .84), 12, 95, .86), .1),
  'nevasca':  (((.42, .50, .62), (.50, .57, .66), .95), ((.55, .75, .42), 2.1, (1, .86, .70), .10), ((.50, .57, .66), 3.6, 15, 1.), .32),
  'neve':     (((.44, .52, .64), (.56, .62, .70), .95), ((-.6, -.3, .5), 2.3, (1, .88, .74), .10), ((.56, .62, .70), 7, 40, .95), .25),
- 'cinza':    (((.15, .12, .11), (.42, .27, .19), .85), ((.45, .85, .20), 2.6, (1, .50, .24), .06), ((.34, .25, .21), 4, 26, .95), .45),
- 'noite':    (((.010, .018, .045), (.035, .055, .10), 1.), ((-.5, .55, .62), .65, (.55, .70, 1), .03), ((.030, .045, .075), 8, 50, .9), .9),
+ 'cinza':    (((.15, .12, .11), (.42, .27, .19), .85), ((.45, .85, .20), 2.6, (1, .50, .24), .06), ((.34, .25, .21), 4, 26, .95), .75),
+ 'noite':    (((.010, .018, .045), (.035, .055, .10), 1.), ((-.5, .55, .62), .65, (.55, .70, 1), .03), ((.030, .045, .075), 8, 50, .9), 1.15),
  'turvo':    (((.40, .45, .41), (.55, .60, .52), .9), ((.3, -.5, .75), 1.6, (.95, 1, .85), .25), ((.52, .57, .48), 4, 26, .9), .2),
- 'tarde':    (('kloofendal_43d_clear_puresky', .45, 0), ((.80, .55, .16), 4.4, (1, .56, .28), .02), ((.62, .46, .36), 9, 60, .8), .2),
+ 'tarde':    (('kloofendal_43d_clear_puresky', .45, 0), ((.80, .55, .16), 4.4, (1, .56, .28), .02), ((.62, .46, .36), 9, 60, .8), .75),
  'fundo':    (((.10, .42, .55), (.010, .115, .185), .75), ((-.25, .30, .92), 3.4, (.62, .90, 1), .12), ((.010, .115, .185), 1.8, 12, 1.), .55)}
 def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None, pedras=30, livre=None, sem=7, fundo=True, T=44, N=420):
     """monta chão, pedras, céu e ar. onde: praia | baia | escarpa | fundo. clima: uma chave de ARES (sem clima = o do lugar).
@@ -60,7 +60,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
         return h
     GEO['f'] = f
     if onde == 'escarpa': M = neve_chao()
-    elif onde == 'baia': M = rocha_chao('low_tide_rocks', .42, .95, .85, (1, 1, 1), .05, 1)
+    elif onde == 'baia': M = rocha_chao('low_tide_rocks', .42, 1.1, .74, (1, .93, .84), .05, 1)
     elif onde == 'fundo': M = rocha_chao('coast_sand_01', .5, .75, .95, (.80, .95, 1), .06)
     elif clima == 'seca': M = areia('mud_cracked_dry_riverbed_002', 'sand_01', .40, .62, .80, (.50, .68), .06)
     else: M = areia('sand_01', 'damp_beach_sand', .62, .5, .74)
@@ -122,7 +122,7 @@ def pinguim(x=0, y=0, olhar=270, esc=1.3, rota=None, faz=(), base='parado', faix
     if penas_: penas(z).data.shape_keys.key_blocks['fechada'].value = 1
     return z
 PERNA = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}
-def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.31, nada=0):
+def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.20, nada=0):
     """oito braços calculados; anda sozinho seguindo a rota. perna = quatro braços grossos (do ano 200 em diante); palido = .9 a partir do ano 600; nada > 0 = altura nadando"""
     _n[0] += 1; i = _n[0]; f = globals()['rota'](rota or [(1, x, y, olhar)]); return Octo(especie('polvo'), f'polvo{i}', esc, f, tom=tom or ((1, 1, 1), (.90, .82, .80), (.82, .80, .92), (.95, .90, .78))[i % 4], anel=anel, grosso=PERNA if perna else None, passo=passo, alto=alto, fase=(i * .37) % 1, palido=palido, nada=nada)
 def braco(p, k, alvo, a=1, b=10 ** 9, sobra=.5):
@@ -205,7 +205,7 @@ def fogo(x, y, tam=.35, z=None, lenha=True, forca=26):
     """chama viva com luz que treme; tam = altura"""
     z = alt(x, y) if z is None else z; nt_ = []
     def ma(nt, b):
-        o = next(k for k in nt.nodes if k.type == 'OUTPUT_MATERIAL'); c = no(nt, 'ShaderNodeTexCoord'); s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(c.outputs['Generated'], s.inputs[0]); h = s.outputs['Z']; lw = no(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; fa = conta(nt, 'SUBTRACT', 1, lw.outputs['Facing']); al = conta(nt, 'MULTIPLY', conta(nt, 'POWER', fa, 1.6), faixa_(nt, h, 1.0, .25)); e = no(nt, 'ShaderNodeEmission'); nt.links.new(mistura(nt, faixa_(nt, conta(nt, 'ADD', h, conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', .7, fa), .5)), .15, .75), (1, .62, .20), (1, .16, .02)), e.inputs['Color']); e.inputs['Strength'].default_value = 9; t = no(nt, 'ShaderNodeBsdfTransparent'); x_ = no(nt, 'ShaderNodeMixShader'); nt.links.new(al, x_.inputs[0]); nt.links.new(t.outputs[0], x_.inputs[1]); nt.links.new(e.outputs[0], x_.inputs[2]); nt.links.new(x_.outputs[0], o.inputs['Surface'])
+        o = next(k for k in nt.nodes if k.type == 'OUTPUT_MATERIAL'); c = no(nt, 'ShaderNodeTexCoord'); s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(c.outputs['Generated'], s.inputs[0]); h = s.outputs['Z']; lw = no(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; fa = conta(nt, 'SUBTRACT', 1, lw.outputs['Facing']); al = conta(nt, 'MULTIPLY', conta(nt, 'POWER', fa, 1.6), faixa_(nt, h, 1.0, .25)); e = no(nt, 'ShaderNodeEmission'); nt.links.new(mistura(nt, faixa_(nt, conta(nt, 'ADD', h, conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', .7, fa), .5)), .15, .75), (1, .46, .10), (1, .11, .012)), e.inputs['Color']); e.inputs['Strength'].default_value = 3.6; t = no(nt, 'ShaderNodeBsdfTransparent'); x_ = no(nt, 'ShaderNodeMixShader'); nt.links.new(al, x_.inputs[0]); nt.links.new(t.outputs[0], x_.inputs[1]); nt.links.new(e.outputs[0], x_.inputs[2]); nt.links.new(x_.outputs[0], o.inputs['Surface'])
     M = _mat('chama', ma); L = []; N, K = 16, 16; g = random.Random(x * 13 + y)
     for c in range(5):
         a = g.uniform(0, 6.28); d = 0 if c == 0 else tam * .20; e = 1 if c == 0 else g.uniform(.5, .8); V = [(0, 0, 0)] * (N * (K + 1)); F = [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(K) for i in range(N)]; o = malha_('chama', V, F, M); o.location = (x + d * math.cos(a), y + d * math.sin(a), z + .01); o.visible_shadow = False; L.append((o, e, g.uniform(0, 50)))
@@ -225,20 +225,33 @@ def tocha(x, y, alto=.5, tam=.16, z=None):
     z = alt(x, y) if z is None else z; c = ferramenta('vara', alto / .8); c.location = (x, y, z + alto * .31); c.rotation_euler = (gr(90), 0, 0); return fogo(x, y, tam, z + alto * .98, False, 9)
 def pedra(x, y, tam=.5, giro=0, z=None, afunda=.25, achata=1, tipo='rock_09'): return poe(modelo_(tipo)[0], (x, y) if z is None else (x, y, z), tam, giro, afunda, achata, alt if z is None else None)
 def estrela(x, y, tam=.4, z=None, calor=2.5):
-    g = random.Random(4); V, F = _bola(tam / 2, 9, g); o = malha_('estrela', [(a * g.uniform(.8, 1.15), b * g.uniform(.8, 1.15), c * .8) for a, b, c in V], F, brasa('estrela', (1, .42, .10), calor), False); o.location = (x, y, (alt(x, y) if z is None else z) + tam * .28); o.modifiers.new('b', 'BEVEL').width = tam * .03; return o
-def abrigo(x, y, r=.8, giro=270, mt='pedra', porta=True):
-    """casa baixa em cúpula de pedra (pinguim: forja, ninho; caranguejo/polvo: 'barro'). giro = para onde a entrada olha. Devolve a laje da porta (ou None): porta.fecha(q0, q1) anima"""
+    """pedaço da estrela: metal escuro com poucas rachaduras acesas (calor 0 = fria)"""
     def ma(nt, b):
-        c = no(nt, 'ShaderNodeTexCoord'); v = no(nt, 'ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); v.inputs['Scale'].default_value = 5.5; nt.links.new(c.outputs['Object'], v.inputs['Vector']); f = faixa_(nt, v.outputs['Distance'], .0, .09); nt.links.new(mistura(nt, f, (.05, .045, .045), mistura(nt, ruido(nt, 3, 8, .3, .7, 'Object'), (.27, .25, .25), (.45, .42, .40)) if mt == 'pedra' else mistura(nt, ruido(nt, 3, 8, .3, .7, 'Object'), (.38, .25, .15), (.58, .42, .28))), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .85; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = .05; nt.links.new(conta(nt, 'ADD', f, conta(nt, 'MULTIPLY', ruido(nt, 26, 8, .2, .8, 'Object'), .25)), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
-    novo = ('casa_' + mt) not in bpy.data.materials; M = _mat('casa_' + mt, ma); novo and CLIMA['neve'] and cobre_de_neve(M, .40); N, K = 96, 30; V, F = [], []; ab = .42
-    for j in range(K + 1):
-        for i in range(N): w = 6.283 * i / N; v = j / K; rr = r * math.cos(v * 1.5) ** .62 * (1 + .05 * noise.noise(Vector((math.cos(w) * 2, math.sin(w) * 2, v * 3 + x)))); V.append((rr * math.cos(w), rr * math.sin(w), r * .95 * math.sin(v * 1.5)))
-    for j in range(K):
+        nt.links.new(mistura(nt, ruido(nt, 26, 8, .3, .7), (.035, .034, .038), (.20, .19, .20)), b.inputs['Base Color']); b.inputs['Metallic'].default_value = .8; b.inputs['Roughness'].default_value = .42; n = no(nt, 'ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 9; n.inputs['Detail'].default_value = 7; g = no(nt, 'ShaderNodeNewGeometry'); nt.links.new(g.outputs['Position'], n.inputs['Vector']); f = faixa_(nt, conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', n.outputs['Fac'], .5)), .011, .0); m = ruido(nt, 4, 3, .48, .58); nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', f, m), (0, 0, 0), (1, .30, .05)), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = calor * 1.6; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = .03; nt.links.new(ruido(nt, 14, 9, .2, .8), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    o = poe(modelo_('namaqualand_boulder_02' if CLIMA['onde'] in ('praia', 'escarpa') else 'coast_rocks_05')[0], (x, y, alt(x, y) if z is None else z), tam, 1.1, .12, 1.15); o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(_mat('estrela', ma)); return o
+def abrigo(x, y, r=.8, giro=270, mt='pedra', porta=True):
+    """casa baixa em cúpula: 'pedra' = pedras empilhadas (pinguim: forja, ninho alto); 'barro' = monte de barro (caranguejo, polvo). giro = para onde a entrada olha. Devolve a laje da porta (ou None): porta.fecha(q0, q1) anima"""
+    g = random.Random(x * 17 + y * 3); z0 = alt(x, y); ab = .50
+    def dentro(w, h): w = abs((w + math.pi) % 6.2832 - math.pi); return w < ab and h < .58 * (1 - (w / ab) ** 2.5) ** .5
+    N, K = 120, 34; V, F = [], []; R = r * (.93 if mt == 'pedra' else 1)
+    for a in range(K + 1):
+        for i in range(N): w = 6.2832 * i / N; v = a / K; n_ = noise.noise(Vector((math.cos(w) * 1.6 + x, math.sin(w) * 1.6, v * 2))) + .4 * noise.noise(Vector((math.cos(w) * 5, math.sin(w) * 5 + x, v * 6))); rr = R * math.cos(v * 1.5) ** .62 * (1 + (.05 if mt == 'pedra' else .10) * n_); V.append((rr * math.cos(w), rr * math.sin(w), R * (.95 if mt == 'pedra' else .80) * math.sin(v * 1.5)))
+    for a in range(K):
         for i in range(N):
-            w = (i + .5) / N * 6.283; w = min(w, 6.283 - w); h = (j + .5) / K * 1.5
-            if w < ab and math.sin(h) * .95 < .62 * (1 - (w / ab) ** 2.5) ** .5: continue
-            F.append((j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i))
-    F.append(tuple(K * N + i for i in range(N))); o = malha_('casa', V, F, M); o.modifiers.new('g', 'SOLIDIFY').thickness = .13 * r; o.location = (x, y, alt(x, y) - .06); o.rotation_euler.z = gr(giro)
+            if not dentro((i + .5) / N * 6.2832, math.sin((a + .5) / K * 1.5) * .95): F.append((a * N + i, a * N + (i + 1) % N, (a + 1) * N + (i + 1) % N, (a + 1) * N + i))
+    F.append(tuple(K * N + i for i in range(N)))
+    def ma(nt, b): te = 'rock_face_03' if mt == 'pedra' else 'mud_cracked_dry_riverbed_002'; nt.links.new(mistura(nt, 1, imagem(nt, te, 'cor', .7, False), (.34, .32, .31) if mt == 'pedra' else (.92, .82, .72), 'MULTIPLY'), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = .05; nt.links.new(imagem(nt, te, 'alt', .7), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    novo = ('casa_' + mt) not in bpy.data.materials; M = _mat('casa_' + mt, ma); novo and CLIMA['neve'] and mt != 'pedra' and cobre_de_neve(M, .40); o = malha_('casa', V, F, M); o.modifiers.new('g', 'SOLIDIFY').thickness = .12 * r; o.location = (x, y, z0 - .06); o.rotation_euler.z = gr(giro)
+    if mt == 'pedra':
+        nf = 9
+        for a in range(nf):
+            v = (a + .35) / nf; cr = r * math.cos(v * 1.5) ** .62; n = max(3, int(6.2832 * cr / (r * .27)))
+            for i in range(n):
+                w = 6.2832 * (i + .5 * (a % 2)) / n + g.uniform(-.05, .05); h = math.sin(v * 1.5) * .95
+                if dentro(w, h - .03): continue
+                W_2 = w + gr(giro); q = poe(modelo_('rock_09')[0], (x + cr * math.cos(W_2), y + cr * math.sin(W_2), z0 - .03 + r * h - .06 * r), r * g.uniform(.34, .46), W_2 + 1.57 + g.uniform(-.25, .25), 0, g.uniform(1.0, 1.35)); q.rotation_euler.x += g.uniform(-.12, .12)
+    else:
+        for i in range(9): w = g.uniform(.9, 5.4); v = g.uniform(.25, .8); cr = R * math.cos(v * 1.5) ** .62; W_2 = w + gr(giro); c = poe(modelo_('lambis_shell')[0], (x + cr * math.cos(W_2), y + cr * math.sin(W_2), z0 + R * .80 * math.sin(v * 1.5) - .05), r * .20, g.uniform(0, 6), 0)
     if not porta: return None
     L = pedra(x, y, r * .86, 0, alt(x, y), 0, 1); L.rotation_euler = (L.rotation_euler.x, L.rotation_euler.y + gr(90), gr(giro)); dx, dy = math.cos(gr(giro)), math.sin(gr(giro)); ab_ = Vector((x + dx * r * 1.02 - dy * r * .85, y + dy * r * 1.02 + dx * r * .85, alt(x, y) + .30 * r)); fe = Vector((x + dx * r * 1.02, y + dy * r * 1.02, alt(x, y) + .30 * r)); L.location = ab_
     class Porta:
@@ -251,6 +264,20 @@ def terracos(x, y, larg=3, n=3, alt_=.38, prof=.8):
     for k in range(n):
         N = 60; y0 = y + k * prof; z = alt(x, y) + (k + 1) * alt_; V = [(x + (i / N - .5) * larg * (1 - .10 * k), y0 + .10 * nz(i * .2, k, 1, 3) + d, z * (1 if h else 0) + (-.6 if not h else .02 * nz(i * .3, k, 1, 5))) for d, h in ((0, 0), (0, 1), (prof * 1.3, 1)) for i in range(N + 1)]; F = [(j * (N + 1) + i, j * (N + 1) + i + 1, (j + 1) * (N + 1) + i + 1, (j + 1) * (N + 1) + i) for j in range(2) for i in range(N)]; o = malha_('terraco', V, F, M, False); o.modifiers.new('b', 'BEVEL').width = .03
     return lambda k: (y + k * prof + prof * .5, alt(x, y) + (k + 1) * alt_)   # (y, z) do meio do degrau k
+def topo(x, y):
+    """altura do que estiver em (x, y): pedra, degrau, chão. Use para pôr coisa em cima de pedra: concha(x, y, z=topo(x, y))"""
+    bpy.context.view_layer.update(); ok, p, *_ = sc.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, y, 12)), Vector((0, 0, -1))); return p.z if ok else alt(x, y)
+def garra(z, lados='LR', esc=1.):
+    """os três dedos com unha na ponta da asa do pinguim (do ano 200 em diante). Fecha com z.fecha = lambda q: 0..1"""
+    M = liso('garra', (.035, .032, .035), (.11, .10, .10), .38, 30, 0, .3); z.fecha = getattr(z, 'fecha', lambda q: .35)
+    for la in lados:
+        for k in (-1, 0, 1):
+            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .020, .165, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
+            def f(q, o=o, k=k, e=z.esc * esc):
+                c = z.fecha(q); p = Vector((0, 0, 0)); P_ = []; a = .1
+                for j_ in range(K + 1): u = j_ / K; r = .0125 * e * (1 - u) ** .75 * (1 + .25 * math.sin(u * 9)) + .0008; t_ = Vector((0, math.cos(a), math.sin(a))); n2 = Vector((0, -math.sin(a), math.cos(a))); P_ += [p + Vector((1, 0, 0)) * (r * math.cos(6.283 * i / n_)) + n2 * (r * math.sin(6.283 * i / n_)) for i in range(n_)]; p = p + t_ * (.0125 * e); a += .10 + .33 * c
+                o.data.vertices.foreach_set('co', np.array([tuple(v) for v in P_], np.float32).ravel()); o.data.update()
+            cada(f)
 def ninho(x, y, r=.28, ovos=2, z=None):
     g = random.Random(x * 7 + y); z = alt(x, y) if z is None else z
     for i in range(26): a = 6.283 * i / 13 + g.uniform(-.1, .1); k = r * (1 + .10 * (i // 13)) * g.uniform(.92, 1.08); pedra(x + k * math.cos(a), y + k * math.sin(a), r * g.uniform(.24, .36), g.uniform(0, 6), z + .03 * (i // 13), .3)
@@ -261,7 +288,10 @@ def horta(x, y, fil=3, col=6, passo=.22, alto=.16):
     for i in range(fil):
         for j in range(col):
             X, Y = x + (j - col / 2) * passo + g.uniform(-.02, .02), y + i * passo * 1.3; Z = alt(X, Y)
-            for k in range(7): a = k * .9 + g.uniform(0, .4); L = alto * g.uniform(.6, 1.1); n = len(V); c, s = math.cos(a), math.sin(a); V += [(X, Y, Z), (X + c * L * .35 - s * .018, Y + s * L * .35 + c * .018, Z + L * .6), (X + c * L * .35 + s * .018, Y + s * L * .35 - c * .018, Z + L * .6), (X + c * L * .8, Y + s * L * .8, Z + L * .75)]; F += [(n, n + 2, n + 3, n + 1)]
+            for k in range(8):
+                a = k * .8 + g.uniform(0, .4); L = alto * g.uniform(.6, 1.15); n = len(V); c, s_ = math.cos(a), math.sin(a); q = g.uniform(.55, 1.05)
+                for u in range(7): v = u / 6; d = L * .8 * math.sin(v * q * 1.3); h = L * (math.sin(v * 2.2) * .62); w = .020 * L / .16 * math.sin(math.pi * (.10 + .88 * v)) ** .8; V += [(X + c * d - s_ * w, Y + s_ * d + c * w, Z + h + .25 * w), (X + c * d, Y + s_ * d, Z + h), (X + c * d + s_ * w, Y + s_ * d - c * w, Z + h + .25 * w)]
+                F += [(n + u * 3 + e, n + u * 3 + e + 1, n + u * 3 + e + 4, n + u * 3 + e + 3) for u in range(6) for e in (0, 1)]
     return malha_('horta', V, F, M)
 def alga(x, y, alto=2.6, n=7, sem=1):
     g = random.Random(sem); M = _mat('alga', lambda nt, b: (setattr(b.inputs['Base Color'], 'default_value', (.055, .075, .018, 1)), setattr(b.inputs['Roughness'], 'default_value', .35), setattr(b.inputs['Subsurface Weight'], 'default_value', .2)))
