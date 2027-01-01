@@ -3,25 +3,27 @@ capta(z) num polvo já criado liga a captura; o resto do motor não muda. Parado
 capta(z, peso=1, gesto={0: lambda q: vai(q, 60, 120)}) ; peso e gesto aceitam número ou função do quadro (que pode ser fracionado)."""
 import json
 # de onde vem cada braço do Octo (0 a 7): (braço do vídeo, quadro inicial, final, sentido). Só trechos em que o rastreio foi conferido no olho
-CAPTA = {
- 'solto': [('arco_e', 200, 395, 1), ('miolo_d', 200, 395, 1), ('lado_d', 12, 150, -1), ('miolo_e', 200, 395, 1), ('arco_d', 200, 395, -1), ('miolo_d', 20, 160, 1), ('arco_e', 200, 395, 1), ('miolo_e', 100, 300, 1)],
- 'jato':  [('esquerda', 196, 222, 1), ('gancho', 196, 222, -1), ('longa', 196, 222, 1), ('fina', 196, 222, 1), ('fina', 196, 222, -1), ('longa', 196, 222, -1), ('gancho', 196, 222, 1), ('esquerda', 196, 222, -1)]}
+CAPTA = {   # combinação com menos braço cruzando braço (planta simulada com as próprias curvas)
+ 'solto': [('arco_d', 185, 368, 1), ('miolo_d', 100, 325, -1), ('arco_d', 50, 230, 1), ('arco_e', 190, 395, -1), ('miolo_e', 80, 300, -1), ('miolo_e', 185, 395, 1), ('miolo_d', 100, 325, 1), ('arco_e', 100, 395, -1)],
+ 'jato':  [('esquerda', 200, 223, 1), ('gancho', 200, 223, -1), ('longa', 200, 223, 1), ('fina', 200, 223, 1), ('fina', 200, 223, -1), ('longa', 200, 223, -1), ('gancho', 200, 223, 1), ('esquerda', 200, 223, -1)]}
 FASE = (0, .37, .74, .12, .55, .91, .28, .66); _cur = {}
+def _alisa(A, sg, roda=False):
+    d = np.arange(-int(3 * sg), int(3 * sg) + 1); w = np.exp(-.5 * (d / sg) ** 2); w /= w.sum(); n = len(A); i = np.arange(n)[:, None] + d; return np.einsum('j,ijk->ik', w, A[i % n if roda else np.clip(i, 0, n - 1)])
 def _laco(tipo, k):
-    """tabela periódica (30 por segundo) do braço k: [ângulo da base, 16 voltas acumuladas]. vidro: o fim se funde no começo; jato: vai e volta macio (recolhe e solta)"""
+    """tabela periódica (30 por segundo) do braço k: [ângulo da base, 16 voltas acumuladas]. vidro: o fim se funde no começo; jato: vai e volta (recolhe e solta). Onde a curva pula de um quadro para o outro, o tempo estica: a forma é a do vídeo, sem tranco"""
     if (tipo, k) in _cur: return _cur[tipo, k]
     if 'arq' not in _cur: _cur['arq'] = json.load(open(os.path.join(globals().get('AQUI') or os.path.dirname(os.path.abspath(__file__)), '..', 'especies3d', 'mocap', 'curvas.json')))['trechos']
-    n, a, b, sg = CAPTA[tipo][k]; d = _cur['arq']['jato' if tipo == 'jato' else 'vidro']['bracos'][n]; A = np.concatenate([np.array(d['base'])[a:b, None], np.cumsum(np.array(d['curva'])[a:b], 1)], 1)
-    if tipo == 'jato':
-        i = (len(A) - 1) * (.5 - .5 * np.cos(np.arange(78) / 78 * 2 * np.pi)); j = np.minimum(i.astype(int), len(A) - 2); f = (i - j)[:, None]; L = A[j] * (1 - f) + A[j + 1] * f
-    else:
-        m = 42; n_ = len(A) - m; w = np.arange(m) / m; w = (w * w * (3 - 2 * w))[:, None]; L = A[:n_].copy(); L[:m] = A[n_:] * (1 - w) + A[:m] * w
-    L[:, 0] = .5 * np.tanh((L[:, 0] - L[:, 0].mean()) / .5); _cur[tipo, k] = L * sg; return _cur[tipo, k]
+    n, a, b, sg = CAPTA[tipo][k]; d = _cur['arq']['jato' if tipo == 'jato' else 'vidro']['bracos'][n]; A = _alisa(np.concatenate([np.array(d['base'])[a:b, None], np.cumsum(np.array(d['curva'])[a:b], 1)], 1), 2 if tipo == 'jato' else 3.5)
+    if tipo == 'jato': i = (len(A) - 1) * (1 - (.5 + .5 * np.cos(np.arange(84) / 84 * 2 * np.pi)) ** 1.5); j = np.minimum(i.astype(int), len(A) - 2); f = (i - j)[:, None]; L = A[j] * (1 - f) + A[j + 1] * f
+    else: m = min(60, len(A) // 3); n_ = len(A) - m; w = np.arange(m) / m; w = (w * w * (3 - 2 * w))[:, None]; L = A[:n_].copy(); L[:m] = A[n_:] * (1 - w) + A[:m] * w
+    t = np.concatenate([[0], np.cumsum(np.maximum(1, np.abs(np.roll(L, -1, 0) - L).max(1) / .075))]); N = int(round(t[-1])); X = np.linspace(0, t[-1], N, endpoint=False); V = np.concatenate([L, L[:1]]); L = _alisa(np.stack([np.interp(X, t, c) for c in V.T], 1), 2.5, True)
+    L[:, 0] = .5 * np.tanh((L[:, 0] - L[:, 0].mean()) / .5); _cur[tipo, k] = L * sg; print('CAPTURA', tipo, k, n, round(N / 30, 1), 's, emenda', round(float(np.abs(L[0] - L[-1]).max()), 3), 'maior passo', round(float(np.abs(np.roll(L, -1, 0) - L).max()), 3), flush=True); return _cur[tipo, k]
 def _le(tipo, k, t, fase, solta=None):
     """(desvio da base, volta(u)) no tempo t em segundos; solta < 1 segura o começo do braço perto da pose média"""
     L = _laco(tipo, k); n = len(L); i = (t * 30 + (fase + FASE[k] * (1 if tipo != 'jato' else .12)) * n) % n; j = int(i); f = i - j; p0, p1, p2, p3 = (L[(j + m) % n] for m in (-1, 0, 1, 2)); v = p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
     if solta is not None: u = (np.arange(16) + .5) / 16; x = np.clip(u / .55, 0, 1); g = solta + (1 - solta) * x * x * (3 - 2 * x); me = L[:, 1:].mean(0); v = np.concatenate([[v[0] * solta], me + (v[1:] - me) * g])
     X = (np.arange(16) + .5) / 16; return v[0], lambda u: float(np.interp(u, X, v[1:]))
+def _cima(k): v = _laco('solto', k)[:, 16].mean(); return (1 if v >= 0 else -1) * (-.55 if k in (2, 6) else 1)   # solto na água: a ponta enrola para cima, menos em dois braços
 def _esf(az, th): return Vector((math.cos(az) * math.cos(th), math.sin(az) * math.cos(th), math.sin(th)))
 def _dobras(D, h):
     """direções -> 1ª direção e dobra de cada junta num quadro que acompanha o braço: assim duas poses se misturam sem virar do avesso"""
@@ -57,11 +59,11 @@ def _captado(z, k, Q_, h, c):
     for i in range(n): v = Q_[i + 1] - Q_[i]; lc.append(mix(v.length, L[i], p)); C.append(v.normalized() if v.length > 1e-7 else C[-1])
     chao = not z.nada
     if z.nada or gz > 0:   # solto: abre, desce e a ponta enrola como no vídeo; outro braço do vídeo, mais fraco, dá o movimento de lado
-        ba, V = _le('solto', k, t, c['fase']); bl, W = _le('solto', (k + 3) % 8, t, c['fase']); cai = -.18 - .30 * ((k * 3 % 8) / 7); lev = .75 * gz if chao else 0
-        D = [_esf(a + .5 * bl + .30 * W(u), mix(-.90 * (1 - gz * chao), cai + lev, suave(u / .22)) + .7 * ba + V(u) * .95) for u in U]
+        ba, V = _le('solto', k, t, c['fase']); bl, W = _le('solto', (k + 3) % 8, t, c['fase']); cai = -.18 - .30 * ((k * 3 % 8) / 7); lev = .75 * gz if chao else 0; up = _cima(k) if not chao else (1 if _laco('solto', k)[:, 16].mean() >= 0 else -1)
+        D = [_esf(a + .5 * bl + .30 * W(u), mix(-.90 * (1 - gz * chao), cai + lev, suave(u / .22)) + .7 * ba + V(u) * .95 * up) for u in U]
         if J > 0 and not chao:   # jato: todos escorrem para trás, com o recolher do vídeo por cima
             ba, V = _le('jato', k, t, c['fase']); bl, W = _le('jato', (k + 3) % 8, t, c['fase']); re = math.atan2(-mv.y, -mv.x); df = (re + .32 * (k - 3.5) / 3.5 - a + math.pi) % (2 * math.pi) - math.pi
-            A = [_esf(a + df * suave((u - .05) / .40) + .6 * (bl + W(u) * .8) * s01(u / .3), mix(-.90, -.06, s01(u / .24)) + .6 * ba + .75 * V(u)) for u in U]; D = _entre(D, A, suave(J), h)
+            A = [_esf(a + df * suave((u - .05) / .40) + .35 * (bl + W(u) * .6) * s01(u / .3), mix(-.90, -.06, s01(u / .24)) + .4 * ba + .40 * V(u)) for u in U]; D = _entre(D, A, suave(J), h)
     if chao:   # deitado: a curva do vídeo vista de cima, colada no terreno
         ba, V = _le('solto', k, t, c['fase'], .45); F = [_esf(a + ba + V(u) * c['aberto'], 0) for u in U]; D = _entre(F, D, gz, h) if gz > 0 else F
         deita = [Vector((v.x, v.y, 0)).normalized() if math.hypot(v.x, v.y) > 1e-4 else v for v in C]; D = _entre([w.lerp(v, gz).normalized() for w, v in zip(deita, C)], D, p, h)
