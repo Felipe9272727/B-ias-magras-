@@ -1,0 +1,25 @@
+name: Especies mocap ver
+on: {push: {branches: ["especies-mocap-ver*"]}}
+jobs:
+  ver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/especies3d/mocap/"}
+      - run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir -p saida v; python3 - <<'E'
+          import json,subprocess,time
+          F=json.load(open('video/especies3d/mocap/fontes.json'))
+          for n,f in F.items():
+              for k in range(3):
+                  r=subprocess.run(['curl','-fsSL','-A','Mozilla/5.0','-o',f'v/{n}',f['url']])
+                  if r.returncode==0: break
+                  time.sleep(8)
+              else: print('FALHOU',n); continue
+              d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'v/{n}'],capture_output=True,text=True).stdout or 0); p=max(.5,d/40)
+              subprocess.run(['ffmpeg','-v','error','-y','-i',f'v/{n}','-vf',f"fps=1/{p:.3f},scale=300:-2,drawtext=text='%{{pts\\:flt}}':x=4:y=4:fontsize=18:fontcolor=yellow:box=1:boxcolor=black@0.5,tile=8x5",'-frames:v','1','-q:v','5',f'saida/{n}.jpg']); print(n,d); time.sleep(1)
+          E
+      - uses: actions/upload-artifact@v4
+        with: {name: ver, path: saida}
