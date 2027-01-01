@@ -1,85 +1,129 @@
-"""Captura de movimento nos braços do polvo: a curvatura medida em vídeo real (especies3d/mocap/curvas.json, feito por esp_mocap_rastreio.py na nuvem) dobra os braços do Octo. Carregado por exec depois do esp_base.
-capta(z) num polvo já criado liga a captura; o resto do motor não muda. Parado: braços deitados com a curva real, ponta sempre no chão. nada > 0: braços soltos; andando rápido na água: o recolher do jato. Andando no chão: volta sozinho para o passo calculado, porque o pé tem que pisar.
-capta(z, peso=1, gesto={0: lambda q: vai(q, 60, 120)}) ; peso e gesto aceitam número ou função do quadro (que pode ser fracionado)."""
+"""Movimento dos braços do polvo vindo de animação de verdade. Troca direta: exec depois do esp_polvo_pele e TODO Octo passa a usar esta pose (z.duro = True volta à antiga).
+Fontes em especies3d/mocap: kraken.json (braços soltos, gesto), rosa.json (abrir e fechar do nado), os dois de artista, CC-BY; curvas.json (curvatura medida em vídeo real) enrola as pontas.
+Chão: cada braço tem passo próprio. Enquanto apoia, a ventosa (60% do braço) e o terço final ficam parados no mundo e a parte de cima dobra; depois ele solta mole, vai à frente e deita de novo. Respeita braco()/z.extra, nada, grosso, alto e quadro fracionado.
+Ajustes por bicho, todos opcionais: z.solto (quanto os braços livres se mexem, 1), z.ritmo (velocidade do movimento, 1), z.curioso (levantar braço parado, 1)."""
 import json
-# de onde vem cada braço do Octo (0 a 7): (braço do vídeo, quadro inicial, final, sentido). Só trechos em que o rastreio foi conferido no olho
+_MC = os.path.join(globals().get('AQUI') or os.path.dirname(os.path.abspath(__file__)), '..', 'especies3d', 'mocap')
+def _arq(n): return os.path.join(_MC, n)
+# curvatura das pontas, do vídeo real; só trechos em que o rastreio foi conferido no olho: (braço do vídeo, quadro inicial, final, sentido)
 CAPTA = {   # combinação com menos braço cruzando braço (planta simulada com as próprias curvas)
- 'solto': [('arco_d', 185, 368, 1), ('miolo_d', 100, 325, -1), ('arco_d', 50, 230, 1), ('arco_e', 190, 395, -1), ('miolo_e', 80, 300, -1), ('miolo_e', 185, 395, 1), ('miolo_d', 100, 325, 1), ('arco_e', 100, 395, -1)],
- 'jato':  [('esquerda', 200, 223, 1), ('gancho', 200, 223, -1), ('longa', 200, 223, 1), ('fina', 200, 223, 1), ('fina', 200, 223, -1), ('longa', 200, 223, -1), ('gancho', 200, 223, 1), ('esquerda', 200, 223, -1)]}
+ 'solto': [('arco_d', 185, 368, 1), ('miolo_d', 100, 325, -1), ('arco_d', 50, 230, 1), ('arco_e', 190, 395, -1), ('miolo_e', 80, 300, -1), ('miolo_e', 185, 395, 1), ('miolo_d', 100, 325, 1), ('arco_e', 100, 395, -1)]}
 FASE = (0, .37, .74, .12, .55, .91, .28, .66); _cur = {}
 def _alisa(A, sg, roda=False):
     d = np.arange(-int(3 * sg), int(3 * sg) + 1); w = np.exp(-.5 * (d / sg) ** 2); w /= w.sum(); n = len(A); i = np.arange(n)[:, None] + d; return np.einsum('j,ijk->ik', w, A[i % n if roda else np.clip(i, 0, n - 1)])
 def _laco(tipo, k):
     """tabela periódica (30 por segundo) do braço k: [ângulo da base, 16 voltas acumuladas]. vidro: o fim se funde no começo; jato: vai e volta (recolhe e solta). Onde a curva pula de um quadro para o outro, o tempo estica: a forma é a do vídeo, sem tranco"""
     if (tipo, k) in _cur: return _cur[tipo, k]
-    if 'arq' not in _cur: _cur['arq'] = json.load(open(os.path.join(globals().get('AQUI') or os.path.dirname(os.path.abspath(__file__)), '..', 'especies3d', 'mocap', 'curvas.json')))['trechos']
+    if 'arq' not in _cur: _cur['arq'] = json.load(open(_arq('curvas.json')))['trechos']
     n, a, b, sg = CAPTA[tipo][k]; d = _cur['arq']['jato' if tipo == 'jato' else 'vidro']['bracos'][n]; A = _alisa(np.concatenate([np.array(d['base'])[a:b, None], np.cumsum(np.array(d['curva'])[a:b], 1)], 1), 2 if tipo == 'jato' else 3.5)
     if tipo == 'jato': i = (len(A) - 1) * (1 - (.5 + .5 * np.cos(np.arange(84) / 84 * 2 * np.pi)) ** 1.5); j = np.minimum(i.astype(int), len(A) - 2); f = (i - j)[:, None]; L = A[j] * (1 - f) + A[j + 1] * f
     else: m = min(60, len(A) // 3); n_ = len(A) - m; w = np.arange(m) / m; w = (w * w * (3 - 2 * w))[:, None]; L = A[:n_].copy(); L[:m] = A[n_:] * (1 - w) + A[:m] * w
     t = np.concatenate([[0], np.cumsum(np.maximum(1, np.abs(np.roll(L, -1, 0) - L).max(1) / .075))]); N = int(round(t[-1])); X = np.linspace(0, t[-1], N, endpoint=False); V = np.concatenate([L, L[:1]]); L = _alisa(np.stack([np.interp(X, t, c) for c in V.T], 1), 2.5, True)
     L[:, 0] = .5 * np.tanh((L[:, 0] - L[:, 0].mean()) / .5); _cur[tipo, k] = L * sg; print('CAPTURA', tipo, k, n, round(N / 30, 1), 's, emenda', round(float(np.abs(L[0] - L[-1]).max()), 3), 'maior passo', round(float(np.abs(np.roll(L, -1, 0) - L).max()), 3), flush=True); return _cur[tipo, k]
-def _le(tipo, k, t, fase, solta=None):
-    """(desvio da base, volta(u)) no tempo t em segundos; solta < 1 segura o começo do braço perto da pose média"""
-    L = _laco(tipo, k); n = len(L); i = (t * 30 + (fase + FASE[k] * (1 if tipo != 'jato' else .12)) * n) % n; j = int(i); f = i - j; p0, p1, p2, p3 = (L[(j + m) % n] for m in (-1, 0, 1, 2)); v = p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
-    if solta is not None: u = (np.arange(16) + .5) / 16; x = np.clip(u / .55, 0, 1); g = solta + (1 - solta) * x * x * (3 - 2 * x); me = L[:, 1:].mean(0); v = np.concatenate([[v[0] * solta], me + (v[1:] - me) * g])
-    X = (np.arange(16) + .5) / 16; return v[0], lambda u: float(np.interp(u, X, v[1:]))
-def _cima(k): v = _laco('solto', k)[:, 16].mean(); return (1 if v >= 0 else -1) * (-.55 if k in (2, 6) else 1)   # solto na água: a ponta enrola para cima, menos em dois braços
-def _esf(az, th): return Vector((math.cos(az) * math.cos(th), math.sin(az) * math.cos(th), math.sin(th)))
-def _dobras(D, h):
-    """direções -> 1ª direção e dobra de cada junta num quadro que acompanha o braço: assim duas poses se misturam sem virar do avesso"""
-    t = D[0]; b = Vector((0, 0, 1)).cross(h); b = (b - t * b.dot(t)).normalized(); n = b.cross(t); K = []
-    for d in D[1:]:
-        r = t.rotation_difference(d); a = r.angle; v = r.axis * a if a > 1e-6 else Vector(); K.append((v.dot(b), v.dot(n))); b = r @ b; t = d; b = (b - t * b.dot(t)).normalized(); n = b.cross(t)
-    return D[0], K
-def _desdobra(t, K, h):
-    b = Vector((0, 0, 1)).cross(h); b = (b - t * b.dot(t)).normalized(); n = b.cross(t); D = [t]
-    for x, y in K:
-        v = b * x + n * y; a = v.length
-        if a > 1e-6: r = Matrix.Rotation(a, 3, v / a); t = (r @ t).normalized(); b = r @ b; b = (b - t * b.dot(t)).normalized(); n = b.cross(t)
-        D.append(t)
-    return D
-def _entre(A, B, w, h):
-    if w <= 0: return A
-    if w >= 1: return B
-    a, Ka = _dobras(A, h); b, Kb = _dobras(B, h); return _desdobra(a.slerp(b, w), [(mix(x[0], y[0], w), mix(x[1], y[1], w)) for x, y in zip(Ka, Kb)], h)
-def _ritmo(z, q):
-    """0 parado .. 1 andando (macio, olhando em volta do quadro); e a força do jato, igual à conta do esp_base"""
-    v = 0
-    for d in range(-24, 25, 6): a, b = z.corpo(max(1, q + d)), z.corpo(max(1, q + d) + 3); v += suave((math.hypot(b[0] - a[0], b[1] - a[1]) / 3 / z.esc + abs(b[2] - a[2]) / 3 * .35) / .0022)
-    a, b = z.corpo(max(1, q - 14)), z.corpo(q + 6); m = Vector((b[0] - a[0], b[1] - a[1])) / 20; return v / 9, s01((m.length / z.esc - .0035) / .009), m
-def _captado(z, k, Q_, h, c):
-    """Q_ = pontos calculados do braço k; devolve os pontos com a captura"""
-    q, alt, e = c['q'], c['alt'], z.esc; L = z.rep[k][2]; n = len(L); T = sum(L); ac = 0; U = []
-    for l in L: U.append((ac + l / 2) / T); ac += l
-    gz = c['gesto'].get(k, 0); gz = s01(gz(q) if callable(gz) else gz); p = c['peso']; p = s01(p(q) if callable(p) else p); anda, J, mv = c['ritmo']
-    if k in z.extra: return Q_   # braço comandado por braco(): fica como está
-    if not z.nada: p *= max(1 - anda, gz)
-    if p < .001: return Q_
-    t = q / FPS * c['vel']; a = math.atan2(h.y, h.x); R0 = Q_[0]; gr_ = z.grosso.get(k, 1) if isinstance(z.grosso, dict) else 1; raio = lambda u: e * (.040 * (1 - u) ** .8 + .003) * mix(gr_, 1, min(1, u * 1.3)); C = []; lc = []
-    for i in range(n): v = Q_[i + 1] - Q_[i]; lc.append(mix(v.length, L[i], p)); C.append(v.normalized() if v.length > 1e-7 else C[-1])
-    chao = not z.nada
-    if z.nada or gz > 0:   # solto: abre, desce e a ponta enrola como no vídeo; outro braço do vídeo, mais fraco, dá o movimento de lado
-        ba, V = _le('solto', k, t, c['fase']); bl, W = _le('solto', (k + 3) % 8, t, c['fase']); cai = -.18 - .30 * ((k * 3 % 8) / 7); lev = .75 * gz if chao else 0; up = _cima(k) if not chao else (1 if _laco('solto', k)[:, 16].mean() >= 0 else -1)
-        D = [_esf(a + .5 * bl + .30 * W(u), mix(-.90 * (1 - gz * chao), cai + lev, suave(u / .22)) + .7 * ba + V(u) * .95 * up) for u in U]
-        if J > 0 and not chao:   # jato: todos escorrem para trás, com o recolher do vídeo por cima
-            ba, V = _le('jato', k, t, c['fase']); bl, W = _le('jato', (k + 3) % 8, t, c['fase']); re = math.atan2(-mv.y, -mv.x); df = (re + .32 * (k - 3.5) / 3.5 - a + math.pi) % (2 * math.pi) - math.pi
-            A = [_esf(a + df * suave((u - .05) / .40) + .35 * (bl + W(u) * .6) * s01(u / .3), mix(-.90, -.06, s01(u / .24)) + .4 * ba + .40 * V(u)) for u in U]; D = _entre(D, A, suave(J), h)
-    if chao:   # deitado: a curva do vídeo vista de cima, colada no terreno
-        ba, V = _le('solto', k, t, c['fase'], .45); F = [_esf(a + ba + V(u) * c['aberto'], 0) for u in U]; D = _entre(F, D, gz, h) if gz > 0 else F
-        deita = [Vector((v.x, v.y, 0)).normalized() if math.hypot(v.x, v.y) > 1e-4 else v for v in C]; D = _entre([w.lerp(v, gz).normalized() for w, v in zip(deita, C)], D, p, h)
-    else: D = _entre(C, D, p, h)
-    P_ = [R0.copy()]; h0 = R0.z - alt(R0.x, R0.y); ac = 0
-    for i in range(n):
-        ac += L[i]; u = ac / T; l = lc[i]; d = D[i]; o = P_[-1]; x = o + d * l; ch = alt(x.x, x.y)
-        if chao:   # altura mandada pelo chão; o gesto solta
-            meu = raio(u) + (h0 - raio(0)) * (1 - suave(u / .30)); dele = Q_[i + 1].z - alt(Q_[i + 1].x, Q_[i + 1].y); dz = mix(ch + mix(dele, meu, p) - o.z, d.z * l, gz)
-        else: dz = d.z * l
-        dz = max(dz, ch + mix(min(raio(u), .9 * max(0, Q_[i + 1].z - alt(Q_[i + 1].x, Q_[i + 1].y))), raio(u), p) - o.z); dz = max(-.96 * l, min(.96 * l, dz)) if chao or dz > d.z * l + 1e-9 else dz
-        hz = Vector((d.x, d.y, 0)); hl = hz.length; P_.append(o + (hz / hl * math.sqrt(max(0, l * l - dz * dz)) if hl > 1e-5 else Vector()) + Vector((0, 0, dz)))
-    return P_
-def capta(z, peso=1., gesto=None, vel=1., fase=0., aberto=.8):
-    """liga a captura no polvo z. peso 0..1 (0 = só calculado); gesto = {braço: 0..1} levanta braços do chão com a curva do vídeo; vel = velocidade do vídeo; fase 0..1 para dois polvos não se mexerem iguais; aberto = quanto da curva vai para o chão"""
-    c = dict(peso=peso, gesto=gesto or {}, vel=vel, fase=fase, aberto=aberto, k=0); z.mocap = c; velha = z.pose
-    def pose(q, alt): c.update(q=q, alt=alt, k=0, ritmo=_ritmo(z, q)); velha(q, alt); assert c['k'] == 8, 'o Octo mudou: molduras tem que ser chamada uma vez por braço'
-    def molduras(p, h): k = c['k']; c['k'] += 1; p[:] = _captado(z, k, p, h, c); return Octo.molduras(p, h)
-    z.pose, z.molduras = pose, molduras; return z
+_UV = (np.arange(16) + .5) / 16
+def _amostra(L, i):
+    n = len(L); i %= n; j = int(i); f = i - j; p0, p1, p2, p3 = (L[(j + m) % n] for m in (-1, 0, 1, 2)); return p1 + .5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0)))
+def _volta(k, t, U): return np.interp(U, _UV, _amostra(_laco('solto', k), t * 30 + FASE[k] * len(_laco('solto', k)))[1:])
+DONO = {'kraken': ('r401', 'r301', 'r201', 'r101', 'l101', 'l201', 'l301', 'l401'), 'rosa': ('Oct_04', 'Oct_05', 'Oct_06', 'Oct_07', 'Oct_08', 'Oct_01', 'Oct_02', 'Oct_03')}   # braço k do Octo -> braço do artista com o azimute mais perto
+def _artista(f, k):
+    """braço do artista normalizado: por quadro, 16 pares (subida, desvio de lado) em radianos, no eixo radial do próprio braço"""
+    if (f, k) in _cur: return _cur[f, k]
+    if f not in _cur: _cur[f] = json.load(open(_arq(f + '.json')))
+    J = _cur[f]['quadros']; nome = next(n for n in J[0] if n.startswith(DONO[f][k])); P = np.array([q[nome] for q in J], float); P -= P[:, :1]; m = P[:, 1:].mean((0, 1)); r = np.array([m[0], m[1], 0]); r /= np.linalg.norm(r); ta = np.array([-r[1], r[0], 0]); s_ = np.linalg.norm(np.diff(P, axis=1), axis=2).mean(0); s_ = np.concatenate([[0], np.cumsum(s_)]); s_ /= s_[-1]
+    X = np.linspace(0, 1, 49); N = np.zeros((len(P), 49, 3)); j = np.clip(np.searchsorted(s_, X, 'right') - 1, 0, len(s_) - 2); h = s_[j + 1] - s_[j]; u = ((X - s_[j]) / h)[None, :, None]; T_ = np.gradient(P, s_, axis=1); h = h[None, :, None]   # Hermite: o braço vira curva lisa
+    N = P[:, j] * (2 * u ** 3 - 3 * u ** 2 + 1) + P[:, j + 1] * (3 * u ** 2 - 2 * u ** 3) + T_[:, j] * h * (u ** 3 - 2 * u ** 2 + u) + T_[:, j + 1] * h * (u ** 3 - u ** 2); D = np.diff(N, axis=1); D /= np.linalg.norm(D, axis=2, keepdims=True) + 1e-9; D = D.reshape(len(P), 16, 3, 3).mean(2); D /= np.linalg.norm(D, axis=2, keepdims=True)
+    el = np.unwrap(np.arctan2(D[..., 2], D @ r), axis=1); el = el - 2 * np.pi * np.round((el[:, :1] + .8) / (2 * np.pi)); la = np.arcsin(np.clip(D @ ta, -1, 1)); A = _alisa(np.concatenate([el, la], 1), 2., True); _cur[f, k] = A; print('ARTISTA', f, k, nome, 'subida', el.mean().round(2), 'mexe', el.std(0).mean().round(2), la.std(0).mean().round(2), flush=True); return A
+def _gesto(f, k, t, U, desvio=False):
+    A = _artista(f, k); v = _amostra(A, t * 24)
+    if desvio:   # só o movimento, sem a pose média; braço preguiçoso do artista ganha mais
+        if (f, k, 'm') not in _cur: m = A.mean(0); _cur[f, k, 'm'] = (m, min(2.2, max(.8, .34 / (A - m).std(0).mean())))
+        m, g = _cur[f, k, 'm']; v = (v - m) * g
+    return np.interp(U, _UV, v[:16]), np.interp(U, _UV, v[16:])
+_AF = np.linspace(0, 2.35, 200); _J0 = np.cos(_AF[:, None] * np.cos(np.pi * (np.arange(60) + .5) / 60)).mean(1)
+def _ls(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+class Viva:
+    """memória do andar de um polvo: fase de cada braço pela distância percorrida, e onde cada ventosa pisa"""
+    def __init__(v, s):
+        r = random.Random('viva' + s.b.arm.name); v.s = s; v.F = [0.]; v.pos = [s.corpo(1)]; v.pe = {}; v.r = r; cur = {r.choice((2, 3)), r.choice((4, 5))}; v.a = [r.uniform(.88, 1.14) for _ in range(8)]; v.of = [(k * 3 % 8) / 8 + r.uniform(-.06, .06) for k in range(8)]; v.ap = [.46 if k in cur else r.uniform(.60, .68) for k in range(8)]; v.cur = cur; v.vel = [r.uniform(.85, 1.2) for _ in range(8)]; v.t0 = r.uniform(0, 30)
+    def fase(v, q):
+        """passos dados até o quadro q; parado quase não corre"""
+        s = v.s; i = int(math.floor(max(q, 1))) - 1
+        while len(v.F) < i + 3:
+            a = v.pos[-1]; b = s.corpo(len(v.pos) + 1); d = min(.03, math.hypot(b[0] - a[0], b[1] - a[1]) / s.esc + .30 * abs(b[2] - a[2])); v.pos.append(b); v.F.append(v.F[-1] + .0011 + d / .46)
+        f = max(q, 1) - 1 - i; return v.F[i] * (1 - f) + v.F[i + 1] * f + min(0, q - 1) * .0011
+    def quando(v, F):
+        if F <= 0: return 1 + F / .0011
+        while v.F[-1] < F and len(v.F) < 12000: v.fase(len(v.F) + 60)
+        i = max(1, min(len(v.F) - 1, int(np.searchsorted(v.F, F)))); return i + (F - v.F[i - 1]) / (v.F[i] - v.F[i - 1])
+    def pisa(v, k, m, alcance):
+        """(ponto da ventosa, rumo do terço final) do apoio m: fixos no mundo enquanto o braço apoia"""
+        if (k, m) in v.pe: return v.pe[k, m]
+        s = v.s; c = v.quando((m + v.ap[k] / 2 - v.of[k]) / v.a[k]); x, y, g = s.corpo(max(1, c)); az = s.rep[k][3]; rr = random.Random(f'{s.b.arm.name}{k}/{m}'); a = az + g + math.pi / 2 + rr.uniform(-.20, .20); P0 = s.rep[k][0][0]; hip = math.hypot(P0.x - s.C.x, P0.y - s.C.y); r = hip + alcance * rr.uniform(.70, .82); v.pe[k, m] = R = (x + r * math.cos(a), y + r * math.sin(a), a, rr.uniform(.45, .95), rr.uniform(0, 40)); return R
+def _prumo(Dv, hl, a, sg, H):
+    """ângulos da parte de cima do braço para ela sair do corpo, fazer barriga de lado e chegar exatamente na ventosa já no rumo do que está deitado"""
+    n = len(hl); s_ = (np.cumsum(hl) - hl / 2) / hl.sum(); d = math.hypot(*Dv); hD = math.atan2(Dv[1], Dv[0]); hD = a + (hD - a + math.pi) % (2 * math.pi) - math.pi; w = _ls((s_ - .5) / .5); co = np.cos(np.pi * s_)
+    f = lambda e, al: (hD + e + sg * al * co) * (1 - w) + H * w
+    r = lambda e, al: (lambda z: np.array([(hl * np.cos(z)).sum() - Dv[0], (hl * np.sin(z)).sum() - Dv[1]]))(f(e, al))
+    e, al = 0., float(np.interp(-d / hl.sum(), -_J0, _AF))
+    for _ in range(7):
+        z = r(e, al); J = np.stack([(r(e + 1e-3, al) - z) / 1e-3, (r(e, al + 1e-3) - z) / 1e-3], 1)
+        if abs(np.linalg.det(J)) < 1e-7: break
+        de, da = np.linalg.solve(J + np.eye(2) * 1e-6, -z); e = max(-1.3, min(1.3, e + max(-.5, min(.5, de)))); al = max(-.2, min(2.35, al + max(-.5, min(.5, da))))
+    return f(e, al)
+def pose_viva(s, q, alt):
+    if getattr(s, 'duro', False): return Octo.pose_dura(s, q, alt)
+    v = s.__dict__.get('_viva') or s.__dict__.setdefault('_viva', Viva(s)); rit = getattr(s, 'ritmo', 1.); sol = getattr(s, 'solto', 1.); e = s.esc; t = q / FPS * rit + v.t0; x, y, g = s.corpo(q); Ph = v.fase(q); tau = 2 * math.pi
+    va = 0
+    for d in range(-24, 25, 6): a, b = s.corpo(max(1, q + d)), s.corpo(max(1, q + d) + 3); va += suave((math.hypot(b[0] - a[0], b[1] - a[1]) / 3 / e + abs(b[2] - a[2]) / 3 * .3) / .0030) / 9
+    a, b = s.corpo(max(1, q - 14)), s.corpo(q + 6); mv = Vector((b[0] - a[0], b[1] - a[1], 0)) / 20; J = s01((mv.length / e - .0035) / .009) if s.nada else 0; cho = not s.nada; V = va if cho else 0; rumo = math.atan2(mv.y, mv.x)
+    # corpo: respira, balança com o passo, inclina; a cabeça chega depois
+    la = (-math.sin(g), math.cos(g)); ba = V * .022 * e * math.sin(tau * Ph * 1.0); x += la[0] * ba; y += la[1] * ba
+    hc = sum(alt(x + .3 * e * math.cos(a), y + .3 * e * math.sin(a)) for a in (0, 1.57, 3.14, 4.71)) / 4; z = hc + s.alto * e * mix(.94, .80, V) * (1 + .05 * math.sin(t * 1.7)) + V * .012 * e * math.sin(tau * Ph * 2 + 1) + s.nada * e + (.03 * e * math.sin(t * 1.3) + .035 * e * J * math.sin(t * 2.4) if s.nada else 0); rz = g + math.pi / 2
+    R_ = Euler((s.tilt + .03 * math.sin(t * 1.1) + V * .05 * math.sin(tau * Ph * 1.0 + .6), .02 * math.sin(t * .8) + V * .07 * math.sin(tau * Ph + 2.1), rz + V * .06 * math.sin(tau * Ph * .5))).to_matrix(); QJ = Matrix.Identity(3)
+    if J > 0: eixo_ = Vector((-mv.y, mv.x, 0)).normalized(); QJ = Matrix.Rotation(1.25 * suave(J), 3, eixo_); R_ = Matrix.Rotation(.55 * suave(J), 3, eixo_) @ R_
+    s.eixo.rotation_euler = R_.to_euler('XYZ', s.eixo.rotation_euler); s.eixo.location = Vector((x, y, z)) - R_ @ s.C; bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); Wi = W.inverted(); D = W @ s.W0.inverted(); bo = s.arm.data.bones; PB = s.arm.pose.bones; yw = R_.to_euler().z if J <= 0 else rz
+    for k, c in enumerate(s.cad):
+        P0, M0, L, az = s.rep[k]; n = len(L); T = sum(L); L_ = np.array(L); U = (np.cumsum(L_) - L_ / 2) / T; R0 = D @ P0[0]; a = az + yw; d = Vector((math.cos(a), math.sin(a), 0)); ex = s.extra.get(k); gr_ = s.grosso.get(k, 1) if isinstance(s.grosso, dict) else 1
+        if ex:
+            pts = ex(q, s, R0, d, T); ac = [0]
+            for i in range(len(pts) - 1): ac.append(ac[-1] + (pts[i + 1] - pts[i]).length)
+            q_ = []; j = 0; pos = 0
+            for l in [0] + L:
+                pos += l
+                while j < len(ac) - 2 and ac[j + 1] < pos: j += 1
+                q_.append(pts[j].lerp(pts[j + 1], (pos - ac[j]) / max(1e-6, ac[j + 1] - ac[j])))
+        else:
+            raio = e * (.040 * (1 - np.cumsum(L_) / T).clip(0) ** .8 + .003) * np.interp(np.cumsum(L_) / T, (0, .8), (gr_, 1)); tk = t * v.vel[k]; Vu = _volta(k, tk, U); sv = 1 if _laco('solto', k)[:, 16].mean() >= 0 else -1
+            onda_ = np.sin(5.4 * U - tk * 1.9 + k * 1.3) * (.05 + .26 * U) * sol; ondb = np.sin(4.3 * U - tk * 1.5 + k * 2.1) * (.04 + .22 * U) * sol; enr = 2.6 * np.maximum(0, U - .55) ** 1.3 * (1 + .35 * math.sin(tk * .7 + k))
+            if cho:
+                ic = int(round(.60 * n)); ell = float(L_[:ic].sum()); fk = Ph * v.a[k] + v.of[k]; m = math.floor(fk); f = fk - m; w = s01((f - v.ap[k]) / (1 - v.ap[k])); A, B = v.pisa(k, m, ell), v.pisa(k, m + 1, ell); ws = suave(w); Fx, Fy = mix(A[0], B[0], ws), mix(A[1], B[1], ws); dF = math.hypot(B[0] - A[0], B[1] - A[1]) / e
+                H = mix(A[2] + sv * A[3] * .7, B[2] + sv * B[3] * .7, ws); vivo = (1 - V) * .9; Vp = _volta(k, mix(A[4], B[4], ws), U) if vivo < 1 else Vu; Vd = Vp + (Vu - Vp) * vivo; sg = -sv
+                dist = np.maximum(0, (U - U[ic - 1]) / (1 - U[ic - 1])); dei = H + .75 * (Vd - np.interp(U[ic - 1], U, Vd)) * (dist > 0) + sv * (.5 * dist + 1.5 * dist ** 2.4) + .12 * ondb * dist * (1 - V)
+                h0 = R0.z - alt(R0.x, R0.y); desce = (h0 - raio[0]) * (1 - np.array([suave(u_ / .36) for u_ in np.cumsum(L_) / T])); Dv = (Fx - R0.x, Fy - R0.y); dd = math.hypot(*Dv); lim = .965 * ell
+                if dd > lim: Dv = (Dv[0] * lim / dd, Dv[1] * lim / dd)
+                # quanto o braço solta: no meio do passo, e de vez em quando por curiosidade
+                G = math.sin(math.pi * w) ** 1.3 * mix(.30, .95, s01(dF / .22)) * (.85 if k not in v.cur else 1); cu = getattr(s, 'curioso', 1.) * (1 - V) * s01(2.2 * math.sin(tau * (tk / 11. + k * .381)) - 1.35) * (.85 if k in v.cur else .42); G = max(G, cu)
+                ke, kl = _gesto('kraken', k, tk, U, True); tras = ((rumo + math.pi - a + math.pi) % tau - math.pi) * V * .35; aL = a + .5 * ((H - a)) * .5 + tras * U + kl * 1.1 * sol + ondb + .35 * (Vu - Vu[0]); eL = np.interp(U, (0, .12, .40, .75, 1), (.30, .62, .20, -.30, -.30)) + ke * .9 * sol + onda_ + sv * .45 * (Vu - Vu[0]) + enr
+                hl = L_[:ic].copy()
+                for vez in range(2):
+                    cima = _prumo(Dv, hl, a, sg, H); AZ = np.concatenate([cima, dei[ic:]]); az_ = AZ + (aL - AZ) * G * _ls(U / .25 + .3); el_ = eL * G; q_ = [R0.copy()]
+                    for i in range(n):
+                        l = L[i]; o = q_[-1]; ca, sa = math.cos(az_[i]), math.sin(az_[i]); ce, se = math.cos(el_[i]), math.sin(el_[i]); ch = alt(o.x + ca * l * ce, o.y + sa * l * ce); dz = mix(ch + raio[i] + desce[i] - o.z, se * l, G); dz = max(-.95 * l, min(.97 * l, max(dz, ch + raio[i] - o.z))); h_ = math.sqrt(l * l - dz * dz) * (1 if ce >= 0 or G < .05 else -1)
+                        q_.append(Vector((o.x + ca * h_, o.y + sa * h_, o.z + dz)))
+                        if i < ic: hl[i] = abs(h_)
+                    if G > .02: break
+            else:   # na água: solto é o kraken com a ponta enrolando; jato é o abrir e fechar do rosa deitado para trás
+                ke, kl = _gesto('kraken', k, tk, U, True); re, rl = _gesto('rosa', k, t * 1.55 + .045 * (k * 3 % 8), U); cai = -.30 - .55 * ((k * 3 % 8) / 7)
+                eS = np.interp(U, (0, .15, .5, 1), (-.35, cai * .6, cai, cai + .25)) + ke * 1.0 * sol + onda_ + (.80 if k not in (2, 6) else -.45) * sv * (Vu - Vu[0]) + .45 * enr; aS = a + kl * 1.1 * sol + ondb + .25 * (Vu - Vu[0]); eR = re * .80 - .28 + .8 * onda_ + .30 * enr; aR = a + rl + .8 * ondb; J_ = suave(J); el_ = eS + (eR - eS) * J_; az_ = aS + (aR - aS) * J_; q_ = [R0.copy()]
+                for i in range(n): o = q_[-1]; p = o + QJ @ (Vector((math.cos(az_[i]) * math.cos(el_[i]), math.sin(az_[i]) * math.cos(el_[i]), math.sin(el_[i]))) * L[i]); p.z = max(p.z, alt(p.x, p.y) + float(raio[i])); q_.append(p)
+        M1 = s.molduras(q_, d); Mp = PB[c[0]].parent.bone.matrix_local.copy()
+        for i, nome in enumerate(c):
+            gr = 1 + (gr_ - 1) * min(1, i / 3) * (1 - i / len(c)) ** .5; A = Matrix.Translation(q_[i]) @ (M1[i] @ M0[i].transposed() * gr).to_4x4() @ Matrix.Translation(-P0[i]); M = Wi @ A @ s.W0 @ bo[nome].matrix_local; r = bo[nome]; PB[nome].matrix_basis = (Mp @ r.parent.matrix_local.inverted() @ r.matrix_local).inverted() @ M; Mp = M
+    k = .5 + .5 * math.sin(t * 2.3)
+    for nome in ('Bone004_02', 'Bone005_03'): PB[nome].scale = (1 + .035 * k,) * 3
+    # cabeça mole: atrasa na curva, fica para trás quando arranca, balança um tempo depois do corpo
+    a, b, c_ = s.corpo(max(1, q - 16)), s.corpo(max(1, q - 8)), s.corpo(max(1, q)); ac = Vector((c_[0] - 2 * b[0] + a[0], c_[1] - 2 * b[1] + a[1], 0)) / (8 * e); ga = max(-.35, min(.35, (a[2] - c_[2]) * .5)); mo = Matrix.Rotation(ga, 3, 'Z') @ Matrix.Rotation(V * .10 * math.sin(tau * Ph - .9), 3, Vector((math.cos(g), math.sin(g), 0))) @ Matrix.Rotation(V * .07 * math.sin(tau * Ph * 2 - .4) + .05 * math.sin(t * 1.1), 3, Vector((-math.sin(g), math.cos(g), 0)))
+    if ac.length > 1e-6: mo = Matrix.Rotation(-min(.25, ac.length * 22), 3, Vector((-ac.y, ac.x, 0)).normalized()) @ mo
+    Mb = (W @ bo['Bone003_01'].matrix_local).to_3x3().normalized(); PB['Bone003_01'].rotation_quaternion = (Mb.inverted() @ mo @ Mb).to_quaternion(); bpy.context.view_layer.update()
+if not hasattr(Octo, 'pose_dura'): Octo.pose_dura = Octo.pose
+Octo.pose = pose_viva

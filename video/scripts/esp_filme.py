@@ -96,6 +96,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
 # ---------- bichos
 exec(compile(open(os.path.join(AQUI, 'esp_pena.py'), encoding='utf-8').read(), 'esp_pena.py', 'exec'))
 exec(compile(open(os.path.join(AQUI, 'esp_polvo_pele.py'), encoding='utf-8').read(), 'esp_polvo_pele.py', 'exec'))
+exec(compile(open(os.path.join(AQUI, 'esp_mocap.py'), encoding='utf-8').read(), 'esp_mocap.py', 'exec'))
 _esp = {}; PASSO = {'caranguejo': .133, 'pinguim': .36}
 def especie(n):
     if n not in _esp:
