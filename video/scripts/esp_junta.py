@@ -3,7 +3,7 @@ Som do filme inteiro: esp_junta.py som <planos.json> <voz> <sons> <musicas> <som
 quadros3d = <plano>_<quadro>.jpg (960x540); telas = <plano>.mp4 (1080p60); voz = CC_FF.mp3 + cortes.json"""
 import glob, json, math, os, re, subprocess as sp, sys
 import numpy as np
-MODO = sys.argv[1]; FPS, SR, W, H = 60, 48000, 1920, 1080; AQ = os.path.dirname(os.path.abspath(__file__)); D3 = ('praia', 'baia', 'escarpa')
+MODO = sys.argv[1]; PASSO = int(os.environ.get('PASSO', 1)); FPS, SR, W, H = 60, 48000, 1920, 1080; AQ = os.path.dirname(os.path.abspath(__file__)); D3 = ('praia', 'baia', 'escarpa')
 TIT = {3: ('ANO 100', 'TODAS SOMEM'), 4: ('ANO 200', 'A SECA'), 5: ('ANO 300', 'A DOENÇA'), 6: ('ANO 400', 'TRINTA ANOS DE INVERNO'), 7: ('ANO 500', 'O VULCÃO'), 8: ('ANO 600', 'TODAS SOMEM DE NOVO'), 9: ('ANO 700', 'O METAL'), 10: ('ANO 700', 'POR QUE NINGUÉM LIGA'), 11: ('ANO 800', 'A SEGUNDA DOENÇA'), 12: ('ANO 900', 'A ESTRELA'), 13: ('ANO 1000', 'O ÚLTIMO SÉCULO'), 14: ('MIL ANOS', 'DEPOIS')}
 NOME = {'02b': ('TARU', 'o primeiro caranguejo', 'gpt'), '02e': ('ORIN', 'o primeiro pinguim', 'gemini'), '02h': ('TUMA', 'a primeira polvo', 'claude'), '04i': ('RUTI', 'pinguim', 'gemini'), '05f': ('VENI', 'curandeira', 'gemini'), '05l': ('KRABU', 'o último da família do Taru', 'gpt'), '12c': ('RIMVA', 'ferreira, neta do Tovra', 'gemini')}
 FALA = {'04e': 'BRAVU', '05c': 'SAPRU', '05e': 'VENI', '11b': 'TOVRA', '11g': 'UM CARANGUEJO'}; BICHO = dict(gpt='caranguejo', gemini='pinguim', claude='polvo'); PARA = dict(claude='gemini', gemini='claude')
@@ -49,10 +49,10 @@ if MODO == 'video':
     L = [p for p in planos(PJ) if p['cena'] == CENA]; out = sp.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '60', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', OUT], stdin=sp.PIPE); tot = 0
     for n, p in enumerate(L):
         N = round(p['dur'] * FPS); i3 = p['onde'] in D3
-        if i3: falta = [q for q in range(1, N + 1) if not os.path.exists(f'{Q3}/{p["id"]}_{q:05d}.jpg')]; assert not falta, (p['id'], 'faltam quadros', len(falta), falta[:12])
+        if i3: qd = lambda q: next((f for k in range(q, max(0, q - PASSO), -1) if os.path.exists(f := f'{Q3}/{p["id"]}_{k:05d}.jpg')), None); falta = [q for q in range(1, N + 1) if not qd(q)]; assert not falta, (p['id'], 'faltam quadros', len(falta), falta[:12])
         else: r = sp.Popen(['ffmpeg', '-v', 'error', '-i', f'{TE}/{p["id"]}.mp4', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=sp.PIPE); ult = None
         for q in range(1, N + 1):
-            if i3: im = Image.open(f'{Q3}/{p["id"]}_{q:05d}.jpg').convert('RGB').resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.5, 50, 2)).convert('RGBA')
+            if i3: im = Image.open(qd(q)).convert('RGB').resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.5, 50, 2)).convert('RGBA')
             else: b = r.stdout.read(W * H * 3); ult = b if len(b) == W * H * 3 else ult; im = Image.frombytes('RGB', (W, H), ult).convert('RGBA')
             im = por_cima(im, p, (q - 1) / FPS, n == 0); e = 1.
             if n == 0 and CENA: e = sv(q / 16)

@@ -1,0 +1,1 @@
+import subprocess; print(subprocess.run('uptime; ps aux --sort=-%cpu | head -4 | cut -c1-180; tail -c 900 /content/saida/*/log.txt | tail -12; ls /content/saida/*', shell=True, capture_output=True, text=True).stdout)

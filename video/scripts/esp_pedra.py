@@ -82,7 +82,7 @@ def assenta(q):
     bpy.context.view_layer.update()
 def trilha(x, y, esc, vel, q0, q, g0, g1, dur, sentido):
     """soma os passos (0,125 do tamanho por ciclo de 1 s) com o rumo mudando aos poucos"""
-    for k in range(q0, max(q0, q)): g = mix(g0, g1, vai(k, q0, q0 + dur)); p = .125 * esc * vel / FPS * sentido; x += p * math.cos(g); y += p * math.sin(g)
+    for k in range(q0, max(q0, int(q))): g = mix(g0, g1, vai(k, q0, q0 + dur)); p = .125 * esc * vel / FPS * sentido; x += p * math.cos(g); y += p * math.sin(g)
     return x, y, mix(g0, g1, vai(q, q0, q0 + dur))
 for o in novos: o.hide_render = True
 # quem ficou para tras: no buraco, de frente para a camera, palido

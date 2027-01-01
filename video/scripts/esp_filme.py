@@ -4,7 +4,8 @@ Cada plano é uma função p_<id>() num arquivo planos3d_*.py desta pasta. Ângu
 Unidades: caranguejo ~0,6 de largura com esc 1 (usar .6 a .95); pinguim ~0,9 de altura com esc 1 (usar 1 a 1.7); polvo ~1 de diâmetro com esc .9. O quadro começa em 1, 60 por segundo; D = duração em quadros."""
 import os, sys, glob
 AQUI = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(AQUI, 'esp_base.py'), encoding='utf-8').read())
-PLANO, D = (_r[1].split(':') + ['600'])[:2] if len(_r) > 1 else ('teste', '600'); D = int(D)
+PLANO, D = (_r[1].split(':') + ['600'])[:2] if len(_r) > 1 else ('teste', '600'); D = int(D); NR = int(_r[1].split(':')[2]) if len(_r) > 1 and _r[1].count(':') > 1 else D   # NR = duração de verdade (voz gravada); D = duração para a qual a cena foi coreografada
+def desenho(q): return q if NR == D else 1 + (q - 1) * (D - 1) / max(1, NR - 1)
 gr = math.radians; GEO = {}; TODO = []; CLIMA = {}; PRESOS = []; alt = lambda x, y: GEO['f'](x, y)
 cada = lambda f: (TODO.append(f), f)[1]   # f(q) é chamada em todo quadro
 _mod = {}

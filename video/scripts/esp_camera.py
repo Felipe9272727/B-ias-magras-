@@ -43,7 +43,7 @@ def _livre(p, al, c, dg):
 def _so_estes():
     """tomadas que os quadros pedidos usam (as outras não precisam ser medidas)"""
     L = []
-    for x in Q.split(','): a, *b = x.split('/')[0].split('-'); L += list(range(int(a), int(b[0]) + 1)) if b else [int(a)]
+    for x in Q.split(','): a, *b = x.split('/')[0].split('-'); L += [desenho(v) for v in (range(int(a), int(b[0]) + 1) if b else [int(a)])]
     O_ = sorted(CENAS, key=lambda c: c['a']); return [c for c in O_ if any(([x for x in O_ if x['a'] <= q] or O_[:1])[-1] is c for q in L)]
 def arma_camera():
     """resolve cada tomada: mede o bicho na pose ao longo dela, escolhe a distância e o lado sem nada na frente"""

@@ -267,7 +267,7 @@ def sol(dir_, forca, cor, ang):
 def ceu_liso(alto, baixo, forca):
     w = bpy.data.worlds.new('ceu'); sc.world = w; w.use_nodes = True; nt = w.node_tree; c = no(nt, 'ShaderNodeTexCoord'); s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(c.outputs['Generated'], s.inputs[0]); m = no(nt, 'ShaderNodeMapRange'); m.inputs['From Max'].default_value = .6; nt.links.new(s.outputs['Z'], m.inputs['Value']); nt.links.new(mistura(nt, m.outputs['Result'], baixo, alto), nt.nodes['Background'].inputs['Color']); nt.nodes['Background'].inputs['Strength'].default_value = forca
 def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
-    r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; c = sc.cycles; c.samples = AM; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = REB; c.diffuse_bounces = c.glossy_bounces = min(2, REB); c.transmission_bounces = min(4, REB); c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
+    r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; c = sc.cycles; c.samples = AM; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; [hasattr(c, k_) and setattr(c, k_, v_) for k_, v_ in (('denoising_use_gpu', bool(os.environ.get('GPU'))), ('denoising_prefilter', 'FAST'), ('denoising_quality', 'BALANCED'))]; c.max_bounces = REB; c.diffuse_bounces = c.glossy_bounces = min(2, REB); c.transmission_bounces = min(4, REB); c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
     if os.environ.get('GPU'):   # placa de vídeo do Colab
         pf = bpy.context.preferences.addons['cycles'].preferences
         for tp in ('OPTIX', 'CUDA'):
@@ -291,7 +291,7 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
         t0 = time.time()
         for a in arms:
             if a.animation_data: a.animation_data.use_nla = True
-        CONGELA[0] = False; sc.frame_set(q); quadro(q)
+        CONGELA[0] = False; d_ = globals().get('desenho', lambda v: v)(q); sc.frame_set(int(d_), subframe=d_ - int(d_)); quadro(d_)
         for a in arms:
             if a.animation_data: a.animation_data.use_nla = False
         CONGELA[0] = True; bpy.context.view_layer.update(); certo.clear(); certo.update({a.name: {b.name: b.matrix.copy() for b in a.pose.bones} for a in arms}); t1 = time.time()
