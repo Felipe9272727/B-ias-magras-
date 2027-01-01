@@ -1,0 +1,26 @@
+name: Especies mocap quadro
+on: {push: {branches: ["especies-mocap-quadro*"]}}
+jobs:
+  quadro:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/especies3d/mocap/"}
+      - run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir -p saida v; python3 - <<'P'
+          import json,subprocess,time
+          F=json.load(open('video/especies3d/mocap/fontes.json')); T=json.load(open('video/especies3d/mocap/trechos.json'))
+          for n,t in T.items():
+              v=t['video']
+              for k in range(3):
+                  if subprocess.run(['curl','-fsSL','-A','Mozilla/5.0','-C','-','-o',f'v/{v}',F[v]['url']]).returncode==0: break
+                  time.sleep(5)
+              subprocess.run(['ffmpeg','-v','error','-y','-ss',str(t['a']),'-t',str(t['b']-t['a']),'-i',f'v/{v}','-vf','fps=30,scale=960:-2','-an','-c:v','libx264','-crf','16',f'saida/{n}.mp4'],check=True)
+              for q in t['quadros']: subprocess.run(['ffmpeg','-v','error','-y','-ss',str(q-t['a']),'-i',f'saida/{n}.mp4','-frames:v','1','-vf','drawgrid=w=80:h=80:t=1:c=yellow@0.35','-q:v','3',f'saida/{n}_{q}.jpg'],check=True)
+              print(n,'ok')
+          P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: quadro, path: saida}
