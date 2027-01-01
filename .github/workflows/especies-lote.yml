@@ -1,0 +1,51 @@
+name: Especies lote
+on:
+  push:
+    branches: ["especies-lote*"]
+# video/especies3d/lote.txt: uma linha por plano: <plano> <quadros ou faixa> <amostras> [duracao]
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: |
+          python3 - <<'E' >> $GITHUB_OUTPUT
+          import json
+          L = [l.split() for l in open('video/especies3d/lote.txt') if l.strip() and l[0] != '#']
+          print('m=' + json.dumps([dict(p=l[0], q=l[1], am=l[2], d=l[3] if len(l) > 3 else '600') for l in L]))
+          E
+  fotos:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; curl -fsSL --retry 5 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: ph-filme-1}
+      - run: |
+          mkdir -p ~/ph saida; python3 video/scripts/esp_baixa.py ~/ph $(grep -m1 '^# MATERIAL:' video/scripts/esp_filme.py | cut -d: -f2-) > /dev/null; cp video/especies3d/*.glb ~/ph/
+          ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_filme.py -- ~/ph $PWD/saida ${{ matrix.x.q }} ${{ matrix.x.am }} ${{ matrix.x.p }}:${{ matrix.x.d }} > log.txt 2>&1; c=$?; grep -v "^Fra\|^Saved\|^$\|^Time" log.txt | tail -25 > saida/${{ matrix.x.p }}.txt; cat saida/*.txt; cd saida; for f in 0*.jpg; do mv $f ${{ matrix.x.p }}_$f; done; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "f-${{ matrix.x.p }}", path: saida, retention-days: 5}
+  junta:
+    needs: fotos
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: pronto, merge-multiple: true}
+      - uses: actions/upload-artifact@v4
+        with: {name: pronto, path: pronto, retention-days: 7}
