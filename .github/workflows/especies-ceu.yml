@@ -1,0 +1,16 @@
+name: Especies ceu
+on:
+  push:
+    branches: ["especies-ceu"]
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-montserrat ffmpeg python3-numpy python3-pil > /dev/null; mkdir -p f saida
+          curl -fsSL --retry 4 -o "f/CormorantGaramond-Italic.ttf" "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf" || sudo apt-get install -y -qq fonts-cormorantgaramond texlive-fonts-extra
+          ls -la f; time python3 video/scripts/esp_ceu.py saida f; cd saida; i=0; for x in tres pensa recado frase_2 frase_4.9 frase_9; do i=$((i+1)); cp $x.jpg /tmp/s_$i.jpg; done; ffmpeg -v error -y -i /tmp/s_%d.jpg -vf "scale=960:-1,tile=1x6" -frames:v 1 folha.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ceu, path: saida, retention-days: 7}
