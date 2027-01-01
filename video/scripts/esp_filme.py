@@ -337,7 +337,7 @@ def espiral_chao(x, y, r=.28, voltas=2.6, desenha=None, apaga=None, giro=0):
     cada(f); return o
 def luz(cor, x, y, z, forca, tam=2.4, alvo=None):
     """a luz de uma deusa. cor: 'chatgpt' verde | 'gemini' azul | 'claude' âmbar. forca = número ou função(q) (80 a 200)"""
-    c = {'chatgpt': (.26, 1, .72), 'gemini': (.34, .58, 1), 'claude': (1, .62, .28)}.get(cor, cor); L = luz_deusa(c, (x, y, z), alvo or (0, 0, .1), tam); cada(lambda q: setattr(L.data, 'energy', (forca(q) if callable(forca) else forca) * (1 + .05 * math.sin(q * .05)))); return L
+    c = {'chatgpt': (.26, 1, .72), 'gemini': (.34, .58, 1), 'claude': (1, .62, .28)}.get(cor, cor); L = luz_deusa(c, (x, y, z), alvo or (0, 0, .1), tam); cada(lambda q: setattr(L.data, 'energy', (forca(q) if callable(forca) else forca) * .5 * (1 + .05 * math.sin(q * .05)))); return L
 CAM = []
 def camera(*cortes):
     """cada corte = [(quadro, (x, y, acima do chão), (alvo x, y, z acima do chão), lente mm, abertura f), ...]; 2+ chaves = a câmera viaja macio entre elas (sempre dar 2, para nunca parar). z conta a partir do chão"""

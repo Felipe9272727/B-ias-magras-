@@ -1,0 +1,45 @@
+name: Especies render
+on:
+  push:
+    branches: ["especies-render*"]
+# video/especies3d/render.txt: uma linha por pedaço: <plano> <primeiro> <ultimo> <duracao> [passo]. Até 250 linhas por vez.
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}", am: "${{ steps.a.outputs.am }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: |
+          python3 - <<'E' >> $GITHUB_OUTPUT
+          import json
+          L = [l.split() for l in open('video/especies3d/render.txt') if l.strip() and l[0] != '#']
+          assert len(L) <= 250, len(L)
+          print('m=' + json.dumps([dict(p=l[0], q=f'{l[1]}-{l[2]}' + (f'/{l[4]}' if len(l) > 4 else ''), a=l[1], d=l[3]) for l in L]))
+          E
+  quadros:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/\n/video/especies3d/*.glb"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 -o b.txz $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz && tar xJf b.txz -C ~/blender --strip-components=1 && break; done; rm -f b.txz; test -x ~/blender/blender
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: ph-filme-1}
+      - run: |
+          c=0; mkdir -p ~/ph saida; python3 video/scripts/esp_baixa.py ~/ph $(grep -m1 '^# MATERIAL:' video/scripts/esp_filme.py | cut -d: -f2-) > /dev/null; cp video/especies3d/*.glb ~/ph/
+          ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_filme.py -- ~/ph $PWD/saida ${{ matrix.x.q }} 8 ${{ matrix.x.p }}:${{ matrix.x.d }} > log.txt 2>&1 || c=$?
+          grep -v "^Fra\|^Saved\|^$\|^Time" log.txt | tail -25; cd saida; for f in 0*.jpg; do [ -f $f ] && mv $f ${{ matrix.x.p }}_$f; done; ls | wc -l; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "r-${{ matrix.x.p }}-${{ matrix.x.a }}", path: saida, retention-days: 20}

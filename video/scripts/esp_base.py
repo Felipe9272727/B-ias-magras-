@@ -52,6 +52,7 @@ lado = lambda L: max(max(o.dimensions) for o in L)
 def poe(o, p, tam, giro=0, afunda=.0, achata=1, alt=None, inclina=0):
     e = tam / max(o.dimensions); c = o.copy(); c.parent = None; sc.collection.objects.link(c); c.rotation_mode = 'XYZ'; c.rotation_euler = (o.rotation_euler if o.rotation_mode == 'XYZ' else o.rotation_quaternion.to_euler()); c.rotation_euler.z += giro; c.rotation_euler.x += inclina; c.scale = (e, e, e * achata); c.hide_render = False; c.location = (0, 0, 0); bpy.context.view_layer.update()
     B = [c.matrix_world @ Vector(q) for q in c.bound_box]; lo = Vector([min(q[i] for q in B) for i in range(3)]); hi = Vector([max(q[i] for q in B) for i in range(3)]); c.location = (p[0] - (lo.x + hi.x) / 2, p[1] - (lo.y + hi.y) / 2, (alt(*p) if alt else (p[2] if len(p) > 2 else 0)) - lo.z - afunda * (hi.z - lo.z)); return c
+CONGELA = [False]   # True enquanto o render roda: ninguém mexe na pose
 class Especie:
     def __init__(s, glb, frente):
         a0 = set(bpy.data.objects); c0 = set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=f'{P}/{glb}.glb'); n = [o for o in bpy.data.objects if o not in a0]; s.arm = next(o for o in n if o.type == 'ARMATURE'); s.mal = [o for o in n if o.type == 'MESH' and o.find_armature() == s.arm]; s.ac = {a.name.split('_')[0].split('.')[0].lower(): a for a in bpy.data.actions if a not in c0}; s.frente = frente; print('ESPECIE', glb, {k: tuple(a.frame_range) for k, a in s.ac.items()}, flush=True)
@@ -177,7 +178,7 @@ class Octo:
                 a = c.data.attributes.new('repouso', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(c.data.vertices) * 3, np.float32); c.data.vertices.foreach_get('co', co); B_ = np.array(b.base or Matrix(), np.float32); co = (co.reshape(-1, 3) @ B_[:3, :3].T + B_[:3, 3]).astype(np.float32).ravel(); a.data.foreach_set('vector', co)
                 for i, mt in enumerate(c.data.materials):
                     mt = mt.copy(); c.data.materials[i] = mt; nt = mt.node_tree; bs = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'); at = no(nt, 'ShaderNodeAttribute', attribute_name='repouso')
-                    if palido: nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', ruido(nt, 6 * (b.base.to_scale().x if b.base else 1), 5, .25, .6, 'Object'), palido), bs.inputs['Base Color'].links[0].from_socket, (.72, .62, .50)), bs.inputs['Base Color'])
+                    if palido: nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', ruido(nt, 6 * (b.base.to_scale().x if b.base else 1), 5, .25, .6, 'Object'), palido * .74), bs.inputs['Base Color'].links[0].from_socket, mistura(nt, ruido(nt, 17 * (b.base.to_scale().x if b.base else 1), 7, .36, .64, 'Object'), (.30, .205, .145), (.60, .48, .365))), bs.inputs['Base Color'])
                     if anel:
                         d = no(nt, 'ShaderNodeVectorMath', operation='DISTANCE'); d.inputs[1].default_value = (.092, 0, .672); nt.links.new(at.outputs['Vector'], d.inputs[0]); r = no(nt, 'ShaderNodeTexNoise'); r.inputs['Scale'].default_value = 60; nt.links.new(at.outputs['Vector'], r.inputs['Vector']); x = conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', conta(nt, 'ADD', d.outputs['Value'], conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', r.outputs['Fac'], .5), .012)), .050)); m = no(nt, 'ShaderNodeMapRange'); m.inputs['From Min'].default_value = .012; m.inputs['From Max'].default_value = .008; nt.links.new(x, m.inputs['Value']); f = m.outputs['Result']; nt.links.new(mistura(nt, f, bs.inputs['Base Color'].links[0].from_socket, (.85, .50, .06)), bs.inputs['Base Color']); nt.links.new(mistura(nt, f, bs.inputs['Emission Color'].links[0].from_socket if bs.inputs['Emission Color'].links else (0, 0, 0), (.32, .17, .015)), bs.inputs['Emission Color'])
         s.eixo.rotation_euler = (0, 0, 0); s.eixo.location = (0, 0, 0); bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); s.W0 = W; s.cad = []; bo = s.arm.data.bones; s.raiz = W @ bo['_rootJoint'].children[0].children[0].head_local if False else None
@@ -267,4 +268,20 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
     r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; c = sc.cycles; c.samples = AM; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = REB; c.diffuse_bounces = c.glossy_bounces = min(2, REB); c.transmission_bounces = min(4, REB); c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = look; sc.view_settings.exposure = expo; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95; L = []
     for x in Q.split(','): x, *pa = x.split('/'); a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1, int(pa[0]) if pa else 1) if b else [int(a)]
-    for q in L: sc.frame_set(q); quadro(q); r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)
+    arms = [z.arm for z in Bicho.todos + Octo.todos]; pior = [0, '']; certo = {}
+    def confere(cena, dg=None):   # o render avalia o quadro de novo: a pose dele tem que ser a mesma que foi calculada
+        if not CONGELA[0] or dg is None: return
+        for a in arms:
+            e = a.evaluated_get(dg)
+            for n, m in certo.get(a.name, {}).items():
+                v = max(abs(x - y) for l, k in zip(e.pose.bones[n].matrix, m) for x, y in zip(l, k)); v > pior[0] and pior.__setitem__(slice(None), [v, f'{a.name}/{n}'])
+    bpy.app.handlers.frame_change_post.append(confere)
+    for q in L:
+        for a in arms:
+            if a.animation_data: a.animation_data.use_nla = True
+        CONGELA[0] = False; sc.frame_set(q); quadro(q)
+        for a in arms:
+            if a.animation_data: a.animation_data.use_nla = False
+        CONGELA[0] = True; bpy.context.view_layer.update(); certo.clear(); certo.update({a.name: {b.name: b.matrix.copy() for b in a.pose.bones} for a in arms})
+        r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)
+    print('POSE NO RENDER: maior diferença', round(pior[0], 5), pior[1], flush=True); assert pior[0] < .02, 'a pose do render não é a calculada'

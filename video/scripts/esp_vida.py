@@ -76,6 +76,7 @@ def vida_polvo(o, q):
     _gira(o, 'Bone003_01', (1, 0, 0), (3.5 * ondas(t * .6, o.fas) - 9 * su) * k); _gira(o, 'Bone003_01', (0, 1, 0), 3.0 * ondas(t * .5, o.fas + 3) * k)
 def _zera(*_):
     """antes de cada quadro: osso volta ao neutro, senão o que a camada soma iria acumulando nos canais que a ação não anima"""
+    if CONGELA[0]: return   # o render dispara este aviso de novo; a pose já está pronta
     for z in Bicho.todos + Octo.todos:
         for b in z.arm.pose.bones: b.matrix_basis.identity()
 def prepara_vida():
