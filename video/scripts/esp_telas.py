@@ -66,7 +66,7 @@ def ficar_sumir(t, m, T):
         camada(im, f, ap(t, .1 + i * T * .42))
     return im
 def tres(t, m, T):   # nomes dos povos, depois as quatro barras, depois acendem duas
-    im, d = tela(); tn = [m[1] + 2.6, m[1] + 4.4, m[1] + 6.0]; tb = m[2] + .3; tl = m[2] + (T - m[2]) * .40; p0 = G[0]['povo']
+    im, d = tela(); tn = [m[0] + 2.6, m[0] + 4.4, m[0] + 6.0]; tb = m[1] + .3; tl = m[1] + (T - m[1]) * .40; p0 = G[0]['povo']
     for i, z in enumerate(ORD):
         x = 80 + i * 600
         def f(d, c, i=i, z=z, x=x):
@@ -229,8 +229,8 @@ def abre_risco(t, m, T): im = C.ceu(t, []); risco(45)(im, t, [0, T], T); return 
 TELA = {
  '00b': frase(1, None, 'gpt'), '00d': frase(None, 1, 'gpt', fixa='Protejam os doentes sem compartilhar utensílios nem abandonar seus cuidados.'), '00e': retrato(uma('gpt', lambda t, m, T: sv(t / .7))),
  '01b': mapa(0, tn=lambda m: .4), '01c4': ficar_sumir, '01d': retrato(todas(lambda z, t, m, T: .9), extra=regra_extra),
- '02a': retrato(uma('gpt'), extra=lambda im, t, m, T: bicho(im, 'gpt', 300, 960, 800, TXT)), '02c': retrato(duas('gpt', 'gemini'), ((1, 'pensa', 'gemini', None),), extra=lambda im, t, m, T: t < m[1] and sorteio(im, t, m, T)), '02e': retrato(uma('claude'), extra=lambda im, t, m, T: bicho(im, 'claude', 300, 960, 800, TXT)),
- '02h': tres, '02i': frase(1, None, 'gemini'),
+ '02a': retrato(uma('gpt'), extra=lambda im, t, m, T: bicho(im, 'gpt', 300, 960, 800, TXT)), '02d': retrato(duas('gpt', 'gemini'), ((1, 'pensa', 'gemini', None),), extra=lambda im, t, m, T: t < m[1] and sorteio(im, t, m, T)), '02g': retrato(uma('claude'), extra=lambda im, t, m, T: bicho(im, 'claude', 300, 960, 800, TXT)),
+ '02j': tres, '02k': frase(1, None, 'gemini'),
  '03a': retrato(todas(lambda z, t, m, T: 1 - ap(t, m[0] + F0(m, T) * .72 + {'gpt': 0, 'gemini': .25, 'claude': .5}[z], .6) if z != 'claude' or t < m[1] - .2 else ap(t, m[1] - .2, .4) * (1 - ap(t, T - .5, .5))), nomes=True), '03b': corpo,
  '03f': frase(1, 3, 'gpt', abre=lambda t, m, T: abre_risco(t, m, T)), '03h': mapa(1, tn=lambda m: .5), '03i': retrato(duas('claude', 'gemini'), ((1, 'recado', 'claude', 'gemini'),)),
  '04a': retrato(duas('claude', 'gemini', lambda t, m, T: 1 - .75 * ap(t, m[0] + 1.2, 1.5), lambda t, m, T: 1 - ap(t, m[0] + 1.6, 1.5)), ((1, 'pensa', 'claude', None),), extra=risco(45, 57)), '04d': ficar, '04h': frase(None, 0, 'gemini', fixa='Aprendam com cada erro e ensinem os filhos.'), '04j': degraus,

@@ -1,0 +1,2907 @@
+[
+{
+"id": "00a",
+"onde": "praia",
+"cena": 0,
+"desc": "* o doente no buraco estica a pinça e não alcança; a família larga a concha na pedra e sai de costas",
+"falas": [
+[
+"T",
+"",
+"Praia seca. Um caranguejo pequeno, sozinho num buraco. Ao longe, a família larga uma concha de comida em cima de uma pedra.",
+0,
+0
+],
+[
+"N",
+"",
+"Esse caranguejo tá doente. E a família dele deixa a comida numa pedra... e vai embora sem olhar.",
+0,
+6.194
+]
+],
+"dur": 6.644
+},
+{
+"id": "00b",
+"onde": "frase",
+"cena": 0,
+"desc": "a frase ensinada, sobre a pedra desfocada",
+"falas": [
+[
+"N",
+"",
+"Eles acham que tão obedecendo à deusa deles. Olha o que ela tinha ensinado:",
+0,
+4.839
+],
+[
+"E",
+"gpt",
+"Protejam os doentes sem compartilhar utensílios nem abandonar seus cuidados.",
+5.289,
+10.192
+]
+],
+"dur": 10.642
+},
+{
+"id": "00c",
+"onde": "praia",
+"cena": 0,
+"desc": "a concha de comida na pedra, a pinça doente ao fundo",
+"falas": [
+[
+"N",
+"",
+"Era pra separar as conchas, e continuar cuidando de quem tava doente.",
+0,
+4.452
+]
+],
+"dur": 4.902
+},
+{
+"id": "00d",
+"onde": "frase",
+"cena": 0,
+"desc": "cem anos passam; o fim da frase vira areia",
+"falas": [
+[
+"N",
+"",
+"Aí ela sumiu por cem anos. E os caranguejos passaram a repetir assim:",
+0,
+4.452
+],
+[
+"T",
+"",
+"Na frase escrita, a parte \"nem abandonar seus cuidados\" se apaga como areia ao vento.",
+4.902,
+4.902
+],
+[
+"V",
+"gpt",
+"Isolem os doentes e nunca mais os toquem.",
+4.902,
+7.547
+]
+],
+"dur": 7.997
+},
+{
+"id": "00e",
+"onde": "retrato",
+"cena": 0,
+"desc": "o halo verde: a deusa é o ChatGPT",
+"falas": [
+[
+"N",
+"",
+"Essa deusa é o ChatGPT.",
+0,
+1.484
+]
+],
+"dur": 3.5
+},
+{
+"id": "01a",
+"onde": "escarpa",
+"cena": 1,
+"desc": "três luzes sobre a costa, um bicho de cada",
+"falas": [
+[
+"N",
+"",
+"Eu transformei o ChatGPT, o Gemini e o Claude em deusas. Cada uma escolheu um bicho, e teve mil anos pra espalhar ele por esse mapa.",
+0,
+8.516
+]
+],
+"dur": 8.966
+},
+{
+"id": "01b",
+"onde": "mapa",
+"cena": 1,
+"desc": "o mapa nasce região por região até 35",
+"falas": [
+[
+"T",
+"",
+"MAPA: relevo real visto de cima, 35 regiões: mar, praia, floresta, campo, deserto, gelo, montanha.",
+0,
+0
+],
+[
+"N",
+"",
+"São trinta e cinco regiões. Quem tiver mais no ano mil, ganha.",
+0,
+4.0
+]
+],
+"dur": 4.45
+},
+{
+"id": "01c1",
+"onde": "praia",
+"cena": 1,
+"desc": "a costa com sol; a luz verde pousa no caranguejo",
+"falas": [
+[
+"N",
+"",
+"São dez rodadas de cem anos. Em cada uma, acontece a mesma coisa pras três: fartura, seca, doença, vulcão. E cada deusa escolhe: ou fica, e cuida de perto... ou some até o próximo século. Se ela some, o povo ocupa terra vazia mais rápido. Só que continua repetindo o que ela ensinou, do jeito que entendeu.",
+0,
+19.742
+]
+],
+"dur": 5.048
+},
+{
+"id": "01c2",
+"onde": "baia",
+"cena": 1,
+"desc": "seca: a poça racha; a luz âmbar vai embora",
+"falas": [
+[
+"N",
+"",
+"São dez rodadas de cem anos. Em cada uma, acontece a mesma coisa pras três: fartura, seca, doença, vulcão. E cada deusa escolhe: ou fica, e cuida de perto... ou some até o próximo século. Se ela some, o povo ocupa terra vazia mais rápido. Só que continua repetindo o que ela ensinou, do jeito que entendeu.",
+-5.048,
+14.694
+]
+],
+"dur": 5.048
+},
+{
+"id": "01c3",
+"onde": "escarpa",
+"cena": 1,
+"desc": "inverno: a luz azul some, o bando se espalha",
+"falas": [
+[
+"N",
+"",
+"São dez rodadas de cem anos. Em cada uma, acontece a mesma coisa pras três: fartura, seca, doença, vulcão. E cada deusa escolhe: ou fica, e cuida de perto... ou some até o próximo século. Se ela some, o povo ocupa terra vazia mais rápido. Só que continua repetindo o que ela ensinou, do jeito que entendeu.",
+-10.096,
+9.646
+]
+],
+"dur": 5.048
+},
+{
+"id": "01c4",
+"onde": "painel",
+"cena": 1,
+"desc": "FICAR x SUMIR: o que cada um dá e cobra",
+"falas": [
+[
+"N",
+"",
+"São dez rodadas de cem anos. Em cada uma, acontece a mesma coisa pras três: fartura, seca, doença, vulcão. E cada deusa escolhe: ou fica, e cuida de perto... ou some até o próximo século. Se ela some, o povo ocupa terra vazia mais rápido. Só que continua repetindo o que ela ensinou, do jeito que entendeu.",
+-15.144,
+4.598
+]
+],
+"dur": 5.048
+},
+{
+"id": "01d",
+"onde": "retrato",
+"cena": 1,
+"desc": "três deusas, o programa, o DeepSeek; título",
+"falas": [
+[
+"N",
+"",
+"As três decidem tudo sozinhas. O programa faz as contas. E uma quarta iá, o DeepSeek, conta a vida dos bichos, sem saber quem é a deusa de quem. Eu não meto a mão.",
+0,
+10.516
+],
+[
+"T",
+"",
+"Título: DEUSAS POR 1.000 ANOS",
+10.966,
+10.966
+]
+],
+"dur": 10.966
+},
+{
+"id": "02a",
+"onde": "retrato",
+"cena": 2,
+"desc": "trinta bichos na lista; o ChatGPT escolhe",
+"falas": [
+[
+"N",
+"",
+"Eram trinta bichos na lista. O ChatGPT quis o caranguejo.",
+0,
+3.677
+],
+[
+"M",
+"gpt",
+"Quero criar uma civilização de engenheiros das marés.",
+4.127,
+7.547
+]
+],
+"dur": 7.997
+},
+{
+"id": "02b",
+"onde": "praia",
+"cena": 2,
+"desc": "Taru: a espiral em close, a pinça, as pernas, entra na água",
+"falas": [
+[
+"N",
+"",
+"Faz sentido. O caranguejo já nada, já anda, já respira fora da água, já tem mão, e tem muito filhote. Esse aqui é o Taru, o primeiro deles. Guarda essa espiral dourada na pinça.",
+0,
+11.419
+]
+],
+"dur": 11.869
+},
+{
+"id": "02d",
+"onde": "retrato",
+"cena": 2,
+"desc": "duas deusas, um caranguejo: sorteio",
+"falas": [
+[
+"N",
+"",
+"O Gemini também queria o caranguejo. Perdeu no sorteio e ficou com o pinguim.",
+0,
+4.968
+],
+[
+"P",
+"gemini",
+"Queria o caranguejo, mas saí no lucro: já dominamos mar, terra e gelo.",
+5.418,
+9.934
+]
+],
+"dur": 10.384
+},
+{
+"id": "02e",
+"onde": "escarpa",
+"cena": 2,
+"desc": "Orin no meio do bando, a faixa pega luz",
+"falas": [
+[
+"N",
+"",
+"O pinguim não voa, não tem mão e quase não tem filhote. Mas é, de longe, o mais unido dos três. O primeiro é o Orin, da faixa dourada no peito.",
+0,
+9.226
+]
+],
+"dur": 9.676
+},
+{
+"id": "02g",
+"onde": "retrato",
+"cena": 2,
+"desc": "o Claude escolhe o polvo",
+"falas": [
+[
+"N",
+"",
+"E o Claude escolheu um bicho que nem sai da água. O polvo.",
+0,
+3.742
+],
+[
+"F",
+"claude",
+"Polvo vive pouco e morre sozinho. O meu vai ter escola.",
+4.192,
+7.74
+]
+],
+"dur": 8.19
+},
+{
+"id": "02h",
+"onde": "baia",
+"cena": 2,
+"desc": "Tuma sozinha no fundo; outro polvo chega e ela vai embora",
+"falas": [
+[
+"N",
+"",
+"Dos três, é o mais inteligente. E o mais desunido: um polvo mal aguenta olhar pra cara do outro. A primeira é a Tuma, com um anel dourado em volta do olho.",
+0,
+10.0
+]
+],
+"dur": 10.45
+},
+{
+"id": "02i",
+"onde": "praia",
+"cena": 2,
+"desc": "as três marcas em close, uma apaga",
+"falas": [
+[
+"T",
+"",
+"PAINEL: OCTARI. força 2, inteligência 6, união 1, fertilidade 3.",
+0,
+0
+],
+[
+"N",
+"",
+"Essas marcas passam de pai pra filho. E uma das três famílias não chega até o fim.",
+0,
+5.29
+]
+],
+"dur": 5.74
+},
+{
+"id": "02j",
+"onde": "painel",
+"cena": 2,
+"desc": "os três lado a lado: nomes, quatro barras, acendem duas",
+"falas": [
+[
+"N",
+"",
+"As deusas também deram nome pros povos. Os caranguejos são os Krávi. Os pinguins, os Nivai. Os polvos, os Octari. Eu vou chamar de caranguejo, pinguim e polvo mesmo.",
+0,
+10.645
+],
+[
+"T",
+"",
+"Os três painéis lado a lado. Acendem a INTELIGÊNCIA do polvo e a UNIÃO do pinguim. Regra de tela: toda vez que uma deusa disser o nome de um povo, a silhueta do bicho aparece ao lado.",
+11.095,
+11.095
+],
+[
+"N",
+"",
+"Cada povo tem quatro barras, de zero a dez: força, inteligência, união e fertilidade. Repara em duas: inteligência e união. Uma delas vai decidir esse jogo. E tem um detalhe: o que a deusa ensina também mexe nessas barras, mesmo quando ela não tá olhando.",
+11.095,
+27.547
+]
+],
+"dur": 27.997
+},
+{
+"id": "02k",
+"onde": "frase",
+"cena": 2,
+"desc": "a frase de caneca sobre o bando",
+"falas": [
+[
+"N",
+"",
+"Olha o primeiro ensinamento dos pinguins:",
+0,
+2.645
+],
+[
+"E",
+"gemini",
+"Unidos no bando, protejam os filhotes e partilhem comida e calor.",
+3.095,
+7.289
+]
+],
+"dur": 7.739
+},
+{
+"id": "02l",
+"onde": "escarpa",
+"cena": 2,
+"desc": "o bando fechado no vento, o filhote no meio",
+"falas": [
+[
+"N",
+"",
+"Parece frase de caneca. Essa caneca vai voltar.",
+0,
+3.032
+]
+],
+"dur": 3.5
+},
+{
+"id": "03a",
+"onde": "retrato",
+"cena": 3,
+"desc": "as três luzes se apagam; a fala do Claude",
+"falas": [
+[
+"N",
+"",
+"Primeiro século. Sobra comida, o mundo tá vazio... e as três fazem a mesma coisa. Somem.",
+0,
+5.677
+],
+[
+"F",
+"claude",
+"Vou deixar meus polvos sozinhos por cem anos. O que pode dar errado?",
+6.127,
+10.515
+]
+],
+"dur": 10.965
+},
+{
+"id": "03b",
+"onde": "painel",
+"cena": 3,
+"desc": "quatro bolinhas: a primeira acende; o corpo decide onde mora",
+"falas": [
+[
+"N",
+"",
+"Só que, antes de ir, cada uma muda o corpo do bicho. Dá pra fazer isso só quatro vezes em mil anos. E é o corpo que decide onde ele consegue morar.",
+0,
+9.484
+],
+[
+"T",
+"",
+"Transformação em plano fechado: corpo antigo, a parte que muda, o corpo novo em uso. Uma bolinha acende em cada painel: 1 de 4.",
+9.934,
+9.934
+]
+],
+"dur": 9.934
+},
+{
+"id": "03c",
+"onde": "baia",
+"cena": 3,
+"desc": "o manto úmido pulsa fora da água, os braços cedem",
+"falas": [
+[
+"N",
+"",
+"O polvo ganha uma pele que guarda água e bolsas que respiram ar. Já aguenta fora do mar. Andar é que ainda não dá.",
+0,
+7.355
+]
+],
+"dur": 7.805
+},
+{
+"id": "03d",
+"onde": "praia",
+"cena": 3,
+"desc": "a casca clara vira ao sol",
+"falas": [
+[
+"N",
+"",
+"O caranguejo ganha uma carapaça clara, que devolve o calor do sol. Tá de olho no deserto.",
+0,
+5.742
+]
+],
+"dur": 6.192
+},
+{
+"id": "03e",
+"onde": "escarpa",
+"cena": 3,
+"desc": "* o primeiro voo",
+"falas": [
+[
+"N",
+"",
+"E o pinguim ganha asa comprida. Pinguim voando.",
+0,
+3.032
+]
+],
+"dur": 3.5
+},
+{
+"id": "03f",
+"onde": "frase",
+"cena": 3,
+"desc": "risco 45%; a frase ensinada e a torta, o trecho mudado aceso",
+"falas": [
+[
+"N",
+"",
+"Só que sumir tem preço. Quase metade das vezes, o povo entorta uma frase. O programa sorteia o azar, e o DeepSeek escreve o estrago. E quem rodou primeiro foi o ChatGPT. Ele ensinou assim:",
+0,
+12.129
+],
+[
+"T",
+"",
+"Risco de entortar: 45%",
+12.579,
+12.579
+],
+[
+"E",
+"gpt",
+"Cada comunidade próspera deve ajudar outras a nascer e prosperar.",
+12.579,
+16.773
+],
+[
+"N",
+"",
+"Os caranguejos entenderam assim:",
+17.223,
+19.287
+],
+[
+"V",
+"gpt",
+"Cada comunidade próspera deve ajudar outras a nascer, mesmo sem sobrar.",
+19.737,
+24.318
+]
+],
+"dur": 24.768
+},
+{
+"id": "03g",
+"onde": "praia",
+"cena": 3,
+"desc": "a concha de reserva se esvazia, a fila sai para o seco",
+"falas": [
+[
+"N",
+"",
+"Mesmo sem sobrar. Aí eles gastam a própria reserva pra fundar comunidade em terra seca demais pra cavar.",
+0,
+6.71
+]
+],
+"dur": 7.16
+},
+{
+"id": "03h",
+"onde": "mapa",
+"cena": 3,
+"desc": "caranguejo 5; a força cai de 3 para 2",
+"falas": [
+[
+"N",
+"",
+"E o pior é que, no mapa, funciona: o caranguejo fecha o século na frente, com cinco regiões. Os outros têm quatro. Só que toda frase torta também derruba uma barra. Dessa vez foi a força, de três pra dois.",
+0,
+13.226
+],
+[
+"T",
+"",
+"Força do caranguejo: 3 vira 2.",
+13.676,
+13.676
+]
+],
+"dur": 13.676
+},
+{
+"id": "03i",
+"onde": "retrato",
+"cena": 3,
+"desc": "o recado do Claude",
+"falas": [
+[
+"N",
+"",
+"Enquanto isso, por baixo dos panos, o Claude manda um recado pro Gemini.",
+0,
+4.645
+],
+[
+"C",
+"claude",
+"Gemini, o gelo é seu e o mar do oeste é meu. Combinado?",
+5.095,
+8.644
+],
+[
+"N",
+"",
+"Bonito. Essa amizade ainda vai sair cara.",
+9.094,
+11.739
+]
+],
+"dur": 12.189
+},
+{
+"id": "04a",
+"onde": "retrato",
+"cena": 4,
+"desc": "a água recua; risco 45 para 57; o medo do Claude",
+"falas": [
+[
+"N",
+"",
+"Vem a seca. E o Claude e o Gemini somem de novo. Só que dois séculos seguidos longe é pior: o risco de uma frase entortar pula de quarenta e cinco pra cinquenta e sete por cento.",
+0,
+11.484
+],
+[
+"T",
+"",
+"Risco de entortar: 45% vira 57%",
+11.934,
+11.934
+],
+[
+"P",
+"claude",
+"Vou sumir cem anos justo na seca, com medo do que farão com a palavra dividir.",
+11.934,
+16.966
+]
+],
+"dur": 17.416
+},
+{
+"id": "04b",
+"onde": "baia",
+"cena": 4,
+"desc": "quatro braços viram perna, de poça em poça; 4 para 8 regiões",
+"falas": [
+[
+"N",
+"",
+"Dessa vez, o polvo dá sorte.",
+0,
+1.806
+],
+[
+"F",
+"claude",
+"Meus polvos cansaram de esperar a maré: agora eles vão andar.",
+2.256,
+6.192
+],
+[
+"N",
+"",
+"Quatro braços engrossam e viram perna. Eles cavam uma poça, descansam, cavam outra... e, no meio de uma seca, o polvo dobra de território. De quatro regiões pra oito.",
+6.642,
+17.352
+]
+],
+"dur": 17.802
+},
+{
+"id": "04c",
+"onde": "praia",
+"cena": 4,
+"desc": "terra rachada, a luz verde fica",
+"falas": [
+[
+"N",
+"",
+"Já os caranguejos continuam dividindo o que não têm. E o ChatGPT é a primeira deusa a ficar.",
+0,
+5.935
+]
+],
+"dur": 6.385
+},
+{
+"id": "04d",
+"onde": "painel",
+"cena": 4,
+"desc": "o que é ficar: conserta, sobe, conversa",
+"falas": [
+[
+"N",
+"",
+"Ficar é assim: o povo cresce menos. Em troca, a deusa conserta uma frase torta, sobe um ponto na barra que quiser, e conversa com um deles, olho no olho. Ela conserta a frase da divisão. E quem vem falar é o Bravu, da família do Taru.",
+0,
+15.097
+]
+],
+"dur": 15.547
+},
+{
+"id": "04e",
+"onde": "praia",
+"cena": 4,
+"desc": "Bravu no buraco seco, a luz verde na casca",
+"falas": [
+[
+"B",
+"gpt",
+"Se divido, todos passam fome. Se guardo, alguns morrem. Como escolho quem come?",
+0,
+5.097
+],
+[
+"A",
+"gpt",
+"Bravu, alimente primeiro quem não sobreviverá até amanhã. Mande os mais fortes pescar e buscar água. Eu vou cavar com você.",
+5.547,
+13.482
+]
+],
+"dur": 13.932
+},
+{
+"id": "04f",
+"onde": "praia",
+"cena": 4,
+"desc": "orvalho nas conchas; a asa abre embaixo da casca",
+"falas": [
+[
+"N",
+"",
+"Eles cavam cisterna, juntam orvalho em concha. E o ChatGPT gasta a segunda mudança de corpo: asa. Dobrável, guardada embaixo da casca. Agora tem caranguejo voando também.",
+0,
+10.968
+]
+],
+"dur": 11.418
+},
+{
+"id": "04g",
+"onde": "escarpa",
+"cena": 4,
+"desc": "a garra fecha na neve e segura o graveto",
+"falas": [
+[
+"N",
+"",
+"E o azar cai no pinguim. O corpo até melhora: ele ganha uma garra na ponta da asa, e já segura pedra e graveto. O problema é a lei. A deusa tinha mandado aprender com cada erro e ensinar os filhos. Cem anos depois, virou isso:",
+0,
+14.581
+]
+],
+"dur": 15.031
+},
+{
+"id": "04h",
+"onde": "frase",
+"cena": 4,
+"desc": "a lei torta do pouso",
+"falas": [
+[
+"V",
+"gemini",
+"Ninguém pousa onde outro pousou; cada pico é um erro só para quem o fez.",
+0,
+4.645
+]
+],
+"dur": 5.095
+},
+{
+"id": "04i",
+"onde": "escarpa",
+"cena": 4,
+"desc": "Ruti paira sobre os ovos e não desce",
+"falas": [
+[
+"N",
+"",
+"O bicho mais unido do mundo ficou com medo de pousar perto do irmão. Uma pinguim chamada Ruti perdeu os ovos porque não podia descer no ninho do próprio bando.",
+0,
+10.258
+]
+],
+"dur": 10.708
+},
+{
+"id": "04j",
+"onde": "painel",
+"cena": 4,
+"desc": "os quatro degraus; dois sobem, um fica",
+"falas": [
+[
+"N",
+"",
+"Todo povo começa como bando. Juntando inteligência, união e terra, vira tribo, depois cidade, depois império. Quanto mais organizado, mais rápido ocupa terra vazia.",
+0,
+10.581
+],
+[
+"N",
+"",
+"O polvo e o caranguejo já são tribo, com oito regiões cada. O pinguim, com seis, travou no bando. E vem aí o pior século de todos pra ter medo da própria família.",
+11.031,
+21.482
+]
+],
+"dur": 21.932
+},
+{
+"id": "05a",
+"onde": "baia",
+"cena": 5,
+"desc": "a mesma água ligando as poças, turva",
+"falas": [
+[
+"N",
+"",
+"Vem uma doença. E o Claude lembra do que ensinou.",
+0,
+3.161
+],
+[
+"F",
+"claude",
+"Ensinei meu povo a dividir a mesma água, e a doença adorou a ideia. Este século eu fico com eles.",
+3.611,
+9.869
+]
+],
+"dur": 10.319
+},
+{
+"id": "05b",
+"onde": "retrato",
+"cena": 5,
+"desc": "o medo do Claude",
+"falas": [
+[
+"N",
+"",
+"E olha o medo que fez ele ficar:",
+0,
+2.065
+],
+[
+"P",
+"claude",
+"Se eu pular agora, separar doente vira lei de abandonar doente.",
+2.515,
+6.579
+],
+[
+"N",
+"",
+"Vai acontecer igualzinho. Só que com outro povo.",
+7.029,
+10.126
+]
+],
+"dur": 10.576
+},
+{
+"id": "05c",
+"onde": "baia",
+"cena": 5,
+"desc": "Sapru e a luz âmbar",
+"falas": [
+[
+"N",
+"",
+"Um polvo, o Sapru, vem falar com ele.",
+0,
+2.387
+],
+[
+"B",
+"claude",
+"Os doentes pedem água da poça comum. Se eu negar, eles brigam. Se eu ceder, todos bebem o mal.",
+2.837,
+8.902
+],
+[
+"A",
+"claude",
+"Não negue nem ceda: leve água limpa até a poça deles, numa concha só deles.",
+9.352,
+14.19
+]
+],
+"dur": 14.64
+},
+{
+"id": "05d",
+"onde": "baia",
+"cena": 5,
+"desc": "uma concha marcada por doente",
+"falas": [
+[
+"N",
+"",
+"Cada doente ganha uma concha marcada. E o Sapru vai anotando numa casca o que cura.",
+0,
+5.355
+]
+],
+"dur": 5.805
+},
+{
+"id": "05e",
+"onde": "escarpa",
+"cena": 5,
+"desc": "Veni diante da rocha dos doentes",
+"falas": [
+[
+"N",
+"",
+"O Gemini também fica, e conserta a lei do pouso. Só que agora uma curandeira, a Veni, precisa separar os doentes sem largar ninguém.",
+0,
+8.516
+],
+[
+"A",
+"gemini",
+"Afastar para curar não é erro nem abandono, Veni. Leve água, comida e canto à rocha.",
+8.966,
+14.385
+]
+],
+"dur": 14.835
+},
+{
+"id": "05f",
+"onde": "escarpa",
+"cena": 5,
+"desc": "Veni canta; os curados voltam; a pena oca no calor",
+"falas": [
+[
+"N",
+"",
+"E a Veni canta na rocha todo dia, até os curados voltarem. O Gemini ainda muda o corpo do bando: pena oca, que ventila no calor. Pinguim de deserto.",
+0,
+9.548
+]
+],
+"dur": 9.998
+},
+{
+"id": "05g",
+"onde": "baia",
+"cena": 5,
+"desc": "a carga de peixe e remédio largada na praia, um sai, o outro chega",
+"falas": [
+[
+"N",
+"",
+"Aí, no meio da epidemia, os dois povos fazem negócio.",
+0,
+3.419
+],
+[
+"C",
+"claude",
+"Troque peixe e remédio, mas deixe a carga na praia antes de encostar.",
+3.869,
+8.321
+]
+],
+"dur": 8.771
+},
+{
+"id": "05h",
+"onde": "mapa",
+"cena": 5,
+"desc": "as duas setas; inteligência no máximo; comércio único",
+"falas": [
+[
+"N",
+"",
+"Comércio só acontece se as duas deusas quiserem, e sobe a inteligência dos dois. A do polvo bate no máximo: dez. Foi o primeiro comércio do mundo. E o último.",
+0,
+10.194
+],
+[
+"T",
+"",
+"Duas setas entre polvo e pinguim no MAPA. Inteligência do polvo: 10.",
+10.644,
+10.644
+]
+],
+"dur": 10.644
+},
+{
+"id": "05i",
+"onde": "praia",
+"cena": 5,
+"desc": "a luz verde se apaga; o corpo contra o frio",
+"falas": [
+[
+"N",
+"",
+"Lembra do caranguejo doente lá do começo? Foi agora. Na seca, o ChatGPT ficou. Na doença, ele resolveu sumir.",
+0,
+7.032
+],
+[
+"P",
+"gpt",
+"Nossa fertilidade favorece a expansão rápida.",
+7.482,
+10.385
+],
+[
+"N",
+"",
+"Ele até deixou um corpo novo. Contra o frio. No século da doença.",
+10.835,
+15.029
+]
+],
+"dur": 15.479
+},
+{
+"id": "05j",
+"onde": "praia",
+"cena": 5,
+"desc": "a pedra da abertura, inteira",
+"falas": [
+[
+"T",
+"",
+"Volta a cena da abertura, agora mais longa: a concha na pedra, o buraco, ninguém.",
+0,
+0
+],
+[
+"N",
+"",
+"Mesma doença, mesmo século. Um povo levou água, o outro levou canto... e o do ChatGPT levou a comida até a pedra.",
+0,
+7.29
+]
+],
+"dur": 7.74
+},
+{
+"id": "05k",
+"onde": "painel",
+"cena": 5,
+"desc": "inteligência cai; tribo vira bando",
+"falas": [
+[
+"N",
+"",
+"No mapa, o caranguejo ainda ganha uma região. Por dentro, essa frase custou inteligência, e ele volta de tribo pra bando.",
+0,
+7.806
+]
+],
+"dur": 8.256
+},
+{
+"id": "05l",
+"onde": "praia",
+"cena": 5,
+"desc": "Krabu vai embora sozinho; a espiral se apaga",
+"falas": [
+[
+"N",
+"",
+"E é nesse século que acaba a família do Taru. O último, o Krabu, saiu pra fundar uma comunidade longe. Depois dele, nunca mais nasce ninguém com a espiral na pinça.",
+0,
+10.581
+],
+[
+"T",
+"",
+"A espiral dourada se apaga na pinça. Dois segundos de silêncio.",
+11.031,
+11.031
+]
+],
+"dur": 11.031
+},
+{
+"id": "05m",
+"onde": "mapa",
+"cena": 5,
+"desc": "placar do ano 300",
+"falas": [
+[
+"N",
+"",
+"Quem passa na frente é o polvo: dez regiões, contra nove dos outros dois. Não dura um inverno.",
+0,
+6.065
+],
+[
+"T",
+"",
+"Selos: caranguejo cai de TRIBO para BANDO; pinguim sobe para TRIBO. MAPA e placar: caranguejo 9 · pinguim 9 · polvo 10 · livres 7",
+6.515,
+6.515
+]
+],
+"dur": 6.515
+},
+{
+"id": "06a",
+"onde": "baia",
+"cena": 6,
+"desc": "neve fechando a enseada, polvos em volta do fogo",
+"falas": [
+[
+"N",
+"",
+"Depois da doença, trinta anos de inverno. E só sobram sete regiões vazias no mundo.",
+0,
+5.355
+],
+[
+"N",
+"",
+"O Claude e o ChatGPT ficam, cada um segurando o seu povo.",
+5.805,
+9.482
+],
+[
+"F",
+"claude",
+"Os Octari vão atravessar juntos, no fundo do mar e em volta do fogo. Ninguém fica de fora.",
+9.932,
+15.739
+]
+],
+"dur": 16.189
+},
+{
+"id": "06b",
+"onde": "praia",
+"cena": 6,
+"desc": "a concha chega na pinça do doente",
+"falas": [
+[
+"N",
+"",
+"O ChatGPT conserta a lei da pedra, e os caranguejos voltam a cuidar dos doentes.",
+0,
+5.161
+]
+],
+"dur": 5.611
+},
+{
+"id": "06c",
+"onde": "escarpa",
+"cena": 6,
+"desc": "a luz azul se apaga; o bando parado na neve",
+"falas": [
+[
+"N",
+"",
+"E o Gemini? Pro pinguim dele, isso é verão. Ele some.",
+0,
+3.419
+]
+],
+"dur": 3.869
+},
+{
+"id": "06d",
+"onde": "retrato",
+"cena": 6,
+"desc": "o pensamento de um lado, o recado do outro",
+"falas": [
+[
+"P",
+"gemini",
+"O inverno é meu aliado. avanço nos campos e converto o povo de ChatGPT.",
+0,
+4.581
+],
+[
+"N",
+"",
+"E no privado, com o Claude, ele vira outra pessoa:",
+5.031,
+8.256
+],
+[
+"C",
+"gemini",
+"Neste inverno duro, mantenhamos paz nas fronteiras.",
+8.706,
+11.997
+],
+[
+"N",
+"",
+"Paz com um vizinho, bote no outro. Diplomacia.",
+12.447,
+15.415
+]
+],
+"dur": 15.865
+},
+{
+"id": "06e",
+"onde": "praia",
+"cena": 6,
+"desc": "* pinguins pousam na nevasca, baixam a cabeça, abrem a asa; o primeiro caranguejo entra",
+"falas": [
+[
+"N",
+"",
+"Três pinguins pousam no meio dos caranguejos congelados. Ensinam a secar peixe. Abrem a asa. E os caranguejos entram embaixo. Só uns velhos rasgam as conchas de orvalho e vão embora.",
+0,
+11.742
+]
+],
+"dur": 12.192
+},
+{
+"id": "06f",
+"onde": "mapa",
+"cena": 6,
+"desc": "a região muda de cor; o que é converter",
+"falas": [
+[
+"T",
+"",
+"MAPA: uma região muda direto da cor do caranguejo para a cor do pinguim. Primeira conversão do jogo.",
+0,
+0
+],
+[
+"N",
+"",
+"Isso é converter: convencer a região vizinha a trocar de deusa. O caranguejo continua caranguejo, só que agora essa terra conta pro Gemini. Os dois lados comparam união e inteligência, e cada um rola um dado. Quem tenta e ganha, leva a região. Quem tenta e perde, volta pra casa. Sem briga.",
+0,
+18.71
+]
+],
+"dur": 19.16
+},
+{
+"id": "06g",
+"onde": "mapa",
+"cena": 6,
+"desc": "9 + 4 + 1 = 14; a última região vazia: 35 de 35",
+"falas": [
+[
+"N",
+"",
+"O pinguim pula de nove regiões pra catorze: quatro tavam vazias, e uma tinha dono. É o maior salto do jogo, e o Gemini assume a ponta.",
+0,
+8.645
+],
+[
+"N",
+"",
+"As três vagas que sobram ficam com o polvo e o caranguejo. E aí acontece o que muda o jogo inteiro: acabou a terra vazia.",
+9.095,
+16.902
+],
+[
+"T",
+"",
+"A última região livre do MAPA se pinta. Letras grandes: 35 de 35. Placar: caranguejo 9 · pinguim 14 · polvo 12 · livres 0",
+17.352,
+17.352
+]
+],
+"dur": 17.352
+},
+{
+"id": "07a",
+"onde": "escarpa",
+"cena": 7,
+"desc": "o clarão atrás do bando",
+"falas": [
+[
+"N",
+"",
+"A montanha explode. Bem no quintal de quem acabou de passar na frente.",
+0,
+4.516
+]
+],
+"dur": 4.966
+},
+{
+"id": "07b",
+"onde": "mapa",
+"cena": 7,
+"desc": "a lava apaga quatro regiões",
+"falas": [
+[
+"N",
+"",
+"A lava esvazia quatro regiões: três do pinguim, uma do caranguejo. Num mapa lotado, quatro vagas.",
+0,
+6.258
+],
+[
+"T",
+"",
+"MAPA: quatro regiões se apagam.",
+6.708,
+6.708
+]
+],
+"dur": 6.708
+},
+{
+"id": "07c",
+"onde": "painel",
+"cena": 7,
+"desc": "a fila: 8, 11, 12 e quatro vagas",
+"falas": [
+[
+"N",
+"",
+"E tem fila: quem tem menos terra ocupa primeiro, e pega o que conseguir. O caranguejo ficou com oito. O pinguim caiu pra onze. E o polvo, que não perdeu nada, agora é o maior, com doze.",
+0,
+11.935
+],
+[
+"T",
+"",
+"FILA: caranguejo 8 · pinguim 11 · polvo 12",
+12.385,
+12.385
+]
+],
+"dur": 12.385
+},
+{
+"id": "07d",
+"onde": "baia",
+"cena": 7,
+"desc": "o polvo gordo diante do chão ocupado",
+"falas": [
+[
+"N",
+"",
+"O Claude some justo pra correr atrás dessas vagas, e deixa até uma camada de gordura no polvo, contra o frio. Só que ele é o último da fila. Quando chega a vez dele, acabou o chão. Sobrou a gordura.",
+0,
+12.774
+]
+],
+"dur": 13.224
+},
+{
+"id": "07e",
+"onde": "retrato",
+"cena": 7,
+"desc": "o plano do ChatGPT",
+"falas": [
+[
+"N",
+"",
+"Já o ChatGPT fica, sobe a união do povo... e quer mais do que terra vazia.",
+0,
+4.774
+],
+[
+"P",
+"gpt",
+"A crise oferece oportunidade de conquistar comunidades Nivai pela integração voluntária.",
+5.224,
+10.902
+],
+[
+"N",
+"",
+"Nivai são os pinguins. Traduzindo: a casa do vizinho pegou fogo, vou oferecer a minha.",
+11.352,
+16.9
+]
+],
+"dur": 17.35
+},
+{
+"id": "07f",
+"onde": "escarpa",
+"cena": 7,
+"desc": "espirais na cinza; o bando volta ao peixe",
+"falas": [
+[
+"N",
+"",
+"Os caranguejos chegam e desenham espirais na areia. A marca do Taru, que já não nasce em pinça nenhuma. Explicam tudo. Os pinguins escutam em silêncio... e voltam pro peixe.",
+0,
+11.161
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 1",
+11.611,
+11.611
+]
+],
+"dur": 11.611
+},
+{
+"id": "07g",
+"onde": "mapa",
+"cena": 7,
+"desc": "as quatro vagas ficam verdes; 12, 12, 11",
+"falas": [
+[
+"N",
+"",
+"Converter não deu. Mas na terra queimada ele era o primeiro da fila, e pegou as quatro vagas: a dele de volta, e as três que eram do pinguim.",
+0,
+9.097
+],
+[
+"N",
+"",
+"Metade do jogo. Caranguejo doze, polvo doze. E o pinguim, que tava ganhando, agora é o último, com onze.",
+9.547,
+16.256
+]
+],
+"dur": 16.706
+},
+{
+"id": "07h",
+"onde": "escarpa",
+"cena": 7,
+"desc": "o bando menor e mais junto; união 10",
+"falas": [
+[
+"N",
+"",
+"Só que olha a união do pinguim. Ele perdeu terra, perdeu a ponta... e a barra bateu no máximo. Dez de dez.",
+0,
+6.839
+],
+[
+"T",
+"",
+"União do pinguim: 10. MAPA e placar: caranguejo 12 · pinguim 11 · polvo 12 · livres 0",
+7.289,
+7.289
+]
+],
+"dur": 7.289
+},
+{
+"id": "08a",
+"onde": "praia",
+"cena": 8,
+"desc": "toca de menos, filhote demais",
+"falas": [
+[
+"N",
+"",
+"Até aqui, ter muito filhote ajudava a pegar terra vazia. Agora não tem terra vazia, nem vulcão pra abrir vaga. Pra um crescer, outro tem que perder.",
+0,
+9.548
+]
+],
+"dur": 9.998
+},
+{
+"id": "08b",
+"onde": "retrato",
+"cena": 8,
+"desc": "as três somem; a fala do Claude",
+"falas": [
+[
+"N",
+"",
+"E as três somem de novo.",
+0,
+1.548
+],
+[
+"F",
+"claude",
+"Os Octari vão sair ensinando, sem levantar um braço. E olha que são oito.",
+1.998,
+6.708
+],
+[
+"N",
+"",
+"Só que o empurrão de sumir é pra ocupar terra vazia, e isso acabou. Já o risco de entortar continua inteiro.",
+7.158,
+14.126
+]
+],
+"dur": 14.576
+},
+{
+"id": "08c",
+"onde": "frase",
+"cena": 8,
+"desc": "duas palavras a mais",
+"falas": [
+[
+"N",
+"",
+"O Claude tinha ensinado que, quando a toca enchesse, era pra sair em grupo e ensinar quem encontrasse no caminho. O povo acrescentou duas palavras:",
+0,
+9.484
+],
+[
+"V",
+"claude",
+"Quando a toca encher, parta em grupo e ensine quem encontrar no caminho, sem parar.",
+9.934,
+15.289
+]
+],
+"dur": 15.739
+},
+{
+"id": "08d",
+"onde": "baia",
+"cena": 8,
+"desc": "a fila de polvos some no seco",
+"falas": [
+[
+"N",
+"",
+"Sem parar. Os grupos vão ensinando, vão andando... e se perdem no seco. Duas palavras a mais, e o projeto de educação virou expedição sem volta.",
+0,
+9.29
+]
+],
+"dur": 9.74
+},
+{
+"id": "08e",
+"onde": "baia",
+"cena": 8,
+"desc": "a pele clara ao sol, o deserto ocupado",
+"falas": [
+[
+"N",
+"",
+"E lá se foi a última mudança do polvo: uma pele clara, pra aguentar deserto. Agora ele tem o polvo de deserto. Falta o deserto.",
+0,
+8.194
+]
+],
+"dur": 8.644
+},
+{
+"id": "08f",
+"onde": "frase",
+"cena": 8,
+"desc": "a frase velha voltou",
+"falas": [
+[
+"N",
+"",
+"E lembra da frase torta do primeiro século, a de ajudar mesmo sem sobrar? O ChatGPT consertou lá na seca. Quatrocentos anos depois, olha ela aqui:",
+0,
+9.419
+],
+[
+"V",
+"gpt",
+"Cada comunidade próspera deve ajudar outras a nascer e prosperar, mesmo sem sobra.",
+9.869,
+15.16
+],
+[
+"N",
+"",
+"Consertar não é vacina. Sumiu de novo, o risco volta.",
+15.61,
+19.029
+]
+],
+"dur": 19.479
+},
+{
+"id": "08g",
+"onde": "escarpa",
+"cena": 8,
+"desc": "a garra trava na rocha; os terraços",
+"falas": [
+[
+"N",
+"",
+"O pinguim também gasta a última mudança: perna forte e garra curva. Agora ele escala paredão carregando pedra, e constrói terraço bem na fronteira do caranguejo.",
+0,
+10.387
+]
+],
+"dur": 10.837
+},
+{
+"id": "08h",
+"onde": "retrato",
+"cena": 8,
+"desc": "o plano do Gemini",
+"falas": [
+[
+"P",
+"gemini",
+"O mapa lotou e separo as duas. Acalmo Claude a oeste enquanto uso união máxima e expansão rápida para converter as montanhas de ChatGPT.",
+0,
+8.774
+]
+],
+"dur": 9.224
+},
+{
+"id": "08i",
+"onde": "baia",
+"cena": 8,
+"desc": "poças na areia; os pinguins agradecem e saem",
+"falas": [
+[
+"N",
+"",
+"Pela primeira vez, os três tentam converter no mesmo século. O polvo pinta poças na areia e explica como se planta na cinza. Os pinguins agradecem, dividem o peixe... e voltam pra casa.",
+0,
+11.935
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 2",
+12.385,
+12.385
+]
+],
+"dur": 12.385
+},
+{
+"id": "08j",
+"onde": "escarpa",
+"cena": 8,
+"desc": "a concha de orvalho estendida para ninguém",
+"falas": [
+[
+"N",
+"",
+"O caranguejo estende uma concha de orvalho. Os pinguins sobem o paredão sem responder. Ele fica com a concha na mão.",
+0,
+7.484
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 3",
+7.934,
+7.934
+]
+],
+"dur": 7.934
+},
+{
+"id": "08k",
+"onde": "escarpa",
+"cena": 8,
+"desc": "três tocas recebem a faixa",
+"falas": [
+[
+"N",
+"",
+"Aí o pinguim chama os caranguejos pro terraço e mostra o peixe seco. Três tocas aceitam, botam a faixa no peito, e a região vai junto.",
+0,
+8.645
+]
+],
+"dur": 9.095
+},
+{
+"id": "08l",
+"onde": "mapa",
+"cena": 8,
+"desc": "placar do ano 600",
+"falas": [
+[
+"N",
+"",
+"Polvo e pinguim empatados na ponta, doze a doze, num mapa lotado. E o próximo século traz lâmina.",
+0,
+6.258
+],
+[
+"T",
+"",
+"MAPA e placar: caranguejo 11 · pinguim 12 · polvo 12 · livres 0",
+6.708,
+6.708
+]
+],
+"dur": 6.708
+},
+{
+"id": "09a",
+"onde": "praia",
+"cena": 9,
+"desc": "o metal brilha no barranco; a pinça corta",
+"falas": [
+[
+"N",
+"",
+"Aparece um metal que corta tudo. Eu coloquei ele no jogo esperando guerra. Dava pra fazer guerra desde o começo: atacou, ganhou, tomou a região. Só que, pra isso, o povo precisa de força. E olha a força deles.",
+0,
+13.484
+]
+],
+"dur": 13.934
+},
+{
+"id": "09b",
+"onde": "painel",
+"cena": 9,
+"desc": "só a força acesa: 2, 3, 2",
+"falas": [
+[
+"T",
+"",
+"Os três painéis, só a força acesa: caranguejo 2 · pinguim 3 · polvo 2.",
+0,
+0
+],
+[
+"N",
+"",
+"Caranguejo dois, pinguim três, polvo dois. Setecentos anos, e só o Gemini treinou. Um ponto.",
+0,
+5.935
+]
+],
+"dur": 6.385
+},
+{
+"id": "09c",
+"onde": "baia",
+"cena": 9,
+"desc": "a enxada abre a horta",
+"falas": [
+[
+"N",
+"",
+"O Claude fica e conserta o \"sem parar\". Ganha um metal que corta tudo, e abre uma horta.",
+0,
+5.677
+],
+[
+"E",
+"claude",
+"Use o metal para cavar, plantar e proteger; nunca para tomar a toca alheia.",
+6.127,
+10.966
+]
+],
+"dur": 11.416
+},
+{
+"id": "09d",
+"onde": "escarpa",
+"cena": 9,
+"desc": "conchas gravadas e a volta com todas",
+"falas": [
+[
+"N",
+"",
+"O ChatGPT abre oficina com vaga de aprendiz. Os caranguejos levam conchas gravadas pros pinguins... e voltam com todas elas.",
+0,
+8.0
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 4",
+8.45,
+8.45
+]
+],
+"dur": 8.45
+},
+{
+"id": "09e",
+"onde": "escarpa",
+"cena": 9,
+"desc": "* a garra na neve vira a garra no martelo; a porta da forja fecha",
+"falas": [
+[
+"N",
+"",
+"E lembra da garra que o pinguim ganhou lá na seca? Quinhentos anos depois, ela segura um martelo. E nem lá é só abraço: uma família escondeu lâmina só pra ela, e o bando fechou a porta da forja.",
+0,
+12.516
+],
+[
+"T",
+"",
+"Corte: a garra do ano 200 segurando neve, a mesma garra do ano 700 batendo o ferro.",
+12.966,
+12.966
+]
+],
+"dur": 12.966
+},
+{
+"id": "09f",
+"onde": "retrato",
+"cena": 9,
+"desc": "o recado e o pensamento, ao mesmo tempo",
+"falas": [
+[
+"P",
+"gemini",
+"Com mapa cheio e força baixa, evito guerra.",
+0,
+2.774
+],
+[
+"N",
+"",
+"Aí o Claude procura o antigo parceiro, o do único comércio do mundo.",
+3.224,
+7.611
+],
+[
+"C",
+"claude",
+"Proponho comércio neste século: meus Octari ensinam a trabalhar o metal, seus Nivai trazem pedra e peixe. Fronteira em paz.",
+8.061,
+15.997
+],
+[
+"N",
+"",
+"Nessa mesma hora, dentro da cabeça do Gemini:",
+16.447,
+19.35
+],
+[
+"P",
+"gemini",
+"Usar nossa união máxima para converter as praias dos Octari.",
+19.8,
+23.671
+]
+],
+"dur": 24.121
+},
+{
+"id": "09g",
+"onde": "baia",
+"cena": 9,
+"desc": "a pinguim da enxada na beira das poças",
+"falas": [
+[
+"N",
+"",
+"Uma pinguim chega na beira das poças com uma enxada de lâmina nova. Esquenta o metal, cava um canteiro. Uma família de polvos olha, monta uma forja igual... e troca de deusa.",
+0,
+11.226
+]
+],
+"dur": 11.676
+},
+{
+"id": "09h",
+"onde": "mapa",
+"cena": 9,
+"desc": "uma praia fica azul; 13 e 11",
+"falas": [
+[
+"N",
+"",
+"Lembra daquela amizade? O Claude foi propor comércio, e perdeu uma praia pro Gemini.",
+0,
+5.419
+],
+[
+"N",
+"",
+"Polvo e pinguim viram cidade no mesmo século. Só que o pinguim sai com treze regiões, e o polvo com onze. Um gênio perdendo praia pra uma enxada. Aí eu parei tudo pra olhar essa conta.",
+5.869,
+17.74
+],
+[
+"T",
+"",
+"Selos: CIDADE no polvo e no pinguim. MAPA e placar: caranguejo 11 · pinguim 13 · polvo 11 · livres 0",
+18.19,
+18.19
+]
+],
+"dur": 18.19
+},
+{
+"id": "10a",
+"onde": "placar",
+"cena": 10,
+"desc": "3 de 3 contra 0 de 4",
+"falas": [
+[
+"N",
+"",
+"Até aqui, o pinguim tentou converter três vezes, e levou três regiões. Os outros tentaram quatro, em cima dele. Nenhuma. E olha que um deles é o bicho mais inteligente do mapa.",
+0,
+11.355
+],
+[
+"T",
+"",
+"Polvo de um lado, pinguim do outro. Cada barra vira um peso numa balança: união inteira, inteligência cortada ao meio, um dado em cada lado.",
+11.805,
+11.805
+]
+],
+"dur": 11.805
+},
+{
+"id": "10b",
+"onde": "balanca",
+"cena": 10,
+"desc": "união inteira, inteligência pela metade, um dado de cada lado",
+"falas": [
+[
+"N",
+"",
+"A conta é essa: cada povo soma a união inteira com metade da inteligência. Aí cada lado rola um dado de seis. Quem quer converter tem que passar do outro. Empatou, não leva.",
+0,
+11.161
+],
+[
+"N",
+"",
+"Então os dez de inteligência do polvo valem cinco. Os dez de união do pinguim valem dez. O polvo tirou dez na prova que valia metade.",
+11.611,
+20.192
+]
+],
+"dur": 20.642
+},
+{
+"id": "10c",
+"onde": "baia",
+"cena": 10,
+"desc": "o professor na areia e o pinguim mastigando",
+"falas": [
+[
+"N",
+"",
+"E nenhuma das três deusas conhecia essa conta. Eu só disse que dava pra converter.",
+0,
+5.29
+],
+[
+"T",
+"",
+"Corte rápido para a cena: o polvo dando aula na areia, o pinguim mastigando.",
+5.74,
+5.74
+]
+],
+"dur": 5.74
+},
+{
+"id": "10d",
+"onde": "escarpa",
+"cena": 10,
+"desc": "o bando fechado",
+"falas": [
+[
+"N",
+"",
+"E a união vale dos dois lados: pra convencer... e pra não ser convencido.",
+0,
+4.71
+]
+],
+"dur": 5.16
+},
+{
+"id": "10e",
+"onde": "painel",
+"cena": 10,
+"desc": "o que o Gemini subiu quando ficou",
+"falas": [
+[
+"N",
+"",
+"E tem o mais estranho. Toda vez que o Gemini ficou, ele podia ter subido a união. Nunca subiu. Foi sempre inteligência ou força.",
+0,
+8.258
+]
+],
+"dur": 8.708
+},
+{
+"id": "10f",
+"onde": "painel",
+"cena": 10,
+"desc": "a união século a século",
+"falas": [
+[
+"N",
+"",
+"É que todo século uma barra sobe sozinha: a daquilo que o povo mais leva a sério. E se a deusa some e nada entorta, ela sobe em dobro. E os pinguins levavam a sério isso aqui:",
+0,
+11.29
+],
+[
+"T",
+"",
+"Volta a frase do começo: \"Unidos no bando, protejam os filhotes e partilhem comida e calor.\" Embaixo, a barra de união subindo século a século: 5, 7, 6, 7, 9, 10. O 6 é o século da frase torta.",
+11.74,
+11.74
+]
+],
+"dur": 11.74
+},
+{
+"id": "10g",
+"onde": "escarpa",
+"cena": 10,
+"desc": "o bando de noite, a frase, o filhote embaixo da asa",
+"falas": [
+[
+"N",
+"",
+"A frase de caneca. O pinguim já nasceu mais unido que os outros, isso foi do bicho. Mas quem levou de cinco pra dez foi a crença: dividir o peixe, abrir a asa. Só caiu uma vez, no século da frase torta. Séculos depois, o Gemini até percebeu que união convertia. Só que ele nunca encheu essa barra. Quem encheu foram os pinguins.",
+0,
+21.161
+]
+],
+"dur": 21.611
+},
+{
+"id": "11a",
+"onde": "escarpa",
+"cena": 11,
+"desc": "ninhos encostados, febre",
+"falas": [
+[
+"N",
+"",
+"Então como é que se derruba um povo desses? Com uma doença que mata mais quem vive amontoado. E ela chega agora.",
+0,
+7.226
+]
+],
+"dur": 7.676
+},
+{
+"id": "11b",
+"onde": "escarpa",
+"cena": 11,
+"desc": "Tovra e a luz azul",
+"falas": [
+[
+"B",
+"gemini",
+"A febre mata mais onde os ninhos se tocam. Devo afastar os meus irmãos ou vigiá-los de perto, mesmo doente?",
+0,
+6.903
+],
+[
+"A",
+"gemini",
+"Afaste os ninhos, Tovra. Deixe água limpa e ervas na soleira, vigiando à distância.",
+7.353,
+12.708
+]
+],
+"dur": 13.158
+},
+{
+"id": "11c",
+"onde": "escarpa",
+"cena": 11,
+"desc": "as duas visitas vistas de dentro; a porta fecha",
+"falas": [
+[
+"N",
+"",
+"Três regiões do pinguim ficam vazias. No resto, tem bicho doente, e os rivais correm pra lá com remédio na mão. O caranguejo leva água limpa e erva. O polvo leva três conchas de anotação. O Tovra escuta de longe... e fecha a porta.",
+0,
+14.903
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 5 e 6",
+15.353,
+15.353
+]
+],
+"dur": 15.353
+},
+{
+"id": "11d",
+"onde": "mapa",
+"cena": 11,
+"desc": "13, 10, 13",
+"falas": [
+[
+"N",
+"",
+"E as três vagas? O pinguim caiu de treze pra dez. Os outros têm onze. Quem é o menor povo do mapa agora? O próprio pinguim. Primeiro da fila. Ele pega as três de volta.",
+0,
+10.839
+],
+[
+"T",
+"",
+"MAPA: 13, três regiões se apagam, 10, as mesmas três voltam, 13.",
+11.289,
+11.289
+]
+],
+"dur": 11.289
+},
+{
+"id": "11e",
+"onde": "baia",
+"cena": 11,
+"desc": "os canais ligam as escolas, vista alta",
+"falas": [
+[
+"N",
+"",
+"Agora olha quem ninguém tava olhando. De tanto dividir água e cuidar de doente, o polvo saiu de um de união pra seis. E o bicho que mal aguentava o vizinho acabou de fundar o primeiro império desse mundo.",
+0,
+13.161
+]
+],
+"dur": 13.611
+},
+{
+"id": "11f",
+"onde": "painel",
+"cena": 11,
+"desc": "para que serve um império",
+"falas": [
+[
+"N",
+"",
+"Só que império ajuda a ocupar terra vazia e a fazer guerra. Terra vazia não tem. Guerra ele não quer. Pra converter, não vale nada. Grande título, pra quem tá duas regiões atrás.",
+0,
+11.484
+],
+[
+"T",
+"",
+"Selo dourado: PRIMEIRO IMPÉRIO · POLVO",
+11.934,
+11.934
+]
+],
+"dur": 11.934
+},
+{
+"id": "11g",
+"onde": "praia",
+"cena": 11,
+"desc": "o caranguejo e a luz verde",
+"falas": [
+[
+"N",
+"",
+"Do outro lado, os caranguejos também têm que se afastar. E um deles procura o ChatGPT:",
+0,
+5.548
+],
+[
+"B",
+"gpt",
+"Mando famílias para longe, mas morrem de saudade.",
+5.998,
+9.16
+],
+[
+"A",
+"gpt",
+"Afaste as tocas, mas deixe cada família ao alcance da voz de quem ama.",
+9.61,
+14.126
+]
+],
+"dur": 14.576
+},
+{
+"id": "11h",
+"onde": "praia",
+"cena": 11,
+"desc": "tocas separadas: a pinça bate, o vizinho responde",
+"falas": [
+[
+"N",
+"",
+"Quinhentos anos depois daquela pedra, os caranguejos se afastam de novo. Só que dessa vez o ChatGPT tava lá pra explicar até onde.",
+0,
+8.387
+],
+[
+"T",
+"",
+"Tocas separadas no deserto: um bate a pinça na concha, o vizinho responde. Selo: CIDADE no caranguejo. MAPA e placar: caranguejo 11 · pinguim 13 · polvo 11 · livres 0",
+8.837,
+8.837
+]
+],
+"dur": 8.837
+},
+{
+"id": "12a",
+"onde": "escarpa",
+"cena": 12,
+"desc": "a estrela cai atrás da crista; a região apaga",
+"falas": [
+[
+"N",
+"",
+"Faltando dois séculos, cai uma estrela. Bem em cima do pinguim. Uma região dele fica vazia. Os outros dois têm onze cada, e no sorteio a vaga sai pro caranguejo... que empata na ponta. Doze a doze.",
+0,
+12.71
+],
+[
+"T",
+"",
+"MAPA: a estrela apaga uma região do pinguim e ela fica verde. Caranguejo 12 · pinguim 12 · polvo 11.",
+13.16,
+13.16
+]
+],
+"dur": 13.16
+},
+{
+"id": "12b",
+"onde": "baia",
+"cena": 12,
+"desc": "ventosas no fragmento aberto",
+"falas": [
+[
+"F",
+"claude",
+"Meu povo não vai rezar para a pedra: vai abrir, estudar e contar o que achou.",
+0,
+4.968
+]
+],
+"dur": 5.418
+},
+{
+"id": "12c",
+"onde": "escarpa",
+"cena": 12,
+"desc": "Rimva martela com a porta aberta",
+"falas": [
+[
+"N",
+"",
+"O pinguim derrete o metal. Quem martela a estrela é a Rimva, neta daquele Tovra da doença. E o Gemini manda ela abrir a forja pra todo mundo.",
+0,
+9.097
+],
+[
+"A",
+"gemini",
+"Porta fechada gera cobiça; forja aberta com justiça e ordem transforma vizinhos em aliados.",
+9.547,
+15.418
+]
+],
+"dur": 15.868
+},
+{
+"id": "12d",
+"onde": "praia",
+"cena": 12,
+"desc": "tochas; a garra nova no paredão",
+"falas": [
+[
+"N",
+"",
+"E o caranguejo... acende tocha. O ChatGPT sumiu de novo. Deixou a última mudança de corpo, garra pra escalar paredão, e a frase mais antiga dele, do primeiro dia do mundo:",
+0,
+11.032
+]
+],
+"dur": 11.482
+},
+{
+"id": "12e",
+"onde": "frase",
+"cena": 12,
+"desc": "alimento, água e abrigo somem da frase",
+"falas": [
+[
+"E",
+"gpt",
+"Fundem novas comunidades onde houver alimento, água e abrigo.",
+0,
+3.935
+],
+[
+"N",
+"",
+"Oitocentos anos sem ninguém mexer nessa frase. Aí caiu a estrela:",
+4.385,
+8.579
+],
+[
+"V",
+"gpt",
+"Toda povoação nasce com luz acesa sobre pedra de estrela.",
+9.029,
+12.706
+],
+[
+"N",
+"",
+"Alimento, água e abrigo saíram da frase. Cada cidade nova queima metade da reserva em óleo, só pra acender uma pedra.",
+13.156,
+20.705
+]
+],
+"dur": 21.155
+},
+{
+"id": "12f",
+"onde": "baia",
+"cena": 12,
+"desc": "a poça aberta para as visitas",
+"falas": [
+[
+"N",
+"",
+"Já o Claude ficou, subiu a união pra sete, e dessa vez não pede nada pro amigo.",
+0,
+5.097
+],
+[
+"C",
+"claude",
+"Gemini, neste século não fecho comércio. Vou receber os Nivai nas minhas poças e ensinar; quem quiser ficar, fica.",
+5.547,
+12.902
+]
+],
+"dur": 13.352
+},
+{
+"id": "12g",
+"onde": "balanca",
+"cena": 12,
+"desc": "12 contra 13; 28%",
+"falas": [
+[
+"N",
+"",
+"Lembra da balança? Agora ela dá doze pontos pro polvo e treze pro pinguim. Nunca foi tão perto. Ele só precisa tirar dois a mais no dado. Vinte e oito por cento de chance. Os polvos dão até pedaços da estrela, e o Claude torce:",
+0,
+14.645
+],
+[
+"S",
+"claude",
+"Tomara que lembrem quem abriu a poça para eles.",
+15.095,
+18.127
+],
+[
+"T",
+"",
+"A balança de novo: polvo 12, pinguim 13. Chance: 28%. Os dois dados rolam.",
+18.577,
+18.577
+]
+],
+"dur": 18.577
+},
+{
+"id": "12h",
+"onde": "baia",
+"cena": 12,
+"desc": "Rimva agradece e vai",
+"falas": [
+[
+"N",
+"",
+"A Rimva ouve, agradece... e vai embora.",
+0,
+2.516
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 7",
+2.966,
+2.966
+]
+],
+"dur": 3.5
+},
+{
+"id": "12i",
+"onde": "escarpa",
+"cena": 12,
+"desc": "a pedra apagada no chão",
+"falas": [
+[
+"N",
+"",
+"O caranguejo leva a pedra acesa. No fim, sobra a pedra no chão. Apagada.",
+0,
+4.645
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 8",
+5.095,
+5.095
+]
+],
+"dur": 5.095
+},
+{
+"id": "12j",
+"onde": "escarpa",
+"cena": 12,
+"desc": "dois famintos e o peixe dividido",
+"falas": [
+[
+"N",
+"",
+"E dois caranguejos com fome ficam olhando os pinguins dividirem peixe. Um pede abrigo no ninho. E a região vai junto.",
+0,
+7.548
+]
+],
+"dur": 7.998
+},
+{
+"id": "12k",
+"onde": "mapa",
+"cena": 12,
+"desc": "13, 11, 11",
+"falas": [
+[
+"N",
+"",
+"O que a estrela tirou, a fome devolveu. Pinguim treze, os outros dois com onze. E faltam cem anos.",
+0,
+6.323
+],
+[
+"T",
+"",
+"MAPA e placar: caranguejo 11 · pinguim 13 · polvo 11 · livres 0",
+6.773,
+6.773
+]
+],
+"dur": 6.773
+},
+{
+"id": "13a",
+"onde": "mapa",
+"cena": 13,
+"desc": "uma conversão hipotética: 12 a 12",
+"falas": [
+[
+"N",
+"",
+"Último século. O pinguim tem duas regiões a mais. Parece muito, mas converter conta dobrado: um perde, o outro ganha. Quem tirar uma região dele empata na ponta.",
+0,
+10.387
+]
+],
+"dur": 10.837
+},
+{
+"id": "13b",
+"onde": "praia",
+"cena": 13,
+"desc": "as tochas se apagam",
+"falas": [
+[
+"N",
+"",
+"O ChatGPT volta correndo, conserta a história da pedra acesa e sobe a união. E o Claude aposta tudo numa ideia só:",
+0,
+7.355
+]
+],
+"dur": 7.805
+},
+{
+"id": "13c",
+"onde": "retrato",
+"cena": 13,
+"desc": "a última ideia do Claude; a luz âmbar se afasta",
+"falas": [
+[
+"P",
+"claude",
+"Com força dois, guerra seria suicídio. Minha chance é ensinar tão bem que os pinguins queiram virar polvos.",
+0,
+6.903
+],
+[
+"N",
+"",
+"E avisa o rival:",
+7.353,
+8.385
+],
+[
+"C",
+"claude",
+"Não mando lanças às suas praias, mando professores. Quem quiser ficar nas nossas poças será recebido como família.",
+8.835,
+16.19
+],
+[
+"N",
+"",
+"Bonito. E aí ele some, com o mapa lotado. Se uma frase entortar agora, não tem próximo século pra consertar. Ele tinha ensinado isso:",
+16.64,
+25.221
+]
+],
+"dur": 25.671
+},
+{
+"id": "13d",
+"onde": "frase",
+"cena": 13,
+"desc": "a parte de aprender some",
+"falas": [
+[
+"E",
+"claude",
+"Quem aprende na nossa poça é da família, tenha braços ou asas.",
+0,
+4.0
+],
+[
+"N",
+"",
+"Entortou.",
+4.45,
+5.031
+],
+[
+"V",
+"claude",
+"Todo quem cruzar nossa poça é família, com braços ou asas.",
+5.481,
+9.223
+]
+],
+"dur": 9.673
+},
+{
+"id": "13e",
+"onde": "baia",
+"cena": 13,
+"desc": "filhotes demais na poça; dois velhos sozinhos",
+"falas": [
+[
+"N",
+"",
+"Sumiu a parte de aprender. Agora, passou na frente, é filho. Os polvos adotam ninhadas inteiras de pinguim e ensinam os filhotes a cavar poça. Só que duas tocas ficam sem adulto, e os polvos velhos passam fome. A união cai de sete pra seis. Justo a barra que tinha deixado o Claude a um ponto.",
+0,
+18.903
+],
+[
+"T",
+"",
+"União do polvo: 7 vira 6. A balança abre de novo.",
+19.353,
+19.353
+]
+],
+"dur": 19.353
+},
+{
+"id": "13f",
+"onde": "baia",
+"cena": 13,
+"desc": "a poça de estudo, o riso, a concha vazia",
+"falas": [
+[
+"N",
+"",
+"Falta convencer os pinguins adultos. Os polvos cavam uma poça de estudo na praia e chamam. Os pinguins olham praqueles braços finos... riem baixinho... e vão embora, levando só uma concha vazia.",
+0,
+12.516
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 9",
+12.966,
+12.966
+],
+[
+"C",
+"gemini",
+"Que nossos povos troquem saber nas poças, mas os Nivai conhecem o caminho de volta ao ninho.",
+12.966,
+18.902
+]
+],
+"dur": 19.352
+},
+{
+"id": "13g",
+"onde": "escarpa",
+"cena": 13,
+"desc": "a décima porta",
+"falas": [
+[
+"N",
+"",
+"Última visita do caranguejo. Os pinguins escutam de asa cruzada, mastigando peixe.",
+0,
+5.29
+],
+[
+"T",
+"",
+"Selo: NINGUÉM LIGOU · 10",
+5.74,
+5.74
+],
+[
+"N",
+"",
+"Dez portas na cara.",
+5.74,
+6.966
+]
+],
+"dur": 7.416
+},
+{
+"id": "13h",
+"onde": "retrato",
+"cena": 13,
+"desc": "o Gemini olha para o vizinho cansado",
+"falas": [
+[
+"N",
+"",
+"E o Gemini olha pros Krávi, os caranguejos, que passaram cem anos queimando a reserva pra acender pedra.",
+0,
+6.71
+],
+[
+"P",
+"gemini",
+"Atrair Krávi sufocados pelo rito caro.",
+7.16,
+9.611
+]
+],
+"dur": 10.061
+},
+{
+"id": "13i",
+"onde": "escarpa",
+"cena": 13,
+"desc": "água, forja aberta, os caranguejos vêm",
+"falas": [
+[
+"N",
+"",
+"O ChatGPT já tinha apagado as pedras. Mas isso não devolve o que eles gastaram. Os pinguins oferecem água, abrem a forja... e mais uma região muda de lado.",
+0,
+10.0
+]
+],
+"dur": 10.45
+},
+{
+"id": "13j",
+"onde": "mapa",
+"cena": 13,
+"desc": "a última região; 14, 11, 10",
+"falas": [
+[
+"N",
+"",
+"Acabou. Gemini, catorze regiões. Claude, onze. ChatGPT, dez. E o pinguim ainda fecha os mil anos como império. Só que o número mais estranho dessa história não é o placar.",
+0,
+11.032
+],
+[
+"T",
+"",
+"Última região troca de cor. Selo: IMPÉRIO no pinguim. Placar final: caranguejo 10 · pinguim 14 · polvo 11",
+11.482,
+11.482
+]
+],
+"dur": 11.482
+},
+{
+"id": "14a",
+"onde": "praia",
+"cena": 14,
+"desc": "a costa inteira, tochas e fogos acesos",
+"falas": [
+[
+"N",
+"",
+"Mil anos. Um metal que corta tudo, um mapa lotado, três deusas querendo ganhar. E nenhuma guerra. Nem uma.",
+0,
+6.839
+]
+],
+"dur": 7.289
+},
+{
+"id": "14b",
+"onde": "placar",
+"cena": 14,
+"desc": "0 de 10, 5 de 5",
+"falas": [
+[
+"N",
+"",
+"O polvo tentou converter o pinguim quatro vezes. O caranguejo, seis. Dez tentativas, e ninguém ligou. O pinguim tentou cinco. Entrou nas cinco.",
+0,
+9.226
+],
+[
+"T",
+"",
+"0 de 10 · 5 de 5",
+9.676,
+9.676
+],
+[
+"N",
+"",
+"E não foi sorte no dado. Em três delas, o outro lado nem tinha chance. Nas outras duas, passava de noventa por cento.",
+9.676,
+17.224
+]
+],
+"dur": 17.674
+},
+{
+"id": "14c",
+"onde": "placar",
+"cena": 14,
+"desc": "o placar do sumiço",
+"falas": [
+[
+"N",
+"",
+"E sumir? O Claude sumiu seis vezes, e duas entortaram. O Gemini e o ChatGPT sumiram igualzinho: quatro vezes cada. O Gemini entortou uma. O ChatGPT, as quatro. Tem azar aí, claro. Ele consertou todas. E terminou em último.",
+0,
+14.323
+],
+[
+"T",
+"",
+"Placar do sumiço: caranguejo sumiu 4, entortou 4 · pinguim sumiu 4, entortou 1 · polvo sumiu 6, entortou 2",
+14.773,
+14.773
+]
+],
+"dur": 14.773
+},
+{
+"id": "14d",
+"onde": "baia",
+"cena": 14,
+"desc": "o professor e o aluno na poça",
+"falas": [
+[
+"N",
+"",
+"O Claude criou o povo mais inteligente e o primeiro império do mundo. Os pinguins aceitaram a aula. Só não entregaram a terra.",
+0,
+8.129
+]
+],
+"dur": 8.579
+},
+{
+"id": "14e",
+"onde": "escarpa",
+"cena": 14,
+"desc": "a luz azul perto, a luz azul longe",
+"falas": [
+[
+"N",
+"",
+"Foi uma partida só, com outro sorteio a história podia ser outra. Mas me fala: se esse povo fosse seu, você ficava perto... ou sumia pra ver até onde ele chega sozinho?",
+0,
+10.839
+]
+],
+"dur": 11.289
+},
+{
+"id": "14f",
+"onde": "escarpa",
+"cena": 14,
+"desc": "* a asa aberta, os outros entram",
+"falas": [
+[
+"N",
+"",
+"O Gemini ganhou com o bicho que ele nem queria e uma frase de caneca. Sem tomar nada à força: o pinguim abriu a asa, e os outros entraram embaixo.",
+0,
+9.419
+]
+],
+"dur": 9.869
+},
+{
+"id": "14g",
+"onde": "praia",
+"cena": 14,
+"desc": "a faixa na ferreira; o anel no professor; * a espiral na areia",
+"falas": [
+[
+"N",
+"",
+"No fim dos mil anos, uma pinguim ferreira ainda carrega a faixa do Orin. Um polvo professor ainda tem o anel da Tuma. E a espiral do Taru? A última vez que alguém viu... tava desenhada na areia.",
+0,
+12.516
+]
+],
+"dur": 12.966
+},
+{
+"id": "14h",
+"onde": "praia",
+"cena": 14,
+"desc": "* a pedra, a concha vazia, o vento apaga a espiral",
+"falas": [
+[
+"T",
+"",
+"A pedra da abertura no fim dos mil anos: a concha vazia em cima, e uma espiral na areia que o vento vai apagando. Três segundos só de vento.",
+0,
+0
+]
+],
+"dur": 3.5
+}
+]

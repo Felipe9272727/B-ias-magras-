@@ -1,0 +1,44 @@
+name: Especies telas
+on:
+  push:
+    branches: ["especies-telas*"]
+# video/especies3d/telas.txt: "foto" (3 quadros de cada tela) ou "foto:id,id" ou "filme" ou "filme:id,id"
+permissions: {contents: read, actions: read}
+jobs:
+  telas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: {n: [0, 1, 2, 3, 4, 5]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/*.json\n/video/especies3d/*.txt"}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-montserrat ffmpeg > /dev/null; pip install -q --break-system-packages pillow numpy
+          mkdir -p mapa fontes saida; gh run download 53059136263 -R $GITHUB_REPOSITORY -n mapa -D mapa
+          curl -fsSL --retry 5 -o fontes/CormorantGaramond-Italic.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf"
+          W=$(cat video/especies3d/telas.txt); ids=$(python3 - "$W" ${{ matrix.n }} <<'E'
+          import json, sys
+          w, n = sys.argv[1].strip(), int(sys.argv[2]); so = w.split(':')[1].split(',') if ':' in w else None
+          P = [p for p in json.load(open('video/especies3d/planos.json')) if p['onde'] not in ('praia', 'baia', 'escarpa') and (not so or p['id'] in so)]
+          C = [[0, []] for _ in range(6)]
+          for p in sorted(P, key=lambda p: -p['dur']): c = min(C); c[0] += p['dur']; c[1].append(p['id'])
+          print(','.join(C[n][1]))
+          E
+          ); [ -z "$ids" ] && exit 0
+          case "$W" in foto*) q="foto:$ids";; *) q="$ids";; esac
+          python3 video/scripts/esp_telas.py mapa fontes saida video/especies3d/planos.json "$q" 2>&1 | tee saida/log_${{ matrix.n }}.txt; exit ${PIPESTATUS[0]}
+        env: {GH_TOKEN: "${{ github.token }}"}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "t-${{ matrix.n }}", path: saida, retention-days: 7}
+  junta:
+    needs: telas
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: pronto, pattern: "t-*", merge-multiple: true}
+      - uses: actions/upload-artifact@v4
+        with: {name: pronto, path: pronto, retention-days: 7}
