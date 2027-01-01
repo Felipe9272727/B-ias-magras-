@@ -81,7 +81,7 @@ def pose_viva(s, q, alt):
     hc = sum(alt(x + .3 * e * math.cos(a), y + .3 * e * math.sin(a)) for a in (0, 1.57, 3.14, 4.71)) / 4; z = hc + s.alto * e * mix(.94, .80, V) * (1 + .05 * math.sin(t * 1.7)) + V * .012 * e * math.sin(tau * Ph * 2 + 1) + s.nada * e + (.03 * e * math.sin(t * 1.3) + .035 * e * J * math.sin(t * 2.4) if s.nada else 0); rz = g + math.pi / 2
     R_ = Euler((s.tilt + .03 * math.sin(t * 1.1) + V * .05 * math.sin(tau * Ph * 1.0 + .6), .02 * math.sin(t * .8) + V * .07 * math.sin(tau * Ph + 2.1), rz + V * .06 * math.sin(tau * Ph * .5))).to_matrix(); QJ = Matrix.Identity(3)
     if J > 0: eixo_ = Vector((-mv.y, mv.x, 0)).normalized(); QJ = Matrix.Rotation(1.25 * suave(J), 3, eixo_); R_ = Matrix.Rotation(.55 * suave(J), 3, eixo_) @ R_
-    s.eixo.rotation_euler = R_.to_euler('XYZ', s.eixo.rotation_euler); s.eixo.location = Vector((x, y, z)) - R_ @ s.C; bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); Wi = W.inverted(); D = W @ s.W0.inverted(); bo = s.arm.data.bones; PB = s.arm.pose.bones; yw = R_.to_euler().z if J <= 0 else rz
+    s.eixo.rotation_euler = R_.to_euler('XYZ', s.eixo.rotation_euler); s.eixo.location = Vector((x, y, z)) - R_ @ s.C; bpy.context.view_layer.update(); W = s.arm.matrix_world.copy(); Wi = W.inverted(); D = W @ s.W0.inverted(); bo = s.arm.data.bones; PB = s.arm.pose.bones; yw = rz + V * .06 * math.sin(tau * Ph * .5)
     for k, c in enumerate(s.cad):
         P0, M0, L, az = s.rep[k]; n = len(L); T = sum(L); L_ = np.array(L); U = (np.cumsum(L_) - L_ / 2) / T; R0 = D @ P0[0]; a = az + yw; d = Vector((math.cos(a), math.sin(a), 0)); ex = s.extra.get(k); gr_ = s.grosso.get(k, 1) if isinstance(s.grosso, dict) else 1
         if ex:
@@ -103,15 +103,16 @@ def pose_viva(s, q, alt):
                 if dd > lim: Dv = (Dv[0] * lim / dd, Dv[1] * lim / dd)
                 # quanto o braço solta: no meio do passo, e de vez em quando por curiosidade
                 G = math.sin(math.pi * w) ** 1.3 * mix(.30, .95, s01(dF / .22)) * (.85 if k not in v.cur else 1); cu = getattr(s, 'curioso', 1.) * (1 - V) * s01(2.2 * math.sin(tau * (tk / 11. + k * .381)) - 1.35) * (.85 if k in v.cur else .42); G = max(G, cu)
-                ke, kl = _gesto('kraken', k, tk, U, True); tras = ((rumo + math.pi - a + math.pi) % tau - math.pi) * V * .35; aL = a + .5 * ((H - a)) * .5 + tras * U + kl * 1.1 * sol + ondb + .35 * (Vu - Vu[0]); eL = np.interp(U, (0, .12, .40, .75, 1), (.30, .62, .20, -.30, -.30)) + ke * .9 * sol + onda_ + sv * .45 * (Vu - Vu[0]) + enr
+                ke, kl = _gesto('kraken', k, tk, U, True); tras = math.sin(rumo + math.pi - a) * V * .8; aL = a + .5 * ((H - a)) * .5 + tras * U + kl * 1.1 * sol + ondb + .35 * (Vu - Vu[0]); eL = np.interp(U, (0, .12, .40, .75, 1), (.30, .62, .20, -.30, -.30)) + ke * .9 * sol + onda_ + sv * .45 * (Vu - Vu[0]) + enr
                 hl = L_[:ic].copy()
                 for vez in range(2):
                     cima = _prumo(Dv, hl, a, sg, H); AZ = np.concatenate([cima, dei[ic:]]); az_ = AZ + (aL - AZ) * G * _ls(U / .25 + .3); el_ = eL * G; q_ = [R0.copy()]; ant = R0.z
                     for i in range(n):
-                        l = L[i]; o = q_[-1]; ca, sa = math.cos(az_[i]), math.sin(az_[i]); ce, se = math.cos(el_[i]), math.sin(el_[i]); ch = alt(o.x + ca * l * ce, o.y + sa * l * ce); dz = mix(ch + raio[i] + desce[i] - o.z, se * l, G); dz = max(-.95 * l, min(.97 * l, max(dz, ch + raio[i] - o.z))); h_ = math.sqrt(l * l - dz * dz) * (1 if ce >= 0 or G < .05 else -1)
+                        l = L[i]; o = q_[-1]; ca, sa = math.cos(az_[i]), math.sin(az_[i]); ce, se = math.cos(el_[i]), math.sin(el_[i]); ch = alt(o.x + ca * l * ce, o.y + sa * l * ce); al_ = ch + raio[i] + desce[i]; dg = max(-.95 * l, min(.95 * l, al_ - o.z)); dz, h_ = mix(dg, se * l, G), mix(math.sqrt(l * l - dg * dg), ce * l, G); no_ = l / max(.3 * l, math.hypot(dz, h_)); dz = max(dz * no_, ch + raio[i] - o.z); h_ *= no_
+                        if dz > 0 and math.hypot(dz, h_) > 1.02 * l: h_ *= math.sqrt(max(.04, 1 - min(.96, dz / l) ** 2)) * l / max(abs(h_), 1e-6) if abs(h_) > l * math.sqrt(max(.04, 1 - min(.96, dz / l) ** 2)) else 1; dz = min(dz, .97 * l)
                         q_.append(Vector((o.x + ca * h_, o.y + sa * h_, o.z + dz)))
-                        al_ = ch + raio[i] + desce[i]
-                        if i < ic: hl[i] = math.sqrt(max(.05 * l * l, l * l - (al_ - ant) ** 2)); ant = al_
+                        if i < ic: hl[i] = math.sqrt(max(.05 * l * l, l * l - (al_ - ant) ** 2))
+                        ant = al_
             else:   # na água: solto é o kraken com a ponta enrolando; jato é o abrir e fechar do rosa deitado para trás
                 ke, kl = _gesto('kraken', k, tk, U, True); re, rl = _gesto('rosa', k, t * 1.55 + .045 * (k * 3 % 8), U); cai = -.30 - .55 * ((k * 3 % 8) / 7)
                 eS = np.interp(U, (0, .15, .5, 1), (-.35, cai * .6, cai, cai + .25)) + ke * 1.0 * sol + onda_ + (.80 if k not in (2, 6) else -.45) * sv * (Vu - Vu[0]) + .45 * enr; aS = a + kl * 1.1 * sol + ondb + .25 * (Vu - Vu[0]); eR = re * .80 - .28 + .8 * onda_ + .30 * enr; aR = a + rl + .8 * ondb; J_ = suave(J); el_ = eS + (eR - eS) * J_; az_ = aS + (aR - aS) * J_; q_ = [R0.copy()]
