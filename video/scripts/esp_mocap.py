@@ -106,12 +106,12 @@ def pose_viva(s, q, alt):
                 ke, kl = _gesto('kraken', k, tk, U, True); tras = ((rumo + math.pi - a + math.pi) % tau - math.pi) * V * .35; aL = a + .5 * ((H - a)) * .5 + tras * U + kl * 1.1 * sol + ondb + .35 * (Vu - Vu[0]); eL = np.interp(U, (0, .12, .40, .75, 1), (.30, .62, .20, -.30, -.30)) + ke * .9 * sol + onda_ + sv * .45 * (Vu - Vu[0]) + enr
                 hl = L_[:ic].copy()
                 for vez in range(2):
-                    cima = _prumo(Dv, hl, a, sg, H); AZ = np.concatenate([cima, dei[ic:]]); az_ = AZ + (aL - AZ) * G * _ls(U / .25 + .3); el_ = eL * G; q_ = [R0.copy()]
+                    cima = _prumo(Dv, hl, a, sg, H); AZ = np.concatenate([cima, dei[ic:]]); az_ = AZ + (aL - AZ) * G * _ls(U / .25 + .3); el_ = eL * G; q_ = [R0.copy()]; ant = R0.z
                     for i in range(n):
                         l = L[i]; o = q_[-1]; ca, sa = math.cos(az_[i]), math.sin(az_[i]); ce, se = math.cos(el_[i]), math.sin(el_[i]); ch = alt(o.x + ca * l * ce, o.y + sa * l * ce); dz = mix(ch + raio[i] + desce[i] - o.z, se * l, G); dz = max(-.95 * l, min(.97 * l, max(dz, ch + raio[i] - o.z))); h_ = math.sqrt(l * l - dz * dz) * (1 if ce >= 0 or G < .05 else -1)
                         q_.append(Vector((o.x + ca * h_, o.y + sa * h_, o.z + dz)))
-                        if i < ic: hl[i] = abs(h_)
-                    if G > .02: break
+                        al_ = ch + raio[i] + desce[i]
+                        if i < ic: hl[i] = math.sqrt(max(.05 * l * l, l * l - (al_ - ant) ** 2)); ant = al_
             else:   # na água: solto é o kraken com a ponta enrolando; jato é o abrir e fechar do rosa deitado para trás
                 ke, kl = _gesto('kraken', k, tk, U, True); re, rl = _gesto('rosa', k, t * 1.55 + .045 * (k * 3 % 8), U); cai = -.30 - .55 * ((k * 3 % 8) / 7)
                 eS = np.interp(U, (0, .15, .5, 1), (-.35, cai * .6, cai, cai + .25)) + ke * 1.0 * sol + onda_ + (.80 if k not in (2, 6) else -.45) * sv * (Vu - Vu[0]) + .45 * enr; aS = a + kl * 1.1 * sol + ondb + .25 * (Vu - Vu[0]); eR = re * .80 - .28 + .8 * onda_ + .30 * enr; aR = a + rl + .8 * ondb; J_ = suave(J); el_ = eS + (eR - eS) * J_; az_ = aS + (aR - aS) * J_; q_ = [R0.copy()]
