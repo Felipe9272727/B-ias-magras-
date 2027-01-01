@@ -76,13 +76,15 @@ def p_10g():  # À noite o peixe passa de um para outro e a asa continua aberta 
     fogo(-1.49, -.43, .36, forca=22); peixe(-.20, -.22, .23, 65); _partilha_escarpa2(-.39, -.24, -.31, .035, .22, .305, .24, 18)
     a = _ave_escarpa2(-.93, .22, 308, 1.13, faz=[('nega', int(D * .49), .78)]); _inclina_escarpa2(a, (.43, .17, .235, .30, .36), (.31, .77, .82, .87, .94))
     b = _ave_escarpa2(.35, .13, 263, 1.26, faixa=True, faz=[('abriga', int(D * .34), .86)])
-    _ave_escarpa2(.97, -.94, 92, .46, rota=_rota_escarpa2((0, .97, -.94, 92), (.29, .97, -.94, 92), (.47, .94, -.025, 92), (.54, .94, -.025, 248), (1, .94, -.025, 248)))
+    fi = _ave_escarpa2(.97, -.94, 92, .46, rota=_rota_escarpa2((0, .97, -.94, 92), (.29, .97, -.94, 92), (.47, .94, -.025, 92), (.54, .94, -.025, 248), (1, .94, -.025, 248)))
     _ave_escarpa2(-.49, 1.19, 284, 1.05, faz=[('nega', int(D * .53), .85)]); _ave_escarpa2(.56, 1.28, 250, 1.07, faz=[('abriga', int(D * .76), .85)])
     luz((1, .76, .54), .75, -2.3, 2.2, 125, 3, (0, .2, .5)); luz('gemini', 1.05, -.7, 2.4, lambda q: 155 * _onda_escarpa2(q, .54, .65, .76, .96), 2.3, (.32, .2, .5))
     u, v = int(D * .325), int(D * .65)
-    camera([(1, (-1.38, -3.88, .65), (-.08, .27, .57), 35, 5), (u, (-.63, -3.38, .48), (-.20, .06, .53), 35, 5)],
-           [(u + 1, (1.68, -3.14, .42), (.53, .01, .55), 35, 4.5), (v, (1.08, -3.00, .32), (.58, .04, .56), 34, 4.5)],
-           [(v + 1, (-.46, -3.48, .65), (.04, .28, .60), 36, 5.6), (D, (-1.15, -3.95, .53), (.06, .33, .57), 38, 5.6)])
+    cena(1, u, [a, b], 'inteiro', lado=40, altura=.40, lente=60, deriva=9, aproxima=.10)   # a roda no fogo
+    cena(u + 1, u + 190, fi, 'busto', lado=35, altura=1.1, deriva=-8, aproxima=.12)   # o filhote entra
+    cena(u + 191, v, b, 'olhos', lado=-32, altura=.84, deriva=7, aproxima=.12)   # quem abriga
+    cena(v + 1, D, [b, a, fi], 'aberto', lado=-25, altura=.55, lente=45, deriva=10, aproxima=-.16)   # a asa fica aberta
+
 
 def p_11a():  # A febre dobra o primeiro sobre os ovos e logo o vizinho repete o tremor.
     lugar('escarpa', 'neve', sobe=(3.2, 1.1, 4))

@@ -109,11 +109,12 @@ def p_05e():  # Veni cruza o espaço de isolamento, alcança as provisões e can
     concha(.15, -.61, .15, 102, comida=True)
     peixe(.48, -.54, .24, 34)
     z = _ave_escarpa(-1.40, -.49, 28, 1.18, rota=_rota_escarpa((0, -1.40, -.49, 28), (.13, -1.40, -.49, 28), (.49, -.78, -.16, 28), (.66, -.78, -.16, -22), (.81, -.78, -.16, 8), (1, -.78, -.16, 8)), faz=[('canta', int(D * .76), .85)])
-    _ave_escarpa(.78, .11, 238, 1.02, faz=[('nega', int(D * .20), .58)])
+    d1 = _ave_escarpa(.78, .11, 238, 1.02, faz=[('nega', int(D * .20), .58)])
     _ave_escarpa(.16, .94, 222, .95, rota=_rota_escarpa((0, .16, .94, 222), (.68, .16, .94, 222), (.94, .16, .94, 202), (1, .16, .94, 202)))
     luz('gemini', -.83, -.81, 2.34, lambda q: 95 + 66 * vai(q, D * .08, D * .40), 2.2, (-.38, .08, .50))
-    camera([(1, (-1.53, -3.83, .76), (-.31, .20, .55), 35, 5.6), (c, (-.86, -3.42, .61), (-.10, .13, .53), 35, 5.0)],
-           [(c + 1, (.98, -3.47, .67), (-.14, .04, .52), 36, 4.5), (D, (.40, -3.16, .54), (-.19, .02, .53), 35, 4.0)])
+    cena(1, D * .30, z, 'busto', lado=-40, altura=.72, deriva=7, aproxima=.12)   # a curandeira olha de longe
+    cena(D * .30 + 1, D * .62, [z, d1], 'inteiro', lado=70, altura=.45, lente=60, deriva=-8, aproxima=.08)   # atravessa o espaço vazio
+    cena(D * .62 + 1, D, z, 'olhos', lado=28, altura=.80, deriva=6, aproxima=.14)   # canta
 
 
 def p_05f():  # O canto traz os dois de volta e o sol atravessa as penas abertas de Veni.

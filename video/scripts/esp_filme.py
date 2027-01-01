@@ -42,6 +42,13 @@ ARES = {
  'turvo':    (((.40, .45, .41), (.55, .60, .52), .9), ((.3, -.5, .75), 1.6, (.95, 1, .85), .25), ((.52, .57, .48), 4, 26, .9), .2),
  'tarde':    (('kloofendal_43d_clear_puresky', .45, 0), ((.80, .55, .16), 4.4, (1, .56, .28), .02), ((.62, .46, .36), 9, 60, .8), .75),
  'fundo':    (((.10, .42, .55), (.010, .115, .185), .75), ((-.25, .30, .92), 3.4, (.62, .90, 1), .12), ((.010, .115, .185), 1.8, 12, 1.), .55)}
+def _blocos(r):
+    """pedras grandes do fundo: dois ou três grupos, com vão aberto entre eles, diferentes a cada século"""
+    L = []; lado = r.choice((-1, 1))
+    for k in range(3):
+        a = math.radians(90 + lado * (r.uniform(28, 62) if k == 0 else -r.uniform(30, 75) if k == 1 else r.uniform(100, 170))); d = r.uniform(8, 15) if k < 2 else r.uniform(9, 14)
+        for j in range(r.randint(1, 3)): L.append((d * math.cos(a) + r.uniform(-2.2, 2.2) * (j > 0), d * math.sin(a) + r.uniform(-1.5, 2.5) * (j > 0), r.uniform(2.2, 6.2) * (.55 if j else 1), r.uniform(0, 6.28)))
+    return L
 def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None, pedras=30, livre=None, sem=7, fundo=True, T=44, N=420):
     """monta chão, pedras, céu e ar. onde: praia | baia | escarpa | fundo. clima: uma chave de ARES (sem clima = o do lugar).
     furos = [(x, y, raio, profundidade)] buracos/poças; valas = [(x1, y1, x2, y2, largura, prof)] canais; mar = água no fundo da praia; beira = y onde a escarpa despenca; sobe = (y, altura, comprimento) encosta que sobe no fundo; livre(x, y) -> False onde não pode pedra"""
@@ -58,7 +65,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
             d = y - beira - .5 * nz(x, 0, .45, 2) - .16 * nz(x, 0, 1.7, 5)
             if d > 0: w = s01(d / .8) * s01((9 - d) / 4); h += -15.5 * suave(min(1, d / 6.5)) ** .8 + w * (.9 * nz(x, y, .8, 9) + .45 * nz(x, y * .6, 1.9, 3)) + max(0, y - beira - 34) * .16
         return h
-    GEO['f'] = f
+    GEO['f'] = f; GEO['mar'] = mar; sec = int(PLANO[:2]) if PLANO[:2].isdigit() else 0; fx = random.Random(1000 + sec * 13 + len(onde))
     if onde == 'escarpa': M = neve_chao()
     elif onde == 'baia': M = rocha_chao('low_tide_rocks', .42, 1.1, .74, (1, .93, .84), .05, 1)
     elif onde == 'fundo': M = rocha_chao('coast_sand_01', .5, .75, .95, (.80, .95, 1), .06)
@@ -71,13 +78,13 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
     terreno(alt, M, T=T, N=N, exp=2.1)
     if beira is not None: terreno(alt, M, T=120, N=220, exp=1.3, centro=(0, 30))
     if onde == 'baia' and clima not in ('seca',): agua_plana(-.055)
-    random.seed(sem); R9, B2 = modelo_('rock_09'), modelo_('namaqualand_boulder_02' if onde in ('praia', 'escarpa') else 'coast_rocks_05')
+    random.seed(sem * 31 + sec); R9, B2 = modelo_('rock_09'), modelo_('namaqualand_boulder_02' if onde in ('praia', 'escarpa') else 'coast_rocks_05')
     if CLIMA['neve']: [cobre_de_neve(m, .50) for m in {m for o in R9 + B2 for m in o.data.materials if m}]
-    if fundo and beira is None: [poe(B2[0], (x, y), t, g, .2, 1, alt) for x, y, t, g in ((-6.5, 9.0, 4.6, .4), (5.6, 10.0, 5.4, 2.1), (10.5, 6.0, 3.4, 3.7), (-10.5, 5.0, 3.6, 1.0), (.4, 14, 6.5, 5.1))]
+    if fundo and beira is None: [poe(B2[0], (x, y), t, g, .2, 1, alt) for x, y, t, g in _blocos(fx)]
     for i in range(pedras):
         r, a = random.uniform(1.4, 8), random.uniform(0, 6.28); x, y = r * math.cos(a), r * math.sin(a)
         if (livre(x, y) if livre else not (abs(x) < 1.6 and -2.5 < y < 1.6)) and not any(math.hypot(x - u[0], y - u[1]) < u[2] * 1.5 for u in furos) and (beira is None or y < beira - .6): poe(R9[0], (x, y), random.uniform(.05, .34), random.uniform(0, 6), .32, 1, alt)
-    ceu, so, nev, ex = ARES[clima]; CLIMA.update(nevoa=nev, expo=ex)
+    ceu, so, nev, ex = ARES[clima]; CLIMA.update(nevoa=nev, expo=ex); horizonte(onde, clima, sec * 7 + len(onde))
     if isinstance(ceu[0], str): ds, la = ceu_foto(ceu[0], ceu[1], ceu[2], 0); la.data.energy = so[1]; la.data.color = so[2]; la.data.angle = so[3]; la.rotation_euler = Vector(so[0]).to_track_quat('Z', 'Y').to_euler()
     else: ceu_liso(*ceu); sol(so[0], so[1], so[2], so[3])
     if clima == 'nevasca': CLIMA['ar'] = [(Flocos(7000, (9, 9, 5), (-5.2, -1.6, -1.1), .0042, (.92, .95, 1), .30, 5, 2.4), 4.2), (Flocos(9000, (16, 16, 7), (-5.4, -1.6, -.9), .0055, (.88, .92, 1), .22, 6, 2.2), 9.), (Flocos(90, (2.2, 2.2, 1.6), (-5.6, -1.7, -1.0), .0022, (.95, .97, 1), .3, 9, 5.), 1.5)]
@@ -344,6 +351,7 @@ def camera(*cortes):
     for c in cortes: CAM.append(sorted(c, key=lambda k: k[0]))
 def _camera(q):
     c = [k for k in CAM if k[0][0] <= q] or CAM[:1]; c = c[-1]; i = max([0] + [k for k in range(len(c) - 1) if c[k][0] <= q]); a, b = c[i], c[min(i + 1, len(c) - 1)]; k = s01((q - a[0]) / max(1, b[0] - a[0])); k = k if len(c) == 2 else mix(k, k * k * (3 - 2 * k), .5); ch = lambda v: Vector((v[0], v[1], v[2] + alt(v[0], v[1]))); p = ch(a[1]).lerp(ch(b[1]), k); t = ch(a[2]).lerp(ch(b[2]), k); t0 = q / FPS; p += Vector((math.sin(t0 * .7), math.sin(t0 * .53 + 1), math.sin(t0 * .61 + 2))) * .004; di = (t - p).length; t = t + Vector((math.sin(t0 * 1.9) + .5 * math.sin(t0 * 4.3 + 1), 0, .7 * math.sin(t0 * 2.3 + 2) + .4 * math.sin(t0 * 5.1))) * (di * .0026); olha(p, t, mix(a[3], b[3], k), t, mix(a[4] if len(a) > 4 else 2.8, b[4] if len(b) > 4 else 2.8, k))
+exec(compile(open(os.path.join(AQUI, 'esp_camera.py'), encoding='utf-8').read(), 'esp_camera.py', 'exec'))
 for _f in sorted(glob.glob(os.path.join(AQUI, 'planos3d_*.py'))): exec(compile(open(_f, encoding='utf-8').read(), _f, 'exec'))
 globals()['p_' + PLANO]()
 if CLIMA['nome'] == 'fundo':
@@ -356,6 +364,7 @@ def quadro(q):
     for f in TODO: f(q)
     assenta(q, alt); bpy.context.view_layer.update(); vida(q)
     for f in PRESOS: f(q)
-    _camera(q); d = cam.matrix_world.to_3x3() @ Vector((0, 0, -1)); [n.vai(q, tuple(cam.location + d * k)) for n, k in CLIMA.get('ar', ())]
+    (camera_cena(q) or (CAM and _camera(q))); d = cam.matrix_world.to_3x3() @ Vector((0, 0, -1)); [n.vai(q, tuple(cam.location + d * k)) for n, k in CLIMA.get('ar', ())]
 for _q in sorted(set(AQUECE)): sc.frame_set(_q); quadro(_q)   # render em pedaços: acha onde cada objeto foi largado
+arma_camera()
 filma(quadro, CLIMA['expo'])

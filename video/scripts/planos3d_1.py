@@ -8,8 +8,9 @@ def p_06e():   # cai um caranguejo; três vultos; o da faixa vê e decide; a asa
     for z, fr in ((c1, 1.6), (c2, 1.3), (c3, 1.3)): z.frio = fr; cada(lambda q, z=z, fr=fr: setattr(z, 'frio', fr * (1 - .85 * vai(q, D * .66, D * .82))))   # debaixo da asa o tremor passa
     o.olhe = [(1, None), (int(A), c1), (int(B_ + 50), u), (int(B_ + 84), c1), (int(E_), c2)]; u.olhe = [(int(B_), o), (int(B_ + 75), c3)]; t_.olhe = [(int(B_), o), (int(B_ + 110), c1)]; o.sacode = [int(B_ + 8)]
     [peixe(x, y, .22, g, seco=True) for x, y, g in ((.10, -.62, 20), (.30, -.72, 75))]
-    camera([(1, (-1.25, -1.75, .17), (-.45, -.20, .17), 46, 3.2), (A, (-1.10, -1.72, .16), (-.34, .10, .24), 46, 3.2)],   # o frio
-           [(A + 1, (-.30, -2.60, .55), (.25, 1.5, .62), 62, 4), (B_, (-.22, -2.45, .52), (.15, 1.0, .72), 58, 4)],   # a chegada
-           [(B_ + 1, (-.75, -.95, 1.02), (.10, .90, 1.12), 62, 4), (C_, (-.62, -.85, .98), (.08, .88, 1.05), 66, 4)],   # a decisão, no rosto
-           [(C_ + 1, (-1.95, -2.35, .42), (.12, .55, .52), 36, 4), (E_, (-1.35, -2.15, .34), (.10, .50, .42), 40, 4)],   # o abrigo
-           [(E_ + 1, (1.0, -3.0, .42), (1.75, -.75, .20), 44, 4), (D, (1.35, -2.95, .46), (2.05, -.60, .30), 46, 4)])   # o velho vai embora
+    cena(1, A, c1, 'busto', lado=-38, altura=.45, deriva=6, aproxima=.14)   # o frio
+    cena(A + 1, B_, o, 'aberto', lado=14, altura=.30, lente=100, deriva=-4, aproxima=.20)   # a chegada
+    cena(B_ + 1, C_, o, 'olhos', lado=-26, altura=.90, deriva=5, aproxima=.10)   # a decisão, no rosto
+    cena(C_ + 1, q_(.67), [o, c1, c2], 'inteiro', lado=-30, altura=.34, lente=60, deriva=9, aproxima=.14)   # o abrigo
+    cena(q_(.67) + 1, E_, c1, 'busto', lado=-52, altura=.50, deriva=-6, aproxima=.12)   # o tremor passa
+    cena(E_ + 1, D, velho, 'inteiro', lado=34, altura=.34, lente=70, deriva=6, aproxima=-.18)   # o velho vai embora
