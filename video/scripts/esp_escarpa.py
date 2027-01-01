@@ -32,10 +32,10 @@ def pose_voo(s, q):
         b = s.arm.pose.bones[n]; r = b.bone.matrix_local.to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = (r.inverted() @ Euler((a * v, 0, 0)).to_quaternion() @ r) @ b.rotation_quaternion
     am = mix(.75, .16, vai(t, .9, 1.9)); asas(s, k, .10 + am * math.sin(2 * math.pi * 2.6 * (t + .12)) * vai(q, SALTO - 16, SALTO)); s.penas.value = 1 - k
 VO.livre = pose_voo
-for i, (x, y, g, e) in enumerate(((-1.25, -.35, 1.15, .95), (-1.75, -1.0, .95, .88), (1.35, -.75, 1.9, .92))): z = PI_.nasce(f'bando{i}', e, onde=lambda q, x=x, y=y, g=g: (x, y, g)); z.faz('parado', 1 - 60 * i, 1, 6, 0, True); penas(z).data.shape_keys.key_blocks['fechada'].value = 1
+for i, (x, y, g, e) in enumerate(((1.05, -.35, 2.2, .95), (1.55, -1.05, 2.0, .88), (1.95, -.15, 2.5, .92), (-1.5, -2.6, 1.0, .9))): z = PI_.nasce(f'bando{i}', e, onde=lambda q, x=x, y=y, g=g: (x, y, g)); z.faz('parado', 1 - 60 * i, 1, 6, 0, True); penas(z).data.shape_keys.key_blocks['fechada'].value = 1
 ds, lamp = ceu_foto('snow_field_2_puresky', .85, .6, 0); lamp.data.energy = 3.6; lamp.data.angle = .01; lamp.rotation_euler = Vector((-.62, -.10, .62)).to_track_quat('Z', 'Y').to_euler()
 for m in list(bpy.data.materials):
     if m.use_nodes: nevoa(m, AR, 12, 95, .86)
 def quadro(q):
-    assenta(q, alt); x, y, z = rumo(q); k = vai(q, SALTO - 50, SALTO + 110); p = Vector((mix(-2.15, -1.55, k), mix(-2.3, .15, k), mix(.62, 1.55, k))); a = Vector((x, y + .25, z + mix(.55, -.15 if q > SALTO else .3, vai(q, SALTO, SALTO + 90)))); olha(p, a, mix(30, 38, vai(q, SALTO + 30, SALTO + 230)), Vector((x, y, z + .4)), 4)
+    assenta(q, alt); x, y, z = rumo(q); k = vai(q, SALTO - 60, SALTO + 60); w = vai(q, SALTO, SALTO + 130); p = Vector((mix(-2.25, -2.9, k), mix(mix(-1.9, .9, k), 6.6, w), mix(mix(.55, .75, k), 1.35, w))); a = Vector((x, y + .25, z + mix(.55, -.15 if q > SALTO else .3, vai(q, SALTO, SALTO + 90)))); olha(p, a, mix(30, 40, vai(q, SALTO + 30, SALTO + 230)), Vector((x, y, z + .4)), 4)
 filma(quadro, .1)

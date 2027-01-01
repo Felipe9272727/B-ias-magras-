@@ -32,7 +32,7 @@ if PLANO == 'taru':
     for m in list(bpy.data.materials):
         if m.use_nodes and m.name != 'agua': nevoa(m, (.60, .68, .74), 14, 70, .8)
     def quadro(q):
-        onda(q); assenta(q, alt); x, y, _ = T1.onde(q); k = vai(q, 1, 470); j = vai(q, 440, 800); p = Vector((mix(mix(-1.55, -1.15, k), -1.25, j), mix(mix(-.78, -.95, k), -1.15, j), alt(-1.2, -.9) + mix(mix(.50, .46, k), .62, j))); olha(p, (mix(x - .10, x + .05, j), mix(y - .05, y, j), alt(x, y) + mix(.40, .24, j)), mix(mix(62, 44, k), 36, j), Vector((x - .2, y - .1, alt(x, y) + .35)), 2.2)
+        onda(q); assenta(q, alt); x, y, _ = T1.onde(q); k = vai(q, 1, 470); j = vai(q, 440, 800); an = mix(math.radians(158), math.radians(221), vai(q, 60, 470)); ra = mix(1.15, 1.42, k); p = Vector((mix(-.25 + ra * math.cos(an), -1.25, j), mix(.1 + ra * math.sin(an), -1.15, j), alt(-1.2, -.9) + mix(mix(.50, .46, k), .62, j))); olha(p, (mix(x - .10, x + .05, j), mix(y - .05, y, j), alt(x, y) + mix(.40, .24, j)), mix(mix(62, 44, k), 36, j), Vector((x - .2, y - .1, alt(x, y) + .35)), 2.2)
     filma(quadro, .05)
 else:
     BUR = (0, .35)
@@ -43,18 +43,18 @@ else:
     if PLANO == 'bravu':   # na beira do buraco seco; a luz da deusa chega e ele levanta a pinça
         B = CA.nasce('bravu', .95, onde=segue([(.55, -.62, .55), (.18, -.40, 1.05), (.18, -.40, 1.05)], [0, 190, 840])); casca_clara(B); B.faz('parado', 1, 1, 5, 0, True).faz('anda', 1, 1.3, 4, 10).faz('doente', 205, .8, 1.3, 20).faz('larga', 520, .5, 1, 24)
         for i, (x, y, g, e) in enumerate(((-1.35, 1.15, -.6, .7), (1.45, 1.25, -2.4, .66), (.35, 1.75, -1.6, .6), (-1.9, .2, .1, .58))): z = CA.nasce(f'c{i}', e, onde=lambda q, x=x, y=y, g=g: (x, y, g)); casca_clara(z); z.faz('doente', 1 - 55 * i, .6, 9, 0, True)
-        LZ = luz_deusa((.10, 1, .62), (1.8, 2.6, 2.6), (0, .1, .1), 2.4)
-        def quadro(q): assenta(q, alt); k = vai(q, 1, 840); LZ.data.energy = 190 * vai(q, 330, 470) * (1 + .05 * math.sin(q * .05)); p = Vector((mix(-1.15, -.55, k), mix(-1.95, -1.75, k), alt(-.8, -1.8) + mix(.62, .85, k))); olha(p, (.10, .12, mix(.10, .08, k)), mix(36, 40, k), Vector((.18, -.45, .25)), 2.4)
+        LZ = luz_deusa((.26, 1, .72), (1.8, 2.6, 2.6), (0, .1, .1), 2.4)
+        def quadro(q): assenta(q, alt); k = vai(q, 1, 840); LZ.data.energy = 105 * vai(q, 330, 470) * (1 + .05 * math.sin(q * .05)); p = Vector((mix(-1.15, -.55, k), mix(-1.95, -1.75, k), alt(-.8, -1.8) + mix(.62, .85, k))); olha(p, (.10, .12, mix(.10, .08, k)), mix(36, 40, k), Vector((.18, -.45, .25)), 2.4)
     else:   # orvalho nas conchas; depois um deles abre a asa e sobe
         AGU, nt, b = material('orvalho'); b.inputs['Base Color'].default_value = (.85, .95, .96, 1); b.inputs['Transmission Weight'].default_value = 1; b.inputs['IOR'].default_value = 1.33; b.inputs['Roughness'].default_value = .01; random.seed(2)
         def concha(x, y, r, g):
-            N, K = 48, 18; V, F = [], []
+            N, K = 336, 26; V, F = [], []
             for j in range(K + 1):
-                for i in range(N): t = j / K; w = i / N * 2 * math.pi; rr = r * t * (1 + .05 * math.cos(w * 12) * t) * (1 + .15 * math.cos(w)); V.append((rr * math.cos(w), rr * math.sin(w), r * .62 * t ** 2.1 + .03 * r * math.cos(w * 24) * t))
+                for i in range(N): t = j / K; w = i / N * 2 * math.pi; rr = r * t * (1 + .022 * math.cos(w * 21) * t ** 2) * (1 + .15 * math.cos(w)); V.append((rr * math.cos(w), rr * math.sin(w), r * .62 * t ** 2.1 + .022 * r * math.cos(w * 21) * t ** 1.5))
             for j in range(K):
                 for i in range(N): F.append((j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i))
-            m = bpy.data.meshes.new('concha'); m.from_pydata(V, [], F); m.polygons.foreach_set('use_smooth', [True] * len(F)); o = bpy.data.objects.new('concha', m); sc.collection.objects.link(o); o.modifiers.new('g', 'SOLIDIFY').thickness = .05 * r * 2; m.materials.append(CON); o.location = (x, y, alt(x, y) - .01); o.rotation_euler = (random.uniform(-.08, .08), random.uniform(-.08, .08), g); bpy.ops.mesh.primitive_circle_add(vertices=48, radius=r * .80, fill_type='NGON', location=(x + .1 * r, y, alt(x, y) + r * .36)); a = bpy.context.object; a.data.materials.append(AGU)
-            for i in range(14): w = random.uniform(0, 6.28); u = random.uniform(.82, 1.0); t = .006 + .010 * random.random(); bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=t, location=(x + r * u * (1 + .15 * math.cos(w)) * math.cos(w + g), y + r * u * (1 + .15 * math.cos(w)) * math.sin(w + g), alt(x, y) + r * .62 * u ** 2.1 + t * .5)); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(AGU)
+            m = bpy.data.meshes.new('concha'); m.from_pydata(V, [], F); m.polygons.foreach_set('use_smooth', [True] * len(F)); o = bpy.data.objects.new('concha', m); sc.collection.objects.link(o); o.modifiers.new('g', 'SOLIDIFY').thickness = .045 * r; m.materials.append(CON); o.location = (x, y, alt(x, y) - .01); o.rotation_euler = (random.uniform(-.08, .08), random.uniform(-.08, .08), g); bpy.ops.mesh.primitive_circle_add(vertices=48, radius=r * .80, fill_type='NGON', location=(x + .1 * r, y, alt(x, y) + r * .36)); a = bpy.context.object; a.data.materials.append(AGU); a.visible_shadow = False
+            for i in range(14): w = random.uniform(0, 6.28); u = random.uniform(.86, .97); t = .0025 + .0045 * random.random(); bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=t, location=(x + r * u * (1 + .15 * math.cos(w)) * math.cos(w + g), y + r * u * (1 + .15 * math.cos(w)) * math.sin(w + g), alt(x, y) + r * .62 * u ** 2.1 + t * .5)); bpy.ops.object.shade_smooth(); bpy.context.object.visible_shadow = False; bpy.context.object.scale.z = .7; bpy.context.object.data.materials.append(AGU)
         CON, nt, b = material('concha'); nt.links.new(mistura(nt, ruido(nt, 14, 6, .3, .7, 'Object'), (.78, .62, .50), (.52, .32, .24)), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .32; b.inputs['Coat Weight'].default_value = .35
         for x, y, r, g in ((-.42, -.62, .17, .3), (-.05, -.82, .14, 1.4), (-.80, -.35, .15, 2.2), (.30, -.62, .13, 4)): concha(x, y, r, g)
         SB = 330
@@ -65,4 +65,4 @@ else:
             assenta(q, alt); k = vai(q, SB - 95, SB - 25); bate(V1, k, .25 + .95 * math.sin(2 * math.pi * 9 * q / FPS) * vai(q, SB - 20, SB + 10)); j = vai(q, 520, 580); bate(C2, j, .2 + .05 * math.sin(q * .2)); x, y, _, z = voo(q); c = vai(q, 130, 260); u = vai(q, SB, SB + 150); p = Vector((mix(mix(-.55, -.85, c), -1.05, u), mix(mix(-1.55, -2.05, c), -2.35, u), mix(mix(.42, .55, c), .62, u))); olha(p, (mix(-.25, x - .05, c), mix(-.62, y, c), mix(.05, z + .28, c)), mix(70, 42, c), Vector((mix(-.40, x, c), mix(-.66, y - .1, c), mix(.08, z + .3, c))), mix(2.0, 2.6, c))
     for m in list(bpy.data.materials):
         if m.use_nodes and m.name not in ('orvalho', 'membrana'): nevoa(m, (.66, .58, .50), 12, 60, .6)
-    filma(quadro, 0)
+    filma(quadro, .75)

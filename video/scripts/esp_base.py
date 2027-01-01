@@ -111,7 +111,7 @@ def penas(s, n=13, comp=.27):
             for j in range(9):
                 v = j / 8; w = la * (1 - max(0, (v - .55) / .45) ** 2.2) ** .5 * (.55 + .45 * min(1, v * 5)) if v < 1 else .001
                 for m in (-1, 0, 1):
-                    for lst, d in ((V, ab), (K, fe)): sd_ = nn.cross(d).normalized(); lst.append(c + off + d * (L * v) + sd_ * (w * m) + nn * (.10 * L * v * v * (-1) + (.004 if m == 0 else 0)))
+                    for lst, d, cu in ((V, ab, 1), (K, fe, .30)): sd_ = nn.cross(d).normalized(); lst.append(c + off + d * (L * v * cu) + sd_ * (w * m * (.5 + .5 * cu)) + cu * nn * (.10 * L * v * v * (-1) + (.004 if m == 0 else 0)))
                     G.append(seg.name)
             for j in range(8):
                 for m in range(2): a = k0 + j * 3 + m; F.append((a, a + 1, a + 4, a + 3))
