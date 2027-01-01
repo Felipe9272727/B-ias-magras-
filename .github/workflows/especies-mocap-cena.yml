@@ -1,0 +1,61 @@
+name: Especies mocap cena
+on: {push: {branches: ["especies-mocap-curvas"], paths: ["video/especies3d/mocap/cena.txt"]}}
+# cena.txt: linhas "<plano> <quadros ou faixa> <pedaços> <amostras> <duração>"; cada pedaço roda numa máquina e no fim sai um mp4 por plano
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout: video/especies3d/mocap}
+      - id: a
+        run: |
+          python3 - <<'P' >> $GITHUB_OUTPUT
+          import json
+          M = []
+          for l in open('video/especies3d/mocap/cena.txt'):
+              if not l.strip() or l[0] == '#': continue
+              p, q, n, am, d = l.split(); n = int(n)
+              if n > 1: a, b = map(int, q.split('-')); t = b - a + 1; F = [f'{a + t * i // n}-{a + t * (i + 1) // n - 1}' for i in range(n)]
+              else: F = [q]
+              M += [dict(p=p, q=f, am=am, d=d, i=f'{i:02d}') for i, f in enumerate(F)]
+          print('m=' + json.dumps(M))
+          P
+  quadros:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy: {fail-fast: false, max-parallel: 10, matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/\n/video/especies3d/"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 -o b.txz $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz && tar xJf b.txz -C ~/blender --strip-components=1 && break; done; rm -f b.txz; test -x ~/blender/blender
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: ph-filme-1}
+      - run: |
+          c=0; mkdir -p ~/ph saida; python3 video/scripts/esp_baixa.py ~/ph $(grep -m1 '^# MATERIAL:' video/scripts/esp_filme.py | cut -d: -f2-) > /dev/null; cp video/especies3d/*.glb ~/ph/
+          ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_filme.py -- ~/ph $PWD/saida ${{ matrix.x.q }} ${{ matrix.x.am }} ${{ matrix.x.p }}:${{ matrix.x.d }} > log.txt 2>&1 || c=$?
+          grep -v "^Fra\|^Saved\|^$\|^Time" log.txt | tail -25; cd saida; for f in 0*.jpg; do [ -f $f ] && mv $f ${{ matrix.x.p }}_$f; done; ls | wc -l; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "q-${{ matrix.x.p }}-${{ matrix.x.i }}", path: saida, retention-days: 7}
+  junta:
+    needs: quadros
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: q, pattern: "q-*", merge-multiple: true}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null; mkdir -p pronto; F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          for p in $(ls q | sed 's/_.*//' | sort -u); do n=$(ls q/${p}_*.jpg | wc -l); echo $p $n
+            T="drawtext=fontfile=$F:text=CALCULADO:x=w*.25-tw/2:y=18:fontsize=24:fontcolor=white:box=1:boxcolor=black@.45:boxborderw=8,drawtext=fontfile=$F:text=CAPTURA:x=w*.75-tw/2:y=18:fontsize=24:fontcolor=white:box=1:boxcolor=black@.45:boxborderw=8"
+            if [ $n -gt 30 ]; then ffmpeg -v error -y -framerate 60 -pattern_type glob -i "q/${p}_*.jpg" -vf "$T,format=yuv420p" -c:v libx264 -crf 17 -movflags +faststart pronto/$p.mp4; ffmpeg -v error -y -i pronto/$p.mp4 -vf "select='not(mod(n,20))',scale=640:-2,tile=3x4" -frames:v 1 -q:v 3 pronto/folha_$p.jpg
+            else cp q/${p}_*.jpg pronto/; fi; done; ls -la pronto
+      - uses: actions/upload-artifact@v4
+        with: {name: pronto, path: pronto, retention-days: 7}
