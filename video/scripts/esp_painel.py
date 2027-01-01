@@ -10,7 +10,7 @@ def acha(*n):
         f = glob.glob(f'/usr/share/fonts/**/{x}*.[ot]tf', recursive=True)
         if f: return sorted(f)[0]
     raise SystemExit('fonte: ' + str(n))
-TINTA = .60; MAR = .84
+TINTA = .60; MAR = .74
 BOLD, SEMI = acha('Montserrat-Bold', 'Montserrat'), acha('Montserrat-SemiBold', 'Montserrat'); _f = {}
 def fo(p, t): return _f.setdefault((p, t), ImageFont.truetype(p, t))
 reg = np.array(Image.open(f'{D}/regioes.png').convert('L')).astype(int) // 7; H, W = reg.shape; RL = {k: np.array(Image.open(f'{D}/relevo_{k}.png').convert('RGB')).astype(np.float32) for k in set(IND)}

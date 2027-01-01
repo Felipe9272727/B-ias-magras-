@@ -125,6 +125,44 @@ def asas(s, k, sobe, ext=1.55, corda=1.25, recuo=.12):
         for i, n in enumerate((a, b)):
             r = bo[n]; t0 = r.matrix_local.to_3x3().col[1].normalized(); c0 = Vector((0, 1, 0)); c0 = (c0 - t0 * c0.dot(t0)).normalized(); f = sobe * (1 if i == 0 else 1.55) - (.0 if i == 0 else .10); t1 = Vector((sg * math.cos(f), math.sin(f), -recuo * (1 if i == 0 else 2.4))).normalized(); c1 = Vector((0, 0, -1)); c1 = (c1 - t1 * c1.dot(t1)).normalized(); R = Matrix((t1, c1, t1.cross(c1))).transposed() @ Matrix((t0, c0, t0.cross(c0))); R = Matrix.Identity(3).to_quaternion().slerp(R.to_quaternion(), k).to_matrix(); e, c = mix(1, ext, k), mix(1, corda, k); F0 = Matrix((t0, c0, t0.cross(c0))).transposed(); S_ = F0 @ Matrix.Diagonal((e, c, c)) @ F0.transposed(); p = r.head_local; A = R @ S_; q = p if q is None else q; M = DP @ Matrix.Translation(q) @ A.to_4x4() @ Matrix.Translation(-p) @ r.matrix_local; PB[n].matrix_basis = (Mp @ r.parent.matrix_local.inverted() @ r.matrix_local).inverted() @ M; Mp = M
             if i == 0: q = q + A @ (bo[b].head_local - p)
+def repouso(s):
+    """guarda em cada vértice a posição de descanso, para pintar marcas que acompanham o corpo"""
+    for c in s.mal:
+        if c.data.users > 1: c.data = c.data.copy()
+        if 'repouso' not in c.data.attributes: a = c.data.attributes.new('repouso', 'FLOAT_VECTOR', 'POINT'); co = np.empty(len(c.data.vertices) * 3, np.float32); c.data.vertices.foreach_get('co', co); a.data.foreach_set('vector', co)
+        for i, mt in enumerate(c.data.materials):
+            if mt and mt.users > 1: c.data.materials[i] = mt.copy()
+    return [(mt.node_tree, next(x for x in mt.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')) for c in s.mal for mt in c.data.materials if mt]
+def eixos(nt): a = no(nt, 'ShaderNodeAttribute', attribute_name='repouso'); z = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(a.outputs['Vector'], z.inputs[0]); return a.outputs['Vector'], z.outputs['X'], z.outputs['Y'], z.outputs['Z']
+def faixa_(nt, v, a, b): m = no(nt, 'ShaderNodeMapRange'); m.inputs['From Min'].default_value = a; m.inputs['From Max'].default_value = b; nt.links.new(v, m.inputs['Value']); return m.outputs['Result']
+def cor_de(nt, b): i = b.inputs['Base Color']; return i.links[0].from_socket if i.links else tuple(i.default_value)[:3]
+def espiral(s, cor=(.90, .55, .08)):
+    """a marca do Taru: espiral dourada na face de fora da pinça grande"""
+    for nt, b in repouso(s):
+        v, x, y, z = eixos(nt); r = no(nt, 'ShaderNodeTexNoise'); r.inputs['Scale'].default_value = 45; nt.links.new(v, r.inputs['Vector']); w = conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', r.outputs['Fac'], .5), .009); Y, Z = conta(nt, 'ADD', conta(nt, 'SUBTRACT', y, -.005), w), conta(nt, 'SUBTRACT', z, .475); R = conta(nt, 'SQRT', conta(nt, 'ADD', conta(nt, 'MULTIPLY', Y, Y), conta(nt, 'MULTIPLY', Z, Z))); A = conta(nt, 'DIVIDE', conta(nt, 'ARCTAN2', Z, Y), 2 * math.pi); u = conta(nt, 'SUBTRACT', conta(nt, 'DIVIDE', R, .0275), A); d = conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', conta(nt, 'FRACT', u), .5)); f = conta(nt, 'MULTIPLY', conta(nt, 'MULTIPLY', faixa_(nt, d, .19, .13), faixa_(nt, R, .074, .066)), faixa_(nt, x, -.325, -.338)); f = conta(nt, 'MULTIPLY', f, faixa_(nt, R, .006, .010)); nt.links.new(mistura(nt, f, cor_de(nt, b), cor), b.inputs['Base Color']); nt.links.new(mistura(nt, f, (0, 0, 0), (.34, .18, .015)), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1
+def casca_clara(s, k=.75):
+    for nt, b in repouso(s): v, x, y, z = eixos(nt); f = conta(nt, 'MULTIPLY', conta(nt, 'MULTIPLY', faixa_(nt, z, .34, .40), faixa_(nt, conta(nt, 'ABSOLUTE', x), .215, .19)), k); c = cor_de(nt, b); nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', f, ruido(nt, 7, 8, .25, .5, 'Object')), c, mistura(nt, .30, (.80, .74, .62), c)), b.inputs['Base Color'])
+def asas_car(s, comp=.62):
+    """asa dobrável do caranguejo: dois leques de membrana com nervuras, saindo da borda de trás da casca"""
+    R = []; osso = s.arm.data.bones['corpo']
+    for sg in (1, -1):
+        N, K = 28, 14; V = []; F = []
+        for i in range(N + 1):
+            a = i / N; an = mix(-.30, 1.35, a); L = comp * (.55 + .45 * math.sin(math.pi * (.18 + .74 * a)))
+            for j in range(K + 1): r = j / K; V.append((sg * L * r * math.cos(an), L * r * math.sin(an), (.016 * math.cos(a * math.pi * 14)) * r + .10 * r * (1 - r)))
+        for i in range(N):
+            for j in range(K): k = i * (K + 1) + j; F.append((k, k + 1, k + K + 2, k + K + 1))
+        me = bpy.data.meshes.new('asa'); me.from_pydata(V, [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); uv = me.uv_layers.new(); li = np.empty(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li); uv.data.foreach_set('uv', np.stack([(li // (K + 1)) / N, (li % (K + 1)) / K], -1).astype(np.float32).ravel()); o = bpy.data.objects.new('asa', me); sc.collection.objects.link(o); o.shape_key_add(name='aberta'); k_ = o.shape_key_add(name='fechada')
+        for i, v in enumerate(V): a = (i // (K + 1)) / N; r = (i % (K + 1)) / K; k_.data[i].co = (sg * (.02 + .10 * r * (1 - a)), .30 * r * (.8 + .2 * a), .004 * a + .012 * r * (1 - r))
+        M = bpy.data.materials.new('membrana'); M.use_nodes = True; nt = M.node_tree; b = nt.nodes['Principled BSDF']; t = no(nt, 'ShaderNodeTexCoord'); z = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(t.outputs['UV'], z.inputs[0]); n1 = conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', conta(nt, 'FRACT', conta(nt, 'MULTIPLY', z.outputs['X'], 14)), .5)); ve = faixa_(nt, n1, .075, .03); q = conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', conta(nt, 'FRACT', conta(nt, 'ADD', conta(nt, 'MULTIPLY', z.outputs['Y'], 7), conta(nt, 'MULTIPLY', z.outputs['X'], 3))), .5)); ve = conta(nt, 'MAXIMUM', ve, conta(nt, 'MULTIPLY', faixa_(nt, q, .045, .015), .6)); nt.links.new(mistura(nt, ve, (.62, .33, .16), (.16, .055, .025)), b.inputs['Base Color']); nt.links.new(conta(nt, 'ADD', conta(nt, 'MULTIPLY', ve, .5), .38), b.inputs['Alpha']); b.inputs['Roughness'].default_value = .25; tl = no(nt, 'ShaderNodeBsdfTranslucent'); tl.inputs['Color'].default_value = (.85, .42, .18, 1); ms = no(nt, 'ShaderNodeMixShader'); ms.inputs[0].default_value = .35; ou = next(x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL'); tp = no(nt, 'ShaderNodeBsdfTransparent'); m2 = no(nt, 'ShaderNodeMixShader'); nt.links.new(conta(nt, 'ADD', conta(nt, 'MULTIPLY', ve, .35), .55), m2.inputs[0]); nt.links.new(tp.outputs[0], m2.inputs[1]); nt.links.new(tl.outputs[0], m2.inputs[2]); nt.links.new(b.outputs[0], ms.inputs[1]); nt.links.new(m2.outputs[0], ms.inputs[2]); nt.links.new(ms.outputs[0], ou.inputs['Surface']); me.materials.append(M)
+        o.parent = s.arm; R.append((o, k_, sg))
+    s.asas = R
+def bate(s, k, ang):
+    """k = quanto a asa está aberta; ang = batida"""
+    bpy.context.view_layer.update(); D = s.arm.pose.bones['corpo']; D = D.matrix @ D.bone.matrix_local.inverted()
+    for o, c, sg in s.asas: c.value = 1 - k; o.matrix_local = D @ Matrix.Translation((sg * .055, .085, .435)) @ Euler((mix(.05, .25, k), -sg * ang * k, 0)).to_matrix().to_4x4(); o.hide_render = k < .02
+def luz_deusa(cor, pos, alvo, tam=3.):
+    o = bpy.data.objects.new('deusa', bpy.data.lights.new('deusa', 'AREA')); o.data.color = cor; o.data.size = tam; o.data.energy = 0; o.location = pos; o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o); return o
 class Octo:
     """polvo com os oito braços calculados: ponta presa no chão enquanto o corpo anda, ou braço solto na água. onde(q) -> x, y, rumo"""
     todos = []; BR = [('Bone168_0163', 20), ('Bone126_0122', 21), ('Bone080_078', 23), ('Bone032_031', 24), ('Bone008_06', 24), ('Bone057_055', 23), ('Bone105_0101', 21), ('Bone148_0143', 20)]
