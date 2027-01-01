@@ -268,6 +268,14 @@ def ceu_liso(alto, baixo, forca):
     w = bpy.data.worlds.new('ceu'); sc.world = w; w.use_nodes = True; nt = w.node_tree; c = no(nt, 'ShaderNodeTexCoord'); s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(c.outputs['Generated'], s.inputs[0]); m = no(nt, 'ShaderNodeMapRange'); m.inputs['From Max'].default_value = .6; nt.links.new(s.outputs['Z'], m.inputs['Value']); nt.links.new(mistura(nt, m.outputs['Result'], baixo, alto), nt.nodes['Background'].inputs['Color']); nt.nodes['Background'].inputs['Strength'].default_value = forca
 def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
     r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; c = sc.cycles; c.samples = AM; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = REB; c.diffuse_bounces = c.glossy_bounces = min(2, REB); c.transmission_bounces = min(4, REB); c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
+    if os.environ.get('GPU'):   # placa de vídeo do Colab
+        pf = bpy.context.preferences.addons['cycles'].preferences
+        for tp in ('OPTIX', 'CUDA'):
+            try: pf.compute_device_type = tp; pf.get_devices(); usa = [d for d in pf.devices if d.type == tp]
+            except TypeError: continue
+            if usa: break
+        for d in pf.devices: d.use = d.type == pf.compute_device_type
+        c.device = 'GPU'; r.use_persistent_data = False; print('GPU', pf.compute_device_type, [d.name for d in usa], flush=True)
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = look; sc.view_settings.exposure = expo; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95; L = []
     for x in Q.split(','): x, *pa = x.split('/'); a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1, int(pa[0]) if pa else 1) if b else [int(a)]
     arms = [z.arm for z in Bicho.todos + Octo.todos]; pior = [0, '']; certo = {}; feitas = [0]
