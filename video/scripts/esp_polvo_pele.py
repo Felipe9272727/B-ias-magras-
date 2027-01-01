@@ -1,38 +1,49 @@
-"""Costura da barriga do polvo: no modelo, a pele liga a cabeça direto nos braços e estica até 300 vezes quando o braço abre. Corta essas faces e fecha por baixo com uma barriga."""
+"""Pele do polvo presa direito: no modelo, a pele perto da boca salta da cabeça para o meio dos braços e rasga quando o braço abre. Aqui os pesos da raiz dos braços são refeitos por distância, sem salto: a membrana estica lisa."""
 def costura(E):
     import bmesh
-    o0 = E.mal[0]; BR_ = [n for n, _ in Octo.BR]; bo = E.arm.data.bones; C = sum((E.arm.matrix_world @ bo[n].head_local for n in BR_), Vector()) / 8; fora = 0; ilhas = 0; lugar = {}
-    for a_, n in enumerate(BR_):
-        k = bo[n]; i_ = 0; lugar[n] = (a_, 0)
-        while k.children: k = k.children[0]; i_ += 1; lugar[k.name] = (a_, i_)
+    BR_ = [n for n, _ in Octo.BR]; bo = E.arm.data.bones; M0 = E.arm.matrix_world; CAB = 'Bone004_02'; A = []
+    for n in BR_:
+        k = bo[n]; L = [k]
+        while k.children: k = k.children[0]; L.append(k)
+        P = np.array([tuple(M0 @ b.head_local) for b in L[:12]], np.float32); S = np.concatenate([[0], np.cumsum(np.linalg.norm(P[1:] - P[:-1], axis=1))]); A.append(([b.name for b in L[:12]], P, S))
+    C = sum((M0 @ bo[n].head_local for n in BR_), Vector()) / 8; C = np.array(C, np.float32); print('RAIZ dos braços:', [[round(float(x), 3) for x in a[2][[1, 2, 4, 6, 9]]] for a in A[:2]], 'C', C.round(3).tolist(), flush=True)
+    liso_ = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); tot = 0
     for o in E.mal:
-        me = o.data; nomes = [g.name for g in o.vertex_groups]; dom = []
-        for v in me.vertices: g = max(v.groups, key=lambda g: g.weight, default=None); dom.append(lugar.get(nomes[g.group], (-1, 0)) if g else (-1, 0))
-        def ruim(a, b):   # liga braço com outro braço, ou cabeça com o meio de um braço, ou pula osso no mesmo braço
-            if a == b: return False
-            if a[0] == b[0]: return abs(a[1] - b[1]) > 2
-            return a[0] >= 0 and b[0] >= 0 or max(a[1], b[1]) > 1
-        b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); mw = o.matrix_world; P = [mw @ v.co for v in b.verts]
-        baixo = [dom[i][0] < 0 and P[i].z < C.z - .012 and math.hypot(P[i].x - C.x, P[i].y - C.y) < .24 for i in range(len(P))]   # boca e saia presas na cabeça: ficam penduradas quando o corpo sobe
-        F = [f for f in b.faces if all(baixo[v.index] for v in f.verts) or any(ruim(dom[e.verts[0].index], dom[e.verts[1].index]) for e in f.edges)]; fora += len(F); bmesh.ops.delete(b, geom=F, context='FACES')
-        b.verts.ensure_lookup_table(); b.faces.ensure_lookup_table(); b.faces.index_update(); visto = set(); lixo = []
-        for f0 in b.faces:   # retalho solto que sobrou embaixo
-            if f0.index in visto: continue
-            L = [f0]; visto.add(f0.index); k = 0
-            while k < len(L):
-                for e in L[k].edges:
-                    for g in e.link_faces:
-                        if g.index not in visto: visto.add(g.index); L.append(g)
-                k += 1
-            if len(L) < 1500:
-                c = mw @ (sum((g.calc_center_median() for g in L), Vector()) / len(L))
-                if c.z < C.z + .02 and math.hypot(c.x - C.x, c.y - C.y) < .26: lixo += L; ilhas += 1
-        bmesh.ops.delete(b, geom=lixo, context='FACES'); b.to_mesh(me); b.free(); me.update()
-    inv = o0.matrix_world.inverted(); V, F = [], []; n, m = 40, 22
-    for j in range(m + 1):
-        th = math.pi * j / m
-        for i in range(n): a = 6.28318 * i / n; r = 1 + .035 * math.sin(8 * a) * math.sin(th); V.append(tuple(inv @ (C + Vector((.100 * r * math.sin(th) * math.cos(a), .100 * r * math.sin(th) * math.sin(a), .012 + .080 * math.cos(th))))))
-    for j in range(m):
-        for i in range(n): F.append((j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n))
-    me = bpy.data.meshes.new('barriga'); me.from_pydata(V, [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); M, nt, bs = material('barriga'); nt.links.new(mistura(nt, ruido(nt, 26, 7, .3, .7), (.105, .060, .040), (.23, .15, .105)), bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = .42; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .4; bp.inputs['Distance'].default_value = .006; nt.links.new(ruido(nt, 90, 5, .3, .7), bp.inputs['Height']); nt.links.new(bp.outputs[0], bs.inputs['Normal']); me.materials.append(M)
-    p = bpy.data.objects.new('barriga', me); sc.collection.objects.link(p); p.parent = o0.parent; p.matrix_parent_inverse = o0.matrix_parent_inverse.copy(); p.matrix_basis = o0.matrix_basis.copy(); p.hide_render = True; p.vertex_groups.new(name='Bone004_02').add(list(range(len(V))), 1, 'REPLACE'); md = p.modifiers.new('a', 'ARMATURE'); md.object = E.arm; E.barriga = p; print('COSTURA do polvo:', fora, 'faces cortadas', ilhas, 'retalhos', flush=True)
+        me = o.data; nV = len(me.vertices); co = np.empty(nV * 3, np.float32); me.vertices.foreach_get('co', co); W = np.array(o.matrix_world, np.float32); co = co.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]
+        D, X = [], []
+        for nomes, P, S in A:
+            melhor = np.full(nV, 1e9, np.float32); arco = np.zeros(nV, np.float32)
+            for j in range(len(P) - 1):
+                u = P[j + 1] - P[j]; l2 = float(u @ u) + 1e-12; t = np.clip(((co - P[j]) @ u) / l2, 0, 1); d = np.linalg.norm(co - P[j] - t[:, None] * u, axis=1); m = d < melhor; melhor[m] = d[m]; arco[m] = S[j] + t[m] * math.sqrt(l2)
+            D.append(melhor); X.append(arco)
+        D, X = np.array(D), np.array(X); perto = D.argmin(0); i_ = np.arange(nV); s9 = np.array([a[2][9] for a in A])[perto]; s6 = np.array([a[2][6] for a in A])[perto]; x = X[perto, i_]; usa = (D[perto, i_] < .16) & (x < s9)
+        novo = 1 - liso_(x, s6, s9); w = (1 / (D + .004)) ** 5; w /= w.sum(0); w[w < .03] = 0; w /= w.sum(0)
+        gi = {g.index: g.name for g in o.vertex_groups}; ig = {g.name: g.index for g in o.vertex_groups}
+        for n in [CAB] + [n for a in A for n in a[0]]:
+            if n not in ig: ig[n] = o.vertex_groups.new(name=n).index
+        b = bmesh.new(); b.from_mesh(me); b.verts.ensure_lookup_table(); dl = b.verts.layers.deform.verify(); iC = ig[CAB]; cent = [(a[2][:-1] + a[2][1:]) / 2 for a in A]
+        for v in np.nonzero(usa)[0].tolist():
+            dv = b.verts[v][dl]; velho = dict(dv.items()); al = velho.get(iC, 0) / (sum(velho.values()) + 1e-9); z = co[v, 2] - C[2]
+            if al > .6 and z > .07: continue   # manto, olhos e sifão ficam na cabeça
+            alto_ = 1 - float(liso_(z, .025, .07)) if al > .6 else 1; R = {}; f = float(novo[v])
+            for a in range(8):
+                wa = float(w[a, v])
+                if wa <= 0: continue
+                nomes, P, S = A[a]; xa = float(X[a, v]); h = float(liso_(xa, S[1], S[4])) * alto_; R[iC] = R.get(iC, 0) + wa * (1 - h)
+                if h > 0:
+                    c = cent[a]; k = int(np.searchsorted(c, xa)) - 1
+                    if k < 0: k0, k1, t = 0, 0, 0
+                    elif k >= len(c) - 1: k0 = k1 = len(c) - 1; t = 0
+                    else: k0, k1 = k, k + 1; t = float((xa - c[k]) / (c[k + 1] - c[k] + 1e-9))
+                    for kk, tt in ((k0, 1 - t), (k1, t)):
+                        if tt > 0: g = ig[nomes[kk]]; R[g] = R.get(g, 0) + wa * h * tt
+            if f < 1:
+                sv_ = sum(velho.values()) + 1e-9
+                for g in R: R[g] *= f
+                for g, p_ in velho.items(): R[g] = R.get(g, 0) + p_ / sv_ * (1 - f)
+            dv.clear()
+            for g, p_ in R.items():
+                if p_ > .004: dv[g] = p_
+            tot += 1
+        b.to_mesh(me); b.free(); me.update()
+    print('PELE do polvo: pesos refeitos em', tot, 'pontos', flush=True)
