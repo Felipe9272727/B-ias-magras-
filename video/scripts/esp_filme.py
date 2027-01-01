@@ -153,7 +153,7 @@ PERNA = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}
 def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.135, nada=0):
     """oito braços calculados; anda sozinho seguindo a rota. perna = quatro braços grossos (do ano 200 em diante); palido = .9 a partir do ano 600; nada > 0 = altura nadando"""
     _n[0] += 1; i = _n[0]; f = globals()['rota'](rota or [(1, x, y, olhar)]); z = Octo(especie('polvo'), f'polvo{i}', esc, f, tom=tom or ((1, 1, 1), (.90, .82, .80), (.82, .80, .92), (.95, .90, .78))[i % 4], anel=anel, grosso=PERNA if perna else None, passo=passo, alto=alto, fase=(i * .37) % 1, palido=palido, nada=nada)
-    c = _esp['polvo'].barriga.copy(); c.hide_render = False; sc.collection.objects.link(c); c.parent = z.arm; c.modifiers[0].object = z.arm; z.b.mal.append(c); return z
+    return z
 def braco(p, k, alvo, a=1, b=10 ** 9, sobra=.5):
     """leva o braço k (0 a 7; 0,1 = frente direita, 6,7 = frente esquerda) do polvo p até alvo(q) -> Vector (ou ponto fixo) entre os quadros a e b; a ponta enrola no alvo"""
     f = alvo if callable(alvo) else (lambda q, v=Vector(alvo): v)

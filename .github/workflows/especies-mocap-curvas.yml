@@ -1,0 +1,38 @@
+name: Especies mocap curvas
+on: {push: {branches: ["especies-mocap-curvas"], paths: ["video/scripts/esp_mocap_rastreio.py", "video/especies3d/mocap/folhas.py", ".github/workflows/especies-mocap-curvas.yml"]}}
+jobs:
+  curvas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/especies3d/mocap/\n/video/scripts/esp_mocap*"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - id: c
+        uses: actions/cache@v4
+        with: {path: "vidro.mp4\npe.mp4\njato.mp4\nbootstapir.pt", key: mocap-entrada-1}
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; mkdir -p v; python3 - <<'P'
+          import json,subprocess,time
+          F=json.load(open('video/especies3d/mocap/fontes.json')); T=json.load(open('video/especies3d/mocap/trechos.json'))
+          for n,t in T.items():
+              v=t['video']
+              for k in range(3):
+                  if subprocess.run(['curl','-fsSL','-A','Mozilla/5.0','-C','-','-o',f'v/{v}',F[v]['url']]).returncode==0: break
+                  time.sleep(5)
+              subprocess.run(['ffmpeg','-v','error','-y','-ss',str(t['a']),'-t',str(t['b']-t['a']),'-i',f'v/{v}','-vf','fps=30,scale=960:-2','-an','-c:v','libx264','-crf','16',f'{n}.mp4'],check=True)
+          P
+          curl -fsSL --retry 3 -o bootstapir.pt https://huggingface.co/google/tapnet/resolve/main/bootstapir_checkpoint_v2.pt; rm -rf v; ls -la
+      - run: |
+          pip -q install torch --index-url https://download.pytorch.org/whl/cpu; pip -q install numpy opencv-python-headless einshape
+          pip -q install --no-deps "tapnet @ git+https://github.com/google-deepmind/tapnet.git"
+          python -c "from tapnet.torch import tapir_model; print(tapir_model.TAPIR)" || pip install "tapnet[torch] @ git+https://github.com/google-deepmind/tapnet.git" | tail -3
+      - run: mkdir -p saida; python video/especies3d/mocap/folhas.py
+      - run: python video/scripts/esp_mocap_rastreio.py 2>&1 | tee saida/log.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        run: python video/especies3d/mocap/folhas.py; cp curvas.json confere_*.mp4 saida/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: curvas, path: saida}
