@@ -13,7 +13,7 @@ jobs:
       matrix: {n: [0, 1, 2, 3, 4, 5]}
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/*.json\n/video/especies3d/*.txt"}
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/*.json\n/video/especies3d/*.txt\n/video/especies3d/fundos/"}
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq fonts-montserrat ffmpeg > /dev/null; pip install -q --break-system-packages pillow numpy
           mkdir -p mapa fontes saida; gh run download 53059136263 -R $GITHUB_REPOSITORY -n mapa -D mapa

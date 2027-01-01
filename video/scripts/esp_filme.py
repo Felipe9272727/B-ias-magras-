@@ -119,7 +119,7 @@ def caranguejo(x=0, y=0, olhar=270, esc=.7, rota=None, faz=(), base='parado', cl
 def pinguim(x=0, y=0, olhar=270, esc=1.3, rota=None, faz=(), base='parado', faixa=False, neve=None, penas_=True, tom=None):
     """ações: parado, anda (automática na rota, sempre de frente), abriga (inclina e abre a asa como abrigo, 152 quadros, segura), nega (vira a cara), canta"""
     z = _bicho(especie('pinguim_faixa' if faixa else 'pinguim'), 'pinguim', x, y, olhar, esc, rota, faz, tom, (.12 if CLIMA.get('nome') == 'nevasca' else 0) if neve is None else neve, 0, base)
-    if penas_: penas(z).data.shape_keys.key_blocks['fechada'].value = 1
+    if penas_: pn = penas(z); pn.data.shape_keys.key_blocks['fechada'].value = 1; pn.hide_render = True
     return z
 PERNA = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}
 def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.20, nada=0):
@@ -136,10 +136,11 @@ def braco(p, k, alvo, a=1, b=10 ** 9, sobra=.5):
 def poe_asa(z, k=lambda q: 1, sobe=lambda q: .2, so=None):
     """abre as asas calculadas do pinguim: k(q) 0..1 quanto abre, sobe(q) ângulo em rad"""
     ps = next((o for o in z.mal if o.name.startswith('penas')), None); an = z.livre
-    def f(s, q): (an and an(s, q)); v = k(q); asas(s, v, sobe(q)); ps and setattr(ps.data.shape_keys.key_blocks['fechada'], 'value', 1 - v)
+    def f(s, q): (an and an(s, q)); v = s._abre = k(q); asas(s, v, sobe(q)); ps and (setattr(ps.data.shape_keys.key_blocks['fechada'], 'value', 1 - v), setattr(ps, 'hide_render', v < .04))
     z.livre = f
 def segura(z, o, osso, desloc=(0, 0, 0), giro=(0, 0, 0), a=1, b=10 ** 9):
     """prende o objeto o no osso do bicho entre os quadros a e b (pinguim: 'asa_2.R' ou 'asa_2.L'; caranguejo: 'pinca_E_mao' grande, 'pinca_D_mao'); desloc no eixo do osso (y = ao longo)"""
+    if osso.startswith('asa_2'): bo = z.arm.data.bones; L_ = (bo[osso].head_local - bo['asa_1' + osso[5:]].head_local).length * 1.15; desloc = (desloc[0], desloc[1] / .22 * L_ * .94, desloc[2])   # .22 = ponta da asa
     R = Matrix.Translation(Vector(desloc)) @ Euler([gr(v) for v in giro]).to_matrix().to_4x4(); e = o.scale.copy(); m0 = o.matrix_world.copy() if b < 10 ** 8 or a > 1 else None
     def f(q):
         if a <= q < b: m = z.arm.matrix_world @ z.arm.pose.bones[osso].matrix @ R; l, r, _ = m.decompose(); o.rotation_mode = 'QUATERNION'; o.location = l; o.rotation_quaternion = r; o.scale = e; f.u = (l.copy(), r.copy())
@@ -206,7 +207,7 @@ def fogo(x, y, tam=.35, z=None, lenha=True, forca=26):
     """chama viva com luz que treme; tam = altura"""
     z = alt(x, y) if z is None else z; nt_ = []
     def ma(nt, b):
-        o = next(k for k in nt.nodes if k.type == 'OUTPUT_MATERIAL'); c = no(nt, 'ShaderNodeTexCoord'); s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(c.outputs['Generated'], s.inputs[0]); h = s.outputs['Z']; lw = no(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; fa = conta(nt, 'SUBTRACT', 1, lw.outputs['Facing']); al = conta(nt, 'MULTIPLY', conta(nt, 'POWER', fa, 1.6), faixa_(nt, h, 1.0, .25)); e = no(nt, 'ShaderNodeEmission'); nt.links.new(mistura(nt, faixa_(nt, conta(nt, 'ADD', h, conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', .7, fa), .5)), .15, .75), (1, .46, .10), (1, .11, .012)), e.inputs['Color']); e.inputs['Strength'].default_value = 3.6; t = no(nt, 'ShaderNodeBsdfTransparent'); x_ = no(nt, 'ShaderNodeMixShader'); nt.links.new(al, x_.inputs[0]); nt.links.new(t.outputs[0], x_.inputs[1]); nt.links.new(e.outputs[0], x_.inputs[2]); nt.links.new(x_.outputs[0], o.inputs['Surface'])
+        o = next(k for k in nt.nodes if k.type == 'OUTPUT_MATERIAL'); c = no(nt, 'ShaderNodeTexCoord'); s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(c.outputs['Generated'], s.inputs[0]); h = s.outputs['Z']; lw = no(nt, 'ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .35; fa = conta(nt, 'SUBTRACT', 1, lw.outputs['Facing']); al = conta(nt, 'MULTIPLY', conta(nt, 'POWER', fa, 1.6), faixa_(nt, h, 1.0, .25)); e = no(nt, 'ShaderNodeEmission'); nt.links.new(mistura(nt, faixa_(nt, conta(nt, 'ADD', h, conta(nt, 'MULTIPLY', conta(nt, 'SUBTRACT', .7, fa), .5)), .15, .75), (1, .46, .10), (1, .11, .012)), e.inputs['Color']); e.inputs['Strength'].default_value = 2.1; t = no(nt, 'ShaderNodeBsdfTransparent'); x_ = no(nt, 'ShaderNodeMixShader'); nt.links.new(al, x_.inputs[0]); nt.links.new(t.outputs[0], x_.inputs[1]); nt.links.new(e.outputs[0], x_.inputs[2]); nt.links.new(x_.outputs[0], o.inputs['Surface'])
     M = _mat('chama', ma); L = []; N, K = 16, 16; g = random.Random(x * 13 + y)
     for c in range(5):
         a = g.uniform(0, 6.28); d = 0 if c == 0 else tam * .20; e = 1 if c == 0 else g.uniform(.5, .8); V = [(0, 0, 0)] * (N * (K + 1)); F = [(j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i) for j in range(K) for i in range(N)]; o = malha_('chama', V, F, M); o.location = (x + d * math.cos(a), y + d * math.sin(a), z + .01); o.visible_shadow = False; L.append((o, e, g.uniform(0, 50)))
@@ -228,7 +229,7 @@ def pedra(x, y, tam=.5, giro=0, z=None, afunda=.25, achata=1, tipo='rock_09'): r
 def estrela(x, y, tam=.4, z=None, calor=2.5):
     """pedaço da estrela: metal escuro com poucas rachaduras acesas (calor 0 = fria)"""
     def ma(nt, b):
-        nt.links.new(mistura(nt, ruido(nt, 26, 8, .3, .7), (.035, .034, .038), (.20, .19, .20)), b.inputs['Base Color']); b.inputs['Metallic'].default_value = .8; b.inputs['Roughness'].default_value = .42; n = no(nt, 'ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 9; n.inputs['Detail'].default_value = 7; g = no(nt, 'ShaderNodeNewGeometry'); nt.links.new(g.outputs['Position'], n.inputs['Vector']); f = faixa_(nt, conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', n.outputs['Fac'], .5)), .011, .0); m = ruido(nt, 4, 3, .48, .58); nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', f, m), (0, 0, 0), (1, .30, .05)), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = calor * 1.6; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = .03; nt.links.new(ruido(nt, 14, 9, .2, .8), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+        nt.links.new(mistura(nt, ruido(nt, 26, 8, .3, .7), (.035, .034, .038), (.20, .19, .20)), b.inputs['Base Color']); b.inputs['Metallic'].default_value = .8; b.inputs['Roughness'].default_value = .42; n = no(nt, 'ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 9; n.inputs['Detail'].default_value = 7; g = no(nt, 'ShaderNodeNewGeometry'); nt.links.new(g.outputs['Position'], n.inputs['Vector']); f = faixa_(nt, conta(nt, 'ABSOLUTE', conta(nt, 'SUBTRACT', n.outputs['Fac'], .5)), .020, .002); m = ruido(nt, 3, 3, .40, .50); nt.links.new(mistura(nt, conta(nt, 'MULTIPLY', f, m), (0, 0, 0), (1, .30, .05)), b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = calor * 3; bp = no(nt, 'ShaderNodeBump'); bp.inputs['Distance'].default_value = .03; nt.links.new(ruido(nt, 14, 9, .2, .8), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     o = poe(modelo_('namaqualand_boulder_02' if CLIMA['onde'] in ('praia', 'escarpa') else 'coast_rocks_05')[0], (x, y, alt(x, y) if z is None else z), tam, 1.1, .12, 1.15); o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(_mat('estrela', ma)); return o
 def abrigo(x, y, r=.8, giro=270, mt='pedra', porta=True):
     """casa baixa em cúpula: 'pedra' = pedras empilhadas (pinguim: forja, ninho alto); 'barro' = monte de barro (caranguejo, polvo). giro = para onde a entrada olha. Devolve a laje da porta (ou None): porta.fecha(q0, q1) anima"""
@@ -267,13 +268,19 @@ def terracos(x, y, larg=3, n=3, alt_=.38, prof=.8):
     return lambda k: (y + k * prof + prof * .5, alt(x, y) + (k + 1) * alt_)   # (y, z) do meio do degrau k
 def topo(x, y):
     """altura do que estiver em (x, y): pedra, degrau, chão. Use para pôr coisa em cima de pedra: concha(x, y, z=topo(x, y))"""
-    bpy.context.view_layer.update(); ok, p, *_ = sc.ray_cast(bpy.context.evaluated_depsgraph_get(), Vector((x, y, 12)), Vector((0, 0, -1))); return p.z if ok else alt(x, y)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); z = 12
+    for _ in range(40):   # pula os moldes escondidos
+        ok, p, _n_, _i, o, _m = sc.ray_cast(dg, Vector((x, y, z)), Vector((0, 0, -1)))
+        if not ok: break
+        if not o.hide_render: return p.z
+        z = p.z - .002
+    return alt(x, y)
 def garra(z, lados='LR', esc=1.):
     """os três dedos com unha na ponta da asa do pinguim (do ano 200 em diante). Fecha com z.fecha = lambda q: 0..1"""
     M = liso('garra', (.035, .032, .035), (.11, .10, .10), .38, 30, 0, .3); z.fecha = getattr(z, 'fecha', lambda q: .35)
     for la in lados:
         for k in (-1, 0, 1):
-            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .020, .165, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
+            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .016, .215, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
             def f(q, o=o, k=k, e=z.esc * esc):
                 c = z.fecha(q); p = Vector((0, 0, 0)); P_ = []; a = .1
                 for j_ in range(K + 1): u = j_ / K; r = .0125 * e * (1 - u) ** .75 * (1 + .25 * math.sin(u * 9)) + .0008; t_ = Vector((0, math.cos(a), math.sin(a))); n2 = Vector((0, -math.sin(a), math.cos(a))); P_ += [p + Vector((1, 0, 0)) * (r * math.cos(6.283 * i / n_)) + n2 * (r * math.sin(6.283 * i / n_)) for i in range(n_)]; p = p + t_ * (.0125 * e); a += .10 + .33 * c
@@ -329,9 +336,10 @@ if CLIMA['nome'] == 'fundo':
         if m.use_nodes: [cada(lambda q, w=w: setattr(w, 'default_value', q / FPS * .35)) for w in caustica(m, 2.6, 1.25)]
 for m in list(bpy.data.materials):
     if m.use_nodes and m.name.split('.')[0] not in ('agua', 'orvalho', 'membrana', 'chama'): nevoa(m, *CLIMA['nevoa'])
+exec(compile(open(os.path.join(AQUI, 'esp_vida.py'), encoding='utf-8').read(), 'esp_vida.py', 'exec')); prepara_vida()
 def quadro(q):
     for f in TODO: f(q)
-    assenta(q, alt); bpy.context.view_layer.update()
+    assenta(q, alt); bpy.context.view_layer.update(); vida(q)
     for f in PRESOS: f(q)
     _camera(q); d = cam.matrix_world.to_3x3() @ Vector((0, 0, -1)); [n.vai(q, tuple(cam.location + d * k)) for n, k in CLIMA.get('ar', ())]
 for _q in sorted(set(AQUECE)): sc.frame_set(_q); quadro(_q)   # render em pedaços: acha onde cada objeto foi largado

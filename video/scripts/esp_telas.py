@@ -9,14 +9,21 @@ from PIL import Image, ImageDraw, ImageFilter
 fo, BOLD, SEMI, SER, sv, COR, TXT, CZ, FUNDO, ORD, NOME, DEUSA, G = C.fo, C.BOLD, C.SEMI, C.SER, C.sv, C.COR, C.TXT, M.CZ, M.FUNDO, M.ORD, M.NOME, M.DEUSA, M.G
 VERM = (255, 120, 96); CAIXA = (24, 35, 44); LIN = (52, 68, 79); W, H = 1920, 1080
 ap = lambda t, t0, d=.45: sv((t - t0) / d)
-def tela(): im = Image.new('RGBA', (W, H), FUNDO + (255,)); return im, ImageDraw.Draw(im)
+CENA_FUNDO = {1: 'praia', 2: 'praia', 3: 'areia', 4: 'areia', 5: 'poca', 6: 'neve', 7: 'cinza', 8: 'canal', 9: 'forja', 10: 'neve', 11: 'canal', 12: 'noite', 13: 'poca', 14: 'areia'}; AGORA = dict(cena=2, t=0, T=10); _fu = {}
+def fundo_vivo():
+    """cena do próprio filme, bem desfocada e escura, passando devagar atrás dos cartões"""
+    n = CENA_FUNDO.get(AGORA['cena'], 'praia')
+    if n not in _fu: a = np.asarray(Image.open(f'{AQ}/../especies3d/fundos/{n}.jpg').resize((2120, 1192), Image.BICUBIC).filter(ImageFilter.GaussianBlur(16))).astype(np.float32) / 255; l = a.mean(-1, keepdims=True); a = np.clip((l + (a - l) * 1.5), 0, 1); a = a / max(.25, float(np.percentile(a, 95))) * .36; yy = np.linspace(-1, 1, 1192)[:, None, None]; a = a * (1 - .30 * yy ** 2); _fu[n] = Image.fromarray((np.clip(a * .82 + np.array(FUNDO) / 255 * .42, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+    k = AGORA['t'] / max(.1, AGORA['T']); return _fu[n].transform((W, H), Image.AFFINE, (1, 0, 190 * k, 0, 1, 56), Image.BILINEAR)
+M.FUNDO_IM = fundo_vivo
+def tela(): im = fundo_vivo(); return im, ImageDraw.Draw(im)
 def camada(im, f, a, dy=18):
     """desenha f(draw, camada) por cima com transparência a, subindo um pouco"""
     if a <= .01: return
     c = Image.new('RGBA', (W, H)); f(ImageDraw.Draw(c), c)
     if a < 1: c.putalpha(c.split()[3].point(lambda v: int(v * a)))
     im.alpha_composite(c, (0, max(0, round(dy * (1 - a)))))
-def cx(d, x0, y0, x1, y1, cor=LIN, larg=3, fill=CAIXA, r=24): d.rounded_rectangle((x0, y0, x1, y1), r, fill=fill, outline=cor, width=larg)
+def cx(d, x0, y0, x1, y1, cor=LIN, larg=3, fill=(20, 30, 38), r=24): d.rounded_rectangle((x0, y0, x1, y1), r, fill=fill, outline=cor, width=larg)
 def bicho(im, z, t_, x, y, cor=None): M.poe(im, M.sil(z, t_, cor or COR[z]), x, y, False)
 def titulo(d, s, y=70, t=56, cor=TXT): d.text((960, y), s, font=fo(BOLD, t), fill=cor, anchor='mt')
 def dado(d, x, y, l, cor, t=None, v=None):
@@ -38,7 +45,7 @@ def conta_9_14(t, m, T):
     def g(d, c): cx(d, 250, 400, 1180, 690, VERM, 6, (13, 21, 28, 240)); d.text((715, 425), '35 de 35', font=fo(BOLD, 150), fill=TXT, anchor='mt'); d.text((715, 606), 'ACABOU A TERRA VAZIA', font=fo(BOLD, 50), fill=VERM, anchor='mt')
     camada(im, g, ap(t, m[1] + (T - m[1]) * .62)); return im
 def comercio(t, m, T):
-    im = M.mapa(3, 99).convert('RGBA'); d = ImageDraw.Draw(im); (a, b), (c, e) = [(80 + np.mean([M.CEN[i][0] for i in range(35) if sum(G[3]['mapa'], [])[i] == z]), 90 + np.mean([M.CEN[i][1] for i in range(35) if sum(G[3]['mapa'], [])[i] == z])) for z in ('claude', 'gemini')]; k = ap(t, .4, 1.)
+    im = M.mapa(3, 99).convert('RGBA'); d = ImageDraw.Draw(im); (a, b), (c, e) = [(80 + M.CEN[i][0], 90 + M.CEN[i][1]) for i in min(((a, b) for a in range(35) for b in range(35) if sum(G[3]['mapa'], [])[a] == 'claude' and sum(G[3]['mapa'], [])[b] == 'gemini'), key=lambda p: abs(math.dist(M.CEN[p[0]], M.CEN[p[1]]) - 400) + 2 * abs(M.CEN[p[0]][1] - M.CEN[p[1]][1]))]; k = ap(t, .4, 1.)
     for s, z in ((-1, 'claude'), (1, 'gemini')):
         x0, x1 = (a, c) if s < 0 else (c, a); y = (b + e) / 2 + s * 44; xf = x0 + (x1 - x0) * k; g = 1 if x1 > x0 else -1; d.line((x0, y, xf, y), fill=(13, 21, 28), width=34); d.line((x0, y, xf, y), fill=COR[z], width=20); d.polygon([(xf + 46 * g, y), (xf, y - 32), (xf, y + 32)], fill=COR[z], outline=(13, 21, 28))
     def f(d, c_):
@@ -170,10 +177,10 @@ def placar(a, b, sub=None):
         for i, (L, v, tt, c, q) in enumerate(((('gemini',), b, 'em cima dos outros', COR['gemini'], 0), (('gpt', 'claude'), a, 'em cima do pinguim', VERM, 1))):
             q0 = (i if sub is None else 1 - i) * (.34 if sub is None else .40) * (m[1] if len(m) > 1 else T) + .2
             def f(d, c_, L=L, v=v, tt=tt, c=c, i=i):
-                y = 200 + i * 410; cx(d, 130, y, 1790, y + 370, c, 5); [bicho(c_, z, 210 if len(L) == 1 else 165, 300 + j * 190 - (95 if len(L) > 1 else 0), y + 185) for j, z in enumerate(L)]; n, tot = v; d.text((640, y + 50), tt, font=fo(SEMI, 46), fill=CZ); d.text((1730, y + 200), f'{n} de {tot}', font=fo(BOLD, 190), fill=c, anchor='rm')
-                for s in range(tot): x = 660 + s * (62 if tot > 6 else 92) - (0); r_ = 22 if tot > 6 else 32; yy = y + 270; d.ellipse((x - r_, yy - r_, x + r_, yy + r_), fill=c if s < n else None, outline=c, width=6)
+                y = 200 + i * 410; cx(d, 130, y, 1790, y + 370, c, 5); [bicho(c_, z, 210 if len(L) == 1 else 170, (340 if len(L) == 1 else 245 + j * 205), y + 185) for j, z in enumerate(L)]; n, tot = v; d.text((600, y + 50), tt, font=fo(SEMI, 46), fill=CZ); d.text((1740, y + 200), f'{n} de {tot}', font=fo(BOLD, 170 if tot > 6 else 190), fill=c, anchor='rm')
+                for s in range(tot): x = 632 + s * (52 if tot > 6 else 104); r_ = 19 if tot > 6 else 32; yy = y + 270; d.ellipse((x - r_, yy - r_, x + r_, yy + r_), fill=c if s < n else None, outline=c, width=6)
                 if sub and i == 0 and t > m[1]:
-                    for s, p in enumerate(sub): d.text((660 + s * 92, y + 190), p, font=fo(BOLD, 34), fill=TXT, anchor='mm')
+                    for s, p in enumerate(sub): d.text((632 + s * 104, y + 196), p, font=fo(BOLD, 34), fill=TXT, anchor='mm')
             camada(im, f, ap(t, q0))
         return im
     return g
@@ -253,13 +260,13 @@ if __name__ == '__main__':
         p = P[i]; f = TELA[i]; fa = [x for x in p['falas'] if x[0] != 'T']
         try: f.falas = fa
         except AttributeError: pass
-        m = [x[3] for x in fa] or [0]; T = p['dur']
+        m = [x[3] for x in fa] or [0]; T = p['dur']; AGORA.update(cena=p['cena'], T=T)
         try:
             if foto:
-                for k in (.3, .62, .97): deriva(f(T * k, m, T), T * k, T, 1).save(f'{SAI}/{i}_{int(k * 100):02d}.jpg', quality=90)
+                for k in (.3, .62, .97): AGORA.update(t=T * k); deriva(f(T * k, m, T), T * k, T, 1).save(f'{SAI}/{i}_{int(k * 100):02d}.jpg', quality=90)
             else:
                 q = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 60 -i - -c:v libx264 -crf 14 -preset medium -pix_fmt yuv420p {SAI}/{i}.mp4'.split(), stdin=subprocess.PIPE)
-                for k in range(round(T * 60)): q.stdin.write(deriva(f(k / 60, m, T), k / 60, T, 1 if n % 2 else -1).tobytes())
+                for k in range(round(T * 60)): AGORA.update(t=k / 60); q.stdin.write(deriva(f(k / 60, m, T), k / 60, T, 1 if n % 2 else -1).tobytes())
                 q.stdin.close(); assert q.wait() == 0
             print('ok', i, round(T, 1), flush=True)
         except Exception as e: import traceback; erro += 1; print('ERRO', i, repr(e), traceback.format_exc()[-500:], flush=True)

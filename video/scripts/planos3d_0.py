@@ -4,8 +4,8 @@ def p_01c1():   # a costa com sol; a luz verde pousa no caranguejo
     luz('chatgpt', 1.6, -.4, 2.6, lambda q: 150 * vai(q, 40, 160)); camera([(1, (-1.5, -2.0, .55), (0, .1, .25), 38), (D, (-.9, -1.7, .48), (0, .1, .25), 42)])
 def p_04i():   # Ruti paira sobre os ovos e não desce
     lugar('escarpa', 'neve'); ninho(0, .1, .30, 2); pinguim(.75, .55, 200, 1.2, faz=[('nega', 120, .8)]); pinguim(-.9, .9, 300, 1.15)
-    z = pinguim(0, 0, 250, 1.25, rota=[(1, .9, 2.6, 250, 1.9), (D * .5, .25, .9, 262, 1.15), (D, -.6, 1.9, 200, 1.7)]); poe_asa(z, sobe=lambda q: .25 + .55 * math.sin(q / FPS * 6.28 * 2.2)); z.inclina = .7
-    camera([(1, (-1.3, -2.3, .5), (.1, .5, .75), 32), (D, (-.7, -2.1, .42), (0, .5, .7), 34)])
+    z = pinguim(0, 0, 250, 1.25, rota=[(1, .9, 2.4, 250, 1.25), (D * .5, .15, .9, 262, .62), (D, -.6, 1.9, 200, 1.1)]); poe_asa(z, sobe=lambda q: .25 + .55 * math.sin(q / FPS * 6.28 * 2.2)); z.inclina = .7
+    camera([(1, (-1.5, -3.1, .55), (.1, .5, .95), 32), (D, (-.8, -2.9, .48), (0, .5, .92), 33)])
 def p_05d():   # conchas marcadas, uma por doente
     lugar('baia', 'turvo', furos=[(-1.1, .5, .75, .25), (1.2, .8, .8, .25), (.1, 2.6, 1.0, .25)]); concha(-.55, -.55, .17, 20, agua=True, marca=(.75, .30, .08)); concha(.05, -.75, .15, 80, agua=True, marca=(.10, .34, .55)); concha(.62, -.5, .17, 200, agua=True, marca=(.55, .10, .16))
     p = polvo(-.2, .25, 275, .9, tom=(1, 1, 1)); braco(p, 0, (.05, -.72, .12), 40, 400); polvo(1.25, .9, 250, .8, palido=.5); polvo(-1.3, .8, 300, .75, palido=.5)
@@ -27,14 +27,14 @@ def p_09c():   # a enxada abre a horta
     polvo(-1.1, .9, 300, .75); camera([(1, (-1.1, -2.0, .7), (.1, 0, .2), 36), (D, (-.4, -1.9, .6), (.1, .05, .22), 40)])
 def p_09e():   # a garra no martelo; a porta da forja
     lugar('escarpa', 'neve'); abrigo(.9, 1.5, 1.0, 250).fecha(int(D * .7), int(D * .9)); pedra(.15, .05, .55, 1, afunda=.1); fogo(.95, .25, .4); z = pinguim(-.35, .30, 300, 1.35, faixa=True); garra(z); z.fecha = lambda q: .9; m = ferramenta('martelo', .55); segura(z, m, 'asa_2.R', (0, .22, 0), (0, 0, 90)); poe_asa(z, lambda q: .55, lambda q: .55 * abs(math.sin(q * .05)))
-    l = ferramenta('lamina', .5); l.location = (.15, .05, topo(.15, .05) + .02); l.rotation_euler = (0, gr(90), gr(70)); camera([(1, (-1.3, -2.2, .8), (.1, .3, .5), 36), (D, (-.9, -2.0, .7), (.2, .4, .5), 38)])
+    l = ferramenta('lamina', .5); l.location = (.15, .05, topo(.15, .05) + .02); l.rotation_euler = (0, gr(90), gr(70)); camera([(1, (-1.5, -2.9, .85), (.1, .3, .66), 35), (D, (-.9, -2.7, .75), (.15, .4, .66), 36)])
 def p_11e():   # os canais ligam as escolas, vista alta
     lugar('baia', furos=[(-2, 1, .9, .28), (.2, .2, 1.0, .28), (2.3, 1.4, .9, .28), (-.6, 3.2, 1.0, .28), (1.8, 3.9, 1.0, .28)], valas=[(-2, 1, .2, .2, .22, .16), (.2, .2, 2.3, 1.4, .22, .16), (.2, .2, -.6, 3.2, .22, .16), (2.3, 1.4, 1.8, 3.9, .22, .16)])
     for x, y, r in ((-2.9, 2.0, .7), (3.2, 2.4, .75), (.9, 4.9, .8)): abrigo(x, y, r, 260, 'barro', False)
     for i, (x, y, g) in enumerate(((-1.2, .2, 30), (1.1, -.2, 150), (.9, 1.5, 250), (-1.4, 2.4, 300), (2.9, .6, 180))): polvo(x, y, g, .7)
     camera([(1, (-2.4, -3.8, 3.2), (.1, 1.0, 0), 30), (D, (-.6, -3.9, 2.7), (.2, 1.1, 0), 32)])
 def p_12d():   # tochas; a garra nova no paredão
-    lugar('praia', 'noite', sobe=(1.6, 3.2, 3)); [tocha(x, y, .55, .2) for x, y in ((-1.3, .5), (1.2, .7), (-.3, 1.2))]; estrela(.1, .15, .34, calor=5); caranguejo(.75, -.15, 200, .75, clara=True, faz=[('larga', 60, .6)]); caranguejo(-.7, 0, 340, .68, clara=True); caranguejo(-1.6, -.2, 20, .6, clara=True)
+    lugar('praia', 'noite', sobe=(1.6, 3.2, 3)); [tocha(x, y, .55, .2) for x, y in ((-1.3, .5), (1.2, .7), (-.3, 1.2))]; estrela(.1, .15, .62, calor=5); caranguejo(.75, -.15, 200, .75, clara=True, faz=[('larga', 60, .6)]); caranguejo(-.7, 0, 340, .68, clara=True); caranguejo(-1.6, -.2, 20, .6, clara=True)
     camera([(1, (-1.3, -2.4, .7), (0, .2, .3), 34), (D, (-.5, -2.2, .6), (.05, .3, .35), 36)])
 def p_14x():   # a faixa na ferreira
     lugar('escarpa', 'tarde'); z = pinguim(0, 0, 255, 1.4, faixa=True); garra(z); segura(z, ferramenta('martelo', .5), 'asa_2.R', (0, .22, 0), (0, 0, 90)); pinguim(1.2, 1.4, 240, 1.2); pinguim(-1.1, 1.9, 290, 1.15); camera([(1, (-.7, -1.7, .8), (0, 0, .75), 50), (D, (-.25, -1.6, .8), (0, 0, .78), 56)])

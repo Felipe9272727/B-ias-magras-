@@ -59,19 +59,20 @@ def mapa(k, t, tp=None, tn=None, tc=None, niveis=True):
     for c, (p, al) in lim.items(): m = (reg == c) & (xx < CEN[c][0] - 115 + 230 * p); cam[m] = al
     f = cam[..., 3:]; lum = rl.mean(-1, keepdims=True) / 255; med = np.bincount(reg.ravel(), lum.ravel(), 35)[reg][..., None] / np.bincount(reg.ravel(), minlength=35)[reg][..., None]; im = rl * (1 - f) + (cam[..., :3] * np.clip(.86 + .72 * (lum - med), .55, 1.12)) * f; im += (puls[reg][..., None]) * 78
     dn = np.array([Q.index(x) + 1 if x else 0 for x in dono])[reg]; fr = ((dn != np.roll(dn, 2, 0)) | (dn != np.roll(dn, 2, 1))) & (yy > 2) & (xx > 2); fr = macia(grossa(fr, 2), 1.); im = im * (1 - DIV * .38) + np.array((255, 246, 226)) * DIV * .38; im = im * (1 - fr * .9) + np.array((255, 250, 238)) * fr * .9
-    q = Image.new('RGBA', (1920, 1080), FUNDO + (255,)); mk = Image.new('L', (W, H)); ImageDraw.Draw(mk).rounded_rectangle((0, 0, W - 1, H - 1), 22, 255); q.paste(Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)), (80, 90), mk); d = ImageDraw.Draw(q)
+    q = FUNDO_IM() if FUNDO_IM else Image.new('RGBA', (1920, 1080), FUNDO + (255,)); mk = Image.new('L', (W, H)); ImageDraw.Draw(mk).rounded_rectangle((0, 0, W - 1, H - 1), 22, 255); q.paste(Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)), (80, 90), mk); d = ImageDraw.Draw(q)
     for c in range(35):
         if dono[c]: poe(q, sil(dono[c], 62, (255, 255, 255)), 80 + CEN[c][0], 90 + CEN[c][1])
     x = 1392; d.text((x, 78), f'ANO {G[k]["ano"]}', font=fo(BOLD, 92), fill=TXT); n = {z: dono.count(z) for z in Q}; topo = max(n.values())
     for m, z in enumerate(ORD):
-        y = 226 + m * 208; d.rounded_rectangle((x, y, 1840, y + 186), 20, fill=(24, 35, 44), outline=COR[z] if n[z] == topo and topo else (44, 58, 68), width=5 if n[z] == topo and topo else 2); poe(q, sil(z, 92, COR[z]), x + 66, y + 93, False); d.text((x + 128, y + 20), NOME[z], font=fo(BOLD, 34), fill=TXT); nv = G[k]['povo'][z]['nivel'] if t > fim - 1.6 or not k else G[k - 1]['povo'][z]['nivel']; d.text((x + 128, y + 72), nv.upper(), font=fo(SEMI, 32), fill=COR[z]); d.text((1822, y + 118), str(n[z]), font=fo(BOLD, 84), fill=TXT, anchor='rm')
-        g = {None: '', True: 'DEUSA FICOU', False: 'DEUSA SUMIU'}[G[k]['povo'][z]['ficou']]; d.text((x + 128, y + 122), g, font=fo(SEMI, 30), fill=CZ)
+        y = 226 + m * 208; d.rounded_rectangle((x, y, 1840, y + 186), 20, fill=(24, 35, 44), outline=COR[z] if n[z] == topo and topo else (44, 58, 68), width=5 if n[z] == topo and topo else 2); poe(q, sil(z, 92, COR[z]), x + 66, y + 93, False); d.text((x + 128, y + 20), NOME[z], font=fo(BOLD, 34), fill=TXT); nv = G[k]['povo'][z]['nivel'] if t > fim - 1.6 or not k else G[k - 1]['povo'][z]['nivel']; d.text((x + 128, y + 72), nv.upper(), font=fo(SEMI, 32), fill=COR[z]); d.text((1826, y + 84), str(n[z]), font=fo(BOLD, 84), fill=TXT, anchor='rm')
+        g = {None: '', True: 'DEUSA FICOU', False: 'DEUSA SUMIU'}[G[k]['povo'][z]['ficou']]; d.text((x + 128, y + 122), g, font=fo(SEMI, 25), fill=CZ)
     lv = 35 - sum(n.values()); d.text((x, 872), 'TERRA LIVRE', font=fo(SEMI, 36), fill=CZ); d.text((1840, 894), str(lv), font=fo(BOLD, 84), fill=TXT if lv else (255, 120, 96), anchor='rm')
     d.rounded_rectangle((x, 948, 1840, 972), 12, fill=(36, 48, 57)); px = x
     for z in ORD:
         w = 448 * n[z] / 35
         if w > 1: d.rectangle((px, 948, px + w - 3, 972), fill=COR[z]); px += w
     return q.convert('RGB')
+FUNDO_IM = None
 BAR = ['FORÇA', 'INTELIGÊNCIA', 'UNIÃO', 'FERTILIDADE']
 def painel(k, t, acesas={}):
     q = Image.new('RGBA', (1920, 1080), FUNDO + (255,)); d = ImageDraw.Draw(q)

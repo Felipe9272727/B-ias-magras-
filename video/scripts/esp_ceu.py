@@ -26,7 +26,7 @@ def campo(n, cel, sem):
         k = n // cel; a = r.random((k, k)); y = np.arange(n) / cel; i = y.astype(int) % k; f = y % 1; f = f * f * (3 - 2 * f); j = (i + 1) % k; A = a[i][:, i] * (1 - f) + a[i][:, j] * f; B = a[j][:, i] * (1 - f) + a[j][:, j] * f; o += (A * (1 - f)[:, None] + B * f[:, None]) * p; p *= .55; cel //= 2
     o -= o.min(); return o / o.max()
 R1, R2 = campo(1024, 128, 5), campo(1024, 64, 9); yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); xx = (xx + .5) / h; yy = (yy + .5) / h; YY_ = yy; RAZ = w / h
-def le(R, a, b): a = np.asarray(a) * 1024 % 1024; b = np.asarray(b) * 1024 % 1024; i, j = a.astype(int), b.astype(int); f, q = a - i, b - j; i2, j2 = (i + 1) % 1024, (j + 1) % 1024; return (R[i, j] * (1 - q) + R[i, j2] * q) * (1 - f) + (R[i2, j] * (1 - q) + R[i2, j2] * q) * f
+def le(R, a, b): a = np.asarray(a) * 1024 % 1024; b = np.asarray(b) * 1024 % 1024; i, j = a.astype(int), b.astype(int); f, q = a - i, b - j; i, j = i % 1024, j % 1024; i2, j2 = (i + 1) % 1024, (j + 1) % 1024; return (R[i, j] * (1 - q) + R[i, j2] * q) * (1 - f) + (R[i2, j] * (1 - q) + R[i2, j2] * q) * f
 EST = np.zeros((H, W), np.float32)
 for _ in range(900): EST[g.integers(0, int(H * .8)), g.integers(0, W)] = g.random() ** 4 * 1.0 + .08
 EST = np.array(Image.fromarray((EST * 255).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(np.float32) / 255 * 2.2

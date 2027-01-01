@@ -266,5 +266,5 @@ def ceu_liso(alto, baixo, forca):
 def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
     r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 960, 540; c = sc.cycles; c.samples = AM; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = REB; c.diffuse_bounces = c.glossy_bounces = min(2, REB); c.transmission_bounces = min(4, REB); c.caustics_reflective = c.caustics_refractive = False; r.use_persistent_data = True
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = look; sc.view_settings.exposure = expo; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 95; L = []
-    for x in Q.split(','): a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1) if b else [int(a)]
+    for x in Q.split(','): x, *pa = x.split('/'); a, *b = x.split('-'); L += range(int(a), int(b[0]) + 1, int(pa[0]) if pa else 1) if b else [int(a)]
     for q in L: sc.frame_set(q); quadro(q); r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True)
