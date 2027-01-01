@@ -45,69 +45,6 @@ def p_01c1():
          deriva=-11, aproxima=.12, desloc=.16, f=5.6)
 
 
-def p_05d():
-    lugar('baia', 'turvo',
-          furos=[(-1.1, .5, .75, .25), (1.2, .8, .8, .25), (.1, 2.6, 1.0, .25)],
-          pedras=22, livre=lambda x, y: abs(x) > 2.3 or y < -1.5 or y > 3.9)
-    marcas = ((.75, .30, .08), (.10, .34, .55), (.55, .10, .16))
-    concha(-.55, -.55, .17, 20, agua=True, marca=marcas[0])
-    concha(.05, -.75, .15, 80, agua=True, marca=marcas[1])
-    concha(.62, -.5, .17, 200, agua=True, marca=marcas[2])
-    sapru = polvo(esc=.9, tom=(1, 1, 1), rota=[
-        (1, -.24, .34, 247), (49, -.17, .25, 259),
-        (93, -.17, .25, 279), (144, -.17, .25, 304),
-        (182, -.17, .25, 275), (231, -.17, .25, 245),
-        (286, -.17, .25, 232), (D, -.17, .25, 265)])
-    esquerda = polvo(esc=.75, palido=.5, passo=94, alto=.065, rota=[
-        (1, -1.32, .75, 293), (62, -1.24, .61, 297),
-        (124, -1.24, .61, 312), (172, -1.24, .61, 298),
-        (233, -1.11, .39, 300), (284, -1.11, .39, 289),
-        (D, -1.11, .39, 307)])
-    direita = polvo(esc=.8, palido=.5, passo=97, alto=.06, rota=[
-        (1, 1.3, .94, 242), (75, 1.23, .8, 244),
-        (128, 1.23, .8, 221), (189, 1.14, .63, 239),
-        (251, 1.14, .63, 251), (309, 1.14, .63, 233), (D, 1.14, .63, 246)])
-    fundo = polvo(esc=.72, palido=.5, passo=100, alto=.055, rota=[
-        (1, .09, 2.73, 275), (76, .09, 2.55, 269),
-        (149, .09, 2.55, 251), (213, .09, 2.38, 273),
-        (273, .09, 2.38, 286), (D, .09, 2.38, 266)])
-    estado(esquerda, 'doente', forte=.85)
-    estado(direita, 'doente', forte=.93)
-    estado(fundo, 'doente', forte=.75)
-    facho('claude', sapru, forte=.82, raio=.53)
-    sapru.olhe = [(1, esquerda), (42, (-.55, -.55, .07)),
-                  (84, (.05, -.75, .07)), (127, direita),
-                  (164, (.62, -.5, .08)), (201, (-.44, -.27, .01)),
-                  (264, esquerda), (313, (-.55, -.55, .06))]
-    esquerda.olhe = [(1, sapru), (62, (-.55, -.55, .08)), (121, sapru),
-                     (196, (-.44, -.27, .02)), (250, (-.55, -.55, .07)), (320, sapru)]
-    direita.olhe = [(1, (.62, -.5, .07)), (95, sapru),
-                    (151, (.62, -.5, .08)), (227, esquerda), (292, sapru)]
-    fundo.olhe = [(1, sapru), (80, (.05, -.75, .08)), (156, direita),
-                  (229, sapru), (298, (.05, -.75, .08))]
-    esquerda.susto = [65, 245]
-    direita.sacode = [155, 290]
-    fundo.sacode = [108, 246]
-    braco(sapru, 1, (-.55, -.52, alt(-.55, -.52) + .085), 10, 66)
-    braco(sapru, 0, (.05, -.72, alt(.05, -.72) + .075), 47, 107)
-    braco(sapru, 7, (.62, -.48, alt(.62, -.48) + .085), 92, 156)
-    espiral_chao(-.44, -.27, .115, voltas=1.65, desenha=(203, 282), giro=20)
-
-    def risco_zero0(q):
-        u = vai(q, 203, 282)
-        a = gr(20) + 1.65 * 6.283 * u
-        r = .115 * (.06 + .94 * u)
-        x, y = -.44 + r * math.cos(a), -.27 + r * math.sin(a)
-        return Vector((x, y, alt(x, y) + .012 + .09 * (1 - vai(q, 176, 203))))
-
-    braco(sapru, 2, risco_zero0, 151, 287)
-    braco(esquerda, 7, (-.67, -.45, alt(-.67, -.45) + .075), 223, 324)
-    braco(direita, 0, (.78, -.38, alt(.78, -.38) + .05), 142, 217)
-    braco(fundo, 1, (.08, 1.83, alt(.08, 1.83) + .035), 92, 180)
-    cena(1, 168, (-.02, .78, .13, 1.36), 'aberto', mundo=281, altura=2.2,
-         lente=48, deriva=-13, aproxima=.18, desloc=0, f=7.1)
-    cena(169, D, (-.59, -.24, .085, .62), 'inteiro', mundo=222, altura=1.15,
-         lente=96, deriva=12, aproxima=.18, desloc=.02, f=8)
 
 
 def p_06a():
@@ -502,134 +439,6 @@ def p_09c():
          lente=58, deriva=-18, aproxima=-.11, desloc=0, f=7.1)
 
 
-def p_09e():
-    lugar('escarpa', 'neve', pedras=22,
-          livre=lambda x, y: abs(x) > 4.2 or y < -2.5 or y > 5.6)
-    vulcao()
-    porta = abrigo(.9, 1.5, 1.0, 250)
-    porta.fecha(558, 703)
-    pedra(.15, .05, .55, 1, afunda=.1)
-    fogo(.95, .25, .4)
-    bancada = topo(.15, .05)
-    lamina = ferramenta('lamina', .5)
-    lamina.location = (.15, .05, bancada + .022)
-    lamina.rotation_euler = (0, gr(90), gr(70))
-    ferreiro = pinguim(esc=1.35, faixa=True, penas_=False, rota=[
-        (1, -.51, .01, 69), (65, -.51, .01, 86), (132, -.51, .01, 66),
-        (203, -.51, .01, 82), (269, -.51, .01, 70),
-        (335, -.51, .01, 87), (401, -.51, .01, 69),
-        (463, -.51, .01, 126), (520, -.51, .01, 183),
-        (573, -.51, .01, 201), (628, -.51, .01, 181),
-        (694, -.51, .01, 143), (750, -.51, .01, 176), (D, -.51, .01, 188)],
-        faz=[('nega', 464, .94)])
-    garra(ferreiro)
-    ferreiro.fecha = lambda q: (.15 + .70 * vai(q, 47, 86)
-                                 - .61 * vai(q, 114, 159)
-                                 + .72 * vai(q, 177, 207)
-                                 - .24 * vai(q, 506, 558)
-                                 + .22 * vai(q, 588, 638))
-    batidas = ((215, 255, 270), (281, 320, 335), (346, 385, 400), (411, 450, 465))
-
-    def martelada_zero0(q):
-        return sum(vai(q, a, b) * (1 - vai(q, b, c)) for a, b, c in batidas)
-
-    def abertura_zero0(q):
-        return .19 + .23 * vai(q, 25, 80) + .23 * vai(q, 153, 193) - .40 * vai(q, 462, 525)
-
-    def eleva_zero0(q):
-        return -.56 + .37 * vai(q, 29, 100) + .37 * vai(q, 162, 211) + .54 * martelada_zero0(q) - .46 * vai(q, 463, 523)
-
-    poe_asa(ferreiro, abertura_zero0, eleva_zero0)
-    martelo = ferramenta('martelo', .55)
-    martelo.location = (-.18, -.42, alt(-.18, -.42) + .04)
-    martelo.rotation_euler = (0, gr(90), gr(39))
-    segura(ferreiro, martelo, 'asa_2.R', (0, .22, 0), (0, 0, 90), a=179)
-
-    def acerto_zero0(q):
-        if q < 179 or q > 494:
-            return
-        k = max([0] + [vai(q, b - 4, c) * (1 - vai(q, c, c + 15))
-                       for a, b, c in batidas])
-        if k <= 0:
-            return
-        mao = martelo.location.copy()
-        alvo = Vector((.105, .066, bancada + .047))
-        d = alvo - mao
-        if d.length < .001:
-            return
-        rot = martelo.rotation_quaternion.copy()
-        eixo = rot @ Vector((0, 1, 0))
-        martelo.rotation_quaternion = rot.slerp(eixo.rotation_difference(d.normalized()) @ rot, k)
-        martelo.location = mao.lerp(alvo - d.normalized() * (.55 * .55), k)
-
-    PRESOS.append(acerto_zero0)
-    guarda = pinguim(esc=1.22, rota=[
-        (1, -1.04, 1.34, 309), (69, -1.04, 1.34, 287),
-        (144, -1.04, 1.34, 312), (219, -1.04, 1.34, 294),
-        (284, -1.04, 1.34, 320), (354, -1.04, 1.34, 295),
-        (412, -1.04, 1.34, 331), (471, -.665, 1.13, 331),
-        (533, -.27, .91, 331), (571, -.067, .796, 331),
-        (619, -.067, .796, 262), (678, -.067, .796, 206),
-        (736, -.067, .796, 225), (D, -.067, .796, 210)])
-    garra(guarda)
-    poe_asa(guarda, lambda q: .08 + .40 * vai(q, 512, 564) - .28 * vai(q, 686, 740),
-            lambda q: -.23 + .43 * vai(q, 525, 600))
-    guarda.fecha = lambda q: .29 + .53 * vai(q, 547, 608) - .35 * vai(q, 688, 742)
-    familia = pinguim(esc=1.24, rota=[
-        (1, -2.64, -.29, 10), (79, -2.31, -.23, 10),
-        (154, -2.31, -.23, 23), (228, -2.31, -.23, 6),
-        (302, -2.31, -.23, 21), (370, -2.31, -.23, 6),
-        (429, -1.88, -.185, 6), (493, -1.417, -.136, 6),
-        (550, -1.417, -.136, 28), (609, -1.417, -.136, 4),
-        (675, -1.417, -.136, 33), (735, -1.417, -.136, 9),
-        (D, -1.417, -.136, 23)],
-        faz=[('canta', 491, 1.10), ('nega', 648, .87)])
-    garra(familia)
-    poe_asa(familia, lambda q: .07 + .54 * vai(q, 481, 521) - .44 * vai(q, 590, 657),
-            lambda q: .12 + .30 * vai(q, 498, 537))
-    jovem = pinguim(esc=.88, rota=[
-        (1, -2.99, -.98, 23), (78, -2.70, -.855, 23),
-        (153, -2.70, -.855, 45), (230, -2.70, -.855, 21),
-        (305, -2.70, -.855, 42), (375, -2.70, -.855, 15),
-        (446, -2.34, -.759, 15), (519, -1.97, -.66, 15),
-        (585, -1.97, -.66, 35), (655, -1.97, -.66, 54),
-        (723, -1.97, -.66, 24), (D, -1.97, -.66, 43)])
-    garra(jovem)
-    multidao('pinguim', [(-3.7 + .84 * j, 3.62 + i * .91 + .13 * (j % 2),
-                          246 + 8 * (j % 6)) for i in range(2) for j in range(10)],
-             esc=1.08, moldes=3)
-    ferreiro.olhe = [(1, (-.26, -.25, .03)), (57, (-.17, -.35, .12)),
-                     (126, (-.18, -.42, .05)), (178, (.15, .05, bancada + .04)),
-                     (250, (.15, .05, bancada + .04)), (310, guarda),
-                     (345, (.15, .05, bancada + .04)), (415, familia),
-                     (462, (.15, .05, bancada + .04)), (510, familia),
-                     (569, guarda), (636, familia), (702, (.56, .54, .42)),
-                     (758, familia)]
-    guarda.olhe = [(1, ferreiro), (78, (.56, .54, .3)), (149, familia),
-                   (225, ferreiro), (293, (.15, .05, .3)), (359, familia),
-                   (436, ferreiro), (481, familia), (542, (.56, .54, .3)),
-                   (595, familia), (660, (.56, .54, .35)), (714, ferreiro), (762, familia)]
-    familia.olhe = [(1, (.56, .54, .42)), (80, ferreiro), (151, jovem),
-                    (222, ferreiro), (292, (.15, .05, .3)), (363, guarda),
-                    (429, ferreiro), (491, guarda), (561, (.56, .54, .3)),
-                    (624, ferreiro), (688, guarda), (753, jovem)]
-    jovem.olhe = [(1, familia), (79, ferreiro), (155, familia), (227, guarda),
-                  (302, ferreiro), (378, familia), (447, (.15, .05, .3)),
-                  (513, familia), (586, guarda), (651, (.56, .54, .3)),
-                  (714, familia), (762, guarda)]
-    ferreiro.sacode = [98, 432, 715]
-    guarda.sacode = [438, 701]
-    familia.susto = [489, 586]
-    jovem.susto = [510, 608]
-    jovem.sacode = [688]
-    cena(1, 178, (-.22, -.22, .27, .57), 'inteiro', mundo=227, altura=.12,
-         lente=98, deriva=7, aproxima=.12, desloc=0, f=6.3)
-    cena(179, 389, ferreiro, 'busto', lado=63, altura=.61, lente=78,
-         deriva=-12, aproxima=.13, desloc=.17)
-    cena(390, 566, familia, 'olhos', lado=-35, altura=.88,
-         lente=100, deriva=8, aproxima=.1, desloc=.14)
-    cena(567, D, [familia, ferreiro, guarda], 'aberto', mundo=236, altura=1.12,
-         lente=58, deriva=-12, aproxima=-.16, desloc=.03, f=7.1)
 
 
 def p_11e():
@@ -934,3 +743,566 @@ def p_12d():
          lente=75, deriva=-12, aproxima=.16, desloc=.14, f=6.3)
     cena(495, D, escalador, 'aberto', mundo=214, altura=1.86,
          lente=52, deriva=18, aproxima=-.27, desloc=.06, f=7.1)
+
+# --- redirigido na 3 (zero0)
+# --- ajudantes da terceira passada (zero0)
+def _braco_v3zero0(p, k, alvo, a=-100, b=10 ** 9, lado=1):
+    """braço do polvo cuja PONTA toca alvo(q) exatamente: o que sobra do comprimento vira arco no alto, e nada se enrola em cima do objeto"""
+    def curva_v3zero0(q, s, R0, d, T):
+        w = vai(q, a, a + 45) * (1 - vai(q, b, b + 45))
+        solto = R0 + d * (.60 * s.esc)
+        solto = Vector((solto.x, solto.y, alt(solto.x, solto.y) + .025))
+        F = solto.lerp(Vector(alvo(q)), w)
+        v = F - R0
+        u = Vector((v.x, v.y, 0))
+        u = u.normalized() if u.length > .001 else d
+        l = Vector((-u.y, u.x, 0)) * lado
+        L = max(.02, v.length)
+        cima = Vector((0, 0, 1))
+
+        def arco(g):
+            B1 = R0 + d * (.22 * L) + l * (.55 * g) + cima * (.05 * s.esc + .42 * g)
+            B2 = F - u * (.16 * L) + l * (.30 * g) + cima * (.05 * s.esc + .60 * g)
+            P = []
+            for i in range(37):
+                t = i / 36
+                r = 1 - t
+                P.append(R0 * r ** 3 + B1 * (3 * r * r * t) + B2 * (3 * r * t * t) + F * t ** 3)
+            return P, sum((P[i + 1] - P[i]).length for i in range(36))
+
+        lo, hi = 0., 1.6 * T
+        for _ in range(13):
+            g = (lo + hi) / 2
+            if arco(g)[1] < T * .995:
+                lo = g
+            else:
+                hi = g
+        P = arco(lo)[0]
+        for c in P[2:]:
+            c.z = max(c.z, alt(c.x, c.y) + .012)
+        return P
+
+    p.extra[k] = curva_v3zero0
+
+
+def _tinta_v3zero0():
+    return liso('tinta_de_polvo_v3zero0', (.012, .009, .014), (.040, .026, .034), .42, 40, 0, .25)
+
+
+def _traco_v3zero0(pontos, larg, pai=None, progresso=None):
+    """um risco grosso sobre a superfície. pontos = [Vector]; progresso(q) 0..1 vai riscando"""
+    n = len(pontos)
+    V = []
+    for i, c in enumerate(pontos):
+        t = pontos[min(n - 1, i + 1)] - pontos[max(0, i - 1)]
+        t = Vector((t.x, t.y, 0))
+        t = t.normalized() if t.length > 1e-6 else Vector((1, 0, 0))
+        l = Vector((-t.y, t.x, 0)) * larg * (.62 + .38 * math.sin(math.pi * (i + .6) / (n + .2)))
+        V += [c - l, c + l]
+    F = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)]
+    o = malha_('traco_de_tinta', [tuple(v) for v in V], F, _tinta_v3zero0())
+    if pai is not None:
+        o.parent = pai
+    if progresso:
+        def risca_v3zero0(q):
+            k = s01(progresso(q)) * (n - 1)
+            o.hide_render = k <= .01
+            C = []
+            for i in range(n):
+                if i <= k:
+                    a_, b_ = V[2 * i], V[2 * i + 1]
+                else:
+                    j = min(n - 2, int(k))
+                    f = k - j
+                    a_, b_ = V[2 * j].lerp(V[2 * j + 2], f), V[2 * j + 1].lerp(V[2 * j + 3], f)
+                C.extend((*a_, *b_))
+            o.data.vertices.foreach_set('co', C)
+            o.data.update()
+        cada(risca_v3zero0)
+    return o
+
+
+def _simbolo_v3zero0(tipo):
+    """a marca de cada doente, em linhas de (u, v) entre -1 e 1: três riscos, círculo com ponto, cruz"""
+    if tipo == 0:
+        return [[(x, -.78 + 1.56 * i / 8) for i in range(9)] for x in (-.62, 0, .62)]
+    if tipo == 1:
+        return [[(.72 * math.cos(6.35 * i / 26 + 1.5), .72 * math.sin(6.35 * i / 26 + 1.5)) for i in range(27)],
+                [(-.16 + .32 * i / 5, .02) for i in range(6)]]
+    return [[(-.72 + 1.44 * i / 8, -.72 + 1.44 * i / 8) for i in range(9)],
+            [(-.72 + 1.44 * i / 8, .72 - 1.44 * i / 8) for i in range(9)]]
+
+
+def _marca_v3zero0(o, r, tipo):
+    """pinta a marca grossa e escura no fundo da concha"""
+    for linha in _simbolo_v3zero0(tipo):
+        P = []
+        for u, v in linha:
+            x, y = .48 * r * u + .05 * r, .48 * r * v
+            t = math.hypot(x, y) / r
+            P.append(Vector((x, y, r * .62 * t ** 2.1 + .060 * r)))
+        _traco_v3zero0(P, .062 * r, o)
+
+
+def _casca_v3zero0(x, y, r):
+    """casca grande e clara, quase plana, virada para cima: a folha onde o Sapru escreve. Devolve (objeto, ponto(u, v))"""
+    n, K = 96, 18
+    def fundo(d):
+        return .018 * r + .17 * r * d ** 2.6
+    V, F = [], []
+    for j in range(K + 1):
+        d = j / K
+        for i in range(n):
+            w = math.tau * i / n
+            R = r * d * (1 + .05 * math.cos(w - 1.57) + .012 * math.cos(w * 17) * d ** 3)
+            V.append((1.12 * R * math.cos(w), R * math.sin(w),
+                      fundo(d) + .010 * r * math.cos(w * 17) * d ** 5))
+    for j in range(K):
+        for i in range(n):
+            F.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
+    o = malha_('casca_de_anotar', V, F,
+               liso('nacar_v3zero0', (.70, .63, .50), (.92, .87, .74), .34, 7, 0, .30))
+    o.modifiers.new('g', 'SOLIDIFY').thickness = .05 * r
+    h = max(alt(x + .6 * r * math.cos(k), y + .6 * r * math.sin(k)) for k in range(7))
+    o.location = (x, y, h + .012)
+    o.rotation_euler = (gr(7), 0, 0)
+
+    def ponto(u, v):
+        X, Y = r * u, r * v
+        return Vector((X, Y, fundo(math.hypot(X / 1.12, Y) / r) + .016 * r))
+    return o, ponto
+
+
+def _asa_v3zero0(z, lado, alvo, peso):
+    """leva a ponta da asa (onde fica a garra) até alvo(q), dobrando ombro e cotovelo. Chamar antes de garra() e segura()"""
+    def move_v3zero0(q):
+        k = s01(peso(q))
+        if k < .003:
+            return
+        PB, bo = z.arm.pose.bones, z.arm.data.bones
+        na, nb = 'asa_1.' + lado, 'asa_2.' + lado
+        W = z.arm.matrix_world.copy()
+        Wi = W.inverted()
+        A, B = W @ PB[na].matrix, W @ PB[nb].matrix
+        p, e = A.translation.copy(), B.translation.copy()
+        L = (bo[nb].head_local - bo[na].head_local).length * 1.15 * .94
+        ponta = B @ Vector((0, L, 0))
+        t = ponta.lerp(Vector(alvo(q)), k)
+        l1, l2 = (e - p).length, (ponta - e).length
+        v = t - p
+        if min(l1, l2, v.length) < 1e-4:
+            return
+        d = v.normalized()
+        dist = min((l1 + l2) * .995, max(abs(l1 - l2) + 1e-3, v.length))
+        t = p + d * dist
+        x, y, g = z.onde(q)[:3]
+        fora = Vector((math.sin(g), -math.cos(g), 0)) * (1 if lado == 'R' else -1) + Vector((0, 0, .15))
+        u = (e - p).lerp(fora * l1, .6)
+        u = u - d * u.dot(d)
+        if u.length < 1e-4:
+            u = d.cross(Vector((0, 0, 1)))
+        h = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+        novo = p + d * h + u.normalized() * math.sqrt(max(0, l1 * l1 - h * h))
+        M1 = (Wi @ Matrix.Translation(p) @ (e - p).rotation_difference(novo - p).to_matrix().to_4x4()
+              @ Matrix.Translation(-p) @ A)
+        M2 = (Wi @ Matrix.Translation(novo) @ (ponta - e).rotation_difference(t - novo).to_matrix().to_4x4()
+              @ Matrix.Translation(-e) @ B)
+        ra, rb = bo[na], bo[nb]
+        PB[na].matrix_basis = (PB[na].parent.matrix @ ra.parent.matrix_local.inverted() @ ra.matrix_local).inverted() @ M1
+        PB[nb].matrix_basis = (M1 @ ra.matrix_local.inverted() @ rb.matrix_local).inverted() @ M2
+        bpy.context.view_layer.update()
+    PRESOS.append(move_v3zero0)
+
+
+def _bloco_v3zero0(x, y, z, lx, ly, lz, mt, giro=0, sem=1, bis=.02):
+    """pedra lavrada de topo plano, com quinas gastas"""
+    g = random.Random(sem)
+    n = 16
+    V, F = [], []
+    for h, k in ((0, 1.05), (.25, 1.03), (.8, 1.0), (1, .96)):
+        for i in range(n):
+            a = math.tau * i / n
+            c, s = math.cos(a), math.sin(a)
+            f = 1 / max(abs(c), abs(s)) ** .72
+            V.append((lx / 2 * c * f * k * g.uniform(.95, 1.04), ly / 2 * s * f * k * g.uniform(.95, 1.04), lz * h))
+    for j in range(3):
+        for i in range(n):
+            F.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
+    F.append(tuple(range(n))[::-1])
+    F.append(tuple(range(3 * n, 4 * n)))
+    o = malha_('pedra_lavrada', V, F, mt, False)
+    o.location = (x, y, z)
+    o.rotation_euler = (0, 0, gr(giro))
+    m = o.modifiers.new('b', 'BEVEL')
+    m.width = bis
+    m.segments = 3
+    return o
+
+
+def _brasa_v3zero0(nome, forca):
+    def faz(nt, b):
+        v = ruido(nt, 16, 5, .3, .7, 'Object')
+        nt.links.new(mistura(nt, v, (.25, .04, .01), (.55, .16, .03)), b.inputs['Base Color'])
+        nt.links.new(mistura(nt, v, (1, .13, .008), (1, .42, .06)), b.inputs['Emission Color'])
+        b.inputs['Emission Strength'].default_value = forca
+        b.inputs['Roughness'].default_value = .5
+    return _mat(nome, faz)
+
+
+def _martelo_v3zero0(mao, angulo, mostra, comp=.33):
+    """martelo de ferreiro: cabo preso na garra (mao(q)), cabeça na outra ponta; angulo(q) em graus acima do chão, batendo para +x"""
+    raiz = bpy.data.objects.new('martelo_v3zero0', None)
+    sc.collection.objects.link(raiz)
+    n = 14
+    V = [(.0125 * (1 + .18 * math.cos(math.tau * i / n * 2)) * math.cos(math.tau * i / n), y,
+          .0145 * math.sin(math.tau * i / n)) for y in (-.085, .10, comp) for i in range(n)]
+    F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(2) for i in range(n)]
+    F += [tuple(range(n)), tuple(range(3 * n - 1, 2 * n - 1, -1))]
+    partes = [malha_('cabo', V, F, MADEIRA())]
+    V = [(sx * .078, comp + sy * .036, sz * .036) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    cab = malha_('cabeca_de_ferro', V, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], METAL(), False)
+    m = cab.modifiers.new('b', 'BEVEL')
+    m.width = .009
+    m.segments = 3
+    partes.append(cab)
+    for c in partes:
+        c.parent = raiz
+
+    def empunha_v3zero0(q):
+        a = gr(angulo(q))
+        y_ = Vector((math.cos(a), 0, math.sin(a)))      # cabo
+        x_ = Vector((-math.sin(a), 0, math.cos(a)))     # face de cima da cabeça
+        raiz.location = Vector(mao(q))
+        raiz.rotation_mode = 'QUATERNION'
+        raiz.rotation_quaternion = Matrix((x_, y_, x_.cross(y_))).transposed().to_quaternion()
+        for c in partes:
+            c.hide_render = not mostra(q)
+    PRESOS.append(empunha_v3zero0)
+    return raiz
+
+
+def _fagulhas_v3zero0(x, y, z, golpes, n=22):
+    g = random.Random(77)
+    mt = _brasa_v3zero0('fagulha_v3zero0', 14)
+    for i in range(n):
+        o = malha_('fagulha', *_bola(g.uniform(.0035, .0075), 6, g), mt)
+        o.visible_shadow = False
+        a, v, vz, vida_ = g.uniform(0, 6.28), g.uniform(.5, 1.5), g.uniform(.5, 1.9), g.uniform(14, 30)
+
+        def voa_v3zero0(q, o=o, a=a, v=v, vz=vz, vida_=vida_):
+            dt = min([q - t for t in golpes if q >= t] + [999.])
+            o.hide_render = dt > vida_
+            t = min(dt, vida_) / FPS
+            o.location = (x + v * t * math.cos(a), y + v * t * math.sin(a), z + vz * t - 4.9 * t * t)
+            k = 1 - .7 * s01(dt / vida_)
+            o.scale = (k, k, k)
+        cada(voa_v3zero0)
+
+
+def _punhado_v3zero0(mao, chao_, q0, solta):
+    """a neve que a garra apanha: um bolo irregular preso entre os dedos, e grãos que escorrem"""
+    g = random.Random(41)
+    M = liso('neve_na_mao_v3zero0', (.80, .86, .93), (.95, .97, 1), .8, 60)
+    bolos = []
+    for i in range(7):
+        o = malha_('punhado_de_neve', *_bola(g.uniform(.020, .034), 11, g), M)
+        bolos.append((o, Vector((g.uniform(-.032, .032), g.uniform(-.026, .026), g.uniform(-.030, .012)))))
+    graos = []
+    for i in range(46):
+        o = malha_('grao_de_neve', *_bola(g.uniform(.0035, .010), 7, g), M)
+        graos.append((o, g.uniform(q0 + 4, solta), g.uniform(-.03, .03), g.uniform(-.03, .03), g.uniform(.0, .25)))
+
+    def leva_v3zero0(q):
+        m = Vector(mao(q))
+        k = vai(q, q0 - 8, q0 + 14) * (1 - .72 * vai(q, q0 + 60, solta))
+        for o, d in bolos:
+            o.hide_render = k < .03
+            o.location = m + d * (.6 + .4 * k) + Vector((0, 0, -.018))
+            o.scale = (max(.01, k),) * 3
+        for o, t0, dx, dy, vx in graos:
+            t = (q - t0) / FPS
+            o.hide_render = t < 0
+            c = Vector(mao(t0))
+            tt = max(0, t)
+            o.location = (c.x + dx + vx * tt, c.y + dy, max(chao_ + .004, c.z - .035 - 3.2 * tt * tt))
+    PRESOS.append(leva_v3zero0)
+
+
+def p_05d():
+    lugar('baia', 'turvo',
+          furos=[(-1.1, .5, .75, .25), (1.2, .8, .8, .25), (.1, 2.6, 1.0, .25)],
+          pedras=22, livre=lambda x, y: abs(x) > 2.9 or y < -2.9 or y > 3.9)
+
+    sapru = polvo(esc=.9, tom=(1, 1, 1), rota=[
+        (1, 0, .42, 250), (40, 0, .42, 290), (78, 0, .42, 262),
+        (120, 0, .42, 236), (168, 0, .34, 268), (250, 0, .34, 274),
+        (322, 0, .34, 268), (D, 0, .34, 290)])
+    esquerda = polvo(esc=.75, palido=.5, passo=94, alto=.065, rota=[
+        (1, -1.20, .46, 318), (90, -1.20, .46, 300), (150, -1.14, .38, 306),
+        (250, -1.14, .38, 318), (D, -1.14, .38, 330)])
+    direita = polvo(esc=.8, palido=.5, passo=97, alto=.06, rota=[
+        (1, 1.28, .78, 232), (80, 1.24, .74, 226), (160, 1.24, .74, 238),
+        (262, 1.24, .74, 222), (D, 1.22, .71, 214)])
+    fundo = polvo(esc=.72, palido=.5, passo=100, alto=.055, rota=[
+        (1, .10, 2.52, 268), (120, .10, 2.46, 256), (D, .10, 2.44, 274)])
+    estado(esquerda, 'doente', forte=.95)
+    estado(direita, 'doente', forte=.95)
+    estado(fundo, 'doente', forte=.85)
+    facho('claude', sapru, forte=1.5, raio=.60)   # a mesma luz do começo ao fim
+
+    # uma concha por doente, na borda da poça dele, cada uma com a sua marca
+    c1 = Vector((-.66, -.16, alt(-.66, -.16) + .006))
+    c2 = Vector((.72, .02, alt(.72, .02) + .006))
+    c3 = Vector((.10, 1.38, alt(.10, 1.38) + .006))
+    conchas = []
+    for i, (c, r) in enumerate(((c1, .17), (c2, .17), (c3, .16))):
+        o = concha(c.x, c.y, r, 0)
+        o.rotation_euler = (gr(15), 0, gr((8, -10, 0)[i]))
+        _marca_v3zero0(o, r, i)
+        conchas.append(o)
+
+    def _leva1_v3zero0(q):
+        k = vai(q, 6, 44)
+        p = Vector((-.34, -.12, c1.z + .26)).lerp(c1, k)
+        puxa = vai(q, 132, 162)
+        return p + Vector((-.055 * puxa, .035 * puxa, .05 * math.sin(math.pi * k)))
+
+    def _leva2_v3zero0(q):
+        k = vai(q, 34, 74)
+        return Vector((.36, -.06, c2.z + .28)).lerp(c2, k) + Vector((0, 0, .05 * math.sin(math.pi * k)))
+
+    cada(lambda q: (setattr(conchas[0], 'location', _leva1_v3zero0(q)),
+                    setattr(conchas[1], 'location', _leva2_v3zero0(q))))
+    _braco_v3zero0(sapru, 1, lambda q: _leva1_v3zero0(min(q, 112)) + Vector((.135, .065, .085))
+                   + Vector((.10, .10, .16)) * vai(q, 112, 150), lado=-1)
+    _braco_v3zero0(sapru, 6, lambda q: _leva2_v3zero0(q) + Vector((-.135, .065, .085))
+                   + Vector((-.16, .12, .14)) * vai(q, 82, 120), lado=1)
+    # o doente estende o braço, encosta na beira e puxa a concha para perto
+    _braco_v3zero0(esquerda, 7, lambda q: Vector((-.90, .10, alt(-.90, .10) + .04)).lerp(
+        _leva1_v3zero0(q) + Vector((-.105, .105, .075)), vai(q, 92, 128)), lado=1)
+    _braco_v3zero0(direita, 0, lambda q: Vector((.98, .32, alt(.98, .32) + .04)).lerp(
+        c2 + Vector((.11, .10, .075)), vai(q, 84, 124)), lado=-1)
+
+    # a casca onde ele anota: uma linha por doente, a marca e o que curou
+    casca, folha = _casca_v3zero0(0, -.34, .27)
+    linhas = []
+    for i, v in enumerate((.46, 0, -.46)):
+        for linha in _simbolo_v3zero0(i):
+            linhas.append([(-.54 + .17 * a_, v + .17 * b_) for a_, b_ in linha])
+        linhas.append([(-.18 + .76 * k / 20, v + .075 * math.sin(k * .95)) for k in range(21)])
+    tam = [max(.20, sum(math.hypot(c[0] - a_[0], c[1] - a_[1]) for a_, c in zip(L, L[1:]))) for L in linhas]
+    ini, fim = 182, D - 20
+    salto = 5.
+    util = (fim - ini - salto * len(linhas)) / sum(tam)
+    agenda, q_ = [], float(ini)
+    for L, t in zip(linhas, tam):
+        agenda.append((q_, q_ + t * util, L))
+        q_ += t * util + salto
+    for a_, b_, L in agenda:
+        _traco_v3zero0([folha(u, v) + Vector((0, 0, .003)) for u, v in L], .0085, casca,
+                       lambda q, a_=a_, b_=b_: (q - a_) / max(1, b_ - a_))
+
+    def _pena_v3zero0(q):
+        """a ponta do braço está sempre em cima do risco que nasce"""
+        ant = None
+        for a_, b_, L in agenda:
+            if q < a_:
+                p = folha(*L[0])
+                if ant is None:
+                    return p + Vector((.03, .03, .035 + .10 * (1 - vai(q, 150, ini))))
+                k = s01((q - ant[0]) / max(1, a_ - ant[0]))
+                return ant[1].lerp(p, k) + Vector((0, 0, .012 + .035 * math.sin(math.pi * k)))
+            if q <= b_:
+                f = s01((q - a_) / max(1, b_ - a_)) * (len(L) - 1)
+                i = min(len(L) - 2, int(f))
+                return folha(*L[i]).lerp(folha(*L[i + 1]), f - i) + Vector((0, 0, .010))
+            ant = (b_, folha(*L[-1]))
+        return ant[1] + Vector((0, .02, .012 + .07 * vai(q, ant[0], ant[0] + 16)))
+
+    inclina = Matrix.Rotation(gr(7), 4, 'X')
+    base = Vector(casca.location)
+    _braco_v3zero0(sapru, 7, lambda q: base + (inclina @ _pena_v3zero0(q)), lado=1)
+    _braco_v3zero0(sapru, 0, lambda q: base + Vector((-.29, .03, .05 + .006 * math.sin(q * .06))), lado=-1)   # segura a casca
+
+    sapru.olhe = [(1, esquerda), (40, direita), (84, (-.66, -.16, .05)), (160, (0, -.34, .03)), (326, direita)]
+    esquerda.olhe = [(1, sapru), (90, (-.66, -.16, .05)), (176, sapru)]
+    direita.olhe = [(1, sapru), (74, (.72, .02, .05)), (200, sapru)]
+    fundo.olhe = [(1, sapru), (100, (.10, 1.38, .05)), (230, sapru)]
+    esquerda.susto = [46]
+    direita.susto = [76]
+    direita.sacode = [292]
+    luz((1, .93, .82), -.9, -1.9, 1.9, 42, 1.6, (0, -.1, .05))
+
+    # 1: de cima, três doentes, três conchas chegando.
+    cena(1, 88, (.03, .52, .02, 2.25), 'busto',
+         mundo=262, altura=1.80, lente=42, deriva=8, aproxima=.12, desloc=0, f=10)
+    # 2: a concha com a marca, e o doente que a puxa para si.
+    cena(89, 172, (-.74, .0, .05, 1.0), 'busto',
+         mundo=302, altura=1.90, lente=72, deriva=-9, aproxima=.14, desloc=0, f=8)
+    # 3: bem em cima da casca, o risco nascendo na ponta do braço.
+    cena(173, 264, (0, -.33, .04, .80), 'busto',
+         mundo=250, altura=2.90, lente=50, deriva=8, aproxima=.10, desloc=0, f=9)
+    # 4: ele inteiro sobre a casca cheia, na mesma luz.
+    cena(265, D, (.02, -.03, .15, 1.22), 'busto',
+         mundo=296, altura=1.50, lente=60, deriva=-10, aproxima=.14, desloc=0, f=9)
+
+
+def p_09e():
+    lugar('escarpa', 'neve', pedras=22,
+          livre=lambda x, y: (abs(x) > 5.4 or y < -4.2 or y > 5.6))
+    vulcao()
+    corta = 240   # a garra na neve vira a garra no martelo
+
+    # ---- a forja, com fogo lá dentro
+    porta = abrigo(.9, 1.5, 1.0, 250)
+    porta.fecha(612, 738)
+    fogo(.80, 1.18, .46, forca=40)
+    brasa_ = luz((1, .40, .10), .70, .92, .42,
+                 lambda q: 36 * (1 - .96 * vai(q, 650, 736)) * (1 + .10 * math.sin(q * .31)), .5, (.35, -.05, .05))
+
+    # ---- a bigorna de pedra com o ferro em brasa
+    bx, by = -.40, -.22
+    bz = alt(bx, by)
+    _bloco_v3zero0(bx, by, bz - .05, .50, .36, .35,
+                   liso('basalto_v3zero0', (.055, .055, .062), (.19, .18, .175), .78, 15), 8, 3)
+    topo_ = bz + .30
+    ferro = _bloco_v3zero0(bx + .02, by, topo_ - .002, .30, .062, .030, _brasa_v3zero0('ferro_em_brasa_v3zero0', 5.5), 4, 9, .006)
+    golpes = [268, 312, 356, 400, 444]
+
+    # ---- 1. a garra do ano 200: outro pinguim, na neve aberta
+    ax, ay = 4.10, -1.55
+    antigo = pinguim(esc=1.30, penas_=False, rota=[
+        (1, ax, ay, 0), (132, ax, ay, 0), (corta, ax, ay, 14), (D, ax, ay, 90)])
+    cada(lambda q: setattr(antigo, 'inclina', .74 * (1 - .78 * vai(q, 78, 142))))
+    neve_ = alt(ax + .42, ay - .24)
+
+    def _mao_antiga_v3zero0(q):
+        baixo = Vector((ax + .42, ay - .26, neve_ + .035))
+        cima = Vector((ax + .36, ay - .15, neve_ + .60))
+        p = baixo + Vector((-.03, -.02, .14)) * (1 - vai(q, 8, 36))
+        p = p + Vector((-.035, 0, 0)) * vai(q, 38, 62)   # raspa
+        return p.lerp(cima, vai(q, 76, 146)) + Vector((0, 0, .008 * math.sin(q * .08) * vai(q, 140, 160)))
+
+    _asa_v3zero0(antigo, 'R', _mao_antiga_v3zero0, lambda q: 1 - vai(q, corta + 20, corta + 60))
+    antigo.fecha = lambda q: .06 + .80 * vai(q, 40, 70) - .22 * vai(q, 158, 182) + .34 * vai(q, 206, 230)
+    garra(antigo, esc=1.5)
+    _punhado_v3zero0(lambda q: _mao_antiga_v3zero0(q) + Vector((.015, 0, -.02)), neve_, 60, 236)
+    antigo.olhe = [(1, (ax + .42, ay - .26, .05)), (150, (ax + .36, ay - .15, .60)), (corta, None)]
+    antigo.sacode = [186]
+    montinho = malha_('neve_revolvida', *_bola(.085, 15, random.Random(8)),
+                      liso('neve_solta_v3zero0', (.78, .84, .92), (.93, .96, 1), .85, 45))
+    montinho.location = (ax + .47, ay - .27, neve_ - .035)
+
+    # ---- 2. quinhentos anos depois: a mesma garra, o mesmo gesto, um martelo
+    fx, fy = -1.05, -.02
+    ferreiro = pinguim(esc=1.35, faixa=True, penas_=False, rota=[
+        (1, fx, fy, 4), (300, fx, fy, 0), (470, fx, fy, 2), (520, fx, fy, 40),
+        (610, fx, fy, 24), (700, fx, fy, 14), (D, fx, fy, 30)])
+
+    def _sobe_v3zero0(q):
+        return sum(vai(q, t - 28, t - 11) * (1 - vai(q, t - 9, t)) for t in golpes) \
+            + .10 * sum(vai(q, t + 1, t + 6) * (1 - vai(q, t + 6, t + 15)) for t in golpes)
+
+    hx, hz = bx - .33, topo_ + .030 + .080
+    def _mao_ferreiro_v3zero0(q):
+        k = _sobe_v3zero0(q)
+        fim = vai(q, 456, 500)
+        return Vector((hx - .05 * k - .02 * fim, by, hz + .145 * k + .03 * fim))
+
+    cada(lambda q: setattr(ferreiro, 'inclina', .16 - .12 * _sobe_v3zero0(q) - .08 * vai(q, 470, 520)))
+    _asa_v3zero0(ferreiro, 'R', _mao_ferreiro_v3zero0, lambda q: 1)
+    ferreiro.fecha = lambda q: .92
+    garra(ferreiro, esc=1.5)
+    _martelo_v3zero0(_mao_ferreiro_v3zero0, lambda q: 66 * _sobe_v3zero0(q), lambda q: True)
+    _fagulhas_v3zero0(bx, by, topo_ + .035, golpes)
+    luz((1, .36, .08), bx, by, topo_ + .30,
+        lambda q: 9 + 26 * max([0.] + [math.exp(-(q - t) / 7) for t in golpes if q >= t]), .25, (bx, by, topo_))
+    ferreiro.olhe = [(1, (bx, by, .33)), (500, (.55, .5, .4))]
+
+    # ---- 3. a família que esconde a lâmina: entre duas pedras, com neve por cima
+    ex, ey = -1.98, -1.62
+    ez = alt(ex, ey)
+    pedra(ex - .17, ey - .01, .33, .5, afunda=.10, achata=1.0)
+    pedra(ex + .19, ey + .02, .31, 2.1, afunda=.10, achata=.95)
+    mae = pinguim(esc=1.24, penas_=False, rota=[
+        (1, -2.45, -1.38, 0), (480, -2.45, -1.38, 352), (516, -2.45, -1.38, 10),
+        (560, -2.45, -1.38, 0), (606, -2.45, -1.38, 30), (D, -2.45, -1.38, 42)])
+    filho = pinguim(esc=.84, rota=[
+        (1, -2.62, -.72, 20), (500, -2.62, -.72, 60), (560, -2.62, -.72, 12), (D, -2.62, -.72, 48)])
+
+    def _mao_mae_v3zero0(q):
+        alto = Vector((ex - .03, ey, ez + .50))
+        fundo_ = Vector((ex - .01, ey, ez + .245))
+        neve1 = Vector((ex - .17, ey - .02, ez + .30))
+        neve2 = Vector((ex + .03, ey + .01, ez + .225))
+        p = alto.lerp(fundo_, vai(q, 502, 544))
+        p = p.lerp(neve1, vai(q, 548, 562))
+        p = p.lerp(neve2, vai(q, 564, 582))
+        return p.lerp(alto + Vector((-.10, .10, 0)), vai(q, 604, 650))
+
+    cada(lambda q: setattr(mae, 'inclina', .34 * vai(q, 494, 540) * (1 - vai(q, 596, 640))))
+    _asa_v3zero0(mae, 'R', _mao_mae_v3zero0, lambda q: 1)
+    mae.fecha = lambda q: .90 - .75 * vai(q, 542, 552) + .30 * vai(q, 600, 630)
+    garra(mae, esc=1.4)
+    lamina = ferramenta('lamina', .62)
+
+    def _lamina_v3zero0(q):
+        m = _mao_mae_v3zero0(min(q, 544))
+        desce = .085 * vai(q, 544, 556)
+        lamina.location = m + Vector((0, 0, .025 - desce))
+        lamina.rotation_euler = (gr(-90), gr(0), gr(8 + 12 * math.sin(q * .05) * (1 - vai(q, 500, 530))))
+
+    PRESOS.append(_lamina_v3zero0)
+    tampa = malha_('neve_que_cobre', *_bola(.105, 17, random.Random(12)),
+                   liso('neve_solta_v3zero0', (.78, .84, .92), (.93, .96, 1), .85, 45))
+
+    def _cobre_v3zero0(q):
+        k = vai(q, 562, 584)
+        tampa.hide_render = k < .01
+        tampa.location = Vector((ex - .15, ey - .02, ez + .22)).lerp(Vector((ex + .005, ey, ez + .165)), k)
+        tampa.scale = (1.15 * max(.02, k), .95 * max(.02, k), .62 * max(.02, k))
+    cada(_cobre_v3zero0)
+    mae.olhe = [(1, None), (478, (.2, -.2, .9)), (506, (ex, ey, .2)), (584, (.4, .1, .9))]
+    filho.olhe = [(440, mae), (488, (-.9, .1, .9)), (540, (ex, ey, .2)), (590, mae)]
+    mae.susto = [482]
+    filho.susto = [486]
+
+    # ---- 4. o bando empurra a laje e fecha a boca da forja
+    ux, uy = -math.cos(gr(-20)), -math.sin(gr(-20))   # sentido em que a laje corre
+    bando = []
+    for i, (x0, y0, s, g_) in enumerate(((2.06, -.02, 1.24, 160), (2.60, -.20, 1.16, 161))):
+        anda_ = .80 if i == 0 else .76
+        p = pinguim(esc=s, rota=[
+            (1, x0 + .55, y0 - .20, g_), (540, x0 + .55, y0 - .20, g_), (606, x0, y0, g_),
+            (738, x0 + ux * anda_, y0 + uy * anda_, g_), (D, x0 + ux * anda_, y0 + uy * anda_, g_)])
+        cada(lambda q, p=p: setattr(p, 'inclina', .30 * vai(q, 594, 622) * (1 - vai(q, 738, 764))))
+        poe_asa(p, lambda q: .10 + .30 * vai(q, 590, 620) * (1 - vai(q, 738, 764)), lambda q: -.35)
+        p.olhe = [(1, None), (590, (.55, .54, .4))]
+        p.sacode = [744 + 6 * i]
+        bando.append(p)
+    vigia = pinguim(esc=1.18, rota=[
+        (1, -1.85, 1.30, 318), (420, -1.85, 1.30, 300), (640, -1.85, 1.30, 338), (D, -1.85, 1.30, 330)])
+    vigia.olhe = [(1, ferreiro), (600, bando[0]), (730, (.55, .54, .4))]
+    vigia.susto = [738]
+    ferreiro.sacode = [742]
+    multidao('pinguim', [(-3.4 + .88 * j, 3.72 + i * .95 + .15 * (j % 2), 250 + 8 * (j % 5))
+                         for i in range(2) for j in range(9)], esc=1.08, moldes=3)
+
+    # 1: a garra desce, fecha na neve e leva um punhado.
+    cena(1, 126, (ax + .41, ay - .24, .17, .98), 'olhos',
+         mundo=272, altura=.62, lente=80, deriva=7, aproxima=.16, desloc=0, f=8)
+    # 2: o punhado na altura do rosto; a garra fecha.
+    cena(127, corta - 1, (ax + .32, ay - .12, .74, 1.14), 'busto',
+         mundo=292, altura=.44, lente=80, deriva=-7, aproxima=.34, desloc=0, f=7.1)
+    # 3: corte no gesto: a mesma garra, agora com o martelo.
+    cena(corta, 340, (bx - .17, by, .54, 1.20), 'olhos',
+         mundo=274, altura=.60, lente=80, deriva=6, aproxima=-.10, desloc=0, f=8)
+    # 4: o ferreiro inteiro batendo, a forja acesa atrás.
+    cena(341, 462, (-.42, .0, .52, 2.10), 'busto',
+         mundo=251, altura=.66, lente=52, deriva=9, aproxima=.10, desloc=0, f=8)
+    # 5: a lâmina some entre as pedras.
+    cena(463, 604, (-2.08, -1.54, .42, 1.42), 'busto',
+         mundo=299, altura=.72, lente=70, deriva=-9, aproxima=.20, desloc=0, f=8)
+    # 6: a laje corre, a luz da forja se apaga.
+    cena(605, D, (.66, .40, .50, 2.50), 'busto',
+         mundo=257, altura=.62, lente=46, deriva=-7, aproxima=.14, desloc=0, f=9)

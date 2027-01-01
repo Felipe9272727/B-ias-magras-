@@ -122,156 +122,8 @@ def _batida_praia(x, y, giro, t):
 
 
 # --- redirigido na reuniao 7 (praia0)
-def p_00c():
-    lugar('praia', 'tarde', furos=[(-.78, .76, .32, .26)], sem=17,
-          livre=lambda x, y: abs(x) > 2.8 or y > 2.5)
-    vulcao()
-    c = _pedra_praia(True)
-    h = c.location.z - alt(.31, -.04)
-
-    doente = caranguejo(
-        -.78, .76, 324, .52, clara=True, base='doente',
-        rota=[(1, -.78, .76, 314),
-              (62, -.78, .76, 326),
-              (136, -.78, .76, 326),
-              (212, -.78, .76, 319),
-              (D, -.78, .76, 317)],
-        faz=[('larga', 142, .62)])
-    estado(doente, 'doente', 1, D + 60, .95)
-    estado(doente, 'caido', 191, D + 60, .48)
-    doente.vida = .36
-    doente.frio = .28
-    doente.olhe = [(1, None), (39, (.31, -.04, h + .09)),
-                   (117, (.31, -.04, h + .12)),
-                   (173, (.31, -.04, h + .04)),
-                   (224, None)]
-    tomba(doente, [(1, 8), (43, 8), (86, 2), (129, 3),
-                   (157, 9), (181, 6), (208, 16), (D, 17)])
-
-    ultimo = caranguejo(
-        -1.21, 1.16, 334, .52, clara=True,
-        rota=[(1, -1.21, 1.16, 334),
-              (69, -1.09, 1.40, 334),
-              (143, -.96, 1.66, 334),
-              (217, -.83, 1.92, 334),
-              (D, -.70, 2.19, 334)])
-    ultimo.olhe = [(1, (-.65, 2.4, .12)), (73, None)]
-    ultimo.vida = .65
-
-    luz((1, .86, .69), -.8, -1.8, 1.7, 95, 2.5, (0, 0, .16))
-
-    # A borda da concha fica entre a câmera e os olhos no fundo da toca.
-    cena(1, D, (.255, .005, h + .076, .39), 'inteiro',
-         mundo=340, altura=1.98, lente=86, deriva=-9,
-         aproxima=.12, desloc=0, f=13)
 
 
-def p_02i():
-    lugar('praia', mar=True, pedras=18,
-          livre=lambda x, y: abs(x) > 6.5 or y > 3.4, sem=21)
-    vulcao()
-
-    pai = pinguim(
-        -.46, .37, 270, 1.08, faixa=True, penas_=False,
-        rota=[(1, -.46, .37, 270),
-              (51, -.46, .05, 270),
-              (91, -.46, .05, 218),
-              (155, -.46, .05, 239),
-              (226, -.46, .05, 263),
-              (298, -.46, .05, 240),
-              (D, -.46, .05, 226)],
-        faz=[('canta', 30, 1.18), ('nega', 217, .72)])
-    filho = pinguim(
-        -1.20, -.58, 55, .55, faixa=True, penas_=False,
-        rota=[(1, -1.20, -.58, 55),
-              (51, -1.20, -.58, 55),
-              (117, -1.08, -.40, 55),
-              (174, -.97, -.25, 55),
-              (234, -.97, -.25, 28),
-              (302, -.97, -.25, 61),
-              (D, -.97, -.25, 45)],
-        faz=[('canta', 115, 1.32)])
-    pai.olhe = [(1, (-.75, -.52, .12)), (31, filho),
-                (105, None), (161, filho), (232, None), (301, filho)]
-    filho.olhe = [(1, (-.72, -.25, .1)), (53, pai),
-                  (134, None), (196, pai), (269, None), (319, pai)]
-    pai.sacode = [18, 148]
-    filho.susto = [56]
-    filho.sacode = [137]
-
-    p = polvo(
-        .43, .12, 251, .91, anel=True, perna=False,
-        rota=[(1, .43, .12, 251),
-              (68, .43, .12, 271),
-              (111, .43, .12, 305),
-              (167, .43, .12, 331),
-              (239, .43, .12, 304),
-              (307, .43, .12, 280),
-              (D, .43, .12, 297)])
-    pequeno = polvo(
-        1.49, -.51, 144, .40, anel=True, perna=False,
-        passo=54, alto=.07,
-        rota=[(1, 1.49, -.51, 144),
-              (77, 1.49, -.51, 144),
-              (119, 1.29, -.37, 144),
-              (159, 1.10, -.23, 144),
-              (221, 1.10, -.23, 171),
-              (291, 1.10, -.23, 139),
-              (D, 1.10, -.23, 155)])
-    p.olhe = [(1, (-.1, -.4, .12)), (78, pequeno),
-              (145, (.85, -.20, .15)), (198, pequeno),
-              (265, None), (320, pequeno)]
-    pequeno.olhe = [(1, None), (100, p), (156, (.85, -.20, .15)),
-                    (222, p), (284, None), (328, p)]
-    p.sacode = [82, 249]
-    pequeno.susto = [105]
-    braco(p, 7, Vector((.86, -.20, alt(.86, -.20) + .15)),
-          78, 166, .35)
-    braco(pequeno, 0, Vector((.88, -.22, alt(.88, -.22) + .135)),
-          103, 184, .22)
-
-    taru = _taru_praia(
-        4.02, .04, 270, .89, 275, 326,
-        rota=[(1, 3.62, .04, 270),
-              (61, 3.62, .04, 270),
-              (121, 3.80, .04, 270),
-              (155, 4.02, .04, 270),
-              (198, 4.02, .04, 285),
-              (239, 4.02, .04, 304),
-              (271, 4.02, .04, 281),
-              (317, 4.02, .04, 272),
-              (D, 4.02, .04, 272)],
-        faz=[('vira', 65, .83), ('larga', 261, .72)])
-    cria = caranguejo(
-        5.18, -.04, 270, .39,
-        rota=[(1, 5.18, -.04, 270),
-              (72, 5.18, -.04, 288),
-              (140, 5.18, -.04, 270),
-              (183, 4.98, -.04, 270),
-              (242, 4.81, -.04, 270),
-              (292, 4.67, -.04, 270),
-              (D, 4.67, -.04, 230)])
-    taru.olhe = [(1, None), (68, cria), (142, None),
-                 (191, cria), (232, (4.26, -.20, .28)),
-                 (278, cria), (314, (4.25, -.22, .035))]
-    cria.olhe = [(1, taru), (76, None), (145, taru),
-                 (213, (4.26, -.20, .28)),
-                 (266, taru), (302, (4.25, -.22, .04))]
-    taru.sacode = [199]
-    cria.susto = [223, 294]
-    tomba(taru, [(1, 0), (73, 3), (140, 0), (202, -3),
-                 (235, -9), (253, 4), (266, -7), (281, 7),
-                 (302, 3), (329, 10), (D, 9)])
-
-    luz((1, .89, .73), .2, 1.6, 3.5, 165, 5, (0, 0, .25))
-
-    # O arco contínuo passa da faixa ao anel quando os braços se encontram.
-    cena(1, 190, (-.015, .015, .46, 1.03), 'busto',
-         mundo=236, altura=.69, lente=74, deriva=58,
-         aproxima=.09, desloc=0, f=8)
-    cena(191, D, (4.20, -.125, .245, .64), 'inteiro',
-         mundo=307, altura=.42, lente=105, deriva=-12,
-         aproxima=.28, desloc=0, f=5.6)
 
 
 def p_03d():
@@ -342,338 +194,10 @@ def p_03d():
          lente=68, deriva=11, aproxima=-.13, desloc=.20, f=8)
 
 
-def p_03g():
-    lugar('praia', 'tarde', pedras=16, sem=32, sobe=(2.2, .65, 4),
-          livre=lambda x, y: abs(x) > 2.8 or y > 2.1)
-    vulcao()
-
-    antes = set(bpy.data.objects)
-    c = concha(.02, -.42, .18, 25, agua=True)
-    _some_praia(antes, 28, 146, 'agua', c)
-    giro = c.rotation_euler.z
-    cada(lambda q: setattr(
-        c, 'location',
-        (.02 - .29 * vai(q, 131, 195),
-         -.42 - .13 * vai(q, 131, 195),
-         alt(.02 - .29 * vai(q, 131, 195),
-             -.42 - .13 * vai(q, 131, 195)) - .005)))
-    cada(lambda q: setattr(
-        c.rotation_euler, 'z',
-        giro - .31 * vai(q, 131, 195)
-        + .04 * math.sin(max(0, q - 195) * .43)
-        * math.exp(-max(0, q - 195) * .09)))
-
-    lider = caranguejo(
-        .43, .08, 270, .76, clara=True,
-        rota=[(1, .43, .08, 270),
-              (39, .22, .08, 270),
-              (84, .22, .08, 244),
-              (124, .22, .08, 236),
-              (164, .22, .08, 270),
-              (224, .56, .08, 270),
-              (292, .95, .08, 270),
-              (360, 1.34, .08, 270),
-              (D, 1.74, .08, 270)],
-        faz=[('larga', 56, .88), ('vira', 134, 1.08)])
-    meio = caranguejo(
-        -.54, .15, 270, .71, clara=True,
-        rota=[(1, -.54, .15, 270),
-              (58, -.54, .15, 297),
-              (115, -.54, .15, 311),
-              (161, -.54, .15, 270),
-              (186, -.54, .15, 270),
-              (250, -.20, .15, 270),
-              (314, .14, .15, 270),
-              (378, .48, .15, 270),
-              (D, .76, .15, 270)],
-        faz=[('vira', 87, .86)])
-    ultimo = caranguejo(
-        -1.27, .26, 270, .65, clara=True,
-        rota=[(1, -1.27, .26, 270),
-              (72, -1.27, .26, 294),
-              (140, -1.27, .26, 303),
-              (190, -1.27, .26, 270),
-              (211, -1.27, .26, 270),
-              (274, -.96, .26, 270),
-              (306, -.96, .26, 233),
-              (339, -.96, .26, 270),
-              (385, -.74, .26, 270),
-              (D, -.52, .26, 270)],
-        faz=[('vira', 285, .92)])
-
-    lider.olhe = [(1, (.02, -.42, .09)), (64, meio),
-                  (96, (.02, -.42, .04)), (142, (-.24, -.54, .02)),
-                  (171, (2.7, .08, .1)), (226, meio),
-                  (284, (3.1, .08, .1)), (345, None),
-                  (398, (3.8, .08, .16))]
-    meio.olhe = [(1, lider), (75, (.02, -.42, .06)),
-                 (148, lider), (194, ultimo), (236, lider),
-                 (297, ultimo), (354, lider), (410, None)]
-    ultimo.olhe = [(1, meio), (81, (.02, -.42, .06)),
-                   (137, None), (188, meio), (247, (-.55, .1, .01)),
-                   (282, (-.27, -.55, .035)), (328, meio),
-                   (375, lider), (417, None)]
-    lider.sacode = [122, 240, 378]
-    meio.susto = [153]
-    meio.sacode = [218, 330]
-    ultimo.susto = [208, 283]
-    ultimo.sacode = [335]
-    tomba(lider, [(1, 0), (42, 4), (84, 9), (111, 5),
-                  (144, 12), (168, -5), (202, 0), (D, 0)])
-    tomba(ultimo, [(1, 0), (213, 0), (270, 3), (291, 10),
-                   (314, 7), (335, -3), (369, 0), (D, 0)])
-
-    luz((1, .82, .62), -1.5, 1.8, 2.4, 105, 3, (.1, .1, .18))
-
-    cena(1, 171, (.065, -.285, .125, .36), 'busto',
-         mundo=278, altura=.39, lente=17, deriva=-13,
-         aproxima=.055, desloc=0, f=9)
-    cena(172, D, [ultimo, lider], 'inteiro',
-         mundo=227, altura=.48, lente=72, deriva=12,
-         aproxima=-.12, desloc=.12, f=8)
 
 
-def p_04c():
-    lugar('praia', 'tarde', pedras=14, sem=41, sobe=(2.5, 1.2, 5),
-          livre=lambda x, y: abs(x) > 2.7 or y > 2.1)
-    vulcao()
-
-    c = concha(.02, -.15, .145, 75, comida=True)
-    nacos = [o for o in c.children if 'naco' in _nome_praia(o)]
-    for o in c.children:
-        o.hide_render = o not in nacos[:2]
-
-    # Duas metades encostadas atravessam a tigela. Uma volta.
-    for i, o in enumerate(nacos[:2]):
-        o.parent = None
-        o.scale = (.87, .87, .87)
-        cada(lambda q, o=o, i=i: setattr(
-            o, 'location',
-            (.02 - .060 + .125 * vai(q, 104, 166)
-             - (.130 * vai(q, 235, 294) if i else 0)
-             + .002 * math.sin(q * .73) * vai(q, 96, 116)
-             * (1 - vai(q, 155, 171)),
-             -.15 + (.019 if i else -.019),
-             c.location.z + .026
-             + .023 * ((-.060 + .125 * vai(q, 104, 166)
-                        - (.130 * vai(q, 235, 294) if i else 0)) / .065) ** 2
-             + .009 * math.sin(math.pi * vai(q, 104, 166))
-             + (.009 * math.sin(math.pi * vai(q, 235, 294)) if i else 0))))
-
-    oferece = caranguejo(
-        -.91, .04, 270, .80, clara=True,
-        rota=[(1, -.91, .04, 270),
-              (46, -.64, .04, 270),
-              (86, -.40, .04, 270),
-              (119, -.40, .04, 315),
-              (158, -.40, .04, 327),
-              (207, -.40, .04, 304),
-              (260, -.40, .04, 319),
-              (318, -.40, .04, 291),
-              (D, -.40, .04, 312)],
-        faz=[('larga', 98, .83), ('vira', 277, .75)])
-    recebe = caranguejo(
-        .53, .09, 223, .69, clara=True,
-        rota=[(1, .53, .09, 223),
-              (57, .53, .09, 252),
-              (108, .53, .09, 212),
-              (145, .53, .09, 225),
-              (189, .53, .09, 225),
-              (210, .53, .09, 270),
-              (228, .44, .09, 270),
-              (251, .44, .09, 216),
-              (298, .44, .09, 207),
-              (345, .44, .09, 236),
-              (D, .44, .09, 215)],
-        faz=[('larga', 229, .88)])
-    espera = caranguejo(
-        -.17, 1.02, 270, .51, clara=True,
-        rota=[(1, -.17, 1.02, 270),
-              (62, .07, 1.02, 270),
-              (117, .07, 1.02, 239),
-              (180, .07, 1.02, 280),
-              (242, .07, 1.02, 302),
-              (307, .07, 1.02, 270),
-              (D, -.22, 1.02, 270)])
-
-    estado(oferece, 'fome', 1, 91, .78)
-    estado(oferece, 'fome', 304, D + 50, .65)
-    estado(recebe, 'fome', 1, 114, .85)
-    estado(recebe, 'medo', 133, 203, .53)
-    estado(espera, 'fome', 1, D + 50, .88)
-
-    oferece.olhe = [(1, recebe), (57, (.02, -.15, .055)),
-                    (110, (-.04, -.15, .045)), (151, recebe),
-                    (211, (.085, -.15, .05)), (267, recebe),
-                    (302, (-.045, -.15, .05)), (355, recebe)]
-    recebe.olhe = [(1, None), (46, oferece),
-                   (94, (.02, -.15, .055)), (135, (.53, .09, 2.5)),
-                   (178, oferece), (213, (.085, -.15, .055)),
-                   (258, oferece), (296, (-.045, -.15, .045)),
-                   (341, oferece)]
-    espera.olhe = [(1, oferece), (74, recebe), (137, None),
-                   (161, recebe), (230, (.02, -.15, .04)),
-                   (299, oferece), (354, None)]
-
-    oferece.sacode = [83, 185, 290]
-    recebe.susto = [134]
-    recebe.sacode = [203, 317]
-    espera.susto = [157]
-    tomba(oferece, [(1, 3), (55, 7), (86, 4), (104, 9),
-                    (114, 5), (126, 10), (139, 6), (151, 11),
-                    (169, 3), (211, 6), (250, 4), (278, -3),
-                    (307, 7), (344, 3), (D, 5)])
-    tomba(recebe, [(1, 3), (70, 6), (113, 2), (137, -7),
-                   (171, -6), (202, 0), (230, 5), (253, 11),
-                   (283, 4), (307, 1), (351, 4), (D, 2)])
-
-    facho('chatgpt', recebe, 111, forte=.93, raio=.48)
-    luz((1, .84, .68), -1.9, 1.7, 1.9, 85, 2.8, (0, 0, .15))
-
-    cena(1, 158, (-.055, -.095, .115, .67), 'busto',
-         mundo=292, altura=1.92, lente=68, deriva=-19,
-         aproxima=.17, desloc=0, f=8)
-    cena(159, D, recebe, 'inteiro', lado=34, altura=.29,
-         lente=76, deriva=-14, aproxima=-.54, desloc=.18, f=6.3)
 
 
-def p_05i():
-    lugar('praia', 'tarde', furos=[(-.78, .76, .32, .26)], sem=17,
-          livre=lambda x, y: abs(x) > 5.5 or y > 3)
-    vulcao()
-    c = _pedra_praia(True)
-    h = c.location.z - alt(.31, -.04)
-
-    doente = caranguejo(
-        -.78, .76, 324, .52, clara=True, base='doente',
-        rota=[(1, -.78, .76, 317),
-              (68, -.78, .76, 326),
-              (139, -.78, .76, 317),
-              (208, -.78, .76, 308),
-              (276, -.78, .76, 324),
-              (338, -.78, .76, 335),
-              (403, -.78, .76, 318),
-              (473, -.78, .76, 309),
-              (549, -.78, .76, 318),
-              (619, -.78, .76, 309),
-              (692, -.78, .76, 320),
-              (764, -.78, .76, 313),
-              (837, -.78, .76, 322),
-              (895, -.78, .76, 314),
-              (D, -.78, .76, 311)],
-        faz=[('larga', 82, .64), ('doente', 186, .68),
-             ('doente', 378, .62), ('doente', 607, .58),
-             ('doente', 801, .65)])
-    estado(doente, 'doente', 1, D + 60, 1)
-    estado(doente, 'caido', 379, D + 60, .54)
-    doente.vida = .52
-    doente.frio = .57
-    cada(lambda q: setattr(doente, 'frio',
-                           .57 + .39 * vai(q, 307, 394)))
-    doente.olhe = [(1, (.31, -.04, h + .09)),
-                   (64, (.31, -.04, h + .13)), (118, None),
-                   (177, (-.78, .76, 2.6)), (239, (.31, -.04, h + .08)),
-                   (302, (-.78, .76, 3.4)), (353, (-.78, .76, 4.8)),
-                   (395, None), (456, (-1.51, -.62, .24)),
-                   (529, None), (604, (.31, -.04, h + .06)),
-                   (676, None), (742, (-1.51, -.62, .27)),
-                   (815, None), (881, (.31, -.04, h + .04))]
-    doente.susto = [331, 702]
-    doente.sacode = [142, 281, 424, 562, 754, 856]
-    tomba(doente, [(1, 8), (55, 3), (87, 6), (121, 13),
-                   (164, 7), (221, 10), (270, 4), (312, 8),
-                   (346, 2), (368, 15), (401, 10), (442, 19),
-                   (506, 14), (566, 18), (631, 13), (688, 17),
-                   (723, 12), (775, 19), (833, 14), (887, 20), (D, 18)])
-    facho('chatgpt', doente, 1, 307, forte=1.05, raio=.34)
-
-    novo = caranguejo(
-        -2.76, -.62, 270, .88, clara=True, frio=1,
-        rota=[(1, -2.76, -.62, 270),
-              (62, -2.36, -.62, 270),
-              (121, -2.36, -.62, 309),
-              (175, -2.36, -.62, 270),
-              (239, -1.94, -.62, 270),
-              (291, -1.94, -.62, 270),
-              (356, -1.51, -.62, 270),
-              (392, -1.51, -.62, 316),
-              (438, -1.51, -.62, 342),
-              (493, -1.51, -.62, 303),
-              (547, -1.51, -.62, 271),
-              (608, -1.51, -.62, 247),
-              (654, -1.51, -.62, 278),
-              (697, -1.51, -.62, 321),
-              (747, -1.51, -.62, 281),
-              (795, -1.51, -.62, 241),
-              (848, -1.51, -.62, 270),
-              (886, -1.26, -.62, 270),
-              (D, -.98, -.62, 270)],
-        faz=[('vira', 89, .77), ('vira', 379, .84),
-             ('larga', 647, .79), ('vira', 739, .85)])
-    novo.vida = 1.18
-    novo.frio = .10
-    cada(lambda q: setattr(
-        novo, 'frio', .10 + .19 * vai(q, 640, 690)
-        - .25 * vai(q, 714, 786)))
-    novo.olhe = [(1, (-1.51, -.62, .12)), (65, doente),
-                 (132, None), (196, doente), (253, (-.78, .76, 2.8)),
-                 (311, doente), (358, (-.78, .76, 4.6)),
-                 (403, doente), (456, (-2.1, -1.45, .17)),
-                 (514, (-1.4, -1.48, .15)), (574, None),
-                 (628, (-1.32, -.83, .24)), (680, (-.2, .5, 2.5)),
-                 (726, (-1.3, -.85, .23)), (781, None),
-                 (822, doente), (863, (.5, -.62, .12)), (913, None)]
-    novo.susto = [355]
-    novo.sacode = [158, 286, 417, 570, 710, 810]
-    tomba(novo, [(1, 0), (66, -3), (124, 2), (182, 0),
-                 (246, 4), (308, 0), (355, -7), (387, -3),
-                 (430, 3), (492, 0), (554, -3), (606, 1),
-                 (643, 4), (670, -9), (696, -14), (726, 4),
-                 (748, 10), (781, -7), (804, -3), (838, 0),
-                 (883, 2), (D, 0)])
-
-    crias = []
-    for i, (x, y, esc) in enumerate(((-3.21, -1.43, .43),
-                                      (-3.89, -1.37, .47),
-                                      (-3.57, -1.94, .38))):
-        v = .45 * esc / 60
-        pts = [(1, x, y, 270)]
-        for q in range(75, D, 75):
-            pts.append((q, x + v * (q - 1), y, 270))
-        pts.append((D, x + v * (D - 1), y, 270))
-        z = caranguejo(x, y, 270, esc, clara=True, rota=pts)
-        z.vida = 1.23
-        z.olhe = [(1, None), (118 + 13 * i, novo),
-                  (201 + 13 * i, None), (344 + 14 * i, doente),
-                  (418 + 12 * i, None), (473 + 17 * i, novo),
-                  (547 + 15 * i, None), (625 + 13 * i, novo),
-                  (716 + 14 * i, None), (821 + 17 * i, novo)]
-        z.susto = [378 + 16 * i]
-        z.sacode = [179 + 17 * i, 498 + 19 * i,
-                    692 + 21 * i, 854 + 13 * i]
-        crias.append(z)
-
-    luz((.77, .84, 1), -2.6, .85, 2.5, 90, 3, (-.78, .76, .16))
-    luz((.64, .80, 1), -.35, .42, 2.2,
-        lambda q: 68 + 57 * vai(q, 612, 692),
-        2.6, (-1.51, -.62, .18))
-
-    # A lembrança começa no fundo da toca, sem repetir a pedra em primeiro plano.
-    cena(1, 156, doente, 'busto', lado=64, altura=1.30,
-         lente=95, deriva=-14, aproxima=.13, desloc=.06, f=5)
-    cena(157, 314, [novo, doente], 'inteiro', mundo=218,
-         altura=1.68, lente=68, deriva=12, aproxima=.16, f=7.1)
-    cena(315, 468, novo, 'olhos', mundo=252, altura=.73,
-         lente=98, deriva=-10, aproxima=.08, desloc=.15, f=5.6)
-
-    # A expansão atravessa o quadro enquanto o adulto continua no mesmo lugar.
-    cena(469, 623, [novo, crias[0], crias[1], crias[2]], 'aberto',
-         mundo=298, altura=.16, lente=55, deriva=-14,
-         aproxima=.19, desloc=.05, f=8)
-    cena(624, 778, novo, 'busto', lado=128, altura=2.15,
-         lente=82, deriva=-25, aproxima=.18, desloc=.035, f=5.6)
-    cena(779, D, novo, 'inteiro', mundo=244, altura=.34,
-         lente=108, deriva=5, aproxima=-.12, desloc=.11, f=3.2)
 
 
 def p_05j():
@@ -716,74 +240,6 @@ def p_05j():
          aproxima=-.21, desloc=0, f=13)
 
 
-def p_05l():
-    lugar('praia', 'tarde', pedras=15, sem=54, sobe=(2.6, .9, 5),
-          livre=lambda x, y: abs(x) > 3.9 or y > 2.4)
-    vulcao()
-
-    krabu = _taru_praia(
-        -1.05, .02, 270, .83, 302, 404, clara=True,
-        rota=[(1, -1.05, .02, 270),
-              (68, -.63, .02, 270),
-              (135, -.215, .02, 270),
-              (199, .18, .02, 270),
-              (214, .275, .02, 270),
-              (249, .275, .02, 293),
-              (284, .275, .02, 310),
-              (317, .275, .02, 287),
-              (344, .275, .02, 270),
-              (410, .685, .02, 270),
-              (474, 1.085, .02, 270),
-              (496, 1.22, .02, 270),
-              (515, 1.22, .02, 252),
-              (538, 1.22, .02, 270),
-              (599, 1.60, .02, 270),
-              (662, 1.99, .02, 270),
-              (726, 2.39, .02, 270),
-              (D, 2.74, .02, 270)],
-        faz=[('vira', 222, .79), ('larga', 298, .69)])
-
-    krabu.vida = .77
-    krabu.olhe = [(1, (1.9, .02, .12)),
-                  (63, None), (126, (2.8, .02, .15)),
-                  (188, (.48, -.22, .19)),
-                  (226, (.48, -.22, .27)),
-                  (267, (-1.65, .11, .14)),
-                  (304, (.46, -.23, .10)),
-                  (348, (3.2, .02, .12)),
-                  (412, None), (466, (3.6, .02, .16)),
-                  (498, (-1.6, .2, .18)),
-                  (536, (4.2, .02, .15)),
-                  (603, None), (671, (4.8, .02, .12)),
-                  (744, None)]
-    krabu.sacode = [95, 205, 329, 520]
-    tomba(krabu, [(1, 1), (64, -3), (128, 2), (182, -2),
-                  (214, -5), (245, -11), (270, -7),
-                  (291, -12), (305, 3), (318, 9),
-                  (335, 5), (360, 1), (412, -2),
-                  (469, 2), (496, 6), (514, 4), (539, 0),
-                  (603, -2), (665, 1), (726, -1), (D, 0)])
-
-    espiral_chao(.46, -.245, r=.115, voltas=2.25,
-                 desenha=(280, 351), apaga=(611, 683), giro=32)
-
-    luz((1, .81, .55), -.7, 1.7, 2.0,
-        lambda q: 115 - 31 * vai(q, 344, 675),
-        2.2, (.35, 0, .18))
-
-    cena(1, 201, krabu, 'aberto', mundo=249, altura=.17,
-         lente=105, deriva=8, aproxima=.27, desloc=.19, f=6.3)
-    cena(202, 377, (.435, -.155, .235, .61), 'busto',
-         mundo=313, altura=.57, lente=112, deriva=-12,
-         aproxima=.11, desloc=0, f=5.6)
-
-    # A teleobjetiva fica para trás. Krabu atravessa sozinho a margem do quadro.
-    cena(378, 632, (.455, .02, .215, .33), 'inteiro',
-         mundo=237, altura=.62, lente=118, deriva=4,
-         aproxima=-.17, desloc=0, f=6.3)
-    cena(633, D, (.46, -.245, .018, .49), 'busto',
-         mundo=296, altura=2.5, lente=80, deriva=-5,
-         aproxima=-.13, desloc=0, f=11)
 
 # --- redirigido na reuniao 7 (praia1)
 def _pinca_praia1(z, lado, alvo, peso):
@@ -1566,3 +1022,905 @@ def p_14h():
     luz((1, .86, .69), -.8, -1.8, 1.7, 85, 2.5, (0, 0, .12))
     cena(1, D, (-.012, -.176, .076, .79), 'inteiro', mundo=302,
          altura=1.38, lente=68, deriva=0, aproxima=0, desloc=0, gira=0, f=9)
+
+# --- redirigido na 3 (praia0)
+def _local_v3praia0(z, q, p):
+    """ponto p do corpo do caranguejo (x = lado, -y = frente, z = alto, em tamanho 1) levado para o mundo no quadro q"""
+    x, y, g, *h = z.onde(q)
+    t = g - math.pi
+    c, s = math.cos(t), math.sin(t)
+    return Vector((x + z.esc * (c * p[0] - s * p[1]),
+                   y + z.esc * (s * p[0] + c * p[1]),
+                   (h[0] if h else alt(x, y)) + z.esc * p[2]))
+
+
+def _pega_v3praia0(z, idas, repouso=(-.20, -.25, .46), lado='E'):
+    """alvo da ponta da pinça: descansa na frente do corpo e vai até cada ponto: idas = [(quadro em que toca, ponto), ...]"""
+    def alvo(q):
+        p = _local_v3praia0(z, q, repouso)
+        for t, o in idas:
+            k = vai(q, t - 17, t) * (1 - vai(q, t + 4, t + 21))
+            if k > 0:
+                p = p.lerp(Vector(o), k) + Vector((0, 0, .055 * math.sin(math.pi * k)))
+        return p
+    return alvo
+
+
+def _naco_v3praia0(i, tam=.05):
+    """um bocado de comida solto: peixinho seco ou pedaço de carne"""
+    if i % 2 == 0:
+        return peixe(0, 0, tam * 2.5, solto=True, seco=i % 4 == 0)
+    return malha_('naco', *_bola(tam, 9, random.Random(40 + i)),
+                  liso('naco', (.46, .16, .09), (.62, .34, .20), .5))
+
+
+def _chao_rachado_v3praia0(x0, y0, raio, passo=.24, sem=5):
+    """placas de barro seco com fendas fundas e borda levantada; some na areia em volta"""
+    g = random.Random(sem)
+    n = int(raio / passo) + 2
+    P = {(i, j): (x0 + (i + .5 * (j % 2) + g.uniform(-.33, .33)) * passo,
+                  y0 + (j * .9 + g.uniform(-.33, .33)) * passo)
+         for i in range(-n, n + 1) for j in range(-n - 1, n + 2)}
+
+    def barro(nt, b):
+        te = 'mud_cracked_dry_riverbed_002'
+        nt.links.new(mistura(nt, 1, imagem(nt, te, 'cor', .55, False),
+                             mistura(nt, ruido(nt, 1.6, 6, .3, .7), (.96, .80, .62), (.70, .57, .44)),
+                             'MULTIPLY'), b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = .92
+        bp = no(nt, 'ShaderNodeBump')
+        bp.inputs['Distance'].default_value = .012
+        nt.links.new(imagem(nt, te, 'alt', .55), bp.inputs['Height'])
+        nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+
+    M = _mat('barro_seco', barro)
+    fundo = liso('fenda_funda', (.030, .019, .012), (.075, .048, .030), .96, 30)
+    V, F = [], []
+    for (i, j), p in P.items():
+        r = math.hypot(p[0] - x0, p[1] - y0) / raio
+        if r > 1 or abs(i) >= n - 1 or abs(j) >= n:
+            continue
+        borda = s01((1 - r) / .30)
+        fenda = passo * g.uniform(.030, .070)
+        L = [(p[0] + sx * passo * 1.5, p[1] + sy * passo * 1.5)
+             for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for di in range(-2, 3):
+            for dj in range(-2, 3):
+                o = P.get((i + di, j + dj))
+                if o is None or (di, dj) == (0, 0):
+                    continue
+                dx, dy = o[0] - p[0], o[1] - p[1]
+                d = math.hypot(dx, dy) or 1
+                dx, dy = dx / d, dy / d
+                lim = d / 2 - fenda
+                N_ = []
+                for a, b in zip(L, L[1:] + L[:1]):
+                    u = (a[0] - p[0]) * dx + (a[1] - p[1]) * dy - lim
+                    v = (b[0] - p[0]) * dx + (b[1] - p[1]) * dy - lim
+                    if u <= 0:
+                        N_.append(a)
+                    if (u < 0 < v) or (v < 0 < u):
+                        k = u / (u - v)
+                        N_.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+                L = N_
+                if len(L) < 3:
+                    break
+            if len(L) < 3:
+                break
+        if len(L) < 3:
+            continue
+        cx = sum(a[0] for a in L) / len(L)
+        cy = sum(a[1] for a in L) / len(L)
+        C = []
+        for a, b in zip(L, L[1:] + L[:1]):   # borda mordida, sem reta de régua
+            m = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / (passo * .17)))
+            for k in range(m):
+                e = 1 - (g.uniform(0, .055) if k else .060)
+                x, y = a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m
+                C.append((cx + (x - cx) * e, cy + (y - cy) * e))
+        vira = .003 + .009 * g.random()
+        m, n0 = len(C), len(V)
+        for e, h in ((1., -.030), (1., .012 + vira), (.93, .0145 + vira), (.70, .0140), (.35, .0125)):
+            V.extend((cx + (x - cx) * e, cy + (y - cy) * e,
+                      alt(cx + (x - cx) * e, cy + (y - cy) * e) + h * (borda if h > 0 else 1)
+                      - .006 * (1 - borda)) for x, y in C)
+        V.append((cx, cy, alt(cx, cy) + .012 * borda - .006 * (1 - borda)))
+        F.extend((n0 + k * m + a, n0 + k * m + (a + 1) % m,
+                  n0 + (k + 1) * m + (a + 1) % m, n0 + (k + 1) * m + a)
+                 for k in range(4) for a in range(m))
+        F.extend((n0 + 4 * m + a, n0 + 4 * m + (a + 1) % m, n0 + 5 * m) for a in range(m))
+    malha_('barro_rachado', V, F, M, False)
+    V, F, N_, K = [], [], 96, 40
+    for k in range(K + 1):
+        for i in range(N_):
+            r = raio * k / K
+            x, y = x0 + r * math.cos(6.2832 * i / N_), y0 + r * math.sin(6.2832 * i / N_)
+            V.append((x, y, alt(x, y) + .005 - .030 * (1 - s01((1 - k / K) / .30))))
+    F = [(k * N_ + i, k * N_ + (i + 1) % N_, (k + 1) * N_ + (i + 1) % N_, (k + 1) * N_ + i)
+         for k in range(K) for i in range(N_)]
+    malha_('fundo_das_fendas', V, F, fundo)
+
+
+def _lasca_v3praia0(pontos):
+    """a pinça bate no barro duro: só sai pó e lasca, e fica um risco claro. pontos = [(quadro, ponto), ...]"""
+    g = random.Random(88)
+    po = liso('po_de_barro', (.52, .38, .25), (.82, .68, .50), .9, 30)
+    for t, p in pontos:
+        for i in range(13):
+            a, v = g.uniform(0, 6.283), g.uniform(.10, .42)
+            sobe, r = g.uniform(.35, .95), g.uniform(.0022, .0075)
+            o = malha_('lasca', *_bola(r, 5, g), po)
+
+            def voa(q, o=o, t=t, p=p, a=a, v=v, sobe=sobe, r=r):
+                s = (q - t) / FPS
+                o.hide_render = s < 0
+                if s < 0:
+                    return
+                w = min(s, 2 * sobe / 5.2)
+                x, y = p[0] + v * w * math.cos(a), p[1] + v * w * math.sin(a)
+                o.location = (x, y, alt(x, y) + .016 + r * .5 + max(0, sobe * w - 2.6 * w * w))
+                o.rotation_euler = (a + 9 * w, 7 * w, a)
+            cada(voa)
+        a = g.uniform(-.5, .5)
+        V = []
+        for i in range(9):
+            u = i / 8
+            x, y = p[0] + (u - .5) * .105 * math.cos(a), p[1] + (u - .5) * .105 * math.sin(a)
+            w = .0052 * math.sin(math.pi * (.06 + .88 * u))
+            V += [(x - w * math.sin(a), y + w * math.cos(a), alt(x, y) + .0225),
+                  (x + w * math.sin(a), y - w * math.cos(a), alt(x, y) + .0225)]
+        o = malha_('risco_raso', V, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(8)],
+                   liso('risco_raso', (.80, .68, .52), (.92, .82, .66), .9, 60))
+        cada(lambda q, o=o, t=t: setattr(o, 'hide_render', q < t))
+
+
+def _pelos_v3praia0(z, n=3000):
+    """o corpo novo: cerdas grossas em toda a casca e nas patas, presas aos mesmos ossos da pele"""
+    M = liso('cerda_de_frio', (.36, .23, .12), (.90, .78, .58), .62, 46)
+    g = random.Random(12)
+    total = sum(len(c.data.vertices) for c in z.mal) or 1
+    R = []
+    for c in z.mal:
+        vs = c.data.vertices
+        V, F, grupos = [], [], {}
+        for i in g.sample(range(len(vs)), min(len(vs), int(n * 1.5 * len(vs) / total))):
+            v = vs[i]
+            if not len(v.groups):
+                continue
+            nome = c.vertex_groups[max(v.groups, key=lambda w: w.weight).group].name
+            if nome.endswith(('_mao', '_dedo', '_ponta')) or (nome == 'corpo' and v.normal.z < -.25):
+                continue
+            no_ = v.normal.normalized()
+            lado = no_.cross(Vector((g.uniform(-1, 1), g.uniform(-1, 1), g.uniform(-.4, .4))))
+            if lado.length < .05:
+                continue
+            lado = lado.normalized()
+            comp = g.uniform(.040, .078) * (1 if nome == 'corpo' else .62)
+            cai = Vector((g.uniform(-.3, .3), .55, -.50)) * (comp * .75)
+            k0 = len(V)
+            for k in range(5):
+                u = k / 4
+                p = v.co - no_ * .004 + no_ * (comp * u) + cai * (u * u)
+                w = .0030 * (1 - u) ** .7 + .0002
+                V += [tuple(p - lado * w), tuple(p + lado * w)]
+            F += [(k0 + 2 * k, k0 + 2 * k + 1, k0 + 2 * k + 3, k0 + 2 * k + 2) for k in range(4)]
+            grupos.setdefault(nome, []).extend(range(k0, k0 + 10))
+        if not V:
+            continue
+        o = malha_('pena_cerda', V, F, M)
+        o.parent = c.parent
+        o.matrix_parent_inverse = c.matrix_parent_inverse.copy()
+        o.matrix_basis = c.matrix_basis.copy()
+        for nome, ids in grupos.items():
+            o.vertex_groups.new(name=nome).add(ids, 1., 'REPLACE')
+        md = o.modifiers.new('ossos', 'ARMATURE')
+        md.object = z.arm
+        R.append(o)
+    return R
+
+
+def _casca_vazia_v3praia0(x, y, olhar, esc, a):
+    """a casca velha que ficou: o mesmo molde do bicho, parado, cor de palha, rasgado nas costas. Aparece no quadro a"""
+    E = especie('caranguejo')
+    M = liso('casca_largada', (.42, .29, .17), (.82, .67, .47), .68, 17)
+    for m in E.mal:
+        W = m.matrix_world.copy()
+        V = [tuple(W @ v.co) for v in m.data.vertices]
+        F = []
+        for p in m.data.polygons:
+            c = W @ p.center
+            rasgo = math.hypot(c.x / .125, (c.y - .035) / .075) * (1 + .16 * math.sin(c.x * 90) + .10 * math.sin(c.x * 211))
+            if rasgo < 1 and c.z > .355:
+                continue
+            F.append(tuple(p.vertices))
+        o = malha_('casca_largada', V, F, M)
+        o.modifiers.new('parede', 'SOLIDIFY').thickness = .006
+        o.location = (x, y, alt(x, y) - .004)
+        o.rotation_euler = (0, 0, gr(olhar - 270))
+        o.scale = (esc,) * 3
+        cada(lambda q, o=o: setattr(o, 'hide_render', q < a))
+
+
+def _geada_v3praia0(pontos, a, b):
+    """agulhas de gelo que nascem no chão entre os quadros a e b"""
+    g = random.Random(61)
+    M = liso('agulha_de_gelo', (.66, .80, .95), (.96, .99, 1), .22, 40, 0, .35)
+    for x, y, r in pontos:
+        V, F = [], []
+        for i in range(15):
+            w, d = g.uniform(0, 6.283), r * g.random() ** .7
+            X, Y = x + d * math.cos(w), y + d * math.sin(w)
+            h, e = g.uniform(.022, .062), g.uniform(.0025, .0052)
+            ix, iy = g.uniform(-.5, .5) * h, g.uniform(-.5, .5) * h
+            z0, k0 = alt(X, Y) - alt(x, y) - .003, len(V)
+            V += [(X - x + e * math.cos(t), Y - y + e * math.sin(t), z0) for t in (0, 2.1, 4.2)]
+            V.append((X - x + ix, Y - y + iy, z0 + h))
+            F += [(k0, k0 + 1, k0 + 3), (k0 + 1, k0 + 2, k0 + 3), (k0 + 2, k0, k0 + 3)]
+        o = malha_('agulhas', V, F, M, False)
+        o.location = (x, y, alt(x, y))
+        t = a + (b - a) * .6 * g.random()
+
+        def cresce(q, o=o, t=t):
+            k = vai(q, t, t + (b - a) * .4)
+            o.hide_render = k < .01
+            o.scale = (.4 + .6 * k, .4 + .6 * k, max(.01, k))
+        cada(cresce)
+
+
+def _esfria_v3praia0(a, b, antes=.60, depois=.20):
+    """o sol baixa e azula entre os quadros a e b, e o céu escurece junto"""
+    for o in list(bpy.data.objects):
+        if o.type == 'LIGHT' and o.data.type == 'SUN':
+            e, c = o.data.energy, tuple(o.data.color)
+
+            def sol_(q, o=o, e=e, c=c):
+                k = vai(q, a, b)
+                o.data.energy = e * mix(antes, depois, k)
+                o.data.color = tuple(mix(u, v, k) for u, v in zip(c, (.50, .68, 1)))
+            cada(sol_)
+    for n in sc.world.node_tree.nodes:
+        if n.type == 'BACKGROUND':
+            s = n.inputs['Strength']
+            e = s.default_value
+            cada(lambda q, s=s, e=e: setattr(s, 'default_value', e * mix(.85, .48, vai(q, a, b))))
+
+
+def _po_de_luz_v3praia0(cor, x, y, raio, a, b, n=34):
+    """grãos acesos que descem dentro do facho; quando a deusa vai embora eles sobem e somem"""
+    def ma(nt, bs):
+        bs.inputs['Base Color'].default_value = (*cor, 1)
+        bs.inputs['Emission Color'].default_value = (*cor, 1)
+        bs.inputs['Emission Strength'].default_value = 7
+    M = _mat('po_de_luz', ma)
+    g = random.Random(73)
+    for i in range(n):
+        o = malha_('grao_de_luz', *_bola(g.uniform(.0035, .0080), 5, g), M)
+        o.visible_shadow = False
+        w, d, f = g.uniform(0, 6.283), raio * g.random() ** .5, g.random()
+        v, atraso = g.uniform(.16, .30), g.uniform(0, 26)
+
+        def cai(q, o=o, w=w, d=d, f=f, v=v, atraso=atraso):
+            t = min(q, b + atraso) / FPS
+            h = 1.7 * (1 - (f + t * v) % 1)
+            s = max(0, q - b - atraso) / FPS
+            k = vai(q, a, a + 40) * (1 - vai(q, b + atraso + 30, b + atraso + 75)) * min(1, h * 6, (1.7 - h) * 6 + (s > 0))
+            an = w + .5 * t
+            o.location = (x + d * math.cos(an), y + d * math.sin(an), alt(x, y) + .03 + h + 1.5 * s * s)
+            o.hide_render = k < .02
+            o.scale = (max(.001, k),) * 3
+        cada(cai)
+
+
+def p_00c():
+    lugar('praia', 'tarde', furos=[(-.78, .76, .32, .26)], sem=17,
+          livre=lambda x, y: abs(x) > 2.8 or y > 2.5)
+    vulcao()
+    c = _pedra_praia(True)
+    lc = c.location.copy()
+
+    # O doente está na beira da toca, inteiro à vista, virado para a concha dele.
+    doente = caranguejo(
+        -.50, .555, 322, .57, clara=True, base='doente', tom=(.74, .67, .58),
+        rota=[(1, -.50, .555, 322), (52, -.50, .555, 334),
+              (108, -.50, .555, 322), (172, -.50, .555, 310),
+              (226, -.50, .555, 324), (D, -.50, .555, 316)])
+    estado(doente, 'doente', 1, D + 60, .80)
+    doente.vida, doente.frio = .6, .7
+    cuida = caranguejo(
+        .92, .16, 270, .74, clara=True,
+        rota=[(1, .92, .16, 270), (16, .92, .16, 270),
+              (92, 1.20, .16, 270), (102, 1.20, .16, 268),
+              (190, .665, .165, 241), (244, .665, .165, 241),
+              (272, .665, .165, 222), (D, .665, .165, 205)])
+
+    # Duas conchas juntas na pedra; a pinça leva a dela embora, para o chão.
+    dela = concha(.60, -.07, .125, 200, z=lc.z + .012, comida=True)
+    z0 = lc.z + .012
+
+    def longe(q):
+        k = vai(q, 16, 92)
+        x, y = .60 + .29 * k, -.07 - .11 * k
+        return Vector((x, y, mix(z0, alt(x, y) - .005, suave(k)) + .045 * math.sin(math.pi * k)))
+
+    cada(lambda q: setattr(dela, 'location', longe(q)))
+    volta = _pega_v3praia0(cuida, [(238, (.405, .014, lc.z + .105))], (-.21, -.30, .44))
+    _pinca_praia1(cuida, 'E',
+                  lambda q: longe(q) + Vector((.055, .070, .078)) if q < 135 else volta(q),
+                  lambda q: 1 - vai(q, 104, 126) + vai(q, 150, 176))
+
+    # Na volta ela traz comida para a concha do doente: cuidar, cada um na sua.
+    bocado = _naco_v3praia0(2, .052)
+
+    def leva(q):
+        bocado.hide_render = q < 150
+        if q < 240:
+            p = volta(q) - Vector((0, 0, .012))
+        else:
+            k = s01((q - 240) / 11) ** 2
+            p = volta(240).lerp(Vector((.345, -.018, lc.z + .062)), k)
+        bocado.location = p
+        bocado.rotation_euler = (1.35, .25, .6)
+
+    PRESOS.append(leva)
+
+    # O doente estica a pinça trêmula para a comida, cai, e tenta de novo quando ela chega.
+    pede = _pega_v3praia0(doente, [], (-.20, -.34, .24))
+    _pinca_praia1(
+        doente, 'E',
+        lambda q: pede(q) + Vector((0, 0, .115 * (vai(q, 112, 140) * (1 - vai(q, 168, 186)) + vai(q, 246, 272))
+                                    + .006 * math.sin(q * .9))),
+        lambda q: .9 * vai(q, 100, 126) * (1 - .55 * vai(q, 172, 190) * (1 - vai(q, 240, 262))))
+
+    doente.olhe = [(1, (.31, -.04, .18)),
+                   (62, cuida), (106, (.31, -.04, .20)),
+                   (176, (-.30, .35, .02)), (214, cuida), (250, (.31, -.04, .18))]
+    doente.sacode = [150]
+    cuida.olhe = [(1, (.60, -.07, .10)), (60, (.90, -.18, .05)),
+                  (104, doente), (196, (.33, -.03, .14)), (246, doente)]
+    cuida.sacode = [262]
+
+    luz((1, .86, .69), -.8, -1.8, 1.7, 110, 2.5, (0, .1, .16))
+
+    cena(1, 100, (.72, -.10, .13, 1.06), 'busto', mundo=291, altura=3.5,
+         lente=60, deriva=-10, aproxima=.06, desloc=0, f=10)   # uma concha para cada um
+    cena(101, 196, (-.47, .50, .17, .62), 'busto', mundo=286, altura=.72,
+         lente=85, deriva=10, aproxima=.14, desloc=0, f=7.1)   # a pinça doente, inteira, na beira da toca
+    cena(197, D, (.10, .20, .18, 1.16), 'busto', mundo=309, altura=1.30,
+         lente=58, deriva=-8, aproxima=.12, desloc=0, f=14)   # a comida chega, ele responde
+
+
+def p_03g():
+    lugar('praia', 'tarde', pedras=16, sem=32,
+          livre=lambda x, y: abs(x) > 4.6 or y > 3.4 or y < -3.2)
+    vulcao()
+    _chao_rachado_v3praia0(3.1, .55, 2.95, .27, 9)
+    cx, cy, r = .02, -.50, .205
+    c = concha(cx, cy, r, 25)
+    hc = c.location.z
+
+    def trilha(s):   # a fila já foi na frente, para o lado seco; estes dois são os últimos
+        return .05 + .906 * s, .08 + .423 * s, 295
+
+    passo = .005
+    lider = caranguejo(
+        esc=.72, clara=True,
+        rota=[(1, .28, -.28, 252), (62, .28, -.28, 265), (121, .28, -.28, 252),
+              (182, .46, -.02, 282), (240, .62, .346, 292)]
+        + [(q, *trilha(.63 + passo * (q - 240))) for q in (300, 364, D)])
+    segundo = caranguejo(
+        esc=.70, clara=True,
+        rota=[(1, -.24, -.28, 352), (54, -.24, -.28, 338), (114, -.24, -.28, 352),
+              (134, -.24, -.28, 350), (190, -.19, -.05, 320), (242, .05, .09, 292)]
+        + [(q, *trilha(passo * (q - 242))) for q in (306, 368, D)])
+    fila = []
+    for k in range(6):
+        d = .03 * math.sin(k * 2.3)
+        z = caranguejo(
+            esc=(.66, .74, .60, .70, .56, .68)[k], clara=k % 3 != 1,
+            rota=[(q, *(lambda p: (p[0], p[1] + d, p[2]))(trilha(passo * (q - 240) + 2.75 + .77 * k)))
+                  for q in (1, 62, 124, 186, 248, 310, 372, D)])
+        z.olhe = [(1, None), (70 + 17 * k, lider), (150 + 13 * k, (6.5, 3.2, .3)), (330 + 9 * k, None)]
+        z.sacode = [140 + 22 * k, 300 + 16 * k]
+        fila.append(z)
+
+    # Seis bocados na reserva: as duas pinças tiram um por vez, até o fundo ficar à vista.
+    lugares = [(cx + u, cy + v, hc + .070) for u, v in
+               ((-.095, .050), (.095, .050), (-.045, .105), (.045, .105), (-.060, -.010), (.060, -.010))]
+    vezes = [(20, 0), (36, 1), (60, 2), (76, 3), (98, 4), (113, 5)]
+    for z, meu in ((segundo, vezes[::2]), (lider, vezes[1::2])):
+        ponta = _pega_v3praia0(z, [(t, Vector(lugares[i]) + Vector((0, 0, .030))) for t, i in meu])
+        _pinca_praia1(z, 'E', ponta, lambda q: vai(q, -20, 2))
+        for t, i in meu:
+            o = _naco_v3praia0(i, .050)
+            ultimo = t == meu[-1][0]
+
+            def some(q, o=o, t=t, i=i, ponta=ponta, z=z, ultimo=ultimo):
+                o.rotation_euler = (1.35, .2 * i, 1.1 * i)
+                if q <= t:
+                    o.location = lugares[i]
+                    return
+                k = 0 if ultimo else vai(q, t + 15, t + 24)
+                o.location = ponta(q).lerp(_local_v3praia0(z, q, (-.02, -.15, .31)), k) - Vector((0, 0, .022 * (1 - k)))
+                o.scale = (max(.001, 1 - k),) * 3
+                o.hide_render = k > .99
+            PRESOS.append(some)
+    for z, i in ((fila[1], 7), (fila[3], 6)):   # outros também levam o que sobrou
+        segura(z, _naco_v3praia0(i, .045), 'pinca_E_mao', (0, .15, 0), (0, 0, 90))
+
+    lider.olhe = [(1, (cx, cy, .08)), (84, segundo), (118, (cx, cy, .04)),
+                  (150, (3.2, 1.6, .2)), (232, segundo), (284, (4.2, 2.1, .3))]
+    segundo.olhe = [(1, (cx, cy, .08)), (70, lider), (104, (cx, cy, .03)),
+                    (146, lider), (206, (cx, cy, .05)), (262, lider), (330, None)]
+    segundo.sacode = [140]
+
+    # Quem chegou primeiro tenta cavar: a pinça bate no barro e só levanta pó.
+    cava = caranguejo(
+        3.00, -.42, 300, .78, clara=True,
+        rota=[(1, 3.00, -.42, 300), (88, 3.00, -.42, 318), (176, 3.00, -.42, 290),
+              (262, 3.00, -.42, 300), (396, 3.00, -.42, 300), (D, 3.00, -.42, 280)])
+    olha_ = caranguejo(
+        3.95, -.02, 236, .62, clara=True,
+        rota=[(1, 3.98, .06, 236), (150, 3.98, .06, 250), (292, 3.98, .06, 236),
+              (352, 3.76, -.10, 240), (398, 3.76, -.10, 226), (D, 3.76, -.10, 242)])
+    golpes = [(312, (-.20, -.28, .02)), (338, (-.15, -.29, .02)), (364, (-.23, -.25, .02)), (390, (-.17, -.28, .02))]
+    marcas = [(t, _local_v3praia0(cava, t, p)) for t, p in golpes]
+    _pinca_praia1(cava, 'E', _pega_v3praia0(cava, [(t, p) for t, p in marcas], (-.19, -.28, .47)),
+                  lambda q: vai(q, 262, 290))
+    _lasca_v3praia0(marcas)
+    cava.olhe = [(1, None), (120, lider), (262, tuple(marcas[0][1][:2]) + (.02,)),
+                 (404, olha_)]
+    olha_.olhe = [(1, cava), (140, lider), (250, cava), (372, tuple(marcas[1][1][:2]) + (.02,)), (414, cava)]
+    olha_.susto = [314]
+    cava.sacode = [402]
+
+    luz((1, .82, .62), -1.3, -2.2, 2.3, 120, 3, (.3, 0, .15))
+
+    cena(1, 128, (.05, -.31, .14, 1.26), 'busto', mundo=280, altura=2.5,
+         lente=60, deriva=-9, aproxima=.16, desloc=0, f=11)   # a reserva acaba
+    cena(129, 292, (.52, .06, .20, 1.80), 'busto', mundo=233, altura=.95,
+         lente=40, deriva=-9, aproxima=-.04, desloc=0, f=13)   # a concha vazia e a fila indo embora
+    cena(293, D, (3.28, -.42, .17, 1.22), 'busto', mundo=312, altura=2.75,
+         lente=70, deriva=10, aproxima=.14, desloc=0, f=8)   # seca demais para cavar
+
+
+def p_05i():
+    lugar('praia', 'tarde', furos=[(-.78, .76, .32, .26)], sem=17,
+          livre=lambda x, y: abs(x) > 5.5 or y > 3)
+    vulcao()
+    _pedra_praia(True)
+    _esfria_v3praia0(322, 470)
+    verde = (.26, 1, .72)
+
+    # O mesmo doente do começo, na mesma beira de toca, agora debaixo da luz verde.
+    doente = caranguejo(
+        -.50, .555, 322, .57, clara=True, base='doente', tom=(.74, .67, .58),
+        rota=[(1, -.50, .555, 322), (74, -.50, .555, 308), (150, -.50, .555, 322),
+              (228, -.50, .555, 306), (300, -.50, .555, 292), (362, -.50, .555, 306),
+              (440, -.50, .555, 322), (520, -.50, .555, 308), (606, -.50, .555, 322),
+              (690, -.50, .555, 306), (776, -.50, .555, 290), (850, -.50, .555, 276), (D, -.50, .555, 288)])
+    estado(doente, 'doente', 1, D + 60, .85)
+    estado(doente, 'caido', 402, D + 60, .62)
+    doente.vida = .6
+    cada(lambda q: setattr(doente, 'frio', .5 + .9 * vai(q, 340, 430)))
+    facho('chatgpt', doente, 1, 334, forte=1.5, raio=.52)
+    facho('chatgpt', doente, 1, 322, forte=1.0, raio=.27)
+    _po_de_luz_v3praia0(verde, -.50, .555, .40, -60, 326)
+
+    # A pinça vai atrás da luz que sobe, treme no alto e cai.
+    _pinca_praia1(
+        doente, 'E',
+        lambda q: _local_v3praia0(doente, q, (-.20, -.27, .30 + .30 * vai(q, 330, 376) * (1 - vai(q, 412, 436))
+                                              + .20 * vai(q, 60, 92) * (1 - vai(q, 128, 156))
+                                              + .22 * vai(q, 812, 846)))
+        + Vector((0, 0, .006 * math.sin(q * .9))),
+        lambda q: .95 * (vai(q, 44, 66) * (1 - vai(q, 412, 440)) + .9 * vai(q, 800, 826)))
+    doente.olhe = [(1, None), (52, (-.50, .50, 2.4)), (140, (.31, -.04, .18)),
+                   (214, (-.52, .48, 2.6)), (326, (-.52, .46, 4.6)),
+                   (424, None), (520, (.1, -1.2, .1)), (640, None), (806, (-.95, -.30, .30))]
+    doente.susto = [336]
+    doente.sacode = [118, 262, 560, 742]
+
+    vizinho = caranguejo(
+        -1.45, .62, 318, .62, clara=True,
+        rota=[(1, -1.45, .62, 318), (80, -1.45, .62, 334), (164, -1.45, .62, 316),
+              (246, -1.45, .62, 338), (330, -1.45, .62, 320), (420, -1.45, .62, 304),
+              (506, -1.45, .62, 288), (590, -1.45, .62, 302), (676, -1.45, .62, 318),
+              (760, -1.45, .62, 302), (844, -1.45, .62, 288), (D, -1.45, .62, 300)])
+    estado(vizinho, 'doente', 1, 430, .62)
+    estado(vizinho, 'medo', 400, D + 60, 1)
+    cada(lambda q: setattr(vizinho, 'frio', .2 + 1.5 * vai(q, 360, 470)))
+    vizinho.olhe = [(1, doente), (170, (-.50, .50, 2.2)), (342, (-.50, .50, 4.0)),
+                    (436, doente), (520, None), (650, (-1.50, -.40, .3))]
+    vizinho.susto = [344, 648]
+
+    # O que vai trocar de corpo: até 625 é igual aos outros.
+    novo = caranguejo(
+        -1.95, -.38, 270, .80, clara=True, tom=(1.0, .95, .88),
+        rota=[(1, -1.95, -.38, 312), (82, -1.95, -.38, 326), (170, -1.95, -.38, 308),
+              (262, -1.95, -.38, 322), (350, -1.95, -.38, 304), (440, -1.95, -.38, 290),
+              (530, -1.95, -.38, 276), (606, -1.95, -.38, 270), (646, -1.95, -.38, 270),
+              (706, -1.66, -.38, 270), (778, -1.28, -.38, 270), (838, -.97, -.38, 270),
+              (884, -.97, -.38, 288), (D, -.97, -.38, 302)],
+        faz=[('vira', 806, .8)])
+    novo.vida = 1.1
+    novo.olhe = [(1, doente), (176, (-.50, .50, 2.4)), (344, (-.50, .50, 4.2)), (446, None),
+                 (540, (-1.3, -1.4, .1)), (640, (-.4, -.9, .3)), (742, (-1.95, -.38, .3)),
+                 (800, vizinho), (856, (.6, -1.6, .35))]
+    novo.susto = [342]
+    novo.sacode = [716, 832]
+    for o in _pelos_v3praia0(novo):
+        cada(lambda q, o=o: setattr(o, 'hide_render', q < 624))
+    _casca_vazia_v3praia0(-1.95, -.38, 270, .86, 624)
+    g = random.Random(5)
+    _geada_v3praia0([(-1.25 + 1.30 * g.uniform(-1, 1), -.22 + .62 * g.uniform(-1, 1), g.uniform(.05, .11))
+                     for _ in range(54)], 560, 800)
+
+    # A expansão: filhote atrás de filhote passa na frente do doente, e ninguém para.
+    for i in range(6):
+        x, y, e = -3.25 - .37 * i, -1.36 - .07 * (i % 2), (.40, .36, .38, .35, .37, .36)[i]
+        z = caranguejo(x, y, 270, e, clara=True,
+                       rota=[(1, x, y, 270), (280 + 3 * i, x, y, 270)]
+                       + [(q + 3 * i, x + .0076 * (q - 280), y, 270) for q in (340, 400, 460, 520, 580, 630)]
+                       + [(q + 3 * i, x + 2.66 + .0070 * (q - 630), y - .0040 * (q - 630), 240) for q in (690, 750, 810, 900)])
+        z.vida = 1.3
+        z.olhe = [(1, None), (440 + 22 * i, doente), (500 + 22 * i, None)]
+        z.sacode = [520 + 19 * i]
+
+    luz((1, .86, .70), -.9, -2.2, 1.9, lambda q: 95 - 62 * vai(q, 322, 440), 2.4, (-.6, .3, .2))
+    luz((.60, .76, 1), -2.6, -1.9, 2.4, lambda q: 12 + 105 * vai(q, 340, 470), 2.6, (-1.0, -.1, .2))
+
+    cena(1, 150, (-.49, .51, .20, .74), 'busto', mundo=281, altura=.70,
+         lente=85, deriva=-4, aproxima=.14, desloc=0, f=7.1)   # é ele, o do começo
+    cena(151, 318, (-1.12, .25, .60, 1.26), 'inteiro', mundo=296, altura=.55,
+         lente=80, deriva=8, aproxima=.10, desloc=0, f=10)   # a coluna verde sobre os três
+    cena(319, 448, (-.46, .52, .36, .93), 'busto', mundo=262, altura=.34,
+         lente=78, deriva=-8, aproxima=-.10, desloc=0, f=7.1)   # a luz sobe e some; a pinça vai atrás
+    cena(449, 622, (-1.24, -.45, .22, 1.62), 'busto', mundo=276, altura=.95,
+         lente=52, deriva=10, aproxima=.10, desloc=0, f=13)   # a expansão passa por ele
+    cena(623, 790, (-1.62, -.33, .24, 1.06), 'busto', mundo=277, altura=1.75,
+         lente=72, deriva=-10, aproxima=.12, desloc=0, f=10)   # larga a casca velha e sai peludo
+    cena(791, D, (-.95, .04, .22, 1.24), 'busto', mundo=268, altura=1.20,
+         lente=70, deriva=7, aproxima=-.08, desloc=0, f=14)   # o corpo novo no gelo, o doente no escuro
+
+# --- redirigido na 3 (praia1)
+def _local_v3praia1(z, q, p):
+    """ponto p do corpo do caranguejo (x = lado, -y = frente, z = alto, em tamanho 1) levado para o mundo no quadro q"""
+    x, y, g, *h = z.onde(q)
+    t = g - math.pi
+    c, s = math.cos(t), math.sin(t)
+    return Vector((x + z.esc * (c * p[0] - s * p[1]),
+                   y + z.esc * (s * p[0] + c * p[1]),
+                   (h[0] if h else alt(x, y)) + z.esc * p[2]))
+
+
+def _chao_rachado_v3praia1(x0, y0, raio, passo=.24, sem=5):
+    """placas de barro seco com fendas fundas e borda levantada; some na areia em volta"""
+    g = random.Random(sem)
+    n = int(raio / passo) + 2
+    P = {(i, j): (x0 + (i + .5 * (j % 2) + g.uniform(-.33, .33)) * passo,
+                  y0 + (j * .9 + g.uniform(-.33, .33)) * passo)
+         for i in range(-n, n + 1) for j in range(-n - 1, n + 2)}
+
+    def barro(nt, b):
+        te = 'mud_cracked_dry_riverbed_002'
+        nt.links.new(mistura(nt, 1, imagem(nt, te, 'cor', .55, False),
+                             mistura(nt, ruido(nt, 1.6, 6, .3, .7), (.96, .80, .62), (.70, .57, .44)),
+                             'MULTIPLY'), b.inputs['Base Color'])
+        b.inputs['Roughness'].default_value = .92
+        bp = no(nt, 'ShaderNodeBump')
+        bp.inputs['Distance'].default_value = .012
+        nt.links.new(imagem(nt, te, 'alt', .55), bp.inputs['Height'])
+        nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+
+    M = _mat('barro_seco', barro)
+    fundo = liso('fenda_funda', (.030, .019, .012), (.075, .048, .030), .96, 30)
+    V, F = [], []
+    for (i, j), p in P.items():
+        r = math.hypot(p[0] - x0, p[1] - y0) / raio
+        if r > 1 or abs(i) >= n - 1 or abs(j) >= n:
+            continue
+        borda = s01((1 - r) / .30)
+        fenda = passo * g.uniform(.030, .070)
+        L = [(p[0] + sx * passo * 1.5, p[1] + sy * passo * 1.5)
+             for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for di in range(-2, 3):
+            for dj in range(-2, 3):
+                o = P.get((i + di, j + dj))
+                if o is None or (di, dj) == (0, 0):
+                    continue
+                dx, dy = o[0] - p[0], o[1] - p[1]
+                d = math.hypot(dx, dy) or 1
+                dx, dy = dx / d, dy / d
+                lim = d / 2 - fenda
+                N_ = []
+                for a, b in zip(L, L[1:] + L[:1]):
+                    u = (a[0] - p[0]) * dx + (a[1] - p[1]) * dy - lim
+                    v = (b[0] - p[0]) * dx + (b[1] - p[1]) * dy - lim
+                    if u <= 0:
+                        N_.append(a)
+                    if (u < 0 < v) or (v < 0 < u):
+                        k = u / (u - v)
+                        N_.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k))
+                L = N_
+                if len(L) < 3:
+                    break
+            if len(L) < 3:
+                break
+        if len(L) < 3:
+            continue
+        cx = sum(a[0] for a in L) / len(L)
+        cy = sum(a[1] for a in L) / len(L)
+        C = []
+        for a, b in zip(L, L[1:] + L[:1]):   # borda mordida, sem reta de régua
+            m = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / (passo * .17)))
+            for k in range(m):
+                e = 1 - (g.uniform(0, .055) if k else .060)
+                x, y = a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m
+                C.append((cx + (x - cx) * e, cy + (y - cy) * e))
+        vira = .003 + .009 * g.random()
+        m, n0 = len(C), len(V)
+        for e, h in ((1., -.030), (1., .012 + vira), (.93, .0145 + vira), (.70, .0140), (.35, .0125)):
+            V.extend((cx + (x - cx) * e, cy + (y - cy) * e,
+                      alt(cx + (x - cx) * e, cy + (y - cy) * e) + h * (borda if h > 0 else 1)
+                      - .006 * (1 - borda)) for x, y in C)
+        V.append((cx, cy, alt(cx, cy) + .012 * borda - .006 * (1 - borda)))
+        F.extend((n0 + k * m + a, n0 + k * m + (a + 1) % m,
+                  n0 + (k + 1) * m + (a + 1) % m, n0 + (k + 1) * m + a)
+                 for k in range(4) for a in range(m))
+        F.extend((n0 + 4 * m + a, n0 + 4 * m + (a + 1) % m, n0 + 5 * m) for a in range(m))
+    malha_('barro_rachado', V, F, M, False)
+    V, F, N_, K = [], [], 96, 40
+    for k in range(K + 1):
+        for i in range(N_):
+            r = raio * k / K
+            x, y = x0 + r * math.cos(6.2832 * i / N_), y0 + r * math.sin(6.2832 * i / N_)
+            V.append((x, y, alt(x, y) + .005 - .030 * (1 - s01((1 - k / K) / .30))))
+    F = [(k * N_ + i, k * N_ + (i + 1) % N_, (k + 1) * N_ + (i + 1) % N_, (k + 1) * N_ + i)
+         for k in range(K) for i in range(N_)]
+    malha_('fundo_das_fendas', V, F, fundo)
+
+
+def _po_de_luz_v3praia1(cor, x, y, raio, a, b, n=34):
+    """grãos acesos que descem dentro do facho; quando a deusa vai embora eles sobem e somem"""
+    def ma(nt, bs):
+        bs.inputs['Base Color'].default_value = (*cor, 1)
+        bs.inputs['Emission Color'].default_value = (*cor, 1)
+        bs.inputs['Emission Strength'].default_value = 7
+    M = _mat('po_de_luz', ma)
+    g = random.Random(73)
+    for i in range(n):
+        o = malha_('grao_de_luz', *_bola(g.uniform(.0035, .0080), 5, g), M)
+        o.visible_shadow = False
+        w, d, f = g.uniform(0, 6.283), raio * g.random() ** .5, g.random()
+        v, atraso = g.uniform(.16, .30), g.uniform(0, 26)
+
+        def cai(q, o=o, w=w, d=d, f=f, v=v, atraso=atraso):
+            t = min(q, b + atraso) / FPS
+            h = 1.7 * (1 - (f + t * v) % 1)
+            s = max(0, q - b - atraso) / FPS
+            k = vai(q, a, a + 40) * (1 - vai(q, b + atraso + 30, b + atraso + 75)) * min(1, h * 6, (1.7 - h) * 6 + (s > 0))
+            an = w + .5 * t
+            o.location = (x + d * math.cos(an), y + d * math.sin(an), alt(x, y) + .03 + h + 1.5 * s * s)
+            o.hide_render = k < .02
+            o.scale = (max(.001, k),) * 3
+        cada(cai)
+
+
+def _leva_v3praia1(z, passos, repouso=(-.20, -.25, .46)):
+    """alvo da ponta da pinça: descansa na frente do corpo; passos = [(chega, sai, ponto), ...], fica no ponto entre um quadro e outro"""
+    def alvo(q):
+        p = _local_v3praia1(z, q, repouso)
+        for a, b, o in passos:
+            k = vai(q, a - 20, a) * (1 - vai(q, b, b + 24))
+            if k > 0:
+                p = p.lerp(Vector(o), k) + Vector((0, 0, .045 * math.sin(math.pi * k)))
+        return p
+    return alvo
+
+
+def _sol_baixa_v3praia1(a, b, fica=.55):
+    """o sol perde força entre a e b, para a luz da deusa aparecer"""
+    for o in list(bpy.data.objects):
+        if o.type == 'LIGHT' and o.data.type == 'SUN':
+            e = o.data.energy
+            cada(lambda q, o=o, e=e: setattr(o.data, 'energy', e * mix(1, fica, vai(q, a, b))))
+
+
+def p_02i():
+    lugar('praia', mar=True, pedras=18,
+          livre=lambda x, y: abs(x) > 6.5 or y > 3.4, sem=21)
+
+    # 1. a faixa dourada: o filhote em cima da pedra, no peito do pai.
+    pedra(-.66, .02, .50, 20, afunda=.15, achata=1.15)
+    zk = topo(-.64, .02)
+    pai = pinguim(
+        -.24, .12, 250, 1.10, faixa=True, penas_=False,
+        rota=[(1, -.20, .16, 262), (34, -.24, .12, 240), (70, -.24, .12, 232), (D, -.24, .12, 250)])
+    filho = pinguim(
+        -.64, .02, 288, .58, faixa=True, penas_=False,
+        rota=[(1, -.64, .02, 268, zk), (30, -.64, .02, 300, zk), (66, -.64, .02, 312, zk), (D, -.64, .02, 290, zk)],
+        faz=[('canta', 34, 1.3)])
+
+    def curva_(s, q):
+        k = vai(q, 22, 54) * (1 - vai(q, 84, 120))
+        _gira(s, 'tronco', (1, 0, 0), 5 * k)
+        _gira(s, 'pescoco_1', (1, 0, 0), 9 * k)
+        _gira(s, 'pescoco_3', (1, 0, 0), 10 * k)
+        _gira(s, 'cabeca', (1, 0, 0), 9 * k)
+
+    pai.livre = curva_
+    pai.olhe = [(1, (-1.6, -2.4, .8)), (18, filho)]
+    filho.olhe = [(1, (-1.5, -2.0, .5)), (30, pai)]
+    filho.sacode = [66]
+    filho.susto = [14]
+    meio = (1.10 * .64 + zk + .58 * .64) / 2
+
+    # 2. o anel em volta do olho: mãe e filhote do mesmo lado, os dois anéis para a câmera.
+    p = polvo(1.75, .0, 150, 1.0, anel=True, perna=False, passo=82, alto=.15,
+              rota=[(1, 1.75, .0, 138), (96, 1.75, .0, 144), (136, 1.75, .0, 156), (176, 1.75, .0, 150), (D, 1.75, .0, 146)])
+    q_ = polvo(1.27, -.34, 160, .54, anel=True, perna=False, passo=60, alto=.15,
+               rota=[(1, .98, -.20, 158), (92, .98, -.20, 158), (142, 1.24, -.34, 158), (178, 1.24, -.34, 150), (D, 1.24, -.34, 156)])
+    q_.susto = [146]
+    p.susto = [164]
+    braco(p, 5, lambda q: Vector((1.27, -.30, alt(1.27, -.30) + .17 + .012 * math.sin(q * .14))), 104, 240, .22)
+
+    # 3. a espiral na pinça: o filho levanta a dele, lisa. Aí a do pai apaga.
+    taru = _taru_praia(
+        4.20, .0, 310, .95, 244, 300, clara=True,
+        rota=[(1, 4.20, .0, 322), (120, 4.20, .0, 322), (176, 4.20, .0, 310), (D, 4.20, .0, 310)])
+    cria = caranguejo(
+        4.34, -.50, 150, .42, clara=True,
+        rota=[(1, 4.60, -.42, 170), (150, 4.60, -.42, 170), (196, 4.34, -.50, 166), (232, 4.34, -.50, 150),
+              (290, 4.34, -.50, 150), (326, 4.40, -.53, 140), (D, 4.42, -.54, 140)])
+    marca = _local_v3praia1(taru, 260, (-.345, -.005, .475))
+    _pinca_praia1(cria, 'E',
+                  lambda q: _local_v3praia1(cria, q, (-.17, -.26, .36 + .24 * vai(q, 200, 226) * (1 - vai(q, 292, 322)))),
+                  lambda q: vai(q, 190, 210))
+    _pinca_praia1(taru, 'E',
+                  lambda q: _local_v3praia1(taru, q, (-.36, -.10, .68)).lerp(
+                      _local_v3praia1(taru, q, (-.33, -.20, .50)), vai(q, 306, 338)),
+                  lambda q: vai(q, 302, 314))
+    taru.vida = .55
+    taru.olhe = [(1, None), (180, cria), (246, tuple(marca[:2]) + (.45,)), (318, cria)]
+    cria.olhe = [(1, taru), (200, tuple(marca[:2]) + (.45,)), (320, taru)]
+    cria.susto = [276]
+
+    luz((1, .89, .73), .2, 1.6, 3.5, 150, 5, (0, 0, .25))
+    luz((1, .90, .76), 2.6, -1.9, 1.5, 62, 1.6, (3.95, -.2, .42))
+
+    cena(1, 92, (-.40, .05, meio + .10, 1.14), 'busto', mundo=256, altura=.58,
+         lente=85, deriva=-9, aproxima=.12, desloc=0, f=7.1)   # a faixa
+    cena(93, 178, (1.49, -.16, .19, .92), 'busto', mundo=243, altura=.95,
+         lente=85, deriva=9, aproxima=.20, desloc=0, f=8)   # o anel
+    cena(179, 262, (marca.x + .16, marca.y - .05, .345, .88), 'busto', mundo=255, altura=.66,
+         lente=90, deriva=-8, aproxima=.12, desloc=0, f=8)   # a espiral, e a pinça lisa do filho
+    cena(263, D, (marca.x, marca.y, marca.z - alt(marca.x, marca.y), .44), 'busto', mundo=247, altura=.60,
+         lente=100, deriva=6, aproxima=.16, desloc=0, f=8)   # apaga
+
+
+def p_04c():
+    lugar('praia', 'tarde', pedras=14, sem=41,
+          livre=lambda x, y: abs(x) > 3.2 or y > 2.8)
+    vulcao()
+    _chao_rachado_v3praia1(.15, -.05, 2.9, .25, 21)
+    sx, sy = .02, -.20
+    c = concha(sx, sy, .165, 75, z=alt(sx, sy) + .012)
+    hc = c.location.z
+
+    # O último bocado da concha vira dois. E a metade dele vira a janta do menor.
+    oferece = caranguejo(
+        -.30, -.11, 17, .80, clara=True,
+        rota=[(1, -.30, -.11, 17), (60, -.30, -.11, 30), (112, -.30, -.11, 17), (176, -.30, -.11, 2),
+              (226, -.30, -.11, 17), (262, -.40, -.08, 6), (318, -.40, -.08, 352), (D, -.40, -.08, 8)])
+    recebe = caranguejo(
+        .32, -.09, 232, .72, clara=True,
+        rota=[(1, .32, -.09, 232), (58, .32, -.09, 218), (88, .32, -.09, 232), (138, .32, -.09, 348),
+              (196, .32, -.09, 348), (232, .32, -.09, 334), (300, .32, -.09, 316), (D, .32, -.09, 330)])
+    menor = caranguejo(
+        .745, -.47, 168, .46, clara=True,
+        rota=[(1, .88, -.60, 168), (70, .88, -.60, 182), (104, .88, -.60, 168), (146, .745, -.47, 168),
+              (212, .745, -.47, 168), (256, .745, -.47, 184), (320, .745, -.47, 166), (D, .745, -.47, 180)])
+    estado(oferece, 'fome', 1, 224, .55)
+    estado(recebe, 'fome', 1, 224, .60)
+    estado(menor, 'fome', 1, 206, .75)
+
+    metade = [Vector((sx - .030, sy + .010, hc + .062)), Vector((sx + .034, sy + .018, hc + .064))]
+    troca = Vector((.600, -.330, alt(.60, -.33) + .235))
+    dele = _leva_v3praia1(oferece, [(40, 54, metade[0]), (150, 168, (sx - .05, sy + .01, hc + .050))])
+    dela = _leva_v3praia1(recebe, [(44, 54, metade[1]), (160, 176, troca)])
+    dado = _leva_v3praia1(menor, [(172, 180, troca)], (-.17, -.26, .36))
+    sobe = lambda z, f, a: (lambda q: f(q).lerp(_local_v3praia1(z, q, (-.24, -.20, .68)), vai(q, a, a + 28) * (1 - .6 * vai(q, a + 90, a + 130))))
+    _pinca_praia1(oferece, 'E', sobe(oferece, dele, 232), lambda q: vai(q, 6, 22))
+    _pinca_praia1(recebe, 'E', sobe(recebe, dela, 246), lambda q: vai(q, 10, 26))
+    _pinca_praia1(menor, 'E', sobe(menor, dado, 226), lambda q: vai(q, 128, 152))
+
+    for i in (0, 1):
+        o = malha_('naco', *_bola(.040, 10, random.Random(50 + i)), liso('naco', (.46, .16, .09), (.62, .34, .20), .5))
+        o.rotation_euler = (.3 * i, .2, 1.3 * i)
+
+        def parte(q, o=o, i=i):
+            if q <= 52:
+                o.location = metade[i] - Vector((0, 0, .012))
+            elif i == 0:
+                o.location = dele(q).lerp(_local_v3praia1(oferece, q, (0, -.15, .31)), vai(q, 92, 110))
+            elif q < 178:
+                o.location = dela(q) - Vector((0, 0, .018))
+            else:
+                o.location = dado(q).lerp(_local_v3praia1(menor, q, (0, -.15, .31)), vai(q, 192, 210)) - Vector((0, 0, .012))
+            k = vai(q, 104, 116) if i == 0 else vai(q, 206, 220)
+            o.scale = (max(.001, 1 - k),) * 3
+            o.hide_render = k > .99
+        PRESOS.append(parte)
+
+    oferece.olhe = [(1, (sx, sy, .06)), (70, recebe), (140, (sx, sy, .03)), (176, menor), (224, (.2, -.1, 3.2)), (322, recebe)]
+    recebe.olhe = [(1, (sx, sy, .06)), (92, menor), (196, (sx, sy, .03)), (236, (.3, -.1, 3.4)), (330, menor)]
+    menor.olhe = [(1, recebe), (66, (sx, sy, .06)), (150, recebe), (222, (.5, -.3, 3.0)), (336, oferece)]
+    menor.susto = [218]
+    recebe.susto = [224]
+    oferece.sacode = [128, 300]
+    menor.sacode = [286]
+
+    # A luz desce sobre os três e não vai embora.
+    facho('chatgpt', (.18, -.18, 0), 194, forte=1.5, raio=.86)
+    facho('chatgpt', (.18, -.18, 0), 206, forte=.9, raio=.44)
+    _po_de_luz_v3praia1((.26, 1, .72), .18, -.18, .70, 200, 10 ** 6, 40)
+    _sol_baixa_v3praia1(190, 250, .50)
+    luz((1, .84, .68), -1.5, -2.0, 1.9, lambda q: 95 - 45 * vai(q, 194, 250), 2.6, (.1, -.1, .15))
+
+    cena(1, 112, (.19, -.30, .14, 1.26), 'busto', mundo=284, altura=2.5,
+         lente=60, deriva=-10, aproxima=.16, desloc=0, f=11)   # a concha quase vazia, de cima
+    cena(113, 212, (.59, -.28, .20, .90), 'busto', mundo=256, altura=.62,
+         lente=80, deriva=9, aproxima=.12, desloc=0, f=8)   # passa adiante o que não tem
+    cena(213, 300, (.16, -.15, .80, 1.52), 'inteiro', mundo=272, altura=.38,
+         lente=78, deriva=-7, aproxima=.08, desloc=0, f=11)   # a deusa chega
+    cena(301, D, (.16, -.18, .12, 1.24), 'busto', mundo=304, altura=3.2,
+         lente=58, deriva=10, aproxima=-.10, desloc=0, f=11)   # e fica: o círculo verde na terra rachada
+
+
+def p_05l():
+    lugar('praia', 'tarde', pedras=15, sem=54,
+          livre=lambda x, y: abs(x) > 3.9 or y > 6.5)
+    vulcao()
+    ux, uy = math.cos(gr(70)), math.sin(gr(70))
+    px, py = .83 * ux, .83 * uy   # onde ele para e olha para trás
+    krabu = _taru_praia(
+        0, 0, 340, .83, 396, 500, clara=True,
+        rota=[(1, 0, 0, 300), (40, 0, 0, 340), (105, .41 * ux, .41 * uy, 340), (170, px, py, 340),
+              (212, px, py, 340), (256, px, py, 316), (316, px, py, 330), (344, px, py, 322),
+              (520, px, py, 322), (545, px, py, 332)]
+        + [(q, px + .0078 * (q - 545) * ux, py + .0078 * (q - 545) * uy, 340) for q in (604, 663, 722, D)])
+    krabu.vida = .7
+    krabu.olhe = [(1, (-.95, .26, .25)), (44, None), (206, (-1.3, -.6, .2)), (272, (.10, .50, .42)),
+                  (330, (.10, .50, .40)), (512, (-1.5, -.5, .1)), (548, (6, 14, 1))]
+    krabu.sacode = [26, 232, 528]
+    alto = lambda q: _local_v3praia1(krabu, q, (-.37, -.13, .70 + .07 * vai(q, 268, 300) * (1 - vai(q, 322, 342))
+                                                 - .17 * vai(q, 506, 540)))
+    _pinca_praia1(krabu, 'E', alto, lambda q: vai(q, 262, 284) * (1 - vai(q, 560, 590)))
+
+    # A família fica: ninguém ali tem a espiral. O menor acena com a pinça lisa.
+    fica_ = []
+    for i, (x, y, g, e) in enumerate(((-.95, .26, 352, .66), (-.55, -.50, 42, .44), (-1.62, .02, 12, .58))):
+        z = caranguejo(
+            x, y, g, e, clara=i != 2,
+            rota=[(1, x, y, g), (64 + 9 * i, x, y, g + 15), (128 + 9 * i, x, y, g), (200 + 12 * i, x, y, g - 14),
+                  (250 + 12 * i, x, y, 90), (400, x - .0052 * e / .5 * (150 - 12 * i), y, 90),
+                  (540, x - .0052 * e / .5 * (290 - 12 * i), y, 90), (D, x - .0052 * e / .5 * (290 - 12 * i), y, 72)])
+        z.olhe = [(1, krabu), (246 + 12 * i, None)]
+        z.sacode = [150 + 21 * i]
+        fica_.append(z)
+    _pinca_praia1(fica_[1], 'E',
+                  lambda q: _local_v3praia1(fica_[1], q, (-.24 + .07 * math.sin(q * .17), -.18, .46 + .24 * vai(q, 66, 90))),
+                  lambda q: vai(q, 60, 84) * (1 - vai(q, 178, 200)))
+    fica_[0].susto = [44]
+
+    marca = _local_v3praia1(krabu, 430, (-.345, -.005, .475))
+    luz((1, .83, .60), px - 1.3, py - 1.8, 1.5, lambda q: 88 - 34 * vai(q, 396, 510), 1.8, (px - .1, py - .15, .36))
+
+    cena(1, 175, (-.56, .16, .26, 1.88), 'busto', mundo=282, altura=.95,
+         lente=58, deriva=-9, aproxima=.08, desloc=0, f=11)   # ele se separa dos outros
+    cena(176, 345, (px - .06, py - .08, .285, .86), 'busto', mundo=268, altura=.74,
+         lente=92, deriva=9, aproxima=.14, desloc=0, f=7.1)   # o último, com a espiral acesa
+    cena(346, 545, (marca.x, marca.y, marca.z - alt(marca.x, marca.y), .50), 'busto', mundo=254, altura=.60,
+         lente=100, deriva=-9, aproxima=.20, desloc=0, f=8)   # a espiral perde o brilho e apaga
+    cena(546, D, (.62, 2.0, .74, 1.66), 'inteiro', mundo=252, altura=.62,
+         lente=42, deriva=-4, aproxima=-.10, desloc=0, f=13)   # sozinho, para longe
