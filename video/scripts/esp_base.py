@@ -216,10 +216,13 @@ class Octo:
                 for i in range(n_): u = i / n_; th = mix(-.95, -.15, u) + .42 * math.sin(4.2 * u - t * 1.7 + ph) * (.25 + u) + 2.4 * max(0, u - .62) ** 1.3 * (1 + .3 * math.sin(t + ph)); a_ = a + .5 * math.sin(3 * u - t * 1.1 + ph * 1.7) * u; pts.append(pts[-1] + Vector((math.cos(a_) * math.cos(th), math.sin(a_) * math.cos(th), math.sin(th))) * (T / n_ * 1.02))
                 for p in pts: p.z = max(p.z, alt(p.x, p.y) + esp(.6))
             else:
-                F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.36 * e) + Vector((0, 0, .045 * e)); B2 = F - hd * (.20 * e) + Vector((0, 0, .05 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
+                F, ar = s.pe(k, q, alt); v = F - R0; hv = Vector((v.x, v.y, 0)); lh = max(hv.length, 1e-3); hd = hv / lh; B1 = R0 + (d * .5 + hd * .5) * (.36 * e) + Vector((0, 0, .045 * e)); B2 = F - hd * min(.34 * e, .62 * lh) + Vector((0, 0, .030 * e + .10 * e * ar)); F = F + Vector((0, 0, esp(.45))); pts = []
                 for i in range(25): u = i / 24; w = 1 - u; pts.append(R0 * w ** 3 + B1 * (3 * w * w * u) + B2 * (3 * w * u * u) + F * u ** 3)
                 aa = math.atan2(hd.y, hd.x); p = pts[-1].copy(); ph = k * 2.1; sg = 1 if k % 2 else -1; resto = max(0, T - .95 * sum((pts[i + 1] - pts[i]).length for i in range(24))); n_ = 36; ds = max(.001, resto / n_) * 1.06; z_ = 0
                 for i in range(n_): u = i / n_; aa += sg * ds / e * (1.1 + 7.5 * u ** 2.2 + 1.3 * math.sin(t * .9 + ph + u * 4)); p = p + Vector((math.cos(aa), math.sin(aa), 0)) * ds; z_ = ar * .16 * e * math.sin(min(1, u * 1.6) * 1.57) + .02 * e * u * (1 + math.sin(t * 1.4 + ph)); p.z = alt(p.x, p.y) + esp(.45 + .55 * u) + z_; pts.append(p.copy())
+                for _ in range(5):   # tornozelo redondo, sem quina
+                    pts[17:36] = [pts[i].lerp((pts[i - 1] + pts[i + 1]) * .5, .8) for i in range(17, 36)]
+                for i in range(17, 36): pts[i].z = max(pts[i].z, alt(pts[i].x, pts[i].y) + esp(.45))
             # reparte a curva no comprimento dos ossos
             ac = [0]
             for i in range(len(pts) - 1): ac.append(ac[-1] + (pts[i + 1] - pts[i]).length)

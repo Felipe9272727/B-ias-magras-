@@ -100,13 +100,13 @@ def rota(pts, giro=0):
     def f(q):
         i = max([0] + [k for k in range(len(pts) - 1) if pts[k][0] <= q]); a, b = pts[i], pts[min(i + 1, len(pts) - 1)]; k = s01((q - a[0]) / max(1, b[0] - a[0])); k = k * k * (3 - 2 * k) * .35 + k * .65; g = gr(mix(an[i], an[min(i + 1, len(pts) - 1)], k) + giro); r = (mix(a[1], b[1], k), mix(a[2], b[2], k), g); return r + ((mix(a[4], b[4], k),) if len(a) > 4 and len(b) > 4 else ())
     return f
-_n = [0]
+_n = [0]; AQUECE = []
 def _bicho(E, nome, x, y, olhar, esc, rot, faz, tom, neve, giro, base):
     _n[0] += 1; i = _n[0]; pts = rot or [(1, x, y, olhar)]; z = E.nasce(f'{nome}{i}', esc, tom, neve, rota(pts, giro)); dur = lambda a: E.ac[a].frame_range[1] - E.ac[a].frame_range[0]; z.faz(base, 1 - 47 * i % 200 - 30, .8 + .05 * (i % 5), (D + 400) / dur(base), 0, True)
     for a, b in zip(pts, pts[1:]):
         d = math.hypot(b[1] - a[1], b[2] - a[2])
-        if d > .03 and len(a) < 5: n = b[0] - a[0]; v = d / (esc * PASSO[nome]) / (n / dur('anda')); z.faz('anda', a[0] - 5, max(.3, v), (n + 10) / (dur('anda') / max(.3, v)), 8)
-        elif abs((b[3] - a[3] + 180) % 360 - 180) > 12 and len(a) < 5: n = b[0] - a[0]; z.faz('anda', a[0], .8, n * .8 / dur('anda'), 8)
+        if d > .03 and (len(a) < 5 or max(a[4], b[4]) < .01): n = b[0] - a[0]; v = d / (esc * PASSO[nome]) / (n / dur('anda')); z.faz('anda', a[0] - 5, max(.3, v), (n + 10) / (dur('anda') / max(.3, v)), 8)
+        elif abs((b[3] - a[3] + 180) % 360 - 180) > 12 and (len(a) < 5 or max(a[4], b[4]) < .01): n = b[0] - a[0]; z.faz('anda', a[0], .8, n * .8 / dur('anda'), 8)
     for a, ini, *r in faz: v = r[0] if r else 1; rep = r[1] if len(r) > 1 else 1; z.faz(a, ini, v, rep, 14, rep == 1)
     return z
 def caranguejo(x=0, y=0, olhar=270, esc=.7, rota=None, faz=(), base='parado', clara=False, espiral_=False, asa=False, frio=0, tom=None):
@@ -144,6 +144,7 @@ def segura(z, o, osso, desloc=(0, 0, 0), giro=(0, 0, 0), a=1, b=10 ** 9):
     def f(q):
         if a <= q < b: m = z.arm.matrix_world @ z.arm.pose.bones[osso].matrix @ R; l, r, _ = m.decompose(); o.rotation_mode = 'QUATERNION'; o.location = l; o.rotation_quaternion = r; o.scale = e; f.u = (l.copy(), r.copy())
         elif q >= b and hasattr(f, 'u'): l, r = f.u; o.location = (l.x, l.y, mix(l.z, alt(l.x, l.y) + .02, s01((q - b) / 14) ** 2)); o.rotation_quaternion = r
+    if b < 10 ** 8: AQUECE.append(int(b) - 1)
     PRESOS.append(f); return o
 # ---------- objetos
 def malha_(nome, V, F, mt, liso_=True): m = bpy.data.meshes.new(nome); m.from_pydata(V, [], F); m.polygons.foreach_set('use_smooth', [liso_] * len(F)); m.materials.append(mt); o = bpy.data.objects.new(nome, m); sc.collection.objects.link(o); return o
@@ -333,4 +334,5 @@ def quadro(q):
     assenta(q, alt); bpy.context.view_layer.update()
     for f in PRESOS: f(q)
     _camera(q); d = cam.matrix_world.to_3x3() @ Vector((0, 0, -1)); [n.vai(q, tuple(cam.location + d * k)) for n, k in CLIMA.get('ar', ())]
+for _q in sorted(set(AQUECE)): sc.frame_set(_q); quadro(_q)   # render em pedaços: acha onde cada objeto foi largado
 filma(quadro, CLIMA['expo'])

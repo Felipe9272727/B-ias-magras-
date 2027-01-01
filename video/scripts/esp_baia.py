@@ -6,7 +6,7 @@ PLANO = _r[1] if len(_r) > 1 else 'fundo'; PV = Especie('polvo', 0); W_ = []
 def chao_mat(tex, esc, sat, val, tinta, bump=.06, molhado=0):
     M, nt, b = material(tex); c = mistura(nt, .45, imagem(nt, tex, 'cor', esc, False), imagem(nt, tex, 'cor', esc * .31, False)); h = no(nt, 'ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; h.inputs['Value'].default_value = val; nt.links.new(c, h.inputs['Color']); nt.links.new(mistura(nt, 1, h.outputs['Color'], tinta, 'MULTIPLY'), b.inputs['Base Color'])
     bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = 1; bp.inputs['Distance'].default_value = bump; nt.links.new(imagem(nt, tex, 'alt', esc), bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
-    if molhado: nt.links.new(mistura(nt, ruido(nt, 1.1, 6, .42, .6), (.16,) * 3, (.55,) * 3), b.inputs['Roughness']); b.inputs['Coat Weight'].default_value = .25; b.inputs['Coat Roughness'].default_value = .08
+    if molhado: nt.links.new(mistura(nt, ruido(nt, 1.1, 6, .42, .6), (.34,) * 3, (.74,) * 3), b.inputs['Roughness']); b.inputs['Coat Weight'].default_value = .05; b.inputs['Coat Roughness'].default_value = .08
     else: nt.links.new(imagem(nt, tex, 'asp', esc), b.inputs['Roughness'])
     return M
 def alga(x, y, alto, n, sem, base):
@@ -49,7 +49,7 @@ else:
         h = .05 + .07 * nz(x, y, .35, 3) + .028 * nz(x, y, 1.3, 7) + .010 * nz(x, y, 4.5, 1)
         for a, b_, r in POCAS: d = math.hypot(x - a, (y - b_) * 1.25) / r * (1 + .22 * nz(x, y, 1.1, 9)); h -= .24 * math.exp(-d ** 4)
         return h - .03 * max(0, y - 5)
-    M = chao_mat('low_tide_rocks', .42, .95, .85, (1, 1, 1), .05, 1); terreno(alt, M, T=40, N=460, exp=2.1)
+    M = chao_mat('low_tide_rocks', .42, 1.15, .62, (1, .90, .76), .05, 1); terreno(alt, M, T=40, N=460, exp=2.1)
     A, nt, b = material('agua'); b.inputs['Base Color'].default_value = (.72, .86, .88, 1); b.inputs['Transmission Weight'].default_value = 1; b.inputs['IOR'].default_value = 1.33; b.inputs['Roughness'].default_value = .02; w = no(nt, 'ShaderNodeValue'); W_ = [w.outputs[0]]; g = no(nt, 'ShaderNodeNewGeometry'); r = no(nt, 'ShaderNodeTexNoise', noise_dimensions='4D'); r.inputs['Scale'].default_value = 5; r.inputs['Detail'].default_value = 3; nt.links.new(g.outputs['Position'], r.inputs['Vector']); nt.links.new(w.outputs[0], r.inputs['W']); bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .02; nt.links.new(r.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     m = bpy.data.meshes.new('agua'); m.from_pydata([(-24, -6, AG), (24, -6, AG), (24, 60, AG), (-24, 60, AG)], [], [(0, 1, 2, 3)]); m.materials.append(A); o = bpy.data.objects.new('agua', m); sc.collection.objects.link(o); o.visible_shadow = False
     R2, R5, R9, CO = modelo('coast_rocks_02'), modelo('coast_rocks_05'), modelo('rock_09'), modelo('lambis_shell'); random.seed(5)
@@ -66,4 +66,4 @@ else:
         if m.use_nodes and m.name != 'agua': nevoa(m, AR, 9, 46, .7)
     def quadro(q):
         t = q / FPS; W_[0].default_value = t * .5; assenta(q, alt); x, y, _ = anda(q); k = vai(q, 1, 1000); p = Vector((mix(-1.5, 1.05, k), mix(-2.30, -2.05, k), alt(0, -2.1) + mix(.34, .46, k))); olha(p, (x + mix(.25, .05, k), y, mix(.27, .25, k)), 44, Vector((x, y - .2, .25)), 2.2)
-    filma(quadro, 0)
+    filma(quadro, -.15)
