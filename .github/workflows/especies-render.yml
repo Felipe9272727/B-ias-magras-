@@ -38,7 +38,7 @@ jobs:
         with: {path: ~/ph, key: ph-filme-1}
       - run: |
           c=0; mkdir -p ~/ph saida; python3 video/scripts/esp_baixa.py ~/ph $(grep -m1 '^# MATERIAL:' video/scripts/esp_filme.py | cut -d: -f2-) > /dev/null; cp video/especies3d/*.glb ~/ph/
-          ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_filme.py -- ~/ph $PWD/saida ${{ matrix.x.q }} 8 ${{ matrix.x.p }}:${{ matrix.x.d }} > log.txt 2>&1 || c=$?
+          ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_filme.py -- ~/ph $PWD/saida ${{ matrix.x.q }} 5 ${{ matrix.x.p }}:${{ matrix.x.d }} > log.txt 2>&1 || c=$?
           grep -v "^Fra\|^Saved\|^$\|^Time" log.txt | tail -25; cd saida; for f in 0*.jpg; do [ -f $f ] && mv $f ${{ matrix.x.p }}_$f; done; ls | wc -l; exit $c
       - if: always()
         uses: actions/upload-artifact@v4
