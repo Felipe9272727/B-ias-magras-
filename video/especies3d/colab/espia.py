@@ -1,0 +1,1 @@
+import subprocess; print(subprocess.run('tail -n 14 /content/rende.log; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ls /content', shell=True, capture_output=True, text=True).stdout)

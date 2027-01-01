@@ -94,6 +94,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
     elif clima == 'seca': CLIMA['ar'] = [(Flocos(260, (6, 6, 3), (.9, .2, .05), .0034, (.72, .58, .42), .12, 7, 1.), 3.)]
 # ---------- bichos
 exec(compile(open(os.path.join(AQUI, 'esp_pena.py'), encoding='utf-8').read(), 'esp_pena.py', 'exec'))
+exec(compile(open(os.path.join(AQUI, 'esp_polvo_pele.py'), encoding='utf-8').read(), 'esp_polvo_pele.py', 'exec'))
 _esp = {}; PASSO = {'caranguejo': .133, 'pinguim': .36}
 def especie(n):
     if n not in _esp:
@@ -109,6 +110,7 @@ def especie(n):
                 [nt.links.remove(l) for l in list(b_.inputs['Emission Strength'].links)]; b_.inputs['Emission Strength'].default_value *= .45; nt.links.new(mistura(nt, ruido(nt, 9, 6, .3, .7, 'Object'), (.16,) * 3, (.46,) * 3), b_.inputs['Roughness']); b_.inputs['Subsurface Weight'].default_value = .12; b_.inputs['Subsurface Scale'].default_value = .04
                 bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .004; nt.links.new(ruido(nt, 70, 5, .35, .7, 'Object'), bp.inputs['Height']); nl = b_.inputs['Normal']; nl.links and nt.links.new(nl.links[0].from_socket, bp.inputs['Normal']); nt.links.new(bp.outputs['Normal'], nl)
         if n.startswith('pinguim'): empluma(E)
+        if n == 'polvo': costura(E)
     return _esp[n]
 def tomba(z, pts):
     """o bicho tomba de lado e volta: pts = [(quadro, graus), ...]; cai rápido, levanta devagar"""
@@ -149,7 +151,8 @@ def pinguim(x=0, y=0, olhar=270, esc=1.3, rota=None, faz=(), base='parado', faix
 PERNA = {0: 1.5, 2: 1.45, 5: 1.5, 7: 1.45}
 def polvo(x=0, y=0, olhar=270, esc=.9, rota=None, anel=False, perna=True, palido=0, tom=None, passo=70, alto=.135, nada=0):
     """oito braços calculados; anda sozinho seguindo a rota. perna = quatro braços grossos (do ano 200 em diante); palido = .9 a partir do ano 600; nada > 0 = altura nadando"""
-    _n[0] += 1; i = _n[0]; f = globals()['rota'](rota or [(1, x, y, olhar)]); return Octo(especie('polvo'), f'polvo{i}', esc, f, tom=tom or ((1, 1, 1), (.90, .82, .80), (.82, .80, .92), (.95, .90, .78))[i % 4], anel=anel, grosso=PERNA if perna else None, passo=passo, alto=alto, fase=(i * .37) % 1, palido=palido, nada=nada)
+    _n[0] += 1; i = _n[0]; f = globals()['rota'](rota or [(1, x, y, olhar)]); z = Octo(especie('polvo'), f'polvo{i}', esc, f, tom=tom or ((1, 1, 1), (.90, .82, .80), (.82, .80, .92), (.95, .90, .78))[i % 4], anel=anel, grosso=PERNA if perna else None, passo=passo, alto=alto, fase=(i * .37) % 1, palido=palido, nada=nada)
+    c = _esp['polvo'].barriga.copy(); c.hide_render = False; sc.collection.objects.link(c); c.parent = z.arm; c.modifiers[0].object = z.arm; z.b.mal.append(c); return z
 def braco(p, k, alvo, a=1, b=10 ** 9, sobra=.5):
     """leva o braço k (0 a 7; 0,1 = frente direita, 6,7 = frente esquerda) do polvo p até alvo(q) -> Vector (ou ponto fixo) entre os quadros a e b; a ponta enrola no alvo"""
     f = alvo if callable(alvo) else (lambda q, v=Vector(alvo): v)

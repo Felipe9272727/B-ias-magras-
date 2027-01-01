@@ -13,7 +13,7 @@ def _pele(o):
 OLHOS_P = []
 def _medidas(P, tipo):
     """comprimento, largura e levantada da pena em cada ponto do corpo (corpo em pé com altura 1, cara para -y)"""
-    z = P[:, 2]; l = np.interp(z, [.05, .30, .62, .78, .88, 1.], [.020, .026, .026, .018, .0125, .0125]); w = l * .34; h = np.full(len(z), .15)
+    z = P[:, 2]; l = np.interp(z, [.05, .30, .62, .78, .88, 1.], [.017, .021, .020, .0155, .0115, .0115]); w = l * .36; h = np.full(len(z), .125)
     asa = np.abs(P[:, 0]) > .185; l = np.where(asa, .0115, l); w = np.where(asa, .0052, w); h = np.where(asa, .10, h)
     cara = (z > .80) & (P[:, 1] < -.15); l = np.where(cara, .0085, l); w = np.where(cara, .0034, w)
     if tipo == 'longe': l, w = l * 1.9, w * 2.3

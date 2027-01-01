@@ -27,7 +27,7 @@ def _em(c, q):
 def _monta_tomada(c, q, az, dist):
     """(câmera, alvo) no quadro q"""
     u = s01((q - c['a']) / max(1, c['b'] - c['a'])); az = az + gr(c['deriva'] * (u - .5) + c['gira'] * suave(u)); d = dist * (1 - c['aproxima'] * (u - .5)); fh = c['fh'] * d / dist; al, base = _em(c, q)
-    di = Vector((math.cos(az), math.sin(az), 0)); r = Vector((-di.y, di.x, 0)); al = al - Vector((0, 0, fh * (.15 if c['enq'] == 'busto' else .05 if c['enq'] == 'olhos' else -.04) if not isinstance(c['L'][0], tuple) else 0)) + r * (c['vira'] * c['desloc'] * fh * 16 / 9)
+    di = Vector((math.cos(az), math.sin(az), 0)); r = Vector((-di.y, di.x, 0)); al = al - Vector((0, 0, fh * ((.15 if len(c['L']) == 1 else .06) if c['enq'] == 'busto' else .05 if c['enq'] == 'olhos' else -.04) if not isinstance(c['L'][0], tuple) else 0)) + r * (c['vira'] * c['desloc'] * fh * 16 / 9)
     p = al + di * d; p.z = base + c['alt'] * c['H']; p.z = max(p.z, alt(p.x, p.y) + .07 + .02 * d); return p, al
 def _livre(p, al, c, dg):
     """0 = nada na frente; soma do que tapa"""
@@ -52,7 +52,7 @@ def arma_camera():
         g = 0 if isinstance(alvo, tuple) else _frente(alvo, (a + b) // 2); az0 = gr(c['mundo']) if c['mundo'] is not None else g + gr(c['lado']); c['r'] = Vector((-math.sin(az0), math.cos(az0), 0)); S = []
         for q in qs: sc.frame_set(q); quadro(q); bpy.context.view_layer.update(); S.append((q, *_mede(c, q)))
         c['S'] = S; H = c['H']; c['alt'] = c['altura'] if c['altura'] is not None else (.95 if hasattr(alvo, 'arm') and 'corpo' in alvo.arm.pose.bones else .80 if fat < 1.2 else .62)
-        lg, at = sorted(s[3] for s in S)[-2], sorted(s[4] for s in S)[-2]; perto = fat < 1.2; c['fh'] = max(fat * H, (2 * lg + (.9 * H if perto and len(c['L']) > 1 else 0)) * 9 / 16 * 1.12, 2 * at * 1.16 + (.7 * H if perto and len(c['L']) > 1 else 0)); dist = c['fh'] * le / 20.25; best = None; dg = bpy.context.evaluated_depsgraph_get()
+        lg, at = sorted(s[3] for s in S)[-2], sorted(s[4] for s in S)[-2]; perto = fat < 1.2; c['fh'] = max(fat * H, (2 * lg + (.9 * H if perto and len(c['L']) > 1 else 0)) * 9 / 16 * 1.12, 2 * at * 1.16 + (.8 * H if perto and len(c['L']) > 1 else 0)); dist = c['fh'] * le / 20.25; best = None; dg = bpy.context.evaluated_depsgraph_get()
         for k in (0, 10, -10, 20, -20, 32, -32, 46, -46, 62, -62, 80, -80):
             az = az0 + gr(k); c['vira'] = 0 if isinstance(alvo, tuple) else max(-1, min(1, 1.6 * (math.cos(g) * -math.sin(az) + math.sin(g) * math.cos(az)))); ru = abs(k) / 100
             for q in (qs[0], qs[-1]):
