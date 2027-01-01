@@ -31,7 +31,7 @@ def _plumas(o, tipo, mats, semente=7):
     P = P - n_ * .0006; cai = .35 if tipo == 'filhote' else 0
     pt = lambda u, la, al: P + d * (l * u) + n_ * (l * h * al) + s * (w * la) + np.array([0, 0, -1.]) * (l * cai * u * u)
     V = np.stack([pt(0, -.62, 0), pt(0, .62, 0), pt(.56, -1, .72), pt(.56, 1, .72), pt(1, 0, 1.)], 1).reshape(-1, 3).astype(np.float32); i = np.arange(N, dtype=np.int32)[:, None] * 5
-    me = bpy.data.meshes.new('pluma_' + tipo); me.vertices.add(N * 5); me.vertices.foreach_set('co', V.ravel()); L = np.concatenate([i + [0, 1, 3, 2], i + [2, 3, 4]], 1).astype(np.int32).ravel(); me.loops.add(len(L)); me.loops.foreach_set('vertex_index', L); st = (np.arange(N, dtype=np.int32)[:, None] * 7 + [0, 4]).astype(np.int32).ravel(); me.polygons.add(N * 2); me.polygons.foreach_set('loop_start', st); me.polygons.foreach_set('loop_total', np.tile(np.array([4, 3], np.int32), N)); me.update(calc_edges=True)
+    me = bpy.data.meshes.new('pluma_' + tipo); me.vertices.add(N * 5); me.vertices.foreach_set('co', V.ravel()); L = np.concatenate([i + [0, 2, 3, 1], i + [2, 4, 3]], 1).astype(np.int32).ravel(); me.loops.add(len(L)); me.loops.foreach_set('vertex_index', L); st = (np.arange(N, dtype=np.int32)[:, None] * 7 + [0, 4]).astype(np.int32).ravel(); me.polygons.add(N * 2); me.polygons.foreach_set('loop_start', st); me.polygons.foreach_set('loop_total', np.tile(np.array([4, 3], np.int32), N)); me.update(calc_edges=True)
     [me.materials.append(m) for m in mats]; me.polygons.foreach_set('material_index', np.repeat(M, 2).astype(np.int32)); me.polygons.foreach_set('use_smooth', np.ones(N * 2, bool)); x = me.uv_layers.new(name='UVMap'); x.data.foreach_set('uv', np.repeat(U, 7, 0).astype(np.float32).ravel())
     at = me.attributes.new('jeito', 'FLOAT', 'POINT'); cor = rd.normal(1, .11, N).clip(.68, 1.35)[:, None] * np.array([[.58, .58, .92, .92, 1.10]]); at.data.foreach_set('value', cor.astype(np.float32).ravel())
     nn = np.repeat(n_, 5, 0) + np.tile(np.array([0, 0, -.12, .12, 0]), N)[:, None] * np.repeat(s, 5, 0) + np.repeat(d * .10, 5, 0); nn /= np.linalg.norm(nn, axis=1, keepdims=True); me.normals_split_custom_set_from_vertices(nn.astype(np.float32).tolist())
@@ -67,7 +67,7 @@ def _olhos(o):
             t = math.pi * .62 * a / Bn
             for q in range(A): w = 6.28318 * q / A; V.append(tuple(ce + R * (n * math.cos(t) + (u * math.cos(w) + v * math.sin(w)) * math.sin(t))))
         for a in range(Bn):
-            for q in range(A): F.append((k0 + a * A + q, k0 + a * A + (q + 1) % A, k0 + (a + 1) * A + (q + 1) % A, k0 + (a + 1) * A + q)); I.append(0 if a < 4 else 1)
+            for q in range(A): F.append((k0 + a * A + q, k0 + a * A + (q + 1) % A, k0 + (a + 1) * A + (q + 1) % A, k0 + (a + 1) * A + q)); I.append(0 if a < 6 else 1)
         k0 = len(V); A2 = 10   # pálpebra
         for q in range(A):
             w = 6.28318 * q / A; e = u * math.cos(w) + v * math.sin(w)
