@@ -1,0 +1,76 @@
+name: Especies junta
+on:
+  push:
+    branches: ["especies-junta*"]
+# video/especies3d/junta.json: {"telas": <run>, "quadros": [<run>, ...], "passo": 2, "so": [cenas] ou []}
+permissions: {contents: read, actions: read}
+env: {GH_TOKEN: "${{ github.token }}"}
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}", t: "${{ steps.a.outputs.t }}", q: "${{ steps.a.outputs.q }}", p: "${{ steps.a.outputs.p }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: python3 -c "import json; d=json.load(open('video/especies3d/junta.json')); P=json.load(open('video/especies3d/planos.json')); print('m='+json.dumps(d.get('so') or sorted({p['cena'] for p in P}))); print('t='+str(d['telas'])); print('q='+' '.join(map(str,d['quadros']))); print('p='+str(d['passo']))" >> $GITHUB_OUTPUT
+  som:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/*.json\n/video/especies3d/som/"}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null; pip install -q --break-system-packages numpy
+          mkdir -p voz mus; gh release download especies-insumos -R $GITHUB_REPOSITORY -p voz.zip; unzip -q -j voz.zip -d voz; ls voz | wc -l
+          python3 - <<'E'
+          import json, os, subprocess as sp, urllib.parse
+          M = json.load(open('video/especies3d/musicas.json')); D = {}
+          for c, n in M.items():
+              u = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/' + urllib.parse.quote(n) + '.mp3'
+              if sp.run(['curl', '-fsSL', '--retry', '3', '-o', f'mus/{c}.mp3', u]).returncode == 0 and os.path.getsize(f'mus/{c}.mp3') > 2e5: D[c] = f'{c}.mp3'
+              else: print('::warning::SEM MUSICA', c, n)
+          json.dump(D, open('mus/musicas.json', 'w')); print(len(D), 'musicas de', len(M))
+          E
+          python3 video/scripts/esp_junta.py som video/especies3d/planos.json voz video/especies3d/som mus video/especies3d/som.json som.wav
+          ffmpeg -v error -y -i som.wav -af loudnorm=I=-15:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k som.m4a; ffprobe -v error -show_entries format=duration -of csv=p=0 som.m4a
+      - uses: actions/upload-artifact@v4
+        with: {name: som, path: som.m4a, retention-days: 10}
+  cena:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: {c: "${{ fromJson(needs.divide.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_*\n/video/especies3d/*.json\n/video/especies3d/fundos/"}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq fonts-montserrat ffmpeg > /dev/null; pip install -q --break-system-packages pillow numpy
+          mkdir -p mapa fontes q3 telas a; gh run download 53059136263 -R $GITHUB_REPOSITORY -n mapa -D mapa
+          curl -fsSL --retry 5 -o fontes/CormorantGaramond-Italic.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf"
+          gh run download ${{ needs.divide.outputs.t }} -R $GITHUB_REPOSITORY -n pronto -D telas
+          C=$(printf %02d ${{ matrix.c }}); for r in ${{ needs.divide.outputs.q }}; do gh run download $r -R $GITHUB_REPOSITORY -p "r-$C*" -D a || true; done
+          find a -name '*.jpg' -exec mv -f {} q3/ \; ; ls q3 | wc -l
+          PASSO=${{ needs.divide.outputs.p }} python3 video/scripts/esp_junta.py video ${{ matrix.c }} video/especies3d/planos.json q3 telas mapa fontes cena_$C.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "c-${{ matrix.c }}", path: "cena_*.mp4", retention-days: 10}
+  filme:
+    needs: [som, cena]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: c, pattern: "c-*", merge-multiple: true}
+      - uses: actions/download-artifact@v4
+        with: {name: som, path: .}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg > /dev/null
+          for f in $(ls c/*.mp4 | sort); do echo "file '$PWD/$f'"; done > l.txt; cat l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -i som.m4a -map 0:v -map 1:a -c copy -movflags +faststart filme.mp4
+          ffmpeg -v error -y -i filme.mp4 -vf scale=1280:720 -c:v libx264 -preset fast -crf 25 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart previa.mp4
+          ls -la *.mp4; for f in c/*.mp4 filme.mp4; do echo $f $(ffprobe -v error -show_entries stream=codec_type,duration -of csv=p=0 $f | tr '\n' ' '); done
+      - uses: actions/upload-artifact@v4
+        with: {name: previa, path: previa.mp4, retention-days: 20}
+      - uses: actions/upload-artifact@v4
+        with: {name: filme, path: filme.mp4, retention-days: 20}

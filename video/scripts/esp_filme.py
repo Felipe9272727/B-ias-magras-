@@ -66,7 +66,7 @@ def lugar(onde, clima=None, furos=(), valas=(), mar=False, beira=None, sobe=None
             d = y - beira - .5 * nz(x, 0, .45, 2) - .16 * nz(x, 0, 1.7, 5)
             if d > 0: w = s01(d / .8) * s01((9 - d) / 4); h += -15.5 * suave(min(1, d / 6.5)) ** .8 + w * (.9 * nz(x, y, .8, 9) + .45 * nz(x, y * .6, 1.9, 3)) + max(0, y - beira - 34) * .16
         return h
-    GEO['f'] = f; GEO['mar'] = mar; sec = int(PLANO[:2]) if PLANO[:2].isdigit() else 0; fx = random.Random(1000 + sec * 13 + len(onde))
+    GEO['f'] = f; GEO['mar'] = mar; GEO['onde'] = onde; sec = int(PLANO[:2]) if PLANO[:2].isdigit() else 0; fx = random.Random(1000 + sec * 13 + len(onde))
     if onde == 'escarpa': M = neve_chao()
     elif onde == 'baia': M = rocha_chao('low_tide_rocks', .42, 1.1, .74, (1, .93, .84), .05, 1)
     elif onde == 'fundo': M = rocha_chao('coast_sand_01', .5, .75, .95, (.80, .95, 1), .06)
@@ -309,8 +309,8 @@ def garra(z, lados='LR', esc=1.):
     M = liso('garra', (.035, .032, .035), (.11, .10, .10), .38, 30, 0, .3); z.fecha = getattr(z, 'fecha', lambda q: .35)
     for la in lados:
         for k in (-1, 0, 1):
-            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .015, .176, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
-            def f(q, o=o, k=k, e=z.esc * esc):
+            n_, K = 10, 9; V = [(0, 0, 0)] * (n_ * (K + 1)); F = [(a * n_ + i, a * n_ + (i + 1) % n_, (a + 1) * n_ + (i + 1) % n_, (a + 1) * n_ + i) for a in range(K) for i in range(n_)]; o = malha_('garra', V, F, M); segura(z, o, 'asa_2.' + la, (k * .011, .170, 0), (0, 0, -k * 20)); o.scale = (1, 1, 1)
+            def f(q, o=o, k=k, e=z.esc * esc * .62):
                 c = z.fecha(q); p = Vector((0, 0, 0)); P_ = []; a = .1
                 for j_ in range(K + 1): u = j_ / K; r = .0125 * e * (1 - u) ** .75 * (1 + .25 * math.sin(u * 9)) + .0008; t_ = Vector((0, math.cos(a), math.sin(a))); n2 = Vector((0, -math.sin(a), math.cos(a))); P_ += [p + Vector((1, 0, 0)) * (r * math.cos(6.283 * i / n_)) + n2 * (r * math.sin(6.283 * i / n_)) for i in range(n_)]; p = p + t_ * (.0125 * e); a += .10 + .33 * c
                 o.data.vertices.foreach_set('co', np.array([tuple(v) for v in P_], np.float32).ravel()); o.data.update()

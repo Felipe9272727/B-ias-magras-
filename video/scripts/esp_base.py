@@ -286,6 +286,10 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
             for n, m in certo.get(a.name, {}).items():
                 feitas[0] += 1; v = max(abs(x - y) for l, k in zip(e.pose.bones[n].matrix, m) for x, y in zip(l, k)); v > pior[0] and pior.__setitem__(slice(None), [v, f'{a.name}/{n}'])
     bpy.app.handlers.frame_change_post.append(confere)
+    for o_ in bpy.data.objects:   # brilho de pele ou neblina em malha grande nao e lampada: sem isto a conta das luzes leva 22 s por quadro
+        if o_.type == 'MESH' and len(o_.data.polygons) > 3000:
+            for m_ in o_.data.materials:
+                if m_ and hasattr(m_, 'cycles'): m_.cycles.emission_sampling = 'NONE'
     import time; TP = [0, 0]
     for q in L:
         t0 = time.time()
