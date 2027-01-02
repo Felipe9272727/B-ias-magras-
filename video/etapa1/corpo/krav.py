@@ -223,20 +223,40 @@ def carrega(arquivo, peso='perto', colecao=None):
     return r
 
 
-def tira_rosto(obj, apaga):
-    """abre o lugar do bloco ROSTO: apaga = funcao dele (rosto/recorte.py) que recebe o meio das faces em metros, na pose do escaneamento. Tira faces do 'corpo' e os olhos do escaneamento"""
+def tira_rosto(obj, apaga, labio=.002):
+    """abre o lugar do bloco ROSTO: apaga = funcao dele (rosto/recorte.py) que recebe o meio das faces em metros, na pose do escaneamento. Tira faces do 'corpo' e os olhos do escaneamento. labio = quanto a borda nova do dorso vira para baixo (m), para nao abrir fenda atras do rosto"""
     import bpy
     for n in [n for n in obj if n.startswith(('olho_', 'dobra_olho_'))]: bpy.data.objects.remove(obj.pop(n))
     m = obj['corpo'].data; k = len(m.vertices); X = np.empty(k * 3, np.float32); m.attributes['pos_corpo'].data.foreach_get('vector', X); X = X.reshape(-1, 3)
     f = np.empty(len(m.polygons) * 3, int); m.loops.foreach_get('vertex_index', f); d = np.zeros(k); m.attributes['dentro'].data.foreach_get('value', d); f = f.reshape(-1, 3); sai = np.asarray(apaga(X[f].mean(1)), bool) & (d[f].min(1) < .5)   # parede de dentro dos encaixes fica
-    lab = np.arange(k); fica = f[~sai]   # lasca solta que sobra do recorte tambem sai: so ficam pedacos grandes
+    lab = np.arange(k); fica = f[~sai]   # lasca solta que sobra do recorte tambem sai: fica o maior pedaco e o que tiver pelo menos 4% dele (vale para qualquer peso)
     while True:
         novo = lab.copy(); np.minimum.at(novo, fica, lab[fica].min(1)[:, None]); novo = novo[novo]
         if (novo == lab).all(): break
         lab = novo
-    quantas = np.bincount(lab[fica[:, 0]], minlength=k); sai = sai | (quantas[lab[f[:, 0]]] < 400)
+    quantas = np.bincount(lab[fica[:, 0]], minlength=k); sai = sai | (quantas[lab[f[:, 0]]] < .04 * quantas.max())
     import bmesh
-    b = bmesh.new(); b.from_mesh(m); b.faces.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.faces[i] for i in np.flatnonzero(sai)], context='FACES'); b.to_mesh(m); b.free(); return int(sai.sum())
+    b = bmesh.new(); b.from_mesh(m); b.faces.ensure_lookup_table(); N = {v: v.normal.copy() for v in b.verts}
+    for e in b.edges: e.tag = len(e.link_faces) < 2
+    bmesh.ops.delete(b, geom=[b.faces[i] for i in np.flatnonzero(sai)], context='FACES'); sobe = lambda v: N[v].z > .1
+    beira = [e for e in b.edges if len(e.link_faces) == 1 and not e.tag and sobe(e.verts[0]) and sobe(e.verts[1])] if labio else []; pos = b.verts.layers.float_vector.get('pos_corpo'); uvs = list(b.loops.layers.uv.values()); fora = {}; novo = {}
+    for e in beira:   # para onde a casca seguiria se nao tivesse sido cortada
+        meio = e.link_faces[0].calc_center_median()
+        for v in e.verts: fora.setdefault(v, []).append((v.co - meio).normalized())
+    for v, d in fora.items():
+        d = sum(d[1:], d[0].copy()); d -= N[v] * d.dot(N[v]); d = d.normalized() if d.length > 1e-9 else d; novo[v] = []
+        for frente, baixo in ((.15, .35), (.2, 1.)):
+            x = (d * frente - N[v] * baixo) * labio; w = b.verts.new(v.co + x, v)
+            if pos: w[pos] = v[pos] + x
+            novo[v].append(w)
+    for e in beira:
+        l = e.link_loops[0]; p, q = l.vert, l.link_loop_next.vert; cor = {x: {u: y[u].uv.copy() for u in uvs} for x, y in ((p, l), (q, l.link_loop_next))}; P_, Q_ = [p] + novo[p], [q] + novo[q]
+        for k_ in range(2):
+            for tri in ((Q_[k_], P_[k_], P_[k_ + 1]), (Q_[k_], P_[k_ + 1], Q_[k_ + 1])):
+                fc = b.faces.new(tri, l.face); fc.smooth = True
+                for y in fc.loops:
+                    for u in uvs: y[u].uv = cor[p if y.vert in P_ else q][u]
+    b.normal_update(); b.to_mesh(m); b.free(); return int(sai.sum())
 
 
 def posa(obj, M, esq):
