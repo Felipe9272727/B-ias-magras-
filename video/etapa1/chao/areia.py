@@ -51,13 +51,14 @@ def colecao_graos(nivel, graudo=None):
 
 # quanto a areia de grãos de verdade brilha em relação à malha pintada, pelo cosseno do ângulo entre quem olha e o sol (1 = sol atrás da câmera).
 # Os grãos fazem sombra uns nos outros; a malha não. Medido em prova_angulo.py. Vem desligado: `liga_fase(cena)` liga em toda tinta de areia da cena
-FASE = [(-1., 1.), (1., 1.)]
+# Medido com D = 0, 53, 90 e 135 graus no chão e câmera a 20 e 30 graus de altura: a mesma curva serve às duas alturas. 1 perto de cosseno 0,4, onde a exposição foi acertada
+FASE = [(-1., (3.1, 2.8, 2.1)), (-.52, (2.32, 2.17, 1.73)), (-.42, (2.12, 2.01, 1.63)), (.13, (1.145, 1.14, 1.105)), (.42, (1., 1., 1.)), (.65, (.869, .872, .887)), (1., (.895, .89, .898))]
 
 
 def _fase(n, geo, perto):
     c = n('ShaderNodeVectorMath', geo.outputs['Incoming'], de='Value', operation='DOT_PRODUCT'); c.node.name = 'fase_sol'; c.node.inputs[1].default_value = (0, 0, 1)
-    f = n.rampa(n.faixa(c, -1, 1, 0, 1, False), [((x + 1) / 2, (min(y, 1.),) * 3) for x, y in FASE]); liga = n('ShaderNodeValue'); liga.node.name = 'fase_liga'; liga.node.outputs[0].default_value = 0.
-    f = n.soma(1., n.vezes(n.vezes(liga, n.conta('SUBTRACT', 1., perto)), n.conta('SUBTRACT', f, 1.))); return f
+    f = n.vetor('SCALE', n.rampa(n.faixa(c, -1, 1, 0, 1, False), [((x + 1) / 2, tuple(v / 4 for v in y)) for x, y in FASE])); f.node.inputs['Scale'].default_value = 4.; liga = n('ShaderNodeValue'); liga.node.name = 'fase_liga'; liga.node.outputs[0].default_value = 0.
+    return n.mistura(n.vezes(liga, n.conta('SUBTRACT', 1., perto)), (1., 1., 1.), f)
 
 
 def liga_fase(cena=None, sol=None, quanto=1.):
@@ -90,7 +91,7 @@ def tinta_areia():
     # entre os grãos de verdade a malha é só o pó fino e escuro que enche os vãos
     perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .75, .78), 'MULTIPLY'))
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
-    cor = n.vetor('SCALE', cor); cor.node.inputs['Scale'].default_value = 1.; n.liga(_fase(n, geo, perto), cor.node.inputs['Scale'])
+    cor = n.vetor('MULTIPLY', cor, _fase(n, geo, perto))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     nrm = n.relevo(n.mistura(perto, n.vezes(grao, .00030), n.vezes(n.conta('SUBTRACT', 1., d0), .00010)), 1., .9)
     difuso = n('ShaderNodeBsdfDiffuse', cor, 1., nrm)
