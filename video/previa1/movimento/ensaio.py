@@ -40,7 +40,7 @@ cfg = AutoConfig.from_pretrained(dt, subfolder="text_encoder")
 with torch.device("meta"): te = Gemma4UnifiedForConditionalGeneration(cfg)
 idx = [f for f in arv if f.startswith("text_encoder/") and f.endswith(".safetensors")]; tem = {}
 for f in idx: tem.update(cabecalho(R, V, f))
-q = {k: tuple(v.shape) for k, v in te.state_dict().items()}; ok("chaves do texto LTX", not (set(q) - set(tem) - {k for k in q if "lm_head" in k}), f"{len(tem)} no arquivo, {len(q)} no modelo; faltam {sorted(set(q) - set(tem))[:4]}")
+q = {k: tuple(v.shape) for k, v in te.state_dict().items()}; falta = [k for k in q if k not in tem and not any(x in k for x in ("lm_head", "embed_vision", "embed_audio", "vision_tower", "audio_tower"))]; ok("chaves do texto LTX (so a parte de texto e usada)", not falta and all(tem[k] == q[k] for k in q if k in tem), f"{len(tem)} no arquivo, {len(q)} no modelo; faltam {falta[:4]}; fora do texto {[k for k in q if k not in tem][:6]}; sobram {[k for k in tem if k not in q][:6]}")
 tk = AutoTokenizer.from_pretrained(dt, subfolder="tokenizer"); ok("tokenizador LTX", len(tk("a crab on the beach").input_ids) > 3, type(tk).__name__)
 lista = json.load(open("lista_teste.json")); ns = [len(tk(i["pedido"]).input_ids) for i in lista]; ok("pedidos cabem no LTX (1024)", max(ns) < 1000, str(ns))
 dw = snapshot_download(anima.WAN[0], revision=anima.WAN[1], allow_patterns=["tokenizer/*"]); tw = AutoTokenizer.from_pretrained(dw, subfolder="tokenizer"); ns = [len(tw(i["pedido"]).input_ids) for i in lista]

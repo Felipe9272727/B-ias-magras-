@@ -64,7 +64,7 @@ def grava_mp4(fr, fps, destino):
     n, h, w, _ = fr.shape; tmp = destino + ".parte.mp4"
     vf = "scale=1920:1080:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p"
     c = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-vf", vf,
-         "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-r", str(fps), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-r", str(fps), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
          "-movflags", "+faststart", tmp]
     p = subprocess.Popen(c, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
@@ -153,7 +153,7 @@ def agendador_ancestral():  # o que o repositorio oficial do LTX usa a partir da
 
 class Ltx:
     nome, fps = "ltx", 30
-    def __init__(s, a): s.a = a; s.W, s.H = 1920, 1088; s.textos = {}
+    def __init__(s, a): s.a = a; s.W, s.H = 1920, 1088; s.textos = {}; s.blocos = (512, 512, None, 448, 448)
     def baixa(s): s.d = baixa(*LTX)
     def codifica(s, itens):
         import torch
@@ -180,8 +180,8 @@ class Ltx:
         if bloco:
             p.transformer.enable_group_offload(onload_device=torch.device(D), offload_device=torch.device("cpu"), offload_type="block_level",
                                                num_blocks_per_group=1, use_stream=True, low_cpu_mem_usage=True)
-            p.vae.to(D); p.audio_vae.to(D); p.vae.enable_tiling()
-        else: p.to(D)
+            p.vae.to(D); p.audio_vae.to(D)
+        else: p.to(D); s.blocos = (960, 960, None, 768, 768)
         p.connectors = Pronto.novo(D, p.vae.dtype); p.set_progress_bar_config(disable=True)
         s.p = p; s.sobe = LTX2LatentUpsamplePipeline(vae=p.vae, latent_upsampler=sobe.to(D)); s.sobe.set_progress_bar_config(disable=True)
         s.euler = p.scheduler; s.anc = agendador_ancestral().from_config(p.scheduler.config)
@@ -190,7 +190,7 @@ class Ltx:
         from PIL import Image
         from diffusers.pipelines.ltx2.utils import DISTILLED_SIGMA_VALUES as S1, STAGE_2_DISTILLED_SIGMA_VALUES as S2, apply_image_conditioning_crf
         W, H, p = s.W, s.H, s.p; n = 8 * max(1, round(i["segundos"] * s.fps / 8)) + 1
-        p.scheduler = s.anc if i.get("agendador", s.a.ltx_agendador) == "ancestral" else s.euler
+        p.vae.use_tiling = False; p.scheduler = s.anc if i.get("agendador", s.a.ltx_agendador) == "ancestral" else s.euler
         im = cobre(i["im"], W, H); p.connectors.atual = s.textos[i["nome"]]; g = torch.Generator(D).manual_seed(i["semente"]); torch.manual_seed(i["semente"] + 10000)
         c = dict(image=im, prompt_embeds=torch.zeros(1, 1, 8, dtype=p.vae.dtype, device=D), prompt_attention_mask=torch.ones(1, 1, dtype=torch.long, device=D),
                  num_frames=n, frame_rate=float(s.fps), guidance_scale=1.0, audio_guidance_scale=1.0, stg_scale=0.0, audio_stg_scale=0.0, modality_scale=1.0,
@@ -198,10 +198,11 @@ class Ltx:
         lat, som = p(height=H // 2, width=W // 2, sigmas=list(S1), **c)
         alto = s.sobe(latents=lat, output_type="latent", return_dict=False)[0]
         with torch.no_grad():  # a 2a etapa parte da foto em tamanho cheio, como no programa oficial (senao o 1o quadro fica macio)
-            x = p.video_processor.preprocess(Image.fromarray(apply_image_conditioning_crf(np.array(im), 18)), height=H, width=W).to(D, p.vae.dtype)
+            p.vae.use_tiling = False; x = p.video_processor.preprocess(Image.fromarray(apply_image_conditioning_crf(np.array(im), 18)), height=H, width=W).to(D, p.vae.dtype)
             alto[:, :, :1] = p.vae.encode(x.unsqueeze(2)).latent_dist.mode().to(alto)
         lat, _ = p(sigmas=list(S2), latents=alto, audio_latents=som, noise_scale=S2[0], **c)
-        with torch.no_grad(): v = p.vae.decode(lat.to(D, p.vae.dtype), None, return_dict=False)[0][0]
+        p.vae.enable_tiling(*s.blocos); lat = lat.to(D, p.vae.dtype)
+        with torch.no_grad(): v = p.vae.decode(lat, None, return_dict=False)[0][0]
         v = ((v.float() + 1) * 127.5).round_().clamp_(0, 255).to(torch.uint8).permute(1, 2, 3, 0).cpu().numpy(); y = (v.shape[1] - v.shape[1] * 1080 // 1088) // 2
         return v[:, y:v.shape[1] - y] if y else v
 
@@ -323,6 +324,8 @@ def main():
     reg = f"{S}/registro.jsonl"; feito = {json.loads(l)["chave"] for l in open(reg)} if os.path.exists(reg) else set()
     if a.pular and os.path.exists(a.pular): feito |= set(open(a.pular).read().split())
     nomes = [m for m in a.modelos.split(",") if m]; mods = {m: MODELOS[m](a) for m in nomes}; rede = cf.ThreadPoolExecutor(1); disco = cf.ThreadPoolExecutor(3); trava = threading.Lock(); vaga = threading.Semaphore(4)
+    livre = shutil.disk_usage(S).free / 1e9
+    if D == "cuda" and "wan" in nomes and livre < (215 if "ltx" in nomes else 140): a.wan_peso = "leve"; diz(f"disco com {livre:.0f} GB: Wan com os pesos menores")
     desce = {m: rede.submit(mods[m].baixa) for m in nomes}  # o 2o modelo desce enquanto o 1o trabalha
     mon = Placa(); mon.start(); prontos = []; estado = {"lote": 0}; resumo = {}
     def guarda(i, m, fr, t, mem, ch):
@@ -353,6 +356,7 @@ def main():
             desce[nm].result(); bloco = D == "cuda" and gb < 70
             if nm == "wan" and bloco and ram < 75: diz("ERRO wan precisa de 75 GB de RAM nesta placa; pulado"); continue
             t = time.time(); m.codifica(fila); limpa(); diz(nm, f"{len(fila)} pedidos codificados em {time.time() - t:.0f} s"); t = time.time(); m.carrega(bloco); limpa()
+            if D == "cuda" and livre < 230: shutil.rmtree(os.path.dirname(os.path.dirname(m.d)), ignore_errors=True)  # ja esta na memoria
             diz(nm, f"carregado em {time.time() - t:.0f} s, modo {'por blocos' if bloco else 'tudo na placa'}, {mem_gb():.0f} GB na placa")
         except Exception: diz("ERRO ao preparar", nm); traceback.print_exc(); continue
         ts = []; ini = time.time()
@@ -363,7 +367,7 @@ def main():
                 try:
                     if D == "cuda": torch.cuda.reset_peak_memory_stats()
                     fr = m.gera(i); break
-                except torch.cuda.OutOfMemoryError: diz("sem memoria em", i["nome"], "-> decodifica em blocos"); m.p.vae.enable_tiling(); limpa()
+                except torch.cuda.OutOfMemoryError: diz("sem memoria em", i["nome"], "-> blocos menores"); m.blocos = (512, 512, None, 448, 448); m.p.vae.enable_tiling(); limpa()
                 except Exception: diz("ERRO", i["nome"], nm); traceback.print_exc(); break
             if fr is None: vaga.release(); continue
             dt = time.time() - t; ts.append(dt); mem = round(torch.cuda.max_memory_allocated() / 1e9, 1) if D == "cuda" else 0
