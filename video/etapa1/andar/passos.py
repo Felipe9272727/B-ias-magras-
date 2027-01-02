@@ -297,6 +297,7 @@ class Andar:
         s.ritmo(fixas)
         s.segura(fixas)
         s.acomoda(fixas)
+        s.ordem(plano.get('ordem', 0.), fixas)
         s.c = s.carga_bruta()
         s.atitude()
 
@@ -477,6 +478,38 @@ class Andar:
                     b[2] = s.alcanca(q, b[2], t)
                 v = next(v for v in s.voo[p] if abs(v[0] - l[1]) < 1e-6)
                 v[0] = l[1] = t
+
+    def ordem(s, folga, fixas=()):
+        """andando de viés, o pé da frente que ficou para trás cruza a pata vizinha que acabou de pisar. Cada pé fica do lado certo da linha anca-pé da vizinha, com esta folga (m): quem pisou por último pisa
+        um pouco mais longe; se não basta, quem estava no chão sai antes"""
+        if not folga: return
+        ANCA = {1: (.037, .010), 2: (.036, .019), 3: (.031, .028), 4: (.023, .031)}                     # das ancas até o meio do casco, vistas de cima, com o casco inclinado como ele anda
+
+        def mede(a, b, Fa, Fb, t):
+            c, g = s.centro(t); sg = LADO[a[0]]; x, y = np.array([np.cos(g), np.sin(g)]), np.array([-np.sin(g), np.cos(g)])
+            Ha, Hb = (c + sg * ANCA[int(p[1])][0] * x + ANCA[int(p[1])][1] * y for p in (a, b)); n = lambda H, F: (lambda h: sg * np.array([h[1], -h[0]]))(unit(F - H))      # n aponta para a frente do bicho
+            na, nb = n(Ha, Fa), n(Hb, Fb); return min((Fa - Hb) @ nb, (Ha - Fb) @ na), unit(na + nb)
+        for volta in range(8):
+            mexeu = False
+            for l in 'ED':
+                for i in (1, 2, 3):
+                    a, b = f'{l}{i}', f'{l}{i + 1}'
+                    for A in s.ap[a]:
+                        for B in s.ap[b]:
+                            t0, t1 = max(A[0], B[0], s.t[0]) - .04, min(A[1], B[1], s.dur) + .06           # contando a hora em que uma sai e a outra chega
+                            if A[2] is None or B[2] is None or t1 - t0 < .02: continue
+                            T = np.arange(t0, t1, .02); m = [mede(a, b, A[2], B[2], t) for t in T]; j = int(np.argmin([x[0] for x in m])); falta = folga - m[j][0]
+                            if falta <= .0005: continue
+                            mexeu = True; p, L, sg = (b, B, -1.) if B[0] >= A[0] else (a, A, 1.); velho, V = (a, A) if L is B else (b, B)
+                            if volta < 4 and p not in fixas:
+                                F = L[2] + sg * m[j][1] * min(falta * 1.2, .008)
+                                for q in (min(L[1], s.dur), max(L[0], s.t[0])): F = s.alcanca(p, F, q)
+                                L[2] = F
+                            elif velho not in fixas and V[1] < 900:
+                                ruim = T[[x[0] < folga * .5 for x in m]]
+                                if len(ruim) and ruim[0] - .02 - max(V[0], s.t[0]) > .16:
+                                    v = next(v for v in s.voo[velho] if abs(v[0] - V[1]) < 1e-6); v[0] = V[1] = float(ruim[0]) - .02
+            if not mexeu: break
 
     def dura(s, p, t):
         """fator do tempo no ar: voos curtos e secos misturados com longos, como no filme (0,04 a 0,64 s, metade abaixo de 0,2); nunca dois seguidos iguais"""
@@ -799,26 +832,32 @@ def pose_neutra(cad, alvo, meio, cima, semente):
 OSSO = (.0053, .0047, .0029)                                                     # meia grossura do mero, do carpo com o própodo e do dáctilo, medida nas batidas da malha
 
 
-def afasta(osso, dt):
-    """patas vizinhas do mesmo lado não se atravessam: quanto cada joelho e cada tornozelo tem de sair do lugar (N x 3, no referencial do casco). osso = {pata: N x 4 x 3}"""
-    u = np.linspace(0, 1, 11); S, T = (v.ravel() for v in np.meshgrid(u, u, indexing='ij'))
-    sai, pior = {p: np.zeros((len(o), 2, 3)) for p, o in osso.items()}, {}
+def afasta(osso, dt, cima):
+    """patas vizinhas do mesmo lado não se atravessam: quanto cada joelho e cada tornozelo tem de sair do lugar (N x 3, no referencial do casco). osso = {pata: N x 4 x 3}; cima = o alto do mundo visto do casco.
+    Cada pata mora num plano quase em pé; a da frente tem de ficar à frente da de trás em todo lugar em que, vistas de lado, as duas se sobrepõem"""
+    u = np.linspace(0, 1, 13); S, T = (v.ravel() for v in np.meshgrid(u, u, indexing='ij'))
+    N = len(cima); frente, tras, pior = ({p: np.zeros((N, 2)) for p in osso} for _ in range(2)), None, {}
+    frente, tras = frente
+    def rumo(p):
+        h = osso[p][:, 3] - osso[p][:, 0]; h = unit(h - (h * cima).sum(1)[:, None] * cima); return unit(np.cross(h, cima)) * LADO[p[0]]                     # para a frente do bicho, atravessado no plano da pata
+    n = {p: rumo(p) for p in osso}
     for l in 'ED':
         for a, b in ((1, 2), (2, 3), (3, 4)):
-            a, b = f'{l}{a}', f'{l}{b}'
+            a, b = f'{l}{a}', f'{l}{b}'; e = unit(n[a] + n[b])
             for i in range(3):
                 for j in range(3):
                     P = osso[a][:, i, None] + (osso[a][:, i + 1] - osso[a][:, i])[:, None] * S[:, None]
                     Q = osso[b][:, j, None] + (osso[b][:, j + 1] - osso[b][:, j])[:, None] * T[:, None]
-                    longe = (S if i == 0 else 1.) * 1. + (T if j == 0 else 1.) * 1.                # colado no quadril não há o que afastar
-                    d = np.linalg.norm(P - Q, axis=2); f = np.where(longe > .45, OSSO[i] + OSSO[j] - d, -1.); m = f.argmax(1); n = np.arange(len(d)); falta = np.maximum(0, f[n, m])
+                    ca, cb = (S if i == 0 else 1.) * np.ones(len(S)), (T if j == 0 else 1.) * np.ones(len(S)); r = OSSO[i] + OSSO[j]; v = P - Q; fr = np.einsum('nmd,nd->nm', v, e); lado = np.linalg.norm(v - fr[..., None] * e[:, None], axis=2)
+                    f = np.where((ca + cb > .45) & (lado < r), np.sqrt(np.maximum(0, r ** 2 - lado ** 2)) - fr, -1.); m = f.argmax(1); k = np.arange(N); falta = np.maximum(0, f[k, m])                    # colado no quadril não há o que afastar
                     if falta.max() <= 0: continue
                     if falta.max() > pior.get((a, b), (0,))[0]: pior[a, b] = (float(falta.max()), int(falta.argmax()))
-                    v = unit(osso[a][:, 1] - osso[b][:, 1]) * .35 + unit((P - Q)[n, m]) * .65        # a linha entre os dois ossos; o joelho diz de que lado cada um mora
-                    for p, k, c, sg in ((a, i, S[m], 1.), (b, j, T[m], -1.)):
-                        for q, w in ((k - 1, 1 - c), (k, c)):                                       # juntas 0 = joelho, 1 = tornozelo; o quadril e a ponta não saem do lugar
-                            if 0 <= q <= 1: sai[p][:, q] += sg * v * (falta * w * .9)[:, None]
-    return {p: gauss(np.stack([v[np.clip(np.arange(len(v)) + d, 0, len(v) - 1)] for d in (-1, 0, 1)]).mean(0).reshape(len(v), -1), .03 * DT / dt).reshape(v.shape) * 1.3 for p, v in sai.items()}, pior
+                    wa, wb = [(q, w[m] if z == q else 1 - w[m]) for z, w in ((i, S),) for q in (i - 1, i)], [(q, w[m] if z == q else 1 - w[m]) for z, w in ((j, T),) for q in (j - 1, j)]       # juntas 0 = joelho, 1 = tornozelo; o quadril e a ponta não saem do lugar
+                    wa, wb = [x for x in wa if 0 <= x[0] <= 1], [x for x in wb if 0 <= x[0] <= 1]; soma = np.maximum(.25, sum(x[1] ** 2 for x in wa + wb))
+                    for W, onde in ((wa, frente[a]), (wb, tras[b])):
+                        for q, w in W: onde[:, q] = np.maximum(onde[:, q], np.minimum(falta, .008) * w / soma)
+    r = max(1, int(round(.030 / dt))); espalha = lambda v: gauss(np.stack([v[np.clip(np.arange(N) + d, 0, N - 1)] for d in range(-r, r + 1)]).max(0), .022 * DT / dt)     # começa a desviar um pouco antes, e volta um pouco depois
+    return {p: (espalha(frente[p]) - espalha(tras[p]))[..., None] * n[p][:, None] * .8 for p in osso}, pior
 
 
 def patas_ang(A, k):
@@ -858,7 +897,7 @@ def patas_ang(A, k):
     dt = float(A.t[k[1]] - A.t[k[0]]) if len(k) > 1 else DT
     ossos = lambda: {p: (lambda R, T, Q, g: np.stack([Q[:, g[0].corte[g[10][1]]], Q[:, g[0].corte[g[10][2]]], Q[:, g[0].corte[g[10][4]]], R @ g[11] + T], 1))(*[g[0].fk(g[5])[x] for x in (0, 1, 3)], g) for p, g in guarda.items()}
     for volta in range(11):
-        sai, pior = afasta(ossos(), dt)
+        sai, pior = afasta(ossos(), dt, cima)
         if volta == 0: A.batia = {' '.join(p): (round(1000 * v, 1), round(float(A.t[k[n]]), 2)) for p, (v, n) in pior.items()}
         A.bate = {' '.join(p): (round(1000 * v, 1), round(float(A.t[k[n]]), 2)) for p, (v, n) in pior.items()}
         if volta == 10 or not pior or max(v for v, _ in pior.values()) < .0004: break
