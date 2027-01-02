@@ -121,7 +121,7 @@ class Onda:
         Chega toda branca da quebra; em um segundo e pouco sobra a beirada grossa (larga aqui, um fio ali) e, atras, manchas soltas"""
         if q is None: ts = o.seca(s); preso = (o.tp > ts) & (ts > 0); te = np.where(preso, ts, o.tp); q = o.rotulo(s, te); seco = np.where(preso, o.tp - ts, 0)
         else: te = o.tp; seco = 0.; preso = None
-        l, k = o.l, o.k; ini = .002 + .010 * sobe(-.2, 1.8, lad('lobo')(l, 9.1 * k)) + .003 * np.abs(lad('lobinho')(l, 4.3 * k)) + .009 * np.clip(.4 + lad('calombo')(l * 2.2, 5.3 * k), 0, 2); larg = .030 + .30 * sobe(-.35, 2.0, lad('lobo')(l * .9, 3.9 * k) + .55 * lad('mancha')(l, 1.1 * k)) ** 1.3
+        l, k = o.l, o.k; ini = .002 + .010 * sobe(-.2, 1.8, lad('lobo')(l, 9.1 * k)) + .003 * np.abs(lad('lobinho')(l, 4.3 * k)) + .020 * np.clip(.3 + lad('calombo')(l * 1.3, 5.3 * k), 0, 2) + .006 * np.clip(.4 + lad('calombo')(l * 5., 3.1 * k), 0, 2); larg = .030 + .30 * sobe(-.35, 2.0, lad('lobo')(l * .9, 3.9 * k) + .55 * lad('mancha')(l, 1.1 * k)) ** 1.3
         m1 = lad('mancha')(q * .85, l + 1.7 * k); m2 = lad('torce')(q * .7, l + 2.9 * k); b = np.exp(-np.square(q / larg * (1 + .30 * np.clip(m2, -1.5, 1.5)))); ilha = sobe(.35, 1.35, m1 + .45 * m2 - .22 * np.clip(q - .9, 0, 3)); v = np.maximum(te - .25, 0)
         nova = np.exp(-np.maximum(te - .15, 0) / (.50 + .22 * np.clip(m1, -1.5, 1.5))); D = np.maximum(.93 * nova, np.maximum(b * (1.02 - .065 * v - .035 * v * (1 - .5 * np.clip(m2, -1, 1))), ilha * .62 * np.exp(-v / 2.6))) + .030 * np.exp(-v / 2.2); D = D * sobe(ini, ini + .010, q)
         D = (D - .035 * seco) * np.exp(-seco / 2.1) * (te > -1.2); D = np.clip(D, 0, 1).astype(np.float32); return D if preso is None else (D, q.astype(np.float32), preso)

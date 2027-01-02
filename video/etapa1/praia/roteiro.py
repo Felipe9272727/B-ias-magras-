@@ -54,7 +54,7 @@ def livre(x, y, r):
     a, b = np.array(CAMINHO[0]), np.array(CAMINHO[1]); p = np.array((x, y)); u = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1.1); d = np.hypot(*(p - a - u * (b - a))); return d > .125 + r and math.hypot(x + .015, y - .05) > .30 + r and math.hypot(x - .55, y - .40) > .24 + r
 # o que praia.foca precisa em cada plano: onde a malha e mais fina, tamanho da malha e dos graos, alcance das bolhas (rotulo maximo, l de, l ate)
 FOCO = dict(a=dict(s=4.05, l=.50, fino=.0022, cresce=.0075, janela=(2.0, 3.4, -.5, 3.4), com_graos=(1, 2), bolhas=(1.9, .10, 3.0)),
-            b=dict(pisadas=True, s=4.15, l=.645, fino=.0007, cresce=.012, janela=(3.2, 1.7, .2, 1.7), com_graos=(2, 3), bolhas=(.60, .40, 1.30), menor_bolha=.0004, escala_bolha=.3),
+            b=dict(pisadas=True, s=4.15, l=.645, fino=.0007, cresce=.012, janela=(3.2, 1.7, .2, 1.7), com_graos=(2, 3), bolhas=(.60, .40, 1.30), menor_bolha=.0004, escala_bolha=.3, pelicula=1.),
             emenda=dict(s=10.9, l=6.0, fino=.0025, cresce=.0075, janela=(1.2, 4.2, 2., 16.), com_graos=(1, 2), longe=2.6, atras=6.),
             alto=dict(s=9.5, l=6.5, fino=.008, cresce=.011, com_graos=None), rente=dict(s=4.35, l=-8.75, fino=.0016, cresce=.0075, janela=(2.0, 3.4, -9.8, 3.4), com_graos=(1, 2), bolhas=(1.9, -8.9, -6.), atras=4.), mare=dict(s=4.75, l=4.75, fino=.0022, cresce=.0075, janela=(2.0, 3.6, 3.6, 3.4), com_graos=(1, 2), bolhas=None, atras=4.))      # rente, mare e emenda: so provas
 
