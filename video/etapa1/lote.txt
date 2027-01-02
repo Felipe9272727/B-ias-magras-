@@ -1,8 +1,6 @@
 # nome script argumentos
-q1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend sobe alto:vista=alto,res=1280x720 costas:vista=costas,az=60,res=1280x720 E1dactilo:vista=j.pata_E1_dactilo casco:vista=casco
-q2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao baixo0:clareza=0,res=1280x720 baixo5:clareza=.5,res=1280x720 baixo1:clareza=1,res=1280x720
-q3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao meio0:luz=meiodia,clareza=0,res=1280x720 meio5:luz=meiodia,clareza=.5,res=1280x720 meio1:luz=meiodia,clareza=1,res=1280x720
-q4 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao sombra0:luz=sombra,clareza=0,res=1280x720 sombra5:luz=sombra,clareza=.5,res=1280x720 sombra1:luz=sombra,clareza=1,res=1280x720
-q5 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao fila 1920 1080 40 baixo -50
-q6 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao marca:vista=marca molhado5:molhado=.5,res=1280x720 molhado1:molhado=1,res=1280x720 m25:vista=marca,larg=180,lente=50,f=11,res=1280x720
-q7 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao casco_claro:vista=casco,clareza=1 frente:vista=frente,res=1280x720 dedo:vista=dedo marca_clara:vista=marca,clareza=1
+s1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v2.blend sobe marca:vista=marca m25:vista=marca,larg=180,lente=50,f=11,res=1280x720
+s2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v2.blend nao marca_clara:vista=marca,clareza=1 m25_clara:vista=marca,larg=180,lente=50,f=11,clareza=1,res=1280x720
+s3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v2.blend nao fila 1920 1080 40 baixo -50
+s4 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v2.blend nao descanso:res=1920x1080 carrega:pose=carrega,res=1280x720 arrasta:pose=arrasta,res=1280x720
+s5 pele/veste.sh corpo_krav_t4.blend corpo_esqueleto_t4.json pele_krav_t4.blend nao E1dactilo:vista=j.pata_E1_dactilo E2mero:vista=j.pata_E2_mero E2carpo:vista=j.pata_E2_carpo pEpalma:vista=j.pinca_E_palma,larg=46,pose=carrega

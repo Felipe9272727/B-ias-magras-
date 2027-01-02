@@ -9,7 +9,7 @@ import bpy, math, os, json
 import numpy as np
 from mathutils import Vector
 
-LUM = np.array([.2126, .7152, .0722]); PARAM = dict(clareza=('bicho', 0), molhado=('bicho', 1), areia=('bicho', 2), espiral=('bicho', 3), gasto=('sorte', 0), mancha=('sorte', 1), mist=('sorte', 2), tom=('tom', 0), des=('des', 0), r0=('r0', 0), r1=('r1', 0), l0=('l0', 0), lr=('l0', 3), viva=('viva', 0)); TAM = dict(bicho=4, sorte=4, tom=3, viva=3, des=3, r0=3, r1=3, l0=4)
+LUM = np.array([.2126, .7152, .0722]); PARAM = dict(clareza=('bicho', 0), molhado=('bicho', 1), areia=('bicho', 2), espiral=('bicho', 3), gasto=('sorte', 0), mancha=('sorte', 1), mist=('sorte', 2), tom=('tom', 0), des=('des', 0), r0=('r0', 0), r1=('r1', 0), l0=('l0', 0), lr=('l0', 3), viva=('viva', 0), pin=('pin', 0)); TAM = dict(pin=3, bicho=4, sorte=4, tom=3, viva=3, des=3, r0=3, r1=3, l0=4)
 VEU = (.90, .97, 1.08)          # cor do véu claro que ficou gravado no dorso
 
 
@@ -138,7 +138,7 @@ def casca(im):
     # ---------- miúdo, na escala real, sem repetir
     g3 = n.ruido(mm, .55, 2., .6); fino = n.ruido(mm, .085, 0.); d1, s1, s1b, _, q1 = n.celula(mm, .46, True); d2, s2, s2b, s2c, q2 = n.celula(mm, .24, True)      # grânulo; pinta e poro
     # ---------- casca escura
-    lar = n.separa(limpa); laranja = V_(F(n.conta('DIVIDE', lar[2], n.conta('MAXIMUM', lar[0], .004)), .42, .16), F(lar[0], .05, .16)); tom = X(V_(pinca, .5), tom, (1., 1., 1.)); tom = X(laranja, tom, n.vet('ADD', n.objv('viva'), (1., 1., 1.)))
+    lar = n.separa(limpa); laranja = V_(F(n.conta('DIVIDE', lar[2], n.conta('MAXIMUM', lar[0], .004)), .42, .16), F(lar[0], .05, .16)); tom = X(pinca, tom, n.vet('ADD', n.objv('pin'), (1., 1., 1.))); tom = X(laranja, tom, n.vet('ADD', n.objv('viva'), (1., 1., 1.)))
     escura = X(1., X(1., limpa, det, 'MULTIPLY'), tom, 'MULTIPLY')
     nuv = F(S(V_(g1, .75), V_(g2, .25)), .36, .64); escura = X(V_(mancha, .55), escura, X(1., escura, X(nuv, (.50, .47, .46), (1.42, 1.34, 1.24)), 'MULTIPLY'))
     # ---------- casca clara: areia manchada com poro
@@ -158,7 +158,7 @@ def casca(im):
     # ---------- espiral do Taru: o mesmo pontinho, em ocre, tão junto que vira mancha; falha no topo dos grânulos e fica por baixo de poro e risco
     ev = n.novo('CombineXYZ'); [n.poe(ev.inputs[i], S(V_(ec[i], 1 / 2.6), .5)) for i in (0, 1)]; ti = n.novo('TexImage', image=espiral_imagem(), interpolation='Cubic', extension='CLIP'); n.poe(ti.inputs[0], ev.outputs[0]); dens, erel, cic = n.separa(ti.outputs['Color'])[:3]; vale = V_(ec[2], marca); cic = V_(cic, vale)
     dens = V_(dens, vale, F(S(g3, V_(dl, -.14), V_(g2, .30)), .24, .52, .80, 1.)); raio = S(V_(dens, 1.34), -.05); cheio = V_(n.faixa(S(d2, V_(n.menos(s2b, .5), .42)), raio, S(raio, -.26)), F(dens, .05, .14)); pg = V_(S(V_(cheio, S(.50, V_(dens, .46))), V_(dens, N(cheio), .50)), 1.)
-    cor = X(pg, cor, X(1., cor, X(F(S(V_(dens, .62), V_(g2, .5), V_(s2, .16)), .42, .92), (.84, .56, .150), (.55, .285, .045)), 'MULTIPLY'))
+    cor = X(pg, cor, X(1., cor, X(F(S(V_(dens, .62), V_(g2, .5), V_(s2, .16)), .42, .92), (.76, .47, .115), (.46, .225, .034)), 'MULTIPLY'))
     # ---------- poro solto e arranhão fino: passam por cima de tudo, da marca também
     rporo = S(.16, V_(s2b, .24)); poro = V_(F(S(s2, V_(g1, .9), V_(dedo, n.menos(estria, .42), 1.9)), 1.14, 1.36), pinca, N(pt)); cor = X(V_(n.faixa(d2, rporo, V_(rporo, .35)), poro, .56), cor, (.15, .092, .058))
     arr = n.conta('MAXIMUM', V_(n.riscos(mm, 5.5, .050, S(.16, V_(gasto, .22))), S(pinca, V_(casco, .5)), F(g3, .36, .52)), cic); cor = X(V_(arr, .55), cor, X(pinca, (.34, .26, .19), (.60, .51, .39)))
@@ -535,9 +535,12 @@ def craca(P, N, raio, pai, rg):
 def sorteio(semente):
     """o que muda de um bicho para outro; semente 0 é o Taru, neutro"""
     rg = np.random.default_rng(1000 + int(semente))
-    if not semente: return dict(tom=(0., 0., 0.), viva=(0., 0., 0.), claro=0., des=(0., 0., 0.), mist=(1., 0., 0.), mancha=.25, gasto=.45, cracas=0, risco=0, lasca=0)
-    quente, claro, g, u = rg.normal(0, .11), rg.normal(0, .20), float(rg.uniform(0, 6.28)), float(rg.uniform(-1, 1))      # u: a borda e as juntas vão do vermelho ao amarelo
-    return dict(tom=tuple(float(x) for x in np.clip([claro + quente, claro + .2 * quente, claro - quente * 1.5], -.45, .60)), viva=(.10 - .12 * abs(u) + claro * .3, .42 * u + claro * .3, .25 * u), claro=float(max(0, rg.uniform(-.15, .45))), mist=(math.cos(g), math.sin(g), 0.), des=tuple(float(x) for x in rg.uniform(.05, .25, 3)), mancha=float(rg.uniform(.15, 1.)), gasto=float(rg.uniform(.2, 1.)), cracas=int(rg.choice([0, 0, 1, 2, 3])), risco=int(rg.random() < .55), lasca=int(rg.random() < .35))
+    zero = (0., 0., 0.)
+    if not semente: return dict(tom=zero, viva=zero, pin=zero, claro=0., des=zero, mist=(1., 0., 0.), mancha=.25, gasto=.45, cracas=0, risco=0, lasca=0)
+    # famílias vistas em foto de bicho vivo do mesmo tipo: dorso pardo, oliva, roxo ou ferrugem; pinça marfim, mel, lilás ou acobreada. Sempre com mistura, nunca a cor pura
+    def sai(op, forca): i, j = rg.choice(len(op), 2, replace=False); k = rg.uniform(.6, 1.); v = (np.array(op[i]) * k + np.array(op[j]) * (1 - k)) * forca; return tuple(float(x) for x in v + rg.normal(0, .05))
+    u, g, luz = float(rg.uniform(-1, 1)), float(rg.uniform(0, 6.28)), float(rg.normal(0, .14))      # u: a borda e as juntas vão do vermelho ao amarelo
+    return dict(tom=tuple(float(np.clip(x + luz, -.5, .7)) for x in sai(((.05, .02, -.05), (.10, .30, -.25), (-.05, -.28, .45), (.55, -.05, -.25)), 1.)), pin=sai(((.0, .0, .0), (.0, -.14, -.40), (-.20, -.27, -.06), (-.06, -.36, -.56)), 1.), viva=(.08 - .15 * abs(u), .55 * u, .30 * u), claro=float(max(0, rg.uniform(-.15, .45))), mist=(math.cos(g), math.sin(g), 0.), des=tuple(float(x) for x in rg.uniform(.05, .25, 3)), mancha=float(rg.uniform(.15, 1.)), gasto=float(rg.uniform(.2, 1.)), cracas=int(rg.choice([0, 0, 1, 2, 3])), risco=int(rg.random() < .55), lasca=int(rg.random() < .35))
 
 
 def muda(pecas, quadro=None, **v):
@@ -559,7 +562,7 @@ def krav_casca(pecas, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., 
             im = imagem_do(m)
             if im and not m.name.startswith('krav_casca_'): o.data.materials[i] = casca(im)
             elif not im and not (m and m.name.startswith('krav_membrana')): o.data.materials[i] = membrana('dobra_cor' if 'dobra_cor' in o.data.attributes else None)
-    muda(P, viva=z['viva'], clareza=clareza + z['claro'] * (1 - clareza), molhado=molhado, areia=areia, espiral=espiral, gasto=z['gasto'], mancha=z['mancha'], tom=z['tom'], des=z['des'], mist=z['mist'], r0=(0, 0, 0), r1=(0, 0, 0), l0=(9, 9, 9), lr=0.)
+    muda(P, viva=z['viva'], pin=z['pin'], clareza=clareza + z['claro'] * (1 - clareza), molhado=molhado, areia=areia, espiral=espiral, gasto=z['gasto'], mancha=z['mancha'], tom=z['tom'], des=z['des'], mist=z['mist'], r0=(0, 0, 0), r1=(0, 0, 0), l0=(9, 9, 9), lr=0.)
     dono = max(P, key=lambda o: float(le_atr(o, 'kr_m', 4)[:, 0].sum())); cas = le_atr(dono, 'kr_m', 4)[:, 0]; kp = le_atr(dono, 'pos_corpo', 3); alvo = np.clip(cas - .8, 0, 1)
     def no_dorso(k=1): return pontos_na_pele(dono, alvo, k, rg)[:2]
     def repouso(q): co = np.empty(len(dono.data.vertices) * 3, np.float32); dono.data.vertices.foreach_get('co', co); i = np.linalg.norm(co.reshape(-1, 3) - q, axis=1).argmin(); return kp[i]

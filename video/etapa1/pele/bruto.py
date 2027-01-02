@@ -36,3 +36,6 @@ def pontas(s, comp=.0105):
 def carrega():
     with bpy.data.libraries.load(f'{PH}/corpo_base_v0.blend') as (a, b): b.objects = ['krav_base']
     o = b.objects[0]; bpy.context.scene.collection.objects.link(o); return dict(krav=o)
+
+
+def raizes(o): return {}      # só para quem ainda chama: as cerdas agora nascem dentro de krav_casca
