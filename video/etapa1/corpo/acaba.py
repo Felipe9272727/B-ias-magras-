@@ -37,6 +37,30 @@ def lima(V, F, limiar, longe_de=(), raio=3e-3, rodadas=6, so_fora=False, onde=No
     return V, int(tudo.sum())
 
 
+def beiras_lisas(V, F, voltas=30, teto=6e-4):
+    """alisa a beira de cada junta (o recorte deixou serrilha) e leva a vizinhanca junto, caindo a zero em poucos pontos"""
+    from recorte import voltas_da_borda
+    from junta import alisa_laco
+    V = V.astype(float).copy(); A = media_vizinho(len(V), F); d = np.zeros_like(V); pr = []
+    for l in voltas_da_borda(F):
+        if len(l) < 20: continue
+        k = alisa_laco(V[l], voltas) - V[l]; c = np.linalg.norm(k, axis=1, keepdims=True); k *= np.minimum(1, teto / np.maximum(c, 1e-12)); pr.append((l, k))
+    for _ in range(25):
+        for l, k in pr: d[l] = k
+        d = A @ d
+    for l, k in pr: d[l] = k
+    return V + d
+
+
+def sem_lasca(P, parte=.04):
+    """tira pedaco de malha que nao encosta no resto da peca. devolve quantas faces sairam"""
+    from malha import pedacos
+    F = P['F']; _, c = pedacos(len(P['V']), F); q = np.bincount(c[F[:, 0]]); fica = q[c[F[:, 0]]] >= parte * len(F); fora = int((~fica).sum())
+    if fora:
+        F = F[fica]; u, i = np.unique(F, return_inverse=True); P['V'] = P['V'][u]; P['F'] = i.reshape(-1, 3).astype(F.dtype); P['U'] = P['U'][fica]; P['M'] = P['M'][fica]
+    return fora
+
+
 def amostra(P, Q, im):
     """cor da casca de verdade (peca P, malha cheia) no ponto mais perto de cada Q"""
     V, F, U, M = P; bvh = BVHTree.FromPolygons(V.tolist(), F.tolist()); K = np.zeros((len(Q), 3)); T = np.zeros(len(Q), int)

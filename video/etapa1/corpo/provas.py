@@ -103,6 +103,30 @@ if oque == 'rosto':   # o lugar que o bloco ROSTO ocupa, aberto com a funcao del
     sp = importlib.util.spec_from_file_location('recorte_rosto', PH + '/rosto_recorte.py'); rr = importlib.util.module_from_spec(sp); sp.loader.exec_module(rr); antes = len(obj['corpo'].data.polygons); k = krav.tira_rosto(obj, rr.apaga); print('ROSTO tirou', k, 'de', antes, 'faces; sobram pecas', sorted(n for n in obj if 'pata' not in n)); M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []
     for az, el, d_ in ((0, 5, .45), (-38, 14, .45), (38, 14, .45), (0, 45, .45), (-80, 8, .45), (0, -40, .45)): chao(el > 0); camera_foto((0, -.02, .03), az, el, d_, 85, (900, 700)); ims.append(escreve(Image.open(fotografa('x', 20)).convert('RGB'), 'azimute %d sobe %d' % (az, el)))
     folha(ims, 3, 'rosto', 2000, 88)
+if oque in ('juntas', 'espiral', 'dedo'):
+    import pose
+    AP = json.load(open(AQUI + '/ajustes.json'))['alvos_prova']; R, _ = pose.calcula(esq, {'carrega': AP['carrega']}); CP = {'carrega': (R['carrega'], AP['carrega']['corpo']), 'descanso': (esq['poses']['descanso'], esq['corpo_na_pose']['descanso'])}
+    ab = dict(R['carrega']); ab['pinca_E_dedo'] = [22.]; ab['pinca_D_dedo'] = [22.]; CP['abre'] = (ab, AP['carrega']['corpo']); chao()
+
+    def espiral(M, res):   # a camera do close da demo (bloco LUZ, cameras_demo.py, plano D1): 60 mm em sensor de 24,89 mm, a 38,5 cm
+        m = (M['pinca_E_palma'] @ np.array([.0788, -.0049, -.0157, 1]))[:3]; n_ = M['pinca_E_palma'][:3, :3] @ np.array([1., -.016, -.015]); a = np.arctan2(n_[1], n_[0]); r_ = np.array([-np.sin(a), np.cos(a), 0]); al = m - r_ * .020 - np.array([0, 0, .013])
+        camera_foto(al, np.degrees(a) + 90, 6, .385, 60, res); c.camera.data.sensor_width = 24.89
+if oque == 'juntas':   # os mesmos closes em que a PELE achou defeito
+    ims = []
+    for ps, n, az, el in (('carrega', 'pinca_E_palma', 35, -5), ('carrega', 'pinca_E_palma', 75, 5), ('carrega', 'pinca_D_palma', -35, -5), ('carrega', 'pinca_D_palma', -75, 5), ('carrega', 'pinca_E_carpo', 60, 25), ('carrega', 'pinca_D_carpo', -60, 25), ('carrega', 'pinca_E_dedo', 5, 5), ('descanso', 'pinca_E_dedo', 30, 15), ('carrega', 'pata_E2_mero', 60, -20), ('descanso', 'pata_E2_mero', 110, -25), ('descanso', 'pinca_E_base', 10, -15), ('carrega', 'pinca_E_base', -25, 3), ('descanso', 'pata_E1_dactilo', 40, 5), ('descanso', 'pata_E2_carpo', 70, 10), ('descanso', 'pata_D3_carpo', -100, 10), ('descanso', 'corpo', 0, 55)):
+        M = poe(CP[ps][0], pose.corpo(CP[ps][1])); chao(el > 0); p_ = np.array(pc[n]['pivo']) if n != 'corpo' else np.array([0, -.022, .012]); camera_foto((M[n] @ np.r_[p_, 1])[:3], az, el, .3, 200 if 'pinca' in n or n == 'corpo' else 260, (960, 720)); ims.append(escreve(Image.open(fotografa('x', 24)).convert('RGB'), '%s, %s, azimute %d sobe %d' % (n, ps, az, el)))
+    folha(ims[:8], 3, 'juntas_pinca', 2000, 90); folha(ims[8:], 3, 'juntas_resto', 2000, 90)
+if oque == 'espiral':
+    ims = []
+    for ps in ('carrega', 'abre'): espiral(poe(CP[ps][0], pose.corpo(CP[ps][1])), (1900, 1069)); ims.append(escreve(Image.open(fotografa('x', 48)).convert('RGB'), ps + ', camera do close da espiral'))
+    for im, ps in zip(ims, ('carrega', 'abre')): folha([im], 1, 'espiral_' + ps, 1900, 91)
+if oque == 'dedo':   # o dedo da pinca E abre e fecha em 12 quadros, na camera do close; conta quanto de pele aparece em cada quadro
+    ims = []; M0 = poe(CP['carrega'][0], pose.corpo(CP['carrega'][1])); espiral(M0, (1280, 720)); cam = c.camera; g0 = CP['carrega'][0]['pinca_E_dedo'][0]; V0 = []; c.render.use_border = False
+    for k in range(12):
+        an = dict(CP['carrega'][0]); an['pinca_E_dedo'] = [g0 + (22 - g0) * (1 - np.cos(2 * np.pi * k / 12)) / 2]; poe(an, pose.corpo(CP['carrega'][1])); im = Image.open(fotografa('x', 20)).convert('RGB')
+        for o in obj.values(): o.pass_index = 0
+        V0.append(avesso('dedo quadro %d' % k)); im.save(SA + '/dedo_%02d.jpg' % k, quality=88); ims.append(escreve(im, 'quadro %d  %.0f graus' % (k + 1, an['pinca_E_dedo'][0])))
+    folha(ims, 3, 'dedo', 2000, 90); print('DEDO avesso por quadro', V0)
 if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
     import pose
     M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]

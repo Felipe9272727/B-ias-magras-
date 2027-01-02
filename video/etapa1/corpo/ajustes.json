@@ -438,5 +438,15 @@
   "pata_dactilo": 0,
   "pinca_palma": 0,
   "pinca_dedo": 0
+ },
+ "estufa_mm": {
+  "pinca": [
+   0.6,
+   5.0
+  ],
+  "*": [
+   0.22,
+   3.0
+  ]
  }
 }

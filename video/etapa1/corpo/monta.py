@@ -64,10 +64,16 @@ for n in pc:   # tocos de cerda rasgada viram casca lisa (a pele poe cerda de ve
     if lim:
         pt = [np.array(pc[n]['ponta'])] if 'ponta' in pc[n] else []; P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], lim / 1000, pt, so_fora=n == 'corpo')
         if k: diz('lima', n, k, 'pontos')
-        if n == 'corpo': P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], .3e-3, so_fora=True, onde=lambda V: (np.abs(V[:, 0]) < 4.5e-3) & (V[:, 1] < .008) & (V[:, 1] > -.030) & (V[:, 2] > .002)); diz('lima do sulco das costas', k)   # os dentes rasgados da beira do sulco
+        if n == 'corpo': P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], .3e-3, so_fora=True, onde=lambda V: (np.abs(V[:, 0]) < 4.5e-3) & (V[:, 1] < .008) & (V[:, 1] > -.030) & (V[:, 2] > .002)); diz('lima do sulco das costas', k); P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], .2e-3, onde=lambda V: (np.hypot(V[:, 0], V[:, 1] + .027) < 4e-3) & (V[:, 2] > 0)); diz('furo da ponta do sulco', k)   # os dentes rasgados da beira do sulco
 BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
 for n in pc:
     if pc[n].get('pai') and not n.endswith('_base') and n != 'abdome': BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))
+
+for n in P:
+    if n not in pc: continue
+    k = acaba.sem_lasca(P[n])
+    if k: diz('lasca solta', n, k, 'faces')
+    if n.startswith(('pata', 'pinca')): P[n]['V'] = acaba.beiras_lisas(P[n]['V'], P[n]['F'])
 
 
 def secao(n, p0, e):
@@ -95,6 +101,19 @@ def dentro(X, folga=1e-4):
     return r
 
 
+def debaixo_da(n, folga=2.5e-4):
+    """como dentro(), mas a pele tambem tem de ficar debaixo da casca da propria peca: era ela que saia em lascas claras na base da pinca"""
+    b = BVHTree.FromPolygons(P[n]['V'].tolist(), P[n]['F'].tolist())
+
+    def f(X):
+        r = dentro(X)
+        for i, x in enumerate(X):
+            q, nn, _, dd = b.find_nearest(x.tolist())
+            if r[i] and dd < 1.5e-3: r[i] = (x - np.array(q)) @ np.array(nn) < -folga
+        return r
+    return f
+
+
 MATP = {k: [bpy.data.materials.new('krav_foto_' + k)] for k in PESOS if k != 'perto'}
 conta = {}
 for peso, alvo in PESOS.items():
@@ -113,19 +132,19 @@ for peso, alvo in PESOS.items():
             if f and f[0] == n: continue
             if len(l) < 3: continue
             g = l[fv[l] >= 0]
-            if f: X, G, I = jt.copo(V[l], N[l], passo=passo); X, G = X[len(l):], np.where(G < len(l), l[np.minimum(G, len(l) - 1)], G - len(l) + nV); I = l[I]; novo = I[len(l):]
+            if f: X, G, I = jt.copo(V[l], N[l], passo=passo, **(dict(aneis=((1.3e-4, 0.), (2.2e-4, 5e-4)), fecha=False) if n.endswith('_coxa') else {})); X, G = X[len(l):], np.where(G < len(l), l[np.minimum(G, len(l) - 1)], G - len(l) + nV); I = l[I]; novo = I[len(l):]
             else: X = np.zeros((0, 3)); G = l[jt.tampa(V[l])][:, ::-1]; I = l; novo = l[:0]
             quem = np.r_[np.arange(nV), novo] if len(novo) else np.arange(nV); pr = quem[G[:, 0]] if len(novo) else G[:, 0]; Vs.append(X); Fs.append(G); u = U[fv[pr], cv[pr]]; Us.append(np.repeat(u[:, None], 3, 1)); Ms.append(M[fv[pr]]); D.append(np.ones(len(X))); nV += len(X); viva.append(np.stack([l, np.roll(l, -1)], 1))
             V = np.concatenate(Vs); fv = np.r_[fv, np.full(len(X), -1)]; cv = np.r_[cv, np.zeros(len(X), int)]; N = np.r_[N, np.zeros((len(X), 3))]
         F2, U2, M2 = np.concatenate(Fs), np.concatenate(Us), np.concatenate(Ms); M2 = M2 if peso == 'perto' else M2 * 0; me = objeto(n, peso, V, F2, U2, M2, MAT if peso == 'perto' else MATP[peso], {'dentro': ('FLOAT', 'POINT', np.concatenate(D).astype(np.float32)), **({'linha_das_costas': ('FLOAT', 'POINT', acaba.costas(V))} if n == 'corpo' else {})}, np.concatenate(viva) if viva else ()); conta[peso][n] = len(F2)
         # pele da junta, presa na filha
-        CHAO = np.array(AJ['cor_dobra'].get(n.split('_')[0], AJ['cor_dobra']['*']), float)
+        es_ = AJ['estufa_mm'].get(n.split('_')[0], AJ['estufa_mm']['*']); CHAO = np.array(AJ['cor_dobra'].get(n.split('_')[0], AJ['cor_dobra']['*']), float)
         if not pc[n].get('pai'): continue
         ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
-        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro)
+        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro, puxa=es_[0] / 1e3, larg=es_[1] / 1e3)
         elif n in de: l = ls[de[n]]; X, G, UV, S = jt.esfera(V[l], pv, jt.laco(V[l])[1], passo=passo, fundo=AJ['fundo'], dentro=dentro)
         elif n.endswith('_base'):
-            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.esfera(L, pv, e, passo=passo, dentro=dentro); l = None
+            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.esfera(L, pv, e, passo=passo, dentro=debaixo_da(n)); l = None
         else:
             if n != 'abdome': diz('SEM PELE', n, peso)
             continue
