@@ -19,6 +19,7 @@ DETALHE = {'cena': 'aberta', 'P1': 'aberta', 'P3': 'media', 'P4': 'media', 'puxa
 PLANOS = {      # as câmeras da cena A do bloco LUZ (cameras_a.py): lugar, graus para baixo, graus para a esquerda, milímetros (Super 35), ponto nítido, abertura
     'P1': ((.082, -.160, .090), 15, 0, 15, (.10, .050, .035), 16),
     'P3': ((.004, -.257, .1265), 20, 0, 35, (.0, .012, .005), 16),
+    'P4L': ((-.0404, -.2470, .1782), 31.0, -8.0, 35, (-.003, .012, .003), 16),      # fim do P4 no ramo da LUZ (7cd9556); usar lado=37, o sol a 225 graus
     'cima': ((.0, -.35, .55), 58, 0, 28, (.0, .0, .0), 11),      # de cima: a beira da caixa simulada não pode aparecer
     'rente': ((.03, -.34, .060), 9, 0, 24, (.0, .0, .0), 11),      # rente ao chão
     'sobe': ((.0, -1.1, 1.05), 27, 0, 24, (.0, 1.2, .0), 11),      # como na câmera que sobe
