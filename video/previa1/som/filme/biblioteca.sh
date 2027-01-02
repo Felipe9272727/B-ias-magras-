@@ -1,0 +1,5 @@
+# filme/biblioteca.sh <nome do zip>: biblioteca do filme inteiro = v2 + familias da previa + familias do filme, com folhas de prova
+cd "$(dirname "$0")/.."; set -e; python3 -m venv --system-site-packages $PH/v; . $PH/v/bin/activate; pip install -q "numpy>=2" pillow scipy requests
+mkdir -p $PH/cand $PH/v2 $PH/c1 $PH/c2; gh release download previa1-insumos -p som_cand_previa_v1.zip -p som_cand_filme_a1.zip -D $PH; gh release download etapa1-insumos -p som_biblioteca_v2.zip -D $PH; (cd $PH/v2; unzip -q $PH/som_biblioteca_v2.zip); (cd $PH/c1; unzip -q $PH/som_cand_previa_v1.zip); (cd $PH/c2; unzip -q $PH/som_cand_filme_a1.zip)
+python3 limpa.py $PH/c1 previa/fontes.json $PH/n1; python3 limpa.py $PH/c2 filme/fontes.json $PH/n2; python3 junta_bib.py $PH/n1 $(dirname $(ls $PH/v2/*/indice.json $PH/v2/indice.json 2>/dev/null | head -1)) $PH/b1; python3 junta_bib.py $PH/n2 $PH/b1 $PH/biblioteca
+mkdir -p $SAIDA/provas; cp $PH/n2/provas/*.jpg $SAIDA/provas; cp $PH/biblioteca/indice.json $SAIDA; cd $PH; zip -q -r -0 $1.zip biblioteca; ls -la $1.zip; gh release upload previa1-insumos $1.zip
