@@ -526,7 +526,12 @@ class Andar:
         c, g = s.centro(t)
         v, lado = F - c, LADO[p[0]] * np.array([np.cos(g), np.sin(g)])
         r = max(np.linalg.norm(v), 1e-6)
-        v = v * np.clip(r, PERTO[int(p[1])], LONGE[p]) / r
+        if r > LONGE[p]:                                                    # longe demais: encolhe só para o lado; a distância para a frente ou para trás é da pata
+            y = v - (v @ lado) * lado
+            y = y * min(1, .8 * LONGE[p] / max(np.linalg.norm(y), 1e-6))
+            v = y + lado * np.sign(v @ lado) * np.sqrt(LONGE[p] ** 2 - y @ y)
+        elif r < PERTO[int(p[1])]:
+            v = v * PERTO[int(p[1])] / r
         if p[1] == '3':                                                     # a pata 3 não entra por baixo do casco: pelo menos 54 mm para fora
             v = v + lado * max(0, .054 - v @ lado)
         return c + v
@@ -901,7 +906,7 @@ def braco(A, lado, k, F, solo):
     qw = unit(qw - (qw * qu).sum(1)[:, None] * qu)
     pa, rijo, teto = pa[k], A.pin[lado].rijo[k], A.pl.get('teto', {}).get(lado, TETO)
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
-    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0060), (1, .0055), (2, .0035))]
+    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085), (1, .0062), (2, .0042))]
 
     def fk(th):
         R, X, We, Qe = np.eye(3), np.zeros(3), np.empty((D, 3)), np.empty((D, 3))
@@ -1017,6 +1022,11 @@ def braco(A, lado, k, F, solo):
         S[n], (er[n], fura[n], quem[n]), _ = acha(liso[n], liso[n], n, 45., 14)
         R = fk(S[n])[0]
         torto[n] = [np.degrees(np.arccos(np.clip(a @ b, -1, 1))) for a, b in ((R @ u0, qu[n]), (R @ w0, qw[n]))]
+    solta = (gauss(1 - rijo, .03 * DT / (A.t[k[1]] - A.t[k[0]])))[:, None]      # mão solta não precisa de milímetro: fica a linha lisa, sem o tremido de quem desvia quadro a quadro
+    macio = gauss(S, .05 * DT / (A.t[k[1]] - A.t[k[0]]))
+    S = macio * solta + gauss(S, .014 * DT / (A.t[k[1]] - A.t[k[0]])) * (1 - solta)
+    for n in range(len(k)):
+        _, (er[n], fura[n], quem[n]) = monta(S[n], S[n], n, 1., True)
     return cad, S, dict(pior_mm=float(1000 * er.max()), hora_pior=float(A.t[k][int(er.argmax())]), fura_mm=float(1000 * fura.max()), hora_fura=float(A.t[k][int(fura.argmax())]),
                         torto_graus=torto.max(0).round(0).tolist(), serie=np.c_[1000 * er, 1000 * fura, quem, torto], ref=np.degrees(conforto).round(0).tolist())
 

@@ -155,6 +155,13 @@ def g_poe(A, t, pinca='E', **k):
     P.guia(a, sa + .22, .05, .62, f_)
     P.abre.vai(abre[0], abre[1] - abre[0], 36., 'larga')
     P.abre.vai(sa + .08, .42, AFASTA[pinca]['abre'])
+    if pinca == 'E':                                                                        # a pata E1 ainda está no caminho: a mão espera à frente dela e só recolhe depois que ela passa
+        b = relogio()['muda_de_postura'][0] + .68
+        P.pose(sa - .1, .1, dict(pos=(.052, -.094, .0125), rumo=(-.41, -.91, -.03), topo=(-.04, -.02, 1.)))
+        P.pose(b, .5, dict(AFASTA['E'], abre=None))
+        c = relogio()['muda_de_postura'][0]
+        A.pin['D'].pose(sa + .1, .5, dict(pos=(.057, -.084, .0165), rumo=(-.36, -.93, .02), topo=(.05, .0, 1.)))      # e a D desvia da D1, que vai pisar
+        A.pin['D'].pose(c + .32, .5, AFASTA['D'])
     g = A.corpo.em(a - .23)
     sg = P.sg
     A.corpo.vai(a - .22, .42, g + [-sg * .0078, .0034, .0016, sg * 3.6, 1.2, sg * 2.0])             # antes de a mão descer, o peso vai para o outro lado
@@ -173,9 +180,9 @@ def g_postura(A, t, **k):
     """do pôr para o puxar: abre as patas da frente, baixa o casco, põe as mãos fora do meio"""
     a, b = relogio()['muda_de_postura']
     c, g = A.corpo, A.corpo.em(a)
-    passo(A, a + .12, 'D1', casa('D1', mais=(.012, .011)), .18, .012)
+    passo(A, a + .12, 'D1', casa('D1', mais=(.012, .008)), .18, .012)
     passo(A, a + .16, 'D3', casa('D3', mais=(.004, .003)), .16, .010)
-    passo(A, a + .42, 'D2', casa('D2', mais=(.003, .010)), .22, .011)
+    passo(A, a + .42, 'D2', casa('D2', mais=(.003, .016)), .22, .011)
     c.vai(a + .16, .46, g + [.0042, .0024, -.0016, 2.2, -.4, 1.2])
     passo(A, a + .68, 'E1', casa('E1', mais=(.011, .008)), .13, .011)
     c.vai(a + .58, .50, g + [-.0026, -.0015, -.0040, -1.0, -2.4, -.8])
