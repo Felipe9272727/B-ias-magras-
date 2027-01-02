@@ -26,7 +26,8 @@ if len(sys.argv) > 5:                                                        # c
 
 def aparece(W, a, b, onde, t):
     """a câmera da hora vê, lado a lado, casca de a e de b junto do ponto onde elas se cruzam?"""
-    plano = next(n for n, x, y in olha.PLANOS if x <= t <= y)
+    plano = next((n for n, x, y in olha.PLANOS if x <= t <= y), None)
+    if plano is None: return None                                             # depois do último plano ninguém vê
     c = np.array(olha.camera(plano, t, corpo)['pos'])
     T = np.vstack([w[0] for w in W.values()])
     d = T - c

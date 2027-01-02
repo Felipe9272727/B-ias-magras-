@@ -28,8 +28,9 @@ def plano(roteiro):
     print('fator %.3f; x em 0, 2,3, 6 e 10 s:' % f, [round(float((p0 + u * f * s(t))[0]), 3) for t in (0, 2.3, 6, 10)])
     no = lambda L: [(t, v * f) for t, v in L]
     a = roteiro.andar()
-    a.update(andar=[dict(perfil=no(AGUA), rumo=u, ate=m, varia=.12), dict(perfil=no(SECO), rumo=u, ate=fim, varia=.12)], casco_pesa=planos.PESA,
+    a.update(andar=[dict(perfil=no(AGUA), rumo=u, ate=m, varia=.12, passo=.85), dict(perfil=no(SECO), rumo=u, ate=fim, varia=.12, passo=.85)], casco_pesa=planos.PESA,
              alto=planos.ALTO_ANDA, longe=.975, recua2=.004, dobra_no_ar=.16, vao=.0080, teto=dict(D=.058), pinca=dict(E=dict(planos.MAOS['D'], pos=(.018, -.074, .0190)), D=planos.MAOS['D']))      # tudo o que a v23 da cena A aprendeu; aqui não há trouxa
+    a.pop('arfa', None)                                                      # o casco inclina para trás o mesmo que na cena A: com os 29 graus de antes as patas não chegavam
     return a
 
 

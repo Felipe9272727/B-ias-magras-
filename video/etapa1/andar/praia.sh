@@ -4,6 +4,7 @@ A=video/etapa1/andar; N=$1; shift; export PYTHONDONTWRITEBYTECODE=1 PH=${PH:-$HO
 . $A/versoes.txt; R=$PWD
 pega() { git fetch -q --depth 1 origin $1 && git archive $1 $2 | tar x -C $3; }
 pega $chao_praia video/etapa1/chao $PH; pega $praia video/etapa1/praia $PH
+pega $corpo video/etapa1/corpo .
 PR=$PH/video/etapa1/praia; C=$PH/video/etapa1/chao; E=$R/$A/esqueleto_krav.json; Z=$PH/andar_praia_v$N.npz
 gh release download etapa1-insumos -p $boneco -D $PH --clobber
 [ -n "$PRONTO" ] && gh release download etapa1-insumos -p andar_praia_v$N.npz -D $PH || { python3 $A/praia_anda.py $PR $C $E $Z; gh release upload etapa1-insumos $Z; }
