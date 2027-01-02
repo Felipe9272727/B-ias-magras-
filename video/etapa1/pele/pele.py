@@ -173,7 +173,7 @@ def casca(im):
     po = V_(F(S(sulco, V_(barriga, .22), V_(pata, .10), V_(casco, .08), V_(n.menos(g2, .5), 1.0)), .30, .95), areia, N(V_(umi, .7))); cor = X(V_(po, .72), cor, X(g3, (.120, .104, .088), (.235, .208, .175)))
     bm = S(V_(suja, .62), V_(sulco, .18), V_(n.menos(g1, .5), 1.5), V_(n.menos(g2, .5), 1.1), V_(treme, .5), V_(areia, .55)); ha = F(areia, 0., .08); barro = V_(F(S(bm, V_(n.menos(s2c, .5), .24)), .66, .78), ha); filme = V_(F(bm, .44, .78), ha, .46); gc = n.novo('ValToRGB'); gc.color_ramp.interpolation = 'LINEAR'; el = gc.color_ramp.elements
     for i, (x, k) in enumerate(((0, (.030, .029, .031)), (.42, (.098, .091, .084)), (.76, (.205, .188, .165)), (1, (.50, .45, .38)))): z = el[i] if i < 1 else el[-1] if i == 3 else el.new(x); z.position = x; z.color = (*k, 1)
-    n.poe(gc.inputs[0], s2c); lama = X(V_(umi, .55), X(.40, gc.outputs[0], (.096, .086, .075)), (.028, .025, .023)); cor = X(filme, cor, lama); cor = X(V_(barro, .88), cor, lama)
+    n.poe(gc.inputs[0], s2c); lama = X(V_(umi, .55), X(.40, gc.outputs[0], (.096, .086, .075)), (.028, .025, .023)); lama = X(V_(pata, .85), lama, X(1., lama, (.92, .66, .46), 'MULTIPLY')); cor = X(filme, cor, lama); cor = X(V_(barro, S(.88, V_(pata, -.20))), cor, lama)
     beira = V_(vale, F(n.vet('LENGTH', n.vet('MULTIPLY', e.outputs['Vector'], (1., 1., 0.))), 1.20, 1.50, 1., 0.)); qt = V_(S(V_(pinca, S(.15, V_(suja, .36), V_(ponta, .25), V_(sulco, .15))), V_(pata, .17), V_(casco, .035)), F(areia, 0., .5, 0., 1.6, suave=False), S(.45, V_(g1, 1.1)), N(V_(beira, .9)))      # grão solto miúdo, um por célula sorteada
     gr = V_(n.faixa(d2, .36, .26), n.conta('LESS_THAN', n.conta('FRACT', V_(s2b, 7.13)), qt)); cor = X(V_(gr, .95), cor, gc.outputs[0])
     # ---------- relevo, em metros. O que entra no Bump é calculado três vezes: só o barato. Grânulo, poro e grão da crosta vão por conta direta
@@ -188,7 +188,7 @@ def casca(im):
     seco = V_(S(.30, V_(quina, .24), V_(pinca, -.21), V_(pata, -.18), V_(memb, -.30)), N(V_(sulco, .85)), F(S(V_(g1, .5), V_(g2, .5)), .34, .62, .25, 1.), N(V_(po, .9)), N(ferida), N(V_(pg, .92)), N(V_(cl, .55)))
     for k, v in dict(cor=cor, pg=pg, gr=V_(gr, S(.25, V_(s2c, .75))), rug=rug, campo=S(V_(g1, .45), V_(g2, .35), V_(g3, .20)), laranja=laranja, bm=V_(S(bm, V_(n.menos(s2c, .5), .24), 1.), 1 / 2.7), normal=n.vet('ADD', n.vet('SCALE', nb, esc=.5), (.5, .5, .5))).items(): x = nt.nodes.new('NodeReroute'); x.name = 'sai_' + k; nt.links.new(v, x.inputs[0])      # o que o modo foto assa
     s = n.novo('BsdfPrincipled', subsurface_method='RANDOM_WALK'); I = s.inputs
-    for k, v in (('Base Color', cor), ('Roughness', rug), ('IOR', 1.52), ('Specular IOR Level', n.mixf(ag, S(.5, V_(pinca, -.14), V_(pg, -.14)), .22)), ('Normal', nb), ('Coat Weight', V_(n.mixf(ag, V_(seco, N(V_(umi, .5))), .92), N(V_(barro, N(V_(ag, .5)))))), ('Coat Roughness', n.mixf(ag, S(.30, V_(n.menos(g2, .5), .20)), S(.075, V_(n.menos(g3, .5), .10)))), ('Coat IOR', n.mixf(ag, 1.5, 1.33)), ('Coat Normal', nv),
+    for k, v in (('Base Color', cor), ('Roughness', rug), ('IOR', 1.52), ('Specular IOR Level', n.mixf(ag, S(.5, V_(pinca, -.14), V_(pata, -.18), V_(pg, -.14)), .22)), ('Normal', nb), ('Coat Weight', V_(n.mixf(ag, V_(seco, N(V_(umi, .5))), .92), N(V_(barro, N(V_(ag, .5)))))), ('Coat Roughness', n.mixf(ag, S(.30, V_(n.menos(g2, .5), .20)), S(.075, V_(n.menos(g3, .5), .10)))), ('Coat IOR', n.mixf(ag, 1.5, 1.33)), ('Coat Normal', nv),
                  ('Subsurface Weight', V_(S(V_(F(fina, .25, .9), S(V_(pinca, .45), V_(pata, .50))), V_(pinca, F(ponta, .0, .5), .45), V_(memb, .40)), N(po), N(barro))), ('Subsurface Radius', (1., .58, .32)), ('Subsurface Scale', .0017)): n.poe(I[k], v)
     # ---------- só o raio que sai da câmera (ou que atravessou uma gota) paga o material inteiro; reflexo e luz rebatida veem a cor lisa
     d = n.novo('BsdfDiffuse'); n.poe(d.inputs[0], X(V_(clareza, casco), limpa, (.40, .33, .235))); m = n.novo('MixShader'); l = n.novo('LightPath'); n.poe(m.inputs[0], n.conta('MAXIMUM', l.outputs['Is Camera Ray'], l.outputs['Is Transmission Ray'])); n.poe(m.inputs[1], d.outputs[0]); n.poe(m.inputs[2], s.outputs[0]); o = n.novo('OutputMaterial'); n.poe(o.inputs[0], m.outputs[0]); return M
@@ -207,14 +207,19 @@ def assa(pecas, lado=3072, am=4, qual=94):
     vl.objects.active = cols[0]; bpy.ops.object.join(); tudo = vl.objects.active
     for M in {m.name: m for m in tudo.data.materials if m and m.name.startswith('krav_casca_')}.values():
         J = tudo.copy(); J.data = tudo.data.copy(); sc.collection.objects.link(J); [o.select_set(o == J) for o in vl.objects]; vl.objects.active = J; assa_uma(J, M, lado, am, qual, pasta)
-    bpy.data.objects.remove(tudo)
+    me = tudo.data; bpy.data.objects.remove(tudo); bpy.data.meshes.remove(me)
 
 
 def assa_uma(J, M, lado, am, qual, pasta):
     """as cinco fotos de um material só"""
     import bmesh
     sc = bpy.context.scene; nt = M.node_tree; n = Nos(nt); fim = '_' + M.name[len('krav_casca_'):]
-    b = bmesh.new(); b.from_mesh(J.data); bmesh.ops.delete(b, geom=[f for f in b.faces if J.data.materials[f.material_index] != M], context='FACES'); b.to_mesh(J.data); b.free()
+    b = bmesh.new(); b.from_mesh(J.data); bmesh.ops.delete(b, geom=[f for f in b.faces if J.data.materials[f.material_index] != M], context='FACES'); uv = b.loops.layers.uv.active
+    for f in b.faces:       # parte do escaneamento tem o desenho fora do quadro de 0 a 1 (a imagem se repete): traz para dentro, senão assa vazio
+        du, dv = (math.floor(sum(l[uv].uv[i] for l in f.loops) / len(f.loops)) for i in (0, 1))
+        if du or dv:
+            for l in f.loops: l[uv].uv = (l[uv].uv[0] - du, l[uv].uv[1] - dv)
+    print('FOTO', M.name, 'faces', len(b.faces), flush=True); b.to_mesh(J.data); b.free()
     for i in range(len(J.data.materials)): J.data.materials[i] = M
     esconde = [(o, o.hide_render) for o in sc.objects]; [setattr(o, 'hide_render', o != J) for o, _ in esconde]; pix = nt.nodes['pix']; volta = [(e, [l.from_socket for l in e.links], e.default_value) for e in pix.inputs[:2]]
     for e, x in zip(pix.inputs[:2], (.30, 1.)): [nt.links.remove(l) for l in list(e.links)]; e.default_value = x
@@ -227,12 +232,12 @@ def assa_uma(J, M, lado, am, qual, pasta):
         alvo.generated_color = (0, 0, 0, 0); bpy.ops.object.bake(type='EMIT', target='IMAGE_TEXTURES', use_clear=True, margin=sc.render.bake.margin); a = np.empty(lado * lado * 4, np.float32); alvo.pixels.foreach_get(a); a = a.reshape(-1, 4); cheio = float((np.abs(a[:, :3]).max(1) > 0).mean()); cor = nome in ('escura', 'clara'); v = np.clip(a[:, :3], 0, 1)
         if cor: v = np.where(v <= .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-6) ** (1 / 2.4) - .055)
         a[:, :3] = np.clip(v + (rg.random(v.shape, np.float32) - .5) / 255, 0, 1); a[:, 3] = 1; im = bpy.data.images.new('krav_foto_' + nome + fim, lado, lado, alpha=False, is_data=not cor); im.pixels.foreach_set(a.ravel()); arq = f'{pasta}/krav_foto_{nome}{fim}.jpg'; im.file_format = 'JPEG'; im.filepath_raw = arq; im.save(quality=qual); bpy.data.images.remove(im)
-        im = bpy.data.images.load(arq); im.name = 'krav_foto_' + nome + fim; im.colorspace_settings.name = 'sRGB' if cor else 'Non-Color'; im.pack(); velho = nt.nodes.get('foto_' + nome)
+        im = bpy.data.images.load(arq); im.name = 'krav_foto_' + nome + fim; im.colorspace_settings.name = 'sRGB' if cor else 'Non-Color'; im.pack(); velho = nt.nodes.get('foto_' + nome); assert cheio > .01 or not len(J.data.polygons), f'foto vazia: {nome}{fim}'
         if velho: nt.nodes.remove(velho)
         x = n.novo('TexImage', image=im); x.name = 'foto_' + nome; nt.nodes.active = ti; print('FOTO', nome + fim, round(os.path.getsize(arq) / 1e6, 1), 'MB, cobre', round(cheio, 2), 'média', np.round(a[:, :3][a[:, :3].max(1) > .01].mean(0), 3), flush=True)
     nt.links.new(era, saida.inputs[0]); [nt.nodes.remove(x) for x in (em, cc, ti)]; bpy.data.images.remove(alvo)
     for e, de, v in volta: e.default_value = v; [nt.links.new(x, e) for x in de]
-    [setattr(o, 'hide_render', h) for o, h in esconde if o != J]; bpy.data.objects.remove(J); sc.cycles.samples, sc.render.bake.margin, sc.cycles.use_denoising = guarda
+    [setattr(o, 'hide_render', h) for o, h in esconde if o != J]; me = J.data; bpy.data.objects.remove(J); bpy.data.meshes.remove(me); sc.cycles.samples, sc.render.bake.margin, sc.cycles.use_denoising = guarda
 
 
 def foto(casca_):
@@ -245,9 +250,9 @@ def foto(casca_):
     nuv = F(S(V_(g1, .75), V_(g2, .25)), .36, .64); esc = X(V_(mancha, .55), T['escura'], X(1., T['escura'], X(nuv, (.50, .47, .46), (1.42, 1.34, 1.24)), 'MULTIPLY')); cl = F(S(clareza, V_(n.menos(campo, .5), 8.4, clareza, N(clareza))), .02, .98, suave=False); cor = X(1., X(cl, esc, T['clara']), tom, 'MULTIPLY')
     pg = V_(pg, marca); cor = X(pg, cor, X(1., cor, X(F(pg, .45, 1.), (.43, .255, .030), (.215, .122, .012)), 'MULTIPLY'))
     fica = S(V_(sulco, .55), V_(quina, -.35), V_(n.menos(g1, .5), 1.7), V_(n.menos(g2, .5), 1.0)); tem = F(molhado, 0., .06); umi = V_(F(S(V_(molhado, 1.45), fica), .30, .62), tem); ag = V_(F(S(V_(molhado, 1.22), fica), .62, .90), tem); pp = V_(umi, .36); cor = n.vet('DIVIDE', n.vet('SCALE', cor, esc=N(pp)), n.vet('SUBTRACT', um, n.vet('SCALE', cor, esc=pp)))
-    po = V_(F(S(sulco, V_(pata, .10), V_(n.menos(g2, .5), 1.0)), .30, .95), areia, N(V_(umi, .7))); cor = X(V_(po, .72), cor, (.178, .156, .132)); ha = F(areia, 0., .08); b_ = S(V_(bm, 2.7), -1., V_(areia, .55)); barro = V_(F(b_, .66, .78), ha); filme = V_(F(b_, .44, .78), ha, .46); lama = X(V_(umi, .55), X(g2, (.060, .056, .052), (.160, .146, .127)), (.028, .025, .023)); cor = X(n.conta('MAXIMUM', filme, V_(barro, .88)), cor, lama); gg = V_(F(gr, .06, .2), ha); cor = X(V_(gg, .95), cor, X(F(gr, .25, 1., suave=False), (.032, .031, .032), (.42, .38, .32)))
+    po = V_(F(S(sulco, V_(pata, .10), V_(n.menos(g2, .5), 1.0)), .30, .95), areia, N(V_(umi, .7))); cor = X(V_(po, .72), cor, (.178, .156, .132)); ha = F(areia, 0., .08); b_ = S(V_(bm, 2.7), -1., V_(areia, .55)); barro = V_(F(b_, .66, .78), ha); filme = V_(F(b_, .44, .78), ha, .46); lama = X(V_(umi, .55), X(g2, (.060, .056, .052), (.160, .146, .127)), (.028, .025, .023)); lama = X(V_(pata, .85), lama, X(1., lama, (.92, .66, .46), 'MULTIPLY')); cor = X(n.conta('MAXIMUM', filme, V_(barro, S(.88, V_(pata, -.20)))), cor, lama); gg = V_(F(gr, .06, .2), ha); cor = X(V_(gg, .95), cor, X(F(gr, .25, 1., suave=False), (.032, .031, .032), (.42, .38, .32)))
     rug = n.mixf(po, rug, .92); rug = n.mixf(umi, rug, .40); rug = n.mixf(barro, rug, n.mixf(umi, .94, .50)); nm = n.novo('NormalMap', space='OBJECT'); n.poe(nm.inputs['Color'], T['normal']); s = n.novo('BsdfPrincipled'); I = s.inputs
-    for k, v in (('Base Color', cor), ('Roughness', rug), ('IOR', 1.52), ('Specular IOR Level', S(.5, V_(pinca, -.10), V_(pg, -.14), V_(ag, -.2))), ('Normal', nm.outputs[0]), ('Coat Weight', V_(ag, .92, N(V_(barro, N(V_(ag, .5)))))), ('Coat Roughness', .10), ('Coat IOR', 1.33)): n.poe(I[k], v)
+    for k, v in (('Base Color', cor), ('Roughness', rug), ('IOR', 1.52), ('Specular IOR Level', S(.5, V_(pinca, -.10), V_(pata, -.18), V_(pg, -.14), V_(ag, -.2))), ('Normal', nm.outputs[0]), ('Coat Weight', V_(ag, .92, N(V_(barro, N(V_(ag, .5)))))), ('Coat Roughness', .10), ('Coat IOR', 1.33)): n.poe(I[k], v)
     d = n.novo('BsdfDiffuse'); n.poe(d.inputs[0], n.atr('kr_cor').outputs['Color']); m = n.novo('MixShader'); l = n.novo('LightPath'); n.poe(m.inputs[0], n.conta('MAXIMUM', l.outputs['Is Camera Ray'], l.outputs['Is Transmission Ray'])); n.poe(m.inputs[1], d.outputs[0]); n.poe(m.inputs[2], s.outputs[0]); o = n.novo('OutputMaterial'); n.poe(o.inputs[0], m.outputs[0]); return M
 
 
@@ -453,8 +458,8 @@ def prepara(pecas, regiao=None, pontas=None, cima=(0, 0, 1), prumo=(0, -.39, .92
         if k.startswith('pata_') and k[6:7].isdigit(): tras[f] = {1: 1.08, 2: .92, 3: .74, 4: .60}.get(int(k[6]), 1.)
     tras = s.alisa(np.bincount(s.volta, tras, s.n) / np.maximum(1, np.bincount(s.volta, minlength=s.n)), .0006); m = (R['pata'] > .9) & (buraco < .1) & (dq > .012)
     if m.any():
-        cp = np.median(lim[m], axis=0); alvo = np.array([.110, .073, .046]); clara = np.clip(1.15 - dq / .0085, 0, 1); man = np.clip((nuvens(mm, 5.5, 3, rn) - .5) * 4.2, -1, 1); forca = (R['pata'] * (1 - .55 * clara))[:, None]; print('PELE: pata', np.round(cp, 3), '->', alvo, 'dorso', np.round(np.median(lim[casco > .9], axis=0), 3) if (casco > .9).any() else '-', flush=True)
-        lim = lim * np.exp(np.log(alvo / cp) * forca) * (1 - R['pata'] * (1 - tras * (1 - .45 * jun) * (1 + .34 * man)) * (1 - .6 * clara))[:, None]; L = lim @ LUM; L2 = np.where(L > .15, .15 + (L - .15) * .45, L); q = (R['pata'] * (1 - clara))[:, None]; lim = lim * (1 - q + q * (L2 / np.maximum(L, 1e-5))[:, None])
+        cp = np.median(lim[m], axis=0); alvo = np.array([.080, .049, .029]); clara = np.clip(1.15 - dq / .0085, 0, 1); man = np.clip((nuvens(mm, 5.5, 3, rn) - .5) * 4.2, -1, 1); forca = (R['pata'] * (1 - .55 * clara))[:, None]; print('PELE: pata', np.round(cp, 3), '->', alvo, 'dorso', np.round(np.median(lim[casco > .9], axis=0), 3) if (casco > .9).any() else '-', flush=True)
+        lim = lim * np.exp(np.log(alvo / cp) * forca) * (1 - R['pata'] * (1 - tras * (1 - .45 * jun) * (1 + .34 * man)) * (1 - .6 * clara))[:, None]; L = lim @ LUM; L2 = np.where(L > .11, .11 + (L - .11) * .45, L); q = (R['pata'] * (1 - clara))[:, None]; lim = lim * (1 - q + q * (L2 / np.maximum(L, 1e-5))[:, None])
     # pinta de pigmento: muita no alto da pinça e no rosto, pouca embaixo e no dedo
     L = lim @ LUM; frio = np.clip((lim[:, 2] / np.maximum(lim[:, 0], 1e-4) - .55) / .30, 0, 1); nu = np.clip((nuvens(mm, 9., 3, rn) - .5) * 5, -1, 1); pinta = R['pinca'] * np.clip(.20 + .30 * frio + .20 * nu + .18 * (s.nor @ pr), .03, .75) * (.30 + .70 * lon) + R['pata'] * np.clip(.22 + .16 * nu, .05, .5) + R['corpo'] * (1 - casco) * .22 + casco * .06
     esp = np.zeros((s.n, 3)); palma = palma(s) if callable(palma) else palma
@@ -500,7 +505,7 @@ MINERAL = np.array([(.050, .047, .047), (.120, .102, .086), (.205, .168, .120), 
 _r = np.random.default_rng(5); ONDAS = [(_r.normal(0, e, 3), _r.uniform(0, 6.28)) for e in (.35, .5, .7, .9, 1.2, 1.5, 1.9, 2.4)]
 
 
-def graos(pecas, areia, rg, maximo=(8000, 42000)):
+def graos(pecas, areia, rg, maximo=(8000, 62000)):
     """grão de areia de verdade grudado: patas, sulco e barriga; na pinça em toda parte, mais na ponta, na base do dedo e embaixo, quase nada em volta da marca"""
     fora = []; K = []; pr = np.array((0, -.39, .92))
     for o in lista(pecas):
@@ -511,7 +516,7 @@ def graos(pecas, areia, rg, maximo=(8000, 42000)):
     for o, w, n, i_ in grupo:
         n = int(round(n))
         if n < 3: continue
-        P, N, _ = pontos_na_pele(o, w, n, rg); A, B = base_em(N, rg); tam = np.clip(np.exp(rg.normal(math.log((.00017, .000115)[i_]), (.42, .50)[i_], n)), .00006, .00046); e = tam[:, None] * rg.uniform(.65, 1.15, (n, 3)); giro = rg.normal(0, .5, (n, 3)); N2 = N + giro * .5; N2 /= np.linalg.norm(N2, axis=1, keepdims=True); A = A - (A * N2).sum(1, keepdims=True) * N2; A /= np.maximum(1e-9, np.linalg.norm(A, axis=1, keepdims=True)); B = np.cross(N2, A)
+        P, N, _ = pontos_na_pele(o, w, n, rg); A, B = base_em(N, rg); tam = np.clip(np.exp(rg.normal(math.log((.00017, .00013)[i_]), (.42, .50)[i_], n)), .00006, .00046); e = tam[:, None] * rg.uniform(.65, 1.15, (n, 3)); giro = rg.normal(0, .5, (n, 3)); N2 = N + giro * .5; N2 /= np.linalg.norm(N2, axis=1, keepdims=True); A = A - (A * N2).sum(1, keepdims=True) * N2; A /= np.maximum(1e-9, np.linalg.norm(A, axis=1, keepdims=True)); B = np.cross(N2, A)
         Q = ICO[None] * rg.uniform(.60, 1.22, (n, 12, 1)); V = (P + N * (tam * rg.uniform(.15, .75, n))[:, None])[:, None] + Q[..., :1] * (A * e[:, :1])[:, None] + Q[..., 1:2] * (B * e[:, 1:2])[:, None] + Q[..., 2:] * (N2 * e[:, 2:] * .85)[:, None]; cor = MINERAL[rg.choice(5, n, p=(CHANCE, (.18, .22, .20, .22, .18))[i_])] * rg.uniform(.7, 1.3, (n, 1))
         fora.append(malha('graos_' + o.name, V.reshape(-1, 3), (ICOF[None] + np.arange(n)[:, None, None] * 12).reshape(-1, 3), np.repeat(cor, 12, 0), simples('krav_grao', 'tom', .55), o, liso=False))
     return fora
@@ -653,7 +658,7 @@ def krav_casca(pecas, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., 
     if z['lasca']: a = no_dorso()[0][0]; muda(P, l0=repouso(a), lr=float(rg.uniform(.0011, .0024)))
     for _ in range(z['cracas']): a, na = (x[0] for x in no_dorso()); fora.append(craca(a, na, float(rg.uniform(.0009, .0021)), dono, rg))
     if cerda is not None: fora += cerdas(nasce_cerda(P, rg, cerda), rg) + cerdas(franja(P, rg), rg, ((.13, .070, .028), (.40, .27, .13)))
-    if grao_solto and areia > 0: fora += graos(P, areia * (.5 if nivel == 'foto' else 1.), rg)
+    if grao_solto and areia > 0: fora += graos(P, areia * (.3 if nivel == 'foto' else 1.), rg)
     gota = max(0., molhado - .35) / .65 if gota is None else gota
     if gota > 0: fora += gotas(P, gota, rg)
     return fora

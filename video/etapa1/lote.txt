@@ -1,4 +1,5 @@
 # nome script argumentos
-b1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend sobe b3:vista=b3,res=1280x720 b2clara:vista=b2,clareza=1,res=1280x720 b2clara_foto:vista=b2,clareza=1,res=1280x720,nivel=foto b2escura:vista=b2,res=1280x720 b2escura_foto:vista=b2,res=1280x720,nivel=foto
-b2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend nao marca:vista=marca m25:vista=marca,larg=180,lente=50,f=11,res=1280x720 m25_clara:vista=marca,larg=180,lente=50,f=11,clareza=1,res=1280x720 quarto:res=1280x720 quarto_foto:res=1280x720,nivel=foto molhado_foto:res=1280x720,nivel=foto,molhado=.7
-b3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend nao custo quarto,pinca,bando
+c1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v4.blend sobe b3:vista=b3,res=1280x720 b2clara:vista=b2,clareza=1,res=1280x720 b2clara_foto:vista=b2,clareza=1,res=1280x720,nivel=foto b2escura:vista=b2,res=1280x720 b2escura_foto:vista=b2,res=1280x720,nivel=foto
+c2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v4.blend nao b3_foto:vista=b3,res=1280x720,nivel=foto quarto:res=1280x720 quarto_foto:res=1280x720,nivel=foto molhado:res=1280x720,molhado=.7 molhado_foto:res=1280x720,nivel=foto,molhado=.7 lado:vista=lado,res=1280x720
+c3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v4.blend nao custo quarto,pinca,bando
+c4 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v4.blend nao fila 1920 1080 40 baixo -50 0 foto
