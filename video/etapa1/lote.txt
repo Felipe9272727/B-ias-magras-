@@ -1,1 +1,4 @@
-mundo praia/abertura.sh x1_mundo_cima 1/1 2,110,218
+costa praia/abertura.sh m_costa 1/2 2,60,95,164 desfoque=100
+costab praia/abertura.sh m_costa 2/2 2,60,95,164 desfoque=100
+recife praia/abertura.sh m_recife 1/2 2,90,184
+recifeb praia/abertura.sh m_recife 2/2 2,90,184
