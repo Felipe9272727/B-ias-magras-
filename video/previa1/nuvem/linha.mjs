@@ -1,0 +1,153 @@
+// Do filme.json (formato do contrato) para a linha.json: tudo em segundos absolutos, que o vídeo (Remotion) e o som (som.py) leem igual.
+// Uso: node nuvem/linha.mjs <filme.json> <saida linha.json> [capitulos separados por vírgula ou "todos"] [duracoes.json] [altura] [fps]
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+
+export const DEUSAS = ['gpt', 'gemini', 'claude'];
+const SINONIMO = {chatgpt: 'gpt', gpt: 'gpt', caranguejo: 'gpt', 'krávi': 'gpt', kravi: 'gpt', gemini: 'gemini', pinguim: 'gemini', nivai: 'gemini', claude: 'claude', polvo: 'claude', octari: 'claude'};
+export const deusa = (x) => SINONIMO[String(x ?? '').toLowerCase()] ?? null;
+const palavras = (s) => (String(s ?? '').trim().match(/\S+/g) ?? []).length;
+const leitura = (s, min = 1.9, max = 9) => Math.min(max, Math.max(min, 0.9 + 0.3 * palavras(s)));
+const lista = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
+const semente = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+
+function passagem(x) {
+  // "corte" | "fusao" | "fusao:1.2" | ["fusao", 1.2] | {tipo, seg}; vale para como o plano ENTRA
+  let tipo = 'corte', seg;
+  if (typeof x === 'string') { const [a, b] = x.split(/[:\s]+/); tipo = a; seg = b ? parseFloat(b) : undefined; }
+  else if (Array.isArray(x)) { [tipo, seg] = x; }
+  else if (x) { tipo = x.tipo ?? 'corte'; seg = x.seg ?? x.segundos ?? x.dur; }
+  tipo = {'fusão': 'fusao', 'pálpebra': 'palpebra', 'movimento': 'varre'}[tipo] ?? tipo;
+  const padrao = {corte: 0, fusao: 1.0, elipse: 3.2, escuro: 1.0, palpebra: 1.0, varre: 0.45};
+  if (!(tipo in padrao)) { tipo = 'corte'; }
+  return {tipo, seg: tipo === 'corte' ? 0 : +(seg ?? padrao[tipo])};
+}
+
+// quanto cada texto de tela precisa durar para dar tempo de ler (nunca menos que isso)
+export function tempoDe(o) {
+  switch (o.tipo) {
+    case 'frase': {
+      const a = palavras(o.antes), v = palavras(o.virou), escreve = o.antes ? 0.5 + 0.05 * a : 0;
+      if (!o.virou) return escreve + Math.max(1.8, 0.3 * a + 0.7) + 0.5;
+      const vira = o.vira != null ? o.vira - (o.ini ?? 0) : escreve + (o.antes ? Math.max(1.4, 0.28 * a) : 0);
+      o._vira = vira;
+      return vira + (o.antes ? 2.1 : 0.6) + Math.max(1.9, 0.9 + 0.28 * v) + 0.5;
+    }
+    case 'pensamento': case 'recado': return leitura(o.texto, 2.6, 14) + 0.9;
+    case 'nome': return Math.max(3.4, leitura((o.nome ?? '') + ' ' + (o.papel ?? '')) + 0.8);
+    case 'selo': return leitura(o.texto, 2.0, 4.5) + 0.5;
+    case 'numero': return leitura(o.rotulo, 2.4, 5) + 1.0;
+    case 'placar': return 4.6;
+    case 'titulo': return 3.8;
+    default: return 3;
+  }
+}
+
+// Som discreto das telas desenhadas, feito só de gravações da natureza (areia, concha, alga): a tela pertence ao mundo dos bichos.
+const SEC = JSON.parse(fs.readFileSync(new URL('../dados/seculos.json', import.meta.url), 'utf8')), k2 = (n, m) => String((n % m) + 1).padStart(2, '0');
+function sonsDeTela(planos, sobre) {
+  const S = [], poe = (arq, t, vol_db, plano) => S.push({arq: arq + '.wav', t, ate: t + 3, dur: null, vol_db, laco: false, plano, tela: true});
+  for (const o of sobre) {
+    if (o.mudo) continue;
+    if (o.tipo === 'selo') poe('areia_baque_' + k2(Math.round(o.t), 4), o.t + 0.06, -8, o.plano);
+    if (o.tipo === 'frase' && o.antes && o.virou) { poe('areia_cai_' + k2(Math.round(o.t), 7), o.t + o._vira + 0.16, -11, o.plano); poe('areia_cai_' + k2(Math.round(o.t) + 3, 7), o.t + o._vira + 0.5, -15, o.plano); }
+    if (o.tipo === 'recado') { poe('alga_seca_02', o.t + 0.2, -17, o.plano); poe('alga_seca_08', o.t + 1.12, -13, o.plano); }
+    if (o.tipo === 'nome' && o.marca !== null) poe('areia_puxa_' + k2(Math.round(o.t), 10), o.t + 0.1, -15, o.plano);
+  }
+  for (const p of planos) {
+    const f = p.fonte; if (f.tipo !== 'tela' || f.mudo) continue;
+    if (f.tela === 'mapa' && f.de != null) { const a = SEC[f.de].mapa, b = SEC[f.seculo ?? 0].mapa, n = [...a].filter((c, i) => c !== b[i]).length, passo = n > 1 ? Math.min(0.32, (f.muda_seg ?? 3) / n) : 0; for (let i = 0; i < n; i++) poe('pata_areia_' + k2(i * 5, 11), p.ini + (f.muda ?? 1.2) + i * passo + 0.1, -15, p.id); }
+    if (f.tela === 'balanca') { const q = [f.esq, f.dir].map((l) => l ?? {}), nu = q.reduce((s, l) => s + (l.uniao ?? 0), 0), n = nu + q.reduce((s, l) => s + (l.inteligencia ?? 0), 0); for (let i = 0; i < n; i++) poe('casca_bate_' + k2(i * 2, 5), p.ini + (f.pesos_ini ?? 0.7) + i * (f.passo ?? 0.085) + (i >= nu ? f.pausa ?? 0.9 : 0) + 0.34, i < nu ? -12 : -16, p.id); }
+  }
+  return S;
+}
+
+const FUNDO = {frase: [0.9, 0.62], pensamento: [0.7, 0.52], recado: [0.45, 0.42], numero: [0.5, 0.45], placar: [0.55, 0.5], titulo: [0.12, 0.4]};
+
+export function monta(filme, op = {}) {
+  const fps = op.fps ?? filme.fps ?? 30, durs = op.duracoes ?? {}, avisos = [], planos = [], falas = [], sons = [], musicas = [], silencios = [], sobre = [], fundo = [];
+  const arq = {imagens: new Set(), videos: new Set(), voz: new Set(), sons: new Set(), musica: new Set()};
+  const quero = op.capitulos?.length ? new Set(op.capitulos.map(String)) : null;
+  const caps = filme.capitulos.filter((c) => !quero || quero.has(String(c.id)));
+  if (!caps.length) throw new Error('nenhum capítulo escolhido existe no filme.json');
+  const vistos = new Set(); let t = 0; const capT = [];
+  for (const c of caps) {
+    const c0 = t;
+    for (const [i, p] of c.planos.entries()) {
+      if (vistos.has(p.id)) avisos.push(`id repetido: ${p.id}`);
+      vistos.add(p.id);
+      // falas: "ini" é opcional; sem ele, uma vem depois da outra com um respiro
+      let cur = p.respiro ?? 0.5; const fs_ = [];
+      for (const f of lista(p.falas)) {
+        const d = durs[f.arq] ?? f.dur ?? null, ini = f.ini ?? cur; cur = ini + (d ?? 3) + 0.35;
+        fs_.push({arq: f.arq, ini, dur: d, quem: f.quem ?? 'N', eco: !!f.eco, vol_db: f.vol_db ?? 0});
+        if (d == null) avisos.push(`${p.id}: fala ${f.arq} sem duração conhecida`);
+      }
+      const fimFala = Math.max(0, ...fs_.map((f) => f.ini + (f.dur ?? 3)));
+      let dur = p.dur; if (!(dur > 0)) { dur = +(fimFala + 0.7).toFixed(3) || 4; }
+      const ps = passagem(p.passagem), fonte = {...p.fonte}; if (fonte.tipo === 'tela') fonte.tela = fonte.tela ?? fonte.nome ?? fonte.arq;
+      const q0 = Math.round(t * fps), q1 = Math.round((t + dur) * fps);
+      const P = {id: p.id, cap: c.id, ini: q0 / fps, fim: q1 / fps, q0, q1, cauda: 0, estado: p.estado ?? 'rascunho', fonte, camera: p.camera ?? null, curva: p.curva ?? 'suave', profundidade: p.profundidade ?? 1,
+        passagem: ps, ar: p.ar ?? null, luz: p.luz ?? null, mao: p.mao ?? 0, acaso: semente(p.id), ano: p.ano ?? null, lado: p.lado ?? null};
+      if (planos.length && ps.seg > 0) { const a = planos[planos.length - 1]; a.cauda = Math.min(ps.seg, Math.max(0.1, dur)); if (ps.seg > dur) avisos.push(`${p.id}: a passagem (${ps.seg} s) é maior que o plano`); }
+      if (!planos.length && ps.tipo !== 'escuro' && ps.tipo !== 'palpebra') P.passagem = {tipo: 'corte', seg: 0};
+      if (fonte.tipo === 'imagem') arq.imagens.add(fonte.arq); else if (fonte.tipo === 'video') arq.videos.add(fonte.arq); else if (fonte.tipo === 'tela') { if (fonte.fundo) arq.imagens.add(fonte.fundo); } else avisos.push(`${p.id}: fonte sem tipo conhecido (${fonte.tipo})`);
+      planos.push(P);
+      for (const f of fs_) { falas.push({...f, t: P.ini + f.ini, plano: p.id}); arq.voz.add(f.arq); }
+      for (const s of lista(p.sons)) { sons.push({arq: s.arq, t: P.ini + (s.ini ?? 0), ate: s.dur ? P.ini + (s.ini ?? 0) + s.dur : P.fim, dur: s.dur ?? null, vol_db: s.vol_db ?? -20, laco: s.laco ?? null, plano: p.id}); arq.sons.add(s.arq); }
+      if (p.silencio) { const z = p.silencio === true ? {ini: 0, dur} : p.silencio; silencios.push([P.ini + (z.ini ?? 0), P.ini + (z.ini ?? 0) + (z.dur ?? dur - (z.ini ?? 0)), z.so ?? 'tudo']); }
+      for (const o0 of lista(p.sobre)) {
+        const o = {...o0}; if (o.tipo === 'número') o.tipo = 'numero'; if (o.tipo === 'título') o.tipo = 'titulo';
+        o.deusa = deusa(o.deusa) ?? o.deusa; o.de = o.tipo === 'recado' ? deusa(o.de) : o.de; o.para = o.tipo === 'recado' ? deusa(o.para) : o.para;
+        if (o.tipo === 'olho' || o.tipo === 'ano') { sobre.push({...o, plano: p.id, t: P.ini, rel: o.ini ?? (o.tipo === 'olho' ? 0.5 : 0), fimP: P.fim, iP: planos.length - 1}); continue; }
+        if (!['frase', 'pensamento', 'recado', 'nome', 'selo', 'numero', 'placar', 'titulo'].includes(o.tipo)) { avisos.push(`${p.id}: tipo de sobre desconhecido: ${o.tipo}`); continue; }
+        let ini = o.ini ?? 0.6; o.ini = ini; const min = tempoDe(o); let d = Math.max(o.dur ?? 0, min);
+        if (o.dur && o.dur < min - 0.05) avisos.push(`${p.id}: ${o.tipo} pedia ${o.dur} s, precisa de ${min.toFixed(1)} s para dar tempo de ler`);
+        if (ini + d > dur - 0.15) { const novo = Math.max(0.15, dur - 0.15 - d); if (novo < ini - 0.01 && o.vira == null && !o.preso) { avisos.push(`${p.id}: ${o.tipo} adiantado de ${ini.toFixed(1)} para ${novo.toFixed(1)} s, para não ser cortado`); ini = novo; } if (ini + d > dur + 0.02) avisos.push(`${p.id}: ${o.tipo} passa ${(ini + d - dur).toFixed(1)} s do fim do plano (continua por cima do seguinte)`); }
+        sobre.push({...o, plano: p.id, cap: c.id, t: P.ini + ini, dur: d, iP: planos.length - 1});
+        const fu = FUNDO[o.tipo]; if (fu && o.fundo !== false) fundo.push({a: P.ini + ini, b: P.ini + ini + d, desfoque: o.desfoque ?? fu[0], escuro: o.escuro ?? fu[1], pensa: o.tipo === 'pensamento' ? 1 : 0});
+      }
+      t = q1 / fps;
+    }
+    capT.push({id: c.id, titulo: c.titulo, ini: c0, fim: t, ano_de: c.ano_de, ano_ate: c.ano_ate});
+    for (const m of lista(c.musica)) { const x = typeof m === 'string' ? {arq: m} : m; musicas.push({arq: x.arq ?? x.faixa, t: c0 + (x.ini ?? 0), ate: x.fim != null ? c0 + x.fim : t, vol_db: x.vol_db ?? -17, pula: x.pula ?? 0, cap: c.id}); arq.musica.add(x.arq ?? x.faixa); }
+  }
+  // OLHO: planos seguidos com a mesma deusa viram um olho só na tela, que abre e fecha no lugar
+  const olhos = [], sabe = {};
+  for (const o of sobre.filter((x) => x.tipo === 'olho')) {
+    const vaga = sobre.filter((x) => x.tipo === 'olho' && x.iP === o.iP).indexOf(o); let s = olhos.find((z) => z.deusa === o.deusa && z.iP === o.iP - 1 && z.vaga === vaga && z.nome === (o.nome ?? null));
+    const estado = {t: o.t + o.rel, aberto: !!o.aberto};
+    if (s) { const u = s.estados[s.estados.length - 1]; if (u.aberto !== estado.aberto) s.estados.push(estado); s.fim = o.fimP; s.iP = o.iP; }
+    else { const antes = sabe[o.deusa] ?? true; olhos.push({deusa: o.deusa, nome: o.nome ?? null, vaga, ini: o.t + Math.min(0.15, o.rel), fim: o.fimP, iP: o.iP, antes: o.antes ?? antes, estados: [estado]}); }
+    sabe[o.deusa] = !!o.aberto;
+  }
+  const anos = [];
+  for (const o of sobre.filter((x) => x.tipo === 'ano')) {
+    const de = o.de ?? o.ano, ate = o.ate ?? o.ano, a = anos[anos.length - 1];
+    if (a && a.iP === o.iP - 1) { const u = a.passos[a.passos.length - 1]; if (u.v !== de || de !== ate) a.passos.push({t: o.t + o.rel, v: ate, seg: o.dur ?? (Math.abs(ate - u.v) >= 50 ? 2.4 : 0.9)}); a.fim = o.fimP; a.iP = o.iP; }
+    else anos.push({ini: o.t + Math.min(0.1, o.rel), fim: o.fimP, iP: o.iP, passos: [{t: o.t, v: de, seg: 0}, ...(ate !== de ? [{t: o.t + o.rel + 0.3, v: ate, seg: o.dur ?? 2.4}] : [])], grande: !!o.grande});
+  }
+  // etiqueta RASCUNHO: contínua enquanto os planos seguidos forem rascunho
+  const rascunhos = [];
+  for (const p of planos) { if (p.estado !== 'rascunho') continue; const u = rascunhos[rascunhos.length - 1]; if (u && Math.abs(u[1] - p.ini) < 1e-6) u[1] = p.fim; else rascunhos.push([p.ini, p.fim]); }
+  // tela de fundo das telas desenhadas: a última imagem que passou, fora de foco
+  let ult = null; for (const p of planos) { if (p.fonte.tipo === 'imagem') ult = p.fonte.arq; else if (p.fonte.tipo === 'tela' && p.fonte.tela !== 'mapa' && !p.fonte.fundo && ult) p.fonte.fundo = ult; }
+  // conferências de ritmo
+  const selos = new Map(); for (const o of sobre) if (o.tipo === 'selo') { const k = o.texto.toUpperCase(); if (selos.has(k)) avisos.push(`selo repetido: "${o.texto}" em ${selos.get(k)} e ${o.plano}`); selos.set(k, o.plano); }
+  for (let i = 2; i < planos.length; i++) { const k = (p) => (p.fonte.tipo === 'tela' ? 'tela ' + p.fonte.tela : p.fonte.arq); if (k(planos[i]) === k(planos[i - 1]) && k(planos[i]) === k(planos[i - 2])) avisos.push(`três planos seguidos com a mesma tela: ${planos[i - 2].id} a ${planos[i].id} (${k(planos[i])})`); }
+  falas.sort((a, b) => a.t - b.t); for (let i = 1; i < falas.length; i++) { const a = falas[i - 1]; if (a.dur && a.t + a.dur > falas[i].t + 0.05) avisos.push(`fala por cima de fala: ${a.arq} e ${falas[i].arq} (${(a.t + a.dur - falas[i].t).toFixed(2)} s)`); }
+  if (filme.sons_de_tela !== false) for (const x of sonsDeTela(planos, sobre)) { sons.push(x); arq.sons.add(x.arq); }
+  const ult_ = falas.filter((f) => f.t + (f.dur ?? 3) > planos[planos.length - 1].fim + 0.02); for (const f of ult_) avisos.push(`a fala ${f.arq} passa do fim do filme`);
+  const falado = falas.reduce((s, f) => s + (f.dur ?? 0), 0);
+  const total = planos[planos.length - 1].q1, esc = (op.altura ?? filme.altura ?? 1080) / 1080;
+  return {fps, largura: Math.round(1920 * esc / 2) * 2, altura: Math.round(1080 * esc / 2) * 2, total, dur: total / fps, falado: +(falado / (total / fps)).toFixed(3), capitulos: capT, planos, olhos, anos, sobre: sobre.filter((o) => o.tipo !== 'olho' && o.tipo !== 'ano'), fundo, rascunhos, fim: filme.fim ? passagem(filme.fim).seg || 1.2 : 0, falas, sons, musicas, silencios,
+    arquivos: Object.fromEntries(Object.entries(arq).map(([k, v]) => [k, [...v]])), avisos};
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [ent, sai, caps = 'todos', dj = '', alt = '', fps = ''] = process.argv.slice(2);
+  const L = monta(JSON.parse(fs.readFileSync(ent, 'utf8')), {capitulos: caps === 'todos' || !caps ? null : caps.split(','), duracoes: dj && fs.existsSync(dj) ? JSON.parse(fs.readFileSync(dj, 'utf8')) : {}, altura: alt ? +alt : undefined, fps: fps ? +fps : undefined});
+  fs.writeFileSync(sai, JSON.stringify(L));
+  console.log(`${L.planos.length} planos, ${L.dur.toFixed(1)} s, ${L.total} quadros, fala em ${(L.falado * 100).toFixed(0)}% do tempo`);
+  for (const a of L.avisos) console.log('  aviso:', a);
+}

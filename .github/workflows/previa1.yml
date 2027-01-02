@@ -1,0 +1,95 @@
+name: Previa1 filme
+# Muda o video/previa1/pedido.json e empurra: sai o filme (ou as fotos) do que o pedido disser.
+on:
+  push:
+    branches: ["previa1"]
+    paths: ["video/previa1/pedido.json"]
+permissions: {contents: write}
+defaults: {run: {working-directory: video/previa1}}
+env: {GH_TOKEN: "${{ github.token }}"}
+jobs:
+  prepara:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs: {partes: "${{ steps.p.outputs.partes }}", modo: "${{ steps.p.outputs.modo }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/cache@v4
+        with: {path: ~/modelos, key: modelos-previa1-v1}
+      - run: |
+          (command -v ffprobe > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) &
+          pip install -q numpy scipy pillow onnxruntime & wait
+      - id: p
+        run: python3 nuvem/prepara.py pedido.json public/insumos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: insumos, path: video/previa1/public/insumos, retention-days: 3, compression-level: 0}
+  fotos:
+    needs: prepara
+    if: needs.prepara.outputs.modo == 'fotos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: video/previa1/package-lock.json}
+      - uses: actions/download-artifact@v4
+        with: {name: insumos, path: video/previa1/public/insumos}
+      - run: npm ci --no-audit --no-fund --loglevel=error; npx tsc -p . 2>&1 | head -40 || true
+      - run: |
+          pip install -q pillow & node nuvem/fotos.mjs fotos "$(node -p "const p=require('fs').readFileSync('pedido.json','utf8'); (JSON.parse(p).fotos ?? ['auto']).join(',')")" 2>&1 | tail -90; c=${PIPESTATUS[0]}; wait
+          python3 nuvem/folha.py fotos folha.jpg 4 560; exit $c
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: fotos, path: "video/previa1/fotos\nvideo/previa1/folha.jpg", retention-days: 3}
+  render:
+    needs: prepara
+    if: needs.prepara.outputs.modo == 'video'
+    name: pedaco ${{ matrix.p.n }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy: {fail-fast: false, max-parallel: 8, matrix: {p: "${{ fromJSON(needs.prepara.outputs.partes) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: video/previa1/package-lock.json}
+      - uses: actions/download-artifact@v4
+        with: {name: insumos, path: video/previa1/public/insumos}
+      - run: npm ci --no-audit --no-fund --loglevel=error
+      - run: node nuvem/rende.mjs ${{ matrix.p.a }} ${{ matrix.p.b }} parte_${{ matrix.p.n }}.mp4 || node nuvem/rende.mjs ${{ matrix.p.a }} ${{ matrix.p.b }} parte_${{ matrix.p.n }}.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: "parte_${{ matrix.p.n }}", path: "video/previa1/parte_${{ matrix.p.n }}.mp4*", retention-days: 3, compression-level: 0}
+  som:
+    needs: prepara
+    if: needs.prepara.outputs.modo != 'fotos'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/download-artifact@v4
+        with: {name: insumos, path: video/previa1/public/insumos}
+      - run: |
+          (command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) & pip install -q numpy scipy & wait
+          time PISTAS=1 python3 nuvem/som.py public/insumos/linha.json public/insumos som.wav som_rel.json
+      - uses: actions/upload-artifact@v4
+        with: {name: som, path: "video/previa1/som.wav\nvideo/previa1/som_rel.json\nvideo/previa1/pista_*.mp3", retention-days: 3, compression-level: 0}
+  junta:
+    needs: [render, som]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/download-artifact@v4
+        with: {path: video/previa1/tudo}
+      - run: |
+          (command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) & pip install -q pillow & wait
+          N=$(python3 -c "import json; print(json.load(open('pedido.json')).get('nome') or 'filme')")
+          python3 nuvem/junta.py tudo/insumos/linha.json tudo tudo/som/som.wav tudo/som/som_rel.json entrega "$N"; c=$?; python3 nuvem/folha.py quadros entrega/${N}_folha.jpg 6 426; exit $c
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: entrega, path: video/previa1/entrega, retention-days: 14, compression-level: 0}

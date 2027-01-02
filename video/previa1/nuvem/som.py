@@ -1,0 +1,124 @@
+# Trilha do filme a partir da linha.json: python3 som.py linha.json pasta_insumos saida.wav relatorio.json
+# Tudo somado em numpy, arquivo por arquivo (nada de filtro com muitas entradas no ffmpeg, que trava na nuvem).
+import json, os, subprocess, sys
+import numpy as np
+from scipy import signal as sg
+L = json.load(open(sys.argv[1])); INS, SAI, REL = sys.argv[2:5]; SR = 48000; N = int(round(L['total'] / L['fps'] * SR)); rel = {'avisos': []}
+VOZ_LUFS, db = -16.0, lambda g: 10 ** (g / 20)
+_mem = {}
+def le(pasta, arq, canais=2):
+    k = (pasta, arq, canais)
+    if k in _mem: return _mem[k]
+    b = os.path.splitext(arq)[0]; cands = [f'{INS}/{pasta}/{b}{e}' for e in (os.path.splitext(arq)[1], '.wav', '.mp3', '.ogg', '.flac', '.m4a')]; p = next((c for c in cands if os.path.exists(c)), None)
+    def dec(p, c): r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', str(c), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True); return np.frombuffer(r.stdout, np.float32).reshape(-1, c).copy()
+    if p: x = dec(p, canais)
+    elif os.path.exists(f'{INS}/{pasta}/{b}_E.wav'): e, d = dec(f'{INS}/{pasta}/{b}_E.wav', 1), dec(f'{INS}/{pasta}/{b}_D.wav', 1); n = min(len(e), len(d)); x = np.concatenate([e[:n], d[:n]], 1)
+    else: rel['avisos'].append(f'sem {pasta}/{arq}'); x = np.zeros((0, canais), np.float32)
+    _mem[k] = x; return x
+# medida ITU-R BS.1770 (K) com porta
+_b1, _a1 = np.array([1.53512485958697, -2.69169618940638, 1.19839281085285]), np.array([1., -1.69065929318241, .73248077421585]); _b2, _a2 = np.array([1., -2., 1.]), np.array([1., -1.99004745483398, .99007225036621])
+def blocos(x, jan=.4, passo=.1):
+    y = sg.lfilter(_b2, _a2, sg.lfilter(_b1, _a1, x, axis=0), axis=0); c = np.concatenate([[0], np.cumsum((y ** 2).sum(1))]); a, b = int(jan * SR), int(passo * SR); i = np.arange(0, max(1, len(y) - a + 1), b); return (c[np.minimum(i + a, len(y))] - c[i]) / a
+def lufs(x):
+    if len(x) < SR * .1: return -70.
+    p = blocos(x, min(.4, len(x) / SR)); p = p[p > 10 ** ((-70 + .691) / 10)]
+    if not len(p): return -70.
+    p = p[p > p.mean() * .1]; return float(-.691 + 10 * np.log10(p.mean())) if len(p) else -70.
+def rampa(n): return .5 - .5 * np.cos(np.pi * np.arange(n) / max(1, n))
+def pontas(x, a, b):
+    x = x.copy(); na, nb = min(len(x) // 2, int(a * SR)), min(len(x) // 2, int(b * SR))
+    if na: x[:na] *= rampa(na)[:, None]
+    if nb: x[-nb:] *= rampa(nb)[::-1, None]
+    return x
+def soma(pista, x, t):
+    i = int(round(t * SR)); a = max(0, -i); b = min(len(x), N - i)
+    if b > a: pista[i + a:i + b] += x[a:b]
+    return b >= len(x)
+passa = lambda x, f, tipo, o=2: sg.sosfilt(sg.butter(o, f, tipo, fs=SR, output='sos'), x, axis=0)
+
+# 1. VOZ: cada fala no mesmo volume medido; pensamento ganha eco que se afasta, com a voz inteira na frente
+voz = np.zeros((N, 2), np.float32); mede = []
+for f in L['falas']:
+    x = le('voz', f['arq'], 1)[:, 0]
+    if not len(x): continue
+    x = passa(x[:, None], 75, 'highpass')[:, 0]; g = VOZ_LUFS - lufs(np.repeat(x[:, None], 2, 1)) + (f.get('vol_db') or 0); x = x * db(g); pico = np.abs(x).max()
+    if pico > db(-1.5):                                                  # segura só o pico (sílaba que estoura), sem achatar a fala
+        w = int(.004 * SR); m = np.abs(np.pad(x, (0, -len(x) % w))).reshape(-1, w).max(1); m = np.maximum(m, np.maximum(np.roll(m, 1), np.roll(m, -1))); gg = np.minimum(1, db(-1.5) / np.maximum(m, 1e-6)); gg = np.minimum(gg, sg.filtfilt(*sg.butter(2, .12), gg)); x = x * np.interp(np.arange(len(x)), np.arange(len(gg)) * w + w / 2, gg)
+    y = np.repeat(pontas(x[:, None], .006, .03), 2, 1)
+    if f.get('eco'):                                                     # ecos: 190, 380, 570 e 760 ms, cada um mais escuro, mais fraco e mais para um lado
+        cauda = np.zeros((len(y) + int(1.6 * SR), 2)); cauda[:len(y)] += y; s = y.copy()
+        for k, (at, gd) in enumerate([(.19, -7.5), (.38, -11.5), (.57, -15.5), (.76, -20.)]): s = passa(s, 4200 * .72 ** k, 'lowpass', 1); i = int(at * SR); pan = np.array([1.12, .82]) if k % 2 == 0 else np.array([.82, 1.12]); cauda[i:i + len(s)] += s * db(gd) * pan
+        y = cauda
+    soma(voz, y.astype(np.float32), f['t']); mede.append([f['arq'], round(g, 1), round(lufs(np.repeat(x[:, None], 2, 1)), 1), round(float(20 * np.log10(np.abs(x).max() + 1e-9)), 1)])
+    if f['t'] + len(x) / SR > N / SR + .02: rel['avisos'].append(f"a fala {f['arq']} passa do fim do filme")
+rel['voz'] = mede
+
+# envelope da fala (para a música e o ambiente abaixarem ANTES da primeira sílaba)
+H = 480; e = np.zeros(N // H + 1)
+for f in L['falas']: d = f.get('dur') or 3; e[max(0, int((f['t'] - .28) * SR / H)):int((f['t'] + d + .12) * SR / H) + 1] = 1
+for i in range(1, len(e)): e[i] = max(e[i], e[i - 1] - H / SR / .9)        # volta devagar (0,9 s)
+k = np.hanning(51); e = np.convolve(np.pad(e, 25, 'edge'), k / k.sum(), 'valid'); duck = np.interp(np.arange(N) / H, np.arange(len(e)), e)
+# silêncio de verdade: música e ambiente somem
+cala, cala_mus = np.ones(N), np.ones(N)
+for a, b, so in L['silencios']:
+    i, j, n = int(a * SR), int(b * SR), int(.45 * SR); m = np.zeros(N); m[max(0, i):min(N, j)] = 1; m[max(0, i - n):max(0, i)] = np.linspace(0, 1, max(0, i) - max(0, i - n), endpoint=False); q = min(N, j + 2 * n); m[min(N, j):q] = np.linspace(1, 0, q - min(N, j)); q = 1 - .5 * (1 - np.cos(np.pi * m)); cala_mus *= q; cala *= q if so != 'musica' else 1
+
+# 2. SONS DA CENA: a mesma cama em planos seguidos vira um som só, sem emenda
+camas, efeitos, S = [], [], sorted(L['sons'], key=lambda s: s['t'])
+for s in S:
+    x = le('sons', s['arq']); longa = len(x) / SR
+    laco = s['laco'] if s['laco'] is not None else longa >= 12
+    if laco:
+        u = next((c for c in camas if c['arq'] == s['arq'] and abs(c['ate'] - s['t']) < .6), None)
+        if u: u['ate'] = max(u['ate'], s['ate']); u['vol'].append((s['t'], s['vol_db']))
+        else: camas.append({'arq': s['arq'], 't': s['t'], 'ate': s['ate'], 'vol': [(s['t'], s['vol_db'])]})
+    else: efeitos.append(s)
+amb, efx = np.zeros((N, 2), np.float32), np.zeros((N, 2), np.float32)
+def estica(x, n, x0=0, xf=2.5):                                           # laço com cruzamento de 2,5 s
+    c = int(xf * SR); c = min(c, len(x) // 3); y = np.zeros((n, 2), np.float32); p, prim = 0, True; x = x[x0:] if len(x) - x0 > 4 * c else x
+    while p < n:
+        z = x.copy(); r = np.sqrt(np.linspace(0, 1, c))[:, None]
+        if not prim: z[:c] *= r
+        z[-c:] *= r[::-1]; m = min(len(z), n - p); y[p:p + m] += z[:m]; p += len(z) - c; prim = False
+    return y
+for n_, c in enumerate(camas):
+    x = le('sons', c['arq']); 
+    if not len(x): continue
+    g0 = VOZ_LUFS - lufs(x[:SR * 90]); a, b = max(0, c['t'] - .6), min(N / SR, c['ate'] + .9); y = estica(x, int((b - a) * SR), int((7 * n_ % 23) * SR)); v = np.array([[t, d] for t, d in c['vol']]); ganho = np.interp(np.arange(0, len(y), 480) / SR + a, *(np.array([[t + o, d] for i, (t, d) in enumerate(v) for o, d in ((-.5, v[max(0, i - 1)][1]), (.5, d))]).T)); y *= db(np.interp(np.arange(len(y)), np.arange(0, len(y), 480), ganho))[:, None] * db(g0); soma(amb, pontas(y, .6 if c['t'] > .05 else .25, .9), a)
+for s in efeitos:
+    x = le('sons', s['arq'])
+    if not len(x): continue
+    p = blocos(x if len(x) > SR * .2 else np.pad(x, ((0, int(.2 * SR)), (0, 0))), min(.1, len(x) / SR), .02); forte = -.691 + 10 * np.log10(p.max() + 1e-9); g = (VOZ_LUFS + 3) - forte + s['vol_db']; y = x * db(g)
+    if s.get('dur') and s['dur'] * SR < len(y): y = y[:int(s['dur'] * SR)]
+    m = np.abs(y).max(); y = y * min(1, db(-3) / (m + 1e-9)); soma(efx, pontas(y, .004, .12), s['t'])
+
+# 3. MÚSICA: volume escrito em dB em relação à voz; abaixa 7 dB na fala; some com calma no fim do capítulo
+mus = np.zeros((N, 2), np.float32)
+for i, m in enumerate(L['musicas']):
+    x = le('musica', m['arq'])
+    if not len(x): continue
+    x = x[int(m['pula'] * SR):]; n = int((min(N / SR, m['ate'] + 1.2) - m['t']) * SR); g = VOZ_LUFS - lufs(x[:SR * 180]) + m['vol_db'] + 6; y = (x[:n].copy() if len(x) >= n else estica(x, n, 0, 5.)) * db(g); soma(mus, pontas(y, 1.6, 2.6), m['t'])
+mus *= (db(-8.5 * duck) * cala_mus)[:, None]; amb *= (db(-3.5 * duck) * cala)[:, None]
+tudo = voz + amb + efx + mus
+# 4. MASTER: -14 LUFS, pico real abaixo de -1,2 dBTP, por um limitador que olha 5 ms à frente
+g = -14.2 - lufs(tudo); tudo = tudo * db(g); teto = db(-1.5); up = np.zeros(N)
+for a in range(0, N, SR * 20):
+    b = min(N, a + SR * 20); z = np.abs(sg.resample_poly(tudo[a:b], 4, 1, axis=0)).max(1)[:4 * (b - a)]; up[a:b] = z.reshape(-1, 4).max(1)
+red = np.minimum(1, teto / np.maximum(up, 1e-9)); w = int(.005 * SR); from_ = __import__('scipy.ndimage', fromlist=['x']); red = from_.minimum_filter1d(red, 2 * w + 1); red = from_.uniform_filter1d(red, w); lento = red.copy(); al = np.exp(-1 / (.08 * SR))
+if red.min() < .999:
+    b = 48; m = red[:N // b * b].reshape(-1, b).min(1); al = np.exp(-b / (.10 * SR))
+    for i in range(1, len(m)): m[i] = min(m[i], 1 - (1 - m[i - 1]) * al)
+    lento = np.minimum(red, np.interp(np.arange(N), np.arange(len(m)) * b + b / 2, m))
+tudo = np.clip(tudo * lento[:, None], -teto, teto); fim = int(.35 * SR); tudo[-fim:] *= rampa(fim)[::-1, None]
+def dtp(x): return float(20 * np.log10(max(np.abs(sg.resample_poly(x[a:a + SR * 20], 4, 1, axis=0)).max() for a in range(0, len(x), SR * 20)) + 1e-9))
+rel.update(dur=N / SR, lufs=round(lufs(tudo), 2), pico_real=round(dtp(tudo), 2), limitador_max_db=round(float(20 * np.log10(lento.min())), 1), ganho_final=round(g, 1), camas=len(camas), efeitos=len(efeitos), musicas=len(L['musicas']))
+fala = np.zeros(N, bool)
+for f in L['falas']: fala[int(f['t'] * SR):int((f['t'] + (f.get('dur') or 3)) * SR)] = True
+resto = (amb + efx + mus)
+if fala.any(): rel['voz_acima_do_resto_db'] = round(lufs(voz[fala]) - lufs(resto[fala]), 1)
+if (~fala).sum() > SR: rel['musica_e_cena_sem_fala_lufs'] = round(lufs((resto * db(g))[~fala]), 1)
+for a, b, so in L['silencios']: i, j = int((a + .1) * SR), int((b - .1) * SR); rel.setdefault('silencios_db', []).append([round(a, 1), round(b, 1), round(float(20 * np.log10(np.sqrt((resto[i:j] ** 2).mean()) + 1e-9)), 1)])
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s24le', SAI], input=tudo.astype(np.float32).tobytes(), check=True)
+if os.environ.get('PISTAS'):
+    for n, p in (('voz', voz), ('cena', amb + efx), ('musica', mus)): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', f'{os.path.dirname(SAI) or "."}/pista_{n}.mp3'], input=(p * db(g)).astype(np.float32).tobytes(), check=True)
+json.dump(rel, open(REL, 'w'), ensure_ascii=False, indent=1); print(json.dumps({k: v for k, v in rel.items() if k != 'voz'}, ensure_ascii=False)); print('voz (ganho, LUFS, pico):', rel['voz'][:60])

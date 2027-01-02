@@ -9,8 +9,31 @@
 "claude": 1,
 "livres": 32
 },
-"atr": null,
-"nivel": null
+"atr": {
+"gpt": {
+"forca": 3,
+"mente": 2,
+"uniao": 2,
+"cria": 4
+},
+"gemini": {
+"forca": 2,
+"mente": 2,
+"uniao": 5,
+"cria": 2
+},
+"claude": {
+"forca": 2,
+"mente": 6,
+"uniao": 1,
+"cria": 3
+}
+},
+"nivel": {
+"gpt": "bando",
+"gemini": "bando",
+"claude": "bando"
+}
 },
 {
 "ano": 100,
