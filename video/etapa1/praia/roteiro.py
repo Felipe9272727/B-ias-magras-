@@ -8,7 +8,7 @@ import numpy as np
 import costa as C, onda as O
 
 SENSOR = 24.89
-LUZ = dict(hdri='autumn_field_puresky', azimute=200, pontos=2.5, compensa=0.0)      # a mesma da cena A: um sol so na sequencia
+LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.7)      # a mesma da cena A (luz/cameras_a.py): um sol so na demo inteira
 PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
 AFUNDA = .0036                                 # m que a ponta entra na areia umida
 UMIDA = .385                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao

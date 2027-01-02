@@ -83,10 +83,11 @@ def chega(i, l):
 def g_estica(tp): return (np.maximum(tp, 1e-3) / TREF) ** (2 / 3)
 
 
+RECUO = 1.8                              # quantas vezes a volta demora mais que a subida
 class Onda:
     """a onda i na rampa, no tempo t, para cada l"""
     def __init__(o, i, l, t):
-        o.i, o.l, o.k = i, l, ONDAS[i][2]; o.T = chega(i, l); o.R = alcance(i, l); o.tu = np.sqrt(2 * o.R / (G * RAMPA)) * .96; o.td = o.tu * 1.32; o.tp = (t - o.T).astype(np.float32); o.frente = o.beirada(o.tp)
+        o.i, o.l, o.k = i, l, ONDAS[i][2]; o.T = chega(i, l); o.R = alcance(i, l); o.tu = np.sqrt(2 * o.R / (G * RAMPA)) * .96; o.td = o.tu * RECUO; o.tp = (t - o.T).astype(np.float32); o.frente = o.beirada(o.tp)
     def _alto(o, tp):
         """ponta durante a subida; o desenho das linguas nasce no caminho: no comeco a frente e quase reta"""
         u = np.clip(tp / o.tu, 0, 1); R0 = ONDAS[o.i][1]; return np.where(tp < 0, caminho(np.maximum(-tp, 0)), (R0 + (o.R - R0) * u ** 1.5) * (1 - (1 - u) ** 2))
@@ -125,7 +126,7 @@ class Onda:
     def fases(o, s, q):
         """desenho fino da espuma ao longe: duas copias da textura andando com a agua, cada uma recomecando quando a outra manda. Devolve (cA, cB, peso de B)"""
         ts = o.seca(s); te = np.where((o.tp > ts) & (ts > 0), ts, o.tp); f = np.interp(te, RECOMECA, np.arange(len(RECOMECA))); a = 2 * np.round(f / 2); b = 2 * np.floor(f / 2) + 1; n = len(RECOMECA) - 1; R = np.asarray(RECOMECA, np.float32)
-        return o.onde(q, R[np.clip(a, 0, n).astype(int)]), o.onde(q, R[np.clip(b, 0, n).astype(int)]), np.clip(1 - np.abs(f - b), 0, 1).astype(np.float32)
+        return o.onde(q, R[np.clip(a, 0, n).astype(int)]), o.onde(q, R[np.clip(b, 0, n).astype(int)]), np.clip((1 - np.abs(f - b) - .08) / .84, 0, 1).astype(np.float32)      # a copia que pula de lugar fica com peso zero um pouco antes e um pouco depois do pulo
 
 
 RECOMECA = [.10, .25, .5, .95, 1.7, 2.7, 3.5, 4.2, 4.9, 5.6, 6.3, 7.2, 8.5]

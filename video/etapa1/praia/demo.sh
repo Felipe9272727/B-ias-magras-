@@ -6,7 +6,7 @@ while read -r b v _; do
   (cd "$D" && git sparse-checkout set --no-cone "/video/etapa1/$b/" && { git cat-file -e "$v^{commit}" 2>/dev/null || git fetch -q --depth 300 --filter=blob:none origin "etapa1-$b"; } && git checkout -q -f "$v") || { echo "ERRO ao trazer $b $v"; exit 3; }
   cp -r "$D/video/etapa1/$b" "$B/video/etapa1/"; touch "$B/.$b-$v"; echo "BLOCO $b $v"
 done < "$P/blocos.txt"
-E=$B/video/etapa1/corpo/krav_esqueleto.json; [ -f "$E" ] || E=$B/video/etapa1/andar/esqueleto_prov.json; cp "$E" "$PH/krav_esqueleto.json"
+E=${ESQ:-corpo_esqueleto_v1.json}; [ -f "$PH/$E" ] || curl -fsSL --retry 4 -o "$PH/$E" "https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/$E" || exit 3; cp "$PH/$E" "$PH/krav_esqueleto.json"
 [ -f "$PH/praia_andar.npz" ] || PYTHONDONTWRITEBYTECODE=1 python3 - "$B/video/etapa1" "$P" "$PH/krav_esqueleto.json" "$PH/praia_andar.npz" <<'F' || exit 4
 import sys, time; d, praia, esq, saida = sys.argv[1:]; sys.path[:0] = [praia, d + '/andar', d + '/chao']; t = time.time()
 import passos, costa, roteiro
