@@ -8,7 +8,7 @@
 
 O grão (0,2 a 2 mm) não entra em `altura`: ele só existe na imagem e passa no máximo 0,4 mm para cima dela.
 """
-import os
+import json, os
 import numpy as np
 
 REPOUSO = np.radians(33.0)      # ângulo em que a areia seca para de escorrer
@@ -16,6 +16,22 @@ SUBIDA = np.radians(12.0)       # ladeira da faixa de teste
 
 
 # ---------------------------------------------------------------- acaso e ruído, iguais em qualquer máquina
+def relogio():
+    """o tempo.json da cena A, com todos os tempos combinados. Procura ao lado, na pasta de material e, por fim, no ramo etapa1"""
+    global _RELOGIO
+    if _RELOGIO is None:
+        aqui = os.path.dirname(os.path.abspath(__file__)); ph = os.environ.get('PH', '.')
+        for arq in (os.path.join(aqui, '..', 'cena_a', 'tempo.json'), os.path.join(ph, 'tempo.json'), os.path.join('video', 'etapa1', 'cena_a', 'tempo.json')):
+            if os.path.exists(arq): _RELOGIO = json.load(open(arq)); break
+        else:
+            import urllib.request
+            _RELOGIO = json.loads(urllib.request.urlopen('https://raw.githubusercontent.com/Felipe9272727/B-ias-magras-/etapa1/video/etapa1/cena_a/tempo.json', timeout=60).read())
+    return _RELOGIO
+
+
+_RELOGIO = None
+
+
 def acaso(i, j, semente=0):
     """número de 0 a 1 que só depende dos inteiros (i, j, semente)"""
     h = (np.asarray(i, np.int64) * 374761393 + np.asarray(j, np.int64) * 668265263 + int(semente) * 1442695041) & 0xFFFFFFFF
@@ -221,22 +237,28 @@ def _pisado(x, y, t):
 _mapa = None
 
 
+def usa_mapa(d):
+    """guarda o mapa do que a areia simulada mudou: {caixa, t0, mapa_cel, mapa_qps, patas, muda, marca}, de um arquivo de buraco.py"""
+    global _mapa
+    _mapa = dict(marca=str(d['marca']), caixa=np.array(d['caixa'], float), t0=float(d['t0']), cel=float(d['mapa_cel']), qps=float(d['mapa_qps']), patas=bool(d['patas']), muda=np.cumsum(d['muda'], 0, dtype=np.int32) * 2e-5)
+
+
 def _reacao():
-    """mapa do que a areia simulada mudou (reacao_altura.npz, feito por buraco.py). CHAO_SEM_REACAO=1 deixa de fora"""
+    """o mapa em uso; sem nenhum dado, vale reacao_altura.npz desta pasta. CHAO_SEM_REACAO=1 deixa de fora"""
     global _mapa
     if _mapa is None:
         arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reacao_altura.npz'); _mapa = {}
-        if os.path.exists(arq) and not os.environ.get('CHAO_SEM_REACAO'): d = np.load(arq); _mapa = {k: d[k] for k in d.files}; _mapa['muda'] = np.cumsum(_mapa['muda'], 0, dtype=np.int32) * 2e-5
+        if os.path.exists(arq) and not os.environ.get('CHAO_SEM_REACAO'): usa_mapa(np.load(arq))
     return _mapa
 
 
 def _reagiu(x, y, t):
     """quanto as puxadas, a trouxa e as patas perto do buraco já mudaram a altura no instante t"""
     z = np.zeros_like(x); r = _reacao()
-    if not r or t <= float(r['t0']): return z
-    M, c, cel = r['muda'], r['caixa'], float(r['cel']); u, v = (x - c[0]) / cel - .5, (y - c[1]) / cel - .5; m = np.flatnonzero((u > 0) & (v > 0) & (u < M.shape[2] - 1) & (v < M.shape[1] - 1))
+    if not r or t <= r['t0']: return z
+    M, c, cel = r['muda'], r['caixa'], r['cel']; u, v = (x - c[0]) / cel - .5, (y - c[1]) / cel - .5; m = np.flatnonzero((u > 0) & (v > 0) & (u < M.shape[2] - 1) & (v < M.shape[1] - 1))
     if not len(m): return z
-    f = min((t - float(r['t0'])) * float(r['qps']), len(M) - 1.); q = min(int(f), len(M) - 2); H = M[q] + (M[q + 1] - M[q]) * (f - q); u, v = u[m], v[m]; i, j = u.astype(int), v.astype(int); a, b = u - i, v - j
+    f = min((t - r['t0']) * r['qps'], len(M) - 1.); q = min(int(f), len(M) - 2); H = M[q] + (M[q + 1] - M[q]) * (f - q); u, v = u[m], v[m]; i, j = u.astype(int), v.astype(int); a, b = u - i, v - j
     z[m] = (H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b; return z
 
 

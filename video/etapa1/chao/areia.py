@@ -8,6 +8,7 @@ from nos import Nos, material, fecha, malha, atributo, objeto
 COR = {'basalto': ((.017, .017, .020), (.066, .063, .067)), 'cinza': ((.092, .089, .090), (.225, .216, .210)), 'claro': ((.42, .380, .325), (.74, .700, .630)),
        'ferrugem': ((.110, .056, .038), (.440, .270, .180)), 'oliva': ((.070, .078, .036), (.190, .200, .100)), 'vidro': ((.64, .610, .55), (.88, .860, .81))}
 PO = .11                         # quanto de pó claro cobre o alto de cada grão
+RASTRO = .5                      # o grão risca metade do que riscaria com o obturador da cena: riscado demais, vira pelo
 FRESTA = .62                     # a malha é pintada mais escura que o grão: desconta a sombra que um grão faz no outro (medido em prova_cor.py)
 TINTA = {'basalto': (.50, .9), 'cinza': (.58, .6), 'claro': (.42, .5), 'ferrugem': (.74, .4), 'oliva': (.22, .7), 'vidro': (.09, .8)}      # aspereza, brilho
 
@@ -32,7 +33,7 @@ def tinta_grao(mineral):
     cima = n('ShaderNodeSeparateXYZ', n.no('ShaderNodeNewGeometry').outputs['Normal'], de='Z')
     po = n.vezes(n.faixa(cima, .25, .95, 0, PO), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
     if mineral != 'vidro': cor = n.mistura(po, cor, (.215, .206, .196))
-    cor = n.mistura(molhado, cor, n.mistura(1., cor, (.50, .47, .44), 'MULTIPLY'))
+    cor = n.mistura(molhado, cor, n.mistura(1., cor, (.70, .68, .66), 'MULTIPLY'))
     p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': brilho})
     if mineral != 'vidro': n.liga(n.relevo(n.soma(salpico, n.vezes(fino, .5)), .000045, .9), p.inputs['Normal'])
     if mineral == 'vidro': p.inputs['Transmission Weight'].default_value = .72; p.inputs['IOR'].default_value = 1.54
@@ -64,7 +65,7 @@ def tinta_areia():
     graudo = n.vezes(n.conta('GREATER_THAN', s2.outputs[1], .93), n.conta('LESS_THAN', d2, .40))
     cor = n.mistura(graudo, c1, c2)
     cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, FRESTA - .22, FRESTA + .22, False)] * 3), 'MULTIPLY')
-    cor = n.mistura(umido, cor, n.mistura(1., cor, (.46, .43, .40), 'MULTIPLY'))
+    cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     nrm = n.relevo(grao, .00030, .9)
     difuso = n('ShaderNodeBsdfDiffuse', cor, 1., nrm)
@@ -186,7 +187,7 @@ class Areia:
         pingo = vivo.pingos(self.passos, t)
         if pingo: P.append(pingo)
         if self.reacao: P += self.reacao.graos(t)
-        if P: planta('graos_vivos', graos.junta([{k: p[k] for k, _ in ATRIBUTOS} | {'pos': p['pos']} for p in P]), self.viva); self.viva.nodes['T'].outputs[0].default_value = cena.frame_current_final / (cena.render.fps / cena.render.fps_base)
+        if P: planta('graos_vivos', graos.junta([{k: p[k] for k, _ in ATRIBUTOS} | {'pos': p['pos'], 'vel': RASTRO * p['vel']} for p in P]), self.viva); self.viva.nodes['T'].outputs[0].default_value = cena.frame_current_final / (cena.render.fps / cena.render.fps_base)
         if self.provisao and not self.provisao.animation_data:
             import puxa
             from mathutils import Matrix

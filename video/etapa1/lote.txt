@@ -1,6 +1,11 @@
 # nome script argumentos
-buraco chao/buraco.sh 19 .56 6f4b28b
-grosso chao/buraco_teste.sh 19 .75
-cor chao/prova_cor.py
-trouxa chao/foto.py lente=trouxa nome=trouxa amostras=48 bloco=0 t=12.2 res=1280x720
-pisa chao/filme.py caso=pisa lente=pisa de=136 ate=160 passo=3 coisas=0
+t3a chao/buraco.sh 14.9 .75 t3a
+todas chao/buraco_teste.sh 19.2 .75 todas
+p1 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=1/7 reacao=t3a espera=1500 nome=q
+p2 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=2/7 reacao=t3a espera=1500 nome=q
+p3 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=3/7 reacao=t3a espera=1500 nome=q
+p4 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=4/7 reacao=t3a espera=1500 nome=q
+p5 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=5/7 reacao=t3a espera=1500 nome=q
+p6 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=6/7 reacao=t3a espera=1500 nome=q
+p7 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=7/7 reacao=t3a espera=1500 nome=q
+trouxa chao/foto.py lente=trouxa nome=trouxa amostras=48 bloco=0 t=11.5 res=1280x720

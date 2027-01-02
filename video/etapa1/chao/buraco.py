@@ -1,5 +1,5 @@
 """Simula a areia em volta do buraco na cena A, até 19 s, e guarda num arquivo que o render só lê.
-Roda com o python comum (numpy + gcc). Uso: buraco.py <pasta de saída> [tempo final] [grão médio em mm] [arquivo do andar]
+Roda com o python comum (numpy + gcc). Uso: buraco.py <pasta de saída> [tempo final] [grão médio em mm] [nome do ensaio] [arquivo do andar]
 Com o arquivo do andar, as oito patas de verdade também mexem a areia, desde que a primeira chega perto do buraco."""
 import hashlib, os, sys, time
 import numpy as np
@@ -7,10 +7,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chao, rola, puxa
 from chao import suave
 
-saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = 11.4, 60, .45
-CAIXA = [-.098, -.072, -.034, .088, .078, .032]; BORDA = .006; andar = np.load(sys.argv[4]) if len(sys.argv) > 4 else None
+saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = puxa.MARCOS['trouxa_encosta'] - .5, 60, .45; nome = sys.argv[4] if len(sys.argv) > 4 else 'teste'
+CAIXA = [-.098, -.072, -.034, .088, .078, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
 if andar is not None:
-    puxa.pernas(andar); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
+    puxa.usa_andar(andar); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
     for _ in range(3):                      # a beira da caixa não pode cortar uma pegada ao meio: quem está a menos de 11 mm dela entra
         for x, y in pousos:
             if CAIXA[0] - .011 < x < CAIXA[3] + .011 and CAIXA[1] - .011 < y < CAIXA[4] + .011: CAIXA[0], CAIXA[3], CAIXA[1], CAIXA[4] = min(CAIXA[0], x - .011), max(CAIXA[3], x + .011), min(CAIXA[1], y - .011), max(CAIXA[4], y + .011)
@@ -52,19 +52,23 @@ novo = np.cumsum(visto) - 1; quadro, quem, onde = [], [], []
 for q, i, p in ev:
     k = visto[i]; quadro.append(int(k.sum())); quem.append(novo[i[k]].astype(np.int32)); onde.append(p[k])
 quem, onde = np.concatenate(quem), np.concatenate(onde); base = np.array(CAIXA[:3]); passo = 2e-6                      # 2 micrômetros por unidade
-marca = hashlib.md5(repr((chao.PUXADAS, chao.APERTO, CAIXA, T0, meio, andar is not None)).encode()).hexdigest()[:8]
-np.savez_compressed(f'{saida}/chao_reacao_v2.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo)
-H = np.array(H); D = (H - H[:1])[:, :ny // 2 * 2, :nx // 2 * 2]; D = D.reshape(len(D), ny // 2, 2, nx // 2, 2).mean((2, 4)); D = np.round(np.where(np.abs(D) < 6e-5, 0, D) / 2e-5).astype(np.int16)          # só o que mudou, em casas de 2 mm e degraus de 0,02 mm
-np.savez_compressed(f'{saida}/reacao_altura.npz', marca=marca, caixa=np.array(CAIXA), cel=2 * CEL, t0=T0, qps=QPS / 4, patas=andar is not None, muda=np.diff(D, axis=0, prepend=0 * D[:1]).astype(np.int16))
+marca = hashlib.md5(repr((puxa.puxadas(), puxa.APERTO, puxa.CEDE, chao.MONTES, CAIXA, T0, meio, andar is not None)).encode()).hexdigest()[:8]
+H = np.array(H); D = (H - H[:1])[:, :ny // 2 * 2, :nx // 2 * 2]; D = D.reshape(len(D), ny // 2, 2, nx // 2, 2).mean((2, 4)); D = np.round(np.where(np.abs(D) < 6e-5, 0, D) / 2e-5).astype(np.int16); muda = np.diff(D, axis=0, prepend=0 * D[:1]).astype(np.int16)          # só o que mudou, em casas de 2 mm e degraus de 0,02 mm
+np.savez_compressed(f'{saida}/chao_reacao_{nome}.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
+np.savez_compressed(f'{saida}/reacao_altura.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
 print('GUARDOU', int(visto.sum()), 'de', len(P), 'grãos;', len(quem), 'mudanças;', int(mexeu.sum()), 'mexeram;', [f'{f} {os.path.getsize(saida + "/" + f) / 1e6:.1f} MB' for f in sorted(os.listdir(saida)) if f.endswith('npz')], round(time.time() - t, 1), 's', flush=True)
 
 # folha: vista de cima e de perfil, sem Blender
 from PIL import Image, ImageDraw
 def cima(H, L=(-.80, -.45, .40)):
     gy, gx = np.gradient(H, CEL); L = np.array(L) / np.linalg.norm(L); q = 1 / np.sqrt(1 + gx ** 2 + gy ** 2); return np.clip((-gx * L[0] - gy * L[1] + L[2]) * q, 0, 1)
-quando = [11.4, 12.1, 14.95, 15.2, 15.5, 15.8, 16.1, 16.45, 16.8, 17.2, 17.8, 18.9]; F = Image.new('L', (4 * 470, 3 * 480), 20); D = ImageDraw.Draw(F)
+M = puxa.MARCOS; p1 = M['puxadas'][0]; cheio = fim > 16
+quando = [T0, 10.95, 13.25, 13.55, 13.85, 14.1, *[q[2] for q in M['puxadas'][1:]], *[q[2] for q in M['alisa']], M['pata_assenta'][1] - .15, fim] if cheio else [T0, 10.95, 13.1, 13.25, 13.4, 13.55, 13.7, 13.85, 13.95, 14.1, 14.35, fim]
+F = Image.new('L', (4 * 470, 3 * 480), 20); D = ImageDraw.Draw(F)
 for k, s in enumerate(quando):
     i = min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1); im = Image.fromarray((cima(H[i])[::-1] ** .7 * 255).astype('uint8')).resize((460, 371), Image.BICUBIC); F.paste(im, ((k % 4) * 470 + 5, (k // 4) * 480 + 5)); j = int((0 - CAIXA[1]) / CEL); c = H[i][j]; x0, y0 = (k % 4) * 470 + 5, (k // 4) * 480 + 425
     D.line([(x0 + 460 * a / nx, y0 - c[a] * 2000) for a in range(nx)], fill=255); D.line([(x0, y0), (x0 + 460, y0)], fill=90); D.text((x0 + 4, y0 + 30), f'{s:.2f} s   corte em y=0', fill=255)
 F.save(f'{saida}/buraco.jpg', quality=90); z = H[-1]; X, Y = np.meshgrid(CAIXA[0] + (np.arange(nx) + .5) * CEL, CAIXA[1] + (np.arange(ny) + .5) * CEL); m = np.hypot(X, Y) < .065; print('FINAL em 6,5 cm: media', round(z[m].mean() * 1000, 2), 'desvio', round(z[m].std() * 1000, 2), 'min', round(z[m].min() * 1000, 1), 'max', round(z[m].max() * 1000, 1), 'mm; falta no buraco', round(float(-z[np.hypot(X, Y) < .032].sum() * CEL ** 2 * 1e6), 1), 'cm3')
-print('CENTRO no fim', np.round(z[int(.072 / CEL) - 8:int(.072 / CEL) + 9:4, int(.098 / CEL) - 12:int(.098 / CEL) + 13:6] * 1000, 1).tolist())
+X, Y = np.meshgrid(CAIXA[0] + (np.arange(nx) + .5) * CEL, CAIXA[1] + (np.arange(ny) + .5) * CEL); cova = np.hypot(X, Y) < .034; em = lambda s: H[min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1)][cova]; vazio = float(-em(T0).sum())
+for rotulo, s in [('antes', p1[1])] + [(q[0] + ' puxa', q[2] + .1) for q in M['puxadas']] + [(q[0] + ' alisa', q[2] + .1) for q in M['alisa']] + [('pata', M['pata_assenta'][1] + .1)]:
+    if s <= fim: print('VOLUME depois de', rotulo, round(s, 2), 's: entrou', round(float((em(s) - em(T0)).sum()), 1), 'cm3 de', round(vazio, 1), '; centro', round(float(np.median(em(s)[np.hypot(X, Y)[cova] < .008])) * 1000, 1), 'mm', flush=True)

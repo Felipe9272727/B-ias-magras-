@@ -1,5 +1,6 @@
 """Quadros seguidos da areia reagindo, com ferramentas cinza no lugar do bicho.
-Uso: filme.py -- caso=pisa|cobre lente=media de=450 ate=480 passo=1 res=960x540 amostras=24      (quadros a 30 por segundo)"""
+Uso: filme.py -- caso=pisa|cobre lente=P4 de=12.5 ate=14.6 passo=1 parte=1/7 res=1280x720 amostras=24 reacao=t3a espera=1200
+de e ate em segundos do relógio da cena; 30 quadros por segundo; `parte` divide os quadros entre máquinas"""
 import bpy, math, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,23 @@ def haste(nome, r0, r1, comp, mat):
     V = np.array([(r * math.cos(t), r * math.sin(t), z) for r, z in aneis for t in a]); i = np.arange(len(V)).reshape(len(aneis), 24); j = np.roll(i, -1, 1); F = np.stack([i[:-1], j[:-1], j[1:], i[1:]], -1).reshape(-1, 4); return objeto(nome, malha(nome, V, F, [mat]))
 
 
+def pinca(nome, mat):
+    """a pinça fechada e deitada de lado, do tamanho que a simulação usa: X = dos dedos para a palma, Z = da beira de baixo para o alto, origem na beira"""
+    n, m = 26, 28; s = np.linspace(-1, 1, n); a = 2 * np.pi * np.arange(m) / m; V = []
+    for k in s:
+        u = .5 * (k + 1); r = .0016 + .0040 * u ** .8; alto = .0070 + .0165 * np.sin(np.pi * np.clip(.16 + .62 * u, 0, 1)); fim = np.sqrt(np.clip(1 - np.clip((abs(k) - .86) / .14, 0, 1) ** 2, 0, 1)); y = r * np.cos(a) * fim; z = (.5 * alto + (.5 * alto) * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .75 * (.35 + .65 * fim)); V.append(np.stack([np.full(m, k * 1.10), y, z], 1))
+    V = np.concatenate(V); i = np.arange(n * m).reshape(n, m); j = np.roll(i, -1, 1); F = np.stack([i[:-1], j[:-1], j[1:], i[1:]], -1).reshape(-1, 4); return objeto(nome, malha(nome, V, F, [mat]))
+
+
+def poe_pinca(o, g, quadro):
+    """a mesma posição das formas da simulação (puxa.pa)"""
+    if g is None: M = Matrix.Translation((0, .1, .5))
+    else:
+        d = np.array([*g['rumo'], 0.]); l = np.array([-d[1], d[0], 0]); l = l if l[1] > 0 else -l; i = math.radians(g['inclina']); sobe = np.array([0, 0, math.cos(i)]) - d * math.sin(i); y = np.cross(sobe, l); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = l * puxa.MEIA[g['modo']], y, sobe, g['ponta']; M = Matrix(M.tolist())
+    o.matrix_world = M; o.rotation_mode = 'QUATERNION'
+    for c in ('location', 'rotation_quaternion', 'scale'): o.keyframe_insert(c, frame=quadro)
+
+
 def aponta(o, p, d, quadro):
     d = Vector(d).normalized(); o.matrix_world = Matrix.Translation(p) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4(); o.rotation_mode = 'QUATERNION'
     for c in ('location', 'rotation_quaternion'): o.keyframe_insert(c, frame=quadro)
@@ -55,9 +73,12 @@ def liso(o):
 
 
 if __name__ == '__main__':
-    A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); caso, lente, de, ate, passo = A.get('caso', 'cobre'), A.get('lente', 'media'), int(A.get('de', 455)), int(A.get('ate', 560)), int(A.get('passo', 1)); W, H = (int(v) for v in A.get('res', '960x540').split('x'))
+    A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); caso, lente = A.get('caso', 'cobre'), A.get('lente', 'P4'); W, H = (int(v) for v in A.get('res', '1280x720').split('x'))
+    de, ate = (int(round(float(A.get(k, v)) * QPS)) for k, v in (('de', 12.5), ('ate', 14.6))); todos = list(range(de, ate + 1, int(A.get('passo', 1)))); k, n = (int(v) for v in A.get('parte', '1/1').split('/')); quadros = todos[(k - 1) * len(todos) // n:k * len(todos) // n]; de, ate = quadros[0], quadros[-1]
+    for c, v in (('reacao', 'CHAO_REACAO'), ('espera', 'CHAO_ESPERA')):
+        if c in A: os.environ[v] = A[c]
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
-    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4); mat = cinza(); quadros = range(de, ate + 1, passo)
+    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4); mat = cinza()
     if caso == 'pisa':
         os.environ['CHAO_SEM_REACAO'] = '1'; contatos, trilha = passeio(); chao.pisadas(contatos)
         for (lado, k), lista in trilha.items():
@@ -65,14 +86,17 @@ if __name__ == '__main__':
             for q in range(de - 2, ate + 3): p = ponta(lista, q / QPS); aponta(o, p, (.25 * lado, .10 * (k - 1.5), 1), q)
             liso(o)
     else:
+        for quem in ('pinca_D', 'pinca_E'):
+            o = pinca(quem, mat)
+            for q in range(de - 2, ate + 3): poe_pinca(o, puxa.gesto(quem, q / QPS), q)
+            liso(o)
         tab = {q: puxa.capsulas(q / QPS) for q in range(de - 2, ate + 3)}
-        for k in range(puxa.N):
+        for k in range(2 * puxa.N_PA, puxa.N):
             r = next((K[k] for K in tab.values() if K[k, 6] > 0), None)
             if r is None: continue
-            o = haste(f'ferramenta_{k}', r[6], r[7], float(np.linalg.norm(r[3:6] - r[:3])) + r[6], mat)
-            for q, K in tab.items():
-                c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
+            o = haste(f'pata_{k}', r[6], r[7], float(np.linalg.norm(r[3:6] - r[:3])) + r[6], mat)
+            for q, K in tab.items(): c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
             liso(o)
     cena.frame_set(de); chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
     for q in quadros:
-        t0 = time.time(); cena.frame_set(q); chao.atualiza(q / QPS); t1 = time.time(); cena.render.filepath = f"{os.environ['SAIDA']}/{A.get('nome', caso)}_{q:04d}.jpg"; bpy.ops.render.render(write_still=True); print('QUADRO', q, 'atualiza', round(t1 - t0, 1), 's, render', round(time.time() - t1, 1), 's', flush=True)
+        t0 = time.time(); cena.frame_set(q); chao.atualiza(q / QPS); t1 = time.time(); cena.render.filepath = f"{os.environ['SAIDA']}/{A.get('nome', caso)}_{q:04d}.jpg"; bpy.ops.render.render(write_still=True); print('QUADRO', q, round(q / QPS, 2), 's, atualiza', round(t1 - t0, 1), 's, render', round(time.time() - t1, 1), 's', flush=True)
