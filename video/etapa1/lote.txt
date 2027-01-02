@@ -1,3 +1,4 @@
-x1_mundo_cima_b-001 praia/abertura.sh x1_mundo_cima_b 1/1 1-50 amostras=16
-x1_mundo_cima_b-051 praia/abertura.sh x1_mundo_cima_b 1/1 51-100 amostras=16
-x1_mundo_cima_b-101 praia/abertura.sh x1_mundo_cima_b 1/1 101-150 amostras=16
+m_junco-001 praia/abertura.sh m_junco 1/1 1-42 amostras=16
+m_junco-043 praia/abertura.sh m_junco 1/1 43-84 amostras=16
+m_junco-085 praia/abertura.sh m_junco 1/1 85-126 amostras=16
+m_junco-127 praia/abertura.sh m_junco 1/1 127-168 amostras=16
