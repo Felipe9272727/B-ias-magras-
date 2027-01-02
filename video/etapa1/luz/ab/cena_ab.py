@@ -56,6 +56,15 @@ def rebate(cena, k=1.):
     from mathutils import Vector; o.location = (x, y, L.ORIG['z'] + .030); o.rotation_euler = Vector((-float(m[0]), -float(m[1]), .30)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; o.visible_glossy = False; print('REBATE', round(l.energy, 5), 'W', flush=True)
 
 
+def cartao(cena, em, k=1.):
+    """o claro do céu e da areia que cai no lado da sombra: um cartão grande fora do quadro, do lado de cá e oposto ao sol. Ninguém o vê nem no reflexo"""
+    from mathutils import Vector; sol = max((o.data.energy for o in cena.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), default=3.); l = bpy.data.lights.new('cartao', 'AREA'); l.shape = 'SQUARE'; l.size = .9; l.energy = .30 * sol * k; l.color = (.93, .97, 1.); o = bpy.data.objects.new('cartao', l); cena.collection.objects.link(o); x, y = L.mundo(*em); a, b = L.mundo(em[0] + .55, em[1] - .70); z = L.ORIG['z']
+    o.location = (a, b, z + .55); o.rotation_euler = Vector((x - a, y - b, -.50)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = o.visible_glossy = False; print('CARTAO', round(l.energy, 3), 'W; sol', round(sol, 2), flush=True)
+
+
+CARTAO = dict(k3_pedra_larga=(-.20, .08), k3_pedra_chegam=(-.20, .05), k3_pedra_costas=(-.20, .05), k3_concha_perto=(-.20, .03), k3_toca_doente=(.55, .85), k3_pedra_toca=(-.10, .10), k3_pedra_toca_b=(-.10, .10), k3_ensina_baixo=(L.CIMA[0] + .05, L.CIMA[1]))
+
+
 def monta(cena, op):
     L.ORIG['k3'] or L.usa(); import chao, praia, cena_a, taru; chao._Perto.__init__.__defaults__ = (.02, 16.)          # a busca do CHÃO só olhava 1,2 m em volta da cova; estes lugares ficam a 6 e a 13 m dela
     T['op'] = op; r = dict(nevoa=[]); N = len(P.bichos(PLANO))
@@ -77,12 +86,13 @@ def monta(cena, op):
             if math.hypot(a - .1, b - .3) < 2.3 or (-2.2 < b < 0 and abs(a) < 1.2) or math.hypot(a - L.CIMA[0], b - L.CIMA[1]) < 1.1 or math.hypot(*L.local(o.matrix_world.translation.x, o.matrix_world.translation.y, 'k0')) < 1.0: bpy.data.objects.remove(o); fora += 1
     print('TIREI', fora, 'coisas do lugar', flush=True)
     if PLANO.startswith('k3') and 'ensina' not in PLANO:
-        x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .085)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); v = assenta(v, cx - x, cy - y); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
+        x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .125)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); v = assenta(v, cx - x, cy - y); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
     if PLANO.startswith('k0'):                                      # a pedra que esconde a câmera no plano rente ao chão: fica fora do quadro na vista de cima
         me = p.peca['lava'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('lava', .070)); x, y = L.mundo(.215, -.60, 'k0'); p.coisa('pedra_k0', me, x, y, .52, 2.1, (.15, -.1), .012)
     if PLANO in P.CONCHA_NA_PEDRA or any('concha' in b for b in P.bichos(PLANO)):
         import concha; o = concha.faz(cena, 1. if PLANO in ('k3_concha_perto', 'k3_pedra_toca_b') else .15); PLANO in P.CONCHA_NA_PEDRA and setattr(o, 'matrix_world', praia.Matrix(P.concha_na_pedra(L).tolist()))
     if PLANO in ('k3_pedra_de_dentro', 'k3_toca_doente'): rebate(cena, 8. if PLANO == 'k3_pedra_de_dentro' else 2.)
+    if PLANO in CARTAO: cartao(cena, CARTAO[PLANO])
     if PLANO in COM_VENTO: import cameras_ab; vento(cena, cameras_ab.DUR)
     return r
 
