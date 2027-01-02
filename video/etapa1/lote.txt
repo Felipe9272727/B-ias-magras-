@@ -1,2 +1,5 @@
 # nome script argumentos
-n4 luz/corpo_real.sh n4 1 cena=luz/cena_a.py mov=cenaA.npz quadros=450 res=1920x1080 amostras=32 guarda=1
+p2 luz/corpo_real.sh p2 1 cena=luz/cena_a.py mov=cenaA.npz quadros=192,250 res=1920x1080 amostras=32 guarda=1
+p3 luz/corpo_real.sh p3 1 cena=luz/cena_a.py mov=cenaA.npz quadros=319,350 res=1920x1080 amostras=32 guarda=1
+p4 luz/corpo_real.sh p4 1 cena=luz/cena_a.py mov=cenaA.npz quadros=450,590 res=1920x1080 amostras=32 guarda=1
+p1 luz/corpo_real.sh p1 1 cena=luz/cena_a.py mov=cenaA.npz quadros=40,100 res=1920x1080 amostras=32 guarda=1
