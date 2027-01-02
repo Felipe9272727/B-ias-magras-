@@ -1,2 +1,0 @@
-# placa_seco.sh: ensaio do placa.py inteiro no GitHub, sem placa e com quadro pequeno, para a sessão do Colab não cair por erro de script
-export CASA=$HOME/casa GPU=0 COMMIT=$(git rev-parse HEAD); mkdir -p $CASA; unset PH; S=$SAIDA; env -u SAIDA -u BLENDER -u GH_TOKEN -u GITHUB_TOKEN python3 "$(dirname "$0")/placa.py" custo 2>&1 | tee $S/seco.txt; cp $CASA/luz_custo_P3.zip $S/; for p in P3 P4 P1 P2; do cp $CASA/saida/custo_$p/q*.jpg $S/ 2>/dev/null; done; grep -q "PREVISÃO em" $S/seco.txt
