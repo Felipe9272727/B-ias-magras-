@@ -3,7 +3,7 @@
 uso: folhas.py <nome> <receita>... [<nome> <receita>...]
   nome    = primeira coluna de fontes.txt
   receita = rotulo/inicio-fim/passo/COLxLIN[/recorte[/largura da casa]]   (tempos em segundos)
-  recorte = x,y,l,a em pixels do video | auto:K:l:a (os K lugares que mais se mexem) | - (quadro inteiro)
+  recorte = x,y,l,a em pixels do video, ou em fracao do quadro se todos forem ate 1 | auto:K:l:a (os K lugares que mais se mexem) | - (quadro inteiro)
 """
 import json
 import os
@@ -119,7 +119,8 @@ def main():
             _, K, cw, ch = corte.split(':')
             L = ativos(p, ini, fim, tam, int(K), int(cw), int(ch))
         else:
-            L = [tuple(map(int, corte.split(',')))]
+            r = [float(v) for v in corte.split(',')]
+            L = [tuple(int(v * (tam[i % 2] if max(r) <= 1 else 1)) // 2 * 2 for i, v in enumerate(r))]
         for z, r in enumerate(L):
             q = le(p, fps, ini, fim, float(c[2]), r, larg)
             arq = f'{SAIDA}/{nome}_{c[0]}' + (f'_{z + 1}' if len(L) > 1 else '')
