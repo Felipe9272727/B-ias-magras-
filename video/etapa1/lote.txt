@@ -1,5 +1,5 @@
 # nome script argumentos      (ramo etapa1-rapido-pixels, pista de 1 maquina)
-itp2 rapido_pixels/prova.sh itp2 p2 53290874375:p2a,53290874375:p2b,53290874375:p2c interpola GUARDA=41 QMAX=41 QLUPA=136,140,146
+itp2 rapido_pixels/prova.sh itp2 p2 53290874375:p2a,53290874375:p2b,53290874375:p2c,53297712132:cont interpola+fundo+limiar CADA=4_8 GUARDA=41 QMAX=41 QLUPA=136,140,146
 p2n rapido_pixels/rende.sh n28 corpo=taru_pronto_v1.blend quadros=135-139 janela=1044,408,768,432 amostras=28 outras=n16:1080:16,p810:810:64,sB:1080:64:s7@135
 cmp rapido_pixels/prova.sh cmp p2 53290874375:p2b,aqui:p2n,53297712132:am amplia810+acumula+compara PASTAS=sB,n28,n16,ac_n16,ac_n28,p810_lanczos,p810_span,p720_lanczos,p720_span,p720_esrgan,p540_lanczos,p540_span QLUPA=136,138 RAIO=3
 p4b rapido_pixels/rende.sh p4 corpo=taru_pronto_v1.blend quadros=416-427 janela=636,444,576,324 guia=1
