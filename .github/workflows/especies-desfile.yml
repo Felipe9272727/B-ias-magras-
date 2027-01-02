@@ -1,0 +1,44 @@
+name: Especies desfile
+on:
+  push:
+    branches: ["especies-desfile*"]
+jobs:
+  modelo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        x:
+          - {n: nosso, u: "000-128/450236e46fbc43fcb25815e028cdcbac"}
+          - {n: convexus, u: "000-138/18274b2d31cb4c58aba07c5f9c6fa950"}
+          - {n: fantasma_escuro, u: "000-064/c33f72a27536486d98408a25e9403fa3"}
+          - {n: fantasma_claro, u: "000-149/bf68a281970e461584f1352d67316197"}
+          - {n: liso_claro, u: "000-083/cf0f9e7c50ce454a83d4f88cd36d5514"}
+          - {n: pinca_vermelha, u: "000-138/f2c86b2c05ec4979b97599d0c9b849d1"}
+          - {n: chama_mare_lvov, u: "000-063/280863886fee409ab3c8168f07caa89f"}
+          - {n: rochedo_blenderkit, u: ""}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/esp_desfile.py"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 python3-pil > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - run: |
+          mkdir -p saida m; c=0
+          if [ -n "${{ matrix.x.u }}" ]; then A=m/x.glb; curl -fsSL --retry 3 -o $A https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/${{ matrix.x.u }}.glb
+          else A=m/x.blend; U=$(curl -fsSL "https://www.blenderkit.com/api/v1/downloads/327ff6a4-5c97-40d5-917d-27b61a90c020/?scene_uuid=$(python3 -c 'import uuid;print(uuid.uuid4())')" | python3 -c "import json,sys; print(json.load(sys.stdin)['filePath'])"); curl -fsSL --retry 3 -o $A "$U"; fi
+          ls -la m; ~/blender/blender -b --disable-autoexec --python-exit-code 7 -P video/scripts/esp_desfile.py -- $PWD/$A $PWD/saida ${{ matrix.x.n }} > log.txt 2>&1 || c=$?
+          grep "^MALHA\|^IMAGEM\|^OSSOS\|^ACOES\|^CAIXA\|^MATERIAL\|Error\|Traceback" log.txt | tee saida/${{ matrix.x.n }}.txt
+          cd saida; python3 - <<'P'
+          import glob
+          from PIL import Image
+          L = sorted(glob.glob('*_[1-8]_*.jpg')); S = Image.new('RGB', (480 * 4, 360 * 2))
+          for i, p in enumerate(L): S.paste(Image.open(p).resize((480, 360)), (480 * (i % 4), 360 * (i // 4)))
+          S.save('folha_${{ matrix.x.n }}.jpg', quality=85)
+          P
+          exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "d-${{ matrix.x.n }}", path: saida, retention-days: 30}
