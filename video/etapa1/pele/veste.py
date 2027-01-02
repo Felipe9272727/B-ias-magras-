@@ -18,5 +18,6 @@ for w in pesos:
     bpy.context.view_layer.update(); P = {n: o for n, o in OB.items() if not o.hide_render}
     pele.prepara(P, None, pele.pontas_do_esqueleto(esq), cima=B.gira((0, .45, .89)), palma=B.PALMA, juntas=pele.juntas_do_esqueleto(esq))
     fora = pele.krav_casca(P, 0, areia=0., cerda=None, grao_solto=False); print('PESO', w, 'pronto em', round(time.time() - t, 1), 's', sum(len(o.data.polygons) for o in P.values()), 'faces', flush=True)
+if os.environ.get('FOTO', '1') == '1': t = time.time(); pele.assa(P); print('ASSADO em', round(time.time() - t, 1), 's', flush=True)
 for m in bpy.data.meshes: m.use_fake_user = True
 bpy.ops.wm.save_as_mainfile(filepath=sai, compress=True); print('SALVO', sai, os.path.getsize(sai) // 1024, 'KB')

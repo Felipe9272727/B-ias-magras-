@@ -1,4 +1,4 @@
 # nome script argumentos
-a1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend nao b3:vista=b3,res=1280x720 b2clara:vista=b2,clareza=1,res=1280x720 marca:vista=marca
-a2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend nao b2escura:vista=b2,res=1280x720 m25:vista=marca,larg=180,lente=50,f=11,res=1280x720 m25_clara:vista=marca,larg=180,lente=50,f=11,clareza=1,res=1280x720 costas:vista=costas,res=1280x720
-a3 pele/veste.sh corpo_krav_v2.blend corpo_esqueleto_v1.json pele_krav_teste.blend nao t_palma:vista=j.pinca_E_palma,larg=46,pose=carrega t_dactilo:vista=j.pata_E1_dactilo t_carpo:vista=j.pata_E2_carpo
+b1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend sobe b3:vista=b3,res=1280x720 b2clara:vista=b2,clareza=1,res=1280x720 b2clara_foto:vista=b2,clareza=1,res=1280x720,nivel=foto b2escura:vista=b2,res=1280x720 b2escura_foto:vista=b2,res=1280x720,nivel=foto
+b2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend nao marca:vista=marca m25:vista=marca,larg=180,lente=50,f=11,res=1280x720 m25_clara:vista=marca,larg=180,lente=50,f=11,clareza=1,res=1280x720 quarto:res=1280x720 quarto_foto:res=1280x720,nivel=foto molhado_foto:res=1280x720,nivel=foto,molhado=.7
+b3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v3.blend nao custo quarto,pinca,bando

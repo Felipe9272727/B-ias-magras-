@@ -6,7 +6,8 @@ if [ "$SOBE" = pronto ]; then gh release download etapa1-insumos -p "$O" -p "$J"
 gh release download etapa1-insumos -p "$E" -p "$J" -D $PH --clobber
 $BLENDER -b --python-exit-code 7 -P video/etapa1/pele/veste.py -- $PH/$E $PH/$J $PH/$O; fi
 if [ "$SOBE" = sobe ]; then gh release upload etapa1-insumos $PH/$O --clobber; fi
-if [ "$1" = fila ]; then shift; $BLENDER -b --python-exit-code 7 -P video/etapa1/pele/fila.py -- $PH/$O $PH/$J "$@"
+if [ "$1" = custo ]; then $BLENDER -b --python-exit-code 7 -P video/etapa1/pele/custo_v1.py -- $PH/$O $PH/$J $2
+elif [ "$1" = fila ]; then shift; $BLENDER -b --python-exit-code 7 -P video/etapa1/pele/fila.py -- $PH/$O $PH/$J "$@"
 elif [ $# != 0 ]; then $BLENDER -b --python-exit-code 7 -P video/etapa1/pele/prova_v1.py -- $PH/$O $PH/$J "$@"; fi
 python3 - <<'P'
 import glob, os
