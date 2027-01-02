@@ -45,13 +45,15 @@ for cid, so, ate in ESCOLHA:
             i0 = at(pq[0]['em']) - .55; u = at(pq[-1]['em']); SOBRE.append((i0, {'tipo': 'olho', 'deusa': pq[0]['deusa'], 'antes': pq[0].get('de', pq[0].get('estado')) == 'aberto', 'estados': [[round(at(o['em']) - i0, 2), o.get('para', o.get('estado')) == 'aberto'] for o in pq], 'fica': round(min(u + (1.5 if cid == '00' else 3.6), fim - .1) - i0, 2), **({'nome': 'A DEUSA'} if cid == '00' else {})}))
         for o in O:
             t, tp = at(o['em']), o['tipo']
-            if tp == 'frase':
-                k = int(o['em']); b = {'tipo': 'frase', 'deusa': I[k]['q'], 'antes': o['antes'], 'preso': True, 'rotulo': '', 'rotulo_virou': ''}; SOBRE.append((t - .1, {**b, 'dur': round(d[k] + .75, 2), 'exato': True}))
-                tv = at(o['vira_em']); volta = max([at(g['em']) for g in s['imgs'] if at(g['em']) < tv - 2.2] + [tv - 4.6]) + .25; some = min([at(g['em']) for g in s['imgs'] if at(g['em']) > tv + 2] + [fim])
-                SOBRE.append((volta, {**b, 'rotulo': 'A DEUSA ENSINOU' if cid == '00' else f"{NOME[I[k]['q']]} ENSINOU", 'virou': o['virou'], 'vira': round(tv - volta, 2), 'ini': 0, 'dur': round(some - .05 - volta, 2), 'exato': True}))
-                v = int(o['vira_em']); SILENCIO.append((t0[v] + d[v] + .1, t0[v + 1] + d[v + 1] - .1, 'tudo'))
+            if tp == 'frase':                                            # regra: a frase escrita nunca entra junto com a voz que a diz
+                k, v = int(o['em']), int(o['vira_em']); calou = t0[v] + d[v]                                                            # enquanto a deusa ensina: só voz, imagem e etiqueta
+                volta = max(at(g['em']) for g in s['imgs'] if at(g['em']) < t0[v] - 2.2) + .25; tv = calou + .1                     # volta inteira e quieta no plano em que o narrador conta; entorta depois que a voz se cala
+                outra = min([dita('chatgpt', 10) - .15 if cid == '00' else fim] + [fim - .1])
+                SOBRE.append((volta, {'tipo': 'frase', 'deusa': I[k]['q'], 'antes': o['antes'], 'virou': o['virou'], 'vira': round(tv - volta + .25, 3), 'vel': 1.9, 'mudo': True, 'preso': True, 'rotulo': 'A DEUSA ENSINOU' if cid == '00' else f"{NOME[I[k]['q']]} ENSINOU", 'rotulo_virou': '', 'dur': round(outra - volta, 2), 'exato': True}))
+                SILENCIO.append((calou + .1, t0[v + 1] + d[v + 1] - .1, 'tudo'))
             elif tp == 'dupla': n = dup.index(o); SOBRE.append((t, {'tipo': 'dupla', 'deusa': o['deusa'], 'vaga': n, 'dur': round(at(dup[-1]['em']) + 2.9 - t, 2), 'preso': True}))
             elif tp == 'preto': SOBRE.append((t, {'tipo': 'preto', 'seg': o['seg']}))
+            elif tp == 'nome' and cid == '03': pass                     # só nesta prévia: a placa do Taru acabou de aparecer
             elif tp == 'nome': SOBRE.append((t, {'tipo': 'nome', 'nome': o['nome'].capitalize(), 'bicho': o['bicho'], 'papel': 'o primeiro caranguejo' if cid == '02' else None, 'dur': 3.8 if cid == '02' else 3.4, 'preso': True}))
         if cid == '00' and s['nome'] == 'a frase': SOBRE.append((dita('chatgpt', 10) - .1, {'tipo': 'dupla', 'deusa': 'gpt', 'vaga': 1, 'fechado': True, 'dur': round(fim - dita('chatgpt', 10) - .25, 2), 'preso': True}))
         for o in O:
