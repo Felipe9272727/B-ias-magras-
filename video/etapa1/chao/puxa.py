@@ -23,7 +23,7 @@ _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_at
 # 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
 PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.05), dict(de=(.0980, .0120), ate=(-.0020, .0070), z=-.0030, curva=-.04, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.06)]
 ALISA = [dict(de=(-.0380, .0180), ate=(.0080, .0100), z=-.0004, curva=.05), dict(de=(-.0360, -.0160), ate=(.0100, -.0060), z=-.0004, curva=-.05), dict(de=(.0320, .0040), ate=(-.0200, .0000), z=-.0004, curva=.05)]          # atravessam o meio: é lá que fica a crista das puxadas
-ROLA = (13., -8.)  # graus: como entra e como sai do arrasto
+ROLA = (8., -5.)  # graus: como entra e como sai do arrasto
 GIRA_PA = 16.       # graus que a pinça vira em volta da vertical durante o arrasto
 FUNDO_NA_ENTRADA = .50          # a parte do fundo que já vale logo que ela crava
 SOBE = .0008        # quanto a pinça alivia no fim da alisada
@@ -32,7 +32,7 @@ MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
 CEDE = ()          # toques de ajuda na beira, que ninguém vê: nenhum. A areia só se mexe por onde a pinça passa
 
 
-SULCO = .5          # e quanto agarra a areia por onde a pinça arrasta: revirada, a beira do rastro desmancha sozinha
+SULCO = .35          # e quanto agarra a areia por onde a pinça arrasta: revirada, a beira do rastro desmancha sozinha
 SOLTO = .6          # quanto o grão do monte cavado agarra no vizinho (1 = igual à areia firme)
 
 

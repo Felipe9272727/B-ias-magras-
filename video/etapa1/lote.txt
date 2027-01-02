@@ -1,3 +1,4 @@
 # nome script argumentos
-mfim chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af "lados=300,1800 alto=330"
-mmeio chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af "quadro=770 lados=200,1720 alto=700"
+v6p chao/buraco.sh 19.0 .75 v6p
+p4n chao/filme.py caso=cobre lente=P4N lado=73 tempos=12.0,13.3,14.4,17.6 pincas=0 reacao=v6p espera=2700 nome=p4n res=1920x1080 amostras=24
+p4m chao/filme.py caso=cobre lente=P4N lado=73 tempos=10.6,12.0,13.3,14.4 pincas=1 reacao=v6p espera=2700 nome=p4m res=960x540 amostras=24
