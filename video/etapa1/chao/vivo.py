@@ -142,7 +142,7 @@ class Reacao:
 
 
 INSUMO = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/'
-ENSAIO = 'o5c'               # qual areia simulada vale; CHAO_REACAO=<nome> troca, CHAO_ESPERA=<segundos> aguarda o arquivo aparecer
+ENSAIO = 'o5d'               # qual areia simulada vale; CHAO_REACAO=<nome> troca, CHAO_ESPERA=<segundos> aguarda o arquivo aparecer
 _reacao = None
 
 
