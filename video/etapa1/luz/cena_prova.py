@@ -160,7 +160,7 @@ def monta(cena, op):
     bicho = op.get('bicho', 'boneco'); nomes = op.get('_pecas', ['corpo'])
     if bicho == 'boneco': faz_boneco(nomes)
     elif bicho == 'scan':
-        faz_boneco([n for n in nomes if n in ('provisao',)]); e = bpy.data.objects.new('corpo', None); cena.collection.objects.link(e); faz_scan(e)
+        faz_boneco([n for n in nomes if n in ('provisao',)]); e = bpy.data.objects.new('corpo', None); e.location = (0, .058, .050); cena.collection.objects.link(e); faz_scan(e)
     return dict(nevoa=['serra', 'mar'] if fundo else [])
 
 
