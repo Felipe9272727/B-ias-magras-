@@ -78,10 +78,10 @@ def tinta_areia():
     fecha(n, n('ShaderNodeMixShader', n.vezes(n.vezes(n.conta('GREATER_THAN', s1.outputs[0], .95), .35), n.conta('SUBTRACT', 1., perto)), difuso, faisca)); return m
 
 
-def passos(ate, fino, fino_ate, cresce):
-    """distâncias da grade a partir do centro: passo fixo até `fino_ate`, depois cada passo `cresce` vezes o anterior"""
+def passos(ate, fino, fino_ate, cresce, teto=.006):
+    """distâncias da grade a partir do centro: passo fixo até `fino_ate`, depois cada passo `cresce` vezes o anterior, até `teto`"""
     l = list(np.arange(0, fino_ate, fino)); d = fino
-    while l[-1] < ate: d *= cresce; l.append(l[-1] + d)
+    while l[-1] < ate: d = min(d * cresce, teto); l.append(l[-1] + d)
     return np.array(l)
 
 

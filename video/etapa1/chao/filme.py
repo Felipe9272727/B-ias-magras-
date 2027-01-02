@@ -55,7 +55,7 @@ def pinca(nome, mat):
 
 def poe_pinca(o, g, quadro):
     """a mesma posição das formas da simulação (puxa.pa)"""
-    if g is None: M = Matrix.Translation((0, .1, .5))
+    if g is None: M = Matrix.Translation((0, 0, -9.))
     else:
         d = np.array([*g['rumo'], 0.]); l = np.array([-d[1], d[0], 0]); l = l if l[1] > 0 else -l; i = math.radians(g['inclina']); sobe = np.array([0, 0, math.cos(i)]) - d * math.sin(i); y = np.cross(sobe, l); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = l * puxa.MEIA[g['modo']], y, sobe, g['ponta']; M = Matrix(M.tolist())
     o.matrix_world = M; o.rotation_mode = 'QUATERNION'

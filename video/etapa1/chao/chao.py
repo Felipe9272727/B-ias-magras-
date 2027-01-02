@@ -106,7 +106,7 @@ def _teste(x, y):
 FUNDO, BOCA = .0165, .029               # o buraco raso: 1,65 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((168., 62., .0480, .0170), (-10., 40., .0480, .0105))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura
+MONTES = ((184., 51., .0490, .0162), (-10., 40., .0480, .0098))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura
 CONCHA = (.092, -.058)                  # a concha quebrada mora sempre aqui
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio

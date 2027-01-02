@@ -122,13 +122,10 @@ def _fotos(o):
     return cor, rel
 
 
-def _media(im): w, h = im.size; p = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(p); p = p.reshape(-1, 4)[::61, :3]; p = p[p.sum(1) > .03]; p = np.where(p <= .04045, p / 12.92, ((p + .055) / 1.055) ** 2.4) if im.colorspace_settings.name == 'sRGB' else p; return float((p @ np.array([.2126, .7152, .0722])).mean())
-
-
-def tinta_lava(o, media=.062):
+def tinta_lava(o, k=.40):
     """a mesma lava e a mesma receita do bloco PRAIA: basalto quase sem cor, cinza escuro, com poro preto; areia só encostada no pé (atributo `pe`, metros acima do chão)"""
     foto, rel = _fotos(o); m, n = material('basalto_lava'); uv = n('ShaderNodeTexCoord', de='UV'); im = n.no('ShaderNodeTexImage', uv); im.image = foto; cinza = n('ShaderNodeRGBToBW', im.outputs[0]); tom = n.conta('FRACT', n.soma(n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='tom'), n('ShaderNodeObjectInfo', de='Random')))
-    onde = n('ShaderNodeTexCoord', de='Object'); k = media / _media(foto); cor = n.mistura(.35, n('ShaderNodeCombineColor', cinza, cinza, cinza), im.outputs[0]); g, fino = n.ruido(onde, 7., 5., .62), n.ruido(onde, 60., 4., .65)
+    onde = n('ShaderNodeTexCoord', de='Object'); cor = n.mistura(.35, n('ShaderNodeCombineColor', cinza, cinza, cinza), im.outputs[0]); g, fino = n.ruido(onde, 7., 5., .62), n.ruido(onde, 60., 4., .65)
     ganho = n.vezes(n.faixa(g, .3, .7, .62 * k, 1.34 * k, False), n.faixa(tom, 0, 1, .72, 1.25, False)); cor = n.mistura(1., cor, n('ShaderNodeCombineColor', ganho, n.vezes(ganho, .97), n.vezes(ganho, .96)), 'MULTIPLY')
     pe = n('ShaderNodeAttribute', de='Fac', attribute_name='pe'); mundo = n.no('ShaderNodeNewGeometry'); cima = n('ShaderNodeSeparateXYZ', mundo.outputs['Normal'], de='Z'); borda = n.ruido(mundo.outputs['Position'], 260., 4., .65)
     saia = n.vezes(n.faixa(n.conta('SUBTRACT', pe, n.vezes(borda, .012)), .0005, -.0055, 0, .9), n.faixa(cima, -.1, .5, .35, 1.)); cor = n.mistura(saia, cor, (.150, .138, .124)); cor = n.mistura(n.vezes(n.faixa(cima, .70, .98, 0, .16), n.faixa(borda, .50, .66)), cor, (.17, .153, .138))
@@ -161,6 +158,7 @@ def longe(P, lava, cena):
     for j, tam in enumerate((.20, .12, .31, .09, .16, .24, .11, .18, .08, .14)):
         u = acaso(np.array([j]), np.array([0]), 1310)[0]; px = -2.7 + .58 * j + .3 * u; nome = sorted(q for q in P if q.startswith('kelp'))
         if nome: solta(P[nome[j % len(nome)]], px, float(linha(px)) + .10 * (u - .5), tam, 6.28 * u, .12)
+    for m in {m for q in nome for m in P[q].data.materials}: e = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color']; n = Nos(m.node_tree); m.node_tree.links.new(n.mistura(1., e.links[0].from_socket if e.links else tuple(e.default_value)[:3], (.60, .55, .50), 'MULTIPLY'), e)          # alga velha: seca e sem o laranja de alga fresca
     galhos = sorted(q for q in P if q.startswith('dry'))
     for j, (px, dy, tam) in enumerate(((-1.25, -.20, .26), (.62, .14, .19), (1.9, -.12, .34), (-2.3, .2, .22))):
         if galhos: solta(P[galhos[j % len(galhos)]], px, float(linha(px)) + dy, tam, 1.3 * j + .4, .18)
@@ -236,7 +234,7 @@ def monta(t=0.):
     pl = tinta_planta(); ramo(mat=pl); suja = []
     for k, (pts, tam) in enumerate((((( .46, .47), (.40, .455), (.335, .47), (.29, .50)), 1.25), (((-.40, .46), (-.34, .43), (-.28, .44)), 1.1), (((.62, .78), (.52, .74), (.44, .78)), 1.5))): ramo(f'ramo_{k}', pts, 20 + k, tam, pl)
     cena = bpy.context.scene.collection; P = pecas(); lava = tinta_lava(P['lava_0']); esc, cin = tinta_pedra('escoria', (.050, .030, .025), (.120, .072, .056), .00045, 1.), tinta_pedra('pedra_cinza', (.060, .057, .055), (.150, .142, .134), .00030, .2)
-    for k, (x, y, r) in enumerate(chao.PEDRAS): o = P[f'lava_{(3, 1, 2)[k % 3]}'].copy(); o.data = o.data.copy(); o.name = o.data.name = f'rocha_{k}'; o.data.materials.clear(); o.data.materials.append(lava); cena.objects.link(o); _poe(o, x, y, .30, (.16 * (k % 3) - .1, .12 * (k % 2), 1.7 * k + .6), 2 * r); _pe(o)
+    for k, (x, y, r) in enumerate(chao.PEDRAS): o = P[f'lava_{(3, 1, 2)[k % 3]}'].copy(); o.data = o.data.copy(); o.name = o.data.name = f'rocha_{k}'; o.data.materials.clear(); o.data.materials.append(lava); cena.objects.link(o); _poe(o, x, y, .40, (.16 * (k % 3) - .1, .12 * (k % 2), 1.7 * k + .6), 2 * r); _pe(o)
     longe(P, lava, cena)
     # pedrinhas: instâncias, mais nas cavas; três de cada quatro são a mesma lava
     col = bpy.data.collections.new('pedrinhas'); nomes = []

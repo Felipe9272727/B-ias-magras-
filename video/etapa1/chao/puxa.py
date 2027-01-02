@@ -17,7 +17,7 @@ import chao, trouxa
 MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
-PUXA = [dict(de=(-.0800, .0070), ate=(-.0110, .0016), z=-.0030, curva=.05), dict(de=(.0760, -.0060), ate=(.0115, -.0008), z=-.0040, curva=.09), dict(de=(-.0600, -.0340), ate=(-.0070, -.0060), z=-.0034, curva=-.07)]
+PUXA = [dict(de=(-.0800, .0070), ate=(-.0110, .0016), z=-.0030, curva=.05), dict(de=(.0760, -.0060), ate=(.0115, -.0008), z=-.0036, curva=.09), dict(de=(-.0600, -.0340), ate=(-.0070, -.0060), z=-.0030, curva=-.07)]
 ALISA = [dict(de=(.0720, .0210), ate=(-.0200, .0050), z=-.0014, curva=.10), dict(de=(-.0700, .0330), ate=(.0250, -.0110), z=-.0012, curva=-.08)]
 APERTO = dict(quem='D1', onde=(-.006, -.008), fundo=.0045)
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
