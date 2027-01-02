@@ -5,7 +5,7 @@ from mathutils import Vector
 from pele import Nos
 PH = os.environ.get('PH', '/tmp')
 #            céu                              pontos de sol, tem sol, compensação
-LUZ = {'baixo': ('syferfontein_18d_clear_puresky', 2.3, 1, .35), 'meiodia': ('qwantani_noon_puresky', 2.6, 1, .15), 'sombra': ('kloofendal_43d_clear_puresky', 0, 0, .35), 'dourado': ('syferfontein_6d_clear_puresky', 2., 1, .4)}
+LUZ = {'baixo': ('syferfontein_18d_clear_puresky', 2.3, 1, -.55), 'meiodia': ('qwantani_noon_puresky', 2.6, 1, -.25), 'sombra': ('kloofendal_43d_clear_puresky', 0, 0, .35), 'dourado': ('syferfontein_6d_clear_puresky', 2., 1, -.3)}
 
 
 def baixa(nome, url):

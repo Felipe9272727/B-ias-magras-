@@ -1,5 +1,7 @@
 # nome script argumentos
-cerdas pele/acha.sh
-t1 pele/foto.sh quarto: quarto_cru:cru=1 casco:vista=casco
-t2 pele/foto.sh marca:vista=marca claro:clareza=1 rosto:vista=rosto
-ver pele/foto.sh v_regiao:ver=kr_r,am=4 v_barriga:ver=kr_r.a,am=4 v_casco:ver=kr_casco.f,am=4,vista=cima v_sulco:ver=kr_a,am=4,vista=frente v_ponta:ver=kr_a.a,am=4,vista=costas v_cor:ver=kr_cor,am=4 v_med:ver=kr_med,am=4 v_veu:ver=kr_med.a,am=4,vista=cima v_buraco:ver=kr_cor.a,am=4,vista=costas v_cor2:ver=kr_cor,am=4,vista=cima v_med2:ver=kr_med,am=4,vista=cima v_e:ver=kr_e.v,am=4,vista=marca
+a1 pele/foto.sh marca:vista=marca quarto:
+a2 pele/foto.sh claro:clareza=1 meio:clareza=.5
+a3 pele/foto.sh casco_claro:vista=casco,clareza=1 casco_molhado:vista=casco,molhado=1
+a4 pele/foto.sh pata:vista=pata ponta:vista=ponta
+a5 pele/foto.sh dedo:vista=dedo rosto_molhado:vista=rosto,molhado=.8
+a6 pele/foto.sh contraluz:az=70 molhado:molhado=.9 palma_cru:vista=marca,cru=1

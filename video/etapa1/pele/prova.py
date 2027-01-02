@@ -30,6 +30,6 @@ for nome, k in FOTOS:
     if 'ver' in k:
         M = mostra(k['ver']); v.view_transform = 'Standard'; v.look = 'None'; v.exposure = 0
         for i in range(len(LIMPA)): o.data.materials[i] = M
-    elif 'cru' not in k: feitos = pele.krav_casca(P, int(k.get('semente', 0)), float(k.get('clareza', 0)), float(k.get('molhado', 0)), float(k.get('areia', .35)), float(k.get('espiral', 1)), raizes=raiz)
+    elif 'cru' not in k: feitos = pele.krav_casca(P, int(k.get('semente', 0)), float(k.get('clareza', 0)), float(k.get('molhado', 0)), float(k.get('areia', .35)), float(k.get('espiral', 1)), raizes=raiz, gota=float(k['gota']) if 'gota' in k else None)
     bpy.context.view_layer.update(); r.filepath = f'{S}/{nome}.png'; t1 = time.time(); bpy.ops.render.render(write_still=True); print('TEMPO', nome, 'monta', round(t1 - t, 1), 'render', round(time.time() - t1, 1), 's', W, H, c.samples, flush=True)
 if os.environ.get('GUARDA'): bpy.ops.wm.save_as_mainfile(filepath=f"{os.environ['PH']}/{os.environ['GUARDA']}", compress=True)
