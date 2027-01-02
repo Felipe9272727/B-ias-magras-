@@ -906,7 +906,7 @@ def braco(A, lado, k, F, solo):
     qw = unit(qw - (qw * qu).sum(1)[:, None] * qu)
     pa, rijo, teto = pa[k], A.pin[lado].rijo[k], A.pl.get('teto', {}).get(lado, TETO)
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
-    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085), (1, .0062), (2, .0042))]
+    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085 if lado == 'E' else .0074), (1, .0062), (2, .0042))]
 
     def fk(th):
         R, X, We, Qe = np.eye(3), np.zeros(3), np.empty((D, 3)), np.empty((D, 3))
@@ -1023,8 +1023,8 @@ def braco(A, lado, k, F, solo):
         R = fk(S[n])[0]
         torto[n] = [np.degrees(np.arccos(np.clip(a @ b, -1, 1))) for a, b in ((R @ u0, qu[n]), (R @ w0, qw[n]))]
     solta = (gauss(1 - rijo, .03 * DT / (A.t[k[1]] - A.t[k[0]])))[:, None]      # mão solta não precisa de milímetro: fica a linha lisa, sem o tremido de quem desvia quadro a quadro
-    macio = gauss(S, .05 * DT / (A.t[k[1]] - A.t[k[0]]))
-    S = macio * solta + gauss(S, .014 * DT / (A.t[k[1]] - A.t[k[0]])) * (1 - solta)
+    macio = gauss(S, .07 * DT / (A.t[k[1]] - A.t[k[0]]))
+    S = macio * solta + gauss(S, .024 * DT / (A.t[k[1]] - A.t[k[0]])) * (1 - solta)
     for n in range(len(k)):
         _, (er[n], fura[n], quem[n]) = monta(S[n], S[n], n, 1., True)
     return cad, S, dict(pior_mm=float(1000 * er.max()), hora_pior=float(A.t[k][int(er.argmax())]), fura_mm=float(1000 * fura.max()), hora_fura=float(A.t[k][int(fura.argmax())]),

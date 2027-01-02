@@ -6,7 +6,7 @@ from passos import DT, LADO, PATAS, PISA, Trilha, gauss, giro, mola, suave, unit
 
 TRAB = np.array([.003, .064])                                    # onde o meio do corpo trabalha: meio passo além de onde parou, de frente para o buraco
 AFASTA = dict(E=dict(pos=(.053, -.069, .0125), rumo=(-.42, -.90, -.10), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
-              D=dict(pos=(.067, -.084, .0145), rumo=(-.20, -.97, -.11), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
+              D=dict(pos=(.067, -.090, .0120), rumo=(-.17, -.97, -.14), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
 ATRAS = dict(E=.012, D=.007)                                                     # a mão não vai mais para trás do que isto (y do mundo): dali em diante o ombro não deixa
 ENTREGA = ((-.86, -.48, -.10), (-.15, .0, .98))                  # rumo e topo da mão que põe a trouxa (lado E)
 
@@ -119,7 +119,7 @@ def g_prepara(A, t, **k):
     A.rosto.mira['E'].vai(a + .80, .10, (15., -3.))                                          # e os dois acham a cova, um depois do outro
     A.rosto.mira['D'].vai(a + .94, .10, (14., -3.))
     fr = relogio()['comeca_a_frear']
-    A.pin['D'].pose(fr - .05, .95, dict(AFASTA['D'], pos=(.072, -.080, .0165)))     # já na freada a mão D abre, para não passar por dentro do monte
+    A.pin['D'].pose(fr - .05, .95, dict(AFASTA['D'], pos=(.071, -.090, .0150)))     # já na freada a mão D abre, para não passar por dentro do monte
     A.pin['D'].pose(a + .34, .62, AFASTA['D'])
     A.ev.append(dict(o='prepara', t=a, fim=b))
 
@@ -160,7 +160,7 @@ def g_poe(A, t, pinca='E', **k):
         P.pose(sa - .1, .1, dict(pos=(.052, -.094, .0125), rumo=(-.41, -.91, -.03), topo=(-.04, -.02, 1.)))
         P.pose(b, .5, dict(AFASTA['E'], abre=None))
         c = relogio()['muda_de_postura'][0]
-        A.pin['D'].pose(sa + .1, .5, dict(pos=(.071, -.095, .0140), rumo=(-.18, -.98, -.06), topo=(-.03, -.06, 1.)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
+        A.pin['D'].pose(sa + .1, .5, dict(pos=(.070, -.094, .0110), rumo=(-.15, -.98, -.12), topo=(-.05, -.10, .99)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
         A.pin['D'].pose(c + .32, .5, AFASTA['D'])
     g = A.corpo.em(a - .23)
     sg = P.sg
