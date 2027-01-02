@@ -104,10 +104,10 @@ def _teste(x, y):
 
 # ---------------------------------------------------------------- cena A: areia alta e seca, buraco raso na origem
 ATRAS = .006                            # a parede de trás (+Y, para o lado do bicho) fica mais perto: a pinça não varre lá
-FUNDO, BOCA = .0178, .029               # o buraco raso: 1,8 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
+FUNDO, BOCA = .0162, .027                # o buraco raso: 1,6 cm de fundo, uns 5,4 cm de boca; três puxadas e três alisadas o enchem
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((-.0860, .0040, -.0400, .0010, .0085, .0115), (.0820, .0210, .0410, .0135, .0080, .0105), (.0580, -.0230, .0480, -.0190, .0070, .0075))     # areia cavada, em cordões na direção de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta. Têm a largura da pinça: ela leva quase tudo e não sobra crista dos lados
+MONTES = ((-.0820, .0040, -.0400, .0010, .0120, .0150), (.0800, .0205, .0400, .0125, .0110, .0135), (.0590, -.0235, .0470, -.0185, .0090, .0100))     # areia cavada, em cordões na direção de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta. Têm a largura da pinça: ela leva quase tudo e não sobra crista dos lados
 CONCHA = (.118, -.106)                  # a concha quebrada mora sempre aqui
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -338,8 +338,17 @@ def monte(x, y):
     z[perto] = h; return z
 
 
+def _raio_da_cova(x, y):
+    r0 = np.hypot(x, y); return r0 * (1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22)) + ATRAS * np.maximum(y, 0) / np.maximum(r0, 1e-9) * suave(r0, 0, .010)
+
+
+def sem_cova(x, y):
+    """a mesma areia como era antes de o bicho cavar: o nível a que ela tem de voltar"""
+    x, y = np.asarray(x, float), np.asarray(y, float); return altura(x, y, 0., parada=True) - monte(x, y) - cova(_raio_da_cova(x, y), FUNDO, BOCA)
+
+
 def _cena_a(x, y):
-    r0 = np.hypot(x, y); r = r0 * (1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22)) + ATRAS * np.maximum(y, 0) / np.maximum(r0, 1e-9) * suave(r0, 0, .010)
+    r = _raio_da_cova(x, y)
     beira = .0010 * np.exp(-((r - BOCA * 1.10) / .006) ** 2)
     z = (_relevo(x, y) + _montinhos(x, y) - _relevo(np.zeros(1), np.zeros(1))[0]) * (1 - suave(np.hypot(x, y), *LIMITE)) + cova(r, FUNDO, BOCA) + monte(x, y) + beira + _marcado(x, y)
     for cx, cy, raio in PEDRAS + ((*CONCHA, .0132),):

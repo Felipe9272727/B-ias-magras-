@@ -9,7 +9,7 @@ from chao import suave
 exec(os.environ.get('TROCA', ''))          # para ensaiar outras medidas: TROCA="chao.BOCA = .030; puxa.PUXA[1]['z'] = -.005"
 
 saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = puxa.MARCOS['trouxa_encosta'] - .5, 60, .45; nome = sys.argv[4] if len(sys.argv) > 4 else 'teste'
-CAIXA = [-.118, -.090, -.034, .114, .094, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
+CAIXA = [-.122, -.090, -.034, .116, .094, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
 if andar is not None:
     puxa.usa_andar(andar); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
     for _ in range(3):                      # a beira da caixa não pode cortar uma pegada ao meio: quem está a menos de 11 mm dela entra
@@ -81,7 +81,7 @@ for q in M['puxadas']:
 
 # o que o público tem de ver: o monte na frente da pinça e a trouxa sumindo por um lado de cada vez
 import trouxa
-Hm = lambda s: H[min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1)]; C, rb = trouxa.bolas(); D0 = trouxa.deitada(); W = C @ D0[:3, :3].T + D0[:3, 3]; raso = topo(X, Y) - chao.monte(X, Y)
+Hm = lambda s: H[min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1)]; C, rb = trouxa.bolas(); D0 = trouxa.deitada(); W = C @ D0[:3, :3].T + D0[:3, 3]; raso = chao.sem_cova(X, Y)
 for q, _ in zip(gestos, puxa.PUXA + puxa.ALISA):
     L = []
     for f in (.36, .45, .55, .65, .75, .84):
@@ -90,7 +90,7 @@ for q, _ in zip(gestos, puxa.PUXA + puxa.ALISA):
         d = (X - g['ponta'][0]) * g['rumo'][0] + (Y - g['ponta'][1]) * g['rumo'][1]; l = -(X - g['ponta'][0]) * g['rumo'][1] + (Y - g['ponta'][1]) * g['rumo'][0]; m = (d > .002) & (d < .030) & (abs(l) < .012); a = (Hm(no(q, f)) - raso)[m]; L.append((round(float(np.percentile(a, 97)) * 1e3, 1), round(float(np.maximum(a, 0).sum() * CEL ** 2 * 1e6), 1)))
     print('MONTE na frente', q, 'altura mm e cm3:', L, flush=True)
 for s in [T0 + 1.4] + [q[2] + .1 for q in gestos] + [fim]:
-    h = Hm(s); i, j = ((W[:, 0] - CAIXA[0]) / CEL).astype(int), ((W[:, 1] - CAIXA[1]) / CEL).astype(int); fora = W[:, 2] + rb - h[j, i]; lado = lambda m: round(float((fora[m] > .0012).mean()), 2); print('TROUXA de fora aos', round(s, 2), 's: ponta D', lado(W[:, 0] < -.004), 'meio', lado(abs(W[:, 0] - .002) <= .006), 'ponta E', lado(W[:, 0] > .008), flush=True)
+    h = Hm(s); i, j = ((W[:, 0] - CAIXA[0]) / CEL).astype(int), ((W[:, 1] - CAIXA[1]) / CEL).astype(int); fora = W[:, 2] + rb - h[j, i]; cobre = -fora; lado = lambda m: round(float((fora[m] > .0012).mean()), 2); print('TROUXA de fora aos', round(s, 2), 's: ponta D', lado(W[:, 0] < -.004), 'meio', lado(abs(W[:, 0] - .002) <= .006), 'ponta E', lado(W[:, 0] > .008), 'areia em cima: menor', round(float(cobre.min()) * 1e3, 1), 'mediana', round(float(np.median(cobre)) * 1e3, 1), 'mm', flush=True)
 z = H[-1] - raso; r = np.hypot(X, Y)
 for raio in (.035, .065, .085): v = z[r < raio] * 1e3; print('SOBRA final ate', raio, 'm: p2', round(float(np.percentile(v, 2)), 1), 'p98', round(float(np.percentile(v, 98)), 1), 'media', round(float(v.mean()), 2), 'min', round(float(v.min()), 1), 'max', round(float(v.max()), 1), flush=True)
 np.save(f'{saida}/final.npy', (z * 1e5).astype(np.int16))
