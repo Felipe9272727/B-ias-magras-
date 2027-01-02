@@ -25,6 +25,9 @@ MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
 CEDE = ((0, .02, .0055, .0060, .24), (0, .14, -.0055, .0060, .26), (0, .28, .0005, .0055, .26), (1, .02, -.0050, .0060, .24), (1, .14, .0050, .0055, .26))
 
 
+SOLTO = 1.          # quanto o grão do monte cavado agarra no vizinho (1 = igual à areia firme)
+
+
 def _mole(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)
 
 

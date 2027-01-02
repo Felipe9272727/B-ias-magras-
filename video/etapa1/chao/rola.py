@@ -11,7 +11,7 @@ def compila(onde=None):
     subprocess.run(['gcc', '-O3', *alvo, '-fopenmp', os.path.join(AQUI, 'rola.c'), '-o', prog, '-lm'], check=True); return prog
 
 
-def roda(pos, raio, vivo, fundo, caixa, tempo, qps=60, capsulas=None, prog=None, pasta=None, **muda):
+def roda(pos, raio, vivo, fundo, caixa, tempo, qps=60, capsulas=None, prog=None, pasta=None, solto=None, **muda):
     """pos (n,3), raio (n,), vivo (n,) = começa solto; fundo(x, y) = chão firme; caixa = (x0, y0, z0, x1, y1, z1).
     capsulas(t) -> (k, 8): ponta a, ponta b, raio em a, raio em b; raio 0 = fora de cena.
     Devolve (eventos, final): eventos = lista de (quadro, índices, posições) só de quem saiu do lugar."""
@@ -21,7 +21,7 @@ def roda(pos, raio, vivo, fundo, caixa, tempo, qps=60, capsulas=None, prog=None,
     C = np.stack([np.asarray(capsulas(s / p['passos_s'])) for s in range(passos + 1)]) * 1000 if capsulas else np.zeros((passos + 1, 1, 8)); pasta = pasta or tempfile.mkdtemp()
     with open(f'{pasta}/entra.bin', 'wb') as f:
         f.write(struct.pack('<9i14f', n, cx, cy, C.shape[1], passos, cada, p['voltas'], p['dorme'], p['manso'], 1 / p['passos_s'], p['atrito'], p['mola'], p['perde'], p['freio'], p['acorda'], *mm, p['cel'], p['folga']))
-        for v, tipo in ((np.asarray(pos) * 1000, '<f4'), (np.asarray(raio) * 1000, '<f4'), (vivo, 'u1'), (F, '<f4'), (C, '<f4')): f.write(np.ascontiguousarray(v, tipo).tobytes())
+        for v, tipo in ((np.asarray(pos) * 1000, '<f4'), (np.asarray(raio) * 1000, '<f4'), (vivo, 'u1'), (F, '<f4'), (C, '<f4'), (np.ones(n) if solto is None else solto, '<f4')): f.write(np.ascontiguousarray(v, tipo).tobytes())
     subprocess.run([prog or compila(pasta), f'{pasta}/entra.bin', f'{pasta}/sai.bin'], check=True)
     d = open(f'{pasta}/sai.bin', 'rb').read(); k = 0; ev = []
     while True:

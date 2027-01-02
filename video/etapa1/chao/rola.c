@@ -14,7 +14,7 @@ typedef struct { float x, y, z; } v3;
 typedef struct { double x, y, z; } d3;
 typedef struct { int n, cx, cy, caps, passos, cada, voltas, dorme, manso; float dt, atrito, mola, perde, freio, acorda, x0, y0, z0, x1, y1, z1, cel, folga; } Cab;
 
-static Cab c; static d3 *X; static v3 *V, *G, *xi, *xe; static float *R, *H, *K; static uint8_t *vivo; static uint16_t *calmo;
+static Cab c; static d3 *X; static v3 *V, *G, *xi, *xe; static float *R, *H, *K, *L; static uint8_t *vivo; static uint16_t *calmo;
 static int gx, gy, gz, *ini, *pos, *ordem, *casa, *A, *viz, na; static uint8_t *nv; static uint64_t *toca; static float h;
 static inline float ponto(v3 a, v3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
@@ -48,10 +48,10 @@ static void vizinhos(int i) {                                           /* refaz
             viz[b + m] = j; xi[b + m++] = s; } }
     nv[i] = m;
 }
-static inline void contato(v3 *f, v3 n, float fundo, v3 vel, v3 *s, float dt) {
+static inline void contato(v3 *f, v3 n, float fundo, v3 vel, v3 *s, float dt, float solto) {
     float vn = ponto(vel, n), fn = c.mola * fminf(fundo, .16f) - c.perde * vn; if (fn < 0) fn = 0;
     v3 vt = {vel.x - vn * n.x, vel.y - vn * n.y, vel.z - vn * n.z}; s->x += vt.x * dt; s->y += vt.y * dt; s->z += vt.z * dt; float sn = ponto(*s, n); s->x -= sn * n.x; s->y -= sn * n.y; s->z -= sn * n.z;
-    float kt = .5f * c.mola, gt = .35f * c.perde; v3 t = {-kt * s->x - gt * vt.x, -kt * s->y - gt * vt.y, -kt * s->z - gt * vt.z}; float l = sqrtf(ponto(t, t)), teto = c.atrito * fn;
+    float kt = .5f * c.mola, gt = .35f * c.perde; v3 t = {-kt * s->x - gt * vt.x, -kt * s->y - gt * vt.y, -kt * s->z - gt * vt.z}; float l = sqrtf(ponto(t, t)), teto = c.atrito * solto * fn;
     if (l > teto) { float g = l > 1e-9f ? teto / l : 0; t.x *= g; t.y *= g; t.z *= g; s->x = -t.x / kt; s->y = -t.y / kt; s->z = -t.z / kt; }
     f->x += fn * n.x + t.x; f->y += fn * n.y + t.y; f->z += fn * n.z + t.z;
 }
@@ -61,9 +61,9 @@ static inline float *cap(int s, int k) { return K + ((size_t)s * c.caps + k) * 8
 int main(int ac, char **av) {
     FILE *f = fopen(av[1], "rb"); if (ac < 3 || !f || fread(&c, sizeof c, 1, f) != 1) return 2;
     int n = c.n; size_t nk = (size_t)(c.passos + 1) * c.caps * 8, nh = (size_t)c.cx * c.cy; v3 *lido = malloc(sizeof(v3) * n);
-    X = malloc(sizeof(d3) * n); V = calloc(n, sizeof(v3)); G = malloc(sizeof(v3) * n); R = malloc(4 * n); H = malloc(4 * nh); K = malloc(4 * nk + 4); xe = calloc(2 * (size_t)n, sizeof(v3)); xi = calloc((size_t)n * VIZ, sizeof(v3)); viz = malloc(4 * (size_t)n * VIZ);
+    X = malloc(sizeof(d3) * n); V = calloc(n, sizeof(v3)); G = malloc(sizeof(v3) * n); R = malloc(4 * n); H = malloc(4 * nh); K = malloc(4 * nk + 4); L = malloc(4 * n); xe = calloc(2 * (size_t)n, sizeof(v3)); xi = calloc((size_t)n * VIZ, sizeof(v3)); viz = malloc(4 * (size_t)n * VIZ);
     vivo = malloc(n); calmo = calloc(n, 2); casa = malloc(4 * n); ordem = malloc(4 * n); A = malloc(4 * n); nv = calloc(n, 1); toca = calloc(n, 8); if (c.caps > 64) return 4; int *B = malloc(4 * n);
-    if (fread(lido, sizeof(v3), n, f) != (size_t)n || fread(R, 4, n, f) != (size_t)n || fread(vivo, 1, n, f) != (size_t)n || fread(H, 4, nh, f) != nh || fread(K, 4, nk, f) != nk) return 3;
+    if (fread(lido, sizeof(v3), n, f) != (size_t)n || fread(R, 4, n, f) != (size_t)n || fread(vivo, 1, n, f) != (size_t)n || fread(H, 4, nh, f) != nh || fread(K, 4, nk, f) != nk || fread(L, 4, n, f) != (size_t)n) return 3;          /* L: quanto cada grão agarra (1 = firme; menos = seco e solto, escorre até ficar manso) */
     fclose(f); float rm = 0; for (int i = 0; i < n; i++) { X[i] = (d3){lido[i].x, lido[i].y, lido[i].z}; if (R[i] > rm) rm = R[i]; }
     h = 2 * rm + c.folga; gx = (int)((c.x1 - c.x0) / h) + 1; gy = (int)((c.y1 - c.y0) / h) + 1; gz = (int)((c.z1 - c.z0) / h) + 1; ini = malloc(sizeof(int) * ((size_t)gx * gy * gz + 1)); pos = malloc(sizeof(int) * ((size_t)gx * gy * gz + 1));
     FILE *o = fopen(av[2], "wb"); d3 *ult = malloc(sizeof(d3) * n); memcpy(ult, X, sizeof(d3) * n); double t0 = omp_get_wtime(); long soma = 0; float dt = c.dt / c.voltas;     /* nos primeiros `manso` passos ninguém corre: desfaz a sobreposição do sorteio sem explodir */
@@ -89,13 +89,13 @@ int main(int ac, char **av) {
                 #pragma omp parallel for schedule(dynamic, 256)
                 for (int a = 0; a < na; a++) { int i = A[a]; size_t b = (size_t)i * VIZ; d3 p = X[i]; v3 v = V[i], fo = {0, 0, -9810};
                     for (int q = 0; q < nv[i]; q++) { int j = viz[b + q]; float dx = p.x - X[j].x, dy = p.y - X[j].y, dz = p.z - X[j].z, r = R[i] + R[j], l2 = dx * dx + dy * dy + dz * dz; if (l2 >= r * r) { xi[b + q] = (v3){0, 0, 0}; continue; }
-                        float l = sqrtf(l2); v3 nn = l > 1e-6f ? (v3){dx / l, dy / l, dz / l} : (v3){0, 0, 1}, vr = {v.x - V[j].x, v.y - V[j].y, v.z - V[j].z}; contato(&fo, nn, r - l, vr, &xi[b + q], dt); }
-                    v3 nn; float z = chao(p.x, p.y, &nn), fundo = (z - p.z) * nn.z + R[i]; if (fundo > 0) contato(&fo, nn, fundo, v, &xe[2 * (size_t)i], dt); else xe[2 * (size_t)i] = (v3){0, 0, 0};
+                        float l = sqrtf(l2); v3 nn = l > 1e-6f ? (v3){dx / l, dy / l, dz / l} : (v3){0, 0, 1}, vr = {v.x - V[j].x, v.y - V[j].y, v.z - V[j].z}; contato(&fo, nn, r - l, vr, &xi[b + q], dt, fminf(L[i], L[j])); }
+                    v3 nn; float z = chao(p.x, p.y, &nn), fundo = (z - p.z) * nn.z + R[i]; if (fundo > 0) contato(&fo, nn, fundo, v, &xe[2 * (size_t)i], dt, 1); else xe[2 * (size_t)i] = (v3){0, 0, 0};
                     int tocou = 0;
                     for (uint64_t resto = toca[i]; resto; resto &= resto - 1) { int k = __builtin_ctzll(resto); float *m1 = cap(s + 1, k), *m0 = cap(s, k); if (m0[6] <= 0) m0 = m1; float w[8]; for (int q = 0; q < 8; q++) w[q] = m0[q] + (m1[q] - m0[q]) * u;
                         v3 e = {w[3] - w[0], w[4] - w[1], w[5] - w[2]}, g = {p.x - w[0], p.y - w[1], p.z - w[2]}; float ee = ponto(e, e), t = ee > 1e-9f ? ponto(g, e) / ee : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
                         v3 d = {g.x - t * e.x, g.y - t * e.y, g.z - t * e.z}; float raio = w[6] + (w[7] - w[6]) * t + R[i], l2 = ponto(d, d); if (l2 >= raio * raio) continue; float l = sqrtf(l2); if (l < 1e-6f) { d = (v3){0, 0, 1}; l = 1; } d.x /= l; d.y /= l; d.z /= l;
-                        v3 vr = {v.x - ((m1[0] - m0[0]) * (1 - t) + (m1[3] - m0[3]) * t) / c.dt, v.y - ((m1[1] - m0[1]) * (1 - t) + (m1[4] - m0[4]) * t) / c.dt, v.z - ((m1[2] - m0[2]) * (1 - t) + (m1[5] - m0[5]) * t) / c.dt}; contato(&fo, d, raio - l, vr, &xe[2 * (size_t)i + 1], dt); tocou = 1; }
+                        v3 vr = {v.x - ((m1[0] - m0[0]) * (1 - t) + (m1[3] - m0[3]) * t) / c.dt, v.y - ((m1[1] - m0[1]) * (1 - t) + (m1[4] - m0[4]) * t) / c.dt, v.z - ((m1[2] - m0[2]) * (1 - t) + (m1[5] - m0[5]) * t) / c.dt}; contato(&fo, d, raio - l, vr, &xe[2 * (size_t)i + 1], dt, 1); tocou = 1; }
                     if (!tocou) xe[2 * (size_t)i + 1] = (v3){0, 0, 0};
                     G[i] = fo; }
                 #pragma omp parallel for schedule(static)
