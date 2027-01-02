@@ -6,6 +6,7 @@ import json, sys
 import numpy as np
 
 caso, andar, saida = sys.argv[1:4]
+ERRO = sys.argv[4] if len(sys.argv) > 4 else '5'                 # erro da medida dos ossos dada ao ajuste, em %; 'sem' = nenhuma medida
 sys.path.insert(0, andar)
 import passos, mede
 import bicho as B
@@ -129,11 +130,14 @@ bom &= np.linalg.norm((qv - foto(c0[:, None])) / np.array([1.5, 1.]), axis=-1) >
 fila = np.argsort(-bom.sum(0) + rg.uniform(0, 12, 900))[:42]
 fundo = [[[round(float(a), 2), round(float(b), 2)] if s else None for (a, b), s in zip(qv[:, j] + rg.normal(0, 1., (N, 2)), bom[:, j])] for j in fila]
 
-# proporção conhecida com erro: cada osso sorteado com 5% de erro; o mesmo para a forma do casco (dá para medir nos quadros de cima do mesmo bicho)
+# a medida dos ossos e da forma do casco que o ajuste recebe, com erro sorteado. O sorteio é o mesmo em todos os casos: é o mesmo bicho medido uma vez só
 verd = np.linalg.norm(np.diff(X[0, 9:49].reshape(8, 5, 3), axis=1), axis=-1) / L
-ossos = (.5 * (verd[:4] + verd[4:]) * np.exp(np.random.default_rng(K['seed'] + 50).normal(0, .05, (4, 4)))).round(3).tolist()
-forma = [float(x) + float(np.random.default_rng(K['seed'] + 60 + i).normal(0, .012)) for i, x in enumerate(np.array([.5 * (CANTO[2, 1] - CANTO[0, 1]), CANTO[2, 0], CANTO[4, 1] - .5 * (CANTO[2, 1] + CANTO[0, 1]), CANTO[4, 2] - CANTO[0, 2]]) / L)]
-json.dump(dict(ossos=ossos, folga_ossos=.025, forma=forma, folga_forma=.008, video='inventado (' + caso + ')', autor='prova', licenca='', t0=0., t1=N / FPS, fps=FPS, largura=TELA[0], altura=TELA[1],
+medida = {}
+if ERRO != 'sem':
+    er, sorte = float(ERRO) / 100, np.random.default_rng(50)
+    fo = np.array([.5 * (CANTO[2, 1] - CANTO[0, 1]), CANTO[2, 0], CANTO[4, 1] - .5 * (CANTO[2, 1] + CANTO[0, 1]), CANTO[4, 2] - CANTO[0, 2]]) / L
+    medida = dict(ossos=(.5 * (verd[:4] + verd[4:]) * np.exp(sorte.normal(0, er, (4, 4)))).round(3).tolist(), folga_ossos=er, forma=(fo + sorte.normal(0, .24 * er, 4)).round(4).tolist(), folga_forma=.24 * er)
+json.dump(dict(**medida, video='inventado (' + caso + ')', autor='prova', licenca='', t0=0., t1=N / FPS, fps=FPS, largura=TELA[0], altura=TELA[1],
                pontos={n: [[round(float(med[t, j, 0]), 2), round(float(med[t, j, 1]), 2), int(vis[t, j]), round(float(conf[t, j]), 3)] for t in range(N)] for j, n in enumerate(B.NOMES)},
                fundo=fundo, apoio={f'pata_{p}': ''.join('#' if a else '.' for a in marca[:, l]) for l, p in enumerate(passos.PATAS)}), open(saida + '.json', 'w'))
 np.savez_compressed(saida + '_verdade.npz', X=X, uv=uv, ve=ve, apoio=ap, R=R, C=C, foco=K['foco'], elev=K['elev'], fps=FPS, L=L)

@@ -469,13 +469,42 @@ def refaz(D, J):
     return n
 
 
+def mede_ossos(D):
+    o = np.log(np.array(D['cru']['ossos'], float))                # 4 patas x 4 ossos (vale para os dois lados) ou 8 x 4
+    return (np.tile(o, (2, 1)) if len(o) == 4 else o).ravel()
+
+
+def quente(ar):
+    """recomeça de um ajuste pronto, com a medida nova dos ossos: a câmera é empurrada para cada lado e as patas são procuradas de novo"""
+    D, v, k = ar
+    t, q, g = time.time(), v['q'].copy(), v['g'].copy()
+    g0 = B.g_inicial(40., 2600., tamanho(D))
+    g0[24:56], g0[4:8] = mede_ossos(D), D['cru'].get('forma', g0[4:8])
+    g[24:56], g[4:8] = g0[24:56], g0[4:8]
+    g[0] += r_((0., 5., -5., 0.)[k])
+    XY = v['XYt']
+    if k:
+        q[:, :6], XY = segue_camera(D, g)
+        q[:, 6:12] = acha_corpo(D, g, q[:, :6])[0]
+        q[:, 12:68] = acha_patas(D, g, q[:, :6], q[:, 6:12])[0].reshape(D['n'], -1)
+    J = Junto(D, g0, g, q, XY)
+    J.anda(14, 1e-2, False, px=5., corte=12., pe=.05, corte_pe=6.)
+    for volta in range(1 + (k == 3)):
+        J = refaz(D, J)
+        J.anda(40, 1e-3, False, px=4., corte=8., pe=.02, corte_pe=12.)
+    J = refaz(D, J)
+    custo = J.anda(140, 1e-3, px=3., corte=6., pe=.006, corte_pe=20.)
+    print('fim quente %d: custo %.1f, elev %.1f foco %.0f, %.0f s' % (k, custo, np.degrees(J.g[0]), np.exp(J.g[2]), time.time() - t), flush=True)
+    return custo, k, 0, J.q, J.g, J.P, J.XY, J.pis, np.array(J.trechos).reshape(-1, 3), J.XYt
+
+
 def um(ar):
     """um começo de câmera até o ponto em que dá para comparar com os outros"""
     D, elev, foco, lpx = ar
     t = time.time()
     g = B.g_inicial(elev, foco, lpx)
     if D['cru'].get('ossos'):                                     # proporção do animal medida fora daqui (4 patas x 4 ossos, em larguras de casco)
-        g[24:56] = np.tile(np.log(np.array(D['cru']['ossos'], float)), (2, 1)).ravel()
+        g[24:56] = mede_ossos(D)
     if D['cru'].get('forma'):                                     # casco: meio comprimento, meia largura atrás, meio da frente (y, z)
         g[4:8] = D['cru']['forma']
     g0 = g.copy()
@@ -504,7 +533,7 @@ def dois(ar):
     J = refaz(D, J)
     custo = J.anda(140, 1e-3, px=3., corte=6., pe=.006, corte_pe=20.)
     print('fim elev %.0f foco %.0f: custo %.1f, elev %.1f foco %.0f, %.0f s' % (elev, foco, custo, np.degrees(J.g[0]), np.exp(J.g[2]), time.time() - t), flush=True)
-    return custo, elev, foco, J.q, J.g, J.P, J.XY, J.pis, np.array(J.trechos).reshape(-1, 3)
+    return custo, elev, foco, J.q, J.g, J.P, J.XY, J.pis, np.array(J.trechos).reshape(-1, 3), J.XYt
 
 
 def tamanho(D):
@@ -524,18 +553,23 @@ def confianca(D, J_uv):
 
 if __name__ == '__main__':
     D = B.le(sys.argv[1])
-    elevs = [float(x) for x in (sys.argv[3] if len(sys.argv) > 3 else '28,40,55').split(',')]
-    focos = [float(x) for x in (sys.argv[4] if len(sys.argv) > 4 else '1900,3600').split(',')]
+    antes = np.load(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[3] == 'de' else None
+    elevs = [] if antes is not None else [float(x) for x in (sys.argv[3] if len(sys.argv) > 3 else '28,40,55').split(',')]
+    focos = [] if antes is not None else [float(x) for x in (sys.argv[4] if len(sys.argv) > 4 else '1900,3600').split(',')]
     L = tamanho(D)
     print('quadros', D['n'], 'casco na imagem', round(L), 'pontos; areia', len(D['chao']), 'pontos; apoio sabido em %.0f%%' % (100 * (D['apoio'] >= 0).mean()), flush=True)
     with Pool(4) as p:
-        r = sorted(p.map(um, [(D, e, f, L) for e in elevs for f in focos], chunksize=1), key=lambda x: x[0])
-        r = sorted(p.map(dois, [(D, x) for x in r[:4]], chunksize=1), key=lambda x: x[0])
+        if antes is not None:
+            v = {k: antes[k] for k in ('q', 'g', 'XYt')}
+            r = sorted(p.map(quente, [(D, v, k) for k in range(4)], chunksize=1), key=lambda x: x[0])
+        else:
+            r = sorted(p.map(um, [(D, e, f, L) for e in elevs for f in focos], chunksize=1), key=lambda x: x[0])
+            r = sorted(p.map(dois, [(D, x) for x in r[:4]], chunksize=1), key=lambda x: x[0])
     print('ordem:', [(round(x[0], 1), x[1], x[2], 'elev %.1f foco %.0f' % (np.degrees(x[4][0]), np.exp(x[4][2]))) for x in r])
-    custo, _, _, q, g, P, XY, pis, tre = r[0]
+    custo, _, _, q, g, P, XY, pis, tre, XYt = r[0]
     X = B.mundo(q, g)
     uv = B.projeta(X, q[:, :6], g, D['tela'])
     er = np.linalg.norm(uv - D['uv'], axis=-1)[D['w'] > .3] / L * 100
     print('erro na imagem, %% do casco: meio %.2f, 90%% abaixo de %.2f' % (np.median(er), np.percentile(er, 90)))
-    np.savez_compressed(sys.argv[2], q=q, g=g, P=P, XY=XY, pis=pis, trechos=tre, uv=uv, X=X, local=B.local(q, g), conf=confianca(D, uv), fps=D['fps'], tela=D['tela'], L_px=L, custo=custo,
+    np.savez_compressed(sys.argv[2], XYt=XYt, q=q, g=g, P=P, XY=XY, pis=pis, trechos=tre, uv=uv, X=X, local=B.local(q, g), conf=confianca(D, uv), fps=D['fps'], tela=D['tela'], L_px=L, custo=custo,
                         fonte=json.dumps({k: D['cru'].get(k) for k in ('video', 'autor', 'licenca', 't0', 't1')}))

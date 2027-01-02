@@ -1,6 +1,5 @@
 # nome script argumentos
-p_anda captura3d/prova.sh anda
-p_freia captura3d/prova.sh freia
-p_vira captura3d/prova.sh vira
-p_rapido captura3d/prova.sh rapido
-p_ajeita captura3d/prova.sh ajeita
+j_5 captura3d/junto.sh 5
+j_10 captura3d/junto.sh 10
+j_15 captura3d/junto.sh 15
+j_sem captura3d/junto.sh sem
