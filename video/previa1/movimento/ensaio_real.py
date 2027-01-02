@@ -47,10 +47,10 @@ for nome, r in (("light", 2), ("strong-v2", 4)):
     save_file(sd, f"mini_lora/3DREAL-{nome}.safetensors")
 print("pesos da LoRA pequena", len(sd))
 def _baixa(repo, rev, arqs): return os.path.abspath("mini_lora") if "3DREAL" in repo else os.path.abspath("mini_ltx")
-anima.baixa = _baixa; R3.TAM = {"720": (128, 64), "1080": (256, 128), "1080r": (256, 128)}
+anima.baixa = _baixa; R3.TAM = {"720": (64, 32), "1080": (64, 64), "1080r": (64, 64)}
 L = json.load(open("lista_real.json")); quer = ["taru_cava__light", "taru_cava__strong-v2", "taru_cava__light_sem", "taru_cava__strong-v2_1080", "taru_cava__strong-v2_1080r", "taru_cava__strong-v2_anc", "taru_cava__light_ltx23"]; emd = ["taru_cava__strong-v2_emenda9", "taru_cava__strong-v2_emenda1", "taru_cava__strong-v2_longo8"]
 json.dump([dict(i, quadros=17) for i in L if i["nome"] in quer] + [dict(next(i for i in L if i["nome"] == quer[0]), nome="sem_lora", forca=0.0, quadros=17), dict(next(i for i in L if i["nome"] == "polvo_anda__light"), nome="outro_guia", quadros=20, real=False)] + [dict(i, quadros=41, **({"trecho": 17} if "trecho" in i else {"vaivem": 17})) for i in L if i["nome"] in emd], open("lista_mini.json", "w"))
-sys.argv = ["real.py", "lista_mini.json", "--saida", "saida_mini", "--sem-instalar", "--minutos", "20"]; R3.main(); r = {json.loads(l)["nome"]: json.loads(l) for l in open("saida_mini/registro.jsonl")}
+sys.argv = ["real.py", "lista_mini.json", "--saida", "saida_mini", "--sem-instalar", "--minutos", "9"]; R3.main(); r = {json.loads(l)["nome"]: json.loads(l) for l in open("saida_mini/registro.jsonl")}
 ok("doze clipes", set(r) == set(quer) | {"sem_lora", "outro_guia"} | set(emd), str(list(r)))
 q = lambda n: R3.le_video(f"saida_mini/clipes/{n}.mp4", 99).astype(int); df = lambda a, b: float(np.abs(q(a)[:17] - q(b)[:17]).mean())
 ok("a LoRA muda o resultado", df("taru_cava__light", "sem_lora") > .3 and df("taru_cava__light", "taru_cava__strong-v2") > .3, f"{df('taru_cava__light', 'sem_lora'):.2f} {df('taru_cava__light', 'taru_cava__strong-v2'):.2f}")
