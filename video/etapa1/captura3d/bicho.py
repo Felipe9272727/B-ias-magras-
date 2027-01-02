@@ -200,4 +200,6 @@ def le(arq):
         s = d.get('apoio', {}).get(f'pata_{p}') or ''
         for k, c in enumerate(s[:n]):
             ap[k, l] = {'#': 1, '.': 0}.get(c, -1)
-    return dict(n=n, uv=uv, w=np.clip(w, 0, 1), chao=F, apoio=ap, fps=float(d['fps']), tela=(float(d['largura']), float(d['altura'])), cru=d)
+    sg = np.array([next((v for k, v in (d.get('erro_px') or {}).items() if nome.endswith(k)), 3.) for nome in NOMES])     # erro da marcação de cada tipo de ponto
+    w = np.clip(w, 0, 1)
+    return dict(n=n, uv=uv, w=w, p=w * 3. / np.maximum(sg, 2.), chao=F, apoio=ap, fps=float(d['fps']), tela=(float(d['largura']), float(d['altura'])), cru=d)

@@ -77,9 +77,9 @@ def acha_corpo(D, g, c):
     n, tela, K = D['n'], D['tela'], 16
     I = list(range(9)) + list(range(9, 49, 5))                     # casco, olhos e as oito ancas
     C0 = B.local(B.q_neutro(1), g)[0, I]
-    w = D['w'][:, I] * np.array([1, 1, 1, 1, .8, .8, .2, .8, .2] + [.6] * 8)
+    w = D['p'][:, I] * np.array([1, 1, 1, 1, .8, .8, .2, .8, .2] + [.6] * 8)
     UV = D['uv'][:, I]
-    tudo = np.where((w > .05).any(1)[:, None], (UV * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-9)[:, None], np.nan)
+    tudo = np.where((w > .02).any(1)[:, None], (UV * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-9)[:, None], np.nan)
     for k in range(2):                                            # quadro sem casco à vista: começa do vizinho
         ok = np.isfinite(tudo[:, k])
         tudo[:, k] = np.interp(np.arange(n), np.flatnonzero(ok), tudo[ok, k])
@@ -117,7 +117,7 @@ def acha_patas(D, g, c, corpo, S=26, semente=5, perto=None):
     if perto is not None:                                          # segunda vez: a pose de agora também concorre, e a escala do osso já é conhecida
         x[:, :, 1, :7] = perto
     fe = .15 if perto is None else .03
-    uv, w, ap = D['uv'][:, 9:49].reshape(n, 8, 1, 5, 2), D['w'][:, 9:49].reshape(n, 8, 1, 5, 1), D['apoio'][:, :, None]
+    uv, w, ap = D['uv'][:, 9:49].reshape(n, 8, 1, 5, 2), D['p'][:, 9:49].reshape(n, 8, 1, 5, 1), D['apoio'][:, :, None]
 
     def mundo(x):
         P = B.pata(x[..., :7], H[:, None], (L[:, None] * np.exp(x[..., 7:])))
@@ -150,7 +150,7 @@ def acha_pincas(D, g, c, corpo, S=24, semente=9, perto=None):
     n, tela, rg = D['n'], D['tela'], np.random.default_rng(semente)
     R, pos, sai = B.corpo_R(corpo[:, 3], corpo[:, 4], corpo[:, 5])[:, None], corpo[:, None, None, :3], np.zeros((n, 2, 8))
     for l, s in enumerate((1., -1.)):
-        G, uv, w = g[59 + 6 * l:65 + 6 * l], D['uv'][:, None, 49 + 5 * l:54 + 5 * l], D['w'][:, None, 49 + 5 * l:54 + 5 * l, None]
+        G, uv, w = g[59 + 6 * l:65 + 6 * l], D['uv'][:, None, 49 + 5 * l:54 + 5 * l], D['p'][:, None, 49 + 5 * l:54 + 5 * l, None]
         x = np.zeros((n, S, 8))
         x[:, 1:] = rg.normal(0, .5, (n, S - 1, 8))
         x[..., 7] = -.2
@@ -251,7 +251,7 @@ class Junto:
 
     def restos(s, q, g, P, XY):
         f, uv, tp = s.fase, *s.sai(q, g)
-        a = (uv - s.D['uv']) * (s.D['w'] / f['px'])[..., None]
+        a = (uv - s.D['uv']) * (s.D['p'] / f['px'])[..., None]
         b = (s.areia(q[:, :6], g, XY) - s.F) * (s.Fw / 1.5)[..., None] if len(XY) else np.zeros((s.N, 0, 2))
         pe = np.where((s.pis >= 0)[..., None], tp - P[np.maximum(s.pis, 0)] if len(P) else 0 * tp, 0) / f['pe']
         fu = np.where(s.pis < 0, np.minimum(0, tp[..., 2] + .01), 0) / .01
@@ -324,7 +324,7 @@ class Junto:
         H, Bo, C, gf, gb = np.zeros((N, NV, NV)), np.zeros((N, NV, nb)), np.zeros((nb, nb)), np.zeros((N, NV)), np.zeros(nb)
         peso = lambda r, c: 1 / (1 + (r ** 2).sum(-1) / c ** 2)                  # raiz do peso de quem satura
         # pontos do bicho
-        k = (peso(a, f['corte']) * s.D['w'] / f['px'])[..., None]
+        k = (peso(a, f['corte']) * s.D['p'] / f['px'])[..., None]
         F, G, R = (JF * k[..., None]).reshape(N, -1, NV), (JG * k[..., None]).reshape(N, -1, NG), (a * peso(a, f['corte'])[..., None]).reshape(N, -1)
         Ft = F.transpose(0, 2, 1)
         H += Ft @ F

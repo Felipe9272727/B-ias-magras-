@@ -38,5 +38,16 @@
   0.03,
   0.04,
   0.08
- ]
+ ],
+ "erro_px": {
+  "_garra": 4.0,
+  "_ponta": 4.3,
+  "_joelho": 7.3,
+  "_tornozelo": 9.3,
+  "_anca": 9.0,
+  "casco_fe": 5.0,
+  "casco_fd": 5.0,
+  "meio_frente": 6.0,
+  "_base": 6.0
+ }
 }
