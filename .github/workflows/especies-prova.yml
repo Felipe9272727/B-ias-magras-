@@ -1,0 +1,45 @@
+name: Especies prova
+on:
+  push:
+    branches: ["especies-prova*"]
+# video/especies3d/prova.txt: <nome> <plano> <quadros> <duracao> <amostras> <LxA> <correcoes ou -> <tomada ou -> [VAR=valor ...]
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: |
+          python3 - <<'E' >> $GITHUB_OUTPUT
+          import json
+          L = [l.split() for l in open('video/especies3d/prova.txt') if l.strip() and l[0] != '#']
+          print('m=' + json.dumps([dict(n=l[0], p=l[1], q=l[2], d=l[3], a=l[4], r=l[5], f='' if l[6] == '-' else l[6], t='' if l[7] == '-' else l[7], x=' '.join(l[8:])) for l in L]))
+          E
+  quadro:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/scripts/\n/video/especies3d/*.glb"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 -o b.txz $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz && tar xJf b.txz -C ~/blender --strip-components=1 && break; done; rm -f b.txz; test -x ~/blender/blender
+      - uses: actions/cache@v4
+        with: {path: ~/ph, key: ph-filme-1}
+      - run: |
+          c=0; mkdir -p ~/ph saida; python3 video/scripts/esp_baixa.py ~/ph $(grep -m1 '^# MATERIAL:' video/scripts/esp_filme.py | cut -d: -f2-) hdri:syferfontein_18d_clear_puresky hdri:kloofendal_28d_misty_puresky hdri:kloofendal_38d_partly_cloudy_puresky > /dev/null; cp video/especies3d/*.glb ~/ph/
+          for v in ${{ matrix.x.x }}; do export "$v"; done
+          PROVA="${{ matrix.x.f }}" TOMADA="${{ matrix.x.t }}" RES="${{ matrix.x.r }}" ~/blender/blender -b --python-exit-code 7 -P video/scripts/esp_filme.py -- ~/ph $PWD/saida ${{ matrix.x.q }} ${{ matrix.x.a }} ${{ matrix.x.p }}:${{ matrix.x.d }} > log.txt 2>&1 || c=$?
+          grep -v "^Fra\|^Saved\|^$\|^Time" log.txt | tail -30 | tee saida/${{ matrix.x.n }}.txt; cd saida; for f in 0*.jpg; do [ -f $f ] && mv $f ${{ matrix.x.n }}_$f; done; ls; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "p-${{ matrix.x.n }}", path: saida, retention-days: 20}

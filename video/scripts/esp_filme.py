@@ -374,6 +374,7 @@ def _camera(q):
 exec(compile(open(os.path.join(AQUI, 'esp_estados.py'), encoding='utf-8').read(), 'esp_estados.py', 'exec'))
 exec(compile(open(os.path.join(AQUI, 'esp_camera.py'), encoding='utf-8').read(), 'esp_camera.py', 'exec'))
 for _f in sorted(glob.glob(os.path.join(AQUI, 'planos3d_*.py'))): exec(compile(open(_f, encoding='utf-8').read(), _f, 'exec'))
+if os.environ.get('PROVA') is not None: exec(compile(open(os.path.join(AQUI, 'esp_prova.py'), encoding='utf-8').read(), 'esp_prova.py', 'exec'))
 globals()['p_' + PLANO]()
 if CLIMA['nome'] == 'fundo':
     for m in list(bpy.data.materials):

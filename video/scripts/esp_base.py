@@ -299,6 +299,6 @@ def filma(quadro, expo=-.1, look='AgX - Medium High Contrast'):
         for a in arms:
             if a.animation_data: a.animation_data.use_nla = False
         CONGELA[0] = True; bpy.context.view_layer.update(); certo.clear(); certo.update({a.name: {b.name: b.matrix.copy() for b in a.pose.bones} for a in arms}); t1 = time.time()
-        r.filepath = f'{S}/{q:05d}.jpg'; bpy.ops.render.render(write_still=True); TP[0] += t1 - t0; TP[1] += time.time() - t1
+        r.filepath = f'{S}/{q:05d}.jpg'; 'antes_de_gravar' in globals() and antes_de_gravar(q); bpy.ops.render.render(write_still=True); TP[0] += t1 - t0; TP[1] += time.time() - t1
     print('TEMPO por quadro: conta', round(TP[0] / max(1, len(L)), 2), 's, imagem', round(TP[1] / max(1, len(L)), 2), 's', flush=True)
     print('POSE NO RENDER: maior diferença', round(pior[0], 5), pior[1], 'em', feitas[0], 'ossos', flush=True); assert pior[0] < .02 and (feitas[0] or not arms), 'a pose do render não é a calculada'

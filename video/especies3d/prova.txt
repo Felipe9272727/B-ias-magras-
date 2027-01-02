@@ -1,0 +1,12 @@
+# nome plano quadro duracao amostras resolucao flags tomada
+a0_hoje 01c1 23 292 24 960x540 - -
+a1_luz 01c1 23 292 24 960x540 luz -
+b0_hoje 01c1 23 292 24 960x540 - perto
+b1_luz 01c1 23 292 24 960x540 luz perto
+b2_lente 01c1 23 292 24 960x540 luz,lente perto
+b3_ceu 01c1 23 292 24 960x540 luz,lente,ceu perto
+b4_fundo 01c1 23 292 24 960x540 luz,lente,ceu,fundo perto
+b5_areia 01c1 23 292 24 960x540 luz,lente,ceu,fundo,areia perto
+b6_tralha 01c1 23 292 24 960x540 luz,lente,ceu,fundo,areia,tralha perto
+b7_casca 01c1 23 292 24 960x540 luz,lente,ceu,fundo,areia,tralha,casca perto
+a7_tudo 01c1 23 292 24 960x540 luz,lente,ceu,fundo,areia,tralha,casca -
