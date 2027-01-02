@@ -240,7 +240,7 @@ def principal():
 
     def troca(f):
         """põe a câmera do quadro; quando o plano muda, a cena recebe os quadros e o percurso da câmera no plano INTEIRO (nunca só os deste pedaço)"""
-        n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f)
+        n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f); cena.view_settings.exposure = L['exposicao'] + getattr(cams_mod, 'TOM', {}).get(n, 0.)      # a luz é uma só; o acerto fixo de cada plano é o do colorista
         if n != troca.antes and hasattr(mod, 'plano'):
             i, j = inteiro(cams_mod, n, usados[n], qps); Q = sorted({int(round(v)) for v in np.linspace(i, j, 17)}) if (i, j) != (min(usados[n]), min(usados[n])) else [i]; mod.plano(cena, n, Q, [dict(cams_mod.camera(n, q / qps, corpo), t=q / qps) for q in Q]); cena.frame_set(f)
         troca.antes = n

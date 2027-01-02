@@ -6,7 +6,7 @@
 #                                 Na subida a lente abre de 35 para 24 mm (zoom), por isso a praia inteira cabe
 import math
 import cameras_a as A
-LUZ = A.LUZ; PLANOS = [('D1', 0., 5.), ('D2', 20., 30.)]; SEGURA, FIM = 23., 29.6
+LUZ = A.LUZ; TOM = dict(D1=0., D2=A.TOM['P4']); PLANOS = [('D1', 0., 5.), ('D2', 20., 30.)]; SEGURA, FIM = 23., 29.6
 
 
 def camera(nome, t, corpo):

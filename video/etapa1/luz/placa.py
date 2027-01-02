@@ -5,8 +5,8 @@
 #           igual     4 quadros iguais aos do GitHub, para o confere.py
 #           fluidez   30 com desfoque x 60 nativo x 60 interpolado, 2 s, 1080 linhas
 #           cena      a Cena A inteira (600 quadros, 1080 linhas, 64 amostras); retoma de onde parou
-# variáveis: CORPO=<insumo .blend> ESQ=<insumo .json do esqueleto> MOV=<insumo .npz> trocam as peças (sem CORPO vai o boneco cinza); CENA= e CAMERAS= também      resultado: /content/saida_luz.zip
-# exemplo:   curl -fsSL .../placa.py | CORPO=corpo_krav_t2.blend ESQ=corpo_esqueleto_t2.json python3 - T1 T2 T3
+# variáveis: CORPO=<insumo .blend> ESQ=<insumo .json do esqueleto> MOV=<insumo .npz> trocam as peças (sem nada: corpo v1 do bloco CORPO; CORPO=cinza: boneco); CENA= e CAMERAS= também      resultado: /content/saida_luz.zip
+# exemplo:   curl -fsSL .../placa.py | MOV=<novo>.npz python3 - T1 T2 T3
 import json, os, re, subprocess as sp, sys, time
 T0 = time.time(); RAMO = os.environ.get('RAMO', 'etapa1-luz'); R, PH, SA, BL = '/content/r1', '/content/ph', '/content/saida', '/content/blender/blender'; tarefas = sys.argv[1:] or ['custo']
 def roda(c, **k): return sp.run(c, shell=True, text=True, executable='/bin/bash', **k)
@@ -15,7 +15,7 @@ diz(roda('nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; nproc;
 if not os.path.exists(BL): roda('apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 zip ffmpeg > /dev/null 2>&1; mkdir -p /content/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ -C /content/blender --strip-components=1 && break; done', check=True)
 if os.path.exists(R): roda(f'cd {R} && git fetch -q --depth 1 origin {RAMO} && git checkout -q -f FETCH_HEAD', check=True)
 else: roda(f'git clone -q --depth 1 --filter=blob:none --sparse -b {RAMO} https://github.com/Felipe9272727/B-ias-magras-.git {R} && cd {R} && git sparse-checkout set --no-cone /video/etapa1/', check=True)
-os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
+os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); os.environ.setdefault('CORPO', 'corpo_krav_v1.blend'); os.environ.setdefault('ESQ', 'corpo_esqueleto_v1.json'); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
 if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
 
 
