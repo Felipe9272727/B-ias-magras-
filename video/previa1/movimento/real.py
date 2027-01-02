@@ -74,7 +74,7 @@ def inteiro(p, k, t, d):
 class Real:
     def __init__(s, qual): s.q = qual; s.textos = {}
     def baixa(s, parte=None):
-        repo, rev, arq = BASES[s.q]; txt = ("text_encoder/*", "connectors/*", "tokenizer/*"); s.d = A.baixa(repo, rev, [x for x in arq if parte is None or x == "model_index.json" or (x in txt) == (parte == "texto")])
+        repo, rev, arq = BASES[s.q]; txt = ("text_encoder/*", "connectors/*", "tokenizer/*"); s.d = A.baixa(repo, rev, [x for x in arq if parte is None or x in ("model_index.json", "scheduler/*") or (x in txt) == (parte == "texto")])
     def joga_texto(s):  # o modelo de texto ja fez o que tinha de fazer: libera o disco
         for sub in ("text_encoder", "connectors"):
             for f in os.listdir(os.path.join(s.d, sub)):
