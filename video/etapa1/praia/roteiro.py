@@ -62,7 +62,7 @@ def marcas(npz):
     import chao; S = []
     for x, y, toca, solta, _, ux, uy in chao.pisadas_do_andar(npz):
         if solta < 5.3 or x < .07: continue
-        s, l = (float(v) for v in C.COSTA.beira(x, y)); i = next(i for i, o in enumerate(O.ONDAS) if o[2] == 16); h = np.arange(toca, 11., .02); m = np.array([float(O.Onda(i, np.array([l]), t).frente[0]) for t in h]) > s + .002; S.append((x, y, toca, solta, AFUNDA, ux, uy, float(h[m][0]) if m.any() else 99., x < UMIDA))
+        s, l = (float(v) for v in C.COSTA.beira(x, y)); i = next(i for i, o in enumerate(O.ONDAS) if o[2] == 16); h = np.arange(toca, 11., .02); m = np.array([float(O.Onda(i, np.array([l]), t).frente[0]) for t in h]) > s + .002; S.append((x, y, toca, solta, AFUNDA if x < UMIDA else AFUNDA * 1.35, ux, uy, float(h[m][0]) if m.any() else 99., x < UMIDA))
     return S
 
 

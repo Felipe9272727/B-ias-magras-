@@ -247,9 +247,9 @@ class Praia:
     def _marcas(P, t):
         """pegadas na areia: nascem no toque, enchem de agua por baixo onde a areia esta encharcada e a onda que passa por cima as alisa"""
         gasta = lambda m: m[4] * (.30 + .70 * math.exp(-max(t - m[7], 0) / .45)); ps = [(m[0], m[1], m[2], m[3], gasta(m), m[5], m[6]) for m in P.marcas]; antes = chao.afunda, chao.REPOUSO; chao.afunda = lambda f: float(f); chao.REPOUSO = math.radians(63)      # areia umida fica em pe: buraco fundo e estreito
-        chao.pisadas(ps); i, x, y, z0 = P.pe; me = P.chao_.data; c = co(me); c[i, 2] = z0 + chao._pisado(x, y, t); me.vertices.foreach_set('co', c.ravel()); me.update()
+        chao.pisadas(ps); i, x, y, z0 = P.pe; me = P.chao_.data; f = chao._pisado(x, y, t); P.fala('marcas: fundo %.1f mm, beira %.1f mm, %d pontos' % (f.min() * 1e3, f.max() * 1e3, len(i))); c = co(me); c[i, 2] = z0 + f; me.vertices.foreach_set('co', c.ravel()); me.update()
         if P.g_pisa:
-            P.g_pisa['umido'] = np.maximum(P.m_perto.le(*P.sl_pisa), P.dentro(ps, t)); G = [vivo.pisa(P.g_pisa, ps, t)]; q = vivo.pingos([p for p, m in zip(ps, P.marcas) if not m[8]], t); G += [q] if q else []; nova = bpy.data.objects.get('praia_graos_vivos') is None; o = areia.planta('praia_graos_vivos', graos.junta([{k: v[k] for k, _ in areia.ATRIBUTOS} | {'pos': v['pos']} for v in G]), P.viva); nova and P.doplano.append(o); P.viva.nodes['T'].outputs[0].default_value = P.cena.frame_current_final / P.cena.render.fps
+            P.g_pisa['umido'] = np.maximum(P.m_perto.le(*P.sl_pisa), P.dentro(ps, t)); G = [vivo.pisa(P.g_pisa, ps, t)];  nova = bpy.data.objects.get('praia_graos_vivos') is None; o = areia.planta('praia_graos_vivos', graos.junta([{k: v[k] for k, _ in areia.ATRIBUTOS} | {'pos': v['pos']} for v in G]), P.viva); nova and P.doplano.append(o); P.viva.nodes['T'].outputs[0].default_value = P.cena.frame_current_final / P.cena.render.fps
         V, F = [], []; a = np.arange(28) / 28 * 2 * math.pi
         for m, p in zip(P.marcas, ps):
             sobe_ = float(sobe(m[2] + .10, m[3] + .75, np.array(t)))
