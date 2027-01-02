@@ -1,1 +1,2 @@
-previa rosto/previa.sh v1_previa 40af712ae79f0e3f481e2ef10a2b1212da02b75b
+m1 rosto/junto.sh v1 frente:vista=frente,am=40,az=-55,molhado=.3,areia=.2 emendaT:vista=emendaT,am=20,res=1280x720,areia=.1 emendaE:vista=emendaE,am=20,res=1280x720,areia=.1
+m2 rosto/novo.sh v1 frente_pele_nova:vista=frente,am=32,az=-55,molhado=.3,areia=.2 quartoE:vista=quartoE,am=32,az=-40,molhado=.3,areia=.2 emendaD:vista=emendaD,am=20,az=-140,res=1280x720,areia=.1 meio:vista=meio,corpo=descanso,am=28,molhado=.3
