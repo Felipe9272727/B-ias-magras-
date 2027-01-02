@@ -131,7 +131,7 @@ def plano(cena, nome, quadros, percurso):
     chao.usa('A')
     if pronta: import costa as C; chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y)))          # a mesma conta da prova de emenda da PRAIA: o relevo do CHÃO some antes de a areia dela começar
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
-    k = float(op.get('concha', 0))
+    k = float(op.get('concha', 1 if chao.CONCHA[0] > .1 else 0))             # a concha que marca o lugar: aparece em todos os planos a partir da cova nova do CHÃO (0,118; -0,106); na posição velha ficava na frente da lente
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     longe = lambda o: min(float(np.linalg.norm(np.array(o.matrix_world.translation) - np.array(c['pos']))) for c in percurso); bpy.context.view_layer.update()      # caco branco do tamanho de um dedo na frente da lente rouba a cena igual à concha: sai só deste plano
     meio = [(c['pos'][0] + (c['alvo'][0] - c['pos'][0]) * k, c['pos'][1] + (c['alvo'][1] - c['pos'][1]) * k) for c in percurso for k in [c['pos'][2] / max(c['pos'][2] - c['alvo'][2], 1e-3)]]; no_meio = lambda o: min(np.hypot(o.matrix_world.translation.x - x, o.matrix_world.translation.y - y) for x, y in meio) < .30      # onde o centro do quadro toca a areia
