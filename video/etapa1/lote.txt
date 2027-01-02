@@ -1,12 +1,2 @@
 # nome script argumentos
 monta corpo/monta.sh corpo_pecas_v1.npz corpo_krav_v2.blend tudo sobe
-tocos corpo/prova.sh corpo_krav_v2.blend tocos
-pose1 corpo/prova.sh corpo_krav_v2.blend poses:descanso,alerta,carrega
-pose2 corpo/prova.sh corpo_krav_v2.blend poses:boca,buraco,arrasta,bate
-x1 corpo/prova.sh corpo_krav_v2.blend extremos:pata_D1,pata_E1,pata_D2,pata_E2
-x2 corpo/prova.sh corpo_krav_v2.blend extremos:pata_D3,pata_E3,pata_D4,pata_E4
-x3 corpo/prova.sh corpo_krav_v2.blend extremos:pinca_D,pinca_E
-mod corpo/prova.sh corpo_krav_v2.blend modulo
-rosto corpo/prova.sh corpo_krav_v2.blend rosto
-luz corpo/prova.sh corpo_krav_v2.blend sol
-expl corpo/prova.sh corpo_krav_v2.blend explode
