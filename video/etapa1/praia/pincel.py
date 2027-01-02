@@ -18,6 +18,16 @@ class V:
 
 class Mat:
     def __init__(m, nome): m.mat = bpy.data.materials.new(nome); m.mat.use_nodes = True; m.nt = m.mat.node_tree; m.nt.nodes.clear(); m.guarda = {}
+    @classmethod
+    def de(c, mat): m = c.__new__(c); m.mat, m.nt, m.guarda = mat, mat.node_tree, {}; return m              # continua um material que ja existe
+    def usa(m, g, **k):
+        """poe um Grupo no material; devolve as saidas pelo nome"""
+        n = m.no('Group'); n.node_tree = g.nt; [m.poe(n.inputs[a], v) for a, v in k.items()]; return {o.name: V(m, o) for o in n.outputs}
+    def longe(m):
+        """metros da camera ate aqui"""
+        if '#cam' not in m.guarda: m.guarda['#cam'] = m.no('CameraData')
+        return V(m, m.guarda['#cam'].outputs['View Distance'])
+    def valor(m, v=0.): n = m.no('Value'); n.outputs[0].default_value = v; return V(m, n.outputs[0])
     def no(m, tipo, **k):
         n = m.nt.nodes.new('ShaderNode' + tipo)
         for a, b in k.items(): setattr(n, a, b)
@@ -85,3 +95,11 @@ class Mat:
         """reflexo da agua nos dois lados da pelicula (Schlick), sem o no do Blender, que inverte por dentro"""
         c = m.f('ABSOLUTE', m.vm('DOT_PRODUCT', n or m.geo('Normal'), m.geo('Incoming'))); return m.corta((1. - m.corta(c)) ** forca * (1. - f0) + f0)
     def sai(m, s): o = m.no('OutputMaterial'); m.poe(o.inputs[0], s); return m.mat
+
+
+class Grupo(Mat):
+    """conta unica usada por varios materiais: muda num lugar so. entra / sai = ((nome, tipo), ...) com tipo Float, Color, Vector ou Shader"""
+    def __init__(m, nome, entra=(), sai=()):
+        m.mat = None; m.guarda = {}; m.nt = bpy.data.node_groups.new(nome, 'ShaderNodeTree'); [m.nt.interface.new_socket(a, in_out=d, socket_type='NodeSocket' + t) for d, L in (('INPUT', entra), ('OUTPUT', sai)) for a, t in L]; m.ini = m.nt.nodes.new('NodeGroupInput'); m.fim = m.nt.nodes.new('NodeGroupOutput')
+    def entra(m, nome): return V(m, m.ini.outputs[nome])
+    def sai(m, **k): [m.poe(m.fim.inputs[a], v) for a, v in k.items()]; return m

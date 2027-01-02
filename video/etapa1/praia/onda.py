@@ -14,6 +14,9 @@ Q1 = 0.55                     # m: faixa perto da ponta em que o atrito segura a
 KAPA = 1.55                   # a agua do meio desce mais depressa que a beirada visivel
 # ondas: hora em que chegam na linha d'agua, ate onde sobem (m ao longo da rampa), semente. Ritmo irregular de proposito.
 ONDAS = [(-19.4, 3.5, 11), (-12.9, 4.0, 12), (-6.3, 3.3, 13), (0.9, 4.45, 14), (8.1, 3.55, 15), (13.0, 4.1, 16), (20.2, 3.7, 17), (25.1, 4.4, 18), (32.0, 3.4, 19)]
+def usa(lista):
+    """troca a sequencia de ondas: [(hora, ate onde sobe, semente), ...] da mais velha para a mais nova"""
+    ONDAS[:] = [tuple(o) for o in lista]
 BICO = -1.0                   # s onde a malha da lamina encontra a malha do mar
 
 
@@ -111,12 +114,14 @@ class Onda:
         d = o.frente - s; x = np.maximum(o.tp, 0); tau = np.maximum(o.tp - o.tu, 0); a = .0085 + .084 * np.exp(-x / .72); a = a * np.where(tau > 0, np.exp(-tau / 1.9) * .88 + .12, 1); lam = .26 + .12 * x; p = .5 + .5 * sobe(-.5, 1.2, tau)
         dd = np.maximum(d, 0); lente = (.0038 * (1 - sobe(0, .9, tau)) + .0006) * np.sqrt(1 - np.exp(-dd / .006)); return np.where(d > 0, np.maximum(a * (1 - np.exp(-2 * dd / lam)) ** p, lente), np.maximum(d, -.3) * .05).astype(np.float32)
     def espuma(o, s=None, q=None):
-        """cobertura de espuma que se quer (0 a 1) no lugar s, ou no rotulo q. So diminui com o tempo; onde ha mais furo, mais furo abre."""
+        """cobertura de espuma que se quer (0 a 1) no lugar s, ou no rotulo q. So diminui com o tempo; onde ha mais furo, mais furo abre.
+        Chega toda branca da quebra; em um segundo e pouco sobra a beirada grossa (larga aqui, um fio ali) e, atras, manchas soltas"""
         if q is None: ts = o.seca(s); preso = (o.tp > ts) & (ts > 0); te = np.where(preso, ts, o.tp); q = o.rotulo(s, te); seco = np.where(preso, o.tp - ts, 0)
         else: te = o.tp; seco = 0.; preso = None
-        l, k = o.l, o.k; ini = .004 + .040 * sobe(-.2, 1.8, lad('lobo')(l, 9.1 * k)) + .006 * np.abs(lad('lobinho')(l, 4.3 * k)); larg = np.clip(.62 + .42 * lad('lobo')(l * .6, 3.9 * k), .16, 1.6); m1 = np.clip(lad('mancha')(q, l + 1.7 * k), -1.8, 1.5); m2 = np.clip(lad('torce')(q * .8, l + 2.9 * k), -1.8, 1.5)
-        corpo = 1 - .60 * sobe(larg, larg + .6, q) - .26 * sobe(1.6, 4.2, q); D = sobe(ini, ini + .012, q) * (1.16 * corpo + .10 * m1 - np.maximum(te - .2, 0) * (.030 + .050 * (1.5 - m1) + .034 * (1.5 - m2))); D = (D - .045 * seco) * np.exp(-seco / 2.6) * (te > -1.2)
-        D = np.clip(D, 0, 1).astype(np.float32); return D if preso is None else (D, q.astype(np.float32), preso)
+        l, k = o.l, o.k; ini = .002 + .010 * sobe(-.2, 1.8, lad('lobo')(l, 9.1 * k)) + .003 * np.abs(lad('lobinho')(l, 4.3 * k)); larg = .030 + .30 * sobe(-.35, 2.0, lad('lobo')(l * .9, 3.9 * k) + .55 * lad('mancha')(l, 1.1 * k)) ** 1.3
+        m1 = lad('mancha')(q * .85, l + 1.7 * k); m2 = lad('torce')(q * .7, l + 2.9 * k); b = np.exp(-np.square(q / larg * (1 + .30 * np.clip(m2, -1.5, 1.5)))); ilha = sobe(.35, 1.35, m1 + .45 * m2 - .22 * np.clip(q - .9, 0, 3)); v = np.maximum(te - .25, 0)
+        nova = np.exp(-np.maximum(te - .15, 0) / (.50 + .22 * np.clip(m1, -1.5, 1.5))); D = np.maximum(.93 * nova, np.maximum(b * (1.02 - .065 * v - .035 * v * (1 - .5 * np.clip(m2, -1, 1))), ilha * .62 * np.exp(-v / 2.6))) + .030 * np.exp(-v / 2.2); D = D * sobe(ini, ini + .010, q)
+        D = (D - .045 * seco) * np.exp(-seco / 2.6) * (te > -1.2); D = np.clip(D, 0, 1).astype(np.float32); return D if preso is None else (D, q.astype(np.float32), preso)
     def fases(o, s, q):
         """desenho fino da espuma ao longe: duas copias da textura andando com a agua, cada uma recomecando quando a outra manda. Devolve (cA, cB, peso de B)"""
         ts = o.seca(s); te = np.where((o.tp > ts) & (ts > 0), ts, o.tp); f = np.interp(te, RECOMECA, np.arange(len(RECOMECA))); a = 2 * np.round(f / 2); b = 2 * np.floor(f / 2) + 1; n = len(RECOMECA) - 1; R = np.asarray(RECOMECA, np.float32)
