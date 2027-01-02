@@ -1,2 +1,3 @@
-# a espiral dourada com menos cara de tinta
-ouro3 luz/ensaio.sh ouro3 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:60,150" -- demo
+# a espiral do laranja para o mel: duas cores lado a lado
+mel1 luz/ensaio.sh mel1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=16' SO="D1:60" -- demo
+mel2 luz/ensaio.sh mel2 OURO_MEL=1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=16' SO="D1:60" -- demo
