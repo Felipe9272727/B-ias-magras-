@@ -84,7 +84,8 @@ def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None, limites=(4., 14., 
     """chamado uma vez por plano, depois que o CHÃO montou a areia: junta o que não anda entre t0 e t1 (segundos) e deixa a parte viva só com quem anda"""
     vivos = np.zeros((0, 3)); re = chao_.reacao; partes = [(bpy.data.objects.get(n), dados(bpy.data.objects[n])) for n in ('graos_parados', 'graos_em_cima') if bpy.data.objects.get(n) and len(bpy.data.objects[n].data.vertices)]; lista = [d for _, d in partes]
     if re is not None:
-        re.__dict__.pop('graos', None); a, b = re.graos(t0); q0, q1 = max(int((t0 - re.t0) * re.qps) - 1, 0), max(int((t1 - re.t0) * re.qps) + 3, 0); c = re.conta; anda = np.zeros(len(a['tom']), bool); anda[re.quem[c[min(q0, len(c) - 1)]:c[min(q1, len(c) - 1)]]] = True; leva = anda[re.leva]
+        re.__dict__.pop('graos', None); a, b = re.graos(t0); q0, q1 = max(int((t0 - re.t0) * re.qps) - 1, 0), max(int((t1 - re.t0) * re.qps) + 3, 0); c = re.conta; anda = np.zeros(len(re.raio), bool); anda[re.quem[c[min(q0, len(c) - 1)]:c[min(q1, len(c) - 1)]]] = True; leva = anda[re.leva]
+        if hasattr(re, 'mostra'): anda, leva = anda[re.mostra], leva[re.mostra_po]                      # CHÃO novo: só parte dos grãos simulados entra na cena
         chaves = ('pos', 'rot', 'esc', 'qual', 'tom', 'umido'); lista += [{k: np.asarray(g[k])[~m] if np.ndim(g[k]) else np.full((~m).sum(), g[k]) for k in chaves} for g, m in ((a, anda), (b, leva))]; classe = type(re)
         def so_quem_anda(t): x, y = classe.graos(re, t); return [{k: (v[m] if np.ndim(v) else v) for k, v in g.items()} for g, m in ((x, anda), (y, leva))]
         vivos = np.concatenate([g['pos'][m] for q in np.linspace(t0, t1, 9) for g, m in zip(classe.graos(re, q), (anda, leva))]); classe.graos(re, t0); re.graos = so_quem_anda; print('REACAO andam', int(anda.sum() + leva.sum()), 'de', len(anda) + len(leva), flush=True)

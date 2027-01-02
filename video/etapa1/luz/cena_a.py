@@ -30,9 +30,19 @@ def corpo_pronto(arq):
     return krav.carrega(arq, 'perto')
 
 
+def cova_travada(chao):
+    """a areia simulada em uso (v2) é anterior ao mapa de altura que o CHÃO novo guarda no mesmo arquivo: sem mapa, a malha por baixo segue os próprios grãos (Reacao.piso)"""
+    if not hasattr(chao, 'usa_mapa') or getattr(chao, 'mapa_inteiro', None): return
+    chao.mapa_inteiro = chao.usa_mapa
+    def usa_mapa(d):
+        if 'mapa_cel' in getattr(d, 'files', d): return chao.mapa_inteiro(d)
+        c = np.array(d['caixa'], float); cel = .002; chao._mapa = dict(marca=str(d['marca']), caixa=c, t0=float(d['t0']), cel=cel, qps=15., patas=False, muda=np.zeros((2, int(round((c[4] - c[1]) / cel)), int(round((c[3] - c[0]) / cel)))))
+    chao.usa_mapa = usa_mapa
+
+
 def monta(cena, op):
     TEM.clear(); TEM.update(op=op, chao=None, novos=[]); arq = op.get('corpo', 'cinza'); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
-    os.environ.setdefault('CHAO_REACAO', 'v2'); import chao; chao.usa('A'); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
+    os.environ.setdefault('CHAO_REACAO', 'v2'); import chao; chao.usa('A'); cova_travada(chao); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
@@ -115,14 +125,8 @@ def plano(cena, nome, quadros, percurso):
     else: bpy.ops.outliner.orphans_purge(do_recursive=True)
     antes = set(bpy.data.objects); t = min(quadros[0] / cena.render.fps, FIM)
     import chao; pronta = bool(TEM.get('praia')) and hasattr(chao, 'usa_dobra')                       # CHÃO novo: ele mesmo segue a costa; o velho eu dobro depois
-    if pronta: import costa; chao.usa_dobra(costa.dobra)
-    import coisas
-    if not hasattr(coisas, 'gasta') and not hasattr(coisas, 'inteiro'):                                                          # o CHÃO travado envelhece com bege TODO material que existe (bicho, praia e até os grãos): aqui só as conchas que ele acabou de trazer
-        coisas.inteiro = coisas.escaneados
-        def so_as_conchas():
-            for m in bpy.data.materials: m['chao'] = 1
-            return coisas.inteiro()
-        coisas.escaneados = so_as_conchas
+    chao.usa('A')
+    if pronta: import costa as C; chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y)))          # a mesma conta da prova de emenda da PRAIA: o relevo do CHÃO some antes de a areia dela começar
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
     k = float(op.get('concha', 0))
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
