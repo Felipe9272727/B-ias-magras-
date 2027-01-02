@@ -16,13 +16,13 @@ def cru(im):
     m = bpy.data.materials.new('cru'); m.use_nodes = True; nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = im; nt.links.new(t.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color']); return m
 for v in VI.split(','):
     al, de, larg = VISTAS[v]; cena.camera(Vector(al), Vector(de), larg / 1000, 100, 11); pele.lente(sc); R = {}
-    for nivel in ('perto', 'foto', 'cru'):
-        fora = pele.krav_casca(P, 0, 0., 0., .35, 1., nivel='perto' if nivel == 'cru' else nivel)
+    for nivel, pen in (('perto', 'todas'), ('foto', 'todas'), ('foto', 'frente'), ('foto', None), ('cru', None)):
+        fora = pele.krav_casca(P, 0, 0., 0., .35, 1., nivel='perto' if nivel == 'cru' else nivel, penugens=pen); chave = nivel if nivel == 'cru' or pen == 'todas' else f'{nivel}_{pen}'
         if nivel == 'cru':
             for o in P.values():
                 for k in o.material_slots:
                     m = k.material
                     if m and m.name.startswith('krav_casca_'): x = cru(pele.imagem_do(m)); k.link = 'OBJECT'; k.material = x
             [bpy.data.objects.remove(x) for x in fora]; fora = []
-        R[nivel] = tempo(v + '_' + nivel); [bpy.data.objects.remove(x) for x in fora]
-    print('CUSTO', v, 'perto/cru', round(R['perto'] / R['cru'], 2), 'foto/cru', round(R['foto'] / R['cru'], 2), 'perto/foto', round(R['perto'] / R['foto'], 2), flush=True)
+        R[chave] = tempo(v + '_' + chave); [bpy.data.objects.remove(x) for x in fora]
+    print('CUSTO', v, 'perto/cru', round(R['perto'] / R['cru'], 2), 'foto/cru', round(R['foto'] / R['cru'], 2), 'perto/foto', round(R['perto'] / R['foto'], 2), 'cerda em todas pesa', round(R['foto'] / R['foto_None'] - 1, 3), 'só na frente', round(R['foto_frente'] / R['foto_None'] - 1, 3), flush=True)
