@@ -1,11 +1,8 @@
 # nome script argumentos
-t3a chao/buraco.sh 14.9 .75 t3a
-todas chao/buraco_teste.sh 19.2 .75 todas
-p1 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=1/7 reacao=t3a espera=1500 nome=q
-p2 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=2/7 reacao=t3a espera=1500 nome=q
-p3 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=3/7 reacao=t3a espera=1500 nome=q
-p4 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=4/7 reacao=t3a espera=1500 nome=q
-p5 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=5/7 reacao=t3a espera=1500 nome=q
-p6 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=6/7 reacao=t3a espera=1500 nome=q
-p7 chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.6 parte=7/7 reacao=t3a espera=1500 nome=q
-trouxa chao/foto.py lente=trouxa nome=trouxa amostras=48 bloco=0 t=11.5 res=1280x720
+pelo chao/filme.py caso=cobre lente=P4 de=12.5 ate=14.3 passo=54 reacao=t3a nome=pelo res=1920x1080 amostras=32
+peloP1 chao/filme.py caso=cobre lente=P1 de=1 ate=1 reacao=t3a nome=peloP1 res=1920x1080 amostras=32
+pedras chao/pedras_traz.sh
+a chao/buraco_teste.sh 19.2 .75 a "" "chao.MONTES=((168.,62.,.0500,.0170),(-10.,40.,.0500,.0105))"
+b chao/buraco_teste.sh 19.2 .75 b "" "chao.MONTES=((168.,62.,.0480,.0170),(-10.,40.,.0480,.0105));chao.BOCA=.029;chao.FUNDO=.0165"
+c chao/buraco_teste.sh 19.2 .75 c "" "chao.MONTES=((168.,66.,.0480,.0180),(-10.,46.,.0480,.0125));chao.BOCA=.029;chao.FUNDO=.0165;puxa.PUXA[1]['z']=-.0060;puxa.PUXA[2]['z']=-.0050"
+d chao/buraco_teste.sh 19.2 .75 d "" "chao.MONTES=((168.,66.,.0480,.0180),(-10.,46.,.0480,.0125));chao.BOCA=.028;chao.FUNDO=.0155;puxa.PUXA[1]['z']=-.0060;puxa.PUXA[2]['z']=-.0050;puxa.ALISA[0]['z']=-.0025;puxa.ALISA[1]['z']=-.0025"

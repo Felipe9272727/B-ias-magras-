@@ -180,7 +180,7 @@ class Areia:
         i = self.malha_viva
         if len(i):
             x, y = self.XY[i].T; z = chao.altura(x, y, t) + graos.pele(x, y) - .00012; dentro = self.na_caixa(x, y, 0)
-            if self.reacao: z -= .0017 * dentro * graos.suave(np.min([x - self.reacao.caixa[0], self.reacao.caixa[3] - x, y - self.reacao.caixa[1], self.reacao.caixa[4] - y], 0), 0, .004)
+            if self.reacao: z += (self.reacao.assento(x, y) - .0017) * dentro * graos.suave(np.min([x - self.reacao.caixa[0], self.reacao.caixa[3] - x, y - self.reacao.caixa[1], self.reacao.caixa[4] - y], 0), 0, .004)
             co = np.empty(len(self.XY) * 3, np.float32); self.chao.data.vertices.foreach_get('co', co); co[i * 3 + 2] = z; self.chao.data.vertices.foreach_set('co', co); self.chao.data.update()
         P = []
         if len(self.pisados['tom']): P.append(vivo.pisa(self.pisados, self.passos, t))

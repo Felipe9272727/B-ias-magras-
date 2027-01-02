@@ -67,6 +67,15 @@ class Reacao:
         self.giro0 = np.stack([s(7), s(8), s(9)], 1) * 6.283; g = np.flatnonzero(s(10) < .75); self.leva = g; a, z = 6.283 * s(11)[g], .15 + .8 * s(12)[g]; h = np.sqrt(1 - z * z); d1 = np.clip(.00027 * np.exp(.26 * graos._gauss(s(13)[g], s(14)[g])), .00016, .00044)        # pó que viaja em cima do grão
         self.carona = np.stack([h * np.cos(a), h * np.sin(a), z], 1) * (self.raio[g] + .30 * d1)[:, None]; q = graos.mineral(s(15)[g]); self.fino = dict(esc=np.repeat(d1[:, None], 3, 1), qual=q * graos.FORMAS + (s(16)[g] * graos.FORMAS).astype(int), tom=s(17)[g], umido=self.umido[g])
 
+    def assento(self, x, y):
+        """quanto a areia simulada assentou abaixo do chão desenhado (sempre <= 0). Sem isto a malha de baixo fura os grãos no monte"""
+        if not hasattr(self, '_ass'):
+            cel, c = .002, self.caixa; nx, ny = int((c[3] - c[0]) / cel), int((c[4] - c[1]) / cel); i = np.clip(((self.inicio[:, 0] - c[0]) / cel).astype(int), 0, nx - 1); j = np.clip(((self.inicio[:, 1] - c[1]) / cel).astype(int), 0, ny - 1)
+            H = np.full((ny, nx), -1.); np.maximum.at(H, (j, i), self.inicio[:, 2] + .5 * self.raio); X, Y = np.meshgrid(c[0] + (np.arange(nx) + .5) * cel, c[1] + (np.arange(ny) + .5) * cel); D = np.where(H < -.5, 0, H - chao.altura(X, Y, 0., parada=True) - .0004)
+            viz = lambda A: np.stack([np.pad(A, 1, 'edge')[1 + a:1 + a + ny, 1 + b:1 + b + nx] for a in (-1, 0, 1) for b in (-1, 0, 1)]); D = viz(viz(np.minimum(D, 0)).min(0)).mean(0); self._ass = (D, cel)
+        D, cel = self._ass; u = np.clip((x - self.caixa[0]) / cel - .5, 0, D.shape[1] - 1.001); w = np.clip((y - self.caixa[1]) / cel - .5, 0, D.shape[0] - 1.001); i, j = u.astype(int), w.astype(int); a, b = u - i, w - j
+        return (D[j, i] * (1 - a) + D[j, i + 1] * a) * (1 - b) + (D[j + 1, i] * (1 - a) + D[j + 1, i + 1] * a) * b
+
     def volta(self): self.q, self.P, self.rola = 0, self.inicio.copy(), np.zeros((len(self.inicio), 2))
 
     def ate(self, q):

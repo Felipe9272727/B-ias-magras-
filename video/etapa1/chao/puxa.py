@@ -16,13 +16,13 @@ import chao, trouxa
 
 MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
-# de onde, até onde (x, y), altura da beira da pá no meio do arrasto, curva do caminho. Cada puxada busca areia em outro lugar.
-PUXA = (dict(de=(-.0790, .0070), ate=(-.0205, .0020), z=-.0026, curva=.06), dict(de=(.0720, -.0050), ate=(.0215, -.0015), z=-.0046, curva=.10), dict(de=(-.0580, -.0330), ate=(-.0165, -.0095), z=-.0026, curva=-.08))
-ALISA = (dict(de=(.0700, .0180), ate=(-.0060, .0010), z=-.0004, curva=.14), dict(de=(-.0700, .0360), ate=(.0080, .0040), z=-.0002, curva=.16))
+# de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
+PUXA = [dict(de=(-.0800, .0070), ate=(-.0225, .0022), z=-.0030, curva=.06), dict(de=(.0760, -.0060), ate=(.0220, -.0018), z=-.0042, curva=.10), dict(de=(-.0600, -.0340), ate=(-.0175, -.0100), z=-.0036, curva=-.08)]
+ALISA = [dict(de=(.0720, .0200), ate=(-.0040, .0015), z=-.0014, curva=.14), dict(de=(-.0720, .0370), ate=(.0060, .0030), z=-.0014, curva=.16)]
 APERTO = dict(quem='D1', onde=(-.006, -.008), fundo=.0045)
-MEIA = {'puxa': .0130, 'alisa': .0150}  # meia largura da pá
-# a beira da areia recém-empurrada que cede sozinha depois que a pinça já saiu: hora, lugar (x, y) e quanto entra. Um toque que ninguém vê
-CEDE = ((14.20, -.0300, .0085, .0022), (14.42, -.0315, -.0060, .0020))
+MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
+# a beira da areia recém-empurrada cede sozinha depois que a pinça já saiu: (qual puxada, atraso depois do fim dela, lado, quanto entra, quanto dura). Toques que ninguém vê
+CEDE = ((0, -.04, .0060, .0070, .24), (0, .12, -.0055, .0070, .26), (0, .30, .0010, .0060, .26), (1, -.04, -.0050, .0070, .24), (1, .14, .0050, .0065, .26), (2, -.04, .0050, .0065, .24), (2, .14, -.0045, .0060, .26))
 
 
 def _mole(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)
@@ -36,7 +36,7 @@ def puxadas():
 def gesto(quem, t):
     for q, t0, t1, c, modo in puxadas():
         if q != quem or not t0 <= t <= t1: continue
-        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006
+        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006; corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else 0)
 
         def lugar(u): return a + (b - a) * u + lado * 4 * u * (1 - u)
 
@@ -44,9 +44,9 @@ def gesto(quem, t):
         if f < VAI:                         # por cima: avança e desce já com a pá deitada
             u = f / VAI; w = _mole(u); p, d, z, inc, fase = a - rumo(0.) * .016 * (1 - w), rumo(0.), chega + .030 * (1 - w) ** 1.4, 48., 'vai'
         elif f < VAI + ARRASTA:             # crava na primeira parte, arrasta devagar contra o peso
-            u = (f - VAI) / ARRASTA; s = .32 * u + .68 * _mole(u); p, d = lugar(s), rumo(s); z = chega + (c['z'] - chega) * _mole(s / .22) + (.0022 * _mole((s - .70) / .30) if modo == 'puxa' else 0); inc, fase = 48. - 30. * _mole(s / .35), 'arrasta'
+            u = (f - VAI) / ARRASTA; s = .32 * u + .68 * _mole(u); p, d = lugar(s), rumo(s); z = chega + (corta(s) - chega) * _mole(s / .22); inc, fase = 48. - 30. * _mole(s / .35), 'arrasta'
         else:                               # solta na beira: cede um pouco para a frente, sobe e recua por cima
-            u = (f - VAI - ARRASTA) / (1 - VAI - ARRASTA); z0 = c['z'] + (.0022 if modo == 'puxa' else 0); d = rumo(1.); p = lugar(1.) + d * (.0030 * _mole(u / .35) - .018 * _mole((u - .30) / .70)); z = z0 + .0035 * _mole(u / .35) + .024 * _mole((u - .25) / .75); inc, fase = 18. + 26. * _mole(u / .6), 'solta'
+            u = (f - VAI - ARRASTA) / (1 - VAI - ARRASTA); z0 = corta(1.); d = rumo(1.); p = lugar(1.) + d * (.0030 * _mole(u / .35) - .018 * _mole((u - .30) / .70)); z = z0 + .0035 * _mole(u / .35) + .024 * _mole((u - .25) / .75); inc, fase = 18. + 26. * _mole(u / .6), 'solta'
         return dict(ponta=np.array([p[0], p[1], z]), rumo=d, inclina=float(inc), fase=fase, modo=modo)
     return None
 
@@ -79,7 +79,7 @@ def provisao(t):
 
 
 # ---------------------------------------------------------------- formas que empurram a areia na simulação
-PATAS = ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4'); N_PA = 4; N = 2 * N_PA + len(PATAS); N_CEDE = len(CEDE); BOLAS = len(trouxa.bolas()[1])
+PATAS = ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4'); N_PA = 12; N = 2 * N_PA + len(PATAS); N_CEDE = len(CEDE); BOLAS = len(trouxa.bolas()[1])
 _andar = None
 
 
@@ -93,14 +93,17 @@ def _quadro(M, t): f = np.clip(t * _andar['qps'], 0, len(M) - 1.001); i = int(f)
 
 
 def pa(g):
-    """a pinça fechada e deitada de lado, em quatro camadas: dedo fino na ponta, mais grossa na palma, que fica do lado do bicho (+Y)"""
+    """a pinça fechada e deitada de lado, em concha: quatro camadas de três pedaços. Dedo fino na ponta, mais grossa na palma, que fica do
+    lado do bicho (+Y); o meio da beira é o ponto mais fundo e mais recuado, e por isso o rastro sai em calha, sem quina"""
     p, d, m = g['ponta'], np.array([*g['rumo'], 0.]), MEIA[g['modo']]; l = np.array([-d[1], d[0], 0]); l = l if l[1] > 0 else -l; i = np.radians(g['inclina']); sobe = np.array([0, 0, np.cos(i)]) - d * np.sin(i); K = []
-    for h, r0, r1 in ((0., .0014, .0030), (.0050, .0021, .0042), (.0100, .0027, .0050), (.0155, .0031, .0056)): K.append([*(p - l * m + sobe * (h + r0)), *(p + l * m + sobe * (h + r1) + [0, 0, .0010]), r0, r1])
+    for h, r0, r1 in ((0., .0014, .0030), (.0050, .0021, .0042), (.0100, .0027, .0050), (.0155, .0031, .0056)):
+        S = np.array([-1., -.38, .38, 1.]); r = r0 + (r1 - r0) * (S + 1) / 2; sobra = .0030 * np.abs(S) ** 2.2 * (1 - h / .025); Q = p + l * (m * S)[:, None] + sobe * (h + r + sobra)[:, None] + d * (.0028 * S ** 2)[:, None]
+        K += [[*Q[k], *Q[k + 1], r[k], r[k + 1]] for k in range(3)]
     return np.array(K)
 
 
 def capsulas(t):
-    """(N + bolas da trouxa + toques, 8): duas pinças em 4 camadas, oito patas, a trouxa e os toques de `CEDE`: ponta a, ponta b, raio a, raio b. Raio 0 = fora de cena"""
+    """(N + bolas da trouxa + toques, 8): duas pinças de N_PA pedaços, oito patas, a trouxa e os toques de `CEDE`: ponta a, ponta b, raio a, raio b. Raio 0 = fora de cena"""
     K = np.zeros((N + BOLAS + N_CEDE, 8))
     for k, quem in ((0, 'pinca_D'), (N_PA, 'pinca_E')):
         g = gesto(quem, t)
@@ -110,6 +113,7 @@ def capsulas(t):
         if r is not None: p = r[0]; K[k] = [p[0], p[1], p[2] + .0011, p[0] - .006, p[1] + .004, p[2] + .030, .0011, .0026]
         elif _andar: p, j = _quadro(_andar['ponta'][:, i], t), _quadro(_andar['junta'][:, i], t); e = (j - p) / np.linalg.norm(j - p); K[k] = [*(p + e * .0010), *j, .0010, .0024]
     if t >= MARCOS['trouxa_encosta'] - .5: C, raio = trouxa.bolas(); M = provisao(t); w = C @ M[:3, :3].T + M[:3, 3]; K[N:N + BOLAS] = np.concatenate([w, w, raio[:, None], raio[:, None]], 1)
-    for k, (h, x, y, entra) in enumerate(CEDE):        # desce encostando por trás da crista e some
-        if h <= t <= h + .16: u = (t - h) / .16; a = np.hypot(x, y); q = np.array([x, y]) * (1 - entra * np.sin(np.pi * u) / a); z = .0060 - .0040 * np.sin(np.pi * u); K[N + BOLAS + k] = [q[0], q[1], z, q[0], q[1], z + .010, .0016, .0016]
+    for k, (n, atraso, lado, entra, dura) in enumerate(CEDE):        # encosta por trás da crista, empurra de leve para o buraco e some
+        _, _, t1, c, _ = puxadas()[n]; h = t1 + atraso
+        if h <= t <= h + dura: u = (t - h) / dura; b = np.array(c['ate']); r = np.hypot(*b); e = b / r; l = np.array([-e[1], e[0]]); q = e * (r + .0035 - entra * _mole(u)) + l * lado; z = -.0030 + .0035 * np.sin(np.pi * u) ** .5; K[N + BOLAS + k] = [*(q - l * .0035), z, *(q + l * .0035), z, .0021, .0021]
     return K

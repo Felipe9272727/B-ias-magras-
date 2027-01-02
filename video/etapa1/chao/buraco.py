@@ -6,6 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chao, rola, puxa
 from chao import suave
+exec(os.environ.get('TROCA', ''))          # para ensaiar outras medidas: TROCA="chao.BOCA = .030; puxa.PUXA[1]['z'] = -.005"
 
 saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = puxa.MARCOS['trouxa_encosta'] - .5, 60, .45; nome = sys.argv[4] if len(sys.argv) > 4 else 'teste'
 CAIXA = [-.098, -.072, -.034, .088, .078, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
@@ -72,3 +73,8 @@ F.save(f'{saida}/buraco.jpg', quality=90); z = H[-1]; X, Y = np.meshgrid(CAIXA[0
 X, Y = np.meshgrid(CAIXA[0] + (np.arange(nx) + .5) * CEL, CAIXA[1] + (np.arange(ny) + .5) * CEL); cova = np.hypot(X, Y) < .034; em = lambda s: H[min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1)][cova]; vazio = float(-em(T0).sum())
 for rotulo, s in [('antes', p1[1])] + [(q[0] + ' puxa', q[2] + .1) for q in M['puxadas']] + [(q[0] + ' alisa', q[2] + .1) for q in M['alisa']] + [('pata', M['pata_assenta'][1] + .1)]:
     if s <= fim: print('VOLUME depois de', rotulo, round(s, 2), 's: entrou', round(float((em(s) - em(T0)).sum()), 1), 'cm3 de', round(vazio, 1), '; centro', round(float(np.median(em(s)[np.hypot(X, Y)[cova] < .008])) * 1000, 1), 'mm', flush=True)
+# a areia continua caindo depois que a pinça sai? grãos que ainda descem, a cada décimo de segundo
+Q = P.copy(); cai = {}
+for q, i, p in ev: cai[q] = int((Q[i][:, 2] - p[:, 2] > .0004).sum()); Q[i] = p
+for q in M['puxadas']:
+    if q[2] + .5 < fim: print('AVALANCHE depois de', q[0], [max(cai.get(int((q[2] - T0 + .1 * k) * QPS) + e, 0) for e in range(6)) for k in range(-2, 6)], 'grãos descendo de -0,2 a +0,5 s', flush=True)
