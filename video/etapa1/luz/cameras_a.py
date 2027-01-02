@@ -6,9 +6,9 @@
 # Depois de mexer aqui: python3 rascunho.py ... confere em segundos, sem Blender, se olhos, trouxa e pinças ficam dentro do quadro.
 import json, math, os
 
-LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.7)       # 225: com 200 a trouxa do P3 ficava 2% ao sol; com 225, 60%
+LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.)       # 225: com 200 a trouxa do P3 ficava 2% ao sol; com 225, 60%
 # acerto de cor por plano, em pontos: a luz não muda, mas a mesma areia clareia quando a câmera fica de costas para o sol (P2) e escurece de lado (P3). Medido com mesma_areia.py: 1,4 ponto de diferença sem isto
-TOM = dict(P1=.10, P2=-.55, P3=.30, P4=-.20)
+TOM = dict(P1=0., P2=0., P3=0., P4=0.)          # escolha de 02/01/2027: um valor só na Cena A e na demo (cartão cinza de 18% em 118); acerto por plano mudaria o bicho
 SEM_COSTA = ('P3', 'P4')                  # olham para baixo: nada além de 1 m aparece, então a costa nem é carregada
 RELOGIO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cena_a', 'tempo.json')))      # um relógio só para todos os blocos
 PLANOS = [(n, float(a), float(b)) for n, (a, b) in sorted(RELOGIO['planos'].items(), key=lambda p: p[1])]; M = RELOGIO['marcos']

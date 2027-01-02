@@ -24,7 +24,7 @@ from contas import caminho
 PH, SAIDA = os.environ.get('PH', '.'), os.environ.get('SAIDA', '.')
 op = dict(cena='luz/cena_prova.py', mov='luz/boneco.py', cameras='luz/cameras_a.py', quadros='319', plano='', qps='30', res='1920x1080', amostras='64', desfoque='180', gpu='auto', limpeza='auto', persistente='1',
           pedaco='1/1', passes='', formato='png', conferir='0', limiar='.01', saida=SAIDA, prefixo='q', refaz='0')
-op.update(a.split('=', 1) for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []))
+op.update(a.split('=', 1) for a in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) if '=' in a)          # sem '=' é opção do próprio Cycles (--cycles-print-stats)
 T0 = time.time()
 def diz(*a): print('[%6.1f]' % (time.time() - T0), *a, flush=True)
 

@@ -92,7 +92,7 @@ def rebate(cena, L, objetos, pontos=.7, areia=(.92, 1., 1.08)):
     return dict(pontos=pontos, soma=round(soma, 4), pecas=len(objetos))
 
 
-def tom(cena, visual='AgX - Medium High Contrast'):
+def tom(cena, visual='AgX - High Contrast'):
     """curva de filme: preto de verdade, branco que não estoura"""
     v = cena.view_settings; cena.display_settings.display_device = 'sRGB'; v.view_transform = 'AgX'; v.look = visual; v.gamma = 1
 
