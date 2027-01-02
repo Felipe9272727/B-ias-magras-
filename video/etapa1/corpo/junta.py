@@ -76,11 +76,11 @@ def saia(P, p, a, lim, passo=7e-4, fundo=2.6e-4, margem=14., n=None, chao=3, den
         es = es * ok
     poe = np.array(fu) - es
     if sai is not None:   # onde o giro faria a pele furar a casca da mae, ela recolhe para dentro da junta em vez de sair em lasca
-        for _ in range(2):
+        for _ in range(4):
             k = sai(np.concatenate([gira(Q + D * u_[:, None], p, a, -A * x) for x, u_ in zip(f, poe)])).reshape(len(f), n)
             if k.max() <= 0: break
             for _ in range(3): g_ = np.pad(k, ((1, 1), (0, 0)), mode='edge'); k = np.maximum(k, .7 * np.max([np.roll(k, 1, 1), np.roll(k, -1, 1), g_[:-2], g_[2:]], 0))
-            poe = np.minimum(poe + 1.15 * k, 3e-3)
+            poe = np.minimum(poe + 1.15 * k, 5e-3)
     for x, u_ in zip(f, poe): V.append(gira(Q + D * u_[:, None], p, a, -A * x)); S.append(arco * x + 1e-5)
     F = [costura(len(P), n, ta, tb)]; b = len(P); i = np.arange(n); m = (i + 1) % n
     for j in range(len(f) - 1): F.append(np.r_[np.stack([b + m, b + i, b + n + i], 1), np.stack([b + m, b + n + i, b + n + m], 1)]); b += n

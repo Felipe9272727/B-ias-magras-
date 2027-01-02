@@ -72,7 +72,7 @@ for n in pc:
 for n in P:
     if n not in pc: continue
     if n.startswith('pata') and n.endswith('_mero'):   # lingua da raiz do mero que passa para tras da junta: com a pata levantada ela pendurava embaixo do corpo
-        pv = np.array(pc[n]['pivo']); e = jt.uni(np.array(pc[n[:-4] + 'carpo']['pivo']) - pv); l = min((l for l in rc.voltas_da_borda(P[n]['F']) if len(l) > 20), key=lambda l: np.linalg.norm(P[n]['V'][l].mean(0) - BEIRA[n][0])); h = (P[n]['V'][l] - pv) @ e; corte = np.median(h) - 5e-4
+        pv = np.array(pc[n]['pivo']); e = jt.uni(np.array(pc[n[:-4] + 'carpo']['pivo']) - pv); l = min((l for l in rc.voltas_da_borda(P[n]['F']) if len(l) > 20), key=lambda l: np.linalg.norm(P[n]['V'][l].mean(0) - BEIRA[n][0])); h = (P[n]['V'][l] - pv) @ e; corte = max(np.median(h) - 5e-4, -5e-4)
         f_ = (P[n]['V'].astype(float) - pv) @ e - corte; V2, F2, cs, _, lado, _ = rc.parte_triangulos(P[n]['V'].astype(float), P[n]['F'], {'U': P[n]['U'], 'M': P[n]['M']}, f_); u_, i_ = np.unique(F2[lado], return_inverse=True); diz('lingua', n, 'beira de %.2f a %.2f mm, corte em %.2f, sairam %d faces' % (h.min() * 1e3, h.max() * 1e3, corte * 1e3, (~lado).sum())); P[n].update(V=V2[u_], F=i_.reshape(-1, 3), U=cs['U'][lado], M=cs['M'][lado])
     k = acaba.sem_lasca(P[n])
     if k: diz('lasca solta', n, k, 'faces')
@@ -126,10 +126,10 @@ def sai_da_mae(n):
 
     def f(X):
         r = np.zeros(len(X))
-        for g in np.linspace(lo, hi, 7):
-            Y = jt.gira(X, pv, a, np.radians(g)); q = [b.find_nearest(y.tolist(), 3e-3) for y in Y]; i = np.array([k for k, v in enumerate(q) if v[0] is not None], int)
+        for g in np.linspace(lo, hi, 13):
+            Y = jt.gira(X, pv, a, np.radians(g)); q = [b.find_nearest(y.tolist(), 5e-3) for y in Y]; i = np.array([k for k, v in enumerate(q) if v[0] is not None], int)
             if not len(i): continue
-            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > 4e-4; r[i] = np.maximum(r[i], np.where((h > -1e-4) & longe, h + 2e-4, 0))
+            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > 2e-4; r[i] = np.maximum(r[i], np.where((h > -1e-4) & longe, h + 2e-4, 0))
         return r
     return f
 
@@ -142,7 +142,7 @@ for n in P:
 
 def labio(f, X, N):
     """quanto a beira X da mae tem de crescer para chegar na pele da filha f"""
-    ate = 2.6e-3 if f.startswith('pinca') else 1.1e-3; r = np.zeros_like(X)
+    ate = 4.5e-3 if f.startswith('pinca') else 1.1e-3; r = np.zeros_like(X)
     for i, x in enumerate(X):
         q = PELE[f].find_nearest(x.tolist(), ate + 1e-3)
         if q[0] is not None and q[3] > 1.2e-4: d = np.array(q[0]) - x; d -= N[i] * max(d @ N[i], 0); r[i] = d * (1 - 1.2e-4 / q[3]) * min(1, ate / q[3])

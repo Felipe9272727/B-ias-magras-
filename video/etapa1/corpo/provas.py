@@ -98,20 +98,7 @@ if oque.startswith('poses'):   # poses:nome,nome  (do esqueleto ou de alvos_prov
             chao(bool(com) and 'furo' not in a); camera_foto((0, -.005, .022), az, el, .62, 85, (900, 630)); im = Image.open(fotografa('x', 20)).convert('RGB'); chao(False); q = avesso('%s %s' % (nome, v)); ims.append(escreve(im, '%s %s%s' % (nome, v, '  avesso %d' % q if q else '')))
         folha(ims, 3, 'pose_' + nome, 2000, 88); diz('pose', nome)
         for o in extra: bpy.data.objects.remove(o)
-if oque == 'rosto':   # o lugar que o bloco ROSTO ocupa, aberto com a funcao dele
-    import pose, importlib.util
-    sp = importlib.util.spec_from_file_location('recorte_rosto', PH + '/rosto_recorte.py'); rr = importlib.util.module_from_spec(sp); sp.loader.exec_module(rr); antes = len(obj['corpo'].data.polygons); k = krav.tira_rosto(obj, rr.apaga); print('ROSTO tirou', k, 'de', antes, 'faces; sobram', len(obj['corpo'].data.polygons)); [print('ROSTO em', p_, 'tirou', krav.tira_rosto(x_, rr.apaga), 'sobram', len(x_['corpo'].data.polygons)) or [setattr(o_, 'hide_render', True) for o_ in x_.values()] for p_, x_ in ((q_, krav.carrega(arq, q_)) for q_ in ('medio', 'multidao'))]; M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []
-    for az, el, d_ in ((0, 5, .45), (-38, 14, .45), (38, 14, .45), (0, 45, .45), (150, 40, .3), (25, 30, .25)): chao(el > 0); camera_foto((0, -.02, .03), az, el, d_, 85, (900, 700)); ims.append(escreve(Image.open(fotografa('x', 20)).convert('RGB'), 'azimute %d sobe %d' % (az, el)))
-    folha(ims, 3, 'rosto', 2000, 88)
-if oque in ('juntas', 'espiral', 'dedo', 'quem'):
-    import pose
-    AP = json.load(open(AQUI + '/ajustes.json'))['alvos_prova']; R, _ = pose.calcula(esq, {'carrega': AP['carrega']}); CP = {'carrega': (R['carrega'], AP['carrega']['corpo']), 'descanso': (esq['poses']['descanso'], esq['corpo_na_pose']['descanso'])}
-    ab = dict(R['carrega']); ab['pinca_E_dedo'] = [22.]; ab['pinca_D_dedo'] = [22.]; CP['abre'] = (ab, AP['carrega']['corpo']); chao()
-
-    def espiral(M, res):   # a camera do close da demo (bloco LUZ, cameras_demo.py, plano D1): 60 mm em sensor de 24,89 mm, a 38,5 cm
-        m = (M['pinca_E_palma'] @ np.array([.0788, -.0049, -.0157, 1]))[:3]; n_ = M['pinca_E_palma'][:3, :3] @ np.array([1., -.016, -.015]); a = np.arctan2(n_[1], n_[0]); r_ = np.array([-np.sin(a), np.cos(a), 0]); al = m - r_ * .020 - np.array([0, 0, .013])
-        camera_foto(al, np.degrees(a) + 90, 6, .385, 60, res); c.camera.data.sensor_width = 24.89
-if oque == 'quem':   # de quem e o caco: atira um raio pelo pixel da folha e diz peca, lugar no escaneamento, lado da face e tamanho do pedaco
+if oque in ('quem', 'rosto'):   # tiro: de quem e o pixel
     import mathutils
     def ilha(o, i):
         m = o.data; F = np.empty(len(m.polygons) * 3, int); m.loops.foreach_get('vertex_index', F); F = F.reshape(-1, 3); l = np.arange(len(m.vertices))
@@ -130,6 +117,21 @@ if oque == 'quem':   # de quem e o caco: atira um raio pelo pixel da folha e diz
                 if not ok: break
                 nm = dono.get(o.name, o.name); loc_ = (np.array(pc[nm.replace('dobra_', '')]['pivo']) + np.array(o.matrix_world.inverted() @ h)) * 1000 if nm.replace('dobra_', '') in pc else None
                 print('QUEM', rot, (px, py), 'toque', k + 1, nm, 'scan_mm', None if loc_ is None else loc_.round(1).tolist(), 'dist_pivo', None if loc_ is None else round(float(np.linalg.norm(np.array(o.matrix_world.inverted() @ h))) * 1000, 1), 'avesso' if nn.dot(d) > 0 else 'frente', 'dentro' if 'dentro' in o.data.attributes and max(o.data.attributes['dentro'].data[v].value for v in o.data.polygons[i].vertices) > .5 else '', 'pedaco %d de %d' % ilha(o, i) if nm != 'chao' else '', flush=True); p = h + d * 2e-5
+if oque == 'rosto':   # o lugar que o bloco ROSTO ocupa, aberto com a funcao dele
+    import pose, importlib.util
+    sp = importlib.util.spec_from_file_location('recorte_rosto', PH + '/rosto_recorte.py'); rr = importlib.util.module_from_spec(sp); sp.loader.exec_module(rr); antes = len(obj['corpo'].data.polygons); k = krav.tira_rosto(obj, rr.apaga); print('ROSTO tirou', k, 'de', antes, 'faces; sobram', len(obj['corpo'].data.polygons)); [print('ROSTO em', p_, 'tirou', krav.tira_rosto(x_, rr.apaga), 'sobram', len(x_['corpo'].data.polygons)) or [setattr(o_, 'hide_render', True) for o_ in x_.values()] for p_, x_ in ((q_, krav.carrega(arq, q_)) for q_ in ('medio', 'multidao'))]; M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []
+    for az, el, d_ in ((0, 5, .45), (-38, 14, .45), (38, 14, .45), (0, 45, .45), (150, 40, .3), (25, 30, .25)): chao(el > 0); camera_foto((0, -.02, .03), az, el, d_, 85, (900, 700)); ims.append(escreve(Image.open(fotografa('x', 20)).convert('RGB'), 'azimute %d sobe %d' % (az, el)))
+    folha(ims, 3, 'rosto', 2000, 88)
+    chao(False); [(camera_foto((0, -.02, .03), az, el, d_, 85, (900, 700)), tiro('rosto %d' % az, (900, 700), pts)) for az, el, d_, pts in ((38, 14, .45, ((385, 270), (386, 276), (380, 262))), (25, 30, .25, ((270, 151), (262, 142), (276, 158))))]
+if oque in ('juntas', 'espiral', 'dedo', 'quem'):
+    import pose
+    AP = json.load(open(AQUI + '/ajustes.json'))['alvos_prova']; R, _ = pose.calcula(esq, {'carrega': AP['carrega']}); CP = {'carrega': (R['carrega'], AP['carrega']['corpo']), 'descanso': (esq['poses']['descanso'], esq['corpo_na_pose']['descanso'])}
+    ab = dict(R['carrega']); ab['pinca_E_dedo'] = [22.]; ab['pinca_D_dedo'] = [22.]; CP['abre'] = (ab, AP['carrega']['corpo']); chao()
+
+    def espiral(M, res):   # a camera do close da demo (bloco LUZ, cameras_demo.py, plano D1): 60 mm em sensor de 24,89 mm, a 38,5 cm
+        m = (M['pinca_E_palma'] @ np.array([.0788, -.0049, -.0157, 1]))[:3]; n_ = M['pinca_E_palma'][:3, :3] @ np.array([1., -.016, -.015]); a = np.arctan2(n_[1], n_[0]); r_ = np.array([-np.sin(a), np.cos(a), 0]); al = m - r_ * .020 - np.array([0, 0, .013])
+        camera_foto(al, np.degrees(a) + 90, 6, .385, 60, res); c.camera.data.sensor_width = 24.89
+if oque == 'quem':   # de quem e o caco: atira um raio pelo pixel da folha e diz peca, lugar no escaneamento, lado da face e tamanho do pedaco
     for ps, n, az, el, pts in (('carrega', 'pinca_E_base', -25, 3, ((345, 350), (460, 305), (480, 303))), ('descanso', 'pata_E1_dactilo', 40, 5, ((173, 350), (200, 350))), ('carrega', 'pata_E2_mero', 60, -20, ((255, 250), (390, 285), (418, 235), (290, 215), (60, 335))), ('descanso', 'pata_E2_mero', 110, -25, ((238, 290), (420, 235), (473, 205), (318, 400), (185, 330))), ('descanso', 'pinca_E_base', 10, -15, ((587, 350), (527, 343))), ('carrega', 'pinca_E_palma', 35, -5, ((283, 133), (290, 185))), ('carrega', 'pinca_E_palma', 75, 5, ((408, 235), (400, 215))), ('carrega', 'pinca_D_palma', -35, -5, ((379, 125), (390, 120))), ('carrega', 'pinca_D_palma', -75, 5, ((400, 145), (415, 140)))):
         M = poe(CP[ps][0], pose.corpo(CP[ps][1])); chao(False); camera_foto((M[n] @ np.r_[np.array(pc[n]['pivo']), 1])[:3], az, el, .3, 200 if 'pinca' in n else 260, (960, 720)); tiro('%s %s %d' % (ps, n, az), (960, 720), [(x * 1.44, y * 1.44) for x, y in pts])
     espiral(poe(CP['carrega'][0], pose.corpo(CP['carrega'][1])), (1900, 1069)); tiro('espiral', (1900, 1069), ((1318, 190), (1312, 186), (1430, 670), (1420, 680), (1330, 238), (1512, 330)))
@@ -149,6 +151,18 @@ if oque == 'dedo':   # o dedo da pinca E abre e fecha em 12 quadros, na camera d
         for o in obj.values(): o.pass_index = 0
         V0.append(avesso('dedo quadro %d' % k)); im.save(SA + '/dedo_%02d.jpg' % k, quality=88); ims.append(escreve(im, 'quadro %d  %.0f graus' % (k + 1, an['pinca_E_dedo'][0])))
     folha(ims, 3, 'dedo', 2000, 90); print('DEDO avesso por quadro', V0)
+if oque == 'planos':   # os planos P2 e P4 da LUZ, com o movimento do ANDAR, recortados em volta do bicho (chao cinza liso no P2; sem chao no P4, que tem cova)
+    sys.path.append(os.environ['LUZ_PY']); import contas, cameras_a, mathutils, bpy_extras
+    d = dict(np.load(PH + '/cenaA.npz', allow_pickle=False)); d['pecas'] = [str(x) for x in d['pecas']]; d['qps'] = float(d['qps']); corpo_ = contas.caminho(d); poe({}); ims = []
+    for nome, a, b in cameras_a.PLANOS:
+        if nome not in ('P2', 'P4'): continue
+        for u in (.12, .5, .88):
+            t = a + (b - a) * u; W = d['mundo'][min(int(round(t * d['qps'])), len(d['mundo']) - 1)]; cs = cameras_a.camera(nome, t, corpo_); camera_foto((0, 0, 0), 0, 0, 1, cs['mm'], (1920, 1080)); cam = c.camera; cam.data.sensor_width = contas.SENSOR; p_, q_ = mathutils.Vector(cs['pos']), mathutils.Vector(cs['alvo']); cam.location = p_; cam.rotation_quaternion = (q_ - p_).to_track_quat('-Z', 'Y'); chao(nome == 'P2')
+            for k_, n in enumerate(d['pecas']):
+                if n in obj: obj[n].rotation_mode = 'QUATERNION'; M_ = mathutils.Matrix(W[k_].tolist()); obj[n].location = M_.translation; obj[n].rotation_quaternion = M_.to_quaternion()
+            for n in obj:
+                if n not in d['pecas']: bpy.context.view_layer.update(); obj[n].matrix_world = obj[pc[n]['pai'] if n in pc else n[6:]].matrix_world.copy() if n.startswith('dobra_') else obj[n].matrix_world; print('SEM MOVIMENTO', n) if u < .2 else None
+            bpy.context.view_layer.update(); xy = np.array([(v.x * 1920, (1 - v.y) * 1080) for o in obj.values() for v in (bpy_extras.object_utils.world_to_camera_view(c, cam, o.matrix_world @ mathutils.Vector(k)) for k in o.bound_box)]); x0, y0 = np.maximum(xy.min(0) - 20, 0); x1, y1 = np.minimum(xy.max(0) + 20, (1920, 1080)); im = Image.open(fotografa('x', 40)).convert('RGB').crop((int(x0), int(y0), int(x1), int(y1))); im.save(SA + '/%s_%02d.jpg' % (nome, int(u * 100)), quality=91); print('PLANO', nome, round(t, 2), im.size)
 if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
     import pose
     M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]
