@@ -1031,7 +1031,8 @@ def braco(A, lado, k, F, solo):
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
     salto = max(1, int(round(.05 / (A.t[k[1]] - A.t[k[0]])))) if len(k) > 1 else 0          # a pata que passa depressa: o braço já desvia de onde ela estará em 0,05 s, e só volta quando ela saiu
     vezes = 3 if salto else 1
-    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (np.roll(np.pad(A.osso[lado + q], ((salto, salto), (0, 0), (0, 0)), 'edge'), v, 0)[salto:salto + len(k)] for q in '12' for v in ((0, -salto, salto) if salto else (0,))) for i, r in ((0, .0085 if lado == 'E' else .0100), (1, .0062), (2, .0042))]
+    coxa = .0085 + 0. * A.t[k] if lado == 'E' else .0072 + .0028 * (1 - suave((A.t[k] - 7.6) / .6))       # tocando a borda, o cotovelo D passa mais longe da D1; puxando, os dois precisam caber
+    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (np.roll(np.pad(A.osso[lado + q], ((salto, salto), (0, 0), (0, 0)), 'edge'), v, 0)[salto:salto + len(k)] for q in '12' for v in ((0, -salto, salto) if salto else (0,))) for i, r in ((0, coxa), (1, 0 * coxa + .0062), (2, 0 * coxa + .0042))]
 
     def fk(th):
         R, X, We, Qe = np.eye(3), np.zeros(3), np.empty((D, 3)), np.empty((D, 3))
@@ -1070,7 +1071,7 @@ def braco(A, lado, k, F, solo):
             a, ab = o[0][n], o[1][n]
             v = P - a - np.clip((P - a) @ ab / (ab @ ab), 0, 1)[:, None] * ab
             m = np.linalg.norm(v, axis=1)
-            lin.append(v / np.maximum(m, 1e-9)[:, None]), dist.append(r_ - m)
+            lin.append(v / np.maximum(m, 1e-9)[:, None]), dist.append(r_[n] - m)
         i = np.round(np.clip((P - canto) / passo, 0, np.array(campo.shape) - 1)).astype(int)
         gg = gr[i[:, 0], i[:, 1], i[:, 2]]
         gg = gg / np.maximum(np.linalg.norm(gg, axis=1), 1e-6)[:, None]
