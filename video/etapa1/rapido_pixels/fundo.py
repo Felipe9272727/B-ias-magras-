@@ -15,7 +15,7 @@ def anda(k):
     """areia que anda sozinha (puxada, pingo) e água: o vetor do Blender difere do da câmera, ou é mar"""
     if k + 1 not in cams: return np.zeros((H, W), bool)
     dx, dy, _ = fluxo(k, k + 1); v = G[k]['vai']; return C.engorda(G[k]['quem'] == 2, 8) | C.engorda(G[k]['quem'] == 4, 6) | C.engorda((np.hypot(v[..., 0] - dx, v[..., 1] - dy) > .35) & (G[k]['quem'] != 1), 4)
-O = {k: (B.mancha(k, cams[k], W, H) if B else False) | anda(k) for k in K}; custo = []; inventados = []
+O = {k: (B.mancha(k, cams[k], W, H) if B else C.engorda(G[k]['quem'] == 1, 8)) | anda(k) for k in K}; custo = []; inventados = []
 for a in K[::N]:
     b = a + N; C.grava(f'{sai}/q{a:05d}.png', I[a])
     if b not in I: break

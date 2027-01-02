@@ -63,3 +63,14 @@ def retangulos(m, n, lado=24):
     while len(L) > n:
         k = min(((area(une(L[a], L[c])) - area(L[a]) - area(L[c]), a, c) for a in range(len(L)) for c in range(a)), key=lambda v: v[0]); u = une(L[k[1]], L[k[2]]); L = [r for i, r in enumerate(L) if i not in k[1:]] + [u]
     return sum(area(r) for r in L) / (W * H), [(r[0] * lado, r[1] * lado, min(r[2] * lado, W), min(r[3] * lado, H)) for r in L]
+
+
+class Pequena(Camera):
+    """a mesma câmera com a tela dividida por Z: para conta de mancha no quadro inteiro"""
+    def __init__(s, c, Z): s.p, s.R, s.F, s.W, s.H = c.p, c.R, c.F / Z, 1920 // Z, 1080 // Z
+    def tela(s, P): q = (P - s.p) @ s.R; d = -q[..., 2]; d = np.where(d < 1e-3, 1e-3, d); return s.W / 2 + s.F * q[..., 0] / d - .5, s.H / 2 - s.F * q[..., 1] / d - .5, d
+    def chao(s, x, y, h=0.): d = np.stack([(x + .5 - s.W / 2) / s.F, -(y + .5 - s.H / 2) / s.F, -np.ones_like(x)], -1) @ s.R.T; k = (h - s.p[2]) / np.minimum(d[..., 2], -1e-4); return s.p + d * k[..., None]
+def leva_chao(m, de, para, W, H, X, Y):
+    """a mancha vista por uma câmera, levada pela areia plana para outra; ponto que a primeira não via conta como mudado"""
+    if de is para: return m
+    x, y, d = de.tela(para.chao(X, Y)); i, j = np.round(x).astype(int), np.round(y).astype(int); ok = (i >= 0) & (i < W) & (j >= 0) & (j < H); return np.where(ok, m[np.clip(j, 0, H - 1), np.clip(i, 0, W - 1)], True)

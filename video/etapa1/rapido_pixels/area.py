@@ -3,17 +3,9 @@ import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import comum as C, mascara as M
 B = M.Bicho(sys.argv[1]); passo = int(sys.argv[2]) if len(sys.argv) > 2 else 2; so = sys.argv[3].split(',') if len(sys.argv) > 3 else ['P1', 'P2', 'P3', 'P4']; Z = 6; W, H = 1920 // Z, 1080 // Z; R = {}
-class Pequena(M.Camera):
-    """a mesma câmera com a tela dividida por Z"""
-    def __init__(s, c): s.p, s.R, s.F, s.J = c.p, c.R, c.F / Z, (0, 0, W, H)
-    def tela(s, P): q = (P - s.p) @ s.R; d = -q[..., 2]; d = np.where(d < 1e-3, 1e-3, d); return W / 2 + s.F * q[..., 0] / d - .5, H / 2 - s.F * q[..., 1] / d - .5, d
-    def chao(s, x, y, h=0.): d = np.stack([(x + .5 - W / 2) / s.F, -(y + .5 - H / 2) / s.F, -np.ones_like(x)], -1) @ s.R.T; k = (h - s.p[2]) / np.minimum(d[..., 2], -1e-4); return s.p + d * k[..., None]
-Y, X = np.mgrid[0:H, 0:W].astype(float)
-def leva(m, de, para):
-    """a mancha vista por uma câmera, levada pela areia para outra; fora da tela de origem = não foi visto"""
-    x, y, d = de.tela(para.chao(X, Y)); i, j = np.round(x).astype(int), np.round(y).astype(int); ok = (i >= 0) & (i < W) & (j >= 0) & (j < H); return np.where(ok, m[np.clip(j, 0, H - 1), np.clip(i, 0, W - 1)], True)
+Y, X = np.mgrid[0:H, 0:W].astype(float); leva = lambda m, de, para: M.leva_chao(m, de, para, W, H, X, Y)
 for pl in so:
-    Q = [k for k, p in zip(sorted(B.q), B.plano) if p == pl][::passo]; cam = {k: Pequena(B.camera(k)) for k in Q}; S = {k: B.mancha(k, cam[k], W, H, folga=2) for k in Q}; cheia = np.mean([S[k].mean() for k in Q]); caixa = np.mean([(np.ptp(np.nonzero(S[k])[1]) + 1) * (np.ptp(np.nonzero(S[k])[0]) + 1) / (W * H) if S[k].any() else 0 for k in Q]); R[pl] = dict(mancha=round(float(cheia), 3), caixa=round(float(caixa), 3)); print(pl, len(Q), 'quadros  bicho + sombra: %.0f%% da tela; numa caixa so: %.0f%%' % (100 * cheia, 100 * caixa), flush=True)
+    Q = [k for k, p in zip(sorted(B.q), B.plano) if p == pl][::passo]; cam = {k: M.Pequena(B.camera(k), Z) for k in Q}; S = {k: B.mancha(k, cam[k], W, H, folga=2) for k in Q}; cheia = np.mean([S[k].mean() for k in Q]); caixa = np.mean([(np.ptp(np.nonzero(S[k])[1]) + 1) * (np.ptp(np.nonzero(S[k])[0]) + 1) / (W * H) if S[k].any() else 0 for k in Q]); R[pl] = dict(mancha=round(float(cheia), 3), caixa=round(float(caixa), 3)); print(pl, len(Q), 'quadros  bicho + sombra: %.0f%% da tela; numa caixa so: %.0f%%' % (100 * cheia, 100 * caixa), flush=True)
     for K in (4, 8, 16, 32):
         n = K // passo; L = []
         for a in range(0, len(Q) - n, max(n, len(Q) // 6)):

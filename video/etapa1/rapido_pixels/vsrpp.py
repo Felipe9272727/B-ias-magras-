@@ -24,7 +24,7 @@ class Spy(nn.Module):
         for i in range(6): u = f if i == 0 else F.interpolate(f, scale_factor=2, mode='bilinear', align_corners=True) * 2; f = u + s.basic_module[i](torch.cat((A[i], leva(B[i], u.permute(0, 2, 3, 1)), u), 1))
         leva.borda = 'zeros'; f = F.interpolate(f, (h, w), mode='bilinear', align_corners=False); return torch.stack((f[:, 0] * w / W, f[:, 1] * h / H), 1)
 class Alinha(nn.Module):
-    def __init__(s, n=64): super().__init__(); s.weight = nn.Parameter(torch.zeros(n, 2 * n // 16 * 16 // 1 // 1, 3, 3)); s.bias = nn.Parameter(torch.zeros(n)); s.conv_offset = nn.Sequential(nn.Conv2d(3 * n + 4, n, 3, 1, 1), nn.LeakyReLU(.1), nn.Conv2d(n, n, 3, 1, 1), nn.LeakyReLU(.1), nn.Conv2d(n, n, 3, 1, 1), nn.LeakyReLU(.1), nn.Conv2d(n, 27 * 16, 3, 1, 1))
+    def __init__(s, n=64): super().__init__(); s.weight = nn.Parameter(torch.zeros(n, 2 * n, 3, 3)); s.bias = nn.Parameter(torch.zeros(n)); s.conv_offset = nn.Sequential(nn.Conv2d(3 * n + 4, n, 3, 1, 1), nn.LeakyReLU(.1), nn.Conv2d(n, n, 3, 1, 1), nn.LeakyReLU(.1), nn.Conv2d(n, n, 3, 1, 1), nn.LeakyReLU(.1), nn.Conv2d(n, 27 * 16, 3, 1, 1))
     def forward(s, x, e, f1, f2): o = s.conv_offset(torch.cat((e, f1, f2), 1)); a, b, m = o.chunk(3, 1); d = 10 * torch.tanh(torch.cat((a, b), 1)); p, q = d.chunk(2, 1); p = p + f1.flip(1).repeat(1, p.shape[1] // 2, 1, 1); q = q + f2.flip(1).repeat(1, q.shape[1] // 2, 1, 1); return deform_conv2d(x, torch.cat((p, q), 1), s.weight, s.bias, 1, 1, 1, torch.sigmoid(m))
 class Sobe(nn.Module):
     def __init__(s, n=64): super().__init__(); s.upsample_conv = nn.Conv2d(n, n * 4, 3, 1, 1)
