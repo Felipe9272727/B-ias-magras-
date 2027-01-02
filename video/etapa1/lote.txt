@@ -1,5 +1,2 @@
 # nome script argumentos
-q1 chao/filme.py caso=cobre lente=P4N luz=7040dfc72f485be9ec32b2317837aeb7e8094d93 corpo=andar_cenaA_v24f.npz reacao=o5 cam=P3 de=7.8 ate=10.7667 res=1280x720 amostras=14 nome=p3 parte=1/4
-q2 chao/filme.py caso=cobre lente=P4N luz=7040dfc72f485be9ec32b2317837aeb7e8094d93 corpo=andar_cenaA_v24f.npz reacao=o5 cam=P3 de=7.8 ate=10.7667 res=1280x720 amostras=14 nome=p3 parte=2/4
-q3 chao/filme.py caso=cobre lente=P4N luz=7040dfc72f485be9ec32b2317837aeb7e8094d93 corpo=andar_cenaA_v24f.npz reacao=o5 cam=P3 de=7.8 ate=10.7667 res=1280x720 amostras=14 nome=p3 parte=3/4
-q4 chao/filme.py caso=cobre lente=P4N luz=7040dfc72f485be9ec32b2317837aeb7e8094d93 corpo=andar_cenaA_v24f.npz reacao=o5 cam=P3 de=7.8 ate=10.7667 res=1280x720 amostras=14 nome=p3 parte=4/4
+rem chao/costura.sh o5 andar_cenaA_v25e.npz o5e "chao.TOPO=(.009,.4244)"
