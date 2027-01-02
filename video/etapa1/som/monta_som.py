@@ -1,13 +1,16 @@
-# monta_som.py: trilha de uma cena a partir do movimento gravado (.npz do contrato) e, se quiser, de uma lista de eventos. So precisa de numpy.
+# monta_som.py: trilha de uma cena a partir do movimento gravado (.npz do contrato), do relogio da cena e, se quiser, de uma lista de eventos. So numpy.
 #
-#   python3 monta_som.py --bib PASTA --anima cena.npz --planos planos.json --sai trilha.wav [--eventos eventos.txt] [--dur 20] [--semente 7] [--pistas PASTA]
+#   python3 monta_som.py --bib PASTA --anima cena.npz --tempo ../cena_a/tempo.json --planos ../luz/cameras_a.py --sai trilha.wav
+#                        [--eventos eventos.txt] [--dur 20] [--semente 7] [--pistas PASTA] [--troca a=b]
 #
 # cena.npz      do contrato: qps, pecas, mundo, ponta (quadros x 8 x 3), apoio (quadros x 8). Cada vez que `apoio` passa de falso para verdadeiro
 #               nasce um toque, no lugar de `ponta`. Se o arquivo trouxer o que o bloco ANDAR grava a mais, usa tambem: `pisadas` (hora exata de cada
-#               passo), `carga` (peso em cada pata) e `info` (eventos deposita, puxa, assenta). Opcional: `piso` (quadros x 8): 0 areia seca, 1 pedra.
+#               passo), `carga` (peso em cada pata) e `info` (eventos deposita, puxa, assenta). Opcional: `piso` (quadros x 8): 0 areia seca, 1 pedra, 2 areia molhada.
+# tempo.json    o relogio unico da cena A: trouxa encosta e cede, dedo abre, puxadas (entra, arrasta, solta), alisa, pata assenta.
+#               Se o .npz ja traz o mesmo gesto com hora, vale o do .npz (a palavra final e do ANDAR).
 # eventos.txt   uma linha por evento:  evento tempo x intensidade [duracao]      tempo em segundos, x em metros no mundo, intensidade 1 = normal
-# planos.json   cameras da cena: [{"ini": 0, "fim": 4, "pos": [x,y,z], "alvo": [x,y,z], "campo": graus na horizontal, "pos_fim": .., "alvo_fim": ..}]
-#               Aceita tambem o modulo de cameras do bloco LUZ (--planos ../luz/cameras_a.py). Se o .npz tiver a peca `camera` e a chave `campo`, valem eles
+#               linha especial:  cama tempo familia=dB,familia=dB [LUFS]         troca o fundo a partir dali (passagem de 1,5 s)
+# planos        cameras da cena: o modulo do bloco LUZ (.py) ou um json [{"ini", "fim", "pos", "alvo", "campo", "pos_fim", "alvo_fim"}]. Peca `camera` no .npz ganha dos dois
 # --troca a=b   usa a familia b no lugar da a (ex.: --troca pata_areia=pata_molhada)
 # --pistas      grava tambem as tres pistas separadas (patas, eventos, cama) e a lista de toques, para a mixagem final
 import argparse, json, os, wave
@@ -25,20 +28,31 @@ ABRE = .55             # quanto o som acompanha a posicao na tela (0 = centro, 1
 
 # evento -> camadas: familia, ganho dB, atraso s, semitons (min, max)
 EVENTOS = {
-    'toque':         [('pata_areia', 0, 0, (-1, 1)), ('pata_peso', -8, 0, (-2, 2))],
-    'toque_pedra':   [('pata_pedra', -4, 0, (-1, 1))],
-    'solta':         [('pata_raspa', -11, 0, (0, 3))],
-    'pousa_trouxa':  [('alga_seca', 1, 0, (-2, 0)), ('areia_baque', -2, .012, (-1, 1)), ('pata_raspa', -7, .05, (-2, 0))],
-    'alga_mexe':     [('alga_seca', -10, 0, (0, 3))],
-    'pinca_mexe':    [('casca_raspa', -9, 0, (0, 2))],
-    'pinca_abre':    [('casca_raspa', -4, 0, (-1, 1)), ('casca_estalo', -5, .06, (-1, 1))],
-    'pinca_fecha':   [('casca_estalo', -2, 0, (-1, 1))],
-    'areia_puxa':    [('areia_puxa', 0, 0, (-1, 1))],
-    'areia_escorre': [('areia_cai', -3, 0, (0, 0))],
-    'assenta':       [('areia_baque', 1, 0, (-2, 0)), ('pata_areia', -3, .004, (-4, -2)), ('pata_raspa', -8, .03, (-3, -1))],
-    'onda':          [('onda_areia', 0, 0, (0, 0))],
-    'espuma':        [('espuma', -4, 0, (0, 0))],
+    'toque':          [('pata_areia', 0, 0, (-1, 1)), ('pata_peso', -11, 0, (-2, 2))],
+    'toque_pedra':    [('pata_pedra', -4, 0, (-1, 1))],
+    'toque_molhado':  [('pata_molhada', 0, 0, (-1, 1)), ('pata_peso', -12, 0, (-2, 0))],
+    'sai_da_agua':    [('pata_agua', 0, 0, (-1, 2))],
+    'solta':          [('pata_raspa', -9, 0, (0, 3))],
+    'trouxa_encosta': [('alga_seca', 0, 0, (-2, 0)), ('areia_baque', -4, .012, (-1, 1))],
+    'trouxa_cede':    [('alga_aperta', -4, 0, (-1, 1))],
+    'dedo_abre':      [('casca_raspa', -6, 0, (-1, 1)), ('casca_estalo', -8, .06, (-1, 1)), ('alga_estala', -5, .10, (-1, 1))],
+    'trouxa_acomoda': [('alga_estala', -4, 0, (-1, 1)), ('alga_estala', -7, .19, (0, 2)), ('alga_estala', -10, .36, (0, 3))],
+    'fiapo_solta':    [('alga_estala', -11, 0, (1, 4))],
+    'alga_mexe':      [('alga_estala', -8, 0, (0, 3))],
+    'pinca_mexe':     [('casca_raspa', -10, 0, (0, 2))],
+    'pinca_abre':     [('casca_raspa', -4, 0, (-1, 1)), ('casca_estalo', -5, .06, (-1, 1))],
+    'pinca_fecha':    [('casca_raspa', -7, 0, (1, 2)), ('casca_estalo', -2, .05, (-1, 1))],
+    'puxa_entra':     [('areia_entra', 0, 0, (-1, 1))],
+    'puxa_arrasta':   [('areia_puxa', -2, 0, (-1, 1))],
+    'puxa_solta':     [('pata_raspa', -5, 0, (-1, 1)), ('areia_cai', -4, .05, (-1, 1))],
+    'alisa':          [('areia_puxa', -7, 0, (1, 3))],
+    'areia_escorre':  [('areia_cai', -4, 0, (-1, 1))],
+    'assenta':        [('areia_baque', 0, 0, (-2, 0)), ('pata_areia', -2, .004, (-4, -2)), ('areia_cai', -12, .05, (0, 1))],
+    'assenta_sai':    [('pata_raspa', -6, 0, (-1, 1)), ('areia_cai', -13, .03, (0, 2))],
+    'onda':           [('onda_areia', 0, 0, (0, 0))],
+    'espuma':         [('espuma', -4, 0, (0, 0))],
 }
+PELO_PICO = ('onda',)                                 # a hora do evento e a do ponto mais forte (a onda chega ao ponto mais alto da praia), nao a do comeco
 CAMA = [('cama_vento', 0.0), ('cama_mar', -2.0)]      # familia, peso dB antes do acerto final
 
 
@@ -100,7 +114,7 @@ def abafa(x, fc):
 class Biblioteca:
     "sorteia sem repetir: a mesma gravacao so volta depois que passaram quase todas da familia"
     def __init__(s, pasta, rng, troca=None):
-        s.ix = json.load(open(os.path.join(pasta, 'indice.json'))); s.p = pasta; s.rng = rng; s.fam = {}; s.ult = {}; s.som = {}
+        s.ix = json.load(open(os.path.join(pasta, 'indice.json'))); s.p = pasta; s.rng = rng; s.fam = {}; s.ult = {}; s.som = {}; s.ficha = {a['arquivo']: a for a in s.ix['sons']}
         for a in s.ix['sons']: s.fam.setdefault(a['familia'], []).append(a['arquivo'])
         for a, b in (troca or {}).items(): s.fam[a] = s.fam[b]
     def pega(s, f):
@@ -138,8 +152,11 @@ class Mesa:
         for f, gl, at, (a, b) in EVENTOS[nome]:
             arq, x = s.bib.pega(f); st = semi + float(s.rng.uniform(a, b)); x = tom(x, st) if abs(st) > .01 else x; gd = gl + g + db_mais + 20 * np.log10(max(.02, forca)) * .8 + float(s.rng.normal(0, .9 if f.startswith('pata') else .5))
             if dur and f == EVENTOS[nome][0][0]: x = estica(x, dur, s.rng)
-            x = abafa(x, 22000 / (1 + max(0, d - REF) * 1.1)) * lin(gd); i = int(round((t + at) * SR)); B = s.b[pista]; j = min(len(B), i + len(x))
-            if i < 0 or i >= len(B): continue
+            x = abafa(x, 22000 / (1 + max(0, d - REF) * 1.1)) * lin(gd); i = int(round((t + at - (s.bib.ficha[arq].get('pico_ms', 0) / 1000 if nome in PELO_PICO else 0)) * SR)); B = s.b[pista]
+            if i <= -len(x): continue
+            if i < 0: x = x[-i:] * np.minimum(1, np.arange(len(x) + i) / (.2 * SR)); i = 0      # ja tinha comecado quando a cena abre
+            j = min(len(B), i + len(x))
+            if i >= len(B) or j <= i: continue
             B[i:j] += x[:j - i, None] * lr
             s.feito.append(dict(t=round(t + at, 4), pista=pista, evento=nome, quem=quem, arquivo=arq, db=round(gd, 1), semi=round(st, 2), tela=round(tela, 2), dist=round(d, 3), pan=round(pan, 2)))
 
@@ -171,13 +188,20 @@ def pousos(A):
     return sorted(R, key=lambda r: r[0]), sorted(S, key=lambda r: r[0])
 
 
-def eventos_npz(A):
-    "eventos que o bloco ANDAR ja grava com hora: largar a carga, puxar areia, bater em cima"
-    R = []
-    for e in json.loads(str(A['info'])).get('eventos', []) if 'info' in A else []:
-        if e['o'] == 'deposita': R += [('pousa_trouxa', e['encosta'], e['x'], 1., None), ('pinca_abre', e['solta'], e['x'] + .01, .9, None)]
-        if e['o'] == 'puxa': x = (e['de'][0] + e['para'][0]) / 2; d = e['ate'] - e['t']; R += [('areia_puxa', e['t'], x, 1., d + .08), ('areia_escorre', e['t'] + .55 * d, e['para'][0], .7, .5 * d + .55)]
-        if e['o'] == 'assenta': R.append(('assenta', e['t'], e['x'], 1., None))
+def gestos(A, T):
+    "gestos com hora, em linhas (evento, tempo, ponto, forca, duracao): o que o ANDAR gravou no .npz ganha; o que ele nao trouxe sai do relogio da cena"
+    I = json.loads(str(A['info'])).get('eventos', []) if A is not None and 'info' in A else []; tem = {e['o'] for e in I}; m = T['marcos'] if T else {}; fr = T['dentro_de_cada_puxada'] if T else {}; R = []; N = [str(x) for x in A['pecas']] if A is not None else []
+    def dedo(quem, t, x): n = quem + '_dedo'; return A['mundo'][min(len(A['mundo']) - 1, int(t * float(A['qps']))), N.index(n), :3, 3].astype(float) if n in N else np.array([x, 0, .01])
+    D = [(e['encosta'], e['solta'], np.array([e['x'], e['y'], 0.])) for e in I if e['o'] == 'deposita'] or ([(m['trouxa_encosta'], m['dedo_abre'][0], np.zeros(3))] if 'trouxa_encosta' in m else [])
+    for a, b, P in D: R += [('trouxa_encosta', a, P, 1., None), ('trouxa_cede', a + .05, P, .9, max(.15, b - a - .03)), ('dedo_abre', b, P, 1., None), ('trouxa_acomoda', b + .08, P, 1., None), ('fiapo_solta', m.get('fiapo_solta_do_dedo', b + .7), P, 1., None)]
+    L = [(e['pata'], e['t'], e['ate'], np.array([*e['de'], 0.]), np.array([*e['para'], 0.])) for e in I if e['o'] == 'puxa']; n = len(m.get('puxadas', L))
+    if not L:
+        for k, (q, a, b) in enumerate(m.get('puxadas', []) + m.get('alisa', [])): u, v = (fr.get('vai_por_cima_ate_a_areia', .3), fr.get('entra_e_arrasta_com_peso', .55)) if k < n else (.25, .6); i = a + u * (b - a); j = i + v * (b - a); z = 1 if q.endswith('E') else -1; L.append((q, i, j, dedo(q, i, z * .066), dedo(q, j, z * .012)))
+    for k, (q, a, b, P, Q) in enumerate(L):
+        if k < n: R += [('puxa_entra', a, P, 1., None), ('puxa_arrasta', a + .05, (P + Q) / 2, 1., b - a), ('puxa_solta', b, Q, 1., None)]
+        else: R += [('alisa', a, (P + Q) / 2, 1., b - a + .08), ('areia_escorre', b - .05, Q, .35, None)]
+    S = [(e['t'], e.get('sai', e['t'] + .4), np.array([e['x'], e['y'], 0.])) for e in I if e['o'] == 'assenta'] or ([(*m['pata_assenta'], np.zeros(3))] if 'pata_assenta' in m else [])
+    for a, b, P in S: R += [('assenta', a, P, 1., None), ('assenta_sai', b, P, 1., None)]
     return R
 
 
@@ -203,40 +227,47 @@ def automaticos(A):
     return R
 
 
-def cama(bib, n, rng):
-    "vento e mar: cada arquivo da biblioteca ja fecha em laco sem emenda; esquerda e direita leem pontos diferentes dele"
-    S = np.zeros((n, 2))
-    for f, g in CAMA:
-        if f not in bib.fam: continue
-        L = bib.fam[f]; par = {}
-        for a in L: par.setdefault(a.rsplit('_', 1)[0] if a[:-4].endswith(('_E', '_D')) else a, []).append(a)
-        for k in par:
-            arqs = sorted(par[k], reverse=True); o = int(rng.integers(0, len(bib.abre(arqs[0]))))
-            for c in (0, 1): x = bib.abre(arqs[c % len(arqs)]); i = (o + (0 if len(arqs) > 1 else c * int(len(x) * .41)) + np.arange(n)) % len(x); S[:, c] += x[i] * lin(g)
+def cama(bib, n, rng, trocas):
+    "fundo: cada arquivo ja fecha em laco sem emenda; esquerda e direita leem pontos diferentes. trocas = [(tempo, {familia: dB}, LUFS)], passagem de 1,5 s"
+    S = np.zeros((n, 2)); som = {}; t = np.arange(n) / SR; trocas = [(a, {f: g for f, g in M.items() if f in bib.fam}, c) for a, M, c in trocas]
+    for f in {f for _, M, _ in trocas for f in M if f in bib.fam}:
+        Y = np.zeros((n, 2)); par = {}
+        for a in bib.fam[f]: par.setdefault(a.rsplit('_', 1)[0] if a[:-4].endswith(('_E', '_D')) else a, []).append(a)
+        k = sorted(par)[int(rng.integers(len(par)))]; arqs = sorted(par[k], reverse=True); o = int(rng.integers(0, len(bib.abre(arqs[0]))))
+        for c in (0, 1): x = bib.abre(arqs[c % len(arqs)]); Y[:, c] = x[(o + (0 if len(arqs) > 1 else c * int(len(x) * .41)) + np.arange(n)) % len(x)]
+        som[f] = Y
+    G = []
+    for _, M, alvo in trocas: c = lin(alvo - lufs(sum(som[f] * lin(g) for f, g in M.items()))) if M else 0.; G.append({f: lin(g) * c for f, g in M.items()})
+    for f in sorted(som):
+        g = np.full(n, G[0].get(f, 0.))
+        for k in range(1, len(G)): a, b = G[k - 1].get(f, 0.), G[k].get(f, 0.); u = np.clip((t - trocas[k][0] + .75) / 1.5, 0, 1); w = (np.sin(u * np.pi / 2), np.cos(u * np.pi / 2)) if a == 0 or b == 0 else (u, 1 - u); g = np.where(u > 0, b * w[0] + a * w[1], g)
+        S += som[f] * g[:, None]
     return S
 
 
-def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7, auto=True, alvo_cama=ALVO_CAMA, troca=None):
+def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7, auto=True, alvo_cama=ALVO_CAMA, troca=None, tempo=None):
     rng = np.random.default_rng(semente); bib = Biblioteca(bib_pasta, rng, troca); A = np.load(anima, allow_pickle=False) if anima else None; A = {k: A[k] for k in A.files} if A is not None else None
-    dur = dur or (len(A['apoio']) / float(A['qps'])); n = int(round(dur * SR)); cam = Camera(planos, A); m = Mesa(n, bib, cam, rng); tq = []
-    L = eventos_npz(A) if A is not None and auto else []
+    T = json.load(open(tempo)) if tempo else None; dur = dur or (T['duracao'] if T else len(A['apoio']) / float(A['qps'])); n = int(round(dur * SR)); cam = Camera(planos, A); m = Mesa(n, bib, cam, rng); tq = []
+    L = gestos(A, T) if auto else []; F = []
     for l in open(eventos) if eventos else ():
         p = l.split('#')[0].split()
-        if p: L.append((p[0], float(p[1]), float(p[2]), float(p[3]), float(p[4]) if len(p) > 4 else None))
+        if p and p[0] == 'cama': F.append((float(p[1]), {k: float(v) for k, v in (q.split('=') for q in p[2].split(','))}, float(p[3]) if len(p) > 3 else alvo_cama))
+        elif p: L.append((p[0], float(p[1]), np.array([float(p[2]), 0, .01]), float(p[3]), float(p[4]) if len(p) > 4 else None))
+    if not F or F[0][0] > 0: F.insert(0, (0., dict(CAMA), alvo_cama))
     if A is not None:
-        tq, sai = ([r for r in l if r[0] < dur - .03] for l in pousos(A)); vm = np.median([r[3] for r in tq]) if tq else 1
-        for t, i, P, v, peso, piso in tq: st, g = VOZ[PATAS[i][1]]; m.toca('patas', 'toque_pedra' if piso == 1 else 'toque', t, P, float(np.clip((v / vm) ** .7, .4, 1.9)), semi=st, db_mais=GANHO_PATA + g + peso, quem=PATAS[i])
+        tq, sai = ([r for r in l if r[0] < dur - .03 and not any(u[0].startswith('assenta') and abs(u[1] - r[0]) < .15 and np.linalg.norm(u[2][:2] - r[2][:2]) < .035 for u in L)] for l in pousos(A)); vm = np.median([r[3] for r in tq]) if tq else 1
+        for t, i, P, v, peso, piso in tq: st, g = VOZ[PATAS[i][1]]; m.toca('patas', ('toque', 'toque_pedra', 'toque_molhado')[piso], t, P, float(np.clip((v / vm) ** .7, .4, 1.9)), semi=st, db_mais=GANHO_PATA + g + peso, quem=PATAS[i])
         for t, i, P in sai: m.toca('patas', 'solta', t, P, 1., semi=VOZ[PATAS[i][1]][0], db_mais=GANHO_PATA, quem=PATAS[i])
         for e, t, P, f in automaticos(A) if auto else ():
-            if not (e == 'pinca_mexe' and any(u[0].startswith('pinca') and abs(u[1] - t) < .3 for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'pousa_trouxa' and t > u[1] - .12 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
-    for e, t, x, f, d in L: m.toca('eventos', e, t, (x, 0, .01), f, dur=d, quem='lista')
-    c = cama(bib, n, rng); m.b['cama'] = c * lin(alvo_cama - lufs(c)) if np.abs(c).max() > 0 else c
+            if not (e == 'pinca_mexe' and any(abs(u[1] - t) < .4 and u[0][:4] in ('pinc', 'dedo', 'trou', 'puxa', 'alis') for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'trouxa_encosta' and t > u[1] - .12 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
+    for e, t, P, f, d in L: m.toca('eventos', e, t, P, f, dur=d, quem='gesto')
+    m.b['cama'] = cama(bib, n, rng, F)
     k = int(.03 * SR); r = np.ones(n); r[:k] = np.linspace(0, 1, k); r[-k:] = np.linspace(1, 0, k)
     for p in m.b: m.b[p] *= r[:, None]
-    T = sum(m.b.values()); tp = pico_real(T); corte = min(0., TETO - .3 - tp)
-    if corte < 0: T = T * lin(corte); m.b = {p: x * lin(corte) for p, x in m.b.items()}
-    R = dict(duracao=dur, toques=len(tq), eventos=sum(f['pista'] == 'eventos' for f in m.feito), volume=dict(total=round(lufs(T), 1), **{p: round(lufs(x), 1) for p, x in m.b.items()}), pico_real=round(pico_real(T), 2), ganho_de_seguranca=round(corte, 2), **audivel(m, tq))
-    return T, m, R
+    X = sum(m.b.values()); tp = pico_real(X); corte = min(0., TETO - .3 - tp)
+    if corte < 0: X = X * lin(corte); m.b = {p: x * lin(corte) for p, x in m.b.items()}
+    R = dict(duracao=dur, toques=len(tq), eventos=len({(f['evento'], f['t']) for f in m.feito if f['pista'] == 'eventos'}), volume=dict(total=round(lufs(X), 1), **{p: round(lufs(x), 1) for p, x in m.b.items()}), pico_real=round(pico_real(X), 2), ganho_de_seguranca=round(corte, 2), **audivel(m, tq))
+    return X, m, R
 
 
 def banda(x, a, b): X = np.fft.rfft(x, axis=0); f = np.fft.rfftfreq(len(x), 1 / SR); X[(f < a) | (f > b)] = 0; return np.fft.irfft(X, len(x), axis=0)
@@ -251,8 +282,8 @@ def audivel(m, tq):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); [p.add_argument('--' + k) for k in ('bib', 'anima', 'eventos', 'planos', 'sai', 'pistas')]; p.add_argument('--dur', type=float); p.add_argument('--semente', type=int, default=7); p.add_argument('--sem_auto', action='store_true'); p.add_argument('--troca', nargs='*', default=[]); a = p.parse_args()
-    T, m, R = monta(a.bib, a.anima, a.eventos, a.planos, a.dur, a.semente, not a.sem_auto, troca=dict(t.split('=') for t in a.troca)); grava(a.sai, T); print(json.dumps(R, ensure_ascii=False, indent=1))
+    p = argparse.ArgumentParser(); [p.add_argument('--' + k) for k in ('bib', 'anima', 'tempo', 'eventos', 'planos', 'sai', 'pistas')]; p.add_argument('--dur', type=float); p.add_argument('--semente', type=int, default=7); p.add_argument('--sem_auto', action='store_true'); p.add_argument('--troca', nargs='*', default=[]); a = p.parse_args()
+    T, m, R = monta(a.bib, a.anima, a.eventos, a.planos, a.dur, a.semente, not a.sem_auto, troca=dict(t.split('=') for t in a.troca), tempo=a.tempo); grava(a.sai, T); print(json.dumps(R, ensure_ascii=False, indent=1))
     if a.pistas:
         os.makedirs(a.pistas, exist_ok=True); [grava(f'{a.pistas}/{k}.wav', x) for k, x in m.b.items()]; json.dump(R, open(f'{a.pistas}/relatorio.json', 'w'), ensure_ascii=False, indent=1); K = list(m.feito[0]) if m.feito else []
         open(f'{a.pistas}/toques.tsv', 'w').write('\t'.join(K) + '\n' + '\n'.join('\t'.join(str(f[k]) for k in K) for f in sorted(m.feito, key=lambda f: f['t'])) + '\n')
