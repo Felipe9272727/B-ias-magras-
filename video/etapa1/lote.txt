@@ -1,5 +1,6 @@
 # nome script argumentos
 lava chao/prova_lava.py
-g chao/buraco_teste.sh 19.2 .75 g
-h chao/buraco_teste.sh 19.2 .75 h "" "puxa.CEDE=()"
-i chao/buraco_teste.sh 19.2 .75 i "" "puxa.PUXA[0]['z']=-.0024;puxa.PUXA[1]['z']=-.0032;puxa.PUXA[2]['z']=-.0026;puxa.ALISA[0]['z']=-.0008;puxa.ALISA[1]['z']=-.0006"
+cima chao/filme.py caso=cobre lente=cima de=12.5 ate=12.5 reacao=t3a nome=cima res=1920x1080 amostras=24
+rente chao/filme.py caso=cobre lente=rente de=12.5 ate=12.5 reacao=t3a nome=rente res=1920x1080 amostras=24
+sobe chao/filme.py caso=cobre lente=sobe de=12.5 ate=12.5 reacao=t3a nome=sobe res=1920x1080 amostras=24
+cor chao/prova_cor.py alto=8

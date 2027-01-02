@@ -63,9 +63,23 @@ class Reacao:
     def __init__(self, arq):
         d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps, self.marca = float(d['t0']), float(d['qps']), str(d['marca']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']; self.base, self.passo = np.array(self.caixa[:3]), float(d['passo']); chao.usa_mapa(d)
         self.conta = np.concatenate([[0], np.cumsum(d['conta'])]); self.quem, self.onde = d['quem'], d['onde']; n = len(self.raio); i = np.arange(n); s = lambda q: acaso(i, 0 * i + q, 6000); self.volta()
-        c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]) * .6; q = graos.mineral(s(1), c); porte = np.clip(.66 * np.exp(.42 * graos._gauss(s(18), s(19))), .34, 1.80); self.fixo = dict(esc=(2 * self.raio * porte)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
+        c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]); q = graos.mineral(s(1), c); porte = np.clip(.66 * np.exp(.42 * graos._gauss(s(18), s(19))), .34, 1.80); self.fixo = dict(esc=(2 * self.raio * porte)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
         self.giro0 = np.stack([s(7), s(8), s(9)], 1) * 6.283; g = np.flatnonzero(s(10) < .75); self.leva = g; a, z = 6.283 * s(11)[g], .15 + .8 * s(12)[g]; h = np.sqrt(1 - z * z); d1 = np.clip(.00027 * np.exp(.26 * graos._gauss(s(13)[g], s(14)[g])), .00016, .00044)        # pó que viaja em cima do grão
         self.carona = np.stack([h * np.cos(a), h * np.sin(a), z], 1) * (self.raio[g] + .30 * d1)[:, None]; q = graos.mineral(s(15)[g]); self.fino = dict(esc=np.repeat(d1[:, None], 3, 1), qual=q * graos.FORMAS + (s(16)[g] * graos.FORMAS).astype(int), tom=s(17)[g], umido=self.umido[g])
+
+    def vale(self, x, y):
+        """0 a 1: quanto deste lugar é da areia simulada. Perto da beira da caixa as duas areias se misturam em uns 4 cm, com contorno torto; onde a simulação mexeu, só ela"""
+        if not hasattr(self, '_mexeu'):
+            r = chao._reacao(); M = np.zeros(r['muda'].shape[1:])
+            for q in r['muda']: M = np.maximum(M, np.abs(q))
+            for _ in range(3): v = np.pad(M, 1, 'edge'); M = np.max([v[:-2, 1:-1], v[2:, 1:-1], v[1:-1, :-2], v[1:-1, 2:], M], 0)
+            self._mexeu = suave(M, .0002, .0005), float(r['cel'])
+        M, cel = self._mexeu; c = self.caixa; x, y = np.asarray(x, float), np.asarray(y, float); b = np.min([x - c[0], c[3] - x, y - c[1], c[4] - y], 0); i = np.clip(((x - c[0]) / cel).astype(int), 0, M.shape[1] - 1); j = np.clip(((y - c[1]) / cel).astype(int), 0, M.shape[0] - 1)
+        torta = suave(b + .010 * ruido(x, y, .024, 95) + .004 * ruido(x, y, .007, 96), .004, .034); return np.maximum(np.maximum(torta, suave(chao.monte(x, y), .0002, .0015)), M[j, i]) * suave(b, .0008, .0030)
+
+    def escolhe(self, olho, px):
+        """quais grãos simulados aparecem: os mesmos sorteios de tamanho na tela e de beira que valem para o resto da areia"""
+        P = self.inicio; n = len(P); i = np.arange(n); _, mpp = olho.ve(*P.T, folga=.05); vale = self.vale(P[:, 0], P[:, 1]); self.mostra = np.flatnonzero(acaso(i, 0 * i + 20, 6000) < vale * suave(.00042 / mpp, *px)); g = self.leva; self.mostra_po = np.flatnonzero(acaso(g, 0 * g + 21, 6000) < vale[g] * suave(.00024 / mpp[g], *px)); print('SIMULADOS', len(self.mostra), 'de', n, 'e', len(self.mostra_po), 'de pó', flush=True)
 
     def piso(self, x, y, t):
         """altura da areia fina que enche os vãos entre os grãos simulados no instante t: passa por baixo dos grãos de cima, nunca por cima deles"""
@@ -90,7 +104,8 @@ class Reacao:
 
     def graos(self, t):
         P, vel, R = self.em(t); g = self.leva; giro = self.giro0 + np.stack([R[:, 1], -R[:, 0], 0 * R[:, 0]], 1) * .6
-        return [dict(self.fixo, pos=P, vel=vel, rot=giro), dict(self.fino, pos=P[g] + self.carona, vel=vel[g], rot=giro[g] + 1.)]
+        a, b = self.mostra, self.mostra_po; h = g[b]
+        return [dict({k: q[a] for k, q in self.fixo.items()}, pos=P[a], vel=vel[a], rot=giro[a]), dict({k: q[b] for k, q in self.fino.items()}, pos=P[h] + self.carona[b], vel=vel[h], rot=giro[h] + 1.)]
 
 
     def torroes(self, t, quantos=30):

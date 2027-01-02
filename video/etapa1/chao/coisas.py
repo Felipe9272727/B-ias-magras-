@@ -246,11 +246,16 @@ def monta(t=0.):
         objeto(f'pedrinha_{k:02d}', me, col)
     x, y, s = espalha(330, 1, cava=1.3); d = (.0019 + .0062 * s[:, 0] ** 4.2) * suave(np.hypot(x, y), .0, .30) ** .35; giro = np.stack([(s[:, 1] - .5) * .7, (s[:, 2] - .5) * .7, 6.283 * s[:, 3]], 1)
     g = dict(pos=np.stack([x, y, chao.altura(x, y, t) + d * .17], 1), rot=giro, esc=np.repeat(d[:, None], 3, 1), qual=(s[:, 2] * 977).astype(int) % 12, tom=s[:, 1], umido=0 * d); areia.planta('pedrinhas_soltas', g, areia.arvore_instancias(col))
+    # de 80 cm a 6 m: pedrisco solto em faixas, como o vento deixa, e caco de concha
+    k = np.arange(5200); u = lambda q: acaso(k, 0 * k + q, 1400); r = .75 + 5.6 * u(1) ** .8; a = np.radians(90 + 190 * (u(2) - .5)); x, y = r * np.cos(a), r * np.sin(a); onda, mancha = chao._onda(x, y); fica = np.flatnonzero(u(3) < (.10 + .90 * suave(ruido(x / 2.2, y, .55, 1401) + .5 * ruido(x, y, .16, 1402), .05, .8)) * np.exp(-.7 * onda * mancha)); d = .0026 + .0170 * u(4) ** 5; d *= .8 + .10 * r
+    g = {q: w[fica] for q, w in dict(pos=np.stack([x, y, chao.altura(x, y, t) + d * .16], 1), rot=np.stack([(u(5) - .5) * .8, (u(6) - .5) * .8, 6.283 * u(7)], 1), esc=np.repeat(d[:, None], 3, 1), qual=(u(8) * 12).astype(int).clip(0, 11), tom=u(9), umido=0 * d).items()}; areia.planta('pedrisco_longe', g, areia.arvore_instancias(col)); print('PEDRISCO', len(fica), flush=True)
     # torrões úmidos que rolaram para fora do monte, longe de onde a pinça passa
     col = bpy.data.collections.new('torroes'); [objeto(me.name, me, col) for me in torroes()]; n = 46; k = np.arange(n); s = np.stack([acaso(k, 0 * k + q, 500) for q in range(6)], 1); a = np.radians(chao.MONTES[0][0] + 80 * (s[:, 0] - .5) * 2); r = .0805 + .034 * s[:, 1] ** 2.0; x, y = r * np.cos(a), r * np.sin(a); e = .22 + .75 * s[:, 2] ** 2.5
     g = dict(pos=np.stack([x, y, chao.altura(x, y, t) + .0030 * e * .55], 1), rot=s[:, 3:6] * 6.283, esc=np.repeat(e[:, None], 3, 1), qual=k % 5, tom=s[:, 4], umido=.35 + .5 * s[:, 5]); areia.planta('torroes_soltos', g, areia.arvore_instancias(col))
     # concha, cacos e craca
     E = escaneados(); c = E['concha_quebrada']; cena.objects.link(c); _poe(c, *chao.CONCHA, .30, (.26, -.10, .5)); suja.append((c, .8, .00040)); cacos = sorted(k for k in E if k.startswith('caco')); x, y, s = espalha(58, 2, .55, .9, folga=.004)
+    w = np.arange(70); u = lambda q: acaso(w, 0 * w + q, 1450); r = .8 + 4.2 * u(1); a = np.radians(90 + 170 * (u(2) - .5))
+    for k in range(70): o = E[cacos[k * 7 % len(cacos)]].copy(); cena.objects.link(o); _poe(o, r[k] * np.cos(a[k]), r[k] * np.sin(a[k]), .30 + .4 * u(3)[k], ((u(4)[k] - .5) * .9, (u(5)[k] - .5) * .9, 6.283 * u(6)[k]), .6 + 1.3 * u(7)[k] ** 2)
     for k in range(len(x)): o = E[cacos[k % len(cacos)]].copy(); cena.objects.link(o); _poe(o, x[k], y[k], .30 + .4 * s[k, 0], ((s[k, 1] - .5) * .9, (s[k, 2] - .5) * .9, 6.283 * s[k, 3]), .55 + .7 * s[k, 1])
     for k, (px, py, e, gi) in enumerate(((-.243, .128, 1., .3), (-.262, .118, .62, 1.9), (.232, .236, .8, 4.))): o = E['craca'].copy(); cena.objects.link(o); _poe(o, px, py, .28, (.12, -.1, gi), e); suja.append((o, .5, .00036))
     # graveto e alga velha na linha de maré

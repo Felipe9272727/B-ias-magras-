@@ -284,7 +284,7 @@ def _onda(x, y):
 def _relevo(x, y):
     """ondulação de dezenas de centímetros, marca de vento de poucos centímetros e aspereza miúda"""
     onda, mancha = _onda(x, y); longe = suave(np.hypot(x - .05, y - .05), .55, 1.6)
-    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + (.0031 + .0034 * longe) * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
+    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + (.0031 + .0056 * longe) * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
 
 
 def _montinhos(x, y):

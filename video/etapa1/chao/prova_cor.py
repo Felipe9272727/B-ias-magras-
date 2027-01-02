@@ -1,5 +1,5 @@
 """Confere em número se o chão de longe (malha pintada) tem a cor do chão de perto (grãos) e se a umidade escurece os dois igual.
-Uso: prova_cor.py -- [lado=60]"""
+Uso: prova_cor.py -- [lado=70] [alto=22, graus da câmera]"""
 import bpy, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -7,7 +7,7 @@ import chao, palco, areia, graos
 
 os.environ['CHAO_SEM_REACAO'] = '1'; A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
 S = os.environ['SAIDA']; MEDIDO = {}
-palco.LENTES['cor'] = ((.300, .050, .0), .16, 0, 22, 60, 64)
+palco.LENTES['cor'] = ((.300, .050, .0), .16, 0, float(A.get('alto', 22)), 60, 64)
 for umido in (0, 1):
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; chao.usa('A'); guarda = chao.umido; chao.umido = lambda x, y, t=0.: np.full(np.broadcast(x, y).shape, float(umido))
     palco.ajusta(cena, 640, 360, 96); palco.camera(cena, 'cor'); palco.luz(cena, float(A.get('lado', 70))); areia.monta(cena, 'media', coisas=False, provisao=False); chao.umido = guarda

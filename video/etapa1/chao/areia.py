@@ -185,10 +185,12 @@ class Areia:
         self.chao, _ = monta_malha('chao', F[~Fv]); self.viva_malha = None
         if Fv.any():
             self.viva_malha, P = monta_malha('chao_vivo', F[Fv]); self.XY = P[:, :2]; x, y = self.XY.T; self.Z0 = P[:, 2] - .00012
-            if self.reacao: c = self.reacao.caixa; self.dentro = graos.suave(np.min([x - c[0], c[3] - x, y - c[1], c[4] - y], 0), .0005, .004)
+            if self.reacao: self.dentro = self.reacao.vale(x, y) * self.na_caixa(x, y, 0)
         print('CHAO', len(V), 'pontos', len(F) * 2, 'triangulos', round(time.time() - t0, 1), 's', flush=True)
         self.col = colecao_graos(*NIVEL[detalhe]); parada, viva = arvore_instancias(self.col), arvore_instancias(self.col, True); self.viva = viva
-        g = graos_da_foto(self.olho, 0., fora_de=self.na_caixa); mexe = vivo.perto_de_pisada(g['pos'], self.passos); self.pisados = {k: v[mexe] for k, v in g.items()}; self.total = len(mexe)
+        if self.reacao: self.reacao.escolhe(self.olho, GRAO_PX)
+        tomado = (lambda x, y: self.na_caixa(x, y, 0) & (chao.acaso((x * 1e6).astype(int), (y * 1e6).astype(int), 97) < self.reacao.vale(x, y))) if self.reacao else None
+        g = graos_da_foto(self.olho, 0., fora_de=tomado); mexe = vivo.perto_de_pisada(g['pos'], self.passos); self.pisados = {k: v[mexe] for k, v in g.items()}; self.total = len(mexe)
         planta('graos_parados', {k: v[~mexe] for k, v in g.items()}, parada); self.provisao = None
         if coisas or provisao:
             import coisas as co
