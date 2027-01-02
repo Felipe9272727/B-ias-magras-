@@ -93,7 +93,8 @@ def tinta_areia():
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
     cor = n.vetor('MULTIPLY', cor, _fase(n, geo, perto))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
-    nrm = n.relevo(n.mistura(perto, n.vezes(grao, .00030), n.vezes(n.conta('SUBTRACT', 1., d0), .00010)), 1., .9)
+    miudo = n.soma(n.vezes(n.ruido(pos, 62., 2., .6), .0022), n.vezes(n.ruido(pos, 170., 1., .5), .0010)); longe = n.faixa(n('ShaderNodeVectorMath', pos, de='Value', operation='LENGTH'), .55, 1.05)          # de um metro para fora não há grão de verdade: caroço de 6 a 16 mm com 1 a 2 mm de altura, que a câmera alta ainda enxerga
+    nrm = n.relevo(n.soma(n.mistura(perto, n.vezes(grao, .00030), n.vezes(n.conta('SUBTRACT', 1., d0), .00010)), n.vezes(miudo, n.vezes(longe, n.conta('SUBTRACT', 1., perto)))), 1., .9)
     difuso = n('ShaderNodeBsdfDiffuse', cor, 1., nrm)
     solta = n.vetor('NORMALIZE', n.vetor('ADD', geo.outputs['Normal'], n.vetor('SCALE', n.vetor('SUBTRACT', r1, (.5, .5, .5)))))
     faisca = n('ShaderNodeBsdfGlossy', entra={'Color': (.8, .78, .74), 'Roughness': .16, 'Normal': solta})

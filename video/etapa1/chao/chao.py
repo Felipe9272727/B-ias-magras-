@@ -271,21 +271,36 @@ def _ao_vento(x, y, cx, cy, r):
     return (cauda - fosso) * suave(6 * r - np.hypot(dx, dy), 0, 2 * r)
 
 
-def _onda(x, y):
-    """marca de vento: -1 na cava, 1 na crista; e quanto dela sobrou (0 onde o bicho pisoteou)"""
+def _fase_da_onda(x, y):
     a = np.radians(28)                  # crista atravessada, para o sol de lado desenhar
     corta, longo = x * np.sin(a) + y * np.cos(a), x * np.cos(a) - y * np.sin(a)
     fase = corta / .082 + 1.35 * ruido(x, y, .85, 19) + .62 * ruido(x, y, .26, 13) + .18 * ruido(x, y, .09, 14)          # o espaço entre as ondas muda de um lugar para outro
-    s = np.sin(2 * np.pi * fase)
-    onda = (s + .32 * np.sin(4 * np.pi * fase + .9)) * (1 + .40 * ruido(longo, corta, .16, 15))
-    livre = suave(np.maximum(np.abs(x - .05) / 1.9, np.abs(y - .035)), .075, .190)          # fora do corredor pisoteado
-    return onda, suave(ruido(x, y, .38, 16), -.75, .05) * livre
+    return fase, 1 + .40 * ruido(longo, corta, .16, 15)
+
+
+def _onda(x, y):
+    """marca de vento, que vezes a altura em metros dá o relevo; e quanto dela sobrou (0 onde o bicho pisoteou). Do lado de onde vem o vento sobe devagar; do lado de trás cai num terço do caminho, com a crista viva"""
+    fase, alto = _fase_da_onda(x, y); u = fase - np.floor(fase); atras = .32
+    crista = np.where(u < atras, (u / atras) ** 1.25, ((1 - u) / (1 - atras)) ** 1.45)
+    return 1.38 * (crista - .42) * alto, suave(ruido(x, y, .38, 16), -.75, .05) * suave(np.maximum(np.abs(x - .05) / 1.9, np.abs(y - .035)), .075, .190)          # fora do corredor pisoteado
+
+
+def _onda_perto(x, y):
+    """a marca de vento antiga, redonda e baixa, que vale só onde `_ja_feito`"""
+    fase, alto = _fase_da_onda(x, y); return (np.sin(2 * np.pi * fase) + .32 * np.sin(4 * np.pi * fase + .9)) * alto
+
+
+def _ja_feito(x, y):
+    """1 onde o movimento do bicho já está feito em cima deste chão (60 cm em volta da cova e a faixa por onde ele entra): ali a areia não muda mais. Cai até 0 nos 40 cm seguintes, com beira torta"""
+    d = np.minimum(np.hypot(x, y) - .60, np.hypot(np.maximum(np.abs(x - .29) - .45, 0), np.maximum(np.abs(y - .07) - .13, 0)))
+    de = .20 * np.clip(.5 + .55 * ruido(x, y, .17, 2201) + .25 * ruido(x, y, .06, 2202), 0, 1); return 1 - suave(d, de, de + .20)
 
 
 def _relevo(x, y):
     """ondulação de dezenas de centímetros, marca de vento de poucos centímetros e aspereza miúda"""
-    onda, mancha = _onda(x, y); r = np.hypot(x - .05, y - .05); sobe = .0010 + .0024 * suave(r, .35, 1.3) + .0044 * suave(r, 1.5, 3.6)          # quase liso em volta da cova
-    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + sobe * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
+    onda, mancha = _onda(x, y); p = _ja_feito(x, y); r = np.hypot(x - .05, y - .05); alem = .0044 * suave(r, 1.5, 3.6)          # quase liso em volta da cova
+    onda = onda * (.0034 + alem) * (1 - p) + _onda_perto(x, y) * (.0010 + .0024 * suave(r, .35, 1.3) + alem) * p
+    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
 
 
 def _montinhos(x, y):
@@ -319,7 +334,7 @@ def _cena_a(x, y):
     z = (_relevo(x, y) + _montinhos(x, y) - _relevo(np.zeros(1), np.zeros(1))[0]) * (1 - suave(np.hypot(x, y), *LIMITE)) + cova(r, FUNDO, BOCA) + monte(x, y) + beira + _marcado(x, y)
     for cx, cy, raio in PEDRAS + ((*CONCHA, .0132),):
         m = np.flatnonzero((np.abs(x - cx) < 6 * raio) & (np.abs(y - cy) < 6 * raio))
-        if len(m): z[m] += _ao_vento(x[m], y[m], cx, cy, raio)
+        if len(m): z[m] += _ao_vento(x[m], y[m], cx, cy, raio) * (1 - suave(y[m], .17, .30) if (cx, cy, raio) == PEDRAS[1] else 1)          # no filme a pedra 1 mora em outro lugar (LUZ, PEDRA_MUDA): sem ela, o fosso e a cauda pareciam uma cratera. Na faixa onde o bicho pisa nada muda
     return z
 
 
