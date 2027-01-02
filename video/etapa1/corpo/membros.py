@@ -37,11 +37,6 @@ def regiao(G, d, ponta, corte):
     return viu
 
 
-def nomes(V, tips):
-    """tips: lista de (ponto, valor, encontro). Da nome pelo lugar: patas E1..E4/D1..D4, pincas, olhos"""
-    return None
-
-
 def fatias(V, area, s, L, passo, usa):
     """centro, direcao, raio maior e menor de cada fatia de distancia s"""
     nb = int(np.ceil(L / passo)); b = np.clip((s / passo).astype(int), 0, nb - 1); ok = usa & (s < L) & np.isfinite(s)

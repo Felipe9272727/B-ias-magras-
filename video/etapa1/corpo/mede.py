@@ -14,28 +14,17 @@ d = anda(G, src); d[area == 0] = -np.inf; diz('distancia pronta, maior mm', roun
 pk = mb.picos(np.where(np.isfinite(d), d, -np.inf), G, .005)
 print('PICOS ponto | distancia mm | encontro mm | lugar mm')
 for p, v, e in pk: print('  ', p, round(v * 1000, 1), round(e * 1000, 1), (V[p] * 1000).round(1))
-# ---------- nome de cada ponta ----------
-# pata e pinca: pico com mais de 20 mm de subida. olho: pico perto da frente, acima do casco
-tam = [(p, v, e) for p, v, e in pk if v - e > .018 and e > 0]
-pat = []; gar = []; olh = []
-for p, v, e in pk:
-    x, y, zc = V[p]
-    if v - e < .006 or e == 0 and v < .03: continue
-    (olh if (zc > .005 and y < -.015 and abs(x) < .04) else gar if (y < -.012 and abs(x) > .03) else pat).append((p, v, e))
-print('pata', len(pat), 'garra', len(gar), 'olho', len(olh))
+# ---------- nome de cada ponta, pelo lugar dela no escaneamento ----------
 sai = {}
 for l, sx in (('E', 1), ('D', -1)):
-    q = sorted([t for t in pat if V[t[0], 0] * sx > 0 and t[1] - t[2] > .025], key=lambda t: -t[1])[:4]
-    # ordem da frente para tras pelo lugar da RAIZ (ponto de encontro com o corpo)
-    r = []
-    for p, v, e in q:
-        reg = mb.regiao(G, d, p, max(e + .002, .045)); base = reg & (d < max(e, .045) + .008); r.append((float(V[base, 1].mean()), p, v, e, int(reg.sum())))
-    r.sort()
-    for i, (yb, p, v, e, n) in enumerate(r): sai['pata_%s%d' % (l, i + 1)] = dict(ponta=int(p), d=v, encontro=e, yraiz=yb, pontos=n)
-    for p, v, e in gar:
-        if V[p, 0] * sx > 0: sai.setdefault('garra_' + l, dict(pontas=[]))['pontas'].append((int(p), v, e))
-    for p, v, e in olh:
-        if V[p, 0] * sx > 0: sai.setdefault('olho_' + l, dict(pontas=[]))['pontas'].append((int(p), v, e))
+    lado = [t for t in pk if V[t[0], 0] * sx > 0]
+    pe = sorted([t for t in lado if V[t[0], 1] > .04 and t[1] > .11], key=lambda t: V[t[0], 2])
+    de = sorted([t for t in lado if V[t[0], 1] < .03 and V[t[0], 2] < -.05], key=lambda t: V[t[0], 1])
+    ol = [t for t in lado if V[t[0], 1] < -.03 and abs(V[t[0], 0]) > .015 and V[t[0], 2] > .005]
+    assert len(pe) == 4 and len(de) == 2 and len(ol) == 1, (l, len(pe), len(de), len(ol))
+    for i, (p, v, e) in enumerate(pe): sai['pata_%s%d' % (l, i + 1)] = dict(ponta=int(p), d=v, encontro=e)
+    sai['pinca_' + l] = dict(ponta=int(de[0][0]), fixo=int(de[1][0]), d=de[0][1], encontro=min(de[0][2], de[1][2]))   # o dedo que abre e o da frente
+    sai['olho_' + l] = dict(ponta=int(ol[0][0]), d=ol[0][1], encontro=ol[0][2])
 for a, b in sai.items(): print('MEMBRO', a, b)
 json.dump(sai, open(SA + '/membros.json', 'w'), indent=1)
 
@@ -60,11 +49,9 @@ def grafico(nome, f, L):
 graf = []
 lista = [a for a in sai if not a.startswith('olho')]
 for nome in lista:
-    m = sai[nome]; tips = [m['ponta']] if 'ponta' in m else [p for p, _, _ in sorted(m['pontas'], key=lambda t: -t[1])]
-    L = (m['d'] - .038) if 'ponta' in m else (m['pontas'][0][1] - .03)
+    m = sai[nome]; tips = [m['ponta']]; L = m['d'] - m['encontro'] + .012
     s = anda(G, tips[0], L + .02)
-    enc = m['encontro'] if 'ponta' in m else m['pontas'][0][2]
-    reg = mb.regiao(G, np.where(np.isfinite(s), -s, -np.inf), tips[0], -L) if False else np.isfinite(s)
+    reg = np.isfinite(s)
     f = mb.fatias(V, area, np.where(np.isfinite(s), s, 9), L, .0005, reg)
     b = np.clip((np.where(np.isfinite(s), s, 9) / .0005).astype(int), 0, len(f['s'])); nb = len(f['s'])
     f['lum'] = np.bincount(b, area * lum, nb + 1)[:nb] / (np.bincount(b, area, nb + 1)[:nb] + 1e-20); f['sulco'] = np.bincount(b, area * rel, nb + 1)[:nb] / (np.bincount(b, area, nb + 1)[:nb] + 1e-20)
