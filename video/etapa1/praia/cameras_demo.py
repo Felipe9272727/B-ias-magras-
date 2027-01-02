@@ -2,5 +2,5 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import roteiro as R
-LUZ = R.LUZ; PLANOS = R.PLANOS
+LUZ = R.LUZ; TOM = R.TOM; PLANOS = R.PLANOS
 def camera(nome, t, corpo): return R.camera(nome, t)

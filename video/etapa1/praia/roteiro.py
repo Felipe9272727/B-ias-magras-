@@ -8,13 +8,14 @@ import numpy as np
 import costa as C, onda as O
 
 SENSOR = 24.89
-LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.7)      # a mesma da cena A (luz/cameras_a.py): um sol so na demo inteira
-PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
-AFUNDA = .0036                                 # m que a ponta entra na areia umida
-UMIDA = .385                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao
+LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.25)      # a mesma da cena A (luz/cameras_a.py): um sol so na demo inteira
+TOM = dict(a=-.45, b=-.25)       # pontos por plano: aqui o sol bate de frente na pinca branca; sem isto ela estoura e o casco lava
+PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62), ('alto', 62, 64)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
+AFUNDA = .0048                                 # m que a ponta entra na areia umida
+UMIDA = .245                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao
 # (hora em que chega na linha d'agua, ate onde deve subir na frente do bicho (x em metros, no caminho dele), semente)
 CAMINHO = ((-.215, .715), (.455, .640))        # de, ate (x, y) do centro do casco, em 10 s
-ONDAS = ((-24.8, .10, 11), (-18.6, .21, 12), (-12.2, .385, 13), (-6.0, .17, 15), (.30, .285, 14), (6.15, .372, 16), (12.4, .05, 17), (18.5, .2, 18))
+ONDAS = ((-24.8, .10, 11), (-18.6, .21, 12), (-12.2, .385, 13), (-6.0, .17, 15), (.30, .285, 14), (6.15, .247, 16), (12.4, .05, 17), (18.5, .2, 18))
 
 
 ONDAS_TOCA = ((14., 4.1, 11), (20.3, 3.7, 12), (26.8, 4.25, 13), (33.1, 3.8, 15), (38.9, 4.3, 14), (45.2, 3.9, 16), (55.0, 4.0, 17), (59.2, 4.2, 18))      # so para a prova da emenda: hora, ate onde sobe (m), semente
@@ -38,11 +39,12 @@ def _olha(x, y, h, gira, desce, mm, abertura, foco, t=0.):
     """camera a h metros do chao, virada `gira` graus para a direita de +Y, `desce` graus para baixo; foco = metros no eixo"""
     z = (0. if C.ONDE == 'toca' and math.hypot(x, y) < 3 else _chao(x, y)) + h; g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); return dict(pos=(x, y, z), alvo=tuple(a + b for a, b in zip((x, y, z), d)), mm=mm, abertura=abertura, foco=tuple(a + foco * b for a, b in zip((x, y, z), d)), sensor=SENSOR)
 def camera(nome, t):
-    if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .080 + .045 * u, .124 - .010 * u, -2.2 + 2.0 * u, 8.0 - .2 * u, 21, 11, .61 - .035 * u)
-    if nome == 'b': u = (t - 6) / 4.; return _olha(.432 + .016 * u, .322 + .010 * u, .082 - .004 * u, -14. + 1.5 * u, 14.2, 40, 11, .305)
+    if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .080 + .045 * u, .146 - .010 * u, -2.2 + 2.0 * u, 9.4 - .2 * u, 21, 11, .61 - .035 * u)
+    if nome == 'b': u = (t - 6) / 4.; return _olha(.176 + .020 * u, .425 + .006 * u, .062 - .003 * u, 11. + 2. * u, 14.0, 26, 11, .205)
     if nome == 'rente': u = (t - 13) / 2.; x, y = C.COSTA.lugar(4.47, -9.0 + .05 * u); return _olha(float(x), float(y), .056 + .004 * u, -31. + 1.5 * u, 7.6, 28, 13, .24 + .03 * u)
     if nome == 'mare': l = 4.30 + .06 * (t - 16); x, y = C.COSTA.lugar(float(O.mare(np.array(4.4))) + .45, l); return _olha(float(x), float(y), .068, -40., 7.4, 70, 11, .63)
     if nome == 'emenda': u = (t - 60) / 2.; return _olha(.25 + .05 * u, 4.55, .09, -4., 6.5, 24, 11, 1.35)
+    if nome == 'alto': return _olha(-.1, -1.2, 1.8, -8., 13., 24, 11, 5.)
     raise KeyError(nome)
 
 
@@ -51,20 +53,19 @@ def livre(x, y, r):
     a, b = np.array(CAMINHO[0]), np.array(CAMINHO[1]); p = np.array((x, y)); u = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1.1); d = np.hypot(*(p - a - u * (b - a))); return d > .125 + r and math.hypot(x + .015, y - .05) > .30 + r and math.hypot(x - .55, y - .40) > .24 + r
 # o que praia.foca precisa em cada plano: onde a malha e mais fina, tamanho da malha e dos graos, alcance das bolhas (rotulo maximo, l de, l ate)
 FOCO = dict(a=dict(s=4.05, l=.50, fino=.0022, cresce=.0075, janela=(2.0, 3.4, -.5, 3.4), com_graos=(1, 2), bolhas=(1.9, .10, 3.0)),
-            b=dict(pisadas=True, s=4.285, l=.63, fino=.0007, cresce=.012, janela=(3.2, 1.7, .2, 1.7), com_graos=(2, 3), bolhas=(1.2, .30, 2.4), menor_bolha=.0005),
+            b=dict(pisadas=True, s=4.15, l=.645, fino=.0007, cresce=.012, janela=(3.2, 1.7, .2, 1.7), com_graos=(2, 3), bolhas=(1.2, .30, 2.4), menor_bolha=.0005),
             emenda=dict(s=10.9, l=6.0, fino=.0025, cresce=.0075, janela=(1.2, 4.2, 2., 16.), com_graos=(1, 2), longe=2.6, atras=6.),
-            rente=dict(s=4.35, l=-8.75, fino=.0016, cresce=.0075, janela=(2.0, 3.4, -9.8, 3.4), com_graos=(1, 2), bolhas=(1.9, -8.9, -6.), atras=4.), mare=dict(s=4.75, l=4.75, fino=.0022, cresce=.0075, janela=(2.0, 3.6, 3.6, 3.4), com_graos=(1, 2), bolhas=None, atras=4.))      # rente, mare e emenda: so provas
+            alto=dict(s=9.5, l=6.5, fino=.008, cresce=.011, com_graos=None), rente=dict(s=4.35, l=-8.75, fino=.0016, cresce=.0075, janela=(2.0, 3.4, -9.8, 3.4), com_graos=(1, 2), bolhas=(1.9, -8.9, -6.), atras=4.), mare=dict(s=4.75, l=4.75, fino=.0022, cresce=.0075, janela=(2.0, 3.6, 3.6, 3.4), com_graos=(1, 2), bolhas=None, atras=4.))      # rente, mare e emenda: so provas
 
 
 def marcas(npz):
     """marcas que ficam na areia, tiradas do andar: [(x, y, encosta, levanta, fundo, direcao x, y, hora em que a onda cobre ou 99, enche de agua ou nao)]. So as que a onda do plano (a) nao lavou"""
     import chao; S = []
     for x, y, toca, solta, _, ux, uy in chao.pisadas_do_andar(npz):
-        if toca < 5. or x < .25: continue
+        if solta < 5.3 or x < .07: continue
         s, l = (float(v) for v in C.COSTA.beira(x, y)); i = next(i for i, o in enumerate(O.ONDAS) if o[2] == 16); h = np.arange(toca, 11., .02); m = np.array([float(O.Onda(i, np.array([l]), t).frente[0]) for t in h]) > s + .002; S.append((x, y, toca, solta, AFUNDA, ux, uy, float(h[m][0]) if m.any() else 99., x < UMIDA))
     return S
 
 
-PARA = (.300, 8.95)                            # no plano (b) ele para quando o casco chega neste x e so volta a andar nesta hora: a onda passa pela primeira marca e para antes da segunda
 def andar():
-    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); em = lambda x: (x, y0 + (y1 - y0) * (x - x0) / (x1 - x0)); v = c / 10.; return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, andar=[dict(de=em(x0), ate=em(PARA[0]), t=-.3, vel=v), dict(de=em(PARA[0]), ate=em(.46), t=PARA[1], vel=v * 1.25)], gestos=[])
+    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, arfa=29., pinca={k: dict(pos=(.019, -.066, .003)) for k in 'ED'}, andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])

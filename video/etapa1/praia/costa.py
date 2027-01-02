@@ -33,7 +33,7 @@ class Costa:
         cx, cy, tx, ty = c.em(l); return (x - cx) * ty - (y - cy) * tx, l
 
 
-_sp = np.arange(-60, 420, .02); _inc = np.where(_sp < 0, 0, .119 - .107 * sobe(6.6, 9.4, _sp) + .11 * sobe(21, 30, _sp) * (1 - sobe(36, 46, _sp))); _inc[_sp < 0] = 0; _zp = np.cumsum(_inc) * .02
+_sp = np.arange(-60, 420, .02); _inc = np.where(_sp < 0, 0, .119 - .107 * sobe(6.6, 9.4, _sp) + .11 * sobe(21, 30, _sp) * (1 - sobe(36, 46, _sp))); _inc[_sp < 0] = 0; _zp = np.cumsum(_inc) * .02; _zp -= np.interp(0., _sp, _zp)      # zero na linha d'agua: areia e agua usam o mesmo leito
 def perfil(s): s = np.asarray(s); return np.where(s < 0, O.fundo(s), np.interp(s, _sp, _zp))
 def usa(onde):
     global S0, NIVEL, COSTA, ONDE; S0 = ORIGENS[onde]; NIVEL = -float(perfil(np.array(S0))); COSTA = Costa(S0); ONDE = onde
@@ -43,7 +43,7 @@ def lugar(s, l): x, y = COSTA.lugar(s, l); return float(x), float(y)
 
 TAM = dict(lava=(.34, .334, .192), pedra_preta=(1.70, 2.39, .607), crista_preta=(1.18, 3.28, .331), matacao=(2.735, 2.274, .89), laje=(1.824, 1.393, .902), campo=(8., 12., 1.49), afloramento=(10., 8.75, 2.29), lava2=(6., 5., 3.32), seixos=(3., 2.52, .606))
 # pedra: peca, s, l, giro z, tombo x, tombo y, tamanho, quanto aparece acima do chao ou da agua (m), claridade. O resto fica enterrado.
-ROCHAS = [('lava', 4.178, .4945, 40, 8, -6, .225, .0270, .075), ('lava', 4.118, .408, 200, 170, 12, .155, .0185, .070), ('lava', 4.244, .5326, 310, -14, 20, .075, .0095, .080), ('lava', 4.44, .98, 120, 20, 160, .17, .018, .075), ('lava', 4.72, 1.75, 15, 5, 175, .42, .045, .070), ('lava', 4.98, 2.25, 260, -8, 14, .85, .095, .075), ('lava', 5.25, 2.65, 20, 160, 5, .5, .05, .07),
+ROCHAS = [('lava', 4.2454, 1.0666, 40, 8, -6, .225, .0270, .075), ('lava', 4.1798, 0.9832, 200, 170, 12, .155, .0185, .070), ('lava', 4.3127, 1.0091, 310, -14, 20, .075, .0095, .080), ('lava', 4.44, .98, 120, 20, 160, .17, .018, .075), ('lava', 4.72, 1.75, 15, 5, 175, .42, .045, .070), ('lava', 4.98, 2.25, 260, -8, 14, .85, .095, .075), ('lava', 5.25, 2.65, 20, 160, 5, .5, .05, .07),
           ('lava', 3.5, 4.6, 75, 12, 9, .62, .07, .060), ('lava', 3.0, 11.6, 260, -8, 14, 1.5, .17, .058), ('lava', 3.6, 12.4, 20, 160, 5, 1.1, .12, .058), ('lava', 5.9, 6.2, 80, 30, 8, .9, .09, .075), ('seixos', 6.3, 12.5, 210, 0, 0, .8, .26, .080), ('pedra_preta', 2.75, 15.9, 30, 0, 6, 1.3, .50, .060), ('crista_preta', 2.6, 21., 100, 4, 0, 1.5, .34, .058), ('matacao', 5.2, 19., 200, 0, 0, .8, .46, .070), ('laje', .6, 31., 60, 6, -8, 1.7, .8, .052), ('matacao', -.6, 36., 20, 0, 4, 1.2, .75, .056),
           ('afloramento', 1.5, 60., 150, 0, 0, 1.15, 1.7, .052), ('lava2', -3., 64., 190, 0, 0, .8, 1.5, .052), ('campo', -9., 72., 35, 3, 0, 1.25, 1.35, .050), ('afloramento', -13., 78., 300, 0, 0, .9, 1.3, .060), ('afloramento', 6., 76., 20, 0, 0, 1.5, 2.1, .052),
           ('lava', 6.6, -7.4, 130, 8, 20, 1.3, .14, .075), ('lava', 4.9, -7.0, 250, -170, 8, .4, .04, .08), ('matacao', 7.6, -6.3, 90, 0, 0, .35, .2, .075), ('lava', 5.2, 5.25, 80, 30, 8, .14, .015, .07)]

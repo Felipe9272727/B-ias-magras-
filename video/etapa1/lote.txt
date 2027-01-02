@@ -1,3 +1,6 @@
-f1 praia/filme.sh 53245614492 m 30 plano_a_v1
-k1 praia/video_real.sh https://upload.wikimedia.org/wikipedia/commons/f/f4/Carcinus_maenas_walking_on_land.ogv 0 30 carcinus .2,.5,.8
-t1 praia/demo.sh 1/1 101 res=960x540 amostras=24
+a1 praia/demo.sh 1/1 101 res=960x540 amostras=24
+a2 praia/demo.sh 1/1 139 res=960x540 amostras=24
+a3 praia/demo.sh 1/1 177 res=960x540 amostras=24
+b1 praia/demo.sh 1/2 196,226 res=960x540 amostras=24
+b2 praia/demo.sh 2/2 260,288 res=960x540 amostras=24
+al praia/demo.sh 1/1 1890 onde=toca res=960x540 amostras=24
