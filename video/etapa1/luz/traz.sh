@@ -8,9 +8,11 @@ while read -r b v _; do
   rm -rf "$B/video/etapa1/$b"; cp -r "$D/video/etapa1/$b" "$B/video/etapa1/"; touch "$B/.$b-$v"; echo "BLOCO $b $v"
 done < "$L/blocos.txt"
 E=$B/video/etapa1/corpo/krav_esqueleto.json; [ -f "$E" ] || E=$B/video/etapa1/andar/esqueleto_prov.json; cp "$E" "$PH/krav_esqueleto.json"
-[ -f "$PH/$P.npz" ] || PYTHONDONTWRITEBYTECODE=1 python3 - "$B/video/etapa1" "$PH/krav_esqueleto.json" "$P" "$Q" "$PH/$P.npz" <<'F' || exit 4
-import sys, time; d, esq, nome, qps, saida = sys.argv[1:]; sys.path[:0] = [d + '/andar', d + '/chao']; t = time.time()
+[ -f "$PH/$P.npz" ] || PYTHONDONTWRITEBYTECODE=1 python3 - "$B/video/etapa1" "$PH/krav_esqueleto.json" "$P" "$Q" "$PH/$P.npz" "$L" <<'F' || exit 4
+import sys, time; d, esq, nome, qps, saida, luz = sys.argv[1:]; sys.path[:0] = [d + '/andar', d + '/chao']; t = time.time()
 import passos, planos, chao
+velho = 'tempo.json' not in open(planos.__file__).read()
+if nome == 'cenaA' and velho: sys.path.append(luz); import plano_prov; plano_prov.aplica(planos, chao); print('AVISO movimento PROVISORIO (luz/plano_prov.py): o ANDAR ainda nao publicou no relogio novo')
 p = planos.plano(nome); p['qps'] = int(qps); chao.usa(p.get('chao', 'plano'))
 m = passos.anda(p, passos.Esqueleto(esq), chao.altura, chao.afunda(p.get('peso_pata', 22.))); passos.grava(saida, m); print('MOVIMENTO', nome, m['mundo'].shape, 'qps', m['qps'], round(time.time() - t), 's')
 F
