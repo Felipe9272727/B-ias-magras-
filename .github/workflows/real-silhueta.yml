@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        clipe: [taru_p4, taru_cava, polvo_anda, pinguim_perto, taru_chega, polvo_perto, pinguim_aberto, caranguejo_perto]
+        clipe: [taru_p4, taru_p3, taru_patas, taru_cava, polvo_anda, pinguim_perto, taru_chega, polvo_perto, pinguim_aberto, caranguejo_perto]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

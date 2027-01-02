@@ -5,7 +5,7 @@ from transformers import Sam2VideoModel, Sam2VideoProcessor
 import real
 from PIL import Image
 # caixa de cada bicho no quadro 0, em 1280x720: x1, y1, x2, y2
-CX = {"taru_p4": [[90, 10, 1245, 555]], "taru_cava": [[90, 10, 1130, 580]], "taru_chega": [[350, 290, 975, 520]], "polvo_anda": [[130, 165, 1060, 635]], "polvo_perto": [[195, 10, 1279, 719]], "pinguim_perto": [[125, 285, 315, 630], [310, 250, 515, 540], [315, 320, 565, 719], [605, 180, 765, 590], [700, 280, 935, 695]],
+CX = {"taru_p4": [[295, 20, 1250, 565]], "taru_p3": [[160, 0, 1145, 540]], "taru_patas": [[0, 0, 885, 390]], "taru_cava": [[90, 10, 1130, 580]], "taru_chega": [[350, 290, 975, 520]], "polvo_anda": [[130, 165, 1060, 635]], "polvo_perto": [[195, 10, 1279, 719]], "pinguim_perto": [[125, 285, 315, 630], [310, 250, 515, 540], [315, 320, 565, 719], [605, 180, 765, 590], [700, 280, 935, 695]],
       "pinguim_aberto": [[405, 400, 515, 590], [520, 405, 625, 590], [620, 375, 720, 590], [810, 415, 960, 595]], "caranguejo_perto": [[0, 0, 1110, 560]]}
 nome = sys.argv[1]
 if not glob.glob(f"resultado/clipes/{nome}__*.mp4"): print("sem resultado deste clipe ainda"); sys.exit()

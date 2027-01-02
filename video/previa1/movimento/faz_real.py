@@ -17,9 +17,10 @@ CORPO = P["taru_cava"][0].split(" The ground is real")[0]
 AR_A = " Coarse black volcanic sand. The crab physically pushes loose, individually visible sand grains into small granular piles. Sand crumbles, rolls and settles under gravity. Preserve the original claw geometry and ground displacement. No smoke, no liquid, no mud, no dust clouds."
 AR_B = " The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, a small crumbling heap of thick wet gravel like grains builds up in front of the claw tip, and single sharp grains roll down its slope and come to rest."
 P["areia_a"], P["areia_b"] = (CORPO + AR_A, 121), (CORPO + AR_B, 121); P["taru_p4"] = (P["taru_cava"][0], 177)
-P["taru_patas"] = ("Close shot low over the beach of a real ghost crab walking sideways to the right, its two big mottled ivory claws hanging in front and its brown jointed hairy walking legs stepping one after another, each pointed foot pressing a small hole in the sand, hard low sunlight and long sharp shadows. The camera follows slowly." + AR_A.replace("The crab physically pushes", "Each foot physically pushes").replace("original claw geometry", "original leg and claw geometry"), 120)
-P4_ = "A real ghost crab with a dark brown shell with an orange rim, two amber eyes, two big mottled ivory claws, a dark spiral mark on the nearer claw and dark brown jointed hairy walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted dark seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly, hard low sunlight."
-P["taru_p4"], P["p4_a"] = (P4_ + AREIA, 177), (P4_ + AR_A, 177)
+P["taru_patas"] = ("Close shot low over the beach of a real ghost crab walking sideways to the right, its two big mottled ivory claws hanging in front and its brown jointed hairy walking legs stepping one after another, each pointed foot pressing a small hole in the sand, hard low sunlight and long sharp shadows. The camera follows slowly." + AR_A.replace("The crab physically pushes", "Each foot physically pushes").replace("original claw geometry", "original leg and claw geometry"), 119)
+P4_ = "A real ghost crab with a dark brown shell with an orange rim, two amber eyes, two big mottled ivory claws, a pale golden spiral mark on the nearer claw and dark brown jointed hairy walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted dark seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly, hard low sunlight."
+P["taru_p3"] = (P4_.replace("digs in the sand. The two claws scoop and push sand over a small bundle of twisted dark seaweed lying in a shallow pit until the bundle is buried. Close shot,", "lowers a small bundle of twisted olive seaweed into a shallow pit in the sand and lets it go, then lifts its claws. Seen from above, close shot,") + AR_A, 68)
+P["taru_p4"], P["p4_a"] = (P4_ + AREIA, 144), (P4_ + AR_A, 144)
 import os
 L = []
 def poe(clipe, lora, modo="720", real=True, modelo="25", quadros_=None, **k):
@@ -28,6 +29,7 @@ def poe(clipe, lora, modo="720", real=True, modelo="25", quadros_=None, **k):
 if os.path.exists("entrada_real/taru_p4.mp4"):  # base nova, com areia de graos; muda uma coisa por vez
     poe("taru_p4", "strong-v2"); poe("taru_p4", "strong-v2", texto="p4_a", marca="texto"); poe("taru_p4", "strong-v2", texto="p4_a", marca="texto_forca07", forca=0.7)
     poe("taru_p4", "light", texto="p4_a", marca="texto"); poe("taru_p4", "strong-v2", texto="p4_a", marca="texto_espera", espera=8)
+if os.path.exists("entrada_real/taru_p3.mp4"): poe("taru_p3", "strong-v2")  # plano anterior ao P4: o bicho continua o mesmo?
 poe("taru_cava", "strong-v2")                                            # igual ao da T4, so que em 1280x704: o tamanho resolve?
 if os.path.exists("entrada_real/taru_patas.mp4"):  # por cima do 3D final (pele e areia prontas), com o primeiro quadro do proprio render: melhora, empata ou estraga?
     for l in ("light", "strong-v2"): poe("taru_patas", l)
