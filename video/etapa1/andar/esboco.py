@@ -79,8 +79,9 @@ def cena(z, esq, chao, vista, w=960, h=540, t0=0., t1=99.):
             q, prof = projeta(np.stack([W[:3, 3], pt]), cam, w * 2, h * 2)
             lista.append((prof.mean() - .02, 'olho', n, q, np.array([.0016, .0032]) * cam[2] / prof))
         for o, e in inf['objetos'].items():
-            q, prof = projeta(M[k, nomes.index(o), :3, 3][None], cam, w * 2, h * 2)
-            lista.append((prof[0], 'bola', o, q, e['raio'] * cam[2] / prof))
+            W = M[k, nomes.index(o)]
+            q, prof = projeta(np.array(e['bolas']) @ W[:3, :3].T + W[:3, 3], cam, w * 2, h * 2)
+            lista += [(c, 'bola', o, b[None], np.array([e['grosso'] * cam[2] / c])) for b, c in zip(q, prof)]
         for prof, tipo, a, q, r in sorted(lista, key=lambda x: -x[0]):
             if tipo in ('osso', 'olho'):
                 tom = TOM[a.split('_')[0]]

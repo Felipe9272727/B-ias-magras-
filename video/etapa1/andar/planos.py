@@ -3,6 +3,10 @@
 'andar': lista de trechos {de, ate, vel (m/s), chega ou t}; 'gestos': lista {o, t, ...} (nomes em passos.GESTOS); 'camera': enquadramento
 de cada vista: lado (x, z, largura, y do alvo), cima (x, y, largura), frente (y, z, largura); 'trilho' = a câmera acompanha em linha reta."""
 import numpy as np
+try:                                                                            # os lugares da cena A são do bloco CHÃO
+    from chao import PARADA, PUXADAS
+except ImportError:
+    PARADA, PUXADAS = (.015, .060), ()
 
 L = .08
 MEDIO = 1.2 * L            # andar médio dos vídeos: 9,6 cm por segundo
@@ -13,7 +17,7 @@ def reto(de, ate, y, vel, t=-1.2, **k):
 
 
 ANDA = dict(lado=(0., .030, .335, 0.), cima=(0., .010, .335), frente=(.005, .030, .27))      # em trilho: conta a partir do corpo
-PARA = dict(lado=(.004, .031, .345, .06), cima=(.004, .045, .36), frente=(.055, .031, .30))     # parada, com o bicho na frente do buraco
+PARA = dict(lado=(.018, .029, .345, .04), cima=(.018, .030, .36), frente=(.036, .029, .30))     # parada, com o bicho na frente do buraco
 PLANOS = {
     # três ciclos em cada chão, já andando quando a imagem começa e ainda andando quando acaba
     'plano': dict(chao='plano', dur=2.4, trilho=True, andar=reto(.26, -.30, 0., MEDIO), camera=ANDA),
@@ -23,22 +27,25 @@ PLANOS = {
     'corre': dict(chao='plano', dur=1.6, semente=6, andar=[dict(de=(.30, 0), ate=(-.12, 0), vel=6. * L, t=.35, arranca=.16, freia=.035)],
                   camera=dict(lado=(.05, .032, .52, 0.), cima=(.05, 0, .52), frente=(0, .030, .30))),
     # a sequência de 5 s sem corte: entra com a trouxa, para de verdade, decide, deposita
-    'seq5': dict(chao='A', dur=5., semente=2, carga=dict(pinca='E', raio=.0125, pend=.0085),
-                 andar=[dict(de=(.30, .082), ate=(-.012, .082), vel=.98 * L, chega=1.95, ar=.85)],
-                 gestos=[dict(o='olha', t=2.50, vira=4., arfa=-5.5, rola=2., sobe=.0032, dur=.28), dict(o='deposita', t=3.02, onde=(.001, .002), dur=1.75)], camera=PARA),
+    'seq5': dict(chao='A', dur=5., semente=2, carga=dict(pinca='E'),
+                 andar=[dict(de=(.33, .0755), ate=PARADA, vel=.98 * L, chega=1.95, ar=.85)],
+                 gestos=[dict(o='olha', t=2.50, vira=3.5, arfa=-5.5, rola=2., sobe=.0026, dur=.27), dict(o='deposita', t=3.02, dur=.85, pausa=(.07, .09, .07))], camera=PARA),
     # o catálogo de gestos, um por vez, com pausa parada de verdade entre eles
     'gestos': dict(chao='plano', dur=21., semente=8, gestos=[
         dict(o='cesto', t=.6), dict(o='pose', t=1.5, pinca='E', dur=.35, pos=(.012, -.068, .0045)), dict(o='pose', t=1.5, pinca='D', dur=.35, pos=(.012, -.068, .0045)),
         dict(o='pata', t=2.2, pata='D3', para=(-.010, .004)), dict(o='recolhe_olho', t=2.9, olho='E'), dict(o='come', t=4.4, pinca='D', vezes=3),
         dict(o='exibe', t=8.6, pinca='D', dur=1.2), dict(o='susto', t=11.4, dur=1.1), dict(o='cava', t=14.6, patas=('E1', 'E2'), vezes=3), dict(o='pata', t=18.4, pata='E4', para=(.006, -.007))],
         camera=dict(lado=(0, .034, .31, 0.), cima=(0, .005, .32), frente=(0, .034, .27))),
-    'cobre': dict(chao='A', dur=6., semente=9, inicio=(-.012, .082), gestos=[dict(o='puxa_areia', t=.5, onde=(0, 0), vezes=6), dict(o='assenta', t=4.3, onde=(-.006, .004), pata='D1')], camera=PARA),
+    # as pinças devolvem a areia ao buraco (tabela do CHÃO) e a D1 assenta por cima
+    'cobre': dict(chao='A', dur=5.6, semente=9, inicio=PARADA, gestos=[dict(o='pata', t=.35, pata='D1', para=(-.012, .013)), dict(o='puxa_pinca', t=1.15, tabela=PUXADAS),
+                  dict(o='assenta', t=3.72, onde=(-.006, -.004), pata='D1', nivel=.0005)], camera=PARA),
 }
 # a cena A inteira: 20 s, quatro partes, sem corte
-PLANOS['cenaA'] = dict(chao='A', dur=20., qps=30, semente=2, carga=dict(pinca='E', raio=.0125, pend=.0085),
-    andar=[dict(de=(.42, .084), ate=(.135, .083), vel=.078, chega=4.15, ar=.85), dict(ate=(-.012, .082), vel=.060, t=5.05, ar=.9)],
-    gestos=[dict(o='olha', t=4.62, vira=-1.5, arfa=-1.5, rola=1.), dict(o='olha', t=8.35, vira=2.5, arfa=-4.5, rola=-1.2), dict(o='deposita', t=9.5, onde=(.001, .002), dur=4.2),
-            dict(o='puxa_areia', t=14.6, onde=(0, 0), vezes=5, ritmo=.5), dict(o='assenta', t=17.3, onde=(-.006, .004), pata='D1', vezes=1)], camera=PARA)
+PLANOS['cenaA'] = dict(chao='A', dur=20., qps=30, semente=2, carga=dict(pinca='E'),
+    andar=[dict(de=(.43, .0815), ate=(.135, .0665), vel=.078, chega=4.15, ar=.85), dict(ate=PARADA, vel=.060, t=5.05, ar=.9)],
+    gestos=[dict(o='olha', t=4.62, vira=-1.5, arfa=-1.5, rola=1.), dict(o='olha', t=8.45, vira=3., arfa=-4.5, rola=1.2, sobe=.002, dur=.27),
+            dict(o='deposita', t=9.95, dur=1.3, pausa=(.42, .30, .35)), dict(o='pata', t=14.25, pata='D1', para=(-.012, .013)), dict(o='puxa_pinca', t=15.20, tabela=PUXADAS),
+            dict(o='assenta', t=17.72, onde=(-.006, -.004), pata='D1', nivel=.0005)], camera=PARA)
 
 
 def trilho(p, corpo, t, t0, t1):

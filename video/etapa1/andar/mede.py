@@ -75,7 +75,7 @@ def mede(arq, esq, chao, saida=None):
     if anda.sum() > 10:
         R['velocidade_L_por_s'] = 'media %.2f, de %.2f a %.2f' % (v[anda].mean(), np.percentile(v[anda], 3), np.percentile(v[anda], 97))
         R['patas_no_chao_andando'] = '%.2f (min %d)' % (ap[anda].sum(1).mean(), ap[anda].sum(1).min())
-        R['3_ou_mais_de_cada_lado_%'] = round(100 * float(np.mean([(ap[anda][:, :4].sum(1) >= 3).mean(), (ap[anda][:, 4:].sum(1) >= 3).mean()])))
+        R['3_ou_mais_no_chao_em_um_lado_% (real 75 a 79)'] = round(100 * float(np.mean([(ap[anda][:, :4].sum(1) >= 3).mean(), (ap[anda][:, 4:].sum(1) >= 3).mean()])))
         for j in inf['janelas']:
             R['marcha'] = 'ciclo %.2f s, passada %.2f L, no ar %.0f%%' % (1 / j['f'], j['lam'] / L, 100 * j['no_ar'])
     # ---- corpo
@@ -121,6 +121,16 @@ def mede(arq, esq, chao, saida=None):
     gq = np.degrees(np.arccos(np.clip((np.einsum('nkij,nkij->nk', Rr[1:], Rr[:-1]) - 1) / 2, -1, 1)))
     m = np.unravel_index(gq.argmax(), gq.shape)
     R['maior_giro_por_quadro_graus'] = '%.1f %s em %.3f s; 99%% dos quadros abaixo de %.1f' % (gq[m], nomes_[m[1]], m[0] / qps, np.percentile(gq.max(1), 99))
+    # a pata é uma alavanca num plano só: quanto esse plano tomba e quanto o tornozelo sai dele
+    tomba, sai = [], []
+    for p in PATAS:
+        an, jo, to, po = O[f'pata_{p}_mero'][0], O[f'pata_{p}_carpo'][0], O[f'pata_{p}_dactilo'][0], O[f'pata_{p}_dactilo'][1]
+        nn = np.cross(jo - an, po - an)
+        nn /= np.linalg.norm(nn, axis=1)[:, None]
+        q, w = np.degrees(np.arcsin(np.abs(nn[:, 2]))), 1000 * np.abs(((to - an) * nn).sum(1))
+        tomba.append((round(float(q.max()), 1), p, round(int(q.argmax()) / qps, 2)))
+        sai.append((round(float(w.max()), 1), p, round(int(w.argmax()) / qps, 2)))
+    R['plano_da_pata_tomba_graus'], R['tornozelo_fora_do_plano_mm'] = sorted(tomba)[::-1][:4], sorted(sai)[::-1][:3]
     R['pior_erro_junta_mm'] = {k: round(v['pior_mm'], 3) for k, v in {**inf['pata'], **inf['pinca']}.items()}
     faixa = json.loads(str(z['faixa'])) if 'faixa' in z.files else {}
     R['estica'] = {k: round(v['estica'], 2) for k, v in inf['pata'].items()}
@@ -128,9 +138,14 @@ def mede(arq, esq, chao, saida=None):
     for k, x in R.items():
         print('%-44s' % k, x)
     for k, x in inf['pata'].items():
-        print('pose', k, 'joelho %.0f mm acima da anca, plano deitado %.2f, graus' % (x['joelho_mm'], x['deitada']), x['graus'])
+        print('pose', k, 'joelho %.0f mm acima da anca, fora do plano %.1f mm (andando: joelho e tornozelo %s), graus' % (x['joelho_mm'], x['fora_mm'], x['joelho_fora_mm']), x['graus'])
     for k, x in inf['pinca'].items():
         print('pinca', k, x)
+    for o, d in inf['objetos'].items():                                      # os dedos fecham atravessados no rolo? (0 = certo)
+        if d['solta'] < 90:
+            k, c, W = int(d['solta'] * qps), O[f"pinca_{d['pinca']}_dedo"][1] - O[f"pinca_{d['pinca']}_palma"][1], z['mundo'].astype(float)[:, [str(x) for x in z['pecas']].index(o)]
+            a, b = passos.unit(c[k]), passos.unit(W[k, :3, :3] @ np.array(d['bolas']).mean(0))
+            print('trouxa: dedos e raio do rolo formam', round(float(np.degrees(np.arccos(min(1, abs(a @ b)))))), 'graus; vao entre os dedos %.1f mm' % (1000 * np.linalg.norm(c[k])))
     for e in inf['eventos']:
         print('evento', e)
     for k, x in faixa.items():

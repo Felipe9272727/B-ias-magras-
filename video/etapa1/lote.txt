@@ -2,7 +2,7 @@ plano andar/esboco.sh plano 0.4 0.04 24 video
 ladeira andar/esboco.sh ladeira 0.4 0.04 24
 obstaculo andar/esboco.sh obstaculo 0.4 0.04 24
 buraco andar/esboco.sh buraco 0.4 0.04 24
-corre andar/esboco.sh corre 0.3 0.04 24
 seq5 andar/esboco.sh seq5 1.4 0.15 24 video
 gestos andar/esboco.sh gestos 0.5 0.8 24
 cobre andar/esboco.sh cobre 0.4 0.22 24
+cenaA andar/esboco.sh cenaA 8.4 0.44 24

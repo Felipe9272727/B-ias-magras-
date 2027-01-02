@@ -1,7 +1,7 @@
 # cinza.sh <plano> <vista ou tres> <t0> <t1> [motor] [folha: t0 passo n]: motor do andar + prova em cinza no Blender, vídeo de 60 quadros por segundo e folha de quadros
 set -e
 A=video/etapa1/andar; N=$1; V=$2; T0=$3; T1=$4; MO=${5:-CY}; F0=${6:-$T0}; FP=${7:-0.0166667}; FN=${8:-24}
-git fetch -q --depth 1 origin etapa1-chao && git archive FETCH_HEAD video/etapa1/chao/chao.py | tar x -C $PH
+git fetch -q --depth 1 origin etapa1-chao && git archive FETCH_HEAD video/etapa1/chao | tar x -C $PH
 C=$PH/video/etapa1/chao; E=${ESQ:-$A/esqueleto_prov.json}; export PYTHONDONTWRITEBYTECODE=1
 python3 $A/passos.py $N $E $C $PH/$N.npz; python3 $A/mede.py $PH/$N.npz $E $C $SAIDA/${N}_curva > $SAIDA/${N}_medidas.txt
 X=""; [ "$MO" = WB ] && X="xvfb-run -a -s '-screen 0 1280x1024x24'"

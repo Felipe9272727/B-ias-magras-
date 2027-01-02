@@ -203,12 +203,11 @@ else:
             o.data.polygons.foreach_set('material_index', [0] * k + [1] * (len(o.data.polygons) - k))
         obj[n] = o
 for o, e in inf['objetos'].items():
-    V, F = bolao(np.eye(3), (e['raio'] * 1.12, e['raio'], e['raio'] * .92), (.9, .9), 48, 28)
-    rg = np.random.default_rng(5)
-    q = V / e['raio']
-    for f, a in ((3.1, .10), (6.3, .07), (12.7, .035)):
-        w, fa = rg.normal(size=(5, 3)) * f, rg.uniform(0, 6.28, 5)
-        V = V * (1 + a * np.sin(q @ w.T + fa).mean(1))[:, None]
+    B = np.array(e['bolas'])
+    v = np.linspace(0, len(B) - 1, 70)
+    C = np.stack([np.interp(v, np.arange(len(B)), B[:, q]) for q in range(3)], 1)
+    r = e['grosso'] * (1 + .10 * np.sin(v * 2.3)) * (1 - .3 * np.exp(-(np.linalg.norm(C, axis=1) / .003) ** 2))     # cintura onde a pinça segura
+    V, F = tubo(C, r, r, (0, 0, 1.), 20)
     obj[o] = malha(o, V, F, TOM['trouxa'])
 
 # ------------------------------------------------------------------ movimento: uma chave por quadro, em linha reta entre elas
