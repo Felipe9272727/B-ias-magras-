@@ -6,7 +6,7 @@ import lugar as L, planos_ab as P
 import costa as C, roteiro as R
 L.ORIG['k3'] or L.usa()
 PLANO = os.environ.get('PLANO', 'k3_pedra_toca'); DUR = (P.QUADROS[PLANO] + 12) / 30.; PLANOS = [(PLANO, 0., DUR)]; LUZ = dict(R.LUZ); SENSOR = 24.89
-TOM = dict(k0_de_cima=.45, k0_de_cima_b=.45, k0_do_chao=.25, k0_olho=.25, k3_pedra_de_dentro=.9, k3_concha_perto=.35)          # casco escuro em areia úmida: um pouco mais de luz
+TOM = dict(k0_de_cima=.45, k0_de_cima_b=.45, k0_do_chao=.25, k0_olho=.25, k3_pedra_de_dentro=.9, k3_concha_perto=.35, k3_pedra_larga=.3, k3_pedra_chegam=.25, k3_pedra_costas=.25)          # casco escuro em areia úmida: um pouco mais de luz
 if PLANO.endswith('_b'): LUZ['azimute'] = 219                     # a segunda vez: o sol andou um pouco (o céu e o sol giram juntos)
 
 
@@ -27,7 +27,7 @@ def camera(nome, t, corpo=None):
     if nome == 'k3_pedra_de_dentro': p = L.TOCA - L.M * .31 - L.W * .018; return poe(entre((*p, .008), (*(p + L.M * .022), .011), u), (-.20, 0., .030), 27, (-.20, 0., .05), 9, t, 4., .0008)
     if nome == 'k3_concha_perto': return poe(entre((-.318, -.152, .130), (-.300, -.158, .126), u), (c[0] + .002, c[1], c[2] + .003), 58, (c[0], c[1] - .010, c[2] + .004), 16, t, 5., .0005)
     if nome == 'k3_pedra_chegam': return poe(entre((-.085, -.43, .086), (-.100, -.41, .084), u), (-.44, .62, .030), 40, (-.48, .82, .035), 8, t, 6.)
-    if nome == 'k3_pedra_larga': return poe(entre((.020, -.245, .104), (.006, -.240, .100), u), (-.215, .085, .052), 40, (-.207, .045, .058), 11, t, 7., .0008)
+    if nome == 'k3_pedra_larga': return poe(entre((-.420, -.215, .098), (-.408, -.200, .094), u), (-.190, .105, .058), 38, (c[0], c[1] + .012, c[2]), 11, t, 7., .0008)
     if nome == 'k3_pedra_costas': return poe(entre((-.095, -.285, .098), (-.110, -.270, .096), u), (-.300, .30, .035), 40, (c[0], c[1], c[2]), 7, t, 8.)
     if nome == 'k3_ensina_cima': x, y = L.CIMA; return poe(entre((x + .02, y - .36, 1.30), (x - .01, y - .31, 1.14), u), (x, y + .005, .02), 31, (x, y, .03), 16, t, 9., .0020)
     if nome == 'k3_ensina_baixo': x, y = L.CIMA; return poe(entre((x - .175, y - .600, .062), (x - .155, y - .560, .057), u), (x + .062, y + .012, .031), 45, (x + .062, y + .004, .030), 13, t, 14., .0008)

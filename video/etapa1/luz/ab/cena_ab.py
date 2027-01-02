@@ -47,7 +47,7 @@ def assenta(v, a, b):
         c = cume(v); r = np.hypot(c[:, 0] - a * .5, c[:, 1] - b * .5); c = c[(r < .060) & (c[:, 2] > np.percentile(c[:, 2], 30))]; n = np.linalg.lstsq(np.c_[c[:, :2], np.ones(len(c))], c[:, 2], rcond=None)[0]; n = np.array((-n[0], -n[1], 1.)); n /= np.linalg.norm(n); eixo = np.cross(n, (0, 0, 1.)); s = np.linalg.norm(eixo)
         if s < .01: break
         v = v @ np.array(__import__('mathutils').Matrix.Rotation(float(np.arcsin(s)) * .92, 3, (eixo / s).tolist())).T; v -= (v.min(0) + v.max(0)) / 2
-    c = cume(v); d = np.hypot(c[:, 0] - a, c[:, 1] - b) < .026; m = float(np.median(c[d, 2])) if d.any() else 0.; r = np.hypot(v[:, 0] - a, v[:, 1] - b); k = (1 - np.clip((r - .022) / .016, 0, 1)) * (v[:, 2] > m - .012); v[:, 2] += k * .78 * (m - v[:, 2]); print('LAJE deitada, faltam', round(math.degrees(math.asin(min(s, 1))), 1), 'graus', flush=True); return v
+    c = cume(v); d = np.hypot(c[:, 0] - a, c[:, 1] - b) < .026; m = float(np.median(c[d, 2])) if d.any() else 0.; r = np.hypot(v[:, 0] - a, v[:, 1] - b); k = (1 - np.clip((r - .022) / .016, 0, 1)) * (v[:, 2] > m - .012); v[:, 2] += k * .78 * (m - v[:, 2]); b = v[:, 2] < m - .006; v[b, 2] = m - .006 - (m - .006 - v[b, 2]) * 1.7; print('LAJE deitada, faltam', round(math.degrees(math.asin(min(s, 1))), 1), 'graus', flush=True); return v
 
 
 def rebate(cena, k=1.):
