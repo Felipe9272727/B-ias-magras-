@@ -1,2 +1,4 @@
 # nome script argumentos
-v0 corpo/v0.sh
+mede corpo/mede.sh todos nao
+mede_a corpo/mede.sh pata_D1,garra_E sim
+mede_b corpo/mede.sh pata_E1,pata_D2,pata_E2 sim

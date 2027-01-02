@@ -1,0 +1,57 @@
+{
+ "de": "coordenada de mundo do GLB importado no Blender 4.2 (Z para cima)",
+ "para": "contrato: metro, frente -Y, Z para cima, origem no centro da carapaca",
+ "matriz": [
+  [
+   0.02781905362347347,
+   0.0005982701989194766,
+   0.0001828758466881555,
+   0.00013673104012909004
+  ],
+  [
+   -0.0004589023749364054,
+   0.025043474345390143,
+   -0.012120433846771859,
+   0.017947826086956522
+  ],
+  [
+   -0.0004251816276543316,
+   0.012114354328348663,
+   0.025047010901555394,
+   -0.01182608695652174
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "escala": 0.02782608695652174,
+ "inclina_graus": 25.82,
+ "largura_casco_no_arquivo": 2.875,
+ "texturas": [
+  "Q11299-1all-2s_tex0",
+  "Q11299-1all-2s_tex1"
+ ],
+ "pontos": 355263,
+ "triangulos": 709574,
+ "ilhas_soltas_(quantas, faces)": {
+  "pelo_que_ficou": [
+   246,
+   1990
+  ],
+  "pelo_flutuando": [
+   481,
+   5648
+  ],
+  "poeira": [
+   210,
+   1642
+  ]
+ },
+ "postura_natural": "o plano zero tem a borda do casco na horizontal; vivo, o bicho fica com a frente levantada uns 20 a 25 graus",
+ "insumo": "corpo_base_v0.blend (objeto krav_base, materiais casca0 e casca1, imagens krav_cor_0 e krav_cor_1 de 4096, atributo de face pelo)",
+ "largura_conferida_mm": 80.2,
+ "largura_como": "borda do casco lida ampliada: de -1,454 a +1,431 no arquivo (2,884); usado 2,875"
+}
