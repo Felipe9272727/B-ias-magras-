@@ -1,4 +1,2 @@
 # nome script argumentos
-v7 luz/corpo_real.sh v7 2 cena=luz/cena_a.py mov=cenaA.npz quadros=100,185,319,500 res=1280x720 amostras=32 guarda=1
-v7demo luz/roda.sh v7demo 3 cena=luz/cena_a.py mov=cenaA.npz cameras=luz/cameras_demo.py corpo=nenhum quadros=601,750,790,820,850,899 res=960x540 amostras=24 guarda=1
-v7sem luz/corpo_real.sh v7sem 1 cena=luz/cena_a.py mov=cenaA.npz quadros=100 res=1280x720 amostras=32 guarda=1 alivia=0
+d1 luz/d1.sh d1 1,75 res=1280x720 amostras=32 guarda=1
