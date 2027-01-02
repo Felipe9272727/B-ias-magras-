@@ -103,7 +103,7 @@ def acha_corpo(D, g, c):
 
 
 # ------------------------------------------------------------ 3. patas e pinças, cada uma de muitos começos
-def acha_patas(D, g, c, corpo, S=26, semente=5):
+def acha_patas(D, g, c, corpo, S=26, semente=5, perto=None):
     n, tela, rg = D['n'], D['tela'], np.random.default_rng(semente)
     R, pos = B.corpo_R(corpo[:, 3], corpo[:, 4], corpo[:, 5])[:, None, None], corpo[:, None, None, None, :3]
     N0, H = np.tile(NEUTRO, (2, 1)), np.tile(g[12:24].reshape(4, 3), (2, 1))
@@ -112,6 +112,9 @@ def acha_patas(D, g, c, corpo, S=26, semente=5):
     lo[:, 0], hi[:, 0] = lo[:, 0] + N0[:, 0], hi[:, 0] + N0[:, 0]
     x = np.zeros((n, 8, S, 8))
     x[..., :7] = np.clip(N0[:, None] + FOLGA * np.where(np.arange(S)[:, None] > 0, rg.normal(0, 1., (n, 8, S, 7)), 0), lo[:, None], hi[:, None])
+    if perto is not None:                                          # segunda vez: a pose de agora também concorre, e a escala do osso já é conhecida
+        x[:, :, 1, :7] = perto
+    fe = .15 if perto is None else .03
     uv, w, ap = D['uv'][:, 9:49].reshape(n, 8, 1, 5, 2), D['w'][:, 9:49].reshape(n, 8, 1, 5, 1), D['apoio'][:, :, None]
 
     def mundo(x):
@@ -123,7 +126,7 @@ def acha_patas(D, g, c, corpo, S=26, semente=5):
         X = mundo(x)
         z = X[..., 2]
         a = macio((B.projeta(X, c[:, None, None], g, tela) - uv) * w / 4, 9).reshape(x.shape[:-1] + (-1,))
-        b = np.concatenate([.6 * (x[..., :7] - N0[:, None]) / FOLGA, x[..., 7:] / .15], -1)
+        b = np.concatenate([.6 * (x[..., :7] - N0[:, None]) / FOLGA, x[..., 7:] / fe], -1)
         l = np.concatenate([np.maximum(0, x[..., :7] - hi[:, None]), np.maximum(0, lo[:, None] - x[..., :7])], -1) / r_(3)
         ch = np.where(ap == 1, z[..., 4] / .04, np.minimum(0, z[..., 4] + .01) / .02)[..., None]
         return np.concatenate([a, b, l, ch, np.minimum(0, z[..., 1:4] - .03) / .03], -1)
@@ -141,7 +144,7 @@ def acha_patas(D, g, c, corpo, S=26, semente=5):
     return ang, esc
 
 
-def acha_pincas(D, g, c, corpo, S=14, semente=9):
+def acha_pincas(D, g, c, corpo, S=24, semente=9, perto=None):
     n, tela, rg = D['n'], D['tela'], np.random.default_rng(semente)
     R, pos, sai = B.corpo_R(corpo[:, 3], corpo[:, 4], corpo[:, 5])[:, None], corpo[:, None, None, :3], np.zeros((n, 2, 8))
     for l, s in enumerate((1., -1.)):
@@ -149,6 +152,8 @@ def acha_pincas(D, g, c, corpo, S=14, semente=9):
         x = np.zeros((n, S, 8))
         x[:, 1:] = rg.normal(0, .5, (n, S - 1, 8))
         x[..., 7] = -.2
+        if perto is not None:
+            x[:, 1] = perto[:, l]
 
         def fun(x):
             P = B.pinca(x, g[56:59], G) * np.array([s, 1, 1])
@@ -188,6 +193,7 @@ class Junto:
         s.D, s.N, s.g0, s.g, s.q = D, D['n'], g0.copy(), g.copy(), q.copy()
         fica = np.isfinite(XY[:, 0]) & (np.isfinite(D['chao'][:, :, 0]).sum(1) >= 3) if len(XY) else np.zeros(0, bool)
         s.XY, s.F = XY[fica], D['chao'][fica].transpose(1, 0, 2)                    # N, G, 2
+        s.fica, s.XYc = fica, XY.copy()
         s.Fw = np.isfinite(s.F[..., 0]).astype(float)
         s.F = np.nan_to_num(s.F)
         s.pis, s.trechos = -np.ones((s.N, 8), int), []
@@ -220,6 +226,12 @@ class Junto:
         s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = .06, .30, .07, .35
         s.fase = dict(px=4., corte=10., pe=.05, igual=.06, corte_pe=6.)
 
+    @property
+    def XYt(s):
+        XY = s.XYc.copy()
+        XY[s.fica] = s.XY
+        return XY
+
     def sai(s, q, g):
         X = B.mundo(q, g)
         return B.projeta(X, q[:, :6], g, s.D['tela']), X[:, 13:49:5]
@@ -230,7 +242,7 @@ class Junto:
     def restos(s, q, g, P, XY):
         f, uv, tp = s.fase, *s.sai(q, g)
         a = (uv - s.D['uv']) * (s.D['w'] / f['px'])[..., None]
-        b = (s.areia(q[:, :6], g, XY) - s.F) * (s.Fw / 2.)[..., None] if len(XY) else np.zeros((s.N, 0, 2))
+        b = (s.areia(q[:, :6], g, XY) - s.F) * (s.Fw / 1.5)[..., None] if len(XY) else np.zeros((s.N, 0, 2))
         pe = np.where((s.pis >= 0)[..., None], tp - P[np.maximum(s.pis, 0)] if len(P) else 0 * tp, 0) / f['pe']
         fu = np.where(s.pis < 0, np.minimum(0, tp[..., 2] + .01), 0) / .01
         ac = (q[2:] - 2 * q[1:-1] + q[:-2]) / s.sv
@@ -313,7 +325,7 @@ class Junto:
         # areia parada
         if nX:
             h, c0, u0 = 1e-6, q[:, :6], s.areia(q[:, :6], g, XY)
-            k = (peso(b, 5.) * s.Fw / 2)[..., None]
+            k = (peso(b, 5.) * s.Fw / 1.5)[..., None]
             Jc = np.stack([(s.areia(c0 + h * np.eye(6)[d], g, XY) - u0) / h for d in range(6)], -1) * k[..., None]
             Jg = np.stack([(s.areia(c0, g + h * np.eye(NG)[d], XY) - u0) / h for d in range(4)], -1) * k[..., None]
             Jx = np.stack([(s.areia(c0, g, XY + h * np.eye(2)[d]) - u0) / h for d in range(2)], -1) * k[..., None]
@@ -443,8 +455,18 @@ class Junto:
         return c
 
 
+def refaz(D, J):
+    """de posse da câmera e do casco já acertados, procura de novo cada pata e cada pinça de muitos começos; só troca o que melhora"""
+    g, q = J.g.copy(), J.q.copy()
+    ang, esc = acha_patas(D, g, q[:, :6], q[:, 6:12], semente=int(J.N + 31), perto=q[:, 12:68].reshape(-1, 8, 7))
+    q[:, 12:68] = ang.reshape(J.N, -1)
+    q[:, 68:84] = acha_pincas(D, g, q[:, :6], q[:, 6:12], semente=77, perto=q[:, 68:84].reshape(-1, 2, 8)).reshape(J.N, -1)
+    n = Junto(D, J.g0, g, q, J.XYt)
+    return n
+
+
 def um(ar):
-    """um começo de câmera até o fim. Devolve custo e tudo o que foi achado"""
+    """um começo de câmera até o ponto em que dá para comparar com os outros"""
     D, elev, foco, lpx = ar
     t = time.time()
     g = B.g_inicial(elev, foco, lpx)
@@ -457,12 +479,23 @@ def um(ar):
     q = B.q_neutro(D['n'])
     q[:, :6], q[:, 6:12], q[:, 12:68] = c, corpo, ang.reshape(D['n'], -1)
     q[:, 68:84] = acha_pincas(D, g, c, corpo).reshape(D['n'], -1)
-    print('elev %.0f foco %.0f: começo em %.0f s, patas x %s' % (elev, foco, time.time() - t, np.exp(esc).round(2)), flush=True)
     J = Junto(D, g0, g, q, XY)
-    J.anda(10, 1e-2, px=5., corte=12., pe=.05, corte_pe=6.)
-    J.anda(12, 1e-3, px=4., corte=8., pe=.02, corte_pe=6.)
-    custo = J.anda(22, 1e-4, px=3., corte=6., pe=.008, corte_pe=5.)
-    print('elev %.0f foco %.0f: custo %.1f em %.0f s' % (elev, foco, custo, time.time() - t), flush=True)
+    J.anda(14, 1e-2, False, px=5., corte=12., pe=.05, corte_pe=6.)
+    J = refaz(D, J)
+    c0 = J.anda(25, 1e-3, px=4., corte=8., pe=.02, corte_pe=6.)
+    print('começo elev %.0f foco %.0f: custo %.1f, elev %.1f foco %.0f, %.0f s' % (elev, foco, c0, np.degrees(J.g[0]), np.exp(J.g[2]), time.time() - t), flush=True)
+    return c0, elev, foco, J
+
+
+def dois(ar):
+    """até o fundo"""
+    D, (_, elev, foco, J) = ar
+    t = time.time()
+    J = refaz(D, J)
+    J.anda(40, 1e-3, px=4., corte=8., pe=.02, corte_pe=6.)
+    J = refaz(D, J)
+    custo = J.anda(140, 1e-3, px=3., corte=6., pe=.008, corte_pe=5.)
+    print('fim elev %.0f foco %.0f: custo %.1f, elev %.1f foco %.0f, %.0f s' % (elev, foco, custo, np.degrees(J.g[0]), np.exp(J.g[2]), time.time() - t), flush=True)
     return custo, elev, foco, J.q, J.g, J.P, J.XY, J.pis, np.array(J.trechos).reshape(-1, 3)
 
 
@@ -489,6 +522,7 @@ if __name__ == '__main__':
     print('quadros', D['n'], 'casco na imagem', round(L), 'pontos; areia', len(D['chao']), 'pontos; apoio sabido em %.0f%%' % (100 * (D['apoio'] >= 0).mean()), flush=True)
     with Pool(4) as p:
         r = sorted(p.map(um, [(D, e, f, L) for e in elevs for f in focos], chunksize=1), key=lambda x: x[0])
+        r = sorted(p.map(dois, [(D, x) for x in r[:4]], chunksize=1), key=lambda x: x[0])
     print('ordem:', [(round(x[0], 1), x[1], x[2], 'elev %.1f foco %.0f' % (np.degrees(x[4][0]), np.exp(x[4][2]))) for x in r])
     custo, _, _, q, g, P, XY, pis, tre = r[0]
     X = B.mundo(q, g)

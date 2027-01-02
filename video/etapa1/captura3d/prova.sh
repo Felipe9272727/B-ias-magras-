@@ -6,3 +6,7 @@ git fetch -q --depth 1 origin etapa1-andar && git archive FETCH_HEAD video/etapa
 python3 $A/inventa.py $1 $PH/video/etapa1/andar $SAIDA/$1
 python3 $A/ajusta.py $SAIDA/$1.json $SAIDA/$1.npz $2 $3
 python3 $A/prova.py $SAIDA/$1.npz $SAIDA/${1}_verdade.npz $SAIDA/$1.json $SAIDA/$1.jpg
+# gabarito: o mesmo ajuste começando da câmera certa. Se o custo dele for bem menor, o ajuste acima parou num buraco raso
+read E F < <(python3 -c "import numpy as np;v=np.load('$SAIDA/${1}_verdade.npz');print(float(v['elev']),float(v['foco']))")
+echo "=== GABARITO (câmera certa no começo)"; python3 $A/ajusta.py $SAIDA/$1.json $SAIDA/${1}_gab.npz $E $F | grep "fim\|ordem"
+python3 $A/prova.py $SAIDA/${1}_gab.npz $SAIDA/${1}_verdade.npz $SAIDA/$1.json | grep "mundo\|corpo\|CÂM\|DIRE"
