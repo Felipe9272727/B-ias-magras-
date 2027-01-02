@@ -148,7 +148,7 @@ def plano(cena, nome, quadros, percurso):
     import viva; viva.liga()
     if TEM.get('chao') and TEM['chao'].reacao is not None: TEM['chao'].reacao.__dict__.pop('graos', None)      # a areia simulada é a mesma nos quatro planos, mas quem anda é escolhido por plano: sem isto a escolha do plano anterior derruba o seguinte
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
-    k = float(op.get('concha', 1 if chao.CONCHA[0] > .1 else 0))             # a concha que marca o lugar: aparece em todos os planos a partir da cova nova do CHÃO (0,118; -0,106); na posição velha ficava na frente da lente
+    k = float(op.get('concha', 1)); print('CONCHA em', chao.CONCHA, 'tamanho', k, flush=True)             # a concha que marca o lugar: o CHÃO a pôs fora dos quadros de P1 a P4, e ela só aparece na subida da D2
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     longe = lambda o: min(float(np.linalg.norm(np.array(o.matrix_world.translation) - np.array(c['pos']))) for c in percurso); bpy.context.view_layer.update()      # caco branco do tamanho de um dedo na frente da lente rouba a cena igual à concha: sai só deste plano
     meio = [(c['pos'][0] + (c['alvo'][0] - c['pos'][0]) * k, c['pos'][1] + (c['alvo'][1] - c['pos'][1]) * k) for c in percurso for k in [c['pos'][2] / max(c['pos'][2] - c['alvo'][2], 1e-3)]]; no_meio = lambda o: min(np.hypot(o.matrix_world.translation.x - x, o.matrix_world.translation.y - y) for x, y in meio) < .30      # onde o centro do quadro toca a areia
