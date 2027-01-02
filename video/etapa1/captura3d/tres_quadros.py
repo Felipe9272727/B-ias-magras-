@@ -32,8 +32,9 @@ def boneco(im, k, t, olha):
         for a, (r0, r1) in enumerate(((.050, .045), (.042, .038), (.038, .028), (.022, .007))):
             fila.append((P[l, a:a + 2], r0, r1, (150, 128, 104) if l < 4 else (128, 138, 150)))
     C = lev(k['pincas'][t] / LK)
+    sem_pinca = 'NAO medidas' in str(k['info'])                                 # pinça não medida não entra no desenho, para não tapar as patas
     for s in range(2):
-        for a, b, r0, r1 in ((0, 1, .07, .08), (1, 2, .09, .10), (2, 4, .05, .015), (1, 3, .09, .02)):
+        for a, b, r0, r1 in () if sem_pinca else ((0, 1, .07, .08), (1, 2, .09, .10), (2, 4, .05, .015), (1, 3, .09, .02)):
             fila.append((C[s, [a, b]], r0, r1, (214, 204, 190)))
         o = np.array([[1, -1][s] * .225, -.34, .06])
         fila.append((lev(np.stack([o, o + .13 * k['olhos'][t, s]])), .022, .036, (24, 24, 24)))

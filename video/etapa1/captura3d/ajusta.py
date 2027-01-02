@@ -219,9 +219,12 @@ class Junto:
         s.sq[12:68], s.sq[68:84], s.sq[84:] = np.tile(FOLGA * 1.2, 8), np.tile([.8] * 7 + [.3], 2), r_(25)
         # altura e inclinação do casco ficam perto do meio do trecho; pata que sumiu da imagem volta para perto do descanso em vez de inventar
         s.q0[8], s.q0[9], s.q0[10] = np.clip(np.median(s.q[:, 8]), .38, .70), 0, np.clip(np.median(s.q[:, 10]), r_(2), r_(32))
-        s.sq[8:11] = [.07, r_(9), r_(9)]
+        s.sq[8:11] = [.05, r_(9), r_(9)]
         s.kq = np.full((s.N, NV), min(1., 12. / s.N))
-        s.kq[:, 8:11] = .5
+        s.kq[:, 8] = 1.
+        s.kq[:, 9:11] = .5
+        # pata que não aparece: a ponta fica perto do chão (confiança baixa do mesmo jeito)
+        s.some = np.stack([np.clip(1 - D['w'][:, 11 + 5 * l:14 + 5 * l].sum(1) / .9, 0, 1) for l in range(8)], 1) * (s.pis < 0)
         for l in range(8):
             s.kq[:, PAT(l):PAT(l) + 7] += np.clip(1 - D['w'][:, 10 + 5 * l:14 + 5 * l].sum(1) / 1.2, 0, 1)[:, None]
         s.lo, s.hi = np.full(NV, -1e9), np.full(NV, 1e9)
@@ -256,13 +259,14 @@ class Junto:
         pe = np.where((s.pis >= 0)[..., None], tp - P[np.maximum(s.pis, 0)] if len(P) else 0 * tp, 0) / f['pe']
         fu = np.where(s.pis < 0, np.minimum(0, tp[..., 2] + .01), 0) / .01
         ac = (q[2:] - 2 * q[1:-1] + q[:-2]) / s.sv
-        return a, b, pe, fu, ac
+        so = s.some * (tp[..., 2] - .03) / .10
+        return a, b, pe, fu, ac, so
 
     def custo(s, q, g, P, XY, partes=False):
-        a, b, pe, fu, ac = s.restos(q, g, P, XY)
+        a, b, pe, fu, ac, so = s.restos(q, g, P, XY)
         f = s.fase
         gm = lambda r2, c: r2 / (1 + r2 / c ** 2)
-        T = dict(imagem=gm((a ** 2).sum(-1), f['corte']).sum(), areia=gm((b ** 2).sum(-1), 5.).sum(), pisada=gm((pe ** 2).sum(-1), f['corte_pe']).sum(), fundo=(fu ** 2).sum(),
+        T = dict(imagem=gm((a ** 2).sum(-1), f['corte']).sum(), areia=gm((b ** 2).sum(-1), 5.).sum(), pisada=gm((pe ** 2).sum(-1), f['corte_pe']).sum(), fundo=(fu ** 2).sum(), some=(so ** 2).sum(),
                  tranco=9 * np.log1p(ac ** 2 / 9).sum(), descanso=(s.kq * ((q - s.q0) / s.sq) ** 2).sum(),
                  limite=((np.maximum(0, q - s.hi) + np.maximum(0, s.lo - q)) ** 2).sum() / r_(2) ** 2, forma=(((g - s.g0) / s.sg) ** 2).sum(),
                  igual=((g[24:40] - g[40:56]) ** 2).sum() / f['igual'] ** 2, plano=(P[:, 2] ** 2).sum() / .015 ** 2, comeco=((q[0, :6] / 1e-3) ** 2).sum())
@@ -319,7 +323,7 @@ class Junto:
         """matriz e lado direito: blocos por quadro, borda (o que vale para o trecho) e canto"""
         N, f, nP, nX = s.N, s.fase, len(P), len(XY)
         nb = NG + 3 * nP + 2 * nX
-        a, b, pe, fu, ac = s.restos(q, g, P, XY)
+        a, b, pe, fu, ac, so = s.restos(q, g, P, XY)
         JF, JG, TF, TG = s.derivadas(q, g)
         H, Bo, C, gf, gb = np.zeros((N, NV, NV)), np.zeros((N, NV, nb)), np.zeros((nb, nb)), np.zeros((N, NV)), np.zeros(nb)
         peso = lambda r, c: 1 / (1 + (r ** 2).sum(-1) / c ** 2)                  # raiz do peso de quem satura
@@ -376,6 +380,13 @@ class Junto:
             Bo[t, :, :NG] += np.outer(J, Jg)
             C[:NG, :NG] += np.outer(Jg, Jg)
             gb[:NG] += Jg * fu[t, l]
+        for t, l in zip(*np.nonzero(s.some > 0)):
+            J, Jg = TF[t, l, 2] * s.some[t, l] / .10, TG[t, l, 2] * s.some[t, l] / .10
+            H[t] += np.outer(J, J)
+            gf[t] += J * so[t, l]
+            Bo[t, :, :NG] += np.outer(J, Jg)
+            C[:NG, :NG] += np.outer(Jg, Jg)
+            gb[:NG] += Jg * so[t, l]
         # o que só toca um número por vez
         I, dg = np.arange(NV), np.zeros((N, NV))
         w = 1 / (1 + ac ** 2 / 9) / s.sv ** 2

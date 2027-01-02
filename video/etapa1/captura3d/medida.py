@@ -32,9 +32,11 @@ if d.get('versao') in regra.get('pouso_suspeito', []):
                 for j in range(max(0, k - 2), min(n, k + 3)):
                     s[j] = '?'
         d['apoio'][p] = ''.join(s)
+if regra.get('ombro_px'):                                        # casco_te e casco_td são o ombro do contorno: dizem só que o tampo aparece um pouco, com erro grande
+    d['erro_px'] = {**d['erro_px'], 'casco_te': regra['ombro_px'], 'casco_td': regra['ombro_px']}
 # ---- peso
 for nome, V in P.items():
-    fora = nome.startswith('pinca') or (nome.startswith('olho') and nome.endswith('ponta')) or nome == 'casco_td' or nome == 'casco_te' and not regra.get('te_e_canto')     # te e td são o ombro do contorno: andam na casca
+    fora = nome.startswith('pinca') or (nome.startswith('olho') and nome.endswith('ponta'))     # te e td são o ombro do contorno: andam na casca
     for p in V:
         if fora or p[0] is None:
             p[:] = [None, None, 0, 0]
