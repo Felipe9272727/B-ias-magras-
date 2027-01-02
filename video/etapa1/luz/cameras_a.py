@@ -63,8 +63,8 @@ def camera(nome, t, corpo):
     if nome == 'P3':                                                    # do lado da pinça parada, alta: a trouxa inteira no fundo da cova, a pinça que a solta e os dois olhos. Deste lado a areia ao sol casa com a de P2 e P4
         k = _vai(t, *_plano('P3')); a = (.006, .031, .010); d = .446 - .018 * k; e, g = math.radians(40), math.radians(210)
         return dict(pos=(a[0] + d * math.cos(e) * math.cos(g), a[1] + d * math.cos(e) * math.sin(g), a[2] + d * math.sin(e)), alvo=a, mm=35, foco=(.003, .006, .006), abertura=16)
-    if nome in ('P4', 'P4b'):                                           # fora do eixo e com lente mais longa, para a altura do monte aparecer contra a sombra
-        k = _vai(t, *_plano('P4')); az, el, d_, al = (298, 25, .515, (.0115, .0295, .0215)) if nome == 'P4' else (242, 21, .50, (.002, .026, .020))
+    if nome in ('P4', 'P4b'):                                           # fora do eixo e com lente mais longa, para a altura do monte aparecer contra a sombra. Para de andar em 18,7 s: dali em diante ela funde com a D2 (fusao.sh)
+        k = _vai(t, _plano('P4')[0], 18.7); az, el, d_, al = (298, 25, .515, (.0115, .0295, .0215)) if nome == 'P4' else (242, 21, .50, (.002, .026, .020))
         return dict(pos=_de(al, az, el, d_ - .018 * k), alvo=al, mm=50, foco=(-.003, .012, .006), abertura=16)
     if nome == 'R':                                                     # rosto no maior close (meta A3): prova de pele e de rosto
         x, y, z = corpo(t); pos = (x, y - .030 - .172, z + .012)
