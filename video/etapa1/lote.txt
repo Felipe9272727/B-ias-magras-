@@ -1,2 +1,5 @@
 # nome script argumentos
-taru luz/taru.sh taru_pronto_previa.blend fotos=1
+pi luz/custo.sh pi 44-47 amostras=1 graos=inst variacoes=desfoque:0
+pj luz/custo.sh pj 44-47 amostras=1 graos=junto variacoes=desfoque:0
+pm luz/custo.sh pm 46 amostras=1 graos=junto perfil=monta
+am luz/amostras.sh 100

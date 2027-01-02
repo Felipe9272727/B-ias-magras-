@@ -149,7 +149,7 @@ def liga_placa(c):
 
 def ajusta(cena):
     r, c = cena.render, cena.cycles; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = (int(v) for v in op['res'].split('x')); r.resolution_percentage = 100; r.fps = int(round(float(op['qps']))); placa = liga_placa(c)
-    c.samples = int(op['amostras']); c.use_adaptive_sampling = True; c.adaptive_threshold = float(op['limiar']); c.adaptive_min_samples = min(16, c.samples); c.seed = 0; c.use_animated_seed = True                       # ruído novo a cada quadro, igual em toda máquina
+    c.samples = int(op['amostras']); c.use_adaptive_sampling = True; c.adaptive_threshold = float(op['limiar']); c.adaptive_min_samples = min(16, c.samples); c.seed = int(op.get('semente', 0)); c.use_animated_seed = True                       # ruído novo a cada quadro, igual em toda máquina
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH'; c.denoising_use_gpu = bool(placa) and op['limpeza'] != 'cpu'
     c.sample_clamp_indirect = 3; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.use_auto_tile = False
     g = float(op['desfoque']); r.use_motion_blur = g > 0; r.motion_blur_shutter = max(g, 1) / 360; r.motion_blur_position = 'CENTER'; r.use_persistent_data = op['persistente'] == '1'; r.use_compositing = r.use_sequencer = False; r.dither_intensity = 1; luz.tom(cena)
@@ -246,7 +246,10 @@ def principal():
             i, j = inteiro(cams_mod, n, usados[n], qps); Q = sorted({int(round(v)) for v in np.linspace(i, j, 17)}) if (i, j) != (min(usados[n]), min(usados[n])) else [i]; mod.plano(cena, n, Q, [dict(cams_mod.camera(n, q / qps, corpo), t=q / qps) for q in Q]); cena.frame_set(f)
         troca.antes = n
         if hasattr(mod, 'atualiza'): mod.atualiza(cena, f / qps)
-    troca.antes = None; t1 = time.time(); troca(quadros[0]); diz('CENA PRONTA: plano montado em %.1f s' % (time.time() - t1))
+    troca.antes = None; t1 = time.time()
+    if op.get('perfil') == 'monta': import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, quadros[0]); p = pstats.Stats(c); p.sort_stats('cumulative').print_stats(45); p.sort_stats('tottime').print_stats(25)
+    else: troca(quadros[0])
+    diz('CENA PRONTA: plano montado em %.1f s' % (time.time() - t1))
     if op['conferir'] == '1' or op.get('vista') == '1': confere_ceu(cena, L['direcao']); confere_vista(cena, cams, usados, lambda n, f: cams_mod.camera(n, f / qps, corpo)['foco'], L['direcao']); troca(quadros[0])
     if op.get('contas') == '1' and mov: conta_apoio(cena, mov, quadros, qps, cams, do_plano)
     if op.get('so_contas') == '1': return
