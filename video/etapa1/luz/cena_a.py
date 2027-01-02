@@ -123,6 +123,20 @@ def monta_praia(cena, op):
 def no_caminho(x, y): return np.hypot(x, y) < .50 or (-.1 < x < .80 and abs(y) < .24) or (abs(x) < .60 and -1.6 < y < 0)     # a cova, o percurso do bicho e a frente das câmeras
 
 
+def tinge_longe(k, r0, r1):
+    """areia_longe=r,g,b,r0,r1: a areia pintada (malha do CHÃO e da PRAIA) multiplicada por r,g,b de r1 metros do buraco em diante, e sem mudança até r0. Os grãos soltos não mudam: a malha é que desce até o tom deles"""
+    feitos = []
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name.split('.')[0] not in ('areia', 'praia_areia', 'chao_areia') or 'tinge_longe' in m.node_tree.nodes: continue
+        t = m.node_tree; no = t.nodes.new; d = [n for n in t.nodes if n.type == 'BSDF_DIFFUSE' and n.inputs['Color'].links]
+        if len(d) != 1: print('AVISO areia_longe: material', m.name, 'com', len(d), 'difusos', flush=True); continue
+        de = d[0].inputs['Color'].links[0].from_socket; g = no('ShaderNodeNewGeometry'); l = no('ShaderNodeVectorMath'); l.operation = 'LENGTH'; t.links.new(g.outputs['Position'], l.inputs[0])
+        f = no('ShaderNodeMapRange'); f.interpolation_type = 'SMOOTHSTEP'; f.inputs['From Min'].default_value = r0; f.inputs['From Max'].default_value = r1; t.links.new(l.outputs['Value'], f.inputs['Value'])
+        x = no('ShaderNodeMix'); x.data_type = 'VECTOR'; x.name = 'tinge_longe'; e = [i for i in x.inputs if i.type == 'VECTOR']; e[0].default_value = (1, 1, 1); e[1].default_value = k; t.links.new(f.outputs['Result'], x.inputs[0])
+        v = no('ShaderNodeVectorMath'); v.operation = 'MULTIPLY'; t.links.new(de, v.inputs[0]); t.links.new(next(o for o in x.outputs if o.type == 'VECTOR'), v.inputs[1]); t.links.new(v.outputs[0], d[0].inputs['Color']); feitos.append(m.name)
+    print('AREIA DE LONGE', k, 'de', r0, 'a', r1, 'm em', feitos, flush=True)
+
+
 def foca_praia(quadros):
     """malha da costa para esta câmera. A areia dela tem ar e molhado por cima da areia do CHÃO; as duas se chamam 'areia', então a do CHÃO sai da frente enquanto a praia procura a dela"""
     if TEM['praia'].nomes_proprios: TEM['praia'].foca(quadros, s=9.5, l=6.5, fino=.008, cresce=.011, com_graos=None); return
@@ -215,6 +229,7 @@ def plano(cena, nome, quadros, percurso):
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     if TEM.get('praia') and op.get('enxuga', '1') == '1' and len(op['_planos']) == 1: import enxuga; enxuga.enxuga(cena, percurso, {v for v in vars(TEM['praia']).values() if isinstance(v, bpy.types.Mesh)} | {o.data for o in TEM['praia'].doplano}, cena.render.resolution_x, cena.render.resolution_y)
+    if op.get('areia_longe', '0') != '0': v = [float(x) for x in op['areia_longe'].split(',')]; tinge_longe(v[:3], *v[3:5])
     for o in [bpy.data.objects.get(n) for n in leve(nome, 'esconde', '').split('+')]:
         if o: o.hide_render = True; print('ESCONDE em', nome, o.name, flush=True)
     import enxuga; [enxuga.recorta(n, percurso, cena.render.resolution_x, cena.render.resolution_y) for n in leve(nome, 'recorta', '').split('+') if n]

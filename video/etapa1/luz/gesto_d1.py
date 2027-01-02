@@ -16,6 +16,7 @@ gira = lambda g: np.eye(3) + np.sin(np.radians(g)) * K + (1 - np.cos(np.radians(
 ponta = np.array(E['pinca_E_dedo']['ponta']) - E['pinca_E_dedo']['pivo']; fixa = np.array(E['pinca_E_palma']['ponta_fixa']) - E['pinca_E_dedo']['pivo']; vao = lambda g: np.linalg.norm(gira(g) @ ponta - fixa); sinal = 1 if vao(20) > vao(0) else -1
 s = lambda a, b: (lambda u: u ** 3 * (10 - 15 * u + 6 * u * u))(np.clip((t - a) / (b - a), 0, 1)); ang = sinal * (22 * (s(.7, 2.0) - s(2.8, 4.1)) + 6 * s(4.5, 5.8)); piv = np.array(E['pinca_E_dedo']['pivo']) - E['pinca_E_palma']['pivo']
 for j in range(T): W[j, ded, :3, :3] = W[j, pal, :3, :3] @ gira(ang[j]); W[j, ded, :3, 3] = W[j, pal, :3, :3] @ piv + W[j, pal, :3, 3]
+W[:, N.index('dobra_pinca_E_dedo')] = W[:, ded]                       # a pele da junta anda presa ao dedo; sem isto ela ficava na palma e a junta abria um rasgo preto
 # a pose no mundo: girado 42 graus para o sol bater na espiral, num canto plano a 9 cm da cova. Conta de 02/01/2027 sobre o chão do commit d91bc5f: os oito pés ficam 3,6 mm dentro da areia, com erro de até 0,3 mm
 POSE = np.array([[0.74312, 0.66915, -0.0032, 0.04211], [-0.669, 0.74305, 0.01785, 0.07667], [0.01432, -0.01113, 0.99984, 0.00129]] + [[0, 0, 0, 1.]])
 W = POSE @ W; r_ponta = lento(d['ponta']) @ POSE[:3, :3].T + POSE[:3, 3]
