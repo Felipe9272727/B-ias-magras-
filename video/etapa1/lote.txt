@@ -1,7 +1,4 @@
-# nome script argumentos
-ref-come andar/ref_mede.sh come
-ref-medio andar/ref_mede.sh medio
-ref-rapido andar/ref_mede.sh rapido
-ref-corre andar/ref_mede.sh corre
-ref-gecar andar/ref_mede.sh gecar
-ref-carc andar/ref_mede.sh carc
+plano andar/esboco.sh plano 0.4 0.04 24
+obstaculo andar/esboco.sh obstaculo 0.4 0.04 24
+seq5 andar/esboco.sh seq5 1.4 0.15 24
+gestos andar/esboco.sh gestos 0.5 0.8 24
