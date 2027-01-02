@@ -46,4 +46,5 @@ poe("taru_cava", "light"); poe("taru_cava", "strong-v2", "1080r")               
 poe("taru_cava", "strong-v2", marca="anc", agendador="ancestral")
 poe("pinguim_perto", "strong-v2", "1080")
 poe("taru_cava", "light", modelo="23"); poe("taru_cava", "strong-v2", modelo="23"); poe("polvo_anda", "strong-v2", modelo="23")
+frente = ["taru_p4__strong-v2", "taru_p4__strong-v2_texto", "taru_patas__light", "taru_patas__strong-v2", "taru_p4__strong-v2_texto_forca07", "taru_p3__strong-v2", "taru_p4__light_texto", "taru_cava__strong-v2"]; L.sort(key=lambda i: frente.index(i["nome"]) if i["nome"] in frente else 99)
 json.dump(L, open("lista_real.json", "w"), indent=1, ensure_ascii=False); print(len(L)); [print(i["nome"]) for i in L]
