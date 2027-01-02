@@ -16,7 +16,10 @@ for k in K:
     c = {'patas': (120, 190, 255) if k['quem'].startswith('E') else (255, 170, 90), 'eventos': (140, 240, 160)}[k['pista']]
     if k['evento'] == 'solta': continue
     d.line((X(float(k['t'])), yt + (0 if k['pista'] == 'patas' else 12), X(float(k['t'])), yt + (10 if k['pista'] == 'patas' else 24)), fill=c)
-d.text((X0, yt + 26), 'riscos: patas E (azul) e D (laranja); eventos (verde)', font=fonte(10), fill=(170, 175, 185)); y += 42; im.paste(espectro(m, W, 300, n=2048, piso=-110, teto=-45), (X0, y))
+u = -99
+for k in sorted((k for k in K if k['pista'] == 'eventos'), key=lambda k: float(k['t'])):
+    if X(float(k['t'])) > u + 4: d.text((X(float(k['t'])) + 2, yt + 10), k['evento'], font=fonte(9), fill=(150, 220, 165)); u = X(float(k['t'])) + 2 + d.textlength(k['evento'], font=fonte(9))
+d.text((X0, yt + 26), 'riscos: patas E (azul) e D (laranja); gestos (verde)', font=fonte(10), fill=(170, 175, 185)); y += 42; im.paste(espectro(m, W, 300, n=2048, piso=-110, teto=-45), (X0, y))
 for fr, r in ((100, '100'), (300, '300'), (1000, '1k'), (3000, '3k'), (9000, '9k')): z = y + y_de(fr, 300); d.text((4, z - 6), r, font=fonte(10), fill=(200, 205, 215)); d.line((X0 - 4, z, X0, z), fill=(200, 205, 215))
 for q in P: d.line((X(q['ini']), 74, X(q['ini']), y + 300), fill=(255, 90, 120)); d.text((X(q['ini']) + 4, 60), q.get('nome', ''), font=fonte(12, True), fill=(255, 120, 150))
 for t in range(0, int(D) + 1): d.text((X(t) - 4, y + 302), str(t), font=fonte(10), fill=(200, 205, 215))
@@ -25,7 +28,7 @@ for v in range(-70, -9, 10): d.line((X0, L(v), X0 + W, L(v)), fill=(46, 50, 62))
 for k, c, w in (('cama', (110, 130, 170), 2), ('patas', (255, 170, 90), 1), ('eventos', (140, 240, 160), 1), (None, (255, 255, 255), 1)):
     v = -.691 + 10 * np.log10(janela(x if k is None else p[k], .4, .05) + 1e-12); d.line([(X(.2 + i * .05), L(a)) for i, a in enumerate(v)], fill=c, width=w)
 d.text((X0 + 6, y + 2), 'volume de 0,4 s (LUFS): branco = tudo, azul = cama, laranja = patas, verde = eventos', font=fonte(11), fill=(215, 218, 226)); y += h + 14
-tq = [float(k['t']) for k in K if k['evento'] == 'toque']; a = tq[len(tq) // 2] if tq else 1; lup = [(max(0, a - .6), 1.2, 'andar, 1,2 s')] + [(float(k['t']) - .25, 1.2, k['evento']) for k in K if k['quem'] == 'lista' and k['evento'] in ('pousa_trouxa', 'areia_puxa', 'assenta')]
+tq = [float(k['t']) for k in K if k['evento'] == 'toque']; a = tq[len(tq) // 2] if tq else 1; lup = [(max(0, a - .6), 1.2, 'andar')] + [(float(k['t']) - u, v, n) for e, n, u, v in (('trouxa_encosta', 'a trouxa encosta, cede, o dedo abre', .2, 1.4), ('puxa_entra', 'uma puxada: entra, arrasta, solta', .2, 1.7), ('assenta', 'a pata assenta', .3, 1.2), ('onda', 'onda', 1.5, 3.)) for k in K if k['evento'] == e]
 vis = []; [vis.append(l) for l in lup if l[2] not in [v[2] for v in vis]]; w = (W - 10 * (len(vis) - 1)) // max(1, len(vis))
 for i, (t, u, n) in enumerate(vis):
     z = m[int(max(0, t) * SR):int((t + u) * SR)]; q = X0 + i * (w + 10); im.paste(onda(z, w, 70, (255, 190, 120)), (q, y + 16)); im.paste(espectro(z, w, 210, n=512, piso=-100, teto=-38), (q, y + 88)); d.text((q, y), f'{n}: de {t:.2f} a {t + u:.2f} s', font=fonte(11, True), fill=(255, 225, 120))

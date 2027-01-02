@@ -5,7 +5,8 @@
 #   longo  corte = [inicio, fim]; nivel = volume K dos 400 ms mais fortes
 #   cama   corte = [inicio, fim]; fecha em laco sem emenda e grava esquerda (_E) e direita (_D); nivel = LUFS
 #   no lugar dos cortes de um toque pode vir {"auto": n, ...}: o programa procura n toques isolados e diferentes (ver acha.py) e imprime os tempos
-#   opcoes da familia ou do corte ({"t":..,"max":..}): grave (corta abaixo, Hz), agudo (corta acima, Hz), max (s), tira (0 a 1, quanto tira de chiado), semi (semitons), canal (0/1)
+#   opcoes da familia ou do corte ({"t":..,"max":..}): grave (corta abaixo, Hz), agudo (corta acima, Hz), max (s), tira (0 a 1, quanto tira de chiado), semi (semitons), canal (0/1),
+#   cauda (ms: o som de areia que nao acaba vira um toque que morre sozinho), mede (ms da janela que iguala o volume)
 import sys, os, json, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, istft, stft
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,13 +34,13 @@ def toque(x, t, o):
     z = chiado(z, fundo, o.get('tira', 0)); e = env(z, .5); m = int((t * SR) - a); w = int(o.get('busca', .03) * SR); k = max(0, m - w) + int(e[max(0, m - w):m + w].argmax()); i = k; alvo = max(e[k] - o.get('sobe', 26), np.percentile(env(z, 5), 12) + 4)
     while i > 0 and e[i] > alvo and k - i < int(.06 * SR): i -= 1
     i = max(0, i - 12); e5 = env(z, 4); fim = min(len(z), i + int(o.get('max', .12) * SR)); baixo = max(e5[k:fim].max() - o.get('desce', 38), np.percentile(e5, 12) + 3); J = np.nonzero(e5[k:fim] > baixo)[0]; j = min(fim, k + (int(J[-1]) if len(J) else 0) + int(.008 * SR)); j = max(j, k + int(.01 * SR))
-    y = z[i:j].copy(); f = max(48, int(len(y) * .35)); y[-f:] *= np.cos(np.linspace(0, np.pi / 2, f)) ** 2; y[:12] *= np.linspace(0, 1, 12); ey = env(y, .5)
+    y = z[i:j].copy(); k -= i; y *= np.exp(-np.maximum(0, np.arange(len(y)) - k - int(.004 * SR)) / (o['cauda'] * 48)) if o.get('cauda') else 1.; f = max(48, int(len(y) * .35)); y[-f:] *= np.cos(np.linspace(0, np.pi / 2, f)) ** 2; y[:12] *= np.linspace(0, 1, 12); ey = env(y, .5)
     return y, dict(inicio=round((a + i) / SR, 4), fim=round((a + j) / SR, 4), ataque_ms=round(float(np.nonzero(ey > ey.max() - 12)[0][0]) / 48, 2), acima_do_fundo=round(float(e[k] - q)))
 
 def longo(x, c, o):
     a, b = int(c[0] * SR), min(len(x), int(c[1] * SR)); z = agudo(grave(x[max(0, a - SR):b], o.get('grave', 70), o.get('ordem', 2)), o.get('agudo')); e = env(z, 20)[::480]; f = z[np.repeat(e <= np.percentile(e, 8), 480)[:len(z)].nonzero()[0]]; z = chiado(z, f, o.get('tira', 0)) if len(f) > 2048 else z; y = z[min(a, SR):].copy()
     for k, v in ((o.get('entra', .004), 0), (o.get('sai', .12), 1)): k = min(len(y) // 2, max(8, int(k * SR))); r = np.sin(np.linspace(0, np.pi / 2, k)) ** 2; (y.__setitem__(slice(-k, None), y[-k:] * r[::-1]) if v else y.__setitem__(slice(0, k), y[:k] * r))
-    return y, dict(inicio=c[0], fim=round(b / SR, 3))
+    w = env(y, 120); h = env(grave(x, o.get('grave', 70)), 20)[::480]; return y, dict(inicio=c[0], fim=round(b / SR, 3), pico_ms=int(w.argmax() / 48), acima_do_fundo=round(float(env(y, 20).max() - np.percentile(h, 8))))
 
 def cama(x, c, o):
     "fecha em laco: o fim se dissolve no que vinha antes do inicio, entao a volta cai na amostra seguinte"
@@ -67,15 +68,15 @@ if __name__ == '__main__':
             if isinstance(cortes, dict):
                 q = {**o, **cortes}; x = canal(cru[i], q.get('canal')); ts, a, b = escolhe(x, q['auto'], q); print(f'  {fam} {i}: {a} toques, {b} servem, escolhidos {ts}'); cortes = [{**cortes, 't': t} for t in ts]
             for c in cortes:
-                p = {**o, **(c if isinstance(c, dict) else {})}; c = c['t'] if isinstance(c, dict) else c; x = cru[i]
+                p = {**o, **(c if isinstance(c, dict) else {})}; jan = p.get('mede', 25 if o['tipo'] == 'toque' else 400); c = c['t'] if isinstance(c, dict) else c; x = cru[i]
                 if np.abs(x[:, 0] - x[:, 1]).max() < 1e-6: x = x[:, 0]
                 if o['tipo'] == 'cama': y, r = cama(x, c, p); g = o['nivel'] - lufs(y)
-                else: x = canal(x, p.get('canal')); y, r = (toque if o['tipo'] == 'toque' else longo)(x, c, p); y = tom(y, p['semi']) if p.get('semi') else y; g = o['nivel'] - forte(y, 25 if o['tipo'] == 'toque' else 400)
+                else: x = canal(x, p.get('canal')); y, r = (toque if o['tipo'] == 'toque' else longo)(x, c, p); y = tom(y, p['semi']) if p.get('semi') else y; g = o['nivel'] - forte(y, jan)
                 pk = float(db(y).max()); g = min(g, o.get('teto', -3) - pk); y = y * lin(g); n += 1; nome = f'{fam}/{fam}_{n:02d}'
                 arqs = [f'{nome}.wav'] if y.ndim == 1 or y.shape[1] == 1 else [f'{nome}_E.wav', f'{nome}_D.wav']
                 for k, a in enumerate(arqs): grava(f'{saida}/{a}', y if y.ndim == 1 else y[:, k])
                 m = y if y.ndim == 1 else y[:, 0]; ce, gr = centro(m[:20 * SR]); an, fa = anel(m) if o['tipo'] == 'toque' else (0., 0); ft = ficha[i]
-                for a in arqs: I.append(dict(arquivo=a, familia=fam, tipo=o['tipo'], origem=i, **r, dur_ms=round(len(y) / SR * 1000, 1), ganho_db=round(g, 1), pico_db=round(float(db(y).max()), 1), nivel=round(lufs(y) if o['tipo'] == 'cama' else forte(m, 25 if o['tipo'] == 'toque' else 400), 1), centro_hz=ce, grave=gr, **(dict(anel_db=an, anel_hz=fa) if o['tipo'] == 'toque' else {}), licenca=ft['licenca'], autor=ft['autor']))
-                u = I[-1]; T.append(faixa(m[:60 * SR], 640 if o['tipo'] == 'toque' else 990, f'{nome.split("/")[1]}  <- {i} {ft["titulo"][:40]}', [' '.join(f'{k.split("_")[0]} {u[k]}' for k in ('inicio', 'dur_ms', 'ataque_ms', 'acima_do_fundo', 'nivel', 'pico_db', 'ganho_db', 'centro_hz', 'grave', 'anel_db', 'anel_hz') if k in u)], zoom=o['tipo'] != 'toque', he=90))
+                for a in arqs: I.append(dict(arquivo=a, familia=fam, tipo=o['tipo'], origem=i, **r, dur_ms=round(len(y) / SR * 1000, 1), ganho_db=round(g, 1), pico_db=round(float(db(y).max()), 1), nivel=round(lufs(y) if o['tipo'] == 'cama' else forte(m, jan), 1), centro_hz=ce, grave=gr, **(dict(anel_db=an, anel_hz=fa) if o['tipo'] == 'toque' else {}), licenca=ft['licenca'], autor=ft['autor'], titulo=ft['titulo']))
+                u = I[-1]; T.append(faixa(m[:60 * SR], 640 if o['tipo'] == 'toque' else 990, f'{nome.split("/")[1]}  <- {i} {ft["titulo"][:40]}', [' '.join(f'{k.split("_")[0]} {u[k]}' for k in ('inicio', 'dur_ms', 'ataque_ms', 'pico_ms', 'acima_do_fundo', 'nivel', 'pico_db', 'ganho_db', 'centro_hz', 'grave', 'anel_db', 'anel_hz') if k in u)], zoom=o['tipo'] != 'toque', he=90))
         print(fam, n, junta(T, 3 if o['tipo'] == 'toque' else 2, f'{saida}/provas/{fam}.jpg') if T else '', flush=True)
     json.dump(dict(versao=F.get('_versao', 1), taxa=SR, bits=24, nivel={k: [v['tipo'], v['nivel']] for k, v in F.items() if k[0] != '_'}, sons=I), open(saida + '/indice.json', 'w'), ensure_ascii=False, indent=1); print('arquivos', len(I))
