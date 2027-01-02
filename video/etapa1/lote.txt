@@ -1,1 +1,4 @@
-monta rosto/monta.sh v1
+ve1 rosto/tudo.sh v1 frente_barro+boca_barro+frente_cor+boca_cor+quartoE_cor+aberta_quarto+aberta_barro
+ve2 rosto/tudo.sh v1 olhoE_cor+olhoD_cor+olhoE_barro+olhoD_barro+recolhe_cor+recolhe_barro+cima_cor+baixo_cor
+prova1 rosto/tudo.sh v1 - frente:vista=frente,am=40 quartoE:vista=quartoE,am=40
+prova2 rosto/tudo.sh v1 - boca:vista=boca,am=40 olhoE:vista=olhoE,am=32 olhoD:vista=olhoD,am=32 meio:vista=meio,larg=180,lente=50,am=32

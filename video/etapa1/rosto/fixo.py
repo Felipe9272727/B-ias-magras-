@@ -51,11 +51,24 @@ def menos(s, b, corte):
     """tira do volume o que está dentro de corte (distância com sinal, mm), só no bloco b"""
     s[b] = np.maximum(s[b], -corte)
 
-def tira_olhos(s, n):
-    """tira as hastes e deixa um soquete redondo onde a base nova encaixa"""
-    for l, o in OLHO.items():
-        A, B = o['base'] * U, o['ponta'] * U; a = (B - A) / np.linalg.norm(B - A); L = np.linalg.norm(B - A); p0, p1 = A - a * .4, B + a * 1.; b = bloco(np.minimum(p0, p1) - 5, np.maximum(p0, p1) + 5, n); g = np.stack(np.meshgrid(*[eixos(n)[k][b[k]] for k in range(3)], indexing='ij'), -1); t = np.clip((g - p0) @ a / np.linalg.norm(p1 - p0), 0, 1)
-        d = np.linalg.norm(g - p0 - t[..., None] * (p1 - p0), axis=-1); menos(s, b, d - (2.75 + 1.1 * suave(t, .12, .3)))
+def capsula(s, n, A, B, r0, r1):
+    """tira uma cápsula de A a B (mm), de raio r0 a r1"""
+    r = max(r0, r1); b = bloco(np.minimum(A, B) - r - .5, np.maximum(A, B) + r + .5, n); g = np.stack(np.meshgrid(*[eixos(n)[k][b[k]] for k in range(3)], indexing='ij'), -1); t = np.clip((g - A) @ (B - A) / ((B - A) @ (B - A)), 0, 1); menos(s, b, (np.linalg.norm(g - A - t[..., None] * (B - A), axis=-1) - (r0 + (r1 - r0) * t)).astype(np.float32))
+
+def para_fora(V, F):
+    """faces olhando para fora (volume positivo)"""
+    return F if (np.cross(V[F[:, 0]], V[F[:, 1]]) * V[F[:, 2]]).sum() > 0 else F[:, ::-1]
+
+def gira_em(V, pivo, eixo, graus):
+    a = np.asarray(eixo, float) / np.linalg.norm(eixo); t = math.radians(graus); q = V - pivo; return pivo + q * math.cos(t) + np.cross(a, q) * math.sin(t) + a * (q @ a)[:, None] * (1 - math.cos(t))
+
+def tira_olho(s, n, med, folga=.13, passos=14):
+    """tira a haste escaneada e abre o lugar do olho novo, com folga pequena, em pé, deitado e no caminho entre os dois"""
+    o = med['oco']; F = para_fora(o['V'], o['F']); A, e1 = med['pivo'], med['eixos'][0]; a = med['eixos'][1]
+    for g in np.linspace(0, med['deita'], passos):
+        V = gira_em(o['V'], A, e1, g); b = bloco(V.min(0) - .8, V.max(0) + .8, n); lo = np.array([LO[k] + b[k].start * H for k in range(3)]); m = tuple(x.stop - x.start for x in b); d = sinal(voxeliza(V, F, lo, H, m), H); menos(s, b, (d - folga).astype(np.float32))
+        if g == 0:   # em pé: o que sobrou da haste escaneada em volta da nova também sai, mas só fora do soquete
+            c = o['V'].mean(0); L = np.linalg.norm(med['centro'] - A) + 4.2; p0, p1 = A + med['eixo_haste'] * 3.0, A + med['eixo_haste'] * L; capsula(s, n, p0, p1, 3.0, 3.9)
 
 def casca_fixa(s, orig, ft, w, rasgado):
     """malha da superfície, encostada de volta no escaneamento onde ele é bom"""

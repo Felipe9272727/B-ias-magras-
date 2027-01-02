@@ -1,23 +1,35 @@
-"""antena.py: antenas e antênulas. mm, eixo do arquivo. Cada uma é um tubo que afina, com artigos marcados."""
+"""antena.py: antenas e antênulas. mm, eixo do arquivo. A antênula fica dobrada na fossa embaixo da testa, como no bicho vivo; a antena sai do canto de dentro da órbita."""
 from forma2 import *
 from boca import tinta, solta
 import contornos as K
-# base, direção de saída, para onde a ponta cai (unidade do arquivo para a base)
-ANTENA = {'E': dict(base=(.462, -1.325, 1.118), sai=(.42, -.62, .50), cai=(.55, -.55, -.10)), 'D': dict(base=(-.428, -1.325, 1.118), sai=(-.40, -.64, .48), cai=(-.58, -.50, -.06))}
-ANTENULA = {'E': dict(base=(.205, -1.335, 1.150), sai=(.35, -.72, .60), cai=(.30, -.25, .42)), 'D': dict(base=(-.172, -1.335, 1.150), sai=(-.37, -.70, .58), cai=(-.28, -.28, .45))}
+M_ = K.MEIO
 
-def unit(v): v = np.array(v, float); return v / np.linalg.norm(v)
+def lado(p, l, rng, treme=.0): q = np.array(p, float); q = q + rng.normal(0, treme, 3); q[0] = M_ + (q[0] if l == 'E' else -q[0]); return q * U
 
-def fio_articulado(base, sai, cai, artigos, flagelo, rng, aneis):
-    """artigos = [(comprimento, raio na base, raio na ponta)], flagelo = (comprimento, raio, quantos anéis)"""
-    p = np.array(base, float); d = unit(sai); E, R_, S = [], [], []
-    for k, (c, r0, r1) in enumerate(artigos):
-        d = unit(d + .22 * unit(cai) + rng.normal(0, .05, 3)); t = np.linspace(0, 1, 9); perfil = r0 + (r1 - r0) * t; perfil = perfil * (1 - .30 * np.exp(-(t / .07) ** 2)) * (1 + .10 * np.exp(-((t - .9) / .08) ** 2)); E.append(p + d * (t * c)[:, None]); R_.append(perfil); S.append(np.zeros(9)); p = p + d * c * .985
-    c, r0, n = flagelo; m = n * 4 + 1; t = np.linspace(0, 1, m); u = unit(cai); q = p + d * (t * c)[:, None] + (u - d * (u @ d)) * (t ** 2 * c * .62)[:, None] + np.cumsum(rng.normal(0, .004 * c / 10, (m, 3)), 0); r = r0 * (1 - t) ** .75 + .018; r = r * (1 - .13 * (np.arange(m) % 4 == 0)); E.append(q); R_.append(r); S.append(t); return np.concatenate(E), np.concatenate(R_), np.concatenate(S), q, r
+def segue(pontos, raios, passo=.07):
+    """linha lisa pelos pontos (mm), com raio por ponto"""
+    P = np.array(pontos); q = np.concatenate([2 * P[:1] - P[1:2], P, 2 * P[-1:] - P[-2:-1]]); S, R_ = [], []
+    for i in range(len(P) - 1):
+        a, b, c, d = q[i:i + 4]; n = max(4, int(np.linalg.norm(c - b) / passo)); t = np.linspace(0, 1, n, endpoint=i == len(P) - 2)[:, None]; S.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3)); R_.append(raios[i] + (raios[i + 1] - raios[i]) * t[:, 0])
+    return np.concatenate(S), np.concatenate(R_)
+
+def artigo(a, b, r0, r1, barriga=.10, n=15):
+    """um artigo: reto, com a cintura da junta nas pontas e a barriga no meio"""
+    t = np.linspace(0, 1, n); E = a + (b - a) * t[:, None]; r = r0 + (r1 - r0) * t; r = r * (1 + barriga * np.sin(np.pi * t)) * (1 - .42 * np.exp(-(t / .07) ** 2) - .50 * np.exp(-((1 - t) / .06) ** 2)); return E, r
+
+def chicote(a, d, cai, comp, r0, aneis, rng):
+    t = np.linspace(0, 1, aneis * 4 + 1); d = d / np.linalg.norm(d); cai = np.array(cai, float); cai /= np.linalg.norm(cai); E = a + d * (t * comp)[:, None] + (cai - d * (cai @ d)) * (t ** 2 * comp * .55)[:, None] + np.cumsum(rng.normal(0, .0005 * comp, (len(t), 3)), 0); r = (r0 * (1 - t) ** .8 + .014) * (1 - .15 * (np.arange(len(t)) % 4 == 0)); return E, r
+
+def monta(tubos, cor0, cor1, lados=14):
+    L = []
+    for E, r in tubos: p = torneada(E, r, lados); p['cor'] = np.array(cor0) * (1 - p['s'][:, None]) + np.array(cor1) * p['s'][:, None]; L.append(p)
+    return junta_pecas(*L)
 
 def constroi_antena(l, rng):
-    a = ANTENA[l]; E, R_, S, q, r = fio_articulado(np.array(a['base']) * U, a['sai'], a['cai'], [(1.5, .62, .52), (1.45, .46, .40), (1.35, .36, .29)], (11.5, .155, 30), rng, 12); tubo = torneada(E, R_, 12); tubo['cor'] = np.array([.120, .055, .022]) * (1 - .35 * tubo['s'][:, None]) + .06 * tubo['s'][:, None] * np.array([1, .8, .5]); n = 60; i = rng.integers(2, len(q) - 2, n); d = rng.standard_normal((n, 3)); d = d / np.linalg.norm(d, axis=1, keepdims=True) + 1.2 * np.gradient(q, axis=0)[i] / np.linalg.norm(np.gradient(q, axis=0)[i], axis=1, keepdims=True); f = solta(q[i], None, d, rng.uniform(.18, .40, n), .009, .1 * rng.standard_normal((n, 3)), tinta(n, 'castanho', rng), rng, 4, 3); return [dict(tubo, mat=0), dict(f, mat=1)], dict(pivo=E[0], eixos=[[0, 0, 1.], [1., 0, 0]], limites=[[-28, 28], [-25, 25]])
+    sx = 1 if l == 'E' else -1; a = lado((.436, -1.300, 1.098), l, rng, .002); d1 = np.array([.30 * sx, -.62, .42]); d1 /= np.linalg.norm(d1); p1 = a + d1 * 1.9; d2 = np.array([.48 * sx, -.50, .58]); d2 /= np.linalg.norm(d2); p2 = p1 + d2 * 1.25; d3 = np.array([.62 * sx, -.38, .62]); d3 /= np.linalg.norm(d3); p3 = p2 + d3 * 1.1; E, r = chicote(p3 - d3 * .1, d3 + rng.normal(0, .07, 3), (.75 * sx, -.15, -.45), 9.5 + rng.uniform(-1, 1), .115, 34, rng)
+    tubo = monta([artigo(a, p1, .58, .50), artigo(p1 - d2 * .12, p2, .40, .34), artigo(p2 - d3 * .1, p3, .29, .24), (E, r)], (.150, .078, .036), (.205, .125, .066)); n = 70; i = rng.integers(2, len(E) - 2, n); tg = np.gradient(E, axis=0)[i]; tg /= np.linalg.norm(tg, axis=1, keepdims=True); d = rng.standard_normal((n, 3)); d = d / np.linalg.norm(d, axis=1, keepdims=True) + 1.2 * tg; f = solta(E[i], None, d, rng.uniform(.15, .34, n), .008, .1 * rng.standard_normal((n, 3)), tinta(n, 'castanho', rng), rng, 4, 3); return [dict(tubo, mat=0), dict(f, mat=1)], dict(pivo=a + d1 * .7, eixos=[[0, 0, 1.], [1., 0, 0]], limites=[[-28, 28], [-25, 25]])
 
 def constroi_antenula(l, rng):
-    a = ANTENULA[l]; sx = 1 if l == 'E' else -1; E, R_, S, q, r = fio_articulado(np.array(a['base']) * U, a['sai'], a['cai'], [(1.6, .50, .42), (1.9, .34, .27), (1.7, .26, .21)], (2.3, .15, 9), rng, 12); tubo = torneada(E, R_, 12); tubo['cor'] = np.array([.085, .040, .022]) * (1 + .6 * tubo['s'][:, None]); k = len(E) - len(q); E2, R2, S2, q2, r2 = fio_articulado(E[k - 1], np.array(a['sai']) * .6 + np.array([-.35 * sx, -.5, .1]), a['cai'], [(.3, .16, .14)], (2.0, .10, 8), rng, 10); t2 = torneada(E2, R2, 10); t2['cor'] = np.array([.11, .055, .028]) * np.ones((len(t2['V']), 1))
-    n = 46; u = rng.uniform(.25, .95, n); i = (u * (len(q) - 1)).astype(int); tg = np.gradient(q, axis=0)[i]; tg /= np.linalg.norm(tg, axis=1, keepdims=True); d = .9 * tg + np.array([.25 * sx, -.8, -.25]) + .22 * rng.standard_normal((n, 3)); f = solta(q[i], None, d, rng.uniform(.5, .95, n), .011, .15 * tg, tinta(n, 'castanho', rng), rng, 5, 3); return [dict(tubo, mat=0), dict(t2, mat=0), dict(f, mat=1)], dict(pivo=E[0], eixos=[[0, 1. * sx, 0], [1., 0, 0]], limites=[[-25, 25], [-30, 25]])
+    sx = 1 if l == 'E' else -1; p0, p1, p2, p3 = (lado(p, l, rng, .003) for p in ((.300, -1.283, 1.172), (.158, -1.318, 1.150), (.232, -1.368, 1.146), (.292, -1.384, 1.176))); E0, r0 = segue([p0, (p0 + p1) / 2 + np.array([0, -.25, 0]), p1], [.62, .86, .55]); r0 = r0 * np.clip(np.sin(np.linspace(.12, np.pi - .12, len(r0))) * 1.5, 0, 1); d = (p3 - p2) / np.linalg.norm(p3 - p2)
+    Ea, ra = chicote(p3, np.array([.15 * sx, -.72, .42]) + rng.normal(0, .08, 3), (-.5 * sx, -.2, .5), 2.3, .115, 10, rng); Eb, rb = chicote(p3, np.array([.42 * sx, -.66, .30]) + rng.normal(0, .08, 3), (.5 * sx, -.2, -.2), 1.8, .085, 8, rng); tubo = monta([(E0, r0), artigo(p1, p2, .36, .30), artigo(p2, p3, .27, .21), (Ea, ra), (Eb, rb)], (.110, .060, .034), (.190, .120, .070))
+    n = 60; i = (rng.uniform(.25, .95, n) * (len(Ea) - 1)).astype(int); tg = np.gradient(Ea, axis=0)[i]; tg /= np.linalg.norm(tg, axis=1, keepdims=True); f = solta(Ea[i], None, 1.1 * tg + np.array([.25 * sx, -.6, -.35]) + .2 * rng.standard_normal((n, 3)), rng.uniform(.4, .8, n), .010, .15 * tg, tinta(n, 'castanho', rng), rng, 5, 3); return [dict(tubo, mat=0), dict(f, mat=1)], dict(pivo=p1, eixos=[[0, 1. * sx, 0], [1., 0, 0]], limites=[[-14, 14], [-12, 12]])

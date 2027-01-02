@@ -21,11 +21,11 @@ def chapa(c, topo, raio, grossura, passo, rng, relevo=None, puxa=.14):
     """placa de verdade: frente com beira arredondada, parede e verso. topo(P) = y da frente (mm). devolve dict V, F, P2 (x, z para ler a foto), verso (0 frente .. 1 verso), d"""
     an = [raio * (1 - math.sin(math.radians(g))) for g in (66, 44, 22, 0)]; c, P, D, T = recheio(c, passo, an, rng); n = len(c); r = np.clip(raio - D, 0, raio); cai = raio - np.sqrt(np.maximum(raio ** 2 - r ** 2, 0)); y = topo(P) + cai; Q = fura(c, P, D, puxa)
     if relevo is not None: y = y - relevo(Q) * np.clip(D / (raio * .6), .15, 1)
-    V = [np.stack([P[:, 0], y, P[:, 1]], 1)]; F = [T]; P2 = [Q]; ve = [np.zeros(len(P))]; dd = [D]; ant = np.arange(n); yb = topo(c) + raio; fundo = topo(c) + grossura; k = len(P); fl = np.linspace(0, 1, 5)[1:]; kd = cKDTree(c); ib = np.arange(n); jb = (ib + 1) % n
-    for f in fl:   # parede: entra um nada para dentro, como casca que afina
-        q = c + (Q[:n] - c) * (f * .9); V.append(np.stack([q[:, 0], yb + (fundo - yb) * f, q[:, 1]], 1)); P2.append(Q[:n]); ve.append(np.full(n, f * .5)); dd.append(np.zeros(n)); novo = k + np.arange(n); F.append(np.stack([ant[ib], novo[jb], ant[jb]], 1)); F.append(np.stack([ant[ib], novo[ib], novo[jb]], 1)); ant = novo; k += n
-    # verso: mesma planta, um pouco côncavo
-    m = len(P) - n; Pv = P[n:]; kv = k; yv = topo(Pv) + grossura - .35 * grossura * suave(D[n:], 0, 2.2); V.append(np.stack([Pv[:, 0], yv, Pv[:, 1]], 1)); P2.append(Q[n:]); ve.append(np.ones(m)); dd.append(D[n:]); mapa = np.r_[ant, kv + np.arange(m)]; F.append(mapa[T][:, ::-1])
+    V = [np.stack([P[:, 0], y, P[:, 1]], 1)]; F = [T]; P2 = [Q]; ve = [np.zeros(len(P))]; dd = [D]; ant = np.arange(n); yb = topo(c) + raio; fundo = topo(c) + grossura; k = len(P); fl = np.linspace(0, 1, 5)[1:]; ib = np.arange(n); jb = (ib + 1) % n
+    for f in fl:   # parede: entra um nada para dentro, como casca que afina; a textura continua para dentro da placa
+        q = c + (Q[:n] - c) * (f * .9); V.append(np.stack([q[:, 0], yb + (fundo - yb) * f, q[:, 1]], 1)); P2.append(fura(c, c, None, puxa + f * (grossura - raio) * .9)); ve.append(np.full(n, f * .5)); dd.append(np.zeros(n)); novo = k + np.arange(n); F.append(np.stack([ant[ib], novo[jb], ant[jb]], 1)); F.append(np.stack([ant[ib], novo[ib], novo[jb]], 1)); ant = novo; k += n
+    # verso: mesma planta, um pouco côncavo, com pontos só dele (outra parte da foto)
+    yv = topo(P) + grossura - .35 * grossura * suave(D, 0, 2.2); borda = V[-1]; Vv = np.stack([P[:, 0], yv, P[:, 1]], 1); Vv[:n] = borda; V.append(Vv); P2.append(P); ve.append(np.ones(len(P))); dd.append(D); F.append(T[:, ::-1] + k)
     return dict(V=np.concatenate(V), F=vira(np.concatenate(F)), P2=np.concatenate(P2), verso=np.concatenate(ve), d=np.concatenate(dd))
 
 def almofada(c, meio, frente, verso, passo, rng, relevo=None, larg=None, puxa=.14):
