@@ -24,16 +24,16 @@ def renda(n=2048, lado=2.4, sem=5):
     o = np.argsort(F, axis=None, kind='stable'); P = np.empty(n * n, np.float32); P[o] = (np.arange(n * n) + .5) / (n * n); return P.reshape(n, n)
 
 
-def bolha(n=2048, lado=.40, sem=8, rmin=.00055, rmax=.0085):
-    g = np.random.default_rng(sem); px = n / lado; livre = np.full((n, n), 1e3, np.float32); alt = np.zeros((n, n), np.float32); vid = np.zeros((n, n), np.float32); aro = np.zeros((n, n), np.float32)
-    raios = np.geomspace(rmax, rmin, 26); dens = 7.5e-4 * raios ** -2 * np.clip((raios / .0012), .35, 1) ** .3; feitos = 0
-    for r, dn in zip(raios, dens):
-        a = r * px; quer = int(dn * lado * lado * 52 * (1 if r > .002 else 2.6)); c = g.random((quer * 3, 2)) * n
-        ok = livre[c[:, 1].astype(int) % n, c[:, 0].astype(int) % n] > a * .93; postos = 0
-        for cx, cy in c[ok]:
-            if livre[int(cy) % n, int(cx) % n] <= a * .93: continue
-            rr = a * (.86 + .28 * g.random()); w, d = _janela(n, cx, cy, rr + 12); livre[w] = np.minimum(livre[w], d - rr); m = d < rr; h = np.sqrt(np.maximum(rr * rr - d * d, 0)) / px; alt[w] = np.where(m, np.maximum(alt[w], h * .62), alt[w])
-            v = np.clip((r - .0011) / .0016, 0, 1); vid[w] = np.where(m, np.maximum(vid[w], v * np.clip((rr - d) / (.16 * rr + .6), 0, 1)), vid[w]); aro[w] = np.maximum(aro[w], np.exp(-((d - rr * .97) / (.05 * rr + .7)) ** 2) * min(1, r / .002)); postos += 1
-            if postos >= quer: break
-        feitos += postos
-    return alt, vid, aro, feitos
+# faixas de raio (m) e quantas bolhas por metro quadrado: poucas grandes de vidro, muitas miudas no meio
+FAIXAS = ((.0140, .0090, 34), (.0090, .0060, 210), (.0060, .0040, 900), (.0040, .0025, 3600), (.0025, .0016, 12500), (.0016, .0010, 40000), (.0010, .00068, 95000), (.00068, .00048, 130000))
+def empacota(lado=.9, sem=21, passo=.00025, faixas=FAIXAS, folga=.93):
+    """bolhas encostadas sem se atravessar num ladrilho que se repete; devolve (x, y, raio) em metros"""
+    g = np.random.default_rng(sem); n = int(round(lado / passo)); livre = np.full((n, n), 1., np.float32); X = []; rn = .0005
+    for r1, r0, dens in faixas:
+        quer = int(dens * lado * lado); c = np.flatnonzero(livre > r0 * folga); c = g.permutation(c)[: quer * 5]; feitos = 0
+        for k in c:
+            if feitos >= quer: break
+            j, i = divmod(int(k), n); v = livre[j, i]
+            if v <= r0 * folga: continue
+            r = min(r1, v / folga) if v < r1 else r0 + (r1 - r0) * g.random(); m = int((r + max(r0 * 1.2, .0012)) / passo) + 1; I = np.arange(i - m, i + m + 1); J = np.arange(j - m, j + m + 1); w = np.ix_(J % n, I % n); d = np.hypot((I - i)[None] * passo, (J - j)[:, None] * passo) - r; livre[w] = np.minimum(livre[w], d); X.append((i * passo, j * passo, r)); feitos += 1
+    return np.array(X, np.float32)

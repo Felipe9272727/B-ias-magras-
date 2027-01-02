@@ -1,4 +1,4 @@
-# junta o material livre num arquivo so, limpo e leve: praia_insumos_v1.blend (vai para o release).  uso: prepara.py
+# junta o material livre num arquivo so, limpo e leve: praia_insumos_v2.blend (vai para o release).  uso: prepara.py
 import bpy, sys, os, math, json, subprocess, time
 import numpy as np
 from mathutils import Vector, Matrix
@@ -46,6 +46,9 @@ def imagem(o, papel='Base Color'):
                     if not k: break
                     n = k[0].from_node
                 if n.type == 'TEX_IMAGE': return n.image
+    for m in o.data.materials:                                                  # material 'sem luz' dos escaneamentos: pega a unica foto que houver
+        for n in m.node_tree.nodes:
+            if n.type == 'TEX_IMAGE' and n.image: return n.image
 def encolhe(o, px):
     for m in o.data.materials:
         for n in m.node_tree.nodes:
@@ -100,7 +103,7 @@ def lava(): pronto(junta(importa(acervo('4212b4b7')), 'lava'), 4096, 100000, .34
 def matacao(): pronto(junta(importa(acervo('17d7471a')), 'matacao'), 4096, 20000)
 @tenta
 def laje():
-    M = importa(acervo('c637fee7')); ok = [o for o in M if any('Pahoehoe' in m.name for m in o.data.materials)]; [bpy.data.objects.remove(o) for o in M if o not in ok]; pronto(junta(ok, 'laje'), 4096, 90000)
+    M = importa(acervo('c637fee7')); ok = [o for o in M if any('Pahoehoe' in m.name for m in o.data.materials)]; [bpy.data.objects.remove(o) for o in M if o not in ok]; pronto(junta(ok, 'laje'), 4096, 10 ** 7)
 @tenta
 def campo(): pronto(junta(importa(acervo('923fcade')), 'campo'), 4096, 40000)
 @tenta
@@ -113,8 +116,6 @@ def seixo(): pronto(junta(importa(acervo('72a33024')), 'seixo'), 1024, 3000, .06
 def kelp(): o = junta(importa(acervo('c9b5ef07')), 'kelp'); tira_areia(o, 'kelp', .20, .42); pronto(o, 4096, 170000, None, False)
 @tenta
 def tapete(): o = junta(importa(acervo('ed57fa7a')), 'tapete'); reduz(o, 420000); tira_areia(o, 'tapete', .17, .46); pronto(o, 4096, 200000, None, False)
-@tenta
-def kelp_seco(): o = junta(importa(acervo('748c4f5f')), 'kelp_seco'); tira_areia(o, 'kelp_seco', .16, .50); pronto(o, 2048, 90000, None, False)
 CONCHAS = (('leque', 'si_eec586cd', .038), ('torcida', 'si_2bc117dd', .045), ('vieira', 'si_5dbe459a', .034), ('caramujo', 'si_2c285b92', .030), ('craca', 'si_f87e3c52', .030), ('coral_osso', 'si_585af949', .020), ('coral_graveto', 'si_f5420444', .050))
 for nome, k, tam in CONCHAS:
     @tenta
@@ -127,18 +128,19 @@ for nome, k, tam in CONCHAS:
 for nome, res, px in (('leipoldtia_schultzei', '2k', 2048), ('crystalline_iceplant', '2k', 2048), ('shrub_04', '2k', 2048), ('searsia_lucida', '1k', 1024), ('grass_medium_02', '1k', 1024), ('dry_branches_medium_01', '1k', 1024), ('rock_09', '1k', 1024), ('moon_rock_01', '1k', 1024), ('coast_land_rocks_03', '2k', 2048)):
     @tenta
     def planta():
-        for j, o in enumerate(importa(ph(nome, res))): o.name = o.data.name = f'{nome}_{j}'; pronto(o, px, {'leipoldtia_schultzei': 60000, 'searsia_lucida': 30000, 'coast_land_rocks_03': 250000}.get(nome, 20000))
+        M = importa(ph(nome, res)); M = M[1:2] if nome == 'moon_rock_01' else M[2:] if nome == 'leipoldtia_schultzei' else M
+        for j, o in enumerate(M): o.name = o.data.name = f'{nome}_{j}'; pronto(o, px, {'leipoldtia_schultzei': 60000, 'searsia_lucida': 30000, 'coast_land_rocks_03': 250000}.get(nome, 20000))
 for o in list(bpy.data.objects):
     if o not in FIM: bpy.data.objects.remove(o)
 bpy.ops.outliner.orphans_purge(do_recursive=True)
 for im in bpy.data.images:
     if im.size[0]: cor = im.colorspace_settings.name; f = f'{PH}/soltas/{im.name.replace("/","_")[:60]}.{"png" if im.channels == 4 and im.depth == 32 else "jpg"}'; im.file_format = 'PNG' if f.endswith('png') else 'JPEG'; im.filepath_raw = f; im.save(); im.source = 'FILE'; im.filepath = f; im.reload(); im.colorspace_settings.name = cor; im.pack()
-f = PH + '/praia_insumos_v1.blend'; bpy.ops.wm.save_as_mainfile(filepath=f, compress=True); print('arquivo', round(os.path.getsize(f) / 1e6, 1), 'MB', len(FIM), 'pecas', f'{time.time()-T0:.0f}s')
+f = PH + '/praia_insumos_v2.blend'; bpy.ops.wm.save_as_mainfile(filepath=f, compress=True); print('arquivo', round(os.path.getsize(f) / 1e6, 1), 'MB', len(FIM), 'pecas', f'{time.time()-T0:.0f}s')
 # folha de conferencia
 c = bpy.context.scene; r = c.render; r.engine = 'CYCLES'; c.cycles.device = 'CPU'; c.cycles.samples = 16; c.cycles.use_denoising = True; r.resolution_x, r.resolution_y = 480, 340; c.view_settings.view_transform = 'AgX'; r.image_settings.file_format = 'JPEG'; w = bpy.data.worlds.new('w'); c.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .62, .8, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .7
 s = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN')); s.data.energy = 4; s.data.angle = .01; s.rotation_euler = (math.radians(58), 0, math.radians(-50)); c.collection.objects.link(s); cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); cam.data.lens = 50; c.collection.objects.link(cam); c.camera = cam; cam.data.clip_end = 1e4
 for o in FIM: o.hide_render = True
 for o in FIM:
-    o.hide_render = False; v = verts(o); lo, hi = v.min(0), v.max(0); ct = Vector(((lo + hi) / 2).tolist()); tam = float(max(hi - lo)); cima = o.name in ('kelp', 'tapete', 'kelp_seco'); 
+    o.hide_render = False; v = verts(o); lo, hi = v.min(0), v.max(0); ct = Vector(((lo + hi) / 2).tolist()); tam = float(max(hi - lo)); cima = o.name in ('kelp', 'tapete', 'laje', 'campo', 'afloramento')
     for k, (az, al) in enumerate(((35, 24), (0, 78)) if cima else ((35, 24),)): d = Vector((math.sin(math.radians(az)) * math.cos(math.radians(al)), -math.cos(math.radians(az)) * math.cos(math.radians(al)), math.sin(math.radians(al)))); cam.location = ct + d * tam * 1.6; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); cam.data.clip_start = tam * .01; r.filepath = f'{SOLTAS}/f_{o.name}_{k}.jpg'; bpy.ops.render.render(write_still=True)
     o.hide_render = True

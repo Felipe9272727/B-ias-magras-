@@ -1,9 +1,11 @@
 """A onda da praia, em numpy puro: tudo sai de (lugar, tempo), sem simulacao e sem estado. Metros e segundos.
 
 Coordenadas da beira: s = distancia subindo a praia a partir da linha d'agua parada (s < 0 e mar); l = distancia ao longo da praia.
+Alturas relativas a agua parada.
 Fisica usada: a lamina sobe freando pela gravidade na rampa e volta mais devagar (Shen e Meyer). Cada pedaco de espuma guarda um
-rotulo q (quantos metros ele estava atras da ponta quando a onda parou no alto); o rotulo viaja com a agua, por isso a espuma
-nunca escorrega: ela estica quando a agua estica e fica presa na areia quando a agua some debaixo dela."""
+rotulo q (quantos metros ele estava atras da ponta quando a onda parou no alto); o rotulo viaja com a agua, por isso a espuma nunca
+escorrega: ela se abre quando a agua estica e fica presa na areia quando a agua some debaixo dela.
+Formato dos vetores: l com forma (n, 1) e s com forma (n, m), ou os dois com a mesma forma."""
 import numpy as np
 G = 9.81
 RAMPA = 0.119                 # seno da inclinacao da face da praia (6,8 graus)
@@ -12,25 +14,25 @@ Q1 = 0.55                     # m: faixa perto da ponta em que o atrito segura a
 KAPA = 1.55                   # a agua do meio desce mais depressa que a beirada visivel
 # ondas: hora em que chegam na linha d'agua, ate onde sobem (m ao longo da rampa), semente. Ritmo irregular de proposito.
 ONDAS = [(-19.4, 3.5, 11), (-12.9, 4.0, 12), (-6.3, 3.3, 13), (0.9, 4.45, 14), (8.1, 3.55, 15), (13.0, 4.1, 16), (20.2, 3.7, 17), (25.1, 4.4, 18), (32.0, 3.4, 19)]
+BICO = -1.0                   # s onde a malha da lamina encontra a malha do mar
 
 
 class Ladrilho:
     """Ruido que se repete a cada `lado` metros, feito uma vez e lido por interpolacao: rapido e igual em toda maquina."""
-    def __init__(self, semente, lado, menor, maior, n=512, queda=1.6):
-        k = np.hypot(*np.meshgrid(np.fft.fftfreq(n, lado / n), np.fft.fftfreq(n, lado / n))); a = np.zeros_like(k); m = (k >= 1 / maior) & (k <= 1 / menor); a[m] = k[m] ** -queda
+    def __init__(self, semente, lado, menor, maior, n=512, queda=1.6, alongado=1.):
+        kx, ky = np.meshgrid(np.fft.fftfreq(n, lado / n), np.fft.fftfreq(n, lado / n)); k = np.hypot(kx, ky * alongado); a = np.zeros_like(k); m = (k >= 1 / maior) & (k <= 1 / menor); a[m] = k[m] ** -queda
         z = np.fft.ifft2(np.fft.fft2(np.random.default_rng(semente).standard_normal((n, n))) * a).real; self.z = (z / z.std()).astype(np.float32); self.n, self.lado = n, lado
     def __call__(self, x, y):
         n = self.n; u = np.asarray(x, np.float32) * (n / self.lado); v = np.asarray(y, np.float32) * (n / self.lado); i = np.floor(u); j = np.floor(v); fu = u - i; fv = v - j
-        fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv); i = i.astype(np.int64) % n; j = j.astype(np.int64) % n; i1 = (i + 1) % n; j1 = (j + 1) % n; z = self.z
+        fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv); i = i.astype(np.int32) % n; j = j.astype(np.int32) % n; i1 = (i + 1) % n; j1 = (j + 1) % n; z = self.z
         return (z[j, i] * (1 - fu) + z[j, i1] * fu) * (1 - fv) + (z[j1, i] * (1 - fu) + z[j1, i1] * fu) * fv
 
 
 _L = {}
+_R = dict(lobo=(1, 24., .45, 3.2, 512, 1.7), lobinho=(2, 6., .07, .45, 512, 1.3), largo=(3, 160., 5., 60., 256, 1.6), mancha=(4, 12., .25, 2.2, 512, 1.5), torce=(5, 7., .10, 1.0, 512, 1.9),
+          calombo=(7, 5., .05, .5, 512, 1.5), rolo=(8, 6., .05, .8, 512, 1.5), ondinha=(9, 2.4, .022, .16, 512, 1.1, 2.6), ondinha2=(10, 3.1, .035, .26, 512, 1.2, .6), duna=(12, 90., 1.6, 30., 512, 1.9))
 def lad(nome):
-    """ladrilhos de ruido com nome fixo"""
-    if nome not in _L:
-        _L[nome] = dict(lobo=lambda: Ladrilho(1, 24., .45, 3.2, 512, 1.7), lobinho=lambda: Ladrilho(2, 6., .07, .45, 512, 1.3), largo=lambda: Ladrilho(3, 160., 5., 60., 256, 1.6),
-                        mancha=lambda: Ladrilho(4, 12., .25, 2.2, 512, 1.5), torce=lambda: Ladrilho(5, 7., .10, 1.0, 512, 1.9), torce2=lambda: Ladrilho(6, 7.3, .10, 1.0, 512, 1.9), calombo=lambda: Ladrilho(7, 5., .05, .5, 512, 1.5))[nome]()
+    if nome not in _L: _L[nome] = Ladrilho(*_R[nome])
     return _L[nome]
 
 
@@ -39,9 +41,8 @@ def sobe(a, b, x):
 
 
 def fundo(s):
-    """altura do chao liso em relacao a agua parada: face da praia, degrau raso e fundo suave"""
-    s = np.asarray(s, np.float32); d = -s
-    return np.where(s >= -1.6, s * RAMPA, -1.6 * RAMPA - .042 * (d - 1.6))
+    """altura do chao liso: face da praia, degrau raso e fundo suave"""
+    s = np.asarray(s, np.float32); return np.where(s >= -1.6, s * RAMPA, -1.6 * RAMPA + .042 * (s + 1.6))
 
 
 # tempo que a onda leva de s (mar) ate a linha d'agua: celeridade de agua rasa c = raiz(g (h + h0))
@@ -51,19 +52,24 @@ def caminho(t): return -np.interp(t, _tau, _sd).astype(np.float32)          # on
 
 
 _A = {}
-def _linguas(k, per=64., passo=.01):
+def linguas(k, l, per=64., passo=.01):
     """desenho da beirada: linguas redondas (parabolas) encostadas umas nas outras; o encontro entre duas faz bico para o mar, como na praia"""
     if k not in _A:
         g = np.random.default_rng(900 + k); x = np.arange(0, per, passo); y = np.full(x.shape, -9.); c = 0.
         while c < per:
-            larg = .28 + 1.1 * g.random() ** 1.6; alto = .05 * g.standard_normal() * (larg / .6) ** .5; rho = larg ** 2 / (8 * (.05 + .10 * g.random()) * min(1, larg / .55)); d = np.abs(x - c); d = np.minimum(d, per - d); y = np.maximum(y, alto - d * d / (2 * rho)); c += larg * .8
-        n = 7; w = np.hanning(n + 2)[1:-1]; y = np.convolve(np.r_[y[-n:], y, y[:n]], w / w.sum(), 'same')[n:-n]; _A[k] = (x, (y - y.mean()).astype(np.float32), per)
-    return _A[k]
+            larg = .26 + 1.1 * g.random() ** 1.6; alto = .05 * g.standard_normal() * (larg / .6) ** .5; rho = larg ** 2 / (8 * (.05 + .10 * g.random()) * min(1, larg / .55)); d = np.abs(x - c); d = np.minimum(d, per - d); y = np.maximum(y, alto - d * d / (2 * rho)); c += larg * .8
+        n = 5; w = np.hanning(n + 2)[1:-1]; y = np.convolve(np.r_[y[-n:], y, y[:n]], w / w.sum(), 'same')[n:-n]; _A[k] = (x, (y - y.mean()).astype(np.float32))
+    x, y = _A[k]; return np.interp(l, x, y, period=per).astype(np.float32)
 
 
 def alcance(i, l):
     """ate onde a onda i sobe em cada l"""
-    T, R, k = ONDAS[i]; x, y, per = _linguas(k); return (R * (1 + .075 * lad('largo')(l, 7.7 * k)) + np.interp(l, x, y, period=per) + .004 * lad('lobinho')(l, .61 * k)).astype(np.float32)
+    T, R, k = ONDAS[i]; return (R * (1 + .055 * lad('largo')(l, 7.7 * k)) + linguas(k, l) + .004 * lad('lobinho')(l, .61 * k)).astype(np.float32)
+
+
+def mare(l):
+    """linha de mare: ate onde chegou a maior onda da mare cheia, um pouco acima do que as ondas de agora alcancam"""
+    a = 4.72 * (1 + .03 * lad('largo')(l, 55.)) + linguas(7, l) * 1.1; return np.maximum(a, np.max([alcance(i, l) for i in range(len(ONDAS))], 0) + .07).astype(np.float32)
 
 
 def chega(i, l):
@@ -71,55 +77,50 @@ def chega(i, l):
     T, R, k = ONDAS[i]; return (T + .16 * lad('largo')(l, 3.3 * k) + .05 * lad('lobo')(l, 2.1 * k + 5) + .012 * (-1) ** k * np.clip(l, -20, 60)).astype(np.float32)
 
 
-def tempos(R):
-    """duracao da subida e da volta para um alcance R (a volta e uns 30% mais longa)"""
-    tu = np.sqrt(2 * R / (G * RAMPA)) * .96; return tu, tu * 1.32
-
-
 def g_estica(tp): return (np.maximum(tp, 1e-3) / TREF) ** (2 / 3)
 
 
 class Onda:
-    """estado da onda i nos pontos (s, l) no tempo t"""
-    def __init__(o, i, s, l, t):
-        o.i = i; o.s = s; o.l = l; o.T = chega(i, l); o.tp = (t - o.T).astype(np.float32); o.R = alcance(i, l); o.tu, o.td = tempos(o.R); u = np.clip(o.tp / o.tu, 0, 1)
-        # o desenho das linguas nasce durante a subida: no comeco a frente e quase reta
-        R0 = ONDAS[i][1]; o.Re = R0 + (o.R - R0) * u ** 1.5
-        sobe_ = np.where(o.tp < 0, caminho(-o.tp), o.Re * (1 - (1 - u) ** 2)); o.tau = np.maximum(o.tp - o.tu, 0); E = o.R * (o.tau / o.td) ** 2
-        o.frente = np.where(o.tau > 0, o.R - E, sobe_).astype(np.float32); o.dist = o.frente - s              # > 0: atras da ponta (molhado)
-        o.E = E
-    def rotulo(o, tp=None):
-        """q: metros atras da ponta, no instante de referencia, do pedaco de agua que esta aqui agora"""
-        tp = o.tp if tp is None else tp; tau = np.maximum(tp - o.tu, 0); g = g_estica(tp); u = np.clip(tp / o.tu, 0, 1); Re = ONDAS[o.i][1] + (o.R - ONDAS[o.i][1]) * u ** 1.5
-        sobe_ = np.where(tp < 0, caminho(-tp), Re * (1 - (1 - u) ** 2)) - o.s; A = KAPA * o.R * (tau / o.td) ** 2; d = o.R - o.s; b = g * Q1 + A - d
-        volta = (-b + np.sqrt(b * b + 4 * g * np.maximum(d, 0) * Q1)) / (2 * g); return np.where(tau > 0, np.where(d > 0, volta, d), sobe_ / g).astype(np.float32)
+    """a onda i na rampa, no tempo t, para cada l"""
+    def __init__(o, i, l, t):
+        o.i, o.l, o.k = i, l, ONDAS[i][2]; o.T = chega(i, l); o.R = alcance(i, l); o.tu = np.sqrt(2 * o.R / (G * RAMPA)) * .96; o.td = o.tu * 1.32; o.tp = (t - o.T).astype(np.float32); o.frente = o.beirada(o.tp)
+    def _alto(o, tp):
+        """ponta durante a subida; o desenho das linguas nasce no caminho: no comeco a frente e quase reta"""
+        u = np.clip(tp / o.tu, 0, 1); R0 = ONDAS[o.i][1]; return np.where(tp < 0, caminho(np.maximum(-tp, 0)), (R0 + (o.R - R0) * u ** 1.5) * (1 - (1 - u) ** 2))
+    def beirada(o, tp):
+        """ate onde ha agua visivel"""
+        x = np.maximum(tp - o.tu, 0) / o.td; return np.where(x > 0, o.R * (1 - x * x), o._alto(tp)).astype(np.float32)
     def onde(o, q, tp):
-        """lugar s do rotulo q no tempo tp (o caminho de volta do rotulo)"""
-        tau = np.maximum(tp - o.tu, 0); g = g_estica(tp); u = np.clip(tp / o.tu, 0, 1); Re = ONDAS[o.i][1] + (o.R - ONDAS[o.i][1]) * u ** 1.5
-        return np.where(tau > 0, o.R, np.where(tp < 0, caminho(-tp), Re * (1 - (1 - u) ** 2))) - q * g - KAPA * o.R * (tau / o.td) ** 2 * np.maximum(q, 0) / (np.maximum(q, 0) + Q1)
-    def seca(o):
-        """hora (desde a chegada) em que a beirada visivel passa por aqui na volta; infinito onde a onda nao alcancou"""
-        x = 1 - o.s / o.R; return np.where(x > 0, o.tu + o.td * np.sqrt(np.clip(x, 0, 1)), -1e3).astype(np.float32)
-    def velocidade(o):
+        """lugar s do rotulo q no tempo tp"""
+        x = np.maximum(tp - o.tu, 0) / o.td; p = np.maximum(q, 0); return (np.where(x > 0, o.R, o._alto(tp)) - q * g_estica(tp) - KAPA * o.R * x * x * p / (p + Q1)).astype(np.float32)
+    def estica(o, q, tp):
+        """quanto um metro de rotulo ocupa agora (m)"""
+        x = np.maximum(tp - o.tu, 0) / o.td; p = np.maximum(q, 0); return (g_estica(tp) + KAPA * o.R * x * x * Q1 / (p + Q1) ** 2).astype(np.float32)
+    def rotulo(o, s, tp):
+        """rotulo q do pedaco de agua que esta em s no tempo tp"""
+        x = np.maximum(tp - o.tu, 0) / o.td; g = g_estica(tp); d = o.R - s; b = g * Q1 + KAPA * o.R * x * x - d; volta = (-b + np.sqrt(b * b + 4 * g * np.maximum(d, 0) * Q1)) / (2 * g)
+        return np.where(x > 0, np.where(d > 0, volta, d), (o._alto(tp) - s) / g).astype(np.float32)
+    def seca(o, s):
+        """hora (desde a chegada) em que a beirada visivel passa por s na volta; -1000 onde a onda nao alcancou"""
+        x = 1 - s / o.R; return np.where(x > 0, o.tu + o.td * np.sqrt(np.clip(x, 0, 1)), -1e3).astype(np.float32)
+    def velocidade(o, s):
         """velocidade da agua subindo a praia (m/s)"""
-        u = np.clip(o.tp / o.tu, 0, 1); vf = np.where(o.tau > 0, 0, 2 * o.R / o.tu * (1 - u)); q = np.maximum(o.rotulo(), 0); v = vf - 2 / 3 * q * g_estica(o.tp) / np.maximum(o.tp, .15)
-        return np.where(o.tp < 0, 0, np.where(o.tau > 0, v - 2 * KAPA * o.R * o.tau / o.td ** 2 * q / (q + Q1), v)).astype(np.float32)
-    def lamina(o):
-        """espessura da agua na rampa (m); negativa na frente da ponta, para a beirada cair no lugar exato da malha"""
-        x = np.maximum(o.tp, 0); a = .016 + .075 * np.exp(-x / .85); a = a * np.where(o.tau > 0, np.exp(-o.tau / 1.7) * .9 + .1, 1); lam = .30 + .12 * x; p = .5 + .5 * sobe(-.5, 1.2, o.tp - o.tu)
-        d = np.maximum(o.dist, 0); return np.where(o.dist > 0, a * (1 - np.exp(-2 * d / lam)) ** p, np.maximum(o.dist, -.3) * .05).astype(np.float32)
-    def espuma(o):
-        """cobertura de espuma que se quer aqui (0 a 1), o rotulo, e se ela ja esta presa na areia (ai fica onde estava e vai estourando)"""
-        ts = o.seca(); preso = (o.tp > ts) & (ts > 0); te = np.where(preso, ts, o.tp); q = o.rotulo(te); l = o.l; k = ONDAS[o.i][2]
-        ini = .035 + .045 * np.abs(lad('lobo')(l, 9.1 * k)) + .012 * lad('lobinho')(l, 4.3 * k); larg = np.clip(.85 + .50 * lad('lobo')(l * .6, 3.9 * k), .22, 1.9); idade = np.maximum(te, 0)
-        m1 = np.clip(lad('mancha')(q, l + 1.7 * k), -1.6, 1.6); m2 = np.clip(lad('torce')(q * .8, l + 2.9 * k), -1.6, 1.6); corpo = 1 - .68 * sobe(larg, larg + .7, q) - .22 * sobe(1.8, 4.5, q)
-        D = sobe(ini, ini + .04, q) * (corpo * (1.10 - .12 * idade) + (.06 + .055 * np.minimum(idade, 4)) * m1 + .035 * np.minimum(idade, 4) * m2 - .045 * np.maximum(idade - 2.2, 0))
-        D = np.where(preso, D * np.exp(-(o.tp - ts) / 2.4) - .05 * (o.tp - ts), D) * (o.tp > -1.2); return np.clip(D, 0, 1).astype(np.float32), q.astype(np.float32), preso
-    def fases(o, q):
-        """desenho fino da espuma: duas copias da textura andando com a agua, cada uma recomecando de tempos em tempos quando a outra manda.
-        Assim o furo continua redondo, nunca escorrega em relacao a agua, e abre e fecha como bolha estourando. Devolve (sA, sB, peso de B)"""
-        ts = o.seca(); te = np.where((o.tp > ts) & (ts > 0), ts, o.tp); f = np.interp(te, RECOMECA, np.arange(len(RECOMECA))); a = 2 * np.round(f / 2); b = 2 * np.floor(f / 2) + 1; n = len(RECOMECA) - 1; R = np.asarray(RECOMECA)
-        ca = o.onde(q, R[np.clip(a, 0, n).astype(int)]); cb = o.onde(q, R[np.clip(b, 0, n).astype(int)]); return ca.astype(np.float32), cb.astype(np.float32), np.clip(1 - np.abs(f - b), 0, 1).astype(np.float32)
+        e = .02; q = o.rotulo(s, o.tp); return np.where(o.tp < .03, 0, (o.onde(q, o.tp + e) - o.onde(q, o.tp - e)) / (2 * e)).astype(np.float32)
+    def lamina(o, s):
+        """espessura da agua (m); negativa na frente da ponta"""
+        d = o.frente - s; x = np.maximum(o.tp, 0); tau = np.maximum(o.tp - o.tu, 0); a = .0085 + .084 * np.exp(-x / .72); a = a * np.where(tau > 0, np.exp(-tau / 1.9) * .88 + .12, 1); lam = .26 + .12 * x; p = .5 + .5 * sobe(-.5, 1.2, tau)
+        dd = np.maximum(d, 0); lente = (.0038 * (1 - sobe(0, .9, tau)) + .0006) * np.sqrt(1 - np.exp(-dd / .006)); return np.where(d > 0, np.maximum(a * (1 - np.exp(-2 * dd / lam)) ** p, lente), np.maximum(d, -.3) * .05).astype(np.float32)
+    def espuma(o, s=None, q=None):
+        """cobertura de espuma que se quer (0 a 1) no lugar s, ou no rotulo q. So diminui com o tempo; onde ha mais furo, mais furo abre."""
+        if q is None: ts = o.seca(s); preso = (o.tp > ts) & (ts > 0); te = np.where(preso, ts, o.tp); q = o.rotulo(s, te); seco = np.where(preso, o.tp - ts, 0)
+        else: te = o.tp; seco = 0.; preso = None
+        l, k = o.l, o.k; ini = .004 + .040 * sobe(-.2, 1.8, lad('lobo')(l, 9.1 * k)) + .006 * np.abs(lad('lobinho')(l, 4.3 * k)); larg = np.clip(.62 + .42 * lad('lobo')(l * .6, 3.9 * k), .16, 1.6); m1 = np.clip(lad('mancha')(q, l + 1.7 * k), -1.8, 1.5); m2 = np.clip(lad('torce')(q * .8, l + 2.9 * k), -1.8, 1.5)
+        corpo = 1 - .60 * sobe(larg, larg + .6, q) - .26 * sobe(1.6, 4.2, q); D = sobe(ini, ini + .012, q) * (1.16 * corpo + .10 * m1 - np.maximum(te - .2, 0) * (.030 + .050 * (1.5 - m1) + .034 * (1.5 - m2))); D = (D - .045 * seco) * np.exp(-seco / 2.6) * (te > -1.2)
+        D = np.clip(D, 0, 1).astype(np.float32); return D if preso is None else (D, q.astype(np.float32), preso)
+    def fases(o, s, q):
+        """desenho fino da espuma ao longe: duas copias da textura andando com a agua, cada uma recomecando quando a outra manda. Devolve (cA, cB, peso de B)"""
+        ts = o.seca(s); te = np.where((o.tp > ts) & (ts > 0), ts, o.tp); f = np.interp(te, RECOMECA, np.arange(len(RECOMECA))); a = 2 * np.round(f / 2); b = 2 * np.floor(f / 2) + 1; n = len(RECOMECA) - 1; R = np.asarray(RECOMECA, np.float32)
+        return o.onde(q, R[np.clip(a, 0, n).astype(int)]), o.onde(q, R[np.clip(b, 0, n).astype(int)]), np.clip(1 - np.abs(f - b), 0, 1).astype(np.float32)
 
 
 RECOMECA = [.10, .25, .5, .95, 1.7, 2.7, 3.5, 4.2, 4.9, 5.6, 6.3, 7.2, 8.5]
@@ -129,33 +130,72 @@ def limiar(D, w):
     return np.where(c < a / (2 * b), np.sqrt(ab * c), np.where(c <= 1 - a / (2 * b), c * b + a / 2, 1 - np.sqrt(np.maximum(ab * (1 - c), 0)))).astype(np.float32)
 
 
-def onda_nova(t, folga=.0):
-    """indice da onda mais nova que ja chegou (ou chega em `folga` s)"""
-    return max(i for i, (T, R, k) in enumerate(ONDAS) if T <= t + folga)
+def na_rampa(l, t, antes=1.6, depois=16.):
+    """ondas que ainda contam na rampa, da mais velha para a mais nova"""
+    return [Onda(i, l, t) for i, (T, R, k) in enumerate(ONDAS) if T - antes <= t <= T + depois]
 
 
-def mar_perto(s, l, t, detalhe=True):
-    """superficie do mar perto da praia: altura sobre a agua parada, espuma (0 a 1), coordenada da espuma, quanto a crista esta quebrando.
-    A agua quase nao anda com a onda: so e empurrada um pouco e volta; por isso a espuma de tras fica no lugar e estica."""
-    s = np.asarray(s, np.float32); l = np.asarray(l, np.float32); eta = np.full(s.shape, -.012, np.float32); D = np.zeros_like(eta); emp = np.zeros_like(eta); Q = np.zeros_like(eta); d = np.maximum(-s, 0); de = demora(s); prof = -fundo(np.minimum(s, 0)) + .05
+def filme(s, ondas):
+    """agua que sobra entre os graos depois que a beirada passou (m acima da areia lisa): comeca cobrindo o grao e vai afundando; em baixo demora mais"""
+    f = np.full(np.broadcast(s, ondas[0].l).shape, -.004, np.float32)
+    for o in ondas:
+        ts = o.seca(s); idade = o.tp - ts; tau = 1.5 + 8. * np.clip(1 - s / o.R, 0, 1); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), -.0012 + .0022 * np.exp(-np.maximum(idade, 0) / tau), f)
+    return np.where(s < .5, np.maximum(f, .0008 - .0024 * np.maximum(s, 0)), f).astype(np.float32)
+
+
+def mar(s, l, t):
+    """superficie do mar perto da praia: (altura, espuma 0 a 1, coordenada da espuma, quanto a crista quebra aqui, empurrao para a praia em m/s).
+    A agua quase nao anda com a onda: e empurrada um pouco e volta; por isso a espuma de tras fica no lugar e so estica."""
+    s = np.asarray(s, np.float32); forma = np.broadcast(s, l).shape; eta = np.full(forma, -.012, np.float32); D = np.zeros(forma, np.float32); emp = np.zeros(forma, np.float32); Q = np.zeros(forma, np.float32); vel = np.zeros(forma, np.float32)
+    d = np.maximum(-s, 0); de = demora(s); prof = -fundo(np.minimum(s, 0)) + .05; c = np.sqrt(G * (np.minimum(prof, 3.2) + .12)); some = 1 - sobe(-.75, -.05, s); torto = sobe(1., 14., d); longe = 1 - sobe(25., 70., d) * .35; rl = lad('rolo')
     for i, (T, R, k) in enumerate(ONDAS):
         if T - 42 > t or T + 9 < t: continue
-        # a crista ondula com a distancia: longe da praia ela e mais irregular
-        th = t - (chega(i, l) - de) + .22 * lad('largo')(l + 2.3 * d, 5.1 * k) * sobe(1., 14., d)
-        H0 = .30 * (R / 4) ** 1.3 * (1 + .30 * lad('largo')(l * 2.2, 8.3 * k + d * .12)); rasa = H0 * np.clip((1.4 / prof) ** .25, 1, 1.55); Hb = .62 * prof + .035; quebra = sobe(.78, 1.12, rasa / Hb); H = np.minimum(rasa, Hb) * (1 - sobe(25., 70., d) * .35)
-        H = np.where(s > -.3, np.minimum(H, .13 * (R / 4)), H); wf = .42 - .33 * quebra; wb = 1.15 + .035 * d
-        perfil = np.where(th < 0, np.exp(-np.minimum((-th / wf).clip(0, 9), 9) ** 2), .62 / np.cosh(np.minimum(th / (.55 * wb), 20)) ** 2 + .38 * np.exp(-np.maximum(th, 0) / wb)); eta += (H * perfil).astype(np.float32)
-        Q = np.maximum(Q, quebra * np.exp(-((th - .05) / .22) ** 2)); rolo = sobe(-1.35 * wf, -.35 * wf, th); forca = quebra * rolo
-        passou = np.maximum(th - .22, 0); D = np.maximum(D, forca * (.30 * np.exp(-passou / 4.5) + .70 * np.exp(-passou / .55)) * (1 + np.minimum(passou, 2) * .22 * np.clip(lad('mancha')(s * .8, l + 2.9 * k), -1.4, 1.4)))
-        emp += np.where(th > 0, .75 * H / .25 * (1 - np.exp(-np.maximum(th, 0) / .35)) * np.exp(-np.maximum(th, 0) / 3.2), 0).astype(np.float32)
-    return eta, np.clip(D, 0, 1).astype(np.float32), (s - emp), Q.astype(np.float32)
+        th = t - (chega(i, l) - de) + .22 * lad('largo')(l + 2.3 * d, 5.1 * k) * torto                # segundos desde que a crista passou por aqui
+        H0 = .34 * (R / 4) ** 1.3 * (1 + .30 * lad('largo')(l * 2.2, 8.3 * k + d * .12)); rasa = H0 * np.clip((1.4 / prof) ** .25, 1, 1.55); Hb = .66 * prof + .035; quebra = sobe(.78, 1.12, rasa / Hb); H = np.minimum(rasa, Hb) * longe
+        wf = .40 - .31 * quebra; wb = 1.15 + .035 * d; tras = np.clip(th / (.55 * wb), 0, 20); perfil = np.where(th < 0, np.exp(-np.square(np.clip(th / wf, -9, 0))), .62 / np.cosh(tras) ** 2 + .38 * np.exp(-np.clip(th / wb, 0, 40)))
+        rolo = sobe(-1.35 * wf, -.35 * wf, th); forca = quebra * rolo; passou = np.clip(th - .22, 0, 60); grumo = forca * np.exp(-passou / .8) * H * (.16 * rl(s * 1.1 - 1.2 * t, l + 1.3 * k) + .10 * rl(l * 2.1, s * 2.3 - 2.6 * t + k))
+        eta += (H * perfil + grumo).astype(np.float32) * some; Q = np.maximum(Q, quebra * np.exp(-np.square(np.clip((th - .05) / .22, -9, 9))))
+        D = np.maximum(D, forca * (.30 * np.exp(-passou / 4.5) + .70 * np.exp(-passou / .55)) * (1 + np.minimum(passou, 2) * .22 * np.clip(lad('mancha')(s * .8, l + 2.9 * k), -1.4, 1.4)))
+        fora = np.exp(-np.clip(th, 0, 60) / 3.2); ent = 1 - np.exp(-np.clip(th, 0, 60) / .35); emp += np.where(th > 0, 3. * H * ent * fora, 0).astype(np.float32); vel += np.where(th > -wf, H * perfil * c / (prof + .15) * .6, 0).astype(np.float32)
+    return eta, np.clip(D, 0, 1).astype(np.float32), (s - emp).astype(np.float32), Q.astype(np.float32), vel * some
 
 
-def molhado(s, l, t):
-    """(escuro, espelho): quanto a areia esta escura de molhada e quanto ainda espelha depois que a agua desceu. So onde nao ha lamina."""
-    s = np.asarray(s, np.float32); l = np.asarray(l, np.float32); esp = np.zeros_like(s); esc = np.zeros_like(s); borda = .010 * lad('lobinho')(l, s) + .012 * lad('calombo')(l, s)
+def onda_miuda(s, l, t):
+    """ondinha de vento e de ressaca sobre o mar perto (m)"""
+    a = lad('ondinha2'); return .006 * (a(s * .33 - .20 * t, l * .33 + .05 * t) + a(s * .21 + .11 * t, l * .24 - .09 * t + 1.7))
+
+
+def escuro(s, l, t):
+    """quanto a areia esta escura de molhada (0 a 1): de uma vez quando a agua chega, secando devagar; a beirada do molhado e um pouco borrada pela agua que sobe entre os graos"""
+    s = np.asarray(s, np.float32); forma = np.broadcast(s, l).shape; e = np.zeros(forma, np.float32); b = s + .010 * lad('lobinho')(l, s) + .006 * lad('calombo')(l, s)
     for i, (T, R, k) in enumerate(ONDAS):
-        if T > t or T + 60 < t: continue
-        o = Onda(i, s + borda, l, t); ts = o.seca(); idade = o.tp - ts; foi = (ts > 0) & (idade > 0); dentro = (o.dist > 0) & (o.tp > 0); tau = 2.2 + 7.5 * np.clip(1 - o.s / o.R, 0, 1)
-        esp = np.maximum(esp, np.where(dentro, 1, np.where(foi, np.exp(-np.maximum(idade, 0) / tau), 0))); esc = np.maximum(esc, np.where(dentro, 1, np.where(foi, np.exp(-np.maximum(idade, 0) / 75), 0)))
-    return esc.astype(np.float32), esp.astype(np.float32)
+        if T > t or T + 70 < t: continue
+        o = Onda(i, l, t); ts = o.seca(b); dentro = (o.frente + .006 > b) & (o.tp > 0); idade = np.maximum(o.tp - ts, 0); e = np.maximum(e, np.where(dentro, 1, np.where(ts > 0, (o.tp > ts) * np.exp(-idade / (26 + 90 * np.clip(1 - s / o.R, 0, 1))), 0)))
+    return e.astype(np.float32)
+
+
+class Bolhas:
+    """bolhas soltas da onda i: cada uma tem rotulo (q, l) e raio. Andam em jangadas de dois tamanhos que se afastam quando a agua estica: a espuma rasga em vez de esticar."""
+    def __init__(b, i, q, l, r, P, lado, sem=0):
+        g = np.random.default_rng(4000 + 10 * i + sem); b.i, b.q, b.l, b.r = i, q.astype(np.float32), l.astype(np.float32), r.astype(np.float32); n = len(P); b.P = P[(np.floor((l + .37 * i) / lado * n).astype(int)) % n, np.floor((q + .61 * i) / lado * n).astype(int) % n]; b.u = g.random(len(q)).astype(np.float32)
+        b.q2, b.l2 = b._jangada(.15, 1 + i); b.q1, b.l1 = b._jangada(.042, 50 + i); b.ts = b._encalha()
+    def _jangada(b, tam, sem):
+        """centro da jangada de cada bolha: celulas tortas de tamanho `tam`"""
+        g = np.random.default_rng(6000 + sem); a = lad('torce'); u = (b.q + .25 * tam * a(b.q / tam * .22, b.l / tam * .22)) / tam; v = (b.l + .25 * tam * a(b.l / tam * .22 + 3, b.q / tam * .22)) / tam; i0, j0 = np.floor(u).astype(int), np.floor(v).astype(int); m = 211; cx, cy = g.random((m, m)), g.random((m, m)); melhor = np.full(len(u), 9e9); bq = np.zeros(len(u)); bl = np.zeros(len(u))
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1): I, J = i0 + di, j0 + dj; x = I + cx[I % m, J % m]; y = J + cy[I % m, J % m]; d = (x - u) ** 2 + (y - v) ** 2; z = d < melhor; melhor = np.where(z, d, melhor); bq = np.where(z, x, bq); bl = np.where(z, y, bl)
+        return (bq * tam).astype(np.float32), (bl * tam).astype(np.float32)
+    def _s(b, o, tp):
+        """lugar ao longo da rampa, sem contar o encalhe"""
+        q2 = np.maximum(b.q2, .01); e = o.estica(q2, tp); return o.onde(q2, tp) - (b.q1 - b.q2) * np.minimum(e, 1.7) - (b.q - b.q1) * np.minimum(e, 1.08)
+    def _encalha(b):
+        """hora em que a beirada passa por baixo da bolha na volta: dai em diante ela fica parada na areia"""
+        o = Onda(b.i, b.l, 0.); o2 = Onda(b.i, b.l2, 0.); a = o.tu.copy(); z = o.tu + o.td
+        for _ in range(16): m = (a + z) / 2; fora = b._s(o2, m) > o.beirada(m); z = np.where(fora, m, z); a = np.where(fora, a, m)
+        return np.where(z > o.tu + o.td - .01, 99., z).astype(np.float32)
+    def agora(b, t, novas=()):
+        """(indices vivos, s, encalhada) no tempo t; `novas` = ondas mais novas, que lavam as bolhas encalhadas"""
+        o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .05 * seco) * np.exp(-seco / 2.4); vivo = (b.P > 1 - D) & (tp > .05) & (seco < 1. + 7. * b.u); j = np.nonzero(vivo)[0]
+        o2 = Onda(b.i, b.l2[j], t); v = object.__new__(Bolhas); v.q, v.l, v.q1, v.q2 = b.q[j], b.l[j], b.q1[j], b.q2[j]; s = v._s(o2, te[j]); w = Onda(b.i, b.l[j], t); teto = w.beirada(te[j]) - .0015 - .5 * b.r[j]; s = np.minimum(s, teto); fica = s > -.3
+        for n in novas: fica &= Onda(n, b.l[j], t).frente < s - .002
+        return j[fica], s[fica].astype(np.float32), (seco[j] > 0)[fica]
