@@ -91,7 +91,7 @@ AMOSTRAS = dict(a=32)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
 def praia(q):
     """os planos a e b: o script do bloco PRAIA, em pasta própria, com as versões que ela trava, menos o renderizador, que é o deste commit"""
-    os.makedirs(f'{CASA}/ph_praia', exist_ok=True); b = f'{PH}/blocos/video/etapa1/praia/blocos.txt'; t = open(b).read(); open(b, 'w').write(re.sub(r'(?m)^luz .*$', 'luz ' + os.environ.get('LUZ_PRAIA', COMMIT), t)); return f'env -u MOV -u ESQ -u CORPO -u CENA PH={CASA}/ph_praia bash {PH}/blocos/video/etapa1/praia/demo.sh 1/1 {q}'
+    os.makedirs(f'{CASA}/ph_praia', exist_ok=True); roda(f'rm -f {CASA}/ph_praia/_*/.git/index.lock'); b = f'{PH}/blocos/video/etapa1/praia/blocos.txt'; t = open(b).read(); open(b, 'w').write(re.sub(r'(?m)^luz .*$', 'luz ' + os.environ.get('LUZ_PRAIA', COMMIT), t)); return f'env -u MOV -u ESQ -u CORPO -u CENA PH={CASA}/ph_praia bash {PH}/blocos/video/etapa1/praia/demo.sh 1/1 {q}'
 def parte(n, quadros, extra, nome, mostra=None, juntos=1):
     """rende um pedaço de um plano da demo. Os planos a e b são do bloco PRAIA, com as versões que ele trava, em pasta separada para não misturar com as daqui"""
     m = mostra or 'MEDIDA|AVISO|CENA PRONTA|Error|QUADRO .*0 '; q = ','.join('%d-%d' % x if x[0] != x[1] else str(x[0]) for x in quadros)

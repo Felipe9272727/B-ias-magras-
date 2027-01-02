@@ -1,7 +1,2 @@
 # nome script argumentos
-k6 luz/ensaio.sh k6 GUARDA_PNG=1 PLANOS=3 TAMANHO="res=480x270 amostras=2" SO="D2*2:850-853 P1:60-61 a:88-89 P4:449-450 b:268-269" -- demo
-k7 luz/ensaio.sh k7 CABEM=2 MONTA=7 JANELA=20 SO="P3 a" TAMANHO="res=480x270 amostras=2" -- pacote
-c1 luz/pisca.sh c1 75-84 0,330,960,870 amostras=32 nao plano=a
-c2 luz/pisca.sh c2 85-94 0,330,960,870 amostras=32 nao plano=a
-c3 luz/pisca.sh c3 95-104 0,330,960,870 amostras=32 nao plano=a
-c4 luz/pisca.sh c4 75-84 0,330,960,870 amostras=64 nao plano=a
+k8 luz/ensaio.sh k8 CABEM=2 MONTA=7 DERRUBA=P2 JANELA=20 SO="P1 P2 D2 b a" TAMANHO="res=480x270 amostras=2" -- pacote

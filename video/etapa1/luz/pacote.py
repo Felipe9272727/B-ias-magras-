@@ -35,7 +35,7 @@ def cuida():
         if not quem.get(n): quem[n] = familia(P[n].pid)
     soma = sum(memoria(quem[n]) for n in v if quem.get(n))
     if soma > LIM: n = max(v, key=aberto.get); mata(n); montam = max(1, len(v) - 1); diz(f'ERRO {n}: a soma passou de {LIM:.0f} GB; encerrado', '' if tentou[n] > 1 else 'e volta quando houver lugar'); tentou[n] < 2 and espera.insert(0, n); return soma
-    vagas = montam - len([m for m in P if vivo(m)])
+    vagas = montam - len([m for m in P if vivo(m)]); espera.sort(key=planos.index)               # quem voltou para a fila retoma o seu lugar
     for n in espera[:max(vagas, 0)]:                                                                # quem ainda não pode abrir guarda o lugar: a ordem do pedido vale
         if all(re.search('praia pronta|CENA PRONTA|PRAIA fora', registro(m)) for m in P if vivo(m) and turma(m) == turma(n)): espera.remove(n); abre(n)          # dois não baixam a mesma peça ao mesmo tempo
     return soma
