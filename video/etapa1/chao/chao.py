@@ -143,12 +143,14 @@ def _antigas():
 
 class _Perto:
     """acha depressa os pontos em volta de um lugar, em qualquer ponto da praia (gavetas de 2 cm), sem varrer a malha inteira a cada marca.
-    `onde` = os lugares que vão ser perguntados, [(x, y), ...]: só se guarda o que está a menos de `alcance` da faixa deles"""
+    `onde` = os lugares que vão ser perguntados, [(x, y), ...]: só se guarda o que está a menos de `alcance` da faixa deles; sem ele, guarda tudo. `ate` era o raio antigo em volta da cova: aceito e ignorado"""
     N = 1 << 26          # colunas: cabem 670 km para cada lado
 
-    def __init__(self, x, y, onde, alcance=.10, lado=.02):
-        o = np.asarray(onde, float).reshape(-1, 2); a, b = (o.min(0) - alcance, o.max(0) + alcance) if len(o) else (np.zeros(2), np.zeros(2)); self.lado = lado
-        quem = np.flatnonzero((x > a[0]) & (x < b[0]) & (y > a[1]) & (y < b[1])); g = self._casa(x[quem]) * self.N + self._casa(y[quem]); ordem = np.argsort(g, kind='stable'); self.quem, self.g = quem[ordem], g[ordem]
+    def __init__(self, x, y, lado=.02, ate=None, *, onde=None, alcance=.10):
+        x, y, self.lado = np.asarray(x), np.asarray(y), lado
+        if onde is None: quem = np.arange(len(x))
+        else: o = np.asarray(onde, float).reshape(-1, 2); a, b = (o.min(0) - alcance, o.max(0) + alcance) if len(o) else (np.zeros(2), np.zeros(2)); quem = np.flatnonzero((x > a[0]) & (x < b[0]) & (y > a[1]) & (y < b[1]))
+        g = self._casa(x[quem]) * self.N + self._casa(y[quem]); ordem = np.argsort(g, kind='stable'); self.quem, self.g = quem[ordem], g[ordem]
 
     def _casa(self, v): return np.floor((np.asarray(v, float) + 1.2) / self.lado).astype(np.int64)
 
@@ -169,7 +171,7 @@ def _marcado(x, y):
     a, b, c, d = x.min(), x.max(), y.min(), y.max(); longe = lambda M, r: np.maximum(np.maximum(a - M[:, 0], M[:, 0] - b), np.maximum(c - M[:, 1], M[:, 1] - d)) < r      # só as marcas que alcançam os pontos pedidos
     F, R = F[longe(F, 2.2 * F[:, 2] * F[:, 6] + .02)], R[longe(R, R[:, 4] + .024)]      # 2 cm a mais: a gaveta inteira, como sempre
     if not len(F) + len(R): return z
-    perto = _Perto(x, y, np.concatenate([F[:, :2], R[:, :2]]), alcance=.02 + max((2.2 * F[:, 2] * F[:, 6]).max(initial=0), R[:, 4].max(initial=0) + .004))
+    perto = _Perto(x, y, onde=np.concatenate([F[:, :2], R[:, :2]]), alcance=.02 + max((2.2 * F[:, 2] * F[:, 6]).max(initial=0), R[:, 4].max(initial=0) + .004))
     for cx, cy, r, f, ux, uy, comprido in F:
         m = perto(cx, cy, 2.2 * r * comprido)
         if len(m):
@@ -224,7 +226,7 @@ def _pisado(x, y, t):
     z = np.zeros_like(x)
     vivos = [p for p in passos() if p[2] - .03 < t]
     if not vivos: return z
-    perto = _Perto(x, y, [p[:2] for p in vivos])
+    perto = _Perto(x, y, onde=[p[:2] for p in vivos])
     for cx, cy, toca, solta, peso, ux, uy in vivos:
         f = afunda(peso); entra = suave(t, toca - .02, toca + .07); sai = suave(t, solta, solta + .16)
         f = f * entra * (1 - .22 * sai); r = (f / np.tan(REPOUSO) + .0012) * (1 + .12 * sai)

@@ -11,14 +11,14 @@ def perto_de_pisada(P, passos, alcance=.016):
     """quem está perto o bastante de alguma pisada para sair do lugar"""
     P = np.asarray(P, float); m = np.zeros(len(P), bool)
     if not passos: return m
-    perto = chao._Perto(P[:, 0], P[:, 1], [p[:2] for p in passos], alcance + .02)
+    perto = chao._Perto(P[:, 0], P[:, 1], onde=[p[:2] for p in passos], alcance=alcance + .02)
     for p in passos: i = perto(p[0], p[1], alcance); m[i[np.hypot(P[i, 0] - p[0], P[i, 1] - p[1]) < alcance]] = True
     return m
 
 
 def _empurra(x, y, passos, t):
     """para onde o grão foi: a ponta abre espaço, mais para o lado do empurrão; quando ela sai, parte volta para dentro"""
-    dx, dy = np.zeros_like(x), np.zeros_like(y); perto = chao._Perto(x, y, [p[:2] for p in passos])
+    dx, dy = np.zeros_like(x), np.zeros_like(y); perto = chao._Perto(x, y, onde=[p[:2] for p in passos])
     for cx, cy, toca, solta, peso, ux, uy in passos:
         if t < toca - .03: continue
         a = (.0011 + .22 * chao.afunda(peso)) * suave(t, toca - .02, toca + .07) * (1 - .55 * suave(t, solta, solta + .16)); i = perto(cx, cy, 5 * a)
