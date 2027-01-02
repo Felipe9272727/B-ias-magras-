@@ -1,2 +1,3 @@
 # nome script argumentos
-vistas2 captura2d/roda.sh leve marcar.py bodufinolhu folha:0.52:131:0.92:6:6:320
+vistas3 captura2d/roda.sh leve marcar.py bodufinolhu regua:5.00:5.00:1:-:1 regua:9.80:9.80:1:-:1 regua:69.04:69.04:1:-:1 regua:145.72:145.88:0.08:-:1
+lado3q captura2d/roda.sh leve marcar.py bodufinolhu regua:143.72:147.00:0.08:-:1
