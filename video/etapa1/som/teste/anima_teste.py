@@ -23,7 +23,7 @@ for i, (n, f) in enumerate(FASE.items()):
     if not no[k]: d = int(rng.uniform(.08, .26) * 1000); r = np.clip((np.arange(len(t)) - k) / d, 0, 1); pz = np.where(a, pz[k] * (1 - r ** 1.6), pz); no = np.where(a, r >= 1, no)      # parou com a pata no ar: ela desce sozinha
     else: pz = np.where(a, 0, pz); no = no | a
     px = np.where(a, px[k], px); p0, p1 = m['muda_de_postura']; s0, s1 = m['pata_assenta']
-    for q, b, e, quem in ((1, p0 + .05, p0 + .30, 'E2'), (2, p0 + .42, p0 + .63, 'D3'), (3, p0 + .71, p0 + .97, 'D2'), (4, s0 - .36, s0, 'D1'), (5, s1, s1 + .08, 'D1')):      # acerta a postura; no fim, uma pata vai ao meio, assenta e volta
+    for q, b, e, quem in ((1, p0 + .05, p0 + .30, 'E2'), (2, p0 + .42, p0 + .63, 'D3'), (3, p0 + .71, p0 + .97, 'D2'), (4, s0 - .36, s0, 'D1'), (5, s1 - .02, s1 + .05, 'D1')):      # acerta a postura; no fim, uma pata vai ao meio, assenta e volta
         if quem == n:
             B, E = int(b * 1000), int(e * 1000); r = np.linspace(0, 1, E - B); alvo = (-.006, -.004) if q == 4 else (px[0 * B + int((s0 - .5) * 1000)], y) if q == 5 else (px[B] + .007, py[B] - .003)
             pz[B:E] = .012 * np.sin(np.pi * r) ** .7; no[B:E] = False; px[B:E] = px[B] + (alvo[0] - px[B]) * r; py[B:E] = py[B] + (alvo[1] - py[B]) * r; px[E:], py[E:] = alvo

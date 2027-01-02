@@ -7,7 +7,7 @@ pag = lambda i: F[i].get('pagina') or f'https://freesound.org/people/{F[i]["auto
 L = ['# Créditos do som da Etapa 1', '', E['intro'], '', '## O que entrou na biblioteca', '', '| Número | Som | Autor | Licença | Usado em (arquivos) | De onde baixei |', '|---|---|---|---|---|---|']
 for i, c in U.items(): L.append(f'| {i} | [{tit(i)}]({pag(i)}) | {F[i]["autor"]} | {li(i)} | {", ".join(f"{k} ({n})" for k, n in c.items())} | {"prévia pública em MP3" if "cdn.freesound" in F[i].get("arquivo", "") else "cópia sem perda"} |')
 L += ['', '## Texto pronto para a descrição do vídeo', '', 'Obrigatório (CC BY pede crédito). Todos foram cortados, limpos e tiveram o volume ajustado:', '']
-L += [f'- "{tit(i)}", de {F[i]["autor"]} (freesound.org/s/{i}), {F[i]["licenca"]}' for i in U if F[i]['licenca'] != 'CC0'] or ['- nenhum']
+L += [f'- "{tit(i)}", de {F[i]["autor"]} (freesound.org/s/{i}), {F[i]["licenca"]} ({LIC[F[i]["licenca"]][1][8:]})' for i in U if F[i]['licenca'] != 'CC0'] or ['- nenhum']
 L += ['', 'Opcional, por educação (CC0 não exige): ' + ', '.join(dict.fromkeys(F[i]['autor'] for i in U if F[i]['licenca'] == 'CC0')) + ' (freesound.org).', '', '## Candidatos por tipo e por que o escolhido ganhou', '', E['como'], '']
 for t in E['tipos']:
     L += [f'### {t["nome"]}', '', '| Número | Som | Licença | O que medi | Decisão |', '|---|---|---|---|---|'] + [f'| {i} | [{tit(i)}]({pag(i)}), {F[i]["autor"]} | {F[i]["licenca"]} | {m} | {d} |' for i, m, d in t['c']] + ['', t.get('nota', ''), '']

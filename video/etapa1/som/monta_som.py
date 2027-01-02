@@ -12,6 +12,7 @@
 #               linha especial:  cama tempo familia=dB,familia=dB [LUFS]         troca o fundo a partir dali (passagem de 1,5 s)
 # planos        cameras da cena: o modulo do bloco LUZ (.py) ou um json [{"ini", "fim", "pos", "alvo", "campo", "pos_fim", "alvo_fim"}]. Peca `camera` no .npz ganha dos dois
 # --troca a=b   usa a familia b no lugar da a (ex.: --troca pata_areia=pata_molhada)
+# --ajuste     muda o peso de uma camada sem mexer no codigo: toque.pata_unha=-6 soma -6 dB; toque=-3 soma na linha toda
 # --pistas      grava tambem as tres pistas separadas (patas, eventos, cama) e a lista de toques, para a mixagem final
 import argparse, json, os, wave
 import numpy as np
@@ -21,16 +22,16 @@ PATAS = ['E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4']
 VOZ = {'1': (1.2, -1.5), '2': (-.6, .8), '3': (-1.0, 1.2), '4': (.8, -1.0)}   # par da pata: semitons, dB (a 2a e a 3a sao as grandes e empurram mais)
 ALVO_CAMA = -30.0      # LUFS
 TETO = -1.0            # dBTP
-GANHO_PATA = 0.0       # dB sobre o nivel da biblioteca, a 30 cm da camera
+GANHO_PATA = -4.0      # dB sobre o nivel da biblioteca, a 30 cm da camera
 REF = .30              # m: distancia em que o som toca no nivel da biblioteca
 PERSP = .65            # 1 = lei fisica (-6 dB cada vez que dobra); menos que 1 = o que o cinema costuma fazer
 ABRE = .55             # quanto o som acompanha a posicao na tela (0 = centro, 1 = caixa inteira)
 
 # evento -> camadas: familia, ganho dB, atraso s, semitons (min, max)
 EVENTOS = {
-    'toque':          [('pata_areia', 0, 0, (-1, 1)), ('pata_unha', -7, 0, (-1, 1)), ('pata_peso', -11, 0, (-2, 2))],
+    'toque':          [('pata_areia', -3, 0, (-1, 2)), ('pata_unha', -3, 0, (-2, 2)), ('pata_peso', -20, 0, (-1, 3))],
     'toque_pedra':    [('pata_pedra', -4, 0, (-1, 1))],
-    'toque_molhado':  [('pata_molhada', 0, 0, (-1, 1)), ('pata_peso', -12, 0, (-2, 0))],
+    'toque_molhado':  [('pata_molhada', 0, 0, (-1, 1)), ('pata_peso', -20, 0, (-1, 2))],
     'sai_da_agua':    [('pata_agua', 0, 0, (-1, 2)), ('agua_bolha', -6, .03, (0, 3)), ('agua_pinga', -8, .24, (-1, 2)), ('agua_pinga', -12, .45, (-1, 3))],
     'solta':          [('pata_raspa', -9, 0, (0, 3))],
     'trouxa_encosta': [('alga_seca', 0, 0, (-2, 0)), ('areia_baque', -4, .012, (-1, 1))],
@@ -42,10 +43,10 @@ EVENTOS = {
     'pinca_mexe':     [('casca_raspa', -10, 0, (0, 2))],
     'pinca_abre':     [('casca_raspa', -4, 0, (-1, 1)), ('casca_estalo', -5, .06, (-1, 1))],
     'pinca_fecha':    [('casca_raspa', -7, 0, (1, 2)), ('casca_estalo', -6, .05, (-1, 1)), ('casca_bate', 0, .09, (-2, 0))],
-    'puxa_entra':     [('areia_entra', 0, 0, (-1, 1))],
-    'puxa_arrasta':   [('areia_puxa', 2, 0, (-1, 1))],
+    'puxa_entra':     [('areia_entra', -7, 0, (-1, 2))],
+    'puxa_arrasta':   [('areia_puxa', -3, 0, (-1, 2)), ('areia_cai', -12, .1, (0, 2))],
     'puxa_solta':     [('pata_raspa', -5, 0, (-1, 1)), ('areia_cai', -4, .05, (-1, 1))],
-    'alisa':          [('areia_puxa', -7, 0, (1, 3))],
+    'alisa':          [('areia_puxa', -9, 0, (1, 3))],
     'areia_escorre':  [('areia_cai', -4, 0, (-1, 1))],
     'assenta':        [('areia_baque', 0, 0, (-2, 0)), ('pata_areia', -2, .004, (-4, -2)), ('areia_cai', -12, .05, (0, 1))],
     'assenta_sai':    [('pata_raspa', -6, 0, (-1, 1))],                                   # depois dela, so vento e mar
@@ -53,7 +54,7 @@ EVENTOS = {
     'espuma':         [('espuma', -4, 0, (0, 0))],
 }
 PELO_PICO = ('onda',)                                 # a hora do evento e a do ponto mais forte (a onda chega ao ponto mais alto da praia), nao a do comeco
-CAMA = [('cama_vento', 0.0), ('cama_mar', -2.0)]      # familia, peso dB antes do acerto final
+CAMA = [('cama_mar', 0.0), ('cama_mar_perto', -5.0), ('cama_vento', -7.0)]      # familia, peso dB antes do acerto final
 
 
 def db(x): return 20 * np.log10(np.maximum(np.abs(x), 1e-9))
@@ -151,7 +152,7 @@ class Mesa:
     def toca(s, pista, nome, t, P, forca=1., dur=None, semi=0., db_mais=0., quem=''):
         tela, d = s.cam.ve(P, t); g = -20 * np.log10(d / REF) * PERSP; g = float(np.clip(g, -14, 5)) - 3.5 * max(0, abs(tela) - 1); pan = float(np.clip(tela, -1.4, 1.4)) * ABRE; A = (np.clip(pan, -1, 1) + 1) * np.pi / 4; lr = np.array([np.cos(A), np.sin(A)])
         for f, gl, at, (a, b) in EVENTOS[nome]:
-            arq, x = s.bib.pega(f); st = semi + float(s.rng.uniform(a, b)); x = tom(x, st) if abs(st) > .01 else x; gd = gl + g + db_mais + 20 * np.log10(max(.02, forca)) * .8 + float(s.rng.normal(0, .9 if f.startswith('pata') else .5))
+            arq, x = s.bib.pega(f); st = semi + float(s.rng.uniform(a, b)); x = tom(x, st) if abs(st) > .01 else x; gd = gl + g + db_mais + 20 * np.log10(max(.02, forca)) * .8 + float(s.rng.normal(0, 1.8 if f.startswith('pata') else .6))
             if dur and f == EVENTOS[nome][0][0]: x = estica(x, dur, s.rng)
             x = abafa(x, 22000 / (1 + max(0, d - REF) * 1.1)) * lin(gd); i = int(round((t + at - (s.bib.ficha[arq].get('pico_ms', 0) / 1000 if nome in PELO_PICO else 0)) * SR)); B = s.b[pista]
             if i <= -len(x): continue
@@ -285,7 +286,8 @@ def audivel(m, tq):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); [p.add_argument('--' + k) for k in ('bib', 'anima', 'tempo', 'eventos', 'planos', 'sai', 'pistas')]; p.add_argument('--dur', type=float); p.add_argument('--semente', type=int, default=7); p.add_argument('--sem_auto', action='store_true'); p.add_argument('--troca', nargs='*', default=[]); a = p.parse_args()
+    p = argparse.ArgumentParser(); [p.add_argument('--' + k) for k in ('bib', 'anima', 'tempo', 'eventos', 'planos', 'sai', 'pistas')]; p.add_argument('--dur', type=float); p.add_argument('--semente', type=int, default=7); p.add_argument('--sem_auto', action='store_true'); p.add_argument('--troca', nargs='*', default=[]); p.add_argument('--ajuste', nargs='*', default=[]); a = p.parse_args()
+    for q in a.ajuste: k, v = q.split('='); ev, _, fam = k.partition('.'); EVENTOS[ev] = [(f, g + float(v) * (fam in ('', f)), *r) for f, g, *r in EVENTOS[ev]]
     T, m, R = monta(a.bib, a.anima, a.eventos, a.planos, a.dur, a.semente, not a.sem_auto, troca=dict(t.split('=') for t in a.troca), tempo=a.tempo); grava(a.sai, T); print(json.dumps(R, ensure_ascii=False, indent=1))
     if a.pistas:
         os.makedirs(a.pistas, exist_ok=True); [grava(f'{a.pistas}/{k}.wav', x) for k, x in m.b.items()]; json.dump(R, open(f'{a.pistas}/relatorio.json', 'w'), ensure_ascii=False, indent=1); K = list(m.feito[0]) if m.feito else []

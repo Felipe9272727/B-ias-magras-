@@ -2,8 +2,8 @@
 # evento        tempo   x       intensidade  [duracao]
 cama            0       cama_mar_perto=0,cama_vento=-8   -27
 onda            3.1     0.10    0.8
-sai_da_agua     6.45    0.02    1.0
-toque_molhado   6.80    0.00    1.0
+sai_da_agua     6.45    0.02    0.6
+toque_molhado   6.80    0.00    0.7
 toque           7.75   -0.04    1.2
 solta           8.30    0.00    1.0
 toque           8.75   -0.08    1.0
