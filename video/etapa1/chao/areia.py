@@ -35,6 +35,14 @@ def _encharca(n, u):
     return u if MOLHA == 'antes' else n.faixa(u, .12, .68)
 
 
+SECA = (22.8, 26.5)          # a areia cavada seca enquanto a câmera da D2 sobe (segundos do relógio da cena): de longe a praia parece intacta
+
+
+def _agua(n, u, longe):
+    """quanto de água a areia cavada mostra: some de longe (câmera que viaja) e com o relógio (`Areia.atualiza` põe o valor do nó `seca`)"""
+    fica = n('ShaderNodeValue'); fica.node.name = 'seca'; fica.node.outputs[0].default_value = 1.; return n.vezes(fica, n.vezes(_encharca(n, u), n.faixa(longe, 0, 1, 1., ESCURECE[2], False)))
+
+
 def _de_longe(n):
     """0 de perto e em toda câmera que não viaja; 1 quando a câmera que viaja já está longe"""
     liga = n('ShaderNodeValue'); liga.node.name = 'viaja_liga'; liga.node.outputs[0].default_value = 0.; return n.vezes(liga, n.faixa(n.no('ShaderNodeCameraData').outputs['View Distance'], *DE_LONGE))
@@ -55,7 +63,7 @@ def tinta_grao(mineral):
     cima = n('ShaderNodeSeparateXYZ', n.no('ShaderNodeNewGeometry').outputs['Normal'], de='Z')
     po = n.vezes(n.faixa(cima, .25, .95, 0, PO), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
     if mineral != 'vidro': cor = n.mistura(po, cor, (.215, .206, .196))
-    longe = _de_longe(n); agua = n.vezes(_encharca(n, molhado), n.faixa(longe, 0, 1, 1., ESCURECE[2], False)); cor = n.mistura(agua, cor, n.mistura(BARRO[0], n.mistura(1., cor, ESCURECE[0], 'MULTIPLY'), BARRO[1])); cor = n.vetor('SCALE', cor); n.liga(n.faixa(longe, 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
+    longe = _de_longe(n); agua = _agua(n, molhado, longe); cor = n.mistura(agua, cor, n.mistura(BARRO[0], n.mistura(1., cor, ESCURECE[0], 'MULTIPLY'), BARRO[1])); cor = n.vetor('SCALE', cor); n.liga(n.faixa(longe, 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
     p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': n.faixa(agua, 0, 1, brilho, brilho * (1 - .8 * BARRO[0]), False)})
     if mineral != 'vidro': n.liga(n.relevo(n.soma(salpico, n.vezes(fino, .5)), .000045, .9), p.inputs['Normal'])
     if mineral == 'vidro': n.liga(n.faixa(agua, 0, 1, .72, .72 * (1 - BARRO[0]), False), p.inputs['Transmission Weight']); p.inputs['IOR'].default_value = 1.54
@@ -126,7 +134,7 @@ def tinta_areia():
     cor = n.mistura(1., cor, (1.01, 1.04, 1.055), 'MULTIPLY')                  # o mesmo tom dos grãos de verdade (prova_cor.py)
     # entre os grãos de verdade a malha é só o pó fino e escuro que enche os vãos
     perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .75, .78), 'MULTIPLY'))
-    alto = _de_longe(n); cor = n.mistura(n.vezes(_encharca(n, umido), n.faixa(alto, 0, 1, 1., ESCURECE[2], False)), cor, n.mistura(1., cor, ESCURECE[1], 'MULTIPLY')); cor = n.vetor('SCALE', cor); n.liga(n.faixa(n.vezes(alto, perto), 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
+    alto = _de_longe(n); cor = n.mistura(_agua(n, umido, alto), cor, n.mistura(1., cor, ESCURECE[1], 'MULTIPLY')); cor = n.vetor('SCALE', cor); n.liga(n.faixa(n.vezes(alto, perto), 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
     cor = n.vetor('MULTIPLY', cor, _fase(n, geo, perto))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     miudo = n.soma(n.vezes(n.ruido(pos, 62., 2., .6), .0022), n.vezes(n.ruido(pos, 170., 1., .5), .0010)); longe = n.faixa(n('ShaderNodeVectorMath', pos, de='Value', operation='LENGTH'), .55, 1.05)          # de um metro para fora não há grão de verdade: caroço de 6 a 16 mm com 1 a 2 mm de altura, que a câmera alta ainda enxerga
@@ -289,7 +297,9 @@ class Areia:
         print('MONTADO', round(time.time() - t0, 1), 's;', int(mexe.sum()), 'grãos pisáveis', flush=True); self.atualiza(cena, t)
 
     def atualiza(self, cena, t):
-        import vivo; acerta_fase(cena)
+        import vivo; acerta_fase(cena); fica = 1. - float(chao.suave(t, *SECA))
+        for m in bpy.data.materials:
+            if m.node_tree and 'seca' in m.node_tree.nodes: m.node_tree.nodes['seca'].outputs[0].default_value = fica
         if self.viva_malha:
             x, y = self.XY.T; z = self.Z0 + chao.mexida(x, y, t)
             if self.reacao: m = np.flatnonzero(self.dentro > 0); z[m] += (self.reacao.piso(x[m], y[m], t) - VAO - z[m]) * self.dentro[m]

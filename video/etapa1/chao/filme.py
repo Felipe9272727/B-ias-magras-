@@ -172,7 +172,13 @@ if __name__ == '__main__':
             for q, K in tab.items(): c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
             liso(o)
     if A.get('mascara') == 'cores': marca_mexida()
-    cena.frame_set(de); areia_ = chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
+    extra = {}
+    if A.get('cam') == 'D2':          # a câmera viaja: sem o caminho inteiro o chão acha que ela está parada, não semeia o resto e não seca a areia
+        for q in range(600, 892):
+            mira(oc, L, 'D2', q / QPS)
+            for d, k in ((oc, 'location'), (oc, 'rotation_euler'), (oc.data, 'lens'), (oc.data.dof, 'focus_distance'), (oc.data.dof, 'aperture_fstop')): (oc.data if d is oc.data.dof else d).keyframe_insert(('dof.' if d is oc.data.dof else '') + k, frame=q)
+        extra = dict(quadros=[600] + list(range(684, 892, 12)))
+    cena.frame_set(de); areia_ = chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1', **extra)
     if 'mascara' in A: (tres_cores if A['mascara'] == 'cores' else so_trouxa)(cena, areia_.provisao)
     for q in quadros:
         if L:
