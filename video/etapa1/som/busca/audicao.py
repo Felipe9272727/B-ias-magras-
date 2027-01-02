@@ -9,7 +9,7 @@ bib, anima, planos, saida = sys.argv[1:5]; F = sorted({s['familia'] for s in jso
 O = Ouvido(['a small crab walking on dry sand', 'many small legs walking on sand', 'an insect or tiny animal scuttling', 'a person walking on sand', 'a person walking on gravel', 'a person walking on dry leaves', 'footsteps on wood', 'typing on a keyboard', 'tapping on a table', 'mouse clicks', 'rain drops', 'fire crackling', 'a horse trotting', 'vinyl record crackle', 'eating chips', 'rustling paper', 'writing with a pencil', 'a clock ticking', 'stones hitting each other', 'popcorn popping'])
 M.EVENTOS['solta'] = []
 for f in F:
-    for c, alvo in (('com', -30.), ('sem', -90.)):
+    for c, alvo in (('com', -34.), ('sem', -90.)):
         t, m, r = M.monta(bib, anima, None, planos, 7.4, 7, False, alvo, {'pata_areia': f})
         x = t.mean(1)
         if c == 'com': grava(f'{saida}/{f}.wav', t); k = r

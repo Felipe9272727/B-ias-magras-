@@ -6,17 +6,19 @@ FASE = {'E1': .77, 'E2': .055, 'E3': .465, 'E4': .81, 'D1': .135, 'D2': .59, 'D3
 Y = {'1': -.034, '2': -.012, '3': .012, '4': .034}; AB = {'1': .088, '2': .118, '3': .122, '4': .094}
 PARA, X0, X1 = 7., .46, .075
 
+def onda(t, per, amp): return sum(a * np.sin(2 * np.pi * t / p + rng.uniform(0, 6.28)) for p, a in zip(per, amp))
 t = np.linspace(0, DUR, int(DUR * 1000) + 1)                                                                # relogio fino, 1 ms
-v = np.clip(1 + .45 * np.sin(2 * np.pi * t / 1.15) + .2 * np.sin(2 * np.pi * t / .47 + 1), .15, None) * np.clip(t / .3, 0, 1) * np.clip((PARA - t) / .08, 0, 1)
+v = np.clip(1 + onda(t, (.83, 1.9, 3.1), (.28, .3, .25)), .3, None) * np.clip(t / .3, 0, 1) * np.clip((PARA - t) / .08, 0, 1)      # arrancos sem compasso fixo
 x = X0 + (X1 - X0) * np.cumsum(v) / v.sum(); fi = (X0 - x) / (.8 * L)                                       # fi = ciclos andados
 ponta = np.zeros((N, 8, 3)); apoio = np.zeros((N, 8), bool)
 for i, (n, f) in enumerate(FASE.items()):
-    lado = 1 if n[0] == 'E' else -1; dx, y, du = lado * AB[n[1]], Y[n[1]], .72 + rng.uniform(-.04, .04); ph = fi + f + rng.uniform(-.05, .05); m = np.floor(ph); u = ph - m
-    casa = lambda c: X0 - .8 * L * (c - (f)) + dx - du * .8 * L / 2                                          # onde a pata planta no ciclo c
+    lado = 1 if n[0] == 'E' else -1; dx, y, du = lado * AB[n[1]], Y[n[1]], .72 + rng.uniform(-.04, .04); ph = np.maximum.accumulate(fi + f + onda(t, (1.3, 2.7, 4.3), (.03, .05, .05))); m = np.floor(ph); u = ph - m      # a pata adianta e atrasa sozinha
+    casa = lambda c: X0 - .8 * L * (c - f) + dx - du * .8 * L / 2                                            # onde a pata planta no ciclo c
     px = np.where(u < du, casa(m), casa(m) + (casa(m + 1) - casa(m)) * np.clip((u - du) / (1 - du), 0, 1)); pz = np.where(u < du, 0, .014 * np.sin(np.pi * np.clip((u - du) / (1 - du), 0, 1))); no = u < du
     k = int(PARA * 1000)
     if not no[k]:                                                                                            # parou com a pata no ar: ela desce sozinha, cada uma no seu tempo
         d = int(rng.uniform(.08, .26) * 1000); r = np.clip((np.arange(len(t)) - k) / d, 0, 1); a = np.arange(len(t)) >= k; pz = np.where(a, pz[k] * (1 - r ** 1.6), pz); px = np.where(a, px[k], px); no = np.where(a, r >= 1, no)
+    else: a = np.arange(len(t)) >= k; pz = np.where(a, 0, pz); px = np.where(a, px[k], px); no = no | a
     if n in ('D1', 'D2'):                                                                                    # 15 a 18,2 s: duas patas puxam areia; a ultima assenta
         for a, b in ([(15.15, 15.75), (16.75, 17.3), (17.85, 18.2)] if n == 'D1' else [(15.95, 16.5)]):
             A, B = int(a * 1000), int(b * 1000); r = np.linspace(0, 1, B - A); pz[A:B] = .016 * np.sin(np.pi * r) ** .7; px[A:B] += .03 * np.sin(np.pi * r); no[A:B] = False
@@ -27,4 +29,4 @@ M[:, 0, 0, 3] = bx; M[:, 0, 2, 3] = .035 + quique; baixa = rampa(10.4, 12.) * (1
 M[:, 1, :3, 3] = M[:, 2, :3, 3] = mao; an = np.radians(24 * rampa(12.25, 12.6) * (1 - rampa(13.9, 14.1))); M[:, 2, 0, 0] = M[:, 2, 2, 2] = np.cos(an); M[:, 2, 0, 2] = np.sin(an); M[:, 2, 2, 0] = -np.sin(an)
 M[:, 3, :3, 3] = np.where((T < 12)[:, None], mao, mao[int(12 * Q)])
 np.savez_compressed(sys.argv[1], qps=Q, pecas=np.array(pecas), mundo=M.astype(np.float32), ponta=ponta.astype(np.float32), apoio=apoio)
-print('quadros', N, 'pousos', int((apoio[1:] & ~apoio[:-1]).sum()), 'no chao em media', round(float(apoio[30:200].sum(1).mean()), 2), 'x final', round(float(bx[-1]), 3))
+s = np.sort(np.nonzero(apoio[1:] & ~apoio[:-1])[0]) / Q; s = s[s < 7.4]; print('quadros', N, 'pousos', len(s), 'por segundo', round(len(s) / 7, 1), 'maior silencio', round(float(np.diff(s).max()), 2), 's; no chao em media', round(float(apoio[30:200].sum(1).mean()), 2), 'x final', round(float(bx[-1]), 3))

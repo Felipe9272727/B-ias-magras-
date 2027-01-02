@@ -1,12 +1,13 @@
-# monta_som.py: trilha de uma cena a partir do movimento gravado (.npz do contrato) e de uma lista de eventos. So precisa de numpy.
+# monta_som.py: trilha de uma cena a partir do movimento gravado (.npz do contrato) e, se quiser, de uma lista de eventos. So precisa de numpy.
 #
-#   python3 monta_som.py --bib PASTA --anima cena.npz --eventos eventos.txt --planos planos.json --sai trilha.wav [--dur 20] [--semente 7] [--pistas PASTA]
+#   python3 monta_som.py --bib PASTA --anima cena.npz --planos planos.json --sai trilha.wav [--eventos eventos.txt] [--dur 20] [--semente 7] [--pistas PASTA]
 #
-# cena.npz      chaves do contrato: qps, pecas, mundo, ponta (quadros x 8 x 3), apoio (quadros x 8). Cada vez que `apoio` passa de falso
-#               para verdadeiro nasce um toque, no lugar de `ponta`. Opcional: `piso` (quadros x 8): 0 areia seca, 1 pedra.
+# cena.npz      do contrato: qps, pecas, mundo, ponta (quadros x 8 x 3), apoio (quadros x 8). Cada vez que `apoio` passa de falso para verdadeiro
+#               nasce um toque, no lugar de `ponta`. Se o arquivo trouxer o que o bloco ANDAR grava a mais, usa tambem: `pisadas` (hora exata de cada
+#               passo), `carga` (peso em cada pata) e `info` (eventos deposita, puxa, assenta). Opcional: `piso` (quadros x 8): 0 areia seca, 1 pedra.
 # eventos.txt   uma linha por evento:  evento tempo x intensidade [duracao]      tempo em segundos, x em metros no mundo, intensidade 1 = normal
 # planos.json   cameras da cena: [{"ini": 0, "fim": 4, "pos": [x,y,z], "alvo": [x,y,z], "campo": graus na horizontal, "pos_fim": .., "alvo_fim": ..}]
-#               (se o .npz tiver a peca `camera` e a chave `campo`, valem eles)
+#               Aceita tambem o modulo de cameras do bloco LUZ (--planos ../luz/cameras_a.py). Se o .npz tiver a peca `camera` e a chave `campo`, valem eles
 # --troca a=b   usa a familia b no lugar da a (ex.: --troca pata_areia=pata_molhada)
 # --pistas      grava tambem as tres pistas separadas (patas, eventos, cama) e a lista de toques, para a mixagem final
 import argparse, json, os, wave
@@ -24,7 +25,7 @@ ABRE = .55             # quanto o som acompanha a posicao na tela (0 = centro, 1
 
 # evento -> camadas: familia, ganho dB, atraso s, semitons (min, max)
 EVENTOS = {
-    'toque':         [('pata_areia', 0, 0, (-1, 1))],
+    'toque':         [('pata_areia', 0, 0, (-1, 1)), ('pata_peso', -8, 0, (-2, 2))],
     'toque_pedra':   [('pata_pedra', -4, 0, (-1, 1))],
     'solta':         [('pata_raspa', -11, 0, (0, 3))],
     'pousa_trouxa':  [('alga_seca', 1, 0, (-2, 0)), ('areia_baque', -2, .012, (-1, 1)), ('pata_raspa', -7, .05, (-2, 0))],
@@ -112,16 +113,22 @@ class Biblioteca:
 
 class Camera:
     def __init__(s, planos=None, npz=None):
-        s.pl = planos; s.n = None
+        s.n = s.mod = s.pl = None
         if npz is not None and 'camera' in list(npz['pecas']): s.n = (npz['mundo'][:, list(npz['pecas']).index('camera')].astype(float), np.broadcast_to(np.asarray(npz['campo'], float), (len(npz['mundo']),)) if 'campo' in npz else np.full(len(npz['mundo']), 30.), float(npz['qps']))
+        elif isinstance(planos, str) and planos.endswith('.py'):
+            import importlib.util as iu
+            e = iu.spec_from_file_location('cameras_da_cena', planos); s.mod = iu.module_from_spec(e); e.loader.exec_module(s.mod); q = float(npz['qps']); c = npz['mundo'][:, list(npz['pecas']).index('corpo'), :3, 3].astype(float); k = int(.25 * q) | 1
+            c = np.stack([np.convolve(np.pad(v, k // 2, 'edge'), np.ones(k) / k, 'valid') for v in c.T], 1); s.corpo = lambda t: tuple(c[min(len(c) - 1, max(0, int(round(t * q))))])
+        else: s.pl = json.load(open(planos)) if isinstance(planos, str) else planos or [dict(ini=0, fim=1e9, pos=[0, -.6, .05], alvo=[0, 0, .03], campo=35)]
+    def onde(s, t):
+        "no instante t: lugar da camera, para onde olha, lado direito da imagem, campo na horizontal"
+        if s.n: M = s.n[0][min(len(s.n[0]) - 1, int(t * s.n[2]))]; return M[:3, 3], -M[:3, 2], M[:3, 0], s.n[1][min(len(s.n[1]) - 1, int(t * s.n[2]))]
+        if s.mod: c = s.mod.camera(next((n for n, a, b in s.mod.PLANOS if a <= t < b), s.mod.PLANOS[-1][0]), t, s.corpo); p, v, a = np.array(c['pos']), np.array(c['alvo']), 2 * np.degrees(np.arctan(24.89 / 2 / c['mm']))
+        else: q = next((q for q in s.pl if q['ini'] <= t < q['fim']), s.pl[-1]); u = np.clip((t - q['ini']) / max(1e-6, q['fim'] - q['ini']), 0, 1); u = u * u * (3 - 2 * u); p, v = (np.asarray(q[k], float) * (1 - u) + np.asarray(q.get(k + '_fim', q[k]), float) * u for k in ('pos', 'alvo')); a = q['campo']
+        f = (v - p) / np.linalg.norm(v - p); r = np.cross(f, (0, 0, 1)); return p, f, r / np.linalg.norm(r), a
     def ve(s, P, t):
         "ponto do mundo no instante t -> posicao na tela (-1 esquerda, 1 direita, fora passa disso) e distancia em metros"
-        P = np.asarray(P, float)
-        if s.n: k = min(len(s.n[0]) - 1, int(t * s.n[2])); M = s.n[0][k]; c, r, f, a = M[:3, 3], M[:3, 0], -M[:3, 2], s.n[1][k]
-        else:
-            p = next((q for q in s.pl if q['ini'] <= t < q['fim']), s.pl[-1]); u = np.clip((t - p['ini']) / max(1e-6, p['fim'] - p['ini']), 0, 1); u = u * u * (3 - 2 * u); v = lambda k: np.asarray(p[k], float) * (1 - u) + np.asarray(p.get(k + '_fim', p[k]), float) * u
-            c, f, a = v('pos'), v('alvo') - v('pos'), p['campo']; f /= np.linalg.norm(f); r = np.cross(f, (0, 0, 1)); r /= np.linalg.norm(r)
-        d = P - c; z = max(1e-3, d @ f); return float((d @ r) / z / np.tan(np.radians(a) / 2)), float(np.linalg.norm(d))
+        c, f, r, a = s.onde(t); d = np.asarray(P, float) - c; return float((d @ r) / max(1e-3, d @ f) / np.tan(np.radians(a) / 2)), float(np.linalg.norm(d))
 
 
 class Mesa:
@@ -145,15 +152,33 @@ def estica(x, dur, rng):
 
 
 def pousos(A):
-    "toques e saidas tirados do .npz: instante (com fracao de quadro), ponto, velocidade de chegada, quantas patas seguram o corpo"
-    q = float(A['qps']); ap = A['apoio'].astype(bool); pt = A['ponta'].astype(float); R, S = [], []
-    for i in range(ap.shape[1]):
-        for k in range(1, len(ap)):
-            if ap[k, i] and not ap[k - 1, i]:
-                v = (pt[k - 1, i, 2] - pt[max(0, k - 2), i, 2]) * q; f = (pt[k - 1, i, 2] - pt[k, i, 2]) / max(1e-4, -v) * q if v < -1e-3 else .5
-                R.append(((k - 1 + float(np.clip(f, 0, 1))) / q, i, pt[k, i], max(.005, abs(v)) + .25 * np.linalg.norm(pt[k - 1, i, :2] - pt[max(0, k - 2), i, :2]) * q, int(ap[k].sum()), int(A['piso'][k, i]) if 'piso' in A else 0))
-            if ap[k - 1, i] and not ap[k, i]: S.append(((k - .5) / q, i, pt[k - 1, i]))
+    "toques (instante, pata, ponto, velocidade de chegada, peso em dB, piso) e saidas (instante, pata, ponto)"
+    q = float(A['qps']); ap = A['apoio'].astype(bool); pt = A['ponta'].astype(float); N = len(ap); R, S = [], []; carga = A.get('carga'); K = []
+    if 'pisadas' in A: K = [(int(p), float(t), float(u), np.array([x, y, z], float)) for p, t, u, x, y, z in A['pisadas']]
+    else:
+        for i in range(ap.shape[1]):
+            for k in range(1, N):
+                if ap[k, i] and not ap[k - 1, i]:
+                    v = (pt[k - 1, i, 2] - pt[max(0, k - 2), i, 2]) * q; f = (pt[k - 1, i, 2] - pt[k, i, 2]) / max(1e-4, -v) * q if v < -1e-3 else .5      # encosta entre dois quadros
+                    e = k + int(np.argmin(ap[k:, i])) if not ap[k:, i].all() else 10 ** 6; K.append((i, (k - 1 + float(np.clip(f, 0, 1))) / q, (e - .5) / q, pt[k, i]))
+            if ap[0, i] and not ap[:, i].all(): K.append((i, -1., (int(np.argmin(ap[:, i])) - .5) / q, pt[0, i]))
+    for i, t, u, P in K:
+        k = min(N - 1, int(np.ceil(t * q)))
+        if 0 < t < (N - 1) / q:
+            a = pt[max(0, k - 2):max(1, k), i]; v = abs(a[-1, 2] - a[0, 2]) * q / max(1, len(a) - 1) + .25 * np.linalg.norm(a[-1, :2] - a[0, :2]) * q / max(1, len(a) - 1); m = slice(k, min(N, k + max(2, int(.12 * q))))
+            peso = 20 * np.log10(np.clip(float(carga[m, i].max()) / .18, .3, 2.5)) * .5 if carga is not None else 3 * np.log2(5 / max(2, int(ap[k].sum()))); R.append((t, i, P, max(.005, v), float(np.clip(peso, -3, 4)), int(A['piso'][k, i]) if 'piso' in A else 0))
+        if 0 < u < (N - 1) / q: S.append((u, i, P))
     return sorted(R, key=lambda r: r[0]), sorted(S, key=lambda r: r[0])
+
+
+def eventos_npz(A):
+    "eventos que o bloco ANDAR ja grava com hora: largar a carga, puxar areia, bater em cima"
+    R = []
+    for e in json.loads(str(A['info'])).get('eventos', []) if 'info' in A else []:
+        if e['o'] == 'deposita': R += [('pousa_trouxa', e['encosta'], e['x'], 1., None), ('pinca_abre', e['solta'], e['x'] + .01, .9, None)]
+        if e['o'] == 'puxa': x = (e['de'][0] + e['para'][0]) / 2; d = e['ate'] - e['t']; R += [('areia_puxa', e['t'], x, 1., d + .08), ('areia_escorre', e['t'] + .55 * d, e['para'][0], .7, .5 * d + .55)]
+        if e['o'] == 'assenta': R.append(('assenta', e['t'], e['x'], 1., None))
+    return R
 
 
 def automaticos(A):
@@ -193,17 +218,18 @@ def cama(bib, n, rng):
 
 def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7, auto=True, alvo_cama=ALVO_CAMA, troca=None):
     rng = np.random.default_rng(semente); bib = Biblioteca(bib_pasta, rng, troca); A = np.load(anima, allow_pickle=False) if anima else None; A = {k: A[k] for k in A.files} if A is not None else None
-    dur = dur or (len(A['apoio']) / float(A['qps'])); n = int(round(dur * SR)); cam = Camera(json.load(open(planos)) if planos else [dict(ini=0, fim=1e9, pos=[0, -.6, .05], alvo=[0, 0, .03], campo=35)], A); m = Mesa(n, bib, cam, rng); tq = []
-    if A is not None:
-        tq, sai = pousos(A); vm = np.median([r[3] for r in tq]) if tq else 1
-        for t, i, P, v, ns, piso in tq:
-            s, g = VOZ[PATAS[i][1]]; m.toca('patas', 'toque_pedra' if piso == 1 else 'toque', t, P, float(np.clip((v / vm) ** .7, .4, 1.9)), semi=s, db_mais=GANHO_PATA + g + float(np.clip(3 * np.log2(5 / max(2, ns)), -2, 3)), quem=PATAS[i])
-        for t, i, P in sai: m.toca('patas', 'solta', t, P, 1., semi=VOZ[PATAS[i][1]][0], db_mais=GANHO_PATA, quem=PATAS[i])
-        if auto:
-            for e, t, P, f in automaticos(A): m.toca('eventos', e, t, P, f, quem='auto')
+    dur = dur or (len(A['apoio']) / float(A['qps'])); n = int(round(dur * SR)); cam = Camera(planos, A); m = Mesa(n, bib, cam, rng); tq = []
+    L = eventos_npz(A) if A is not None and auto else []
     for l in open(eventos) if eventos else ():
         p = l.split('#')[0].split()
-        if p: m.toca('eventos', p[0], float(p[1]), (float(p[2]), 0, .01), float(p[3]), dur=float(p[4]) if len(p) > 4 else None, quem='lista')
+        if p: L.append((p[0], float(p[1]), float(p[2]), float(p[3]), float(p[4]) if len(p) > 4 else None))
+    if A is not None:
+        tq, sai = ([r for r in l if r[0] < dur - .03] for l in pousos(A)); vm = np.median([r[3] for r in tq]) if tq else 1
+        for t, i, P, v, peso, piso in tq: st, g = VOZ[PATAS[i][1]]; m.toca('patas', 'toque_pedra' if piso == 1 else 'toque', t, P, float(np.clip((v / vm) ** .7, .4, 1.9)), semi=st, db_mais=GANHO_PATA + g + peso, quem=PATAS[i])
+        for t, i, P in sai: m.toca('patas', 'solta', t, P, 1., semi=VOZ[PATAS[i][1]][0], db_mais=GANHO_PATA, quem=PATAS[i])
+        for e, t, P, f in automaticos(A) if auto else ():
+            if not (e == 'pinca_mexe' and any(u[0].startswith('pinca') and abs(u[1] - t) < .3 for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'pousa_trouxa' and t > u[1] - .12 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
+    for e, t, x, f, d in L: m.toca('eventos', e, t, (x, 0, .01), f, dur=d, quem='lista')
     c = cama(bib, n, rng); m.b['cama'] = c * lin(alvo_cama - lufs(c)) if np.abs(c).max() > 0 else c
     k = int(.03 * SR); r = np.ones(n); r[:k] = np.linspace(0, 1, k); r[-k:] = np.linspace(1, 0, k)
     for p in m.b: m.b[p] *= r[:, None]

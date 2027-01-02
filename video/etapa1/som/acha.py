@@ -31,3 +31,18 @@ def escolhe(x, n, o):
     F = np.column_stack([np.log2(C[:, 3]) * 1.5, np.log2(C[:, 2] + 3), C[:, 9:] / 7, C[:, 0] / 14]); q = C[:, 5] + C[:, 7] * .5; S = [int(q.argmax())]; d = np.linalg.norm(F - F[S[0]], axis=1)
     while len(S) < min(n, len(C)): w = d + np.minimum(q, np.percentile(q, 70)) / 40; w[S] = -1; S.append(int(w.argmax())); d = np.minimum(d, np.linalg.norm(F - F[S[-1]], axis=1))
     return sorted(round(float(C[i, 6]), 3) for i in S), len(R), len(C)
+
+def trechos(x, dmin=.06, dmax=3., junta=.05, acima=12, fc=150):
+    "pedacos de som separados por silencio: [inicio, fim, pico dB, acima do fundo dB, centro Hz, ms ate o pico]"
+    h = alto(x, fc); E = db(np.convolve(rms(h, 240), np.ones(3) / 3, 'same')); chao = np.percentile(E, 10); on = E > chao + acima; R = []; i = 0; g = int(junta / .005)
+    while i < len(E):
+        if not on[i]: i += 1; continue
+        j = i
+        while True:
+            z = np.nonzero(on[j + 1:j + 1 + g])[0]
+            if not len(z): break
+            j += 1 + int(z[-1])
+        d = (j + 1 - i) * .005
+        if dmin <= d <= dmax: w = h[i * 240:(j + 1) * 240]; P = np.abs(np.fft.rfft(w, max(4096, len(w)))) ** 2; f = np.fft.rfftfreq(max(4096, len(w)), 1 / SR); R.append([round(i * .005, 3), round((j + 1) * .005, 3), round(float(E[i:j + 1].max()), 1), round(float(E[i:j + 1].max() - chao)), int((P * f).sum() / P.sum()), int(E[i:j + 1].argmax() * 5)])
+        i = j + 1
+    return R, round(float(chao), 1)

@@ -29,6 +29,6 @@ e = np.array(e) * 1000; diz(R['toques'] == 32 and np.abs(e).max() < 1.5, f'{R["t
 L = []
 for t0, i in certo: a = int((t0 - .005) * SR); v = (P[a:a + 960] ** 2).sum(0); L.append((pt[0, i, 0], 10 * np.log10((v[1] + 1e-12) / (v[0] + 1e-12))))
 L = np.array(L); diz(np.corrcoef(L.T)[0, 1] > .95 and L[L[:, 0] > .1, 1].min() > 0 > L[L[:, 0] < -.1, 1].max(), f'lado: ponto a direita soa a direita (direita - esquerda vai de {L[:, 1].min():.1f} a {L[:, 1].max():.1f} dB)')
-d = [f for f in m.feito if f['evento'] == 'toque']; rep = [a['arquivo'] == b['arquivo'] for a, b in zip(d, d[1:])]; diz(not any(rep), f'nenhuma gravacao repetida em seguida ({len(d)} toques)')
+d = [f for f in m.feito if f['evento'] == 'toque' and f['arquivo'].startswith('pata_areia')]; rep = [a['arquivo'] == b['arquivo'] for a, b in zip(d, d[1:])]; diz(not any(rep), f'nenhuma gravacao repetida em seguida ({len(d)} toques)')
 T2, _, _ = M.monta(B, f'{W}/falsa.npz', None, f'{W}/falsa.json'); diz(np.array_equal(T, T2), 'mesma semente, mesma trilha'); cam = M.Camera([dict(ini=0, fim=9, pos=[0, -.9, .03], alvo=[0, 0, .03], campo=40)]); diz(cam.ve((.9 * np.tan(np.radians(20)), 0, .03), 1)[0] > .99, 'borda da imagem = posicao 1')
 sys.exit(ruim > 0)
