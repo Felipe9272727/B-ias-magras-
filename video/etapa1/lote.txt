@@ -1,4 +1,1 @@
-m_junco-001 praia/abertura.sh m_junco 1/1 1-42 amostras=16
-m_junco-043 praia/abertura.sh m_junco 1/1 43-84 amostras=16
-m_junco-085 praia/abertura.sh m_junco 1/1 85-126 amostras=16
-m_junco-127 praia/abertura.sh m_junco 1/1 127-168 amostras=16
+sol praia/abertura.sh m_sol_nasce 1/1 2,90,175 amostras=16
