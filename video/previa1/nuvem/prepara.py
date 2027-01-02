@@ -139,7 +139,7 @@ if usa and ped.get('profundidade', True):
             for f in sorted(os.listdir('prof_cache')): z.write(f'prof_cache/{f}', f)
         r = roda(['gh', 'release', 'upload', CASA, 'prof_v1.zip', '-R', REPO, '--clobber']); diz('guardei o cache de profundidade', r.stderr.strip()[:100])
     prof = {a: {**cache[h]} for a, h in prof.items() if h in cache and (shutil.copy(f'prof_cache/{h}.png', f'{S}/prof/{os.path.splitext(a)[0]}.png') or True)}
-L['prof'] = prof; L['avisos'] += avisos + [f'falta {p}: {a}' for p, a in faltam]; json.dump(L, open(f'{S}/linha.json', 'w'), ensure_ascii=False)
+L['ganho'] = ped.get('ganho'); L['prof'] = prof; L['avisos'] += avisos + [f'falta {p}: {a}' for p, a in faltam]; json.dump(L, open(f'{S}/linha.json', 'w'), ensure_ascii=False)
 json.dump({'faltam': faltam, 'avisos': L['avisos'], 'dur': L['dur'], 'total': L['total'], 'falado': L['falado']}, open(f'{S}/relatorio.json', 'w'), ensure_ascii=False, indent=1)
 
 # divide em pedaços: no máximo 8 máquinas, e nenhuma com menos de ~20 s de filme

@@ -128,9 +128,10 @@ def limita(x):
         for a in range(0, len(red), SR * 60): i = np.arange(a, min(len(red), a + SR * 60)); red[a:a + SR * 60] = np.minimum(red[a:a + SR * 60], np.interp(i, np.arange(n) * b + b / 2, m))
     return np.clip(x * red[:, None], -teto, teto).astype(np.float32), red
 mix = tudo; g = -14.0 - lufs(mix)
+if L.get('ganho') is not None: g = float(L['ganho'])                      # trecho solto: usa o ganho medido no filme inteiro, para soar igual ao que vai soar nele
 for volta in range(4):
     tudo, lento = limita((mix * db(g)).astype(np.float32)); m = lufs(tudo); diz(f'volta {volta + 1}: {m:.2f} LUFS')
-    if abs(m + 14) < .12: break
+    if abs(m + 14) < .12 or L.get('ganho') is not None: break
     g += -14.0 - m
 fim = int(.35 * SR); tudo[-fim:] *= rampa(fim)[::-1, None].astype(np.float32)
 def dtp(x): return float(20 * np.log10(max(np.abs(sg.resample_poly(x[a:a + SR * 20], 4, 1, axis=0)).max() for a in range(0, len(x), SR * 20)) + 1e-9))
