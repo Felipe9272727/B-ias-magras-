@@ -523,9 +523,13 @@ class Andar:
 
     def alcanca(s, p, F, t):
         """o ponto mais perto de F em que a pata p chega, com o casco onde está em t"""
-        c = s.centro(t)[0]
-        r = max(np.linalg.norm(F - c), 1e-6)
-        return c + (F - c) * np.clip(r, PERTO[int(p[1])], LONGE[p]) / r
+        c, g = s.centro(t)
+        v, lado = F - c, LADO[p[0]] * np.array([np.cos(g), np.sin(g)])
+        r = max(np.linalg.norm(v), 1e-6)
+        v = v * np.clip(r, PERTO[int(p[1])], LONGE[p]) / r
+        if p[1] == '3':                                                     # a pata 3 não entra por baixo do casco: pelo menos 54 mm para fora
+            v = v + lado * max(0, .054 - v @ lado)
+        return c + v
 
     def firme(s, F, viz, t):
         """procura em volta do ponto pedido um lugar que segure: foge de rampa íngreme, de quina e de pé vizinho"""
@@ -990,14 +994,24 @@ def braco(A, lado, k, F, solo):
         th, _, custo = acha(th, np.zeros(D), 0, .3, 40)
         if melhor is None or custo < melhor[0]:
             melhor = (custo, th)
-    conforto, th = melhor[1], melhor[1]
+    conforto = melhor[1]
     S, er, fura, torto, quem = np.empty((len(k), D)), np.empty(len(k)), np.empty(len(k)), np.empty((len(k), 2)), np.zeros(len(k), int)
-    for n in range(len(k)):
-        ref = th + .03 * (conforto - th)
-        th, (er[n], fura[n], quem[n]), _ = acha(th, ref, n, 4., 12)
-        S[n] = th
-        R = fk(th)[0]
-        torto[n] = [np.degrees(np.arccos(np.clip(a @ b, -1, 1))) for a, b in ((R @ u0, qu[n]), (R @ w0, qw[n]))]
+    idas = []
+    for ordem in (range(len(k)), range(len(k) - 1, -1, -1)):               # da frente para trás e de trás para a frente: o braço preso atrás de uma pata de um jeito costuma estar livre do outro
+        th, V, ruim = conforto if not idas else idas[0][0][-1], np.empty((len(k), D)), np.empty(len(k))
+        for n in ordem:
+            th, (l_, f_, _), _ = acha(th, th + .03 * (conforto - th), n, 4., 12)
+            V[n], ruim[n] = th, 100 * l_ + 500 * f_
+        idas.append((V, ruim))
+    tranco = lambda a, b: (max(0., np.degrees(np.linalg.norm(a - b)) - 8) / 4) ** 2
+    custo, veio = np.array([idas[0][1][0], idas[1][1][0]]), np.zeros((len(k), 2), int)
+    for n in range(1, len(k)):                                              # fica com o caminho de menos tranco e menos erro entre os dois
+        c = np.array([[custo[a] + tranco(idas[a][0][n - 1], idas[b][0][n]) for a in (0, 1)] for b in (0, 1)])
+        veio[n] = c.argmin(1)
+        custo = c.min(1) + [idas[0][1][n], idas[1][1][n]]
+    b = int(custo.argmin())
+    for n in range(len(k) - 1, -1, -1):
+        S[n], b = idas[b][0][n], veio[n, b]
     liso = gauss(S, .055 * DT / (A.t[k[1]] - A.t[k[0]]))
     for n in range(len(k)):
         S[n], (er[n], fura[n], quem[n]), _ = acha(liso[n], liso[n], n, 45., 14)

@@ -169,6 +169,8 @@ def pes(s, c):
         i, ap = PATAS.index(p), s.ap[p]
         bom = [(l['pisa'] or de - .30, l['sai'] or ate) for l in L if l['pata'] == p]
         bom = [(a, min(b, ate)) for a, b in bom if b >= de and a < ate - .02]
+        for sai, pisa in c.get('mais', {}).get(p, []):                          # passo que é escolha nossa, posto entre os filmados
+            bom = [x for a, b in bom for x in (((a, sai), (pisa, b)) if a < sai and b > pisa else ((a, b),))]
         novo = []
         for a, b in bom:
             fim = b >= ate - .02

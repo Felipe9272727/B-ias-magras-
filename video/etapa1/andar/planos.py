@@ -39,7 +39,8 @@ PLANOS = {
 FATOR = 1.                                                                      # um só para a cena inteira
 # a freada do vídeo: o segundo u cai na hora t da cena. casco = pedaço do desenho de velocidade; patas = pedaço de cada uma com confiança alta na tabela
 FILME = dict(trecho='freada1', u=139.28, t=6.37, casco=(138.28, 139.24), manso=.72,
-             patas=dict(E1=(138.24, 139.24), E2=(138.10, 139.24), E3=(138.28, 139.24), E4=(138.00, 139.30), D1=(137.96, 139.24)))
+             patas=dict(E1=(138.24, 139.24), E2=(138.10, 139.24), E3=(138.28, 139.24), E4=(138.00, 139.30), D1=(137.96, 139.30)),
+             mais=dict(D1=[(139.09, 139.26)]))      # a D1 filmada sai em 139,28, de confiança baixa; aqui sai 0,2 s antes, para pisar antes do congelamento
 ONDA = .88                                                                      # escala das arrancadas do andar
 AJEITA_E2 = ('freada1', 'E2', 139.32)                                          # depois de parado: a duração é a deste voo do vídeo
 FREADA = None                                                                   # bicho inteiro filmado (casco também): dict(capt=..., de=.3, ate=1.5, t=5.2, vem=.07)

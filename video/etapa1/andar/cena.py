@@ -112,7 +112,7 @@ def g_prepara(A, t, **k):
     passo(A, a + .90, 'D1', casa('D1', mais=(.008, .003)), .20, .012)                       # devagar e para a frente, no vídeo: D1 e D3 quase juntas, a D2 uns 0,3 s depois
     passo(A, a + .95, 'D3', casa('D3'), .17, .011)
     passo(A, a + 1.22, 'D2', casa('D2', mais=(0., .007)), .22, .011)
-    passo(A, a + 1.45, 'E4', casa('E4'), .13, .010)
+    passo(A, a + 1.45, 'E4', casa('E4', mais=(-.006, -.003)), .13, .010)
     c.vai(a + 1.14, .42, g + [d[0], d[1] - .0035, -.0030, 0, -5.4, 0])                     # senta mais baixo, de cara para a cova
     A.rosto.mira['E'].vai(a - .48, .07, (10., 2.))                                          # no congelamento o corpo trava; um olho confere
     A.rosto.mira['D'].vai(a - .33, .08, (9., 3.))

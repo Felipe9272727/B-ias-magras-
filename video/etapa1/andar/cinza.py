@@ -257,9 +257,10 @@ me.update(calc_edges=True)
 me.materials.append(areia())
 c.collection.objects.link(bpy.data.objects.new('chao', me))
 vivo = None
-if inf['chao'] == 'A' and os.path.exists(os.path.join(AQUI, 'mapa_areia.npz')):
+areia_viva = os.path.join(chao_dir, 'reacao_altura.npz')                        # a areia que o CHÃO simulou com o mesmo gesto
+if inf['chao'] == 'A' and os.path.exists(areia_viva):
     import puxa
-    chao.usa_mapa(np.load(os.path.join(AQUI, 'mapa_areia.npz')))
+    chao.usa_mapa(np.load(areia_viva))
     me.update()
     Vz = np.stack([X, Y, Zc], -1).astype(np.float32).reshape(-1, 3)
     x0_, y0_, _, x1_, y1_, _ = chao._mapa['caixa']

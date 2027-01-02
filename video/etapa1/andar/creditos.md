@@ -12,4 +12,4 @@ Do primeiro também vêm os tempos dos passos e o desenho da velocidade da fread
 | CloseCrab-1.mpg (GhostCrab, fantasma comendo) | Mark Scott | CC BY 3.0 US | https://archive.org/download/GhostCrab/CloseCrab-1.mpg |
 
 `formas.npz` é um punhado de pontos tirado das peças do bloco CORPO: os créditos do corpo escaneado estão em `video/etapa1/corpo`.
-`mapa_areia.npz` é o mapa de altura de `chao_reacao_g4.npz`, do bloco CHÃO.
+A areia que se mexe na prova é `chao/reacao_altura.npz`, do bloco CHÃO.
