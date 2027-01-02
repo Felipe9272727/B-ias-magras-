@@ -1,2 +1,3 @@
 # nome script argumentos
-busca som/busca/busca.sh 60
+candidatos som/busca/escolhe.sh candidatos.txt som_candidatos_v1
+real som/busca/real.sh

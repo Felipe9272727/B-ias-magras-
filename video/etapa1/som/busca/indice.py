@@ -49,14 +49,17 @@ def um(f):
                 fora.append('\t'.join([str(r['freesound_id']), LIC[r['license']], nome[5:-8], str(g), str(i), l(r['username']), l(r['title'])[:120], ','.join(r['tags'] or [])[:200], l(r['description'])[:400]]))
     return fora
 
-arq = []; u = f'https://huggingface.co/api/datasets/{DS}/tree/main/data?limit=1000'
-while u:
-    r = requests.get(u, timeout=60); r.raise_for_status(); arq += [(x['path'], x['size']) for x in r.json()]; u = r.links.get('next', {}).get('url')
-print(len(arq), 'arquivos', flush=True); t0 = time.time(); falha = []; n = 0
-with gzip.open(sys.argv[1], 'wt') as s, cf.ThreadPoolExecutor(40) as ex:
-    fu = {ex.submit(um, a): a for a in arq}
-    for k, x in enumerate(cf.as_completed(fu)):
-        try: L = x.result(); s.write('\n'.join(L) + '\n'); n += len(L)
-        except Exception as e: falha.append((fu[x][0], repr(e)[:120]))
-        if k % 200 == 0: print(k, n, int(time.time() - t0), 's', flush=True)
-print('total', n, 'falhas', len(falha), falha[:5])
+def tudo():
+    arq = []; u = f'https://huggingface.co/api/datasets/{DS}/tree/main/data?limit=1000'
+    while u:
+        r = requests.get(u, timeout=60); r.raise_for_status(); arq += [(x['path'], x['size']) for x in r.json()]; u = r.links.get('next', {}).get('url')
+    print(len(arq), 'arquivos', flush=True); t0 = time.time(); falha = []; n = 0
+    with gzip.open(sys.argv[1], 'wt') as s, cf.ThreadPoolExecutor(40) as ex:
+        fu = {ex.submit(um, a): a for a in arq}
+        for k, x in enumerate(cf.as_completed(fu)):
+            try: L = x.result(); s.write('\n'.join(L) + '\n'); n += len(L)
+            except Exception as e: falha.append((fu[x][0], repr(e)[:120]))
+            if k % 200 == 0: print(k, n, int(time.time() - t0), 's', flush=True)
+    print('total', n, 'falhas', len(falha), falha[:5])
+
+if __name__ == '__main__': tudo()
