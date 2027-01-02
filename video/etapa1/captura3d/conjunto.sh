@@ -11,11 +11,12 @@ for x in "$@"; do
   python3 $A/ajusta.py $SAIDA/$c.json $SAIDA/$c.npz $e 2600,6000 | grep "ordem\|imagem"
   T="$T $SAIDA/$c"
 done
-OPENBLAS_NUM_THREADS=4 python3 $A/ossos.py $T
+for volta in 1 2; do
+  OPENBLAS_NUM_THREADS=4 python3 $A/ossos.py $T
+  for f in $T; do python3 $A/ajusta.py $f.json ${f}_n.npz de $f.npz | grep "ordem\|imagem"; mv ${f}_n.npz $f.npz; done
+done
 for x in "$@"; do
   c=${x%%:*}
-  python3 $A/ajusta.py $SAIDA/$c.json $SAIDA/${c}_n.npz de $SAIDA/$c.npz | grep "ordem\|imagem"
-  mv $SAIDA/${c}_n.npz $SAIDA/$c.npz
   echo "=== $c"; python3 $A/relata.py $SAIDA/$c.json $SAIDA/$c.npz
   python3 $A/para_krav.py $SAIDA/$c.npz $PH/corpo_esqueleto_v1.json $c $SAIDA/$c
   python3 $A/tres_quadros.py $SAIDA/$c.json $SAIDA/$c.npz $SAIDA/${c}_krav.npz $SAIDA/${c}_tres $PH/video/etapa1/captura2d

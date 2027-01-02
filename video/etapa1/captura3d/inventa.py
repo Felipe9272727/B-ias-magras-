@@ -6,6 +6,7 @@ import json, sys
 import numpy as np
 
 caso, andar, saida = sys.argv[1:4]
+REAL = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else None      # imita um trecho real: mesmos buracos, mesma confiança, mesmo apoio sabido e o erro de marcação medido
 ERRO = sys.argv[4] if len(sys.argv) > 4 else '5'                 # erro da medida dos ossos dada ao ajuste, em %; 'sem' = nenhuma medida
 sys.path.insert(0, andar)
 import passos, mede
@@ -18,6 +19,8 @@ CASOS = dict(
     freia=dict(seed=2, dur=3.6, andar=[dict(de=(.16, .01), ate=(-.05, 0), vel=.105, t=-.3)], elev=44., az=-38., foco=3000., px=380.),
     vira=dict(seed=3, dur=3.2, andar=[dict(de=(.28, 0), ate=(-.24, -.05), vel=.090, t=-1.)], vira=[(.5, 2.0, 42.)], elev=52., az=150., foco=2300., px=400.),
     rapido=dict(seed=4, dur=2.4, andar=[dict(de=(.40, 0), ate=(-.34, 0), vel=.20, t=-.9)], elev=30., az=4., foco=2800., px=430.),
+    lado1=dict(seed=11, dur=2.241, andar=[dict(de=(-.20, 0), ate=(.30, .0), vel=.110, t=-.7)], elev=38., az=2., foco=6000., px=450.),
+    freada1=dict(seed=12, dur=2.001, andar=[dict(de=(.11, .0), ate=(-.05, .01), vel=.105, t=-.3)], gestos=[dict(o='pata', t=1.35, pata='E1', para=(.006, -.008)), dict(o='pata', t=1.62, pata='E2', para=(.008, .004))], elev=42., az=38., foco=5000., px=430.),
     ajeita=dict(seed=5, dur=3.2, andar=[], gestos=[dict(o='pata', t=.7, pata='D2', para=(-.010, .006)), dict(o='olha', t=1.3, vira=6., arfa=-4., rola=3., dur=.3), dict(o='pata', t=2.0, pata='E3', para=(.008, -.01))], elev=40., az=25., foco=2600., px=410.))
 K = CASOS[caso]
 rg = np.random.default_rng(K['seed'])
@@ -113,7 +116,19 @@ vis, conf, med = ve.copy(), np.where(ve, rg.uniform(.75, 1, ve.shape), rg.unifor
 med = med + np.where(ve, 0, 1)[..., None] * rg.normal(0, 22., uv.shape)
 mente = ~ve & (rg.uniform(size=ve.shape) < .08)                 # escondido que o rastreio jura que viu
 vis, conf = vis | mente, np.where(mente, .6, conf)
-troca = ve & (rg.uniform(size=ve.shape) < .01)
+if REAL:
+    c_ = np.array([[p[3] if p and p[0] is not None else 0. for p in REAL['pontos'][n]] for n in B.NOMES]).T[:N]
+    assert len(c_) == N, (len(c_), N)
+    vis, conf = c_ >= .08, c_
+    meio = np.array([next((v for k_, v in dict(garra=4.7, ponta=5.1, joelho=8.6, tornozelo=11.).items() if n.endswith(k_)), 7.) for n in B.NOMES])
+    z_ = rg.normal(size=(N, B.NP, 2))
+    for i in range(1, N):                                       # o erro do rastreio anda junto de um quadro para o outro
+        z_[i] = .7 * z_[i - 1] + .714 * z_[i]
+    lar = rg.normal(size=(N // 6 + 2, B.NP))[np.arange(N) // 6] * .8      # e vem em ondas: a cauda fica 3 a 4 vezes o meio
+    med = uv + z_ * (meio / 1.11 * np.exp(lar))[..., None]
+    h_ = np.linalg.norm(med - uv, axis=-1)[vis]
+    print('imita', REAL.get('trecho'), 'erro de marcação, pontos: meio %.1f, 90%% abaixo de %.1f' % (np.median(h_), np.percentile(h_, 90)))
+troca = ve & (rg.uniform(size=ve.shape) < (0 if REAL else .01))
 med = med + troca[..., None] * rg.normal(0, 45., uv.shape)
 
 ap = mov['apoio'][k]
@@ -139,9 +154,13 @@ if ERRO != 'sem':
     er, sorte = float(ERRO) / 100, np.random.default_rng(50)
     fo = np.array([.5 * (CANTO[2, 1] - CANTO[0, 1]), CANTO[2, 0], CANTO[4, 1] - .5 * (CANTO[2, 1] + CANTO[0, 1]), CANTO[4, 2] - CANTO[0, 2]]) / L
     medida = dict(ossos=(.5 * (verd[:4] + verd[4:]) * np.exp(sorte.normal(0, er, (4, 4)))).round(3).tolist(), folga_ossos=er, forma=(fo + sorte.normal(0, .24 * er, 4)).round(4).tolist(), folga_forma=.24 * er)
+apoio = {f'pata_{p}': ''.join('#' if a else '.' for a in marca[:, l]) for l, p in enumerate(passos.PATAS)}
+if REAL:
+    apoio = {p: ''.join('?' if r == '?' else a for a, r in zip(s_, REAL['apoio'][p])) for p, s_ in apoio.items()}
+    medida = dict(trecho=REAL['trecho'], versao='imitado', largura_casco_px=REAL['largura_casco_px'])
 json.dump(dict(**medida, video='inventado (' + caso + ')', autor='prova', licenca='', t0=0., t1=N / FPS, fps=FPS, largura=TELA[0], altura=TELA[1],
                pontos={n: [[round(float(med[t, j, 0]), 2), round(float(med[t, j, 1]), 2), int(vis[t, j]), round(float(conf[t, j]), 3)] for t in range(N)] for j, n in enumerate(B.NOMES)},
-               fundo=fundo, apoio={f'pata_{p}': ''.join('#' if a else '.' for a in marca[:, l]) for l, p in enumerate(passos.PATAS)}), open(saida + '.json', 'w'))
+               fundo=fundo, apoio=apoio), open(saida + '.json', 'w'))
 np.savez_compressed(saida + '_verdade.npz', X=X, uv=uv, ve=ve, apoio=ap, R=R, C=C, foco=K['foco'], elev=K['elev'], fps=FPS, L=L)
 pat = ve[:, 9:49].reshape(N, 8, 5)[:, :, 1:]
 print(caso, N, 'quadros; juntas de pata à vista %.0f%%; patas: %s' % (100 * pat.mean(), {p: round(float(pat[:, l].mean()), 2) for l, p in enumerate(passos.PATAS)}), 'areia', np.round(bom[:, fila].sum(1)[[0, N // 2, -1]]))
