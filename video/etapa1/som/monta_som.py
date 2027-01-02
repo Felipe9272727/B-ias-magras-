@@ -5,7 +5,7 @@
 #
 # cena.npz      do contrato: qps, pecas, mundo, ponta (quadros x 8 x 3), apoio (quadros x 8). Cada vez que `apoio` passa de falso para verdadeiro
 #               nasce um toque, no lugar de `ponta`. Se o arquivo trouxer o que o bloco ANDAR grava a mais, usa tambem: `pisadas` (hora exata de cada
-#               passo), `carga` (peso em cada pata) e `info` (eventos deposita, puxa, assenta). Opcional: `piso` (quadros x 8): 0 areia seca, 1 pedra, 2 areia molhada.
+#               passo), `peso` (parte do peso do bicho em cada pata) e `info` (eventos deposita, puxa, assenta). Opcional: `piso` (quadros x 8): 0 areia seca, 1 pedra, 2 areia molhada.
 # tempo.json    o relogio unico da cena A: trouxa encosta e cede, dedo abre, puxadas (entra, arrasta, solta), alisa, pata assenta.
 #               Se o .npz ja traz o mesmo gesto com hora, vale o do .npz (a palavra final e do ANDAR).
 # eventos.txt   uma linha por evento:  evento tempo x intensidade [duracao]      tempo em segundos, x em metros no mundo, intensidade 1 = normal
@@ -172,7 +172,7 @@ def estica(x, dur, rng):
 
 def pousos(A):
     "toques (instante, pata, ponto, velocidade de chegada, peso em dB, piso) e saidas (instante, pata, ponto)"
-    q = float(A['qps']); ap = A['apoio'].astype(bool); pt = A['ponta'].astype(float); N = len(ap); R, S = [], []; carga = A.get('carga'); K = []
+    q = float(A['qps']); ap = A['apoio'].astype(bool); pt = A['ponta'].astype(float); N = len(ap); R, S = [], []; carga = A.get('peso', A.get('carga')); K = []
     if 'pisadas' in A: K = [(int(p), float(t), float(u), np.array([x, y, z], float)) for p, t, u, x, y, z in A['pisadas']]
     else:
         for i in range(ap.shape[1]):
@@ -194,10 +194,10 @@ def gestos(A, T):
     "gestos com hora, em linhas (evento, tempo, ponto, forca, duracao): o que o ANDAR gravou no .npz ganha; o que ele nao trouxe sai do relogio da cena"
     I = json.loads(str(A['info'])).get('eventos', []) if A is not None and 'info' in A else []; tem = {e['o'] for e in I}; m = T['marcos'] if T else {}; fr = T['dentro_de_cada_puxada'] if T else {}; R = []; N = [str(x) for x in A['pecas']] if A is not None else []
     def dedo(quem, t, x): n = quem + '_dedo'; return A['mundo'][min(len(A['mundo']) - 1, int(t * float(A['qps']))), N.index(n), :3, 3].astype(float) if n in N else np.array([x, 0, .01])
-    D = [(e['encosta'], e['solta'], np.array([e['x'], e['y'], 0.])) for e in I if e['o'] == 'deposita'] or ([(m['trouxa_encosta'], m['dedo_abre'][0], np.zeros(3))] if 'trouxa_encosta' in m else [])
+    u = lambda o: next((e['t'] for e in I if e['o'] == o), None); D = [(e['encosta'], e['solta'], np.array([e['x'], e['y'], 0.])) for e in I if e['o'] == 'deposita'] or ([(u('encosta'), u('solta'), np.zeros(3))] if u('encosta') is not None and u('solta') is not None else []) or ([(m['trouxa_encosta'], m['dedo_abre'][0], np.zeros(3))] if 'trouxa_encosta' in m else [])
     for a, b, P in D: R += [('trouxa_encosta', a, P, 1., None), ('trouxa_cede', a + .05, P, .9, max(.15, b - a - .03)), ('dedo_abre', b, P, 1., None), ('trouxa_acomoda', b + .08, P, 1., None), ('fiapo_solta', m.get('fiapo_solta_do_dedo', b + .7), P, 1., None)]
-    if 'info' not in (A or {}) and 'prepara' in m: R += [('alga_mexe', m['prepara'][0] + .1, np.zeros(3), .8, None), ('pinca_mexe', m['pinca_desce'][0] + .05, np.zeros(3), .8, None), ('alga_mexe', m['pinca_desce'][0] + .2, np.zeros(3), .9, None)]      # o braco com a trouxa comeca a se mexer
-    L = [(e['pata'], e['t'], e['ate'], np.array([*e['de'], 0.]), np.array([*e['para'], 0.])) for e in I if e['o'] == 'puxa']; n = len(m.get('puxadas', L))
+    if 'prepara' in m: R += [('alga_mexe', m['prepara'][0] + .1, np.zeros(3), .8, None), ('pinca_mexe', m['pinca_desce'][0] + .05, np.zeros(3), .8, None), ('alga_mexe', m['pinca_desce'][0] + .2, np.zeros(3), .9, None)]      # o braco com a trouxa comeca a se mexer
+    L = [(e['quem'], e['crava'], e['larga'], dedo(e['quem'], e['crava'], 0), dedo(e['quem'], e['larga'], 0)) if 'crava' in e else (e['pata'], e['t'], e['ate'], np.array([*e['de'], 0.]), np.array([*e['para'], 0.])) for e in I if e['o'] in ('puxa', 'alisa')]; n = sum(e['o'] == 'puxa' for e in I) or len(m.get('puxadas', L))
     if not L:
         for k, (q, a, b) in enumerate(m.get('puxadas', []) + m.get('alisa', [])): u, v = (fr.get('vai_por_cima_ate_a_areia', .3), fr.get('entra_e_arrasta_com_peso', .55)) if k < n else (.25, .6); i = a + u * (b - a); j = i + v * (b - a); z = 1 if q.endswith('E') else -1; L.append((q, i, j, dedo(q, i, z * .066), dedo(q, j, z * .012)))
     for k, (q, a, b, P, Q) in enumerate(L):
@@ -215,7 +215,7 @@ def automaticos(A):
         if n in N:
             p = M[:, N.index(n), :3, 3]; a = np.zeros(len(p)); a[1:-1] = np.linalg.norm(p[2:] - 2 * p[1:-1] + p[:-2], axis=1) * q * q; a = liso(a); m = np.percentile(a, 60) + .15; u = -9
             for k in range(1, len(a) - 1):
-                if a[k] > m and a[k] >= a[k - 1] and a[k] > a[k + 1] and (k - u) / q > .16: R.append(('alga_mexe', k / q, p[k], float(np.clip((a[k] / m) ** .5 * .8, .4, 1.5)))); u = k
+                if a[k] > m and a[k] >= a[k - 1] and a[k] > a[k + 1] and (k - u) / q > .28: R.append(('alga_mexe', k / q, p[k], float(np.clip((a[k] / m) ** .5 * .8, .4, 1.5)))); u = k
     for l in 'ED':
         a, b = f'pinca_{l}_palma', f'pinca_{l}_dedo'
         if a in N and b in N:
@@ -262,7 +262,7 @@ def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7,
         for t, i, P, v, peso, piso in tq: st, g = VOZ[PATAS[i][1]]; m.toca('patas', ('toque', 'toque_pedra', 'toque_molhado')[piso], t, P, float(np.clip((v / vm) ** .7, .4, 1.9)), semi=st, db_mais=GANHO_PATA + g + peso, quem=PATAS[i])
         for t, i, P in sai: m.toca('patas', 'solta', t, P, 1., semi=VOZ[PATAS[i][1]][0], db_mais=GANHO_PATA, quem=PATAS[i])
         for e, t, P, f in automaticos(A) if auto else ():
-            if not (e == 'pinca_mexe' and any(abs(u[1] - t) < .4 and u[0][:4] in ('pinc', 'dedo', 'trou', 'puxa', 'alis') for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'trouxa_encosta' and t > u[1] - .12 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
+            if not (e == 'pinca_mexe' and any(abs(u[1] - t) < .4 and u[0][:4] in ('pinc', 'dedo', 'trou', 'puxa', 'alis') for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'trouxa_encosta' and t > u[1] - .12 or u[0] == e and abs(u[1] - t) < .3 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
     for e, t, P, f, d in L: m.toca('eventos', e, t, P, f, dur=d, quem='gesto')
     m.b['cama'] = cama(bib, n, rng, F); fim = (T or {}).get('marcos', {}).get('chao_liso_e_bicho_parado')
     if fim: m.b['eventos'] *= np.clip(1 - (np.arange(n) / SR - fim[0] + .02) / .14, 0, 1)[:, None]      # dai em diante so vento e mar: nenhum grao escorre depois
