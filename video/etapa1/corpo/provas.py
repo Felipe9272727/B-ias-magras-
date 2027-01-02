@@ -98,7 +98,7 @@ if oque.startswith('poses'):   # poses:nome,nome  (do esqueleto ou de alvos_prov
             chao(bool(com) and 'furo' not in a); camera_foto((0, -.005, .022), az, el, .62, 85, (900, 630)); im = Image.open(fotografa('x', 20)).convert('RGB'); chao(False); q = avesso('%s %s' % (nome, v)); ims.append(escreve(im, '%s %s%s' % (nome, v, '  avesso %d' % q if q else '')))
         folha(ims, 3, 'pose_' + nome, 2000, 88); diz('pose', nome)
         for o in extra: bpy.data.objects.remove(o)
-if oque in ('quem', 'rosto'):   # tiro: de quem e o pixel
+if oque in ('quem', 'rosto') or oque.startswith('planos'):   # tiro: de quem e o pixel
     import mathutils
     def ilha(o, i):
         m = o.data; F = np.empty(len(m.polygons) * 3, int); m.loops.foreach_get('vertex_index', F); F = F.reshape(-1, 3); l = np.arange(len(m.vertices))
@@ -162,7 +162,7 @@ if oque.startswith('planos'):   # planos=<mov.npz>@P4@15.4@17.5 escolhe moviment
                 if n in obj: obj[n].rotation_mode = 'QUATERNION'; M_ = mathutils.Matrix(W[k_].tolist()); obj[n].location = M_.translation; obj[n].rotation_quaternion = M_.to_quaternion()
             for n in obj:
                 if n not in d['pecas']: bpy.context.view_layer.update(); obj[n].matrix_world = obj[pc[n]['pai'] if n in pc else n[6:]].matrix_world.copy() if n.startswith('dobra_') else obj[n].matrix_world; print('SEM MOVIMENTO', n) if u < .2 else None
-            bpy.context.view_layer.update(); xy = np.array([(v.x * 1920, (1 - v.y) * 1080) for o in obj.values() for v in (bpy_extras.object_utils.world_to_camera_view(c, cam, o.matrix_world @ mathutils.Vector(k)) for k in o.bound_box)]); x0, y0 = np.maximum(xy.min(0) - 20, 0); x1, y1 = np.minimum(xy.max(0) + 20, (1920, 1080)); im = Image.open(fotografa('x', 40)).convert('RGB').crop((int(x0), int(y0), int(x1), int(y1))); im.save(SA + '/%s_%s.jpg' % (nome, ('%.2f' % t) if mv else '%02d' % int(u * 100)), quality=91); print('PLANO', nome, round(t, 2), im.size)
+            bpy.context.view_layer.update(); xy = np.array([(v.x * 1920, (1 - v.y) * 1080) for o in obj.values() for v in (bpy_extras.object_utils.world_to_camera_view(c, cam, o.matrix_world @ mathutils.Vector(k)) for k in o.bound_box)]); x0, y0 = np.maximum(xy.min(0) - 20, 0); x1, y1 = np.minimum(xy.max(0) + 20, (1920, 1080)); im = Image.open(fotografa('x', 40)).convert('RGB').crop((int(x0), int(y0), int(x1), int(y1))); im.save(SA + '/%s_%s.jpg' % (nome, ('%.2f' % t) if mv else '%02d' % int(u * 100)), quality=91); print('PLANO', nome, round(t, 2), im.size); os.environ.get('TIRO') and tiro('%s %.2f' % (nome, t), (1920, 1080), [(int(x0) + float(q.split('x')[0]), int(y0) + float(q.split('x')[1])) for q in os.environ['TIRO'].split('_')])
 if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
     import pose
     M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]
