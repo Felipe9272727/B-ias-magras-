@@ -81,6 +81,10 @@ class Olhos:
         m = s.sp.post_process_masks(o.pred_masks, e["original_sizes"], binarize=False)[0]
         return [1 / (1 + np.exp(-np.clip(x[0].numpy().astype(np.float32), -20, 20))) for x in m]
 
+    def pontos(s, im, pts):  # [x, y, 1 ou 0]: 1 = e isto, 0 = nao e
+        e = s.sp(images=im, input_points=[[[[x * W, y * H] for x, y, _ in pts]]], input_labels=[[[int(q) for *_, q in pts]]], return_tensors="pt"); o = s.sm(**e, multimask_output=False)
+        m = s.sp.post_process_masks(o.pred_masks, e["original_sizes"], binarize=False)[0][0][0].numpy().astype(np.float32); return 1 / (1 + np.exp(-np.clip(m, -20, 20)))
+
     def cena(s, im, cinza):
         o = s.cm(**s.cp(images=im, task_inputs=["semantic"], return_tensors="pt")); nomes = s.cm.config.id2label
         m = s.torch.nn.functional.interpolate(o.masks_queries_logits, size=(h2, w2), mode="bilinear", align_corners=False).sigmoid()[0]; c = o.class_queries_logits.softmax(-1)[0, :, :-1]
@@ -113,7 +117,7 @@ class Ondas:  # ondulacao: soma de ondas no plano da agua, vistas em perspectiva
 class Agua:  # camada propria: a agua continua por baixo da pedra e da areia, entao nada do chao e arrastado junto
     T = 2.8
     def __init__(s, fundo, M, yh, L, sem, ceu, chao):
-        ys, xs = np.nonzero(M > .03); s.q2 = np.s_[max(0, ys.min() - 20):ys.max() + 21, max(0, xs.min() - 20):xs.max() + 21]; y0, x0 = s.q2[0].start, s.q2[1].start; y1, x1 = min(h2, s.q2[0].stop), min(w2, s.q2[1].stop)
+        ys, xs = np.nonzero(M > .03); y0, x0 = int(max(0, ys.min() - 20)), int(max(0, xs.min() - 20)); y1, x1 = int(min(h2, ys.max() + 21)), int(min(w2, xs.max() + 21))
         s.q2 = np.s_[y0:y1, x0:x1]; s.q = np.s_[2 * y0:2 * y1, 2 * x0:2 * x1]; s.tam = (2 * (x1 - x0), 2 * (y1 - y0)); dentro = (M > .8).astype(np.uint8); el = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
         anel = cv2.dilate(dentro, el(61)) - dentro; f2 = (np.clip(meio(fundo), 0, 1) * 255).astype(np.uint8); p = cv2.inpaint(f2, anel, 3, cv2.INPAINT_TELEA).astype(np.float32) / 255
         W_ = (dentro | anel).astype(np.float32); md = borra(p * W_[..., None], 11) / (borra(W_, 11)[..., None] + 1e-3); Mf = cheio(M); k = suave(.75, .97, Mf)[..., None]
@@ -126,14 +130,14 @@ class Agua:  # camada propria: a agua continua por baixo da pedra e da areia, en
     def up(s, x): return cv2.resize(x.astype(np.float32), s.tam, interpolation=cv2.INTER_LINEAR)
     def tira(s, dx, dy): return cv2.remap(s.placa, s.x - s.up(dx), s.y - s.up(dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
 
-    def __call__(s, t, rx, ry, lz):
-        rx, ry = rx[s.q2], ry[s.q2]; M = s.M
+    def __call__(s, t, rx, ry, lz, par):
+        rx, ry, par = rx[s.q2] + par[s.q2], ry[s.q2], s.up(par[s.q2]); M = cv2.remap(s.M, s.x - par, s.y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         if s.onda:  # duas copias defasadas; o peso soma a energia, entao o contraste nao pulsa
             F, e = 0, 0
             for i in (0, .5):
                 tau = (np.mod(t / s.T + s.fase + i, 1) - .5) * s.T; w = np.cos(math.pi * tau / s.T) ** 2; wf = s.up(w)[..., None]; F = F + (s.tira(s.vx * tau + rx, s.vy * tau + ry) - s.media) * wf; e = e + wf * wf
             F = s.media + F / np.sqrt(e); a = .5 - .5 * math.cos(2 * math.pi * t / 5.4 + .5)
-            M = np.maximum(M, .8 * cv2.remap(s.M, s.x - s.up(s.ax * a), s.y - s.up(s.ay * a), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))  # a beirada avanca e volta
+            M = np.maximum(M, .8 * cv2.remap(s.M, s.x - s.up(s.ax * a) - par, s.y - s.up(s.ay * a), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))  # a beirada avanca e volta
         else: F = s.tira(rx, ry)
         br = np.clip(olha(s.b1, s.gx * .8 + 13 * t, s.gy * 1.7) * olha(s.b2, s.gx * .8 - 11 * t, s.gy * 1.7 + 5 * t), -1, 1.5); return F * (1 + s.up(lz[s.q2]) + .40 * s.forca * s.cl * br)[..., None], M[..., None]
 
@@ -178,7 +182,7 @@ class Veu:  # neve ou po correndo rente ao chao, em perspectiva
         s.a, s.b, s.v = nuvem(512, 2, 26, sem), nuvem(512, 4, 60, sem + 1), vento
 
     def __call__(s, t):
-        a = olha(s.a, s.X * 34 - s.v * 26 * t, s.Z * 110 + 3 * t); b = olha(s.b, s.X * 52 - s.v * 44 * t, s.Z * 170 + 200 - 4 * t); return s.M * suave(.35, 2.3, a + .55 * b)
+        a = olha(s.a, s.X * 34 - s.v * 26 * t, s.Z * 110 + 3 * t); b = olha(s.b, s.X * 52 - s.v * 44 * t, s.Z * 170 + 200 - 4 * t); return s.M * suave(.15, 2.1, a + .55 * b)
 
 
 class Nevoa:
@@ -213,7 +217,9 @@ class Bicho:  # camada do bicho: pe preso no chao, corpo assenta, parte grossa r
         dt = cv2.distanceTransform((s.alfa > .5).astype(np.uint8), cv2.DIST_L2, 5); s.r = float(dt.max()); miolo = (dt > .62 * s.r).astype(np.uint8)
         s.c = (float(s.x[miolo > 0].mean()), float(s.y[miolo > 0].mean())); longe = cv2.distanceTransform(1 - miolo, cv2.DIST_L2, 5)
         s.peito = np.exp(-(longe / (.62 * s.r)) ** 2) * suave(.10, .30, h); s.peso = suave(.06, .80, h) * (1 if tipo != "octopus" else .5)
-        s.cab = []; s.L = L
+        s.cab = []; s.L = L; s.ponta = None
+        if tipo == "octopus":
+            g = np.hypot(s.x - s.c[0], s.y - s.c[1]); fino = suave(.42, .12, borra(dt, 6) / s.r); s.ponta = (borra(fino * suave(.9, 2.6, g / s.r), 14) * .028 * s.r, 2.6 * olha(nuvem(256, 1, 4, s.sem), s.x * .22, s.y * .22), 2.6 * olha(nuvem(256, 1, 4, s.sem + 1), s.x * .22, s.y * .22))
         for (cx0, cy0, cx1, cy1) in cabecas:
             if tipo == "crab": bx, by = (cx0 + cx1) / 2, cy1; s.cab.append((bx, by, suave(0, .8, (by - s.y) / (cy1 - cy0)) * suave(1.1, .75, np.abs(s.x - bx) / (.6 * (cx1 - cx0) + 6)))); continue  # haste do olho
             hx, hy, t = (cx0 + cx1) / 2, (cy0 + cy1) / 2, max(cx1 - cx0, cy1 - cy0); vx, vy = s.c[0] - hx, s.c[1] - hy; n = math.hypot(vx, vy) + 1e-6
@@ -229,9 +235,10 @@ class Bicho:  # camada do bicho: pe preso no chao, corpo assenta, parte grossa r
 
     def __call__(s, t):
         L = s.L; w = {"octopus": .36, "penguin": .27}.get(s.tipo, .22); f = s.sem * 1.7; b = (.5 - .5 * math.cos(2 * math.pi * w * t + f)) ** 1.4 - .4
-        am = {"octopus": .034, "penguin": .016}.get(s.tipo, .007) * L["respira"] * b; ax, ay = (1, 1) if s.tipo == "octopus" else (1, .35)
+        am = {"octopus": .050, "penguin": .018}.get(s.tipo, .007) * L["respira"] * b; ax, ay = (1, 1) if s.tipo == "octopus" else (1, .35)
         dx, dy = (s.x - s.c[0]) * am * ax * s.peito, (s.y - s.c[1]) * am * ay * s.peito
         j = .0055 * s.alt * L["respira"]; dx = dx + s.peso * j * vagar(t, s.sem + 5); dy = dy + s.peso * j * .55 * (vagar(t, s.sem + 9) - .6 * b)
+        if s.ponta: p, u, v = s.ponta; p = p * L["respira"]; dx, dy = dx + p * np.sin(1.35 * t + u), dy + p * np.sin(1.05 * t + v)
         for k, (bx, by, p) in enumerate(s.cab):
             a = math.radians({"penguin": 1.7, "crab": 6.0}.get(s.tipo, .6) * L["cabeca"] * s.olhar(t, k)); c, q = math.cos(a) - 1, math.sin(a); u, v = s.x - bx, s.y - by
             dx, dy = dx + p * (c * u - q * v), dy + p * (q * u + c * v)
@@ -247,9 +254,12 @@ def ver(l, olhos, pasta):  # mascaras e profundidade, com cache em disco e uma f
     from PIL import Image
     arq = os.path.join(pasta, "mascaras", l["nome"] + ".npz"); im = cobre(Image.open(l["imagem"]).convert("RGB"), W, H); foto = np.asarray(im).astype(np.float32) / 255
     if os.path.exists(arq): z = np.load(arq); return foto, {k: z[k].astype(np.float32) / 255 for k in z.files if k not in ("cab", "nb")} | {"cab": z["cab"], "nb": int(z["nb"])}
-    cinza = meio(cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY)); m, topo = olhos.cena(im, cinza); m["perto"] = olhos.fundo(im, cinza) / 1.2; cx = olhos.caixas(im, l["bicho"] + ".") if l["bicho"] else []
+    cinza = meio(cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY)); m, topo = olhos.cena(im, cinza)
+    if l.get("agua_pontos"): m["agua"] = np.clip(guiado(cinza, meio(olhos.pontos(im, l["agua_pontos"])), 5, 3e-4), 0, 1)
+    m["perto"] = olhos.fundo(im, cinza) / 1.2; cx = olhos.caixas(im, l["bicho"] + ".") if l["bicho"] else []
     cg = cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY); bs = [suave(.25, .75, guiado(cg, a, 5, 2e-4)) for a in olhos.recorta(im, [c for c, _ in cx])]; b = [(c, n, a) for (c, n), a in zip(cx, bs) if (a > .5).sum() > 1500]
-    parte = {"penguin": "head.", "crab": "eye."}.get(l["bicho"]); cab = [list(map(float, c)) for c, _ in olhos.caixas(im, parte, .22, 250)] if parte else []
+    parte = {"penguin": ("head.", .25), "crab": ("eyestalk. crab eye.", .13)}.get(l["bicho"]); cab = [list(map(float, c)) for c, _ in olhos.caixas(im, *parte, 200)] if parte else []
+    if l["bicho"] == "crab": cab = [c for c in cab if any((c[2] - c[0]) * (c[3] - c[1]) < .03 * (k[2] - k[0]) * (k[3] - k[1]) and c[3] < k[1] + .5 * (k[3] - k[1]) and c[3] - c[1] > .8 * (c[2] - c[0]) for k, _ in cx)]
     for i, (_, _, a) in enumerate(b): m[f"b{i}"] = a
     diz(l["nome"], "cena:", topo, "| bichos:", [(round(n, 2), [int(v) for v in c]) for c, n, _ in b], "| cabecas:", [[int(v) for v in c] for c in cab])
     os.makedirs(os.path.dirname(arq), exist_ok=True); np.savez_compressed(arq, cab=np.array(cab, np.float32).reshape(-1, 4), nb=len(b), **{k: np.clip(v * 255, 0, 255).astype(np.uint8) for k, v in m.items()})
@@ -283,7 +293,7 @@ def faz(l, olhos, pasta):
     if L["agua"] and (agua > .5).mean() > .002:
         P["ondas"] = Ondas(yh, L["altura_m"], sem, L["agua"], .2 * v); P["agua"] = Agua(fundo, agua, yh, L, sem, ceu, chao)
     if L["junco"] and mato.max() > .5: P["mato"] = Mato(mato, p2, sem, L["junco"], v)
-    if L["neve"]: P["veu"] = Veu(chao * (1 - .8 * mato), yh, sem, .50 * L["neve"], v); P["flocos"] = Flocos(int(420 * L["neve"]), sem, .30 * v, .055, 2.6)
+    if L["neve"]: P["veu"] = Veu(chao * (1 - .8 * mato), yh, sem, .62 * L["neve"], v); P["flocos"] = Flocos(int(1300 * L["neve"]), sem, .26 * v, .05, 2.2)
     if L["areia"]: P["veu"] = Veu(chao * (1 - .8 * mato), yh, sem, .20 * L["areia"], v)
     if L["nevoa"]: P["nevoa"] = Nevoa(p2, ceu, yh, sem, L["nevoa"], v)
     sombra = nuvem(512, 1, 3, sem + 4); tom = foto.reshape(-1, 3)[np.argsort(cinza.ravel())[int(.90 * W * H)::997]].mean(0)
@@ -303,9 +313,9 @@ def faz(l, olhos, pasta):
         t = i / FPS; Dx, Dy, Lz = np.zeros((h2, w2), np.float32), np.zeros((h2, w2), np.float32), np.zeros((h2, w2), np.float32)
         if "refrata" in P: a, b, c = P["refrata"][0](t); q = P["refrata"][1]; Dx += a * q; Dy += b * q; Lz += c * q
         if "mato" in P: a, b = P["mato"](t); Dx += a; Dy += b
-        par = L["paralaxe"] * (t / max(t, L["segundos"]) - .5) * 2; Dx += par * (p2 - .5) * 18
+        par = L["paralaxe"] * (t / max(t, L["segundos"]) - .5) * 2; dp = (par * (p2 - .5) * 18).astype(np.float32); Dx += dp
         F = cv2.remap(fundo, GX - cheio(Dx), GY - cheio(Dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101) if clipe is None else clipe[i].astype(np.float32) / 255
-        if "agua" in P and clipe is None: a, m_ = P["agua"](t, *P["ondas"](t)); q = P["agua"].q; F[q] = F[q] * (1 - m_) + a * m_
+        if "agua" in P and clipe is None: a, m_ = P["agua"](t, *P["ondas"](t), dp); q = P["agua"].q; F[q] = F[q] * (1 - m_) + a * m_
         if clipe is not None and nb: F = F * (1 - pena[..., None]) + foto * pena[..., None]
         so = 1 + .07 * L["luz"] * (olha(sombra, gx * .07 - v * 3.5 * t, gy * .12) * (1 - ceu)) if clipe is None else np.ones_like(Dx); G = cheio(so * (1 + Lz))[..., None]; sb = cheio(so.astype(np.float32))
         if clipe is None:
@@ -325,6 +335,7 @@ def faz(l, olhos, pasta):
     seg = time.time() - t1; d = {k: os.path.join(pasta, k) for k in ("clipes", "folhas")}
     for k in d.values(): os.makedirs(k, exist_ok=True)
     nome = l["nome"] + ("__misto" if clipe is not None else "__planob"); t1 = time.time(); grava_mp4(S, FPS, f"{d['clipes']}/{nome}.mp4"); med, dif = mede(S); folhas(S, dif, f"{d['folhas']}/{nome}", L.get("recortes"))
+    f_ = [np.repeat(S[:, max(0, int(y * H) - 150):max(0, int(y * H) - 150) + 300, int(x * W)].transpose(1, 0, 2), 3, 1) for x, y in L.get("recortes") or [[.5, .3], [.5, .7]]]; al = min(q.shape[0] for q in f_); cv2.imwrite(f"{d['folhas']}/{nome}_fatias.jpg", np.hstack([np.hstack([q[:al], np.zeros((al, 6, 3), np.uint8)]) for q in f_])[:, :, ::-1])
     r = {"nome": nome, "quadros": n, "s_quadros": round(seg, 1), "s_gravar": round(time.time() - t1, 1), **med}; diz("FEITO", json.dumps(r)); return r
 
 
