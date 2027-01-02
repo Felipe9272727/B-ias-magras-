@@ -640,7 +640,7 @@ class Andar:
                 import captura
                 X[m] = captura.voo(s, t[m], s.voo[p][q], np.r_[ap[q][2], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]])
             elif m.any():
-                X[m] = s.arco((t[m] - a) / (b - a), np.r_[ap[q][2] + cede[q], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]], arco, curva=curva)
+                X[m] = s.arco((t[m] - a) / (b - a), np.r_[ap[q][2] + cede[q], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]], arco, curva=curva, dura=b - a)
         for ge in s.gp[i]:                                                 # gesto de pata: movimentos em fila, cada um com hora
             q = next(q for q in range(len(ap) - 1, -1, -1) if ap[q][0] <= ge[0][0])
             P0 = np.r_[ap[q][2], alt[q] - fundo[q]]
@@ -663,10 +663,13 @@ class Andar:
                 X[m], firme[m] = P0, n == len(ge) - 1
         return X, firme
 
-    def arco(s, u, A, B, alto, folga=.0045, curva=0.):
-        """a ponta desgruda da areia, sobe num estalo, atravessa depressa, freia em cima do lugar e crava"""
+    def arco(s, u, A, B, alto, folga=.0045, curva=0., dura=.2):
+        """a ponta desgruda da areia, sobe num estalo, atravessa depressa, freia em cima do lugar e crava. Voo comprido não é voo lento:
+        a travessia leva perto de 0,16 s (a ponta filmada anda até 20 a 36% do casco num quadro de 25) e o resto é espera no ar"""
+        larg = float(np.clip(.145 / dura, .44, .75))
+        sai = .07 + .40 * (.75 - larg)
         calombo = lambda u: np.clip(u, 0, 1) ** .70 * (1 - np.clip(u, 0, 1)) ** 1.05 / (.4 ** .70 * .6 ** 1.05)
-        vai = lambda u: (lambda w: w * w * (3 - 2 * w))(np.clip((u - .07) / .75, 0, 1) ** .86)
+        vai = lambda u: (lambda w: w * w * (3 - 2 * w))(np.clip((u - sai) / larg, 0, 1) ** .86)
         v = np.linspace(0, 1, 41)
         hv, bv = vai(v), calombo(v)
         cx = A[:2] + (B[:2] - A[:2]) * hv[:, None]
