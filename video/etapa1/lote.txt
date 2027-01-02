@@ -1,7 +1,8 @@
 # nome script argumentos
-d1 pele/foto.sh marca:vista=marca,az=-60 lado:vista=lado,az=-60 dedo:vista=dedo,az=-60
-d2 pele/foto.sh alto:vista=alto,res=1920x1080,am=40,az=-60
-d3 pele/foto.sh alto_claro:vista=alto,res=1920x1080,am=40,clareza=1,az=-60
-d4 pele/foto.sh casco_claro:vista=casco,clareza=1 casco:vista=casco costas:vista=costas,az=60
-d5 pele/foto.sh rosto_molhado:vista=rosto,molhado=.7,az=-60 casco_molhado:vista=casco,molhado=.6 rosto:vista=rosto,az=-60
-d6 pele/foto.sh frente:vista=frente,res=1920x1080,am=40,luz=meiodia,az=-50
+e1 pele/foto.sh marca:vista=marca,az=-60 dedo:vista=dedo,az=-60
+e2 pele/foto.sh lado:vista=lado,az=-60,res=1920x1080,am=40
+e3 pele/foto.sh casco:vista=casco casco_claro:vista=casco,clareza=1
+e4 pele/foto.sh rosto:vista=rosto,az=-60 costas:vista=costas,az=60,clareza=.5
+e5 pele/foto.sh marca_clara:vista=marca,az=-60,clareza=1 lado_claro:vista=lado,az=-60,clareza=1
+e6 pele/foto.sh pata:vista=pata,az=-60 ponta:vista=ponta,az=-60
+e7 pele/foto.sh alto:vista=alto,az=-60,res=1920x1080,am=40

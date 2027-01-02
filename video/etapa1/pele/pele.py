@@ -87,7 +87,7 @@ class Nos:
 
 # ======================================================================= material
 def espiral_imagem(n=1024):
-    """a marca do Taru: R quanto pigmento, G relevo, B cicatriz. Não é linha: é mancha que engrossa, falha, se desfaz em pinta na beira e gastou mais de um lado"""
+    """a marca do Taru: R quanto pigmento (0 a 1, macio), G relevo, B cicatriz. Não é linha: é onde as pintas da casca se juntam. O material transforma a densidade em pintas na escala real"""
     if 'krav_espiral' in bpy.data.images: return bpy.data.images['krav_espiral']
     L = 1.3; y, x = np.meshgrid(np.linspace(-L, L, n), np.linspace(-L, L, n), indexing='ij'); rg = np.random.default_rng(7); liga = lambda v: v * v * (3 - 2 * v)
     def nuvem(t):
@@ -97,8 +97,8 @@ def espiral_imagem(n=1024):
     r0, r1, voltas = .15, 1., 1.95; b = math.log(r1 / r0) / (2 * math.pi * voltas); d = np.full_like(r, 9.); t = np.zeros_like(r)
     for k in range(-1, 4):
         fi = th + 2 * math.pi * k; fi2 = np.clip(fi, 0, 2 * math.pi * voltas); rr = r0 * np.exp(b * fi2); q = np.where(fi == fi2, np.abs(r - rr) * math.cos(math.atan(b)), np.hypot(x2 - rr * np.cos(fi2), y2 - rr * np.sin(fi2))); m = q < d; d = np.where(m, q, d); t = np.where(m, fi2 / (2 * math.pi * voltas), t)
-    larg = (.056 + .100 * t) * np.clip(1 + .34 * corre(t, 15), .55, 1.6); dens = np.clip(1.28 - 1.0 * (d / larg) ** 2, 0, 1); anda = np.clip(.86 + .36 * corre(t, 19), .15, 1.05); lado = .5 + .5 * np.cos(th - 2.3); cauda = 1 - .70 * np.clip((t - .72) / .28, 0, 1) ** 1.3
-    c = dens * anda * (.56 + .50 * lado) * cauda; g = .5 + .15 * nuvem(38) + .22 * nuvem(95) + .22 * nuvem(190); pig = liga(np.clip((1.5 * c - g) / .42 + .30, 0, 1)) * (.84 + .16 * np.clip(.5 + .6 * nuvem(14), 0, 1)); rel = liga(np.clip(c, 0, 1))
+    larg = (.072 + .104 * t) * np.clip(1 + .36 * corre(t, 15), .55, 1.6); dens = np.exp(-np.clip(d / larg, 0, 9) ** 2.4 * .95); falha = np.clip((t - .22) / .15, 0, 1); anda = 1 - falha * (1 - np.clip(.88 + .42 * corre(t, 17), .12, 1.05)); lado = .5 + .5 * np.cos(th - 2.3); cauda = 1 - .62 * np.clip((t - .74) / .26, 0, 1) ** 1.3
+    c = dens * anda * (.66 + .40 * lado) * cauda; pig = np.clip(c * (1 + .20 * nuvem(11) + .24 * nuvem(30) + .16 * nuvem(70)), 0, 1); rel = liga(np.clip(c * (1 + .25 * nuvem(30)), 0, 1))
     cic = np.zeros_like(r)      # três riscos antigos, tortos, que passam por cima da marca
     for (ax, ay), (bx, by), e, w in (((-.95, .30), (.20, .62), .05, .011), ((-.10, -.95), (.62, -.28), -.04, .009), ((.30, .15), (.98, .42), .03, .007)):
         ux, uy = bx - ax, by - ay; c2 = math.hypot(ux, uy); k = np.clip(((x - ax) * ux + (y - ay) * uy) / c2 ** 2, 0, 1); o = ((x - ax) * uy - (y - ay) * ux) / c2 - e * np.sin(k * math.pi) * 1. - .004 * corre(k, 24); fora_ = np.hypot(x - ax - k * ux, y - ay - k * uy) - np.abs(((x - ax) * uy - (y - ay) * ux) / c2); ok = fora_ < .02
@@ -134,7 +134,7 @@ def casca(im):
     escura = X(1., X(1., limpa, det, 'MULTIPLY'), tom, 'MULTIPLY')
     nuv = F(S(V_(g1, .75), V_(g2, .25)), .36, .64); escura = X(V_(mancha, .55), escura, X(1., escura, X(nuv, (.50, .47, .46), (1.42, 1.34, 1.24)), 'MULTIPLY'))
     # ---------- casca clara: areia manchada com poro
-    densa = F(g1, .44, .64); al = X(F(g1, .38, .62), (.400, .325, .232), (.565, .485, .365)); al = X(V_(F(g2, .50, .78), .5), al, (.315, .238, .160)); al = X(1., al, n.conta('POWER', n.conta('MAXIMUM', dl, .05), .62), 'MULTIPLY')
+    densa = F(g1, .44, .64); al = X(F(g1, .38, .62), (.400, .325, .232), (.565, .485, .365)); al = X(V_(F(g2, .50, .78), .5), al, (.315, .238, .160)); al = X(1., al, n.conta('POWER', n.conta('MAXIMUM', dl, .05), .46), 'MULTIPLY')
     borrao = F(S(V_(g2, .62), V_(g3, .38), V_(densa, .085), V_(mancha, .03)), .600, .645); sarda = F(S(g3, V_(densa, .05)), .615, .665); al = X(V_(borrao, .80), al, X(g3, (.070, .042, .026), (.170, .108, .066))); al = X(V_(sarda, .66), al, (.090, .056, .036))
     lar = n.separa(limpa); laranja = V_(F(n.conta('DIVIDE', lar[2], n.conta('MAXIMUM', lar[0], .004)), .42, .16), F(lar[0], .05, .16)); al = X(V_(laranja, .72), al, X(1., escura, (1.25, 1.2, 1.15), 'MULTIPLY')); al = X(1., al, tom, 'MULTIPLY')
     # quanto cada região clareia, e o meio do caminho em manchas, não em mistura lisa
@@ -144,13 +144,15 @@ def casca(im):
     ga = V_(quina, F(S(g2, V_(g3, .4)), .52, .86), S(.25, gasto), .62); cor = X(ga, cor, X(.5, (.47, .375, .265), X(1., cor, (1.9, 1.85, 1.75), 'MULTIPLY')))
     chifre = X(F(g2, .35, .65), (.030, .019, .012), (.085, .050, .027)); pt = V_(F(S(ponta, V_(n.menos(g2, .5), .5)), .48, .84), S(.62, V_(pata, .33))); cor = X(V_(pt, .9), cor, X(pinca, chifre, X(F(g3, .4, .6), (.120, .058, .026), (.270, .140, .060))))
     # ---------- pinça usada: veio ao longo do dedo e encardido
-    cor = X(V_(dedo, F(estria, .42, .72), .55), cor, X(1., cor, (.76, .60, .40), 'MULTIPLY')); enc = V_(pinca, F(S(V_(g2, .6), V_(g1, .4)), .46, .70), N(pt)); cor = X(V_(enc, .46), cor, X(1., cor, (.64, .51, .37), 'MULTIPLY'))
-    # ---------- espiral do Taru: pigmento dentro da casca, que tinge o que já está lá; comido no topo dos grânulos
-    e = n.atr('kr_e').outputs['Vector']; sx = n.novo('SeparateXYZ'); n.poe(sx.inputs[0], e); ev = n.novo('CombineXYZ'); n.poe(ev.inputs[0], S(V_(sx.outputs[0], 1 / 2.6), .5)); n.poe(ev.inputs[1], S(V_(sx.outputs[1], 1 / 2.6), .5))
-    ti = n.novo('TexImage', image=espiral_imagem(), interpolation='Cubic', extension='CLIP'); n.poe(ti.inputs[0], ev.outputs[0]); pig, erel, cic = n.separa(ti.outputs['Color'])[:3]; vale = V_(sx.outputs[2], marca); cic = V_(cic, vale)
-    pg = V_(pig, vale, F(S(g3, V_(dl, -.14), V_(g2, .30)), .26, .50, .50, 1.)); cor = X(V_(pg, .94), cor, X(1., cor, X(F(S(g2, V_(g3, .5)), .58, .92), (.66, .335, .060), (.84, .500, .125)), 'MULTIPLY'))
+    cor = X(V_(dedo, F(estria, .40, .66), .72), cor, X(1., cor, (.70, .52, .33), 'MULTIPLY')); enc = V_(pinca, F(S(V_(g2, .6), V_(g1, .4)), .46, .70), N(pt)); cor = X(V_(enc, .46), cor, X(1., cor, (.64, .51, .37), 'MULTIPLY'))
+    # ---------- pinta: o pigmento de caranguejo vem em pontinho, não em aquarela. A malha diz onde há muita
+    e = n.atr('kr_e'); ec, pinta = n.separa(e.outputs['Color']), e.outputs['Alpha']; pi_ = V_(n.faixa(d2, S(.30, V_(s2b, .26)), S(.16, V_(s2b, .14))), n.faixa(S(s2, V_(n.menos(g2, .5), -.9)), pinta, S(pinta, -.10)), N(pt), N(V_(cl, .5))); cor = X(V_(pi_, .60), cor, X(1., cor, (.30, .235, .25), 'MULTIPLY'))
+    # ---------- espiral do Taru: o mesmo pontinho, em ocre, tão junto que vira mancha; falha no topo dos grânulos e fica por baixo de poro e risco
+    ev = n.novo('CombineXYZ'); [n.poe(ev.inputs[i], S(V_(ec[i], 1 / 2.6), .5)) for i in (0, 1)]; ti = n.novo('TexImage', image=espiral_imagem(), interpolation='Cubic', extension='CLIP'); n.poe(ti.inputs[0], ev.outputs[0]); dens, erel, cic = n.separa(ti.outputs['Color'])[:3]; vale = V_(ec[2], marca); cic = V_(cic, vale)
+    dens = V_(dens, vale, F(S(g3, V_(dl, -.14), V_(g2, .30)), .24, .52, .62, 1.)); raio = S(V_(dens, 1.18), -.06); cheio = V_(n.faixa(S(d2, V_(n.menos(s2b, .5), .42)), raio, S(raio, -.26)), F(dens, .05, .14)); pg = V_(S(V_(cheio, S(.44, V_(dens, .44))), V_(dens, N(cheio), .34)), 1.)
+    cor = X(pg, cor, X(1., cor, X(F(S(V_(dens, .62), V_(g2, .5), V_(s2, .16)), .42, .92), (.86, .56, .185), (.60, .30, .060)), 'MULTIPLY'))
     # ---------- poro solto e arranhão fino: passam por cima de tudo, da marca também
-    poro = V_(n.faixa(d2, S(.14, V_(s2b, .22)), S(.04, V_(s2b, .12))), F(S(s2, V_(g1, .9)), 1.14, 1.36), pinca, N(pt)); cor = X(V_(poro, .52), cor, (.15, .092, .058))
+    poro = V_(n.faixa(d2, S(.14, V_(s2b, .22)), S(.04, V_(s2b, .12))), F(S(s2, V_(g1, .9), V_(dedo, n.menos(estria, .42), 1.9)), 1.14, 1.36), pinca, N(pt)); cor = X(V_(poro, .56), cor, (.15, .092, .058))
     arr = n.conta('MAXIMUM', V_(n.riscos(mm, 5.5, .050, S(.16, V_(gasto, .22))), S(pinca, V_(casco, .5)), F(g3, .36, .52)), cic); cor = X(V_(arr, .55), cor, X(pinca, (.34, .26, .19), (.60, .51, .39)))
     # ---------- risco e lasca do indivíduo
     r0, r1 = n.objv('r0'), n.objv('r1'); ab = n.vet('SUBTRACT', r1, r0); ap = n.vet('SUBTRACT', p0, r0); q = n.conta('DIVIDE', n.vet('DOT_PRODUCT', ap, ab), n.conta('MAXIMUM', n.vet('DOT_PRODUCT', ab, ab), 1e-9), prende=True); treme = n.menos(g3, .5)
@@ -161,20 +163,20 @@ def casca(im):
     pp = V_(umi, .36); cor = n.vet('DIVIDE', n.vet('SCALE', cor, esc=N(pp)), n.vet('SUBTRACT', (1., 1., 1.), n.vet('SCALE', cor, esc=pp)))
     # ---------- pó nos sulcos; crosta de areia fina nas patas, no ventre e onde o bicho encosta no chão
     po = V_(F(S(sulco, V_(barriga, .22), V_(pata, .10), V_(casco, .08), V_(n.menos(g2, .5), 1.0)), .30, .95), areia, N(V_(umi, .7))); cor = X(V_(po, .72), cor, X(g3, (.120, .104, .088), (.235, .208, .175)))
-    barro = V_(F(S(V_(suja, .62), V_(sulco, .18), V_(n.menos(g1, .5), 1.5), V_(n.menos(g2, .5), 1.1), V_(treme, .5), V_(areia, .55)), .62, .80), F(areia, 0., .08)); gc = n.novo('ValToRGB'); gc.color_ramp.interpolation = 'LINEAR'; el = gc.color_ramp.elements
-    for i, (x, k) in enumerate(((0, (.060, .052, .047)), (.40, (.125, .104, .084)), (.74, (.215, .180, .138)), (1, (.46, .41, .34)))): z = el[i] if i < 1 else el[-1] if i == 3 else el.new(x); z.position = x; z.color = (*k, 1)
-    n.poe(gc.inputs[0], s2c); cor = X(V_(barro, .86), cor, X(V_(umi, .55), X(.45, gc.outputs[0], (.165, .140, .110)), (.035, .030, .026)))
+    bm = S(V_(suja, .62), V_(sulco, .18), V_(n.menos(g1, .5), 1.5), V_(n.menos(g2, .5), 1.1), V_(treme, .5), V_(areia, .55)); ha = F(areia, 0., .08); barro = V_(F(S(bm, V_(n.menos(s2c, .5), .24)), .66, .78), ha); filme = V_(F(bm, .44, .78), ha, .46); gc = n.novo('ValToRGB'); gc.color_ramp.interpolation = 'LINEAR'; el = gc.color_ramp.elements
+    for i, (x, k) in enumerate(((0, (.030, .029, .031)), (.42, (.098, .091, .084)), (.76, (.205, .188, .165)), (1, (.50, .45, .38)))): z = el[i] if i < 1 else el[-1] if i == 3 else el.new(x); z.position = x; z.color = (*k, 1)
+    n.poe(gc.inputs[0], s2c); lama = X(V_(umi, .55), X(.40, gc.outputs[0], (.128, .114, .098)), (.030, .027, .025)); cor = X(filme, cor, lama); cor = X(V_(barro, .88), cor, lama)
     # ---------- relevo, em metros. Tudo aqui é calculado três vezes: só entra o que é barato
     liso = S(V_(pinca, .50), V_(memb, .7)); fg = V_(N(liso), N(V_(ponta, .8))); cup = F(d1, S(.16, V_(s1b, .26)), .02); temg = F(S(s1, V_(g1, .7)), .62, .78)
-    h = S(V_(n.conta('MINIMUM', n.menos(dl, 1.), .9), 5.2e-5, S(.35, V_(fg, .65)), N(V_(clareza, casco, .42))), V_(cup, temg, 3.4e-5, S(.16, V_(fg, .84)), perto), V_(g3, 3.0e-5), V_(fino, 9e-6, perto), V_(erel, vale, 2.5e-5), V_(cic, -4e-5), V_(ferida, -6.5e-5), V_(barro, S(N(d1), V_(g3, .8)), 7.5e-5))
+    h = S(V_(n.conta('MINIMUM', n.menos(dl, 1.), .9), 5.2e-5, S(.35, V_(fg, .65)), N(V_(clareza, casco, .70))), V_(cup, temg, 3.4e-5, S(.16, V_(fg, .84)), perto, N(V_(clareza, casco, .45))), V_(g3, 3.0e-5), V_(fino, 9e-6, perto), V_(erel, vale, 3.6e-5), V_(cic, -4e-5), V_(ferida, -6.5e-5), V_(barro, S(N(d1), V_(g3, .8)), 7.5e-5))
     b = n.novo('Bump'); n.poe(b.inputs['Strength'], N(V_(ag, .30))); n.poe(b.inputs['Distance'], 1.); n.poe(b.inputs['Height'], h); nb = b.outputs['Normal']; ng = n.novo('NewGeometry').outputs['Normal']
     nv = n.vet('NORMALIZE', n.vet('ADD', n.vet('SCALE', ng, esc=S(.28, V_(ag, .56))), n.vet('SCALE', nb, esc=S(.72, V_(ag, -.56)))))
     # ---------- brilho por região: casca acetinada, não louça
-    rug = S(.52, V_(pinca, -.10), V_(memb, .28), V_(ponta, -.10), V_(n.menos(g2, .5), .22), V_(n.menos(g3, .5), .14), V_(N(perto), .07)); rug = S(rug, V_(cl, .10)); rug = n.mixf(po, rug, .92); rug = n.mixf(ferida, rug, .82); rug = n.mixf(V_(pg, .5), rug, .56); rug = n.mixf(umi, rug, .40); rug = n.mixf(barro, rug, n.mixf(umi, .94, .50))
-    seco = V_(S(.32, V_(pinca, -.10), V_(memb, -.30)), F(S(V_(g1, .5), V_(g2, .5)), .34, .62, .25, 1.), N(V_(po, .9)), N(ferida), N(V_(pg, .35)), N(V_(cl, .55)))
+    rug = S(.52, V_(pinca, -.10), V_(memb, .28), V_(ponta, -.10), V_(sulco, .18), V_(quina, -.13), V_(n.conta('MINIMUM', n.menos(dl, 1.), .9), -.15), V_(n.menos(g2, .5), .22), V_(n.menos(g3, .5), .14), V_(N(perto), .07)); rug = S(rug, V_(cl, .10)); rug = n.mixf(po, rug, .92); rug = n.mixf(ferida, rug, .82); rug = n.mixf(V_(pg, .5), rug, .56); rug = n.mixf(umi, rug, .40); rug = n.mixf(barro, rug, n.mixf(umi, .94, .50))
+    seco = V_(S(.30, V_(quina, .24), V_(pinca, -.08), V_(memb, -.30)), N(V_(sulco, .85)), F(S(V_(g1, .5), V_(g2, .5)), .34, .62, .25, 1.), N(V_(po, .9)), N(ferida), N(V_(pg, .35)), N(V_(cl, .55)))
     s = n.novo('BsdfPrincipled', subsurface_method='RANDOM_WALK'); I = s.inputs
     for k, v in (('Base Color', cor), ('Roughness', rug), ('IOR', 1.52), ('Specular IOR Level', n.mixf(ag, .5, .22)), ('Normal', nb), ('Coat Weight', V_(n.mixf(ag, V_(seco, N(V_(umi, .5))), .92), N(V_(barro, N(V_(ag, .5)))))), ('Coat Roughness', n.mixf(ag, S(.30, V_(n.menos(g2, .5), .20)), S(.075, V_(n.menos(g3, .5), .10)))), ('Coat IOR', n.mixf(ag, 1.5, 1.33)), ('Coat Normal', nv),
-                 ('Subsurface Weight', V_(S(V_(F(fina, .25, .9), S(V_(pinca, .45), V_(pata, .50))), V_(memb, .25)), N(po), N(barro))), ('Subsurface Radius', (1., .42, .20)), ('Subsurface Scale', .0015)): n.poe(I[k], v)
+                 ('Subsurface Weight', V_(S(V_(F(fina, .25, .9), S(V_(pinca, .45), V_(pata, .50))), V_(pinca, F(ponta, .0, .5), .45), V_(memb, .40)), N(po), N(barro))), ('Subsurface Radius', (1., .58, .32)), ('Subsurface Scale', .0017)): n.poe(I[k], v)
     # ---------- só o raio que sai da câmera (ou que atravessou uma gota) paga o material inteiro; reflexo e luz rebatida veem a cor lisa
     d = n.novo('BsdfDiffuse'); n.poe(d.inputs[0], X(V_(clareza, casco), limpa, (.40, .33, .235))); m = n.novo('MixShader'); l = n.novo('LightPath'); n.poe(m.inputs[0], n.conta('MAXIMUM', l.outputs['Is Camera Ray'], l.outputs['Is Transmission Ray'])); n.poe(m.inputs[1], d.outputs[0]); n.poe(m.inputs[2], s.outputs[0]); o = n.novo('OutputMaterial'); n.poe(o.inputs[0], m.outputs[0]); return M
 
@@ -184,7 +186,7 @@ def membrana():
     if 'krav_membrana' in bpy.data.materials: return bpy.data.materials['krav_membrana']
     M = bpy.data.materials.new('krav_membrana'); M.use_nodes = True; nt = M.node_tree; nt.nodes.clear(); n = Nos(nt); mm = n.vet('SCALE', n.atr('pos_corpo').outputs['Vector'], esc=1000.); g = n.ruido(mm, 1.1, 4., .6); w = n.ruido(n.vet('MULTIPLY', mm, (1., 1., 3.)), .5, 3.)
     b = n.novo('Bump'); n.poe(b.inputs['Distance'], 1.); n.poe(b.inputs['Strength'], 1.); n.poe(b.inputs['Height'], n.vezes(w, 1.1e-4)); s = n.novo('BsdfPrincipled'); I = s.inputs
-    for k, v in (('Base Color', n.mix(g, (.17, .125, .085), (.40, .33, .24))), ('Roughness', .72), ('Normal', b.outputs[0]), ('Subsurface Weight', .25), ('Subsurface Radius', (1., .45, .22)), ('Subsurface Scale', .0012)): n.poe(I[k], v)
+    for k, v in (('Base Color', n.mix(g, (.17, .125, .085), (.40, .33, .24))), ('Roughness', .72), ('Normal', b.outputs[0]), ('Subsurface Weight', .45), ('Subsurface Radius', (1., .60, .34)), ('Subsurface Scale', .0017)): n.poe(I[k], v)
     o = n.novo('OutputMaterial'); n.poe(o.inputs[0], s.outputs[0]); return M
 
 
@@ -196,6 +198,11 @@ def simples(nome, cor_atr, rug, spec=.5, sss=0.):
 
 # ======================================================================= leitura do corpo
 def lista(pecas): return list(pecas.values()) if isinstance(pecas, dict) else list(pecas)
+
+
+def nome_de(o):
+    """nome da peça no contrato, com ou sem prefixo do bicho"""
+    return o.get('peca') or o.name.split(':')[-1].split('@')[0].split('.')[0]
 
 
 def imagem_do(m):
@@ -283,13 +290,45 @@ def nuvens(mm, tam, oitavas, rg, estica=None):
 def regiao_por_nome(s):
     """peso de região a partir do nome da peça"""
     R = {k: np.zeros(len(s.P)) for k in ('pinca', 'pata', 'memb', 'corpo')}
-    for o, f in zip(s.obj, s.fatia): n = o.name.split('.')[0]; R['pinca' if n.startswith('pinca') else 'pata' if n.startswith('pata') else 'memb' if n.startswith('dobra') else 'corpo'][f] = 1
+    for o, f in zip(s.obj, s.fatia): n = nome_de(o); R['pinca' if n.startswith('pinca') else 'pata' if n.startswith('pata') else 'memb' if n.startswith('dobra') else 'corpo'][f] = 1
     w = np.maximum(1, np.bincount(s.volta, minlength=s.n)); return {k: np.bincount(s.volta, v, s.n) / w for k, v in R.items()}
+
+
+def pontas_do_esqueleto(esq):
+    """as pontas que o krav_esqueleto.json traz, mais a do dedo que não abre: o ponto da palma mais longe do punho"""
+    def f(s):
+        r = []
+        for n, p in esq['pecas'].items():
+            if p.get('ponta') and n.startswith('pata'): r.append((p['ponta'], .0105, 'pata'))
+            if p.get('ponta') and n.startswith('pinca'): r.append((p['ponta'], .0085, 'pinca'))
+        for o, k in zip(s.obj, s.fatia):
+            n = nome_de(o)
+            if n.startswith('pinca') and n.endswith('palma') and n in esq['pecas']: q = s.P[k]; r.append((q[np.linalg.norm(q - np.array(esq['pecas'][n]['pivo']), axis=1).argmax()], .0085, 'pinca'))
+        return r
+    return f
+
+
+def palma_do_nome(s, lado='E', raio=.0118):
+    """onde cai a espiral: o meio da face de fora da palma"""
+    for o, k in zip(s.obj, s.fatia):
+        if nome_de(o) == 'pinca_%s_palma' % lado: q, j = s.P[k], s.volta[k]; f = np.array((1. if lado == 'E' else -1., 0, 0)); m = s.nor[j] @ f > .75; c = q[m].mean(0) if m.any() else q.mean(0); i = np.linalg.norm(q - c, axis=1).argmin(); return q[i], f, (0, -.39, .92), raio
+
+
+def lima(s, cima):
+    """o tufo de pelo do escaneamento virou dente na malha do dorso: desce cada um até a casca em volta, sem mexer na beirada"""
+    d = np.array(cima, float) / np.linalg.norm(cima); nl = s.alisa(s.nor, .0055); nl /= np.maximum(1e-9, np.linalg.norm(nl, axis=1, keepdims=True)); liso = np.clip((nl @ d - .80) / .10, 0, 1); h = np.linalg.norm(s.p - s.alisa(s.p, .0021), axis=1); dente = np.clip((h - .00026) / .00022, 0, 1) * liso
+    m = np.clip(s.alisa(dente, .0011) * 3.2 - .10, 0, 1) * liso; m = s.alisa(m, .0005); alvo = s.alisa(s.p, .0030, np.clip(1 - 1.2 * m, .0004, 1)); alvo = alvo * .5 + .5 * s.alisa(alvo, .0012); dp = (alvo - s.p) * (.94 * m)[:, None]; n_ = int((m > .3).sum())
+    if n_ < 20: return 0
+    for o, f in zip(s.obj, s.fatia):
+        v = dp[s.volta[f]]
+        if not np.abs(v).max() > 1e-6: continue
+        me = o.data; co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) + v @ np.linalg.inv(np.array(o.matrix_world)[:3, :3]).T; me.vertices.foreach_set('co', co.astype(np.float32).ravel()); me.update()
+    s.p = s.p + dp; s.P = s.P + dp[s.volta]; c = np.cross(s.p[s.t[:, 1]] - s.p[s.t[:, 0]], s.p[s.t[:, 2]] - s.p[s.t[:, 0]]); s.area = np.linalg.norm(c, axis=1) / 2; N = np.stack([sum(np.bincount(s.t[:, k], c[:, e], s.n) for k in range(3)) for e in range(3)], 1); s.nor = N / np.maximum(1e-20, np.linalg.norm(N, axis=1, keepdims=True)); return n_
 
 
 def prepara(pecas, regiao=None, pontas=None, cima=(0, 0, 1), prumo=(0, -.39, .92), palma=None):
     """regiao: função (Corpo) -> pesos por ponto, quando as peças não têm nome. pontas: lista de (ponto, comprimento escuro, 'pata' ou 'pinca'), ou função (Corpo) que a devolve. cima: para onde o dorso olha. prumo: o alto de verdade com o bicho de frente levantada. palma: (centro, para fora, para cima, raio) da espiral"""
-    tira_pelo(pecas); s = Corpo(pecas); print('PELE: pontos', len(s.P), 'soldados', s.n, 'triângulos', len(s.T), 'aresta', round(s.aresta * 1000, 3), 'mm', flush=True); pontas = pontas(s) if callable(pontas) else pontas; R = (regiao or regiao_por_nome)(s); R = {k: np.clip(s.alisa(v, .0006), 0, 1) for k, v in R.items()}
+    tira_pelo(pecas); s = Corpo(pecas); print('PELE: pontos', len(s.P), 'soldados', s.n, 'triângulos', len(s.T), 'aresta', round(s.aresta * 1000, 3), 'mm', flush=True); pontas = pontas(s) if callable(pontas) else pontas; R = (regiao or regiao_por_nome)(s); R = {k: np.clip(s.alisa(v, .0006), 0, 1) for k, v in R.items()}; print('PELE: dentes limados no dorso', lima(s, cima), 'pontos', flush=True)
     ao, den, aol = assa_ao(s); oco = s.p - s.alisa(s.p, .0013); curva = (oco * s.nor).sum(1) / .00016; curva = s.alisa(curva, .0004); sulco = np.clip(np.maximum((1 - ao) * 1.5 - .12, -curva * 1.2 - .08), 0, 1); curva -= .9 * s.alisa(curva, .0035); quina = np.clip(curva * 1.5 - .16, 0, 1) * np.clip(ao * 1.6 - .6, 0, 1); fina = np.clip((1 - s.alisa(den, .0008)) * 1.35 - .15, 0, 1)
     # ---------- cor: separa o que é pigmento do que é luz da foto
     c0, tem = s.cor_da_foto(); vivo = tem & (c0.max(1) > .0045); vivo = s.alisa(vivo.astype(float), .0005) > .72; med = s.alisa(c0, .0012, vivo); falta = s.alisa(vivo.astype(float), .0012) < .30; cheio = ~falta; x = np.where(falta[:, None], 0, med); w = cheio.astype(float)[:, None]
@@ -307,8 +346,9 @@ def prepara(pecas, regiao=None, pontas=None, cima=(0, 0, 1), prumo=(0, -.39, .92
     L = lim @ LUM; q = np.clip((L - .10) / .16, 0, 1) * R['pinca']; L = L * (1 + .16 * q); L = np.where(L > .36, .36 + (L - .36) * .45, L); lim = lim * (L / np.maximum(lim @ LUM, 1e-5))[:, None]; q = .46 * q[:, None]; lim = lim * (1 - q) + q * L[:, None] * np.array([1.13, .985, .765])
     # cor local viva, como no bicho vivo: laranja na borda e nas juntas, violeta no rosto, no alto da pinça e atrás, ponto amarelado no dorso
     rn = np.random.default_rng(23); mm = (s.p * 1000).astype(np.float32); az = lim[:, 2] / np.maximum(lim[:, 0], 1e-4); L = (lim @ LUM)[:, None]; lar = np.clip((.44 - az) / .24, 0, 1) * np.clip((lim[:, 0] - .05) / .10, 0, 1); vio = np.clip((az - .66) / .26, 0, 1); lim = np.maximum(L + (lim - L) * (1 + .42 * lar + .85 * vio)[:, None], .0015)
-    t = np.clip((nuvens(mm, 11., 2, rn) - .5) * 4.5, -1, 1) * R['pinca'] * .5; lim = lim * (1 + np.maximum(t, 0)[:, None] * np.array([.16, .02, -.34]) + np.maximum(-t, 0)[:, None] * np.array([-.14, -.06, .16]))
+    t = np.clip((nuvens(mm, 11., 2, rn) - .5) * 4.5, -1, 1) * R['pinca'] * .72; lim = lim * (1 + np.maximum(t, 0)[:, None] * np.array([.16, .02, -.34]) + np.maximum(-t, 0)[:, None] * np.array([-.14, -.06, .16]))
     Ld = lim @ LUM; pa = np.clip((Ld / np.maximum(s.alisa(Ld, .0045), 1e-4) - 1.45) / .7, 0, 1) * casco * .8; lim = lim * (1 - pa[:, None]) + pa[:, None] * Ld[:, None] * np.array([1.30, .98, .46])
+    fosco = np.clip(1.15 * (1 - aol) - .10, 0, 1) ** 1.2 * np.maximum(R['pinca'], .6 * R['pata']); lim = lim * (1 - fosco[:, None] * np.array([.30, .46, .66]))
     # ponta: escurece nos últimos milímetros de cada unha; a areia gruda do chão para cima
     ponta = np.zeros(s.n); suja = np.zeros(s.n); dedo = np.zeros(s.n); dp = np.full(s.n, 9.)
     for P_, comp, de in (pontas or []):
@@ -317,11 +357,14 @@ def prepara(pecas, regiao=None, pontas=None, cima=(0, 0, 1), prumo=(0, -.39, .92
         else: dedo = np.maximum(dedo, np.clip(1.5 - dd / .016, 0, 1) * R['pinca']); dp = np.minimum(dp, dd)
     base = np.exp(-((dp - .0205) / .0050) ** 2) * R['pinca']        # onde os dedos nascem junta sujeira
     suja = np.clip(suja + .55 * dedo * np.clip(1 - s.nor @ pr, 0, 1) + .55 * base + .40 * barriga, 0, 1); rn = np.random.default_rng(11); nuv = np.stack([nuvens(mm, 7., 3, rn), nuvens(mm, 7., 3, rn), nuvens(mm, 2.4, 2, rn), nuvens(mm, 2.4, 2, rn)], 1); veio = nuvens(mm, 1.5, 2, rn, estica=pr)
-    esp = np.zeros((s.n, 3))
+    lon = np.clip(dp / .030, 0, 1) if len(pontas or []) else np.ones(s.n); lim = lim * (1 - (R['pinca'] * (1 - lon) * .8)[:, None] * np.array([.12, .22, .40]))        # o dedo amarela para a ponta
+    # pinta de pigmento: muita no alto da pinça e no rosto, pouca embaixo e no dedo
+    L = lim @ LUM; frio = np.clip((lim[:, 2] / np.maximum(lim[:, 0], 1e-4) - .55) / .30, 0, 1); nu = np.clip((nuvens(mm, 9., 3, rn) - .5) * 5, -1, 1); pinta = R['pinca'] * np.clip(.20 + .30 * frio + .20 * nu + .18 * (s.nor @ pr), .03, .75) * (.30 + .70 * lon) + R['pata'] * np.clip(.22 + .16 * nu, .05, .5) + R['corpo'] * (1 - casco) * .22 + casco * .06
+    esp = np.zeros((s.n, 3)); palma = palma(s) if callable(palma) else palma
     if palma is not None:
         ce, fora, alto, raio = (np.array(v, float) for v in palma); fora /= np.linalg.norm(fora); alto = alto - fora * (alto @ fora); alto /= np.linalg.norm(alto); lado = np.cross(alto, fora); r_ = s.p - ce; h = r_ @ fora; ok = (np.abs(h) < .014) & (s.nor @ fora > .15) & (np.linalg.norm(r_, axis=1) < float(raio) * 2.2) & (R['pinca'] > .5)
         u, v = r_ @ lado, r_ @ alto; rr = np.hypot(u, v); est = np.where(rr > 1e-9, np.sqrt(rr ** 2 + np.minimum(h, 0) ** 2) / np.maximum(rr, 1e-9), 1); esp = np.stack([u * est / float(raio), v * est / float(raio), np.clip(s.alisa(ok.astype(float), .0005), 0, 1)], 1)
-    s.grava('pos_corpo', s.p, 'FLOAT_VECTOR'); s.grava('kr_a', np.stack([sulco, quina, fina, ponta], 1), 'FLOAT_COLOR'); s.grava('kr_r', np.stack([R['pinca'], R['pata'], R['memb'], barriga], 1), 'FLOAT_COLOR'); s.grava('kr_m', np.stack([casco, suja, veio, dedo], 1), 'FLOAT_COLOR'); s.grava('kr_n', nuv, 'FLOAT_COLOR'); s.grava('kr_cor', np.concatenate([lim, buraco[:, None]], 1), 'FLOAT_COLOR'); s.grava('kr_med', np.concatenate([med, veu[:, None]], 1), 'FLOAT_COLOR'); s.grava('kr_e', esp, 'FLOAT_VECTOR')
+    s.grava('pos_corpo', s.p, 'FLOAT_VECTOR'); s.grava('kr_a', np.stack([sulco, quina, fina, ponta], 1), 'FLOAT_COLOR'); s.grava('kr_r', np.stack([R['pinca'], R['pata'], R['memb'], barriga], 1), 'FLOAT_COLOR'); s.grava('kr_m', np.stack([casco, suja, veio, dedo], 1), 'FLOAT_COLOR'); s.grava('kr_n', nuv, 'FLOAT_COLOR'); s.grava('kr_cor', np.concatenate([lim, buraco[:, None]], 1), 'FLOAT_COLOR'); s.grava('kr_med', np.concatenate([med, veu[:, None]], 1), 'FLOAT_COLOR'); s.grava('kr_e', np.concatenate([esp, pinta[:, None]], 1), 'FLOAT_COLOR')
     for o in s.obj: o['kr_pronto'] = 1
     print('PELE: véu médio no dorso', round(float(veu[m].mean()), 4) if m.any() else 0, 'azul/vermelho de referência', round(b0, 3), 'sem foto', round(float((buraco > .5).mean()), 4), 'dorso', int(m.sum()), flush=True); return s
 
@@ -364,7 +407,7 @@ def graos(pecas, areia, rg, maximo=5200):
     """grão de areia de verdade grudado: ponta das patas, sulco e barriga"""
     fora = []; W = []; T = []
     for o in lista(pecas):
-        a, r = le_atr(o, 'kr_a', 4), le_atr(o, 'kr_r', 4); esp = le_atr(o, 'kr_e', 3)[:, 2]; q = le_atr(o, 'pos_corpo', 3) * 1000; monte = np.clip(sum(np.sin(q @ k + f) for k, f in ONDAS) / 3.2, 0, 1) ** 2; W.append((a[:, 3] ** 1.3 * np.maximum(r[:, 1], .55) + np.clip(a[:, 0] * 1.5 - .45, 0, 1) * .55 + r[:, 3] * .10 + .016) * (.06 + monte)); T.append(pontos_na_pele(o, W[-1], 1, np.random.default_rng(0))[2])
+        a, r = le_atr(o, 'kr_a', 4), le_atr(o, 'kr_r', 4); esp = le_atr(o, 'kr_e', 4)[:, 2]; q = le_atr(o, 'pos_corpo', 3) * 1000; monte = np.clip(sum(np.sin(q @ k + f) for k, f in ONDAS) / 3.2, 0, 1) ** 2; W.append((a[:, 3] ** 1.3 * np.maximum(r[:, 1], .55) + np.clip(a[:, 0] * 1.5 - .45, 0, 1) * .55 + r[:, 3] * .10 + .016) * (.06 + monte)); T.append(pontos_na_pele(o, W[-1], 1, np.random.default_rng(0))[2])
     tot = sum(T)
     for o, w, t in zip(lista(pecas), W, T):
         n = int(round(maximo * areia * t / max(tot, 1e-12)))
@@ -431,11 +474,25 @@ def nasce_cerda(pecas, rg, vezes=2):
         if dist > .0015: continue
         viz = [j for _, j, _ in T.find_range((x, y, z), .0019) if qu[j] >= .6 * qu[i]]; filhos = [(i, 1.)] + [(int(viz[k]), rg.uniform(.35, .95)) for k in (rg.integers(0, len(viz), rg.integers(0, 2 * vezes + 1)) if viz else [])]
         for j, f in filhos:
-            e = d + rg.normal(0, .16, 3) * (f < 1); e = e + no[j] * max(0., .15 - e @ no[j]); R[int(dono[j])].append((*co[j], *(e / np.linalg.norm(e)), c * f))
+            e = d + rg.normal(0, .16, 3) * (f < 1); e = e + no[j] * max(0., .15 - e @ no[j]); R[int(dono[j])].append((*co[j], *(e / np.linalg.norm(e)), c * f * 1.25))
     return {P[i]: (lambda v: (v[:, :3], v[:, 3:6], v[:, 6]))(np.array(v)) for i, v in R.items() if v}
 
 
-def cerdas(raizes, rg):
+def franja(pecas, rg, n=520):
+    """cerdas curtas e duras na beira das placas do rosto e em volta da boca, apontando para baixo"""
+    R = {}; W = {}; baixo = np.array((0, .39, -.92))
+    for o in lista(pecas):
+        if o.type != 'MESH' or not o.get('kr_pronto') or nome_de(o).startswith('dobra'): continue
+        p, a, r = le_atr(o, 'pos_corpo', 3), le_atr(o, 'kr_a', 4), le_atr(o, 'kr_r', 4); x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; m = np.empty(len(p) * 3, np.float32); o.data.vertices.foreach_get('normal', m); m = m.reshape(-1, 3)
+        rosto = (1 - np.clip(r[:, 0] + r[:, 1] + r[:, 2], 0, 1)) * (y < -.009) * (m[:, 1] < .25); zona = np.maximum(np.clip((-.0135 - z) / .004, 0, 1) * (x < .031), (x < .0165) * (z < -.003) * .8) * (z > -.028); W[o] = rosto * zona * np.clip(a[:, 1] * 1.6 - .25, 0, 1)
+    for o, w in W.items():
+        k = int(round(n * w.sum() / max(1e-6, sum(v.sum() for v in W.values()))))
+        if k < 3: continue
+        P, N, _ = pontos_na_pele(o, w, k, rg); D = .50 * N + .80 * baixo + rg.normal(0, .17, (len(P), 3)); D += N * np.maximum(0, .18 - (D * N).sum(1))[:, None]; R[o] = (P, D, np.clip(rg.normal(.00115, .00035, len(P)), .0005, .0021))
+    return R
+
+
+def cerdas(raizes, rg, tons=((.016, .011, .008), (.085, .048, .022))):
     """raizes: dicionário objeto -> (posição, direção, comprimento) no espaço da peça. Pelo duro, grosso na base, torto para a ponta"""
     fora = []
     for o, (P, D, C) in raizes.items():
@@ -443,7 +500,7 @@ def cerdas(raizes, rg):
         if not n: continue
         D = D / np.maximum(1e-9, np.linalg.norm(D, axis=1, keepdims=True)); A, B = base_em(D, rg); K = 5; t = np.linspace(0, 1, K)[None, :, None]; torto = (A * rg.normal(0, .16, (n, 1)) + B * rg.normal(0, .16, (n, 1)))[:, None]; E = P[:, None] + (D[:, None] * t + torto * t ** 2) * C[:, None, None]; g = (rg.uniform(.030, .055, n) * .001)[:, None, None] * np.maximum(.10, (1 - t) ** .8)
         an = np.arange(3) * 2.0944; V = E[:, :, None] + g[:, :, None] * (A[:, None, None] * np.cos(an)[None, None, :, None] + B[:, None, None] * np.sin(an)[None, None, :, None]); q = np.array([(k * 3 + i, k * 3 + (i + 1) % 3, k * 3 + 3 + (i + 1) % 3, k * 3 + 3 + i) for k in range(K - 1) for i in range(3)])
-        tom = rg.uniform(0, 1, (n, 1)); cor = (1 - tom) * np.array([(.016, .011, .008)]) + tom * np.array([(.085, .048, .022)]); cor = np.repeat(cor[:, None], K * 3, 1) * (1 + 1.5 * np.repeat(np.linspace(0, 1, K), 3)[None, :, None] ** 2); fora.append(malha('cerdas_' + o.name, V.reshape(-1, 3), (q[None] + np.arange(n)[:, None, None] * K * 3).reshape(-1, 4), cor.reshape(-1, 3), simples('krav_cerda', 'tom', .42), o))
+        tom = rg.uniform(0, 1, (n, 1)); cor = (1 - tom) * np.array([tons[0]]) + tom * np.array([tons[1]]); cor = np.repeat(cor[:, None], K * 3, 1) * (1 + 1.5 * np.repeat(np.linspace(0, 1, K), 3)[None, :, None] ** 2); fora.append(malha('cerdas_' + o.name, V.reshape(-1, 3), (q[None] + np.arange(n)[:, None, None] * K * 3).reshape(-1, 4), cor.reshape(-1, 3), simples('krav_cerda', 'tom', .42), o))
     return fora
 
 
@@ -479,7 +536,7 @@ def krav_casca(pecas, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., 
         for i, m in enumerate(o.data.materials):
             im = imagem_do(m)
             if im and not m.name.startswith('krav_casca_'): o.data.materials[i] = casca(im)
-            elif not im and o.name.startswith('dobra'): o.data.materials[i] = membrana()
+            elif not im and m and not m.name.startswith('krav_'): o.data.materials[i] = membrana()
     muda(P, clareza=clareza, molhado=molhado, areia=areia, espiral=espiral, gasto=z['gasto'], mancha=z['mancha'], tom=z['tom'], des=z['des'], mist=z['mist'], r0=(0, 0, 0), r1=(0, 0, 0), l0=(9, 9, 9), lr=0.)
     dono = max(P, key=lambda o: float(le_atr(o, 'kr_m', 4)[:, 0].sum())); cas = le_atr(dono, 'kr_m', 4)[:, 0]; kp = le_atr(dono, 'pos_corpo', 3); alvo = np.clip(cas - .8, 0, 1)
     def no_dorso(k=1): return pontos_na_pele(dono, alvo, k, rg)[:2]
@@ -487,7 +544,7 @@ def krav_casca(pecas, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., 
     if z['risco']: a, na = (x[0] for x in no_dorso()); A, _ = base_em(na[None], rg); b = a + A[0] * rg.uniform(.007, .016); muda(P, r0=repouso(a), r1=repouso(b))
     if z['lasca']: a = no_dorso()[0][0]; muda(P, l0=repouso(a), lr=float(rg.uniform(.0011, .0024)))
     for _ in range(z['cracas']): a, na = (x[0] for x in no_dorso()); fora.append(craca(a, na, float(rg.uniform(.0009, .0021)), dono, rg))
-    if cerda is not None: fora += cerdas(nasce_cerda(P, rg, cerda), rg)
+    if cerda is not None: fora += cerdas(nasce_cerda(P, rg, cerda), rg) + cerdas(franja(P, rg), rg, ((.13, .070, .028), (.40, .27, .13)))
     if grao_solto and areia > 0: fora += graos(P, areia, rg)
     gota = max(0., molhado - .35) / .65 if gota is None else gota
     if gota > 0: fora += gotas(P, gota, rg)
