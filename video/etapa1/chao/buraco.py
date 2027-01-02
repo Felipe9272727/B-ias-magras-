@@ -9,7 +9,7 @@ from chao import suave
 exec(os.environ.get('TROCA', ''))          # para ensaiar outras medidas: TROCA="chao.BOCA = .030; puxa.PUXA[1]['z'] = -.005"
 
 saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = puxa.MARCOS['trouxa_encosta'] - .5, 60, .45; nome = sys.argv[4] if len(sys.argv) > 4 else 'teste'
-CAIXA = [-.114, -.090, -.034, .104, .094, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
+CAIXA = [-.118, -.090, -.034, .114, .094, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
 if andar is not None:
     puxa.usa_andar(andar); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
     for _ in range(3):                      # a beira da caixa não pode cortar uma pegada ao meio: quem está a menos de 11 mm dela entra
@@ -64,18 +64,33 @@ print('GUARDOU', int(visto.sum()), 'de', len(P), 'grãos;', len(quem), 'mudança
 from PIL import Image, ImageDraw
 def cima(H, L=(-.80, -.45, .40)):
     gy, gx = np.gradient(H, CEL); L = np.array(L) / np.linalg.norm(L); q = 1 / np.sqrt(1 + gx ** 2 + gy ** 2); return np.clip((-gx * L[0] - gy * L[1] + L[2]) * q, 0, 1)
-M = puxa.MARCOS; p1 = M['puxadas'][0]; cheio = fim > 16
-quando = [T0, 10.95, 13.25, 13.55, 13.85, 14.1, *[q[2] for q in M['puxadas'][1:]], *[q[2] for q in M['alisa']], M['pata_assenta'][1] - .15, fim] if cheio else [T0, 10.95, 13.1, 13.25, 13.4, 13.55, 13.7, 13.85, 13.95, 14.1, 14.35, fim]
-F = Image.new('L', (4 * 470, 3 * 480), 20); D = ImageDraw.Draw(F)
+M = puxa.MARCOS; p1 = M['puxadas'][0]; gestos = [*M['puxadas'], *M['alisa']]; no = lambda q, f: q[1] + f * (q[2] - q[1]); quando = [T0, *[no(q, f) for q in M['puxadas'] for f in (.42, .58, .74, .86, 1.)][:15], *[q[2] for q in M['alisa']], fim]; quando = [s for s in quando if s <= fim]
+F = Image.new('L', (4 * 470, 5 * 480), 20); D = ImageDraw.Draw(F)
 for k, s in enumerate(quando):
     i = min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1); im = Image.fromarray((cima(H[i])[::-1] ** .7 * 255).astype('uint8')).resize((460, 371), Image.BICUBIC); F.paste(im, ((k % 4) * 470 + 5, (k // 4) * 480 + 5)); j = int((0 - CAIXA[1]) / CEL); c = H[i][j]; x0, y0 = (k % 4) * 470 + 5, (k // 4) * 480 + 425
     D.line([(x0 + 460 * a / nx, y0 - c[a] * 2000) for a in range(nx)], fill=255); D.line([(x0, y0), (x0 + 460, y0)], fill=90); D.text((x0 + 4, y0 + 30), f'{s:.2f} s   corte em y=0', fill=255)
 F.save(f'{saida}/buraco.jpg', quality=90); z = H[-1]; X, Y = np.meshgrid(CAIXA[0] + (np.arange(nx) + .5) * CEL, CAIXA[1] + (np.arange(ny) + .5) * CEL); m = np.hypot(X, Y) < .065; print('FINAL em 6,5 cm: media', round(z[m].mean() * 1000, 2), 'desvio', round(z[m].std() * 1000, 2), 'min', round(z[m].min() * 1000, 1), 'max', round(z[m].max() * 1000, 1), 'mm; falta no buraco', round(float(-z[np.hypot(X, Y) < .032].sum() * CEL ** 2 * 1e6), 1), 'cm3')
 X, Y = np.meshgrid(CAIXA[0] + (np.arange(nx) + .5) * CEL, CAIXA[1] + (np.arange(ny) + .5) * CEL); cova = np.hypot(X, Y) < .034; em = lambda s: H[min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1)][cova]; vazio = float(-em(T0).sum())
-for rotulo, s in [('antes', p1[1])] + [(q[0] + ' puxa', q[2] + .1) for q in M['puxadas']] + [(q[0] + ' alisa', q[2] + .1) for q in M['alisa']] + [('pata', M['pata_assenta'][1] + .1)]:
+for rotulo, s in [('antes', p1[1])] + [(q[0] + ' puxa', q[2] + .1) for q in M['puxadas']] + [(q[0] + ' alisa', q[2] + .1) for q in M['alisa']]:
     if s <= fim: print('VOLUME depois de', rotulo, round(s, 2), 's: entrou', round(float((em(s) - em(T0)).sum()), 1), 'cm3 de', round(vazio, 1), '; centro', round(float(np.median(em(s)[np.hypot(X, Y)[cova] < .008])) * 1000, 1), 'mm', flush=True)
 # a areia continua caindo depois que a pinça sai? grãos que ainda descem, a cada décimo de segundo
 Q = P.copy(); cai = {}
 for q, i, p in ev: cai[q] = int((Q[i][:, 2] - p[:, 2] > .0004).sum()); Q[i] = p
 for q in M['puxadas']:
     if q[2] + .5 < fim: print('AVALANCHE depois de', q[0], [max(cai.get(int((q[2] - T0 + .1 * k) * QPS) + e, 0) for e in range(6)) for k in range(-2, 6)], 'grãos descendo de -0,2 a +0,5 s', flush=True)
+
+# o que o público tem de ver: o monte na frente da pinça e a trouxa sumindo por um lado de cada vez
+import trouxa
+Hm = lambda s: H[min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1)]; C, rb = trouxa.bolas(); D0 = trouxa.deitada(); W = C @ D0[:3, :3].T + D0[:3, 3]; raso = topo(X, Y) - chao.monte(X, Y)
+for q, _ in zip(gestos, puxa.PUXA + puxa.ALISA):
+    L = []
+    for f in (.36, .45, .55, .65, .75, .84):
+        g = puxa.gesto(q[0], no(q, f))
+        if g is None: continue
+        d = (X - g['ponta'][0]) * g['rumo'][0] + (Y - g['ponta'][1]) * g['rumo'][1]; l = -(X - g['ponta'][0]) * g['rumo'][1] + (Y - g['ponta'][1]) * g['rumo'][0]; m = (d > .002) & (d < .030) & (abs(l) < .012); a = (Hm(no(q, f)) - raso)[m]; L.append((round(float(np.percentile(a, 97)) * 1e3, 1), round(float(np.maximum(a, 0).sum() * CEL ** 2 * 1e6), 1)))
+    print('MONTE na frente', q, 'altura mm e cm3:', L, flush=True)
+for s in [T0 + 1.4] + [q[2] + .1 for q in gestos] + [fim]:
+    h = Hm(s); i, j = ((W[:, 0] - CAIXA[0]) / CEL).astype(int), ((W[:, 1] - CAIXA[1]) / CEL).astype(int); fora = W[:, 2] + rb - h[j, i]; lado = lambda m: round(float((fora[m] > .0012).mean()), 2); print('TROUXA de fora aos', round(s, 2), 's: ponta D', lado(W[:, 0] < -.004), 'meio', lado(abs(W[:, 0] - .002) <= .006), 'ponta E', lado(W[:, 0] > .008), flush=True)
+z = H[-1] - raso; r = np.hypot(X, Y)
+for raio in (.035, .065, .085): v = z[r < raio] * 1e3; print('SOBRA final ate', raio, 'm: p2', round(float(np.percentile(v, 2)), 1), 'p98', round(float(np.percentile(v, 98)), 1), 'media', round(float(v.mean()), 2), 'min', round(float(v.min()), 1), 'max', round(float(v.max()), 1), flush=True)
+np.save(f'{saida}/final.npy', (z * 1e5).astype(np.int16))

@@ -17,12 +17,12 @@ import chao, trouxa
 MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
-PUXA = [dict(de=(-.0800, .0120), ate=(-.0100, .0080), z=-.0042, curva=.05), dict(de=(.0760, -.0060), ate=(.0115, -.0008), z=-.0036, curva=.09), dict(de=(-.0660, -.0320), ate=(-.0065, -.0045), z=-.0042, curva=-.07)]
-ALISA = [dict(de=(.0720, .0140), ate=(-.0200, -.0040), z=-.0014, curva=.10), dict(de=(-.0700, .0330), ate=(.0280, .0060), z=-.0012, curva=-.03)]
-APERTO = dict(quem='D1', onde=(-.006, -.008), fundo=.0045)
+# 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
+PUXA = [dict(de=(-.1000, .0050), ate=(-.0230, .0000), z=-.0022, curva=.03), dict(de=(.0960, .0235), ate=(.0040, .0100), z=-.0022, curva=-.03, trava=(.46, .15)), dict(de=(.0700, -.0275), ate=(.0230, -.0090), z=-.0020, curva=.04)]
+ALISA = [dict(de=(-.0600, .0220), ate=(-.0230, .0110), z=-.0006, curva=.05), dict(de=(-.0560, -.0210), ate=(-.0190, -.0100), z=-.0006, curva=-.05), dict(de=(.0440, .0030), ate=(.0070, -.0020), z=-.0006, curva=.05)]
+APERTO = dict(quem=None, onde=(-.006, -.008), fundo=.0045)          # relógio 3: nenhuma pata assenta mais a areia da cova
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
-# a beira da areia recém-empurrada cede sozinha enquanto a pinça sobe e logo depois: (qual puxada, atraso depois do fim dela, lado, quanto entra, quanto dura). Toques que ninguém vê
-CEDE = ((0, -.14, .0055, .0060, .20), (0, -.02, -.0055, .0060, .24), (0, .12, .0005, .0055, .28), (1, -.14, -.0050, .0060, .20), (1, -.02, .0050, .0055, .24), (1, .12, .0, .0050, .26), (2, -.14, .0050, .0055, .20), (2, -.02, -.0050, .0050, .24))
+CEDE = ()          # toques de ajuda na beira, que ninguém vê: nenhum. A areia só se mexe por onde a pinça passa
 
 
 SOLTO = .6          # quanto o grão do monte cavado agarra no vizinho (1 = igual à areia firme)
@@ -47,7 +47,9 @@ def gesto(quem, t):
         if f < VAI:                         # por cima: avança e desce já com a pá deitada
             u = f / VAI; w = _mole(u); p, d, z, inc, fase = a - rumo(0.) * .016 * (1 - w), rumo(0.), chega + .030 * (1 - w) ** 1.4, 48., 'vai'
         elif f < VAI + ARRASTA:             # crava na primeira parte, arrasta devagar contra o peso
-            u = (f - VAI) / ARRASTA; s = .32 * u + .68 * _mole(u); p, d = lugar(s), rumo(s); z = chega + (corta(s) - chega) * _mole(s / .22); inc, fase = 48. - 30. * _mole(s / .35), 'arrasta'
+            u = (f - VAI) / ARRASTA; s = .32 * u + .68 * _mole(u)
+            if 'trava' in c: a1, para = c['trava']; s = .50 * _mole(u / a1) if u < a1 + para else .50 + .50 * _mole((u - a1 - para) / (1 - a1 - para))          # a areia pesa: para um instante e vence
+            p, d = lugar(s), rumo(s); z = chega + (corta(s) - chega) * _mole(s / .22); inc, fase = 48. - 30. * _mole(s / .35), 'arrasta'
         else:                               # solta na beira: cede um pouco para a frente, sobe e recua por cima
             u = (f - VAI - ARRASTA) / (1 - VAI - ARRASTA); z0 = corta(1.); d = rumo(1.); p = lugar(1.) + d * (.0030 * _mole(u / .35) - .018 * _mole((u - .30) / .70)); z = z0 + .0035 * _mole(u / .35) + .024 * _mole((u - .25) / .75); inc, fase = 18. + 26. * _mole(u / .6), 'solta'
         return dict(ponta=np.array([p[0], p[1], z]), rumo=d, inclina=float(inc), fase=fase, modo=modo)

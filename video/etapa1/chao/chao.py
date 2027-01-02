@@ -107,7 +107,7 @@ ATRAS = .006                            # a parede de trás (+Y, para o lado do 
 FUNDO, BOCA = .0178, .029               # o buraco raso: 1,8 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((184., 54., .0490, .0160), (-10., 42., .0480, .0108))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura
+MONTES = ((-.0860, .0040, -.0400, .0010, .0085, .0115), (.0820, .0210, .0410, .0135, .0080, .0105), (.0580, -.0230, .0480, -.0190, .0070, .0075))     # areia cavada, em cordões na direção de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta. Têm a largura da pinça: ela leva quase tudo e não sobra crista dos lados
 CONCHA = (.118, -.106)                  # a concha quebrada mora sempre aqui
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -322,19 +322,20 @@ def _montinhos(x, y):
     z[m] = s; return z
 
 
-def _arco(x, y, k):
-    """(afastamento do meio do monte k em fração da abertura, distância até a origem, raio da crista dele)"""
-    meio, meia, longe, _ = MONTES[k]; return np.abs((np.degrees(np.arctan2(y, x)) - meio + 180) % 360 - 180) / meia, np.hypot(x, y), longe
+def _cordao(x, y, k):
+    """(distância até o eixo do monte k, altura do eixo no ponto mais próximo)"""
+    x0, y0, x1, y1, a0, a1 = MONTES[k]; ex, ey = x1 - x0, y1 - y0; u = np.clip(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(x - x0 - u * ex, y - y0 - u * ey), a0 + (a1 - a0) * u
 
 
 def monte(x, y):
     """altura da areia cavada em volta do buraco"""
-    x, y = np.asarray(x, float), np.asarray(y, float); z = np.zeros(np.broadcast(x, y).shape)
-    for k, (_, _, _, alto) in enumerate(MONTES):
-        da, r, longe = _arco(x, y, k); d = np.abs(r * (1 + .15 * ruido(x, y, .030, 23 + 30 * k) + .06 * ruido(x, y, .011, 26 + 30 * k)) - longe) + .010 * np.clip(da - .55, 0, 1)
-        topo = alto * np.clip(1 - da ** 1.6, 0, 1) * (1 + .34 * ruido(x, y, .022, 24 + 30 * k) + .14 * ruido(x, y, .010, 27 + 30 * k)) + .0011 * ruido(x, y, .0065, 25 + 30 * k) * np.clip(1 - da, 0, 1)
-        z = z + np.maximum(_rampa(topo - np.tan(REPOUSO) * _rampa(d - .003, .0025), .0010) - .0005, 0)
-    return z
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); z = np.zeros(x.shape); perto = np.hypot(x, y) < .14
+    if not perto.any(): return z
+    X, Y = x[perto], y[perto]; h = np.zeros(len(X))
+    for k in range(len(MONTES)):
+        d, alto = _cordao(X, Y, k); d = d * (1 + .16 * ruido(X, Y, .024, 23 + 30 * k) + .06 * ruido(X, Y, .010, 26 + 30 * k)); alto = alto * (1 + .22 * ruido(X, Y, .020, 24 + 30 * k) + .10 * ruido(X, Y, .009, 27 + 30 * k)) + .0008 * ruido(X, Y, .0065, 25 + 30 * k)
+        h = np.maximum(h, np.maximum(_rampa(alto - np.tan(REPOUSO) * _rampa(d - .0015, .0025), .0010) - .0005, 0))
+    z[perto] = h; return z
 
 
 def _cena_a(x, y):
@@ -402,7 +403,7 @@ def umido(x, y, t=0.0):
     dentro = .85 * suave(BOCA * .92 - r, 0, .014)
     monte = np.zeros_like(x)
     for k in range(len(MONTES)):
-        da, r, longe = _arco(x, y, k); d = np.abs(r * (1 + .22 * ruido(x, y, .018, 53 + 30 * k)) - longe); monte = np.maximum(monte, .80 * suave(.0175 - d, 0, .010) * suave(1.02 - da, 0, .35) * (.72 + .55 * ruido(x, y, .010, 54 + 30 * k)))
+        d, alto = _cordao(x, y, k); d = d * (1 + .22 * ruido(x, y, .018, 53 + 30 * k)); monte = np.maximum(monte, .80 * suave(1.55 * alto - d, 0, .010) * (.72 + .55 * ruido(x, y, .010, 54 + 30 * k)))
     return np.clip(np.maximum(dentro, monte), 0, 1)
 
 

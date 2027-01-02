@@ -1,3 +1,7 @@
 # nome script argumentos
-d2s chao/prova_d2.py mancha=0 quadros=770,892 coisas=1
-p4_coberta chao/filme.py caso=cobre lente=P4L lado=37 de=19.5 ate=19.5 nome=p4_coberta res=1920x1080 amostras=24
+ma chao/buraco_teste.sh 17.6 .75 ma "" "pass"
+mb chao/buraco_teste.sh 17.6 .75 mb "" "chao.MONTES=tuple((*m[:4],m[4]*1.14,m[5]*1.14) for m in chao.MONTES)"
+mc chao/buraco_teste.sh 17.6 .75 mc "" "chao.MONTES=tuple((*m[:4],m[4]*1.14,m[5]*1.14) for m in chao.MONTES);puxa.PUXA=[dict(p,z=-.0012) for p in puxa.PUXA]"
+md chao/buraco_teste.sh 17.6 .75 md "" "puxa.PUXA=[dict(p,z=-.0034) for p in puxa.PUXA]"
+me chao/buraco_teste.sh 17.6 .75 me "" "puxa.MEIA.update(puxa=.0175,alisa=.0190)"
+mf chao/buraco_teste.sh 17.6 .75 mf "" "puxa.SOLTO=.85"
