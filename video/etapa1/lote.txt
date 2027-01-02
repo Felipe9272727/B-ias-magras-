@@ -1,4 +1,5 @@
-eb0 andar/ab_prova.sh k3_ensina_baixo 0 2
-eb1 andar/ab_prova.sh k3_ensina_baixo 1 2
+toca andar/ab_prova.sh k3_toca_doente 0 1
+ptoca andar/ab_prova.sh k3_pedra_toca 0 3
+dentro andar/ab_prova.sh k3_pedra_de_dentro 0 1
+ec andar/ab_prova.sh k3_ensina_cima 0 2
 chegam andar/ab_prova.sh k3_pedra_chegam 0 1
-chao andar/ab_prova.sh k0_do_chao 0 1
