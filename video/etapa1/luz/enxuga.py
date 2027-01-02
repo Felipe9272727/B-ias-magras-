@@ -48,3 +48,28 @@ def enxuga(cena, percurso, fica=(), W=1920, H=1080, lado_foto=2048):
     except Exception: pass
     print('ENXUGA %d peças fora da vista, %d peças-modelo, %d mil triângulos a menos, %d fotos reduzidas; ficam %d mil triângulos e %.2f GB de foto; %.1f s' % (saiu, n_soltas, faces // 1000, k, sum(len(m.polygons) for m in bpy.data.meshes) // 1000, sum(i.size[0] * i.size[1] * (16 if i.is_float else 4) for i in bpy.data.images) / 2 ** 30, time.time() - t0), flush=True)
     print('MAIORES', sorted(((len(m.polygons) // 1000, m.users, m.name) for m in bpy.data.meshes), reverse=True)[:12], flush=True)
+
+
+def recorta(nome, percurso, W=1920, H=1080, sobra=1.12, volta=6., miolo=(0., .05)):
+    """malha grande e parada (areia, serra): saem as faces que nenhum instante do plano enxerga. Fica tudo a menos de `volta` metros do bicho (sombra e luz que bate no chão e volta) e uma sobra em volta do quadro"""
+    o = bpy.data.objects.get(nome)
+    if not o or o.hide_render or not len(o.data.polygons): return
+    a = o.data; nv, nf = len(a.vertices), len(a.polygons); k = len(a.loops) // nf
+    if len(a.loops) != nf * k or k not in (3, 4): print('RECORTA', nome, 'não é grade, fica inteira', flush=True); return
+    P = np.empty(nv * 3, np.float32); a.vertices.foreach_get('co', P); P = P.reshape(-1, 3); M = np.array(o.matrix_world); G = P @ M[:3, :3].T.astype(np.float32) + M[:3, 3].astype(np.float32); ve = np.hypot(G[:, 0] - miolo[0], G[:, 1] - miolo[1]) < volta
+    for c in percurso:
+        e = Olho(c, W, H); q = (G - e.pos.astype(np.float32)) @ e.R.astype(np.float32); d = -q[:, 2]; ve |= (d > 0) & (np.abs(q[:, 0]) < e.tx * sobra * d + .3) & (np.abs(q[:, 1]) < e.ty * sobra * d + .3)
+    L = np.empty(nf * k, np.int32); a.loops.foreach_get('vertex_index', L); L = L.reshape(-1, k); f = ve[L].any(1)
+    if f.mean() > .9: print('RECORTA %s: quase tudo aparece, fica inteira' % nome, flush=True); return
+    usa = np.zeros(nv, bool); usa[L[f].ravel()] = True; novo = np.cumsum(usa, dtype=np.int32) - 1; L2 = novo[L[f]]; b = bpy.data.meshes.new(nome + '_recorte'); b.vertices.add(int(usa.sum())); b.vertices.foreach_set('co', P[usa].ravel()); b.loops.add(L2.size); b.loops.foreach_set('vertex_index', L2.ravel()); b.polygons.add(len(L2)); b.polygons.foreach_set('loop_start', np.arange(0, L2.size, k, dtype=np.int32)); b.update(calc_edges=True)
+    liso = np.empty(nf, bool); a.polygons.foreach_get('use_smooth', liso); b.polygons.foreach_set('use_smooth', liso[f])
+    if len(a.materials) > 1: m = np.empty(nf, np.int32); a.polygons.foreach_get('material_index', m); b.polygons.foreach_set('material_index', m[f])
+    for m in a.materials: b.materials.append(m)
+    for t in a.attributes:
+        if t.domain != 'POINT' or t.name == 'position' or t.name.startswith('.'): continue
+        campo, n, tipo = {'FLOAT': ('value', 1, np.float32), 'INT': ('value', 1, np.int32), 'BOOLEAN': ('value', 1, bool), 'FLOAT_VECTOR': ('vector', 3, np.float32), 'FLOAT_COLOR': ('color', 4, np.float32), 'FLOAT2': ('vector', 2, np.float32)}.get(t.data_type, (None, 0, None))
+        if not campo: print('RECORTA', nome, 'perdeu o dado', t.name, t.data_type, flush=True); continue
+        v = np.empty(nv * n, tipo); t.data.foreach_get(campo, v); b.attributes.new(t.name, t.data_type, 'POINT').data.foreach_set(campo, v.reshape(nv, n)[usa].ravel())
+    o.data = b; b.update()
+    if a.users == 0: bpy.data.meshes.remove(a)
+    print('RECORTA %s: %d mil faces -> %d mil' % (nome, nf // 1000, len(L2) // 1000), flush=True)

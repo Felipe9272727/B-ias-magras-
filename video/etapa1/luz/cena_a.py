@@ -132,7 +132,9 @@ ESCONDE = dict(P1=('planta_rasteira', 'ramo_0'), P2=('planta_rasteira',))       
 RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
 
 
-PELE_FOTO = {}        # quanto encolher o lado das fotos da pele em cada plano
+LEVE = dict(P1=dict(pele_foto=.5, grao4=1.5, esconde='mar+mar_longe+lamina', recorta='areia_praia+teide+chao'))        # o que cada plano não precisa carregar; só vale em processo de um plano só. leve=0 desliga, e cada chave pode vir no pedido
+def leve(nome, chave, nada):
+    op = TEM['op']; return type(nada)(op.get(chave, nada if op.get('leve') == '0' or len(op['_planos']) != 1 else LEVE.get(nome, {}).get(chave, nada)))
 
 
 def fotos_do_bicho():
@@ -189,11 +191,14 @@ def plano(cena, nome, quadros, percurso):
         if o: v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3)[::97]; dz = np.median(chao.altura(v[:, 0] + dx, v[:, 1] + dy) - chao.altura(v[:, 0], v[:, 1])); o.location = (dx, dy, float(dz)); print('RAMO', n, 'andou', (dx, dy, round(float(dz), 4)), flush=True)
     memoria('chão do plano')
     cor_do_bicho('depois do areal')
-    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos', op.get('_graos', {}).get(nome)) == 'inst' else (float(op.get('grao8', 4)), 14., 30.))
+    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos', op.get('_graos', {}).get(nome)) == 'inst' else (float(op.get('grao8', 4)), 14., 30.), minimo=leve(nome, 'grao4', 0.))
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     if TEM.get('praia') and op.get('enxuga', '1') == '1' and len(op['_planos']) == 1: import enxuga; enxuga.enxuga(cena, percurso, {v for v in vars(TEM['praia']).values() if isinstance(v, bpy.types.Mesh)} | {o.data for o in TEM['praia'].doplano}, cena.render.resolution_x, cena.render.resolution_y)
-    pele_no_tamanho(float(op.get('pele_foto', PELE_FOTO.get(nome, 1.))) if len(op['_planos']) == 1 else 1.)
+    for o in [bpy.data.objects.get(n) for n in leve(nome, 'esconde', '').split('+')]:
+        if o: o.hide_render = True; print('ESCONDE em', nome, o.name, flush=True)
+    import enxuga; [enxuga.recorta(n, percurso, cena.render.resolution_x, cena.render.resolution_y) for n in leve(nome, 'recorta', '').split('+') if n]
+    pele_no_tamanho(leve(nome, 'pele_foto', 1.))
     for o in [o for o in bpy.data.objects if op.get('some') and o.name.startswith(tuple(op['some'].split('+')))]: o.hide_render = True                                      # só para medir quanto cada coisa pesa
     memoria('costa do plano'); TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 

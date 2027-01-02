@@ -55,12 +55,17 @@ def oito(f):
     m, v, _ = f; v = np.asarray(v, np.float32); return m, np.array([d * (v @ d).max() for d in np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], np.float32)]), np.array([(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)], np.int32)
 
 
-def junta(g, tam_px, formas, tintas, nome='graos_juntos', limites=(4., 14., 30.)):
+def quatro(f):
+    """o grão menor que um pixel e meio: 4 faces, com a mesma área de fora das 8 (a mesma sombra média de qualquer lado)"""
+    m, v, _ = f; v = np.asarray(v, np.float32); e = np.array([v[:, i].max() - v[:, i].min() for i in range(3)], np.float32) / 2 * .5 ** .5; return m, np.array([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], np.float32) * e, np.array([(0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2)], np.int32)
+
+
+def junta(g, tam_px, formas, tintas, nome='graos_juntos', limites=(4., 14., 30.), minimo=0.):
     """g: os grãos parados; tam_px: tamanho de cada um na tela (no momento mais perto). Menor que limites[0]: 8 faces; até limites[1]: 20; até limites[2]: 80. Devolve quem ficou de fora (grande demais)"""
     t0 = time.time(); velho = bpy.data.objects.get(nome)
     if velho: me = velho.data; bpy.data.objects.remove(velho); bpy.data.meshes.remove(me)
     N = len(formas[0]); V, F, M, T, U, L = [], [], [], [], [], []; base = 0; fora = tam_px >= limites[2]
-    for nivel, sel in ((0, tam_px < limites[0]), (1, (tam_px >= limites[0]) & (tam_px < limites[1])), (2, (tam_px >= limites[1]) & ~fora)):
+    for nivel, sel in ((3, tam_px < minimo), (0, (tam_px >= minimo) & (tam_px < limites[0])), (1, (tam_px >= limites[0]) & (tam_px < limites[1])), (2, (tam_px >= limites[1]) & ~fora)):
         for q in np.unique(g['qual'][sel]):
             i = np.flatnonzero(sel & (g['qual'] == q)); _, v0, f0 = formas[nivel][q % N]; v0, f0 = np.asarray(v0, np.float32), np.asarray(f0, np.int32); R = giro(g['rot'][i]).astype(np.float32); m, k = len(i), len(v0)
             W = np.einsum('mij,mkj->mki', R, v0[None] * g['esc'][i][:, None, :]) + g['pos'][i][:, None, :]; V.append(W.reshape(-1, 3).astype(np.float32)); F.append((f0[None] + (base + np.arange(m, dtype=np.int32) * k)[:, None, None]).reshape(-1, 3)); base += m * k
@@ -80,7 +85,7 @@ def na_tela(pos, esc, percurso, res_x, sensor=24.89):
     return esc.max(1) * res_x * percurso[0]['mm'] / sensor / np.maximum(d, .004)
 
 
-def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None, limites=(4., 14., 30.)):
+def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None, limites=(4., 14., 30.), minimo=0.):
     """chamado uma vez por plano, depois que o CHÃO montou a areia: junta o que não anda entre t0 e t1 (segundos) e deixa a parte viva só com quem anda"""
     vivos = np.zeros((0, 3)); re = chao_.reacao; partes = [(bpy.data.objects.get(n), dados(bpy.data.objects[n])) for n in ('graos_parados', 'graos_em_cima') if bpy.data.objects.get(n) and len(bpy.data.objects[n].data.vertices)]; lista = [d for _, d in partes]
     if re is not None:
@@ -92,6 +97,6 @@ def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None, limites=(4., 14., 
     g = {k: np.concatenate([np.asarray(d[k]) for d in lista]) for k in ('pos', 'rot', 'esc', 'qual', 'tom', 'umido')}
     if relevo: g['pos'] = g['pos'] + np.stack([0 * g['tom'], 0 * g['tom'], relevo(g['pos'][:, 0].astype(float), g['pos'][:, 1].astype(float))], 1).astype(np.float32)
     some = enterrados(g['pos'], vivos); print('ENTERRADOS', int(some.sum()), 'grãos que nunca aparecem saíram', flush=True); g = {k: v[~some] for k, v in g.items()}; import enxuga; ve = enxuga.na_vista(g['pos'], percurso); print('FORA DA VISTA', int((~ve).sum()), 'grãos de', len(ve), flush=True); g = {k: v[ve] for k, v in g.items()}
-    px = na_tela(g['pos'], g['esc'], percurso, cena.render.resolution_x); f0 = graos.formas(0); formas = [[oito(f) for f in f0], f0, graos.formas(1)]
-    tintas = [tinta_junta(next(x for x in bpy.data.materials if x.name == 'grao_' + m or x.name.startswith('grao_' + m + '.'))) for m in graos.NOMES]; fora = junta(g, px, formas, tintas, limites=limites); import areia
+    px = na_tela(g['pos'], g['esc'], percurso, cena.render.resolution_x); f0 = graos.formas(0); formas = [[oito(f) for f in f0], f0, graos.formas(1), [quatro(f) for f in f0]]; print('TAMANHO dos grãos em pixels', np.percentile(px, (5, 25, 50, 75, 95)).round(2), 'abaixo de', minimo, int((px < minimo).sum()), flush=True)
+    tintas = [tinta_junta(next(x for x in bpy.data.materials if x.name == 'grao_' + m or x.name.startswith('grao_' + m + '.'))) for m in graos.NOMES]; fora = junta(g, px, formas, tintas, limites=limites, minimo=minimo); import areia
     resto = {k: v[fora] for k, v in g.items()}; [bpy.data.objects.remove(o) for o, _ in partes if o.name != 'graos_parados']; areia.planta('graos_parados', resto, None); chao_.atualiza(cena, t0)

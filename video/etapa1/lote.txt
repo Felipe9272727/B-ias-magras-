@@ -1,10 +1,7 @@
 # nome script argumentos
-a0 luz/mem.sh a0 120 corpo=taru_pronto_previa.blend
-a1 luz/mem.sh a1 120
-a2 luz/mem.sh a2 120 corpo=taru_pronto_previa.blend pele_foto=.5
-a3 luz/mem.sh a3 120 corpo=taru_pronto_previa.blend limpeza=nao
-a4 luz/mem.sh a4 120 corpo=taru_pronto_previa.blend some=graos
-a5 luz/mem.sh a5 120 corpo=taru_pronto_previa.blend fundo=0
-a6 luz/mem.sh a6 120 corpo=taru_pronto_previa.blend desfoque=0
-p1 luz/roda.sh p1 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 guarda=1 quadros=120
-pd luz/roda.sh pd 1 cena=luz/cena_a.py cameras=luz/cameras_demo.py mov=cenaA.npz corpo=nenhum res=960x540 amostras=24 guarda=1 quadros=899
+m0 luz/mem.sh m0 1,60,120 corpo=taru_pronto_previa.blend leve=0
+m1 luz/mem.sh m1 1,60,120 corpo=taru_pronto_previa.blend
+m2 luz/mem.sh m2 1,60,120 corpo=taru_pronto_previa.blend recorta=areia_praia+teide
+m3 luz/mem.sh m3 1,60,120 corpo=taru_pronto_previa.blend detalhe_praia=.7
+c0 luz/roda.sh c0 1 cena=luz/cena_a.py mov=cenaA.npz corpo=taru_pronto_previa.blend quadros=1,60,120 res=1920x1080 amostras=32 guarda=1 leve=0
+c1 luz/roda.sh c1 1 cena=luz/cena_a.py mov=cenaA.npz corpo=taru_pronto_previa.blend quadros=1,60,120 res=1920x1080 amostras=32 guarda=1
