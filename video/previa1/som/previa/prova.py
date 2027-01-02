@@ -16,6 +16,15 @@ for f in C['falas']:
 fal = [(f['ini'], f['fim']) for f in C['falas']]; ps = [0] + [z for f in fal for z in f] + [N / SR]
 for a, b in zip(ps[::2], ps[1::2]):
     if b - a > 1: print(f'pausa {a:6.1f} a {b:6.1f}: trilha {L(X, a + .2, b - .2):.1f}  fundo {L(P["fundo"], a + .2, b - .2):.1f}  bichos {L(P["bichos"], a + .2, b - .2):.1f}  fixos {L(P["fixos"], a + .2, b - .2):.1f}  musica {L(P["musica"], a + .2, b - .2):.1f}')
+# degraus: o que fica por baixo (ambiente + musica) nao pode mudar de nivel de repente, fora da parada que o roteiro pede
+base = P['fundo'] + P['musica']; q = -.691 + 10 * np.log10(janela(base, .1, .02) + 1e-12); q = np.maximum(q, -58); k = 8; dg = q[k:] - q[:-k]; tt = .05 + (np.arange(len(dg)) + k / 2) * .02; livre = np.array([not any(a - .3 <= u <= b + .6 for a, b in E.SILENCIO) and .4 < u < N / SR - 2 for u in tt]); achou = []
+for i in np.argsort(-np.abs(dg)):
+    if livre[i] and abs(dg[i]) >= 3.5 and all(abs(tt[i] - u) > .6 for u, _ in achou): achou.append((float(tt[i]), float(dg[i])))
+for u, g in sorted(achou): cc = min(C['cortes'], key=lambda c: abs(c['ini'] - u)); print(f"mudanca rapida do fundo em {u:6.2f} s: {g:+.1f} dB em 0,16 s" + (f" (corte para {cc['chave']} em {cc['ini']:.2f})" if abs(cc['ini'] - u) < .5 else ' (SEM corte)'))
+fora = [x for x in achou if min(abs(c['ini'] - x[0]) for c in C['cortes']) >= .5]; ok('sem degrau fora dos cortes', not fora, f'{len(fora)} achados'); ok('degrau nos cortes ate 9 dB', all(abs(g) <= 9 for _, g in achou), f'maior {max([abs(g) for _, g in achou] or [0]):.1f} dB')
+j = np.abs(np.diff(X, axis=0)).max(1); m = float(j.max()); ok('sem estalo de emenda', m < .12, f'maior salto entre duas amostras {m:.3f} em {j.argmax() / SR:.2f} s')
+for a, b in zip(ps[::2], ps[1::2]):
+    if b - a > 1 and not any(a < y and x < b for x, y in E.SILENCIO): y = L(P['fundo'], a + .2, b - .2); ok(f'pausa com ambiente de verdade {a:.1f} a {b:.1f}', y > -52, f'{y:.1f} LUFS')
 w, lin_s = 1500, 26.03; n = 6; im = Image.new('RGB', (w, n * 268), (14, 16, 22)); d = ImageDraw.Draw(im)
 for k in range(n):
     a = k * lin_s; y = k * 268; z = X[int(a * SR):int((a + lin_s) * SR)].mean(1); z = np.pad(z, (0, int(lin_s * SR) - len(z))); im.paste(espectro(z, w, 150, piso=-105, teto=-45), (0, y + 30)); xx = lambda s: (s - a) / lin_s * w

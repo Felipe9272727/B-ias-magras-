@@ -79,6 +79,9 @@ for d in E.MUSICA:
 porta = np.ones(N)
 for a, b in E.SILENCIO: u = np.clip(np.minimum((t - a) / E.PARA, (b - t) / .01), 0, 1); porta *= np.where(u >= 1, 0, np.cos(u * np.pi / 2) ** 1.5)
 for k in B: B[k] *= porta[:, None]
+nr = int(.38 * SR); tr = np.arange(nr) / SR; IR = np.random.default_rng(3).normal(size=(nr, 2)) * (np.exp(-tr / .055) * np.clip((tr - .006) / .004, 0, 1))[:, None]; IR = filtro(IR, 250, 2600, 1); IR /= np.sqrt((IR ** 2).sum(0)); nf = 2 ** int(np.ceil(np.log2(N + nr)))      # resposta curta de lugar aberto: 0,2 s de volta difusa, escura
+mono = B['bichos'].mean(1); B['bichos'] = B['bichos'] * .88 + E.AR * np.fft.irfft(np.fft.rfft(mono, nf)[:, None] * np.fft.rfft(IR, nf, axis=0), nf, axis=0)[:N]
+for k in ('bichos',): B[k] *= porta[:, None]
 B['bichos'] *= lin(-E.ABAIXA_BICHOS * FALA)[:, None]; B['fixos'] *= lin(-E.ABAIXA_BICHOS * FALA)[:, None]
 n = int(E.FIM_ESCURO * SR); r = np.cos(np.linspace(0, np.pi / 2, n)) ** 1.2; X = sum(B.values()); X[-n:] *= r[:, None]; pk = pico_real(X); X *= lin(min(0, -3 - pk)); assert len(X) == N
 grava(f'{sai}/trilha_som.wav', X); [grava(f'{W}/pista_{k}.wav', v) for k, v in B.items()]; grava(f'{W}/mistura.wav', X + V[:, None]); np.savez(f'{W}/fala.npz', fala=FALA[::480], on=ON); grava(f'{W}/voz.wav', V)

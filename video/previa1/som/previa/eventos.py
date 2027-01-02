@@ -35,8 +35,8 @@ FUNDOS = [
     dict(f='floresta_vento', nota='vento que sobe e desce nas copas', pts=curva((85.933, 93.867, -33))),
     dict(f='mar_longe', nota='o mar la embaixo da mata', pts=curva((85.933, 93.867, -38))),
     dict(f='cama_mar_perto', nota='sol nascendo na praia vazia', pts=curva((101.033, 107.133, -34, .1))),
-    dict(f='agua_grave', nota='o peso da agua em volta', pts=curva((59.933, 61.233, -34, .03, .03), (107.133, 113.0, -36, .05, .6))),
-    dict(f='agua_fundo', nota='recife raso, dentro da agua', pts=curva((107.133, 113.0, -31, .05, .6))),
+    dict(f='agua_grave', nota='o peso da agua em volta', pts=curva((59.933, 61.233, -34, .03, .03), (107.133, 113.0, -40, .05, .6))),
+    dict(f='agua_fundo', nota='recife raso, dentro da agua', pts=curva((107.133, 113.0, -34, .05, .6))),
     # 02 e 03: a praia do Taru, um lugar so: o fundo nunca some, so respira nas passagens por preto
     dict(f='cama_mar', nota='mar aberto', pts=[(117.0, off), (117.3, -48), (118.2, -35), (129.2, -36), (129.9, -38), (130.6, -38), (150, -37), (156.3, -33)]),
     dict(f='cama_mar_perto', nota='ondas pequenas', pts=[(117.1, off), (117.4, -45), (118.2, -33), (120.7, -34), (121.1, -33), (124.3, -33), (124.8, -36), (129.3, -36), (129.9, -38), (130.8, -37), (149.5, -36), (152, -40), (154, -50), (156.3, -50)]),
@@ -77,12 +77,12 @@ TOQUES = [
     T('batida', 57.9, pista='fixos', nota='batida do ChatGPT'), T('batida', 59.0, pista='fixos', nota='batida do Gemini'), T('batida', 59.933, pista='fixos', nota='batida do Claude'),
     T('come', 58.25, db=2, nota='a boca do caranguejo'),
     T('onda', 63.9, db=-3, nota='onda da costa, no alto'),
-    T('palpebra_abre', 76.65, pista='fixos', nota='o olho abre'), T('palpebra_fecha', 78.69, pista='fixos', nota='o olho fecha'),
+    T('palpebra_abre', 76.78, pista='fixos', nota='o olho abre'), T('palpebra_fecha', 78.69, pista='fixos', nota='o olho fecha'),
     *[T('come', x, pan=p, db=-1, nota='agora da para ouvir') for x, p in ((79.0, -.3), (79.65, .35), (80.2, 0.))],
     T('palpebra_abre', 93.95, pista='fixos', nota='o olho abre'), T('palpebra_fecha', 96.34, pista='fixos', nota='o olho fecha'),
     *[T('come', x, pan=p, db=d, nota='comem, sem olhar para a lente') for x, p, d in ((96.9, -.5, 0), (97.3, .3, -2), (98.1, -.45, 0), (98.9, -.5, 1), (99.35, .4, -1), (99.9, -.5, 0), (100.45, .35, -2))],
     T('onda', 102.85, db=-4, nota='onda do sol nascendo'), T('espuma', 104.6, db=-4, dur=2.4),
-    T('onda', 118.97, db=-9, nota='onda que sobe ate o Taru e volta'), T('espuma', 120.9, db=-5, dur=2.), T('onda', 123.12, db=-6, pan=-.2, nota='a onda chega na marca da pata'), T('espuma', 124.4, db=-8, dur=2.),
+    T('onda', 118.97, db=-9, nota='onda que sobe ate o Taru e volta'), T('espuma', 120.9, db=-5, dur=2.), T('onda', 123.12, db=-9, pan=-.2, nota='a onda chega na marca da pata'), T('espuma', 124.4, db=-8, dur=2.),
     T('pinca_abre', 125.25, db=1, pan=.05, nota='a pinca abre'), T('pinca_mexe', 126.15, db=-1, pan=.05), T('pinca_mexe', 127.3, db=0, pan=.05), T('pinca_fecha', 128.40, db=2, pan=.05, nota='a pinca fecha'), T('pinca_mexe', 129.15, db=-3, pan=.05),
     T('onda_fundo', 143.0, db=-12, longe=.3, pan=-.5, nota='onda longe'), T('onda_fundo', 149.6, db=-10, longe=.25, pan=-.4, nota='onda longe'), T('onda', 154.3, db=-8, pan=-.2, nota='a praia inteira respira'),
 ]
@@ -92,9 +92,9 @@ PASSOS = [
     dict(de=9.05, ate=14.6, db=(-1, -10), pan=(.2, .5), longe=(.25, 1.), nota='vao embora'), dict(de=9.05, ate=14.0, db=(-4, -12), pan=(.4, .65), longe=(.35, 1.), nota='vao embora'),
     dict(de=78.85, ate=80.7, db=(-7, -6), pan=(-.6, -.2), longe=(.2, .15), nota='o olho fechou: as patas aparecem'),
     dict(de=96.63, ate=98.3, db=(-8, -10), pan=(.6, .8), longe=(.35, .5), nota='um anda ao fundo'),
-    dict(de=98.2, ate=101.0, ev='passo_perto', db=(-10, -4, -4, -10), pan=(-.9, -.2, .3, .95), longe=(.4, .03, .03, .4), nota='um passa perto da lente'),
+    dict(de=98.2, ate=101.0, ev='passo_perto', db=(-12, -7, -7, -12), pan=(-.9, -.2, .3, .95), longe=(.4, .03, .03, .4), nota='um passa perto da lente'),
 ]
-RECORTE_PRAIA = [(1.367, 4.667, 117.533), (6.367, 9.933, 120.833)]; GANHO_PRAIA = (-1.5, 1.); GANHO_CENA = (1.5, 3.)
+RECORTE_PRAIA = [(1.367, 4.667, 117.533), (6.367, 9.933, 120.833)]; GANHO_PRAIA = (-2., 1.); GANHO_CENA = (0., 2.); AR = .30   # parte do som dos bichos que volta do lugar (chao e pedra em volta), para nao soar colado
 def planos_praia(W):
     import math
     def p(x, y, h, gira, desce, mm): g, q = math.radians(gira), math.radians(desce); return [x, y, h], [x + math.sin(g) * math.cos(q), y + math.cos(g) * math.cos(q), h - math.sin(q)], 2 * math.degrees(math.atan(24.89 / 2 / mm))
@@ -102,4 +102,4 @@ def planos_praia(W):
     def b(k): x, y = .222 + .06 * k, .6; d, e, g = .262 - .028 * k, math.radians(24 + 16 * k), math.radians(10 + 3 * k); return [x - d * math.cos(e) * math.sin(g), y - d * math.cos(e) * math.cos(g), d * math.sin(e) - .005], [x, y, -.005]
     (p0, q0), (p1, q1) = b(0), b(1); L.append(dict(ini=6.0, fim=99., pos=p0, alvo=q0, pos_fim=p1, alvo_fim=q1, campo=2 * math.degrees(math.atan(24.89 / 2 / 30)))); L[1]['fim'] = 9.95; json.dump(L, open(W + '/planos_praia.json', 'w')); return W + '/planos_praia.json'
 MUSICA = json.load(open(__file__.rsplit('/', 1)[0] + '/musica.json'))
-TOQUES += [T('areia_funda', 109.0, db=-3, pan=.2, nota='areia mexida pela agua no recife')]; RECEITAS['areia_funda'] = [('areia_funda', 0, 0, (-1, 0))]
+TOQUES += [T('areia_funda', 109.0, db=-8, pan=.2, nota='areia mexida pela agua no recife')]; RECEITAS['areia_funda'] = [('areia_funda', 0, 0, (-1, 0))]
