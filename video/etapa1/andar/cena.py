@@ -9,7 +9,7 @@ TRAB = np.array([.003, .064])                                    # onde o meio d
 AFASTA = dict(E=dict(pos=(.053, -.071, .0190), rumo=(-.42, -.86, -.28), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
               D=dict(pos=(.067, -.094, .0140), rumo=(-.17, -.97, -.14), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
 ATRAS = dict(E=.016, D=.019)                                                     # a mão não vai mais para trás do que isto (y do mundo): dali em diante o ombro não deixa
-ENTREGA = ((-.82, -.46, -.36), (-.38, -.12, .92))                  # rumo e topo da mão que põe a trouxa (lado E)
+ENTREGA = ((-.80, -.46, -.39), (-.40, -.13, .91))                  # rumo e topo da mão que põe a trouxa (lado E)
 
 
 def relogio():
@@ -132,7 +132,7 @@ def g_prepara(A, t, **k):
 
     def f_(t):
         w = suave(bate(t))
-        return np.array([xy[0] - .010 * w, xy[1] - .012 * w, z + .0022 + .012 * w]), unit(np.array([.22, -.94, -.26])), np.array([.04, -.24, .97])
+        return np.array([xy[0] - .010 * w, xy[1] - .012 * w, z + .0090 + .012 * w]), unit(np.array([.22, -.94, -.26])), np.array([.04, -.24, .97])
     P.guia(b0 + .05, b1 - .05, .22, .26, f_)
     P.pose(b1 - .10, .55, AFASTA['D'])
     A.ev.append(dict(o='toca_a_borda', t=b0 + .20, x=float(xy[0]), y=float(xy[1])))

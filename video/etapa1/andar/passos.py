@@ -997,7 +997,10 @@ def braco(A, lado, k, F, solo):
     qw = unit(qw - (qw * qu).sum(1)[:, None] * qu)
     vao = A.vao(A.t[k])
     cava, fundo = np.maximum(A.pin[lado].cava(A.t[k]), suave((A.t[k] - A.pl.get('levou', {}).get(lado, 1e9)) / .2)), A.nivel
-    pa, rijo, teto = pa[k], A.pin[lado].rijo[k], A.pl.get('teto', {}).get(lado, TETO)
+    pa, rijo, teto = pa[k], A.pin[lado].rijo[k], A.pl.get('teto', {}).get(lado, TETO) + np.zeros(len(k))
+    for l_, t0_, t1_, v_ in A.pl.get('teto_solto', []):                    # trechos em que a mão pode subir mais: ela não está entre a câmera e a cara
+        if l_ == lado:
+            teto = teto + (v_ - teto) * suave((A.t[k] - t0_ + .3) / .3) * (1 - suave((A.t[k] - t1_) / .3))
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
     pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085 if lado == 'E' else .0074), (1, .0062), (2, .0042))]
 
@@ -1044,7 +1047,7 @@ def braco(A, lado, k, F, solo):
         M = P @ Rc[n].T + pos[n]
         cima = np.broadcast_to(Rc[n][2], P.shape)
         cara = (P @ frente.T)[:, 1] < -.022
-        lin.append(-cima), dist.append(np.where(cara & (nd > corte1), M[:, 2] - teto - pos[n][2] + ALTO, -1))
+        lin.append(-cima), dist.append(np.where(cara & (nd > corte1), M[:, 2] - teto[n] - pos[n][2] + ALTO, -1))
         lin.append(cima), dist.append(((solo(M) if cava[n] < .01 else solo(M) * (1 - cava[n]) + fundo(M) * cava[n]) + vao[n] * .8 - (.0069 + vao[n] * .8) * pa[n] - M[:, 2]) * (1 - .6 * pa[n]))
         N_, d_ = np.vstack(lin), np.minimum(np.concatenate(dist), .006)
         m = d_ > 0

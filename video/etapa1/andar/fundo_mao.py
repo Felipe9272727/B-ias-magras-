@@ -84,4 +84,10 @@ if __name__ == '__main__':
             if q_[-1] != l: continue
             K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(chao.sem_cova)) for j in K]); f = d > FAIXA[modo][1]; ruim += f.sum()
             print(f'   gesto {n + 1} inteiro, mão {l}: mais fundo %.1f mm em %.2f s' % (d.max(), K[d.argmax()] / q), 'REPROVADO em ' + ', '.join('%.2f' % (k / q) for k in K[f]) if f.any() else 'APROVADO')
+    para = lambda x, y: chao.altura(x, y, 0., parada=True)
+    m = chao.relogio()['marcos']; mx = 0
+    for l, a, b, lim, nome in (('E', m['pinca_desce'][0] + .2, 9.8, -1., 'pondo a trouxa, folga sobre cova e montes'), ('D', *m['pinca_livre_toca_a_borda'], 1., 'tocando a borda')):
+        piv = {p: np.array(e[f'pinca_{l}_{p}']['pivo'], float) for p in ('palma', 'dedo')}; _G.clear()
+        K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(para)) for j in K]); f = d > lim
+        print(f'mão {l}, {nome}: no pior instante %.1f mm %s da areia, em %.2f s' % (abs(d.max()), 'dentro' if d.max() > 0 else 'acima', K[d.argmax()] / q), 'REPROVADO em ' + ', '.join('%.2f' % (k / q) for k in K[f]) if f.any() else 'APROVADO')
     print('PROFUNDIDADE DAS MÃOS:', 'REPROVADA, %d quadros' % ruim if ruim else 'APROVADA')
