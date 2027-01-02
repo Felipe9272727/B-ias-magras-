@@ -1,0 +1,20 @@
+name: real-conserta
+on:
+  push:
+    branches: [previa1-movimento]
+    paths: ['video/previa1/movimento/conserta.py', '.github/workflows/real-conserta.yml']
+jobs:
+  conserta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q opencv-python-headless numpy
+      - working-directory: video/previa1/movimento
+        run: |
+          mkdir -p saida_conserta; for f in resultado/clipes/*.mp4; do b=$(basename $f .mp4); c=${b%%__*}; echo "== $b"; python3 -u conserta.py entrada_real/$c.mp4 $f saida_conserta/$b.mp4; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: conserta, path: video/previa1/movimento/saida_conserta, if-no-files-found: ignore}

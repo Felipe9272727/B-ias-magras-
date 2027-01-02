@@ -116,6 +116,8 @@ class Real:
             s.sobe = LTX2LatentUpsamplePipeline(vae=p.vae, latent_upsampler=LTX2LatentUpsamplerModel.from_pretrained(s.d, subfolder="latent_upsampler", torch_dtype=torch.bfloat16).to(A.D)); s.sobe.set_progress_bar_config(disable=True)
     def gera(s, i):  # qualquer numero de quadros; com "trecho", faz em pedacos e emenda
         import numpy as np
+        if i.get("espera"):  # comeca com o primeiro quadro parado, para a nitidez assentar, e corta esse comeco
+            k = i["espera"]; v, q = s.gera({**i, "espera": 0, "entrada": np.concatenate([np.repeat(i["entrada"][:1], k, 0), i["entrada"]])}); return v[k:], q
         fr = i["entrada"]; N = len(fr); T = int(i.get("trecho") or 10 ** 9); O = int(i.get("sobra", 9)); pedaco = lambda f: np.concatenate([f, np.repeat(f[-1:], -(len(f) - 1) % 8, 0)])
         if N <= T: v, q = s._um(i, pedaco(fr), [i["foto"]] if i["real"] else None, 0); return v[:N], q
         sai, ini, q, k = None, 0, {}, 0
@@ -189,7 +191,7 @@ def confere(ent, sai, base, emendas=None):
     return dict(fluxo_erro_relativo=m(err), fluxo_correlacao=m(cor), fluxo_correlacao_pior=m(cor, np.min), mov_entrada_px=m(mag, np.mean), emenda_sobre_mediana=[round(float(dif[max(0, x - 1):x + 10].max() / max(1e-3, np.median(dif))), 2) for x in (emendas or [])], dif_media=m(dif, np.mean), dif_pico_sobre_mediana=round(float(dif.max() / max(1e-3, np.median(dif))), 2))
 
 
-def chave(i): return hashlib.sha1(json.dumps([i["nome"], i["pedido"], i["quadros"], i["semente"], i["modo"], i["modelo"], i.get("agendador"), i.get("forca"), i.get("trecho"), i.get("sobra"), i.get("vaivem"), i["sha"]]).encode()).hexdigest()[:16]
+def chave(i): return hashlib.sha1(json.dumps([i["nome"], i["pedido"], i["quadros"], i["semente"], i["modo"], i["modelo"], i.get("agendador"), i.get("forca"), i.get("trecho"), i.get("sobra"), i.get("vaivem"), i["sha"]] + ([i["espera"]] if i.get("espera") else [])).encode()).hexdigest()[:16]
 
 
 def main():
