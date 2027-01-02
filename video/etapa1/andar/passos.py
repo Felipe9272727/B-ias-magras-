@@ -263,6 +263,11 @@ class Andar:
         s.parado()
         s.pontos()
         for j in s.jan:
+            if 'capt' in j:
+                import captura
+                captura.passadas(s, j)
+                s.pontos()
+                continue
             s.passadas(j)
             s.arrancos(j)
             s.pontos()
@@ -279,7 +284,16 @@ class Andar:
     def janelas(s):
         """cada trecho tem um perfil de velocidade v(t): pelos nós de 'perfil' [(hora, m/s)...] ou pelo par vel + chega (ou t)"""
         p, J = np.array(s.pl.get('inicio', (0, 0)), float), []
-        for tr in s.pl.get('andar', []):
+        pede, filmado = s.pl.get('andar', []), {}
+        for n in range(len(pede) - 1, -1, -1):                              # as filmadas se encadeiam de trás para a frente: cada uma acaba onde a seguinte começa
+            if 'capt' in pede[n]:
+                import captura
+                filmado[n] = captura.janela(pede[n], s.pl.get('fator', 1.), filmado[n + 1]['de'] if n + 1 in filmado else p)
+        for n, tr in enumerate(pede):
+            if n in filmado:
+                J.append(filmado[n])
+                p = filmado[n]['ate']
+                continue
             ate = np.array(tr['ate'], float)
             if 'perfil' in tr:
                 no = np.array(tr['perfil'], float)
@@ -309,6 +323,11 @@ class Andar:
         s.dir, s.andou = np.zeros((len(t), 2)), np.zeros(len(t))
         s.dir[:] = s.jan[0]['d'] if s.jan else (-1., 0.)
         for j in s.jan:
+            if 'capt' in j:
+                import captura
+                captura.trajeto(s, j)
+                s.andou += j['s']
+                continue
             n = gauss(rg.normal(size=len(t)), .24)
             if j['nos'] is None:
                 liso = j['V'] * suave((t - j['t0']) / j['ta']) * (1 - suave((t - j['t1'] + j['tb']) / j['tb']))
@@ -326,6 +345,9 @@ class Andar:
         q = s.andou / s.L
         vag = 1.6 * np.sin(2 * np.pi * q / 1.9 + f[0]) + 1.8 * np.sin(2 * np.pi * q / 4.3 + f[1])
         s.yaw = s.rumo(t) + (vag - vag[-1]) * s.pl.get('passeia', 1.)
+        for j in s.jan:
+            if 'capt' in j:
+                s.yaw = s.yaw * (1 - j['w']) + j['att'][:, 3] * j['w']
         s.desvio = np.zeros(len(t))                                        # arrancos: quanto o corpo está à frente do andar liso
 
     def centro(s, t):
@@ -507,6 +529,14 @@ class Andar:
         s.arfa = -np.degrees(np.arctan(q[:, 2])) * .85 - ry + s.pl.get('arfa', FRENTE) + 110. * my - 2.2 * ax * iy + 30. * puxao[:, 1] + g[:, 4]
         s.gira = s.yaw + mola(Mx * .5 - My * .5, 4., .7) * 60. * g0 + 300. * puxao[:, 2] + g[:, 5]
         gx, gy = g[:, 0] + .42 * mx - .0026 * ax * ix + .020 * puxao[:, 0], g[:, 1] + .42 * my - .0026 * ax * iy + .020 * puxao[:, 1]
+        for j in s.jan:                                                    # trecho filmado: o casco é o do vídeo, só somado à rampa do chão
+            if 'capt' in j:
+                w, a_ = j['w'], j['att']
+                gx, gy = gx * (1 - w), gy * (1 - w)
+                z = z * (1 - w) + (q[:, 0] + ALTO + a_[:, 0] + gauss(falta, .05)) * w
+                s.rola = s.rola * (1 - w) + (np.degrees(np.arctan(q[:, 1])) * .92 + a_[:, 1]) * w
+                s.arfa = s.arfa * (1 - w) + (-np.degrees(np.arctan(q[:, 2])) * .85 + a_[:, 2]) * w
+                s.gira = s.gira * (1 - w) + a_[:, 3] * w
         s.pos = np.c_[c[:, 0] + gx * ca - gy * sa, c[:, 1] + gx * sa + gy * ca, z]
         s.anda_, b = anda, np.radians
         s.Rc = giro((0, 0, 1), b(s.gira)) @ giro((0, 1, 0), -b(s.rola)) @ giro((1, 0, 0), -b(s.arfa))
@@ -527,9 +557,12 @@ class Andar:
             cede.append(-s.dir[k_] * min(.0011, 9e-3 * np.linalg.norm(s.base[k_] - s.base[max(k_ - 24, 0)])) if b < 900 and (p, round(b, 4)) not in s.calmo else np.zeros(2))
             e = suave((t[m] - b + .10) / .10)[:, None] if b < 900 else 0.
             X[m, :2], X[m, 2] = F + cede[q] * e, alt[q] - d
-        for q, (a, b, arco, curva) in enumerate(s.voo[p]):
+        for q, (a, b, arco, curva, *film) in enumerate(s.voo[p]):
             m = (t > a) & (t < b)
-            if m.any():
+            if m.any() and film:
+                import captura
+                X[m] = captura.voo(s, t[m], s.voo[p][q], np.r_[ap[q][2], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]])
+            elif m.any():
                 X[m] = s.arco((t[m] - a) / (b - a), np.r_[ap[q][2] + cede[q], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]], arco, curva=curva)
         for ge in s.gp[i]:                                                 # gesto de pata: movimentos em fila, cada um com hora
             q = next(q for q in range(len(ap) - 1, -1, -1) if ap[q][0] <= ge[0][0])
@@ -635,6 +668,10 @@ def patas_ang(A, k):
         n0 = Rn.T @ np.array([*(PISA[int(p[1])] * np.array([sg, 1.])), -ALTO])
         ref, inf = pose_neutra(cad, n0, passa(n0[None], cima0[None], PENDE[int(p[1])]), cima0, A.sem)
         meio = passa(alvo, cima, A.pende[p](A.t[k]), vel)
+        if any('capt' in j for j in A.jan):                                # joelho e tornozelo do vídeo, onde a câmera os viu
+            import captura
+            w_, *J_ = captura.joelhos(A, i, k)
+            meio = [(n, x + (y - x) * w_[:, None], f) for (n, x, f), y in zip(meio, J_)]
         firm, visto = [], set()
         for n, *_ in cad.dof:
             firm.append(.25 if n.endswith('propodo') else 1.4 if n not in visto else .9)
@@ -1083,7 +1120,7 @@ def anda(plano, esq, altura, afunda=None):
         W = M[:, esq.nomes.index(n)]
         ponta.append(W[:, :3, :3] @ (np.array(esq.p[n]['ponta'], float) - np.array(esq.p[n]['pivo'], float)) + W[:, :3, 3])
     pis = [(i, max(l[0], -9.), min(l[1], 99.), *l[2], float(A.h(l[2][0], l[2][1], max(l[0], 0.)))) for i, p in enumerate(PATAS) for l in A.ap[p] if l[1] > 0 and l[0] < A.dur + .5]
-    jan = [{q: (v.tolist() if isinstance(v, np.ndarray) else v) for q, v in j.items() if q not in ('v', 's', 'nos', 'fase')} for j in A.jan]
+    jan = [{q: (v.tolist() if isinstance(v, np.ndarray) else v) for q, v in j.items() if q not in ('v', 's', 'nos', 'fase', 'capt', 'leva', 'xy', 'att', 'w')} for j in A.jan]
     serie = np.stack([erro_p[l].pop('serie') for l in 'ED'], 1)                # por quadro e lado: erro mm, entrou mm, em quê (0 e 1 olhos, 2 casco, 3 teto, 4 chão), giro fora do pedido
     info = dict(pata=erro, pinca=erro_p, janelas=jan, eventos=sorted(A.ev, key=lambda e: e['t']), plano=plano.get('nome', ''), chao=plano.get('chao', ''),
                 objetos={o: dict(pinca=d.pinca, bolas=np.round(d.bolas, 5).tolist(), grosso=d.grosso, solta=d.abre) for o, d in A.obj.items()})

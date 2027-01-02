@@ -103,7 +103,7 @@ def casa(pata, c=TRAB, mais=(0., 0.)):
 def g_prepara(A, t, **k):
     """chega mais meio passo: pata da frente do lado do buraco, corpo, pata de trás, a outra da frente; aí baixa a cara para o buraco"""
     a, b = relogio()['prepara']
-    c, g, d = A.corpo, A.corpo.em(a), TRAB - np.array(A.pl['andar'][-1]['ate'])
+    c, g, d = A.corpo, A.corpo.em(a), TRAB - A.jan[-1]['ate']
     passo(A, a + .32, 'D1', casa('D1', mais=(.004, -.002)), .22)
     c.vai(a + .50, .60, g + [.72 * d[0], .72 * d[1], -.0006, 0, -.8, 1.0])
     passo(A, a + .64, 'D3', casa('D3'), .23)
