@@ -128,9 +128,10 @@ def plano(cena, nome, quadros, percurso):
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     memoria('chão do plano')
     cor_do_bicho('depois do areal')
-    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa)
+    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (float(op.get('grao8', 4)), 14., 30.))
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
+    if TEM.get('praia') and op.get('enxuga', '1') == '1' and len(op['_planos']) == 1: import enxuga; enxuga.enxuga(cena, percurso, {v for v in vars(TEM['praia']).values() if isinstance(v, bpy.types.Mesh)} | {o.data for o in TEM['praia'].doplano}, cena.render.resolution_x, cena.render.resolution_y)
     memoria('costa do plano'); TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 
 

@@ -80,7 +80,7 @@ def na_tela(pos, esc, percurso, res_x, sensor=24.89):
     return esc.max(1) * res_x * percurso[0]['mm'] / sensor / np.maximum(d, .004)
 
 
-def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None):
+def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None, limites=(4., 14., 30.)):
     """chamado uma vez por plano, depois que o CHÃO montou a areia: junta o que não anda entre t0 e t1 (segundos) e deixa a parte viva só com quem anda"""
     vivos = np.zeros((0, 3)); re = chao_.reacao; partes = [(bpy.data.objects.get(n), dados(bpy.data.objects[n])) for n in ('graos_parados', 'graos_em_cima') if bpy.data.objects.get(n) and len(bpy.data.objects[n].data.vertices)]; lista = [d for _, d in partes]
     if re is not None:
@@ -90,7 +90,7 @@ def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None):
         vivos = np.concatenate([g['pos'][m] for q in np.linspace(t0, t1, 9) for g, m in zip(classe.graos(re, q), (anda, leva))]); classe.graos(re, t0); re.graos = so_quem_anda; print('REACAO andam', int(anda.sum() + leva.sum()), 'de', len(anda) + len(leva), flush=True)
     g = {k: np.concatenate([np.asarray(d[k]) for d in lista]) for k in ('pos', 'rot', 'esc', 'qual', 'tom', 'umido')}
     if relevo: g['pos'] = g['pos'] + np.stack([0 * g['tom'], 0 * g['tom'], relevo(g['pos'][:, 0].astype(float), g['pos'][:, 1].astype(float))], 1).astype(np.float32)
-    some = enterrados(g['pos'], vivos); print('ENTERRADOS', int(some.sum()), 'grãos que nunca aparecem saíram', flush=True); g = {k: v[~some] for k, v in g.items()}
+    some = enterrados(g['pos'], vivos); print('ENTERRADOS', int(some.sum()), 'grãos que nunca aparecem saíram', flush=True); g = {k: v[~some] for k, v in g.items()}; import enxuga; ve = enxuga.na_vista(g['pos'], percurso); print('FORA DA VISTA', int((~ve).sum()), 'grãos de', len(ve), flush=True); g = {k: v[ve] for k, v in g.items()}
     px = na_tela(g['pos'], g['esc'], percurso, cena.render.resolution_x); f0 = graos.formas(0); formas = [[oito(f) for f in f0], f0, graos.formas(1)]
-    tintas = [tinta_junta(next(x for x in bpy.data.materials if x.name == 'grao_' + m or x.name.startswith('grao_' + m + '.'))) for m in graos.NOMES]; fora = junta(g, px, formas, tintas); import areia
+    tintas = [tinta_junta(next(x for x in bpy.data.materials if x.name == 'grao_' + m or x.name.startswith('grao_' + m + '.'))) for m in graos.NOMES]; fora = junta(g, px, formas, tintas, limites=limites); import areia
     resto = {k: v[fora] for k, v in g.items()}; [bpy.data.objects.remove(o) for o, _ in partes if o.name != 'graos_parados']; areia.planta('graos_parados', resto, None); chao_.atualiza(cena, t0)
