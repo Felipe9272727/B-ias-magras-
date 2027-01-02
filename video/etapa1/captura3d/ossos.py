@@ -62,7 +62,7 @@ if __name__ == '__main__':
     print('JUNTO: folga por osso, %:', (100 * s[4:]).reshape(8, 4).round(1).tolist())
     print('JUNTO: ossos', np.exp(x[4:]).reshape(8, 4).round(3).tolist(), 'forma', x[:4].round(4).tolist())
     for n, c in zip(nomes, cru):
-        c.update(ossos=np.exp(x[4:]).reshape(8, 4).tolist(), forma=x[:4].tolist(), folga_ossos=float(max(.015, np.median(s[4:]))), folga_forma=float(max(.005, np.median(s[:4]))))
+        c.update(ossos=np.exp(x[4:]).reshape(8, 4).tolist(), forma=x[:4].tolist(), folga_ossos=float(max(.015, np.median(s[4:]))), folga_forma=np.maximum(.005, s[:4]).tolist())
         json.dump(c, open(n + '.json', 'w'))
     try:
         v = [np.load(n + '_verdade.npz') for n in nomes]

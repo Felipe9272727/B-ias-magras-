@@ -75,21 +75,23 @@ def segue_camera(D, g):
 # ------------------------------------------------------------ 2. pose do casco
 def acha_corpo(D, g, c):
     n, tela, K = D['n'], D['tela'], 16
-    C0 = B.local(B.q_neutro(1), g)[0, :9]
-    w = D['w'][:, :9] * np.array([1, 1, 1, 1, .8, .8, .3, .8, .3])
-    tudo = np.where((w > .05).any(1)[:, None], (D['uv'][:, :9] * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-9)[:, None], np.nan)
+    I = list(range(9)) + list(range(9, 49, 5))                     # casco, olhos e as oito ancas
+    C0 = B.local(B.q_neutro(1), g)[0, I]
+    w = D['w'][:, I] * np.array([1, 1, 1, 1, .8, .8, .2, .8, .2] + [.6] * 8)
+    UV = D['uv'][:, I]
+    tudo = np.where((w > .05).any(1)[:, None], (UV * w[..., None]).sum(1) / np.maximum(w.sum(1), 1e-9)[:, None], np.nan)
     for k in range(2):                                            # quadro sem casco à vista: começa do vizinho
         ok = np.isfinite(tudo[:, k])
         tudo[:, k] = np.interp(np.arange(n), np.flatnonzero(ok), tudo[ok, k])
-    p = B.no_chao(tudo[:, None], c, g, tela, .42)[:, 0]
+    p = B.no_chao(tudo[:, None], c, g, tela, .5)[:, 0]
     x = np.zeros((n, K, 6))
-    x[..., :2], x[..., 2], x[..., 4], x[..., 5] = p[:, None], .42, r_(8), np.arange(K) * 2 * np.pi / K
+    x[..., :2], x[..., 2], x[..., 4], x[..., 5] = p[:, None], .5, r_(14), np.arange(K) * 2 * np.pi / K
 
     def fun(x):
         X = np.einsum('...ij,pj->...pi', B.corpo_R(x[..., 3], x[..., 4], x[..., 5]), C0) + x[..., None, :3]
         uv = B.projeta(X, c[:, None], g, tela)
-        r = macio((uv - D['uv'][:, None, :9]) * w[:, None, :, None] / 5, 12)
-        return np.concatenate([r.reshape(r.shape[:2] + (-1,)), (x[..., 2:3] - .42) / .2, x[..., 3:4] / r_(14), (x[..., 4:5] - r_(8)) / r_(18)], -1)
+        r = macio((uv - UV[:, None]) * w[:, None, :, None] / 5, 12)
+        return np.concatenate([r.reshape(r.shape[:2] + (-1,)), (x[..., 2:3] - .5) / .12, x[..., 3:4] / r_(10), (x[..., 4:5] - r_(14)) / r_(12)], -1)
     x, cu = lm(fun, x, 30)
 
     def liga(t):
@@ -215,7 +217,13 @@ class Junto:
         s.q0, s.sq = B.q_neutro(1)[0], np.full(NV, 1e3)
         s.sq[3:6], s.sq[8:11] = 1.5, [.2, r_(12), r_(15)]
         s.sq[12:68], s.sq[68:84], s.sq[84:] = np.tile(FOLGA * 1.2, 8), np.tile([.8] * 7 + [.3], 2), r_(25)
-        s.kq = min(1., 12. / s.N)
+        # altura e inclinação do casco ficam perto do meio do trecho; pata que sumiu da imagem volta para perto do descanso em vez de inventar
+        s.q0[8], s.q0[9], s.q0[10] = np.clip(np.median(s.q[:, 8]), .38, .70), 0, np.clip(np.median(s.q[:, 10]), r_(2), r_(32))
+        s.sq[8:11] = [.07, r_(9), r_(9)]
+        s.kq = np.full((s.N, NV), min(1., 12. / s.N))
+        s.kq[:, 8:11] = .5
+        for l in range(8):
+            s.kq[:, PAT(l):PAT(l) + 7] += np.clip(1 - D['w'][:, 10 + 5 * l:14 + 5 * l].sum(1) / 1.2, 0, 1)[:, None]
         s.lo, s.hi = np.full(NV, -1e9), np.full(NV, 1e9)
         for l in range(8):
             s.lo[PAT(l):PAT(l) + 7], s.hi[PAT(l):PAT(l) + 7] = LIM[:, 0], LIM[:, 1]
@@ -223,10 +231,10 @@ class Junto:
             s.hi[PAT(l)] += NEUTRO[l % 4, 0]
         s.sg = np.zeros(NG)
         s.sg[:12] = [r_(14), r_(6), .45, 2., .06, .06, .08, .06, .06, .06, .06, .3]
-        s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = .06, float(D['cru'].get('folga_ossos', .30)), .07, .35
+        s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = .08, float(D['cru'].get('folga_ossos', .30)), .07, .35
         if D['cru'].get('folga_forma'):
-            s.sg[4:8] = float(D['cru']['folga_forma'])
-        s.fase = dict(px=4., corte=10., pe=.05, igual=.06, corte_pe=6.)
+            s.sg[4:8] = D['cru']['folga_forma']
+        s.fase = dict(px=4., corte=10., pe=.05, igual=.03, corte_pe=6.)
 
     @property
     def XYt(s):
@@ -255,7 +263,7 @@ class Junto:
         f = s.fase
         gm = lambda r2, c: r2 / (1 + r2 / c ** 2)
         T = dict(imagem=gm((a ** 2).sum(-1), f['corte']).sum(), areia=gm((b ** 2).sum(-1), 5.).sum(), pisada=gm((pe ** 2).sum(-1), f['corte_pe']).sum(), fundo=(fu ** 2).sum(),
-                 tranco=9 * np.log1p(ac ** 2 / 9).sum(), descanso=s.kq * (((q - s.q0) / s.sq) ** 2).sum(),
+                 tranco=9 * np.log1p(ac ** 2 / 9).sum(), descanso=(s.kq * ((q - s.q0) / s.sq) ** 2).sum(),
                  limite=((np.maximum(0, q - s.hi) + np.maximum(0, s.lo - q)) ** 2).sum() / r_(2) ** 2, forma=(((g - s.g0) / s.sg) ** 2).sum(),
                  igual=((g[24:40] - g[40:56]) ** 2).sum() / f['igual'] ** 2, plano=(P[:, 2] ** 2).sum() / .015 ** 2, comeco=((q[0, :6] / 1e-3) ** 2).sum())
         return T if partes else sum(T.values())

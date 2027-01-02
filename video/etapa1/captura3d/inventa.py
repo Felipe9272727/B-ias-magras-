@@ -25,9 +25,11 @@ rg = np.random.default_rng(K['seed'])
 # ---- o bicho de mentira: patas mais compridas que as do Krávi, cada osso num fator
 e = json.load(open(f'{andar}/esqueleto_prov.json'))
 P = e['pecas']
+ONDE = np.random.default_rng(91).normal(0, .05 * .08, (4, 3))      # a anca do bicho de mentira não fica no mesmo lugar que a do modelo
 for i, p in enumerate(passos.PATAS):
     n = [f'pata_{p}_{q}' for q in passos.PARTES]
     a = [np.array(P[x]['pivo'], float) for x in n] + [np.array(P[n[-1]]['ponta'], float)]
+    a = [x + ONDE[i % 4] * np.array([1. if p[0] == 'E' else -1., 1, 1]) for x in a]
     f, b = (1., 1.42, 1.34, 1.38, 1.30), [a[0]]
     for k in range(5):
         b.append(b[-1] + f[k] * (a[k + 1] - a[k]))

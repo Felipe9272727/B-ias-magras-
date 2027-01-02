@@ -5,7 +5,8 @@ d, m = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
 d.update({k: m[k] for k in ('ossos', 'folga_ossos', 'forma', 'folga_forma')})
 for n, V in d['pontos'].items():
     fora = n.startswith('pinca') or (n.startswith('olho') and n.endswith('ponta'))      # não servem
-    k = .25 if n in ('casco_te', 'casco_td') else 1.                                    # ombro do contorno, não um ponto da casca
+    fora = fora or n in ('casco_te', 'casco_td')                                        # ombro do contorno: muda de lugar na casca conforme o ângulo, não é um ponto
+    k = 1.
     for p in V:
         if fora or p[0] is None:
             p[:] = [None, None, 0, 0]

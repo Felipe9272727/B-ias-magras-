@@ -29,7 +29,7 @@ r_ = np.radians
 NEUTRO = r_(np.array([[38., 0, 42, 62, 12, 8, 0], [12., 0, 45, 62, 12, 8, 0], [-18., 0, 45, 62, 12, 8, 0], [-48., 0, 38, 58, 12, 8, 0]]))
 FOLGA = r_(np.array([32., 16, 28, 34, 15, 18, 6]))
 LIM = r_(np.array([[-65., 65], [-50, 50], [-35, 100], [0, 130], [-28, 55], [-32, 65], [-22, 22]]))      # gira: em volta do descanso
-ANCA0 = np.array([[.40, -.10, -.13], [.42, .05, -.12], [.38, .19, -.09], [.29, .30, -.05]])
+ANCA0 = np.array([[.45, .22, -.28], [.44, .30, -.20], [.39, .37, -.09], [.29, .39, -.02]])     # do caranguejo escaneado: as patas saem da metade de trás, a 1 embaixo e a 4 em cima
 OSSO0 = np.log(np.array([[.66, .30, .44, .34], [.76, .32, .50, .38], [.74, .32, .48, .38], [.58, .26, .36, .30]]))
 OMBRO0 = np.array([.22, -.24, -.17])
 PINCA0 = np.array([np.log(.42), np.log(.26), np.log(.34), .11, np.log(.66), np.log(.34)])
@@ -171,7 +171,7 @@ def g_inicial(elev=40., foco=2600., L_px=420.):
 
 def q_neutro(n):
     q = np.zeros((n, NV))
-    q[:, 8], q[:, 10] = .42, np.radians(8)
+    q[:, 8], q[:, 10] = .52, np.radians(14)
     q[:, 12:68] = np.tile(NEUTRO, (2, 1)).ravel()
     q[:, [75, 83]] = -.2
     q[:, [85, 87]] = .15

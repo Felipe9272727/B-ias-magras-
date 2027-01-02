@@ -5,7 +5,7 @@ pip install --quiet --break-system-packages numpy scipy opencv-python-headless 2
 git fetch -q --depth 1 origin etapa1-captura2d && git archive FETCH_HEAD video/etapa1/captura2d | tar x -C $PH
 S=$SAIDA/$1
 python3 $A/medida.py $A/pontos/$1.json $A/medida.json $S.json
-python3 $A/ajusta.py $S.json $S.npz ${2:-18,30,42} ${3:-1900,3600}
+python3 $A/ajusta.py $S.json $S.npz ${2:-20,32,44} ${3:-2600,6000}
 python3 $A/relata.py $S.json $S.npz
 gh release download etapa1-insumos -p corpo_esqueleto_v1.json -D $PH
 python3 $A/para_krav.py $S.npz $PH/corpo_esqueleto_v1.json $1 $S
