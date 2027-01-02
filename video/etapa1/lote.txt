@@ -1,9 +1,2 @@
-eb0 andar/ab_prova.sh k3_ensina_baixo 0 2
-eb1 andar/ab_prova.sh k3_ensina_baixo 1 2
-ec0 andar/ab_prova.sh k3_ensina_cima 0 2
-ec1 andar/ab_prova.sh k3_ensina_cima 1 2
-k0 andar/ab_prova.sh k0_de_cima 0 1
-chao andar/ab_prova.sh k0_do_chao 0 1
-curtos andar/ab_varios.sh k3_pedra_toca k3_toca_doente k3_pedra_larga k3_pedra_de_dentro k0_olho
-andam andar/ab_varios.sh k3_pedra_chegam k3_pedra_costas
-velho andar/ab_varios.sh k3_ensina_cima:0:velho k0_de_cima:0:velho k3_toca_doente:0:velho
+m andar/motor.sh 25dpassa25b 5.9 6.07 6.27
+f4 andar/cena_cinza.sh 4 13 25d filme 90
