@@ -44,8 +44,12 @@ def corpo_taru(arq):
 def trouxa_do_chao(mov):
     """depois que a trouxa para no fundo, quem manda nela é o bloco CHÃO (puxa.provisao): a areia nova a assenta alguns milímetros, e a peça do ANDAR a deixaria por cima. Até lá vale a do ANDAR, que casa com os dedos"""
     if 'provisao' not in mov['pecas']: return mov
-    try: import puxa
+    try: import chao, puxa
     except ImportError: return mov
+    antes, chao._qual = chao._qual, 'A'          # a conta da trouxa é sobre o chão da cova, mesmo nos planos em que a praia já trocou o chão (P1)
+    try: return _trouxa(mov, puxa)
+    finally: chao._qual = antes
+def _trouxa(mov, puxa):
     para = puxa.MARCOS.get('trouxa_se_acomoda_sozinha', (0, 99.))[1]; T = np.arange(len(mov['mundo'])) / mov['qps']; q = np.flatnonzero(T >= para); i = mov['pecas'].index('provisao')
     if not len(q): return mov
     N = np.stack([np.asarray(puxa.provisao(float(t)), float) for t in T[q]]); W = np.array(mov['mundo']); pulo = 1000 * float(np.linalg.norm(N[0][:3, 3] - W[q[0], i, :3, 3])); desce = 1000 * float(N[0][2, 3] - N[-1][2, 3])
