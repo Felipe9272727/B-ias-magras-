@@ -130,6 +130,8 @@ def plano(cena, nome, quadros, percurso):
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
     k = float(op.get('concha', 0))
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
+    longe = lambda o: min(float(np.linalg.norm(np.array(o.matrix_world.translation) - np.array(c['pos']))) for c in percurso); bpy.context.view_layer.update()      # caco branco do tamanho de um dedo na frente da lente rouba a cena igual à concha: sai só deste plano
+    gordos = [o for o in cena.objects if o.name.startswith('caco') and not o.hide_render and max(o.dimensions) * 1920 * percurso[0]['mm'] / 24.89 / max(longe(o), .01) > 40]; [setattr(o, 'hide_render', True) for o in gordos]; print('CACOS escondidos perto da lente', len(gordos), flush=True)
     memoria('chão do plano')
     cor_do_bicho('depois do areal')
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos', op.get('_graos', {}).get(nome)) == 'inst' else (float(op.get('grao8', 4)), 14., 30.))
