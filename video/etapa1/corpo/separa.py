@@ -6,7 +6,15 @@ import recorte as rc
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SEGM = ['dactilo', 'propodo', 'carpo', 'mero', 'coxa']
-LARG = 6          # mm de folga para juntar sementes
+
+
+def segs(m): return SEGP if m.startswith('pinca') else SEGM
+
+
+def depois(m, i):
+    """peca vizinha do lado do corpo"""
+    t = segs(m); return 'corpo' if i == len(t) - 1 else '%s_%s' % (m, t[i + 1])
+
 
 
 class Bicho:
@@ -94,6 +102,7 @@ def pincas(B, quais):
         fx = anda(B.G, J['fixo'], .05); sem['palma'] |= fx < .036
         dd = anda(B.G, J['ponta'], .06); sem['dedo'] = dd < .030
         x = np.abs(B.V[:, 0]); esterno = (x < J.get('esterno_x', .0135)) | (B.V[:, 1] > .030) | (B.V[:, 2] > .012) & (x < .036)
+        for q, lim in (('1', .100), ('2', .108), ('3', .102), ('4', .078)): esterno |= anda(B.G, B.J['pata_%s%s' % (m[-1], q)]['ponta'], .115) < lim   # pata que ainda nao foi cortada
         for i, seg in enumerate(SEGP):
             alem = np.zeros(len(B.V), bool)
             for t in SEGP[i + 1:]: alem[:len(sem[t])] |= sem[t]

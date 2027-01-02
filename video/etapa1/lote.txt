@@ -1,2 +1,4 @@
 # nome script argumentos
-pesos corpo/pesos_teste.sh
+p_E corpo/atlas.sh pinca_E sim
+p_D corpo/atlas.sh pinca_D sim
+olha corpo/olhada.sh
