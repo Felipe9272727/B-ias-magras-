@@ -1,2 +1,6 @@
-# nome script argumentos
-k9 luz/ensaio.sh k9 GUARDA_PNG=1 PLANOS=3 CORPO=taru_pronto_v1.blend TAMANHO="res=640x360 amostras=8" SO="D2*2:850-853 P1:60-63 a:88-89" -- demo
+# nome script argumentos       os mesmos quadros que o pacote guarda da placa, rendidos aqui no processador: a prova de duas máquinas
+g61 luz/ensaio.sh g61 LIMITE=15.5 GUARDA_PNG=1 SO="P1:61" -- demo
+g181 luz/ensaio.sh g181 LIMITE=15.5 GUARDA_PNG=1 SO="P2:181" -- demo
+g851 luz/ensaio.sh g851 LIMITE=15.5 GUARDA_PNG=1 SO="D2:851" -- demo
+g89 luz/ensaio.sh g89 LIMITE=15.5 GUARDA_PNG=1 SO="a:89" -- demo
+g269 luz/ensaio.sh g269 LIMITE=15.5 GUARDA_PNG=1 SO="b:269" -- demo
