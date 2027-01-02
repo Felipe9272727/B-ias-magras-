@@ -26,7 +26,7 @@ A última coluna diz se a imagem **poderia** entrar, pela regra do time (só CC0
 | come_pedra | https://commons.wikimedia.org/wiki/File:Crab_eating.webm | Horcrux92 | CC BY-SA 4.0 | **não usar imagem** |
 | come_lama | https://commons.wikimedia.org/wiki/File:Video_of_a_crab_eating.ogv | Amada44 | CC BY-SA 3.0 | **não usar imagem** |
 | caranguejinhos | https://commons.wikimedia.org/wiki/File:Crabs_cropped.webm | Mnalis | CC BY 4.0 | pode, com crédito |
-| ilhas_virgens | https://commons.wikimedia.org/wiki/File:Crab_on_St._John,_US_Virgin_Islands.webm | TheRockyintertidal | CC BY 3.0 (a página avisa que a licença ainda não foi conferida por um revisor) | pode, com crédito, depois de conferir |
+| ilhas_virgens | https://commons.wikimedia.org/wiki/File:Crab_on_St._John,_US_Virgin_Islands.webm | TheRockyintertidal | CC BY 3.0 (a página avisa que a licença ainda não foi conferida por um revisor) | não usar: é um ermitão dentro de uma concha |
 | necora | https://commons.wikimedia.org/wiki/File:Fluwelen_zwemkrabben_eten_porseleinkrabbetjes-4885764.webm | Klaudie Bartelink, Stichting Natuurbeelden | CC BY-SA 3.0 NL | **não usar imagem** |
 
 CC BY-SA obriga quem usa a imagem a soltar o resultado na mesma licença; por isso fica fora.
