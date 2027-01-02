@@ -1,12 +1,12 @@
 # cameras_demo.py: as câmeras da demo de 45 s que não são da Cena A, com a mesma luz da sequência. Mesmo formato do cameras_a.py.
 # Relógio de cada uma (segundos do próprio arquivo de movimento; quadro = 1 + tempo x qps):
 #   D1  0 a 5    = demo 10 a 15   pinça esquerda de perto, espiral inteira, a pinça abre e fecha devagar (meta B3). Lê do movimento onde está a palma e para onde ela olha
-#   D2  20 a 30  = demo 35 a 45   depois da Cena A, SEM o bicho (corpo=nenhum): a mesma câmera do fim do P4 segura o chão liso por 3 s e sobe devagar até a praia vazia.
+#   D2  20 a 27,2 (montagem de 02/01: 217 quadros)   depois da Cena A, SEM o bicho (corpo=nenhum): a mesma câmera do fim do P4 segura o chão liso por 3 s e sobe devagar até a praia vazia.
 #                                 É um plano só, sem corte, para os grãos não trocarem de lugar no meio.
 #                                 Na subida a lente abre de 50 para 18 mm (zoom) e a câmera termina a 1,8 m, 10 graus para o mar: praia inteira, vazia, com o lugar da cova ainda no quadro
 import math
 import cameras_a as A
-LUZ = A.LUZ; PLANOS = [('D1', 0., 5.), ('D2', 20., 30.)]; SEGURA, FIM = 22.8, 29.7
+LUZ = A.LUZ; PLANOS = [('D1', 0., 6.), ('D2', 20., 30.)]; SEGURA, FIM = 21.7, 27.1
 
 COMECO = A.camera('P4', A._plano('P4')[1], None)                                         # a D2 sai exatamente de onde o P4 termina: mesmo lugar, mira, lente, foco e exposição
 FINAL = (.4196, -2.8670, 1.7982)                                                          # onde a câmera termina, a 1,8 m (o mesmo lugar de antes do P4 novo)

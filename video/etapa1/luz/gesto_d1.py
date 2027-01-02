@@ -3,7 +3,7 @@ uso: python3 gesto_d1.py <cenaA.npz> <esqueleto.json> <saida.npz>"""
 import json, sys
 import numpy as np
 ent, esq, sai = sys.argv[1:4]; d = dict(np.load(ent, allow_pickle=False)); E = json.load(open(esq))['pecas']; N = [str(x) for x in d['pecas']]; q = float(d['qps']); pal, ded = N.index('pinca_E_palma'), N.index('pinca_E_dedo'); n0 = np.array((1., -.016, -.015)); m0 = np.array((.0788, -.0049, -.0157)) - E['pinca_E_palma']['pivo']
-DUR, LENTO = 5.6, .22                                             # segundos que saem; quanto do tempo da cena passa em cada segundo
+DUR, LENTO = 6.0, .205                                             # segundos que saem; quanto do tempo da cena passa em cada segundo
 M = d['mundo'].astype(float); n = M[:, pal, :3, :3] @ n0; c = M[:, pal, :3, :3] @ m0 + M[:, pal, :3, 3]; az = np.degrees(np.arctan2(n[:, 1], n[:, 0])) % 360; el = np.degrees(np.arcsin(n[:, 2])); J = int(np.ceil(DUR * LENTO * q)) + 1
 anda = np.r_[0, 1000 * np.linalg.norm(np.diff(c, axis=0), axis=1)]; nota = np.abs((az - 318 + 180) % 360 - 180) + 1.5 * np.abs(el) + 2000 * np.maximum(.035 - c[:, 2], 0) + 4 * anda; nota[: int(6.5 * q)] += 1e3; media = np.convolve(nota, np.ones(J) / J, 'valid'); k = int(np.argmin(media))      # já parado (depois de 6,5 s), espiral de frente, mão alta e quieta
 T = int(round(DUR * q)) + 1; t = np.arange(T) / q; u = k + t * LENTO * q; i = np.minimum(u.astype(int), len(M) - 2); f = u - i; g = np.exp(-.5 * (np.arange(-12, 13) / 4.) ** 2); g /= g.sum()
@@ -14,7 +14,7 @@ W = lento(M); a, _, b = np.linalg.svd(W[..., :3, :3]); W[..., :3, :3] = a @ b
 ax = np.array(E['pinca_E_dedo']['eixos'][0], float); ax /= np.linalg.norm(ax); K = np.array(((0, -ax[2], ax[1]), (ax[2], 0, -ax[0]), (-ax[1], ax[0], 0)))
 gira = lambda g: np.eye(3) + np.sin(np.radians(g)) * K + (1 - np.cos(np.radians(g))) * K @ K
 ponta = np.array(E['pinca_E_dedo']['ponta']) - E['pinca_E_dedo']['pivo']; fixa = np.array(E['pinca_E_palma']['ponta_fixa']) - E['pinca_E_dedo']['pivo']; vao = lambda g: np.linalg.norm(gira(g) @ ponta - fixa); sinal = 1 if vao(20) > vao(0) else -1
-s = lambda a, b: (lambda u: u ** 3 * (10 - 15 * u + 6 * u * u))(np.clip((t - a) / (b - a), 0, 1)); ang = sinal * (22 * (s(.7, 2.0) - s(2.8, 4.1)) + 5 * s(4.5, 5.6)); piv = np.array(E['pinca_E_dedo']['pivo']) - E['pinca_E_palma']['pivo']
+s = lambda a, b: (lambda u: u ** 3 * (10 - 15 * u + 6 * u * u))(np.clip((t - a) / (b - a), 0, 1)); ang = sinal * (22 * (s(.7, 2.0) - s(2.8, 4.1)) + 6 * s(4.5, 5.8)); piv = np.array(E['pinca_E_dedo']['pivo']) - E['pinca_E_palma']['pivo']
 for j in range(T): W[j, ded, :3, :3] = W[j, pal, :3, :3] @ gira(ang[j]); W[j, ded, :3, 3] = W[j, pal, :3, :3] @ piv + W[j, pal, :3, 3]
 if 'provisao' in N: W[:, N.index('provisao'), 2, 3] = -1.
 r = {a: (lento(v) if v.ndim and len(v) == len(M) else v) for a, v in d.items()}; r['mundo'] = W.astype(d['mundo'].dtype); r['pisadas'] = d['pisadas'][:0]; np.savez_compressed(sai, **r)
