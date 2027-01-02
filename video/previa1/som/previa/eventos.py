@@ -1,8 +1,8 @@
 # eventos.py: tudo o que se ouve na previa, no tempo do filme (segundos). Mudou um corte? Mexa aqui e empurre; a trilha sai de novo.
 # pts = (segundo, LUFS do fundo antes de abaixar debaixo da fala); -80 = desligado. Voz em -16 LUFS.
 import json
-SEMENTE = 11; ABAIXA_FUNDO, ABAIXA_MUSICA, ABAIXA_BICHOS = 4., 7., 2.; FIM_ESCURO = 1.7
-SILENCIO = [(43.72, 45.64)]; PARA = .3                                                   # a frase nova se fecha e o vento para: cai em 0,3 s, como vento que morre, e nada ate a voz voltar
+SEMENTE = 11; ABAIXA_FUNDO, ABAIXA_MUSICA, ABAIXA_BICHOS = 4., 8., 3.; FIM_ESCURO = 1.7
+SILENCIO = [(43.72, 45.64)]; PARA = .6                                                   # a frase nova se fecha e o vento para: cai em 0,6 s, como vento que morre, e nada ate a voz voltar
 GRAVE = 48.12                                                                 # a nota grave so, depois de "ChatGPT"
 CONCHA = 7.66                                                                 # a concha encosta na pedra (k3_pedra_larga, 0,9 s depois do corte): trocar quando o clipe chegar
 ANDAR_PRAIA, ANDAR_CENA = 'andar_praia_v5.npz', 'andar_cenaA.npz'
@@ -21,7 +21,7 @@ FUNDOS = [
     dict(f='cama_vento', nota='areia fina correndo rente ao chao', grave=900, pts=curva((.9, 3.16, -43, .9), (6.78, 18.38, -41, .6, .6), (29.8, 37.7, -39, .3, .3), (37.75, 43.95, -41, .3, .05))),
     dict(f='vento_seco', nota='o vento la fora, ouvido de dentro da toca', grave=160, agudo=1500, pts=curva((18.42, 22.83, -33, .6, .6))),
     dict(f='mar_longe', nota='o mar, bem longe', pts=[(0, off), (.1, -60), (2.5, -42), (18.2, -43), (18.6, -50), (22.6, -50), (23.2, -43), (43.9, -43), (43.95, off)]),
-    dict(f='vento_alto', nota='ar quase parado debaixo de "Essa deusa e o ChatGPT"', abaixa=0, pts=[(45.6, off), (45.64, -70), (46.0, -52), (50.4, -50), (51.2, off)]),
+    dict(f='vento_alto', nota='ar quase parado debaixo de "Essa deusa e o ChatGPT"', abaixa=0, pts=[(45.6, off), (45.64, -66), (46.1, -45), (50.0, -43), (51.4, -60), (51.5, off)]),
     # 01: altura, costa, lugares vazios
     dict(f='vento_alto', nota='vento de altura sobre o mundo vazio', pts=[(50.7, off), (51.6, -35), (53.3, -33), (57.84, -34), (57.9, off), (61.2, off), (61.26, -36), (66.0, -37), (66.9, -46), (73.0, -48), (73.5, off), (112.5, off), (113.2, -37), (116.8, -38), (118.2, off)]),
     dict(f='cama_mar_pedrinha', nota='mar perto, olho do caranguejo', pts=curva((57.9, 59.0, -31, .06, .06))),
@@ -94,7 +94,7 @@ PASSOS = [
     dict(de=96.63, ate=98.3, db=(-8, -10), pan=(.6, .8), longe=(.35, .5), nota='um anda ao fundo'),
     dict(de=98.2, ate=101.0, ev='passo_perto', db=(-12, -7, -7, -12), pan=(-.9, -.2, .3, .95), longe=(.4, .03, .03, .4), nota='um passa perto da lente'),
 ]
-RECORTE_PRAIA = [(1.367, 4.667, 117.533), (6.367, 9.933, 120.833)]; GANHO_PRAIA = (-2., 1.); GANHO_CENA = (0., 2.); AR = .30   # parte do som dos bichos que volta do lugar (chao e pedra em volta), para nao soar colado
+RECORTE_PRAIA = [(1.367, 4.667, 117.533), (6.367, 9.933, 120.833)]; GANHO_PRAIA = (-2., 1.); GANHO_CENA = (-2.5, .5); AR = .30   # parte do som dos bichos que volta do lugar (chao e pedra em volta), para nao soar colado
 def planos_praia(W):
     import math
     def p(x, y, h, gira, desce, mm): g, q = math.radians(gira), math.radians(desce); return [x, y, h], [x + math.sin(g) * math.cos(q), y + math.cos(g) * math.cos(q), h - math.sin(q)], 2 * math.degrees(math.atan(24.89 / 2 / mm))
