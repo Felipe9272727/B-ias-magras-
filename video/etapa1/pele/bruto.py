@@ -10,7 +10,7 @@ gira = lambda v: np.asarray(v, float) @ T[:3, :3].T / ESC
 INCLINA = -23.                  # graus em X: frente levantada, como o bicho anda vivo
 # pontas das patas lidas nas vistas com régua (unidade do arquivo)
 PONTAS = dict(E4=(.40, 2.30, -.93), E3=(.55, 2.62, -1.40), E2=(1.40, 2.0, -2.33), E1=(.90, .30, -1.85), D4=(-.33, 2.25, -.76), D3=(-.88, 2.75, -1.46), D2=(-.80, 1.43, -2.28), D1=(-1.5, .35, -2.77))
-PALMA = (leva((2.84, -.74, .25)), gira((1, 0, 0)), gira((0, 0, 1)), .0118)
+PALMA = (leva((2.84, -.74, .25)), gira((1, 0, 0)), gira((0, 0, 1)), .0135)
 
 
 def regiao(s):

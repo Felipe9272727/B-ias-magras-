@@ -8,7 +8,7 @@ import pele, bruto as B, cena, krav, pose as po
 S = os.environ['SAIDA']; ARQ, JES, *R = sys.argv[sys.argv.index('--') + 1:]; esq = krav.le_esqueleto(JES); FOTOS = []
 for a in R: n, _, r = a.partition(':'); FOTOS.append((n, dict(x.split('=') for x in r.split(',') if x)))
 # alvo em milímetros a partir do meio do casco, de onde se olha, largura em mm, abertura
-VISTAS = dict(quarto=((0, -6, -8), (.55, -1, .38), 210, 11), lado=((18, 0, -10), (1, -.55, .30), 190, 11), alto=((0, 0, -2), (.35, -1, .95), 200, 11), costas=((0, 4, -4), (-.5, 1, .75), 200, 11), frente=((0, -8, -8), (.06, -1, .16), 175, 11), casco=((8, -4, 8), (.25, -.75, 1.0), 42, 32), longe=((10, 0, 0), (1, -.6, .3), 600, 11))
+VISTAS = dict(quarto=((0, -6, -8), (.55, -1, .38), 210, 11), lado=((18, 0, -10), (1, -.55, .30), 190, 11), alto=((0, 0, -2), (.35, -1, .95), 200, 11), costas=((0, 4, -4), (-.5, 1, .75), 200, 11), frente=((0, -8, -8), (.06, -1, .16), 175, 11), casco=((8, -4, 8), (.25, -.75, 1.0), 42, 32), b2=((0, -4, -6), (.30, -1, .30), 290, 16), b3=((16, -14, -9), (.34, -1, .24), 120, 16), longe=((10, 0, 0), (1, -.6, .3), 600, 11))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.sample_clamp_indirect = 4; c.max_bounces = 6; c.caustics_reflective = c.caustics_refractive = False
 OB = {}; luz_de = None; feitos = []; AP = json.load(open(os.environ['PH'] + '/ajustes.json'))['alvos_prova']; GUARDA = {}
 for nome, k in FOTOS:
@@ -26,7 +26,7 @@ for nome, k in FOTOS:
     if chave != luz_de:
         for x in ('sol', 'parede'):
             if x in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[x])
-        cena.luz(*chave); luz_de = chave; expo = sc.view_settings.exposure
+        cena.luz(*chave); luz_de = chave; chave[0] == 'sombra' or cena.cartao(); expo = sc.view_settings.exposure
     r.resolution_x, r.resolution_y = (int(v) for v in k.get('res', '960x540').split('x')); c.samples = int(k.get('am', 48)); v = k.get('vista', 'quarto')
     if v in VISTAS: al, de, larg, f = VISTAS[v]; al = np.array(al) / 1000 + M[:3, 3]; de = np.array(de, float)
     elif v.startswith('j.'):    # junta de perto: j.<peça>, olhada de fora e de cima

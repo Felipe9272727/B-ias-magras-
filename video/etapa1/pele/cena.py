@@ -5,7 +5,7 @@ from mathutils import Vector
 from pele import Nos
 PH = os.environ.get('PH', '/tmp')
 #            céu                              pontos de sol, tem sol, compensação
-LUZ = {'baixo': ('syferfontein_18d_clear_puresky', 2.3, 1, -.28), 'meiodia': ('qwantani_noon_puresky', 2.6, 1, -.25), 'sombra': ('kloofendal_43d_clear_puresky', 0, 0, .35), 'dourado': ('syferfontein_6d_clear_puresky', 2., 1, -.3)}
+LUZ = {'baixo': ('syferfontein_18d_clear_puresky', 2.3, 1, 0.), 'meiodia': ('qwantani_noon_puresky', 2.6, 1, 0.), 'sombra': ('kloofendal_43d_clear_puresky', 0, 0, .35), 'dourado': ('syferfontein_6d_clear_puresky', 2., 1, 0.)}
 
 
 def baixa(nome, url):
@@ -24,7 +24,20 @@ def luz(nome, az_sol):
     if tem: l = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN')); l.data.angle = .0093; l.data.energy = forca; l.data.color = tuple(1 + .8 * (float(v) - 1) for v in cr); l.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); sc.collection.objects.link(l)
     else:   # sombra aberta: um paredão de pedra atrás tapa o lado do sol e metade do céu
         me = bpy.data.meshes.new('parede'); me.from_pydata([(-3, 1.3, -1), (3, 1.3, -1), (3, 1.0, 2.6), (-3, 1.0, 2.6)], [], [(0, 1, 2, 3)]); M = bpy.data.materials.new('parede'); M.use_nodes = True; q = M.node_tree.nodes['Principled BSDF'].inputs; q['Base Color'].default_value = (.07, .063, .058, 1); q['Roughness'].default_value = .9; me.materials.append(M); sc.collection.objects.link(bpy.data.objects.new('parede', me)); E *= .62
-    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = math.log2(math.pi / (E + forca * math.sin(alt))) + comp; print('LUZ', nome, 'sol a', round(math.degrees(alt), 1), 'graus; céu no chão', round(E, 3), 'sol no chão', round(forca * math.sin(alt), 3), 'exposição', round(sc.view_settings.exposure, 2), flush=True)
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'; sc.view_settings.exposure = math.log2(math.pi / (E + forca * math.sin(alt))) + comp; print('LUZ', nome, 'sol a', round(math.degrees(alt), 1), 'graus; céu no chão', round(E, 3), 'sol no chão', round(forca * math.sin(alt), 3), 'exposição', round(sc.view_settings.exposure, 2), flush=True)
+
+
+def cartao(alvo=118):
+    """acerta a exposição: um cartão de 18% deitado no sol tem que sair com este valor de 8 bits, medido no arquivo"""
+    sc = bpy.context.scene; r = sc.render; guarda = [(o, o.hide_render) for o in sc.objects]; velho = (sc.camera, r.resolution_x, r.resolution_y, r.filepath, sc.cycles.samples, sc.cycles.use_denoising)
+    for o, _ in guarda: o.hide_render = o.type != 'LIGHT'
+    me = bpy.data.meshes.new('cartao'); me.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)]); M = bpy.data.materials.new('cartao'); M.use_nodes = True; nt = M.node_tree; nt.nodes.clear(); n = Nos(nt); d = n.novo('BsdfDiffuse'); n.poe(d.inputs[0], (.18, .18, .18)); o = n.novo('OutputMaterial'); n.poe(o.inputs[0], d.outputs[0]); me.materials.append(M); q = bpy.data.objects.new('cartao', me); sc.collection.objects.link(q)
+    k = bpy.data.objects.new('cam_cartao', bpy.data.cameras.new('cam_cartao')); k.data.type = 'ORTHO'; k.data.ortho_scale = .5; k.location = (0, 0, 2); sc.collection.objects.link(k); sc.camera = k; r.resolution_x = r.resolution_y = 24; sc.cycles.samples = 64; sc.cycles.use_denoising = False; r.filepath = PH + '/cartao.png'; v = sc.view_settings
+    for _ in range(5):
+        bpy.ops.render.render(write_still=True); im = bpy.data.images.load(r.filepath); a = np.empty(24 * 24 * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); m = float(a.reshape(-1, 4)[:, :3].mean()) * 255; print('CARTAO', round(m, 1), 'exposição', round(v.exposure, 3), flush=True)
+        if abs(m - alvo) < 1: break
+        v.exposure += (alvo - m) / 42
+    bpy.data.objects.remove(q); bpy.data.objects.remove(k); [setattr(o, 'hide_render', h) for o, h in guarda]; sc.camera, r.resolution_x, r.resolution_y, r.filepath, sc.cycles.samples, sc.cycles.use_denoising = velho
 
 
 def areia(z):
