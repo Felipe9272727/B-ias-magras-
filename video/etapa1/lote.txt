@@ -1,5 +1,4 @@
 # nome script argumentos
-n2 luz/cor_p2.sh n2 192
-n3 luz/cor_p2.sh n3 319
-n1 luz/corpo_real.sh n1 1 cena=luz/cena_a.py mov=cenaA.npz quadros=46 res=1920x1080 amostras=24 guarda=1
-mn2 luz/memoria.sh mn2 185 -- nada graos=inst
+mn3 luz/memoria.sh mn3 319 -- nada
+mn4 luz/memoria.sh mn4 450 -- nada
+md1 luz/d1.sh md1 75 res=1920x1080 amostras=8 guarda=1
