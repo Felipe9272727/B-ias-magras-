@@ -88,7 +88,7 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
 PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 177), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
-sys.path.insert(0, f'{L}/ab'); import planos_ab; PARTES.update({k: (1, v + 12) for k, v in planos_ab.QUADROS.items()})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
+PARTES.update({k: (1, int(v) + 12) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'^QUADROS = dict\((.*)\)', open(f'{L}/ab/planos_ab.py').read(), re.M)[1])})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
 AMOSTRAS = dict(a=32)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
 def abertura(n, q):

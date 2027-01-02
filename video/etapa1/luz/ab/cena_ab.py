@@ -38,6 +38,24 @@ def vento(cena, dur, quantos=520., v0=.85):
     print('VENTO em três lençóis', flush=True)
 
 
+def assenta(v, a, b):
+    """deita a laje: a face de cima vinha inclinada e a concha parecia equilibrada na ponta. Acha o plano da face de cima, gira a pedra até ele ficar quase de nível e gasta as pontas debaixo da concha"""
+    v = np.asarray(v, float)
+    def cume(v):
+        q = np.round(v[:, :2] / .006).astype(int); k = (q[:, 0] - q[:, 0].min()) * 10000 + q[:, 1] - q[:, 1].min(); o = np.lexsort((v[:, 2], k)); f = np.r_[k[o][1:] != k[o][:-1], True]; return v[o[f]]
+    for _ in range(3):
+        c = cume(v); r = np.hypot(c[:, 0] - a * .5, c[:, 1] - b * .5); c = c[(r < .060) & (c[:, 2] > np.percentile(c[:, 2], 30))]; n = np.linalg.lstsq(np.c_[c[:, :2], np.ones(len(c))], c[:, 2], rcond=None)[0]; n = np.array((-n[0], -n[1], 1.)); n /= np.linalg.norm(n); eixo = np.cross(n, (0, 0, 1.)); s = np.linalg.norm(eixo)
+        if s < .01: break
+        v = v @ np.array(__import__('mathutils').Matrix.Rotation(float(np.arcsin(s)) * .92, 3, (eixo / s).tolist())).T; v -= (v.min(0) + v.max(0)) / 2
+    c = cume(v); d = np.hypot(c[:, 0] - a, c[:, 1] - b) < .026; m = float(np.median(c[d, 2])) if d.any() else 0.; r = np.hypot(v[:, 0] - a, v[:, 1] - b); k = (1 - np.clip((r - .022) / .016, 0, 1)) * (v[:, 2] > m - .012); v[:, 2] += k * .78 * (m - v[:, 2]); print('LAJE deitada, faltam', round(math.degrees(math.asin(min(s, 1))), 1), 'graus', flush=True); return v
+
+
+def rebate(cena, k=1.):
+    """dentro da toca: a areia ao sol, na frente da boca, devolve luz para o teto e a parede. O desenho só dá quatro rebatidas numa areia escura e tudo ficava preto; aqui a boca vira uma janela fraca, que a câmera não vê"""
+    sol = max((o.data.energy for o in cena.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), default=3.); l = bpy.data.lights.new('rebate', 'AREA'); l.shape = 'ELLIPSE'; l.size, l.size_y = .17, .08; l.energy = .0045 * sol * k; l.color = (1., .90, .80); o = bpy.data.objects.new('rebate', l); cena.collection.objects.link(o); x, y = L.mundo(*(L.TOCA + L.M * .03)); m = L.M[0] * L.U + L.M[1] * L.F
+    from mathutils import Vector; o.location = (x, y, L.ORIG['z'] + .030); o.rotation_euler = Vector((-float(m[0]), -float(m[1]), .30)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False; o.visible_glossy = False; print('REBATE', round(l.energy, 5), 'W', flush=True)
+
+
 def monta(cena, op):
     L.ORIG['k3'] or L.usa(); import chao, praia, cena_a, taru; chao._Perto.__init__.__defaults__ = (.02, 16.)          # a busca do CHÃO só olhava 1,2 m em volta da cova; estes lugares ficam a 6 e a 13 m dela
     T['op'] = op; r = dict(nevoa=[]); N = len(P.bichos(PLANO))
@@ -59,11 +77,12 @@ def monta(cena, op):
             if math.hypot(a - .1, b - .3) < 2.3 or (-2.2 < b < 0 and abs(a) < 1.2) or math.hypot(a - L.CIMA[0], b - L.CIMA[1]) < 1.1 or math.hypot(*L.local(o.matrix_world.translation.x, o.matrix_world.translation.y, 'k0')) < 1.0: bpy.data.objects.remove(o); fora += 1
     print('TIREI', fora, 'coisas do lugar', flush=True)
     if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
-        x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .085)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
+        x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .085)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); v = assenta(v, cx - x, cy - y); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
     if PLANO.startswith('k0'):                                      # a pedra que esconde a câmera no plano rente ao chão: fica fora do quadro na vista de cima
         me = p.peca['lava'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('lava', .070)); x, y = L.mundo(.215, -.60, 'k0'); p.coisa('pedra_k0', me, x, y, .52, 2.1, (.15, -.1), .012)
     if PLANO in P.CONCHA_NA_PEDRA or any('concha' in b for b in P.bichos(PLANO)):
         import concha; o = concha.faz(cena, 1. if PLANO in ('k3_concha_perto', 'k3_pedra_toca_b') else .15); PLANO in P.CONCHA_NA_PEDRA and setattr(o, 'matrix_world', praia.Matrix(P.concha_na_pedra(L).tolist()))
+    if PLANO in ('k3_pedra_de_dentro', 'k3_toca_doente'): rebate(cena, 1. if PLANO == 'k3_pedra_de_dentro' else .5)
     if PLANO in COM_VENTO: import cameras_ab; vento(cena, cameras_ab.DUR)
     return r
 

@@ -6,7 +6,7 @@ import lugar as L, planos_ab as P
 import costa as C, roteiro as R
 L.ORIG['k3'] or L.usa()
 PLANO = os.environ.get('PLANO', 'k3_pedra_toca'); DUR = (P.QUADROS[PLANO] + 12) / 30.; PLANOS = [(PLANO, 0., DUR)]; LUZ = dict(R.LUZ); SENSOR = 24.89
-TOM = dict(k0_de_cima=.45, k0_de_cima_b=.45, k0_do_chao=.25, k0_olho=.25)          # casco escuro em areia úmida: um pouco mais de luz
+TOM = dict(k0_de_cima=.45, k0_de_cima_b=.45, k0_do_chao=.25, k0_olho=.25, k3_pedra_de_dentro=.55)          # casco escuro em areia úmida: um pouco mais de luz
 if PLANO.endswith('_b'): LUZ['azimute'] = 219                     # a segunda vez: o sol andou um pouco (o céu e o sol giram juntos)
 
 

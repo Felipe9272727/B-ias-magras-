@@ -48,7 +48,10 @@ def de_pe(quem, a, b, rumo, k, lente=False, qual='k3'):
         elif q < .75: G.append(dict(o='corpo', t=t, dur=.5, para=(float(g.normal(0, .0012)), 0., float(g.normal(-.0005, .0008)), float(g.normal(0, 1.4)), 9. if lente else 0., float(g.normal(0, 1.5)))))
         else: G.append(dict(o='cesto', t=t, abre=.006))
         t += 1.6 + 3.2 * g.random()
-    return dict(quem=quem, chao=None, plano=dict(alto=float(.0345 + .003 * g.random()), inicio=L.mundo(a, b, qual), rumo=rumo, semente=k, abre=(.90, .94), pinca=dict(E=MAO_D, D=MAO_D), gestos=sorted(G, key=lambda x: x['t'])))
+    def mao(baixa):                                                     # cada bicho com as pinças do seu jeito: mais abertas, mais à frente, uma erguida
+        p, r = np.array(MAO_D['pos']) + (g.uniform(-.005, .010), g.uniform(-.010, .006), 0. if baixa else g.uniform(.002, .016)), np.array(MAO_D['rumo']) + (g.uniform(-.10, .30), g.uniform(-.25, .10), g.uniform(-.14, .10)); return dict(pos=tuple(map(float, p)), rumo=tuple(map(float, r)), abre=float(g.choice([2., 5., 9., 15.])))
+    q = g.random(); mE, mD = mao(q < .6), mao(q > .4); u = 1. + 5. * g.random(); d = 'E' if g.random() < .5 else 'D'; m = dict(E=mE, D=mD)[d]; G += [dict(o='pose', t=u, pinca=d, dur=.55, pos=(m['pos'][0] - .004, m['pos'][1] - .004, m['pos'][2] + .007), abre=12.), dict(o='pose', t=u + .9 + g.random(), pinca=d, dur=.8, pos=m['pos'], abre=m['abre'])]; c = g.uniform(.84, .98)
+    return dict(quem=quem, chao=None, plano=dict(alto=float(.0330 + .006 * g.random()), inicio=L.mundo(a, b, qual), rumo=rumo, semente=k, abre=(float(c), float(c + .04)), assimetria=float(.3 * g.random()), pinca=dict(E=mE, D=mD), gestos=sorted(G, key=lambda x: x['t'])))
 def vive(a, b, rumo, k):
     """cuidando da vida: uns comem da areia, dois andam uns passos, os outros se ajeitam; ninguém olha para a lente"""
     i = k - 60; p = de_pe('castanho', a, b, rumo, k, False, 'k0')
@@ -59,6 +62,8 @@ def vive(a, b, rumo, k):
 
 def bichos(nome):
     if nome in ('k3_pedra_toca', 'k3_pedra_toca_b', 'k3_toca_doente'): return [doente()]
+    if nome == 'k3_pedra_de_dentro':                                    # a silhueta dele na frente, de costas para nós, olhando a concha lá fora
+        d = doente(); d['plano'].update(inicio=L.mundo(*(L.TOCA - L.M * .055 + L.W * .050)), alto=.0285); return [d]
     if nome == 'k3_pedra_chegam':                                       # vêm de longe pela esquerda, um atrás do outro, de lado
         a = dict(quem='leva a comida', concha=dict(nivel=True), plano=dict(ANDANDO, semente=11, rumo=L.giro(-.44, -.90), pinca=dict(E=LEVA, D=MAO_D), andar=anda_de((-.90, .99), (-.30, .60), .140, -.6, 3.7, 3)))
         b = dict(quem='vem junto', plano=dict(ANDANDO, semente=18, rumo=L.giro(-.42, -.91), pinca=dict(E=MAO_D, D=MAO_D), andar=anda_de((-1.32, 1.37), (-.72, .98), .138, -.6, 3.7, 8))); return [a, b]
