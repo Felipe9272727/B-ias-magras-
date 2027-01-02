@@ -1,0 +1,441 @@
+{
+ "intro": "Todo som daqui foi gravado de verdade por alguém; nada foi sintetizado. Vieram do freesound.org, pela cópia pública sem perda ou pela prévia em MP3 que baixa sem login.",
+ "como": "Ninguém do bloco ouviu estes sons: a escolha é por medida (fundo, sobra sobre o fundo, centro do espectro, nota presa, forma de onda) e por duas leituras de máquina (AST e CLAP), que acertam o grosso e erram o sutil.",
+ "tipos": [
+  {
+   "nome": "Pata em areia seca (grão)",
+   "c": [
+    [
+     "17511",
+     "fundo -64 dB, sinal 41 dB acima, centro 5459 Hz; leitura de máquina: digging in sand 0.66",
+     "ESCOLHIDO: areia de duna, toques de 8 a 40 ms, nenhum canta numa nota"
+    ],
+    [
+     "516923",
+     "fundo -68 dB, sinal 45 dB acima, centro 5412 Hz; leitura de máquina: digging in sand 0.44",
+     "ESCOLHIDO (3 toques): dedos em areia, mesma cor do 17511"
+    ],
+    [
+     "586185",
+     "fundo -71 dB, sinal 46 dB acima, centro 3337 Hz; leitura de máquina: digging in sand 0.62",
+     "reserva: pá de jardim, alguns toques com nota perto de 1 a 2 kHz"
+    ],
+    [
+     "445619",
+     "fundo -61 dB, sinal 28 dB acima, centro 5734 Hz; leitura de máquina: digging in sand 0.61",
+     "recusado: a ferramenta canta em 4,5 kHz (20 a 33 dB acima do vizinho)"
+    ],
+    [
+     "543714",
+     "fundo -72 dB, sinal 31 dB acima, centro 1465 Hz; leitura de máquina: digging in sand 0.65",
+     "reserva: passo de gente, mais grave"
+    ],
+    [
+     "376874",
+     "fundo -40 dB, sinal 24 dB acima, centro 2232 Hz; leitura de máquina: big waves crashing 0.66",
+     "recusado: onda no começo e provável voz de 310 a 390 s"
+    ]
+   ],
+   "nota": "O toque final soma quatro coisas gravadas: grão (esta lista), ponta dura, peso leve e a raspada de quando a pata sai."
+  },
+  {
+   "nome": "Pata em areia seca (ponta dura)",
+   "c": [
+    [
+     "547897",
+     "fundo -69 dB, sinal 26 dB acima, centro 5728 Hz; leitura de máquina: fire crackling 0.33",
+     "ESCOLHIDO: pés de barata de Madagascar, artrópode de verdade, em close num viveiro"
+    ],
+    [
+     "510092",
+     "fundo -42 dB, sinal 25 dB acima, centro 191 Hz; leitura de máquina: wind noise on a microphone 0.49",
+     "recusado: graveto, toque lento e regular demais"
+    ],
+    [
+     "164445",
+     "fundo -56 dB, sinal 26 dB acima, centro 6520 Hz; leitura de máquina: scraping a stone 0.62",
+     "ESCOLHIDO para a raspada da saída (pata_raspa)"
+    ],
+    [
+     "26911",
+     "fundo -43 dB, sinal 16 dB acima, centro 8291 Hz; leitura de máquina: writing with a pencil 0.49",
+     "recusado: fundo 20 dB pior que o 164445"
+    ]
+   ],
+   "nota": "Dúvida para ouvido: o dono pode achar o tique agudo demais; ele entra 7 dB abaixo do grão."
+  },
+  {
+   "nome": "Peso do toque e baque da trouxa",
+   "c": [
+    [
+     "543699",
+     "fundo -68 dB, sinal 45 dB acima, centro 1611 Hz; leitura de máquina: digging in sand 0.48",
+     "ESCOLHIDO: pisada forte em areia, limpa até 150 Hz"
+    ],
+    [
+     "319229",
+     "fundo -72 dB, sinal 40 dB acima, centro 1848 Hz; leitura de máquina: stones hitting each other 0.55",
+     "recusado: pedra, 500 Hz seco"
+    ],
+    [
+     "414535",
+     "fundo -64 dB, sinal 25 dB acima, centro 7276 Hz; leitura de máquina: seashells clicking together 0.50",
+     "recusado: passo de gente reconhecível"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Unha ou casca em pedra",
+   "c": [
+    [
+     "770031",
+     "fundo -72 dB, sinal 48 dB acima, centro 1042 Hz; leitura de máquina: tapping on a hard surface 0.50",
+     "ESCOLHIDO: pernas de caranguejo batendo, 4 a 8 ms; leve nota em 738 Hz"
+    ],
+    [
+     "506687",
+     "fundo -51 dB, sinal 28 dB acima, centro 214 Hz; leitura de máquina: fire crackling 0.55",
+     "ESCOLHIDO (1 toque): os outros têm zumbido abaixo de 200 Hz"
+    ],
+    [
+     "249834",
+     "fundo -76 dB, sinal 47 dB acima, centro 1264 Hz; leitura de máquina: foam bubbles popping 0.55",
+     "reserva: duas pedras, sem casca"
+    ],
+    [
+     "381636",
+     "fundo -61 dB, sinal 44 dB acima, centro 3816 Hz; leitura de máquina: cracking a nut shell 0.50",
+     "reserva: caneta de plástico em pedra, 8 kHz"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Estalo e raspar de casca (pinça)",
+   "c": [
+    [
+     "867878",
+     "fundo -61 dB, sinal 41 dB acima, centro 3469 Hz; leitura de máquina: cracking a nut shell 0.60",
+     "ESCOLHIDO para o estalo: lagostim vivo fora da água, cliques de 3 a 4 ms em 3,5 kHz"
+    ],
+    [
+     "403640",
+     "fundo -81 dB, sinal 46 dB acima, centro 5236 Hz; leitura de máquina: an insect or tiny animal scuttling 0.54",
+     "ESCOLHIDO para raspar e bater: concha pequena em pedra"
+    ],
+    [
+     "461412",
+     "fundo -65 dB, sinal 46 dB acima, centro 4813 Hz; leitura de máquina: an insect or tiny animal scuttling 0.35",
+     "ESCOLHIDO (1 batida): conchas de mexilhão; o resto chocalha"
+    ],
+    [
+     "443890",
+     "fundo -91 dB, sinal 68 dB acima, centro 4617 Hz; leitura de máquina: cracking a nut shell 0.59",
+     "reserva: noz quebrando, lê como coisa partida"
+    ],
+    [
+     "152772",
+     "fundo -62 dB, sinal 44 dB acima, centro 12364 Hz; leitura de máquina: seashells clicking together 0.42",
+     "recusado: concha em 12 a 14 kHz, fino demais"
+    ],
+    [
+     "800116",
+     "fundo -60 dB, sinal 23 dB acima, centro 6181 Hz; leitura de máquina: scraping a stone 0.47",
+     "recusado: soa a vidro"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Areia entrando e arrastando",
+   "c": [
+    [
+     "651294",
+     "fundo -69 dB, sinal 44 dB acima, centro 5995 Hz; leitura de máquina: digging in sand 0.64",
+     "ESCOLHIDO para a entrada: escavar areia grossa molhada, 46 a 50 dB acima do fundo"
+    ],
+    [
+     "17511",
+     "fundo -64 dB, sinal 41 dB acima, centro 5459 Hz; leitura de máquina: digging in sand 0.66",
+     "ESCOLHIDO para o arrasto: 10 arrastos de 0,7 a 1 s na duna"
+    ],
+    [
+     "662864",
+     "fundo -46 dB, sinal 23 dB acima, centro 4949 Hz; leitura de máquina: a person walking on sand 0.60",
+     "reserva: zumbido abaixo de 200 Hz"
+    ],
+    [
+     "859912",
+     "fundo -45 dB, sinal 27 dB acima, centro 549 Hz; leitura de máquina: crunching dry leaves 0.56",
+     "recusado: 80% é ronco de vento"
+    ]
+   ],
+   "nota": "A entrada é areia molhada grossa; a praia da cena é seca. Medida não separa bem as duas, o ouvido separa."
+  },
+  {
+   "nome": "Areia escorrendo e caindo",
+   "c": [
+    [
+     "516921",
+     "fundo -65 dB, sinal 41 dB acima, centro 5493 Hz; leitura de máquina: sand trickling down 0.63",
+     "ESCOLHIDO: fio de areia"
+    ],
+    [
+     "627070",
+     "fundo -76 dB, sinal 47 dB acima, centro 6512 Hz; leitura de máquina: sand being poured 0.52",
+     "ESCOLHIDO: grãos soltos do fim do punhado"
+    ],
+    [
+     "199332",
+     "fundo -58 dB, sinal 29 dB acima, centro 7318 Hz; leitura de máquina: fire crackling 0.46",
+     "ESCOLHIDO (1 trecho)"
+    ],
+    [
+     "467301",
+     "fundo -180 dB, sinal 132 dB acima, centro 6111 Hz; leitura de máquina: sand being poured 0.56",
+     "reserva: areia saindo de pá, sem começo nem fim limpos"
+    ],
+    [
+     "326301",
+     "fundo -53 dB, sinal 32 dB acima, centro 14443 Hz; leitura de máquina: sand being poured 0.65",
+     "recusado: 14 kHz, quase só chiado"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Alga seca amassando",
+   "c": [
+    [
+     "77463",
+     "fundo -69 dB, sinal 47 dB acima, centro 537 Hz; leitura de máquina: stones hitting each other 0.43",
+     "ESCOLHIDO para a trouxa encostando: pedra sobre alga seca, é o gesto da cena"
+    ],
+    [
+     "77470",
+     "fundo -65 dB, sinal 37 dB acima, centro 8876 Hz; leitura de máquina: crunching dry leaves 0.59",
+     "ESCOLHIDO para ceder e estalar: alga seca esfarelando"
+    ],
+    [
+     "442412",
+     "fundo -102 dB, sinal 82 dB acima, centro 8615 Hz; leitura de máquina: seashells clicking together 0.34",
+     "recusado: casca de pistache, canta"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Vento baixo de praia",
+   "c": [
+    [
+     "156414",
+     "fundo -49 dB, sinal 20 dB acima, centro 665 Hz; leitura de máquina: distant ocean surf 0.46",
+     "ESCOLHIDO: deserto do Atacama, quase nada acima de 1,5 kHz, não cobre os toques; maior salto 5 dB"
+    ],
+    [
+     "376965",
+     "fundo -35 dB, sinal 19 dB acima, centro 740 Hz; leitura de máquina: soft wind in dry grass 0.49",
+     "reserva: capim, leitura de voz 0,09"
+    ],
+    [
+     "51035",
+     "fundo -41 dB, sinal 6 dB acima, centro ? Hz; leitura de máquina: big waves crashing 0.47",
+     "reserva: o mais parado, 1,1 dB de balanço, mas lê como motor 0,28"
+    ],
+    [
+     "187022",
+     "fundo -44 dB, sinal 7 dB acima, centro ? Hz; leitura de máquina: an airplane 0.47",
+     "recusado: pássaros"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Mar ao longe",
+   "c": [
+    [
+     "577324",
+     "fundo -38 dB, sinal 16 dB acima, centro 577 Hz; leitura de máquina: big waves crashing 0.68",
+     "ESCOLHIDO: arrebentação distante, balanço 2,6 dB, sem voz nem bicho"
+    ],
+    [
+     "103558",
+     "fundo -45 dB, sinal 15 dB acima, centro 570 Hz; leitura de máquina: big waves crashing 0.69",
+     "reserva: ondulação mais bonita, 89% abaixo de 500 Hz, pede crédito"
+    ],
+    [
+     "372021",
+     "fundo -42 dB, sinal 18 dB acima, centro 1218 Hz; leitura de máquina: big waves crashing 0.68",
+     "reserva: só 29 s úteis"
+    ],
+    [
+     "93651",
+     "fundo -41 dB, sinal 22 dB acima, centro 733 Hz; leitura de máquina: big waves crashing 0.61",
+     "reserva: ondas contáveis demais para ficar atrás"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Mar perto (cama da demo)",
+   "c": [
+    [
+     "868874",
+     "fundo -27 dB, sinal 15 dB acima, centro 848 Hz; leitura de máquina: big waves crashing 0.59",
+     "ESCOLHIDO: colado na areia, contínuo, maior salto 4 dB; deixa as ondas soltas aparecerem por cima"
+    ],
+    [
+     "813228",
+     "fundo -52 dB, sinal 23 dB acima, centro 1377 Hz; leitura de máquina: a small wave washing on a sandy beach 0.55",
+     "ESCOLHIDO como segunda opção (cama_mar_pedrinha): praia vulcânica de Stromboli; leitura de motor 0,43 e batidas no microfone obrigam a usar só 168 a 200 s"
+    ],
+    [
+     "575902",
+     "fundo -36 dB, sinal 17 dB acima, centro 1060 Hz; leitura de máquina: a small wave washing on a sandy beach 0.55",
+     "reserva: limpo, mas as ondas grandes ficam marcadas na cama"
+    ],
+    [
+     "542120",
+     "fundo -40 dB, sinal 22 dB acima, centro 2196 Hz; leitura de máquina: a small wave washing on a sandy beach 0.64",
+     "reserva: idem, com buracos de silêncio"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Onda pequena chegando e voltando",
+   "c": [
+    [
+     "654443",
+     "fundo -50 dB, sinal 35 dB acima, centro 1418 Hz; leitura de máquina: a small wave washing on a sandy beach 0.59",
+     "ESCOLHIDO: cinco ondas inteiras com quase silêncio entre elas"
+    ],
+    [
+     "627803",
+     "fundo -43 dB, sinal 24 dB acima, centro 2350 Hz; leitura de máquina: a small wave washing on a sandy beach 0.67",
+     "reserva: onda única sem perda, pede crédito"
+    ],
+    [
+     "627366",
+     "fundo -43 dB, sinal 25 dB acima, centro 2346 Hz; leitura de máquina: a small wave washing on a sandy beach 0.67",
+     "reserva: idem"
+    ],
+    [
+     "395420",
+     "fundo -49 dB, sinal 27 dB acima, centro 1324 Hz; leitura de máquina: a small wave washing on a sandy beach 0.68",
+     "reserva: idem, mais grave"
+    ]
+   ],
+   "nota": ""
+  },
+  {
+   "nome": "Borbulha de espuma",
+   "c": [
+    [
+     "544408",
+     "fundo -66 dB, sinal 17 dB acima, centro 3469 Hz; leitura de máquina: rain 0.39",
+     "ESCOLHIDO: bolhas de espuma de leite; estouros de 1 kHz bem separados"
+    ],
+    [
+     "188508",
+     "fundo -40 dB, sinal 28 dB acima, centro 1625 Hz; leitura de máquina: a small wave washing on a sandy beach 0.54",
+     "reserva: mar com bolha, a onda cobre a bolha"
+    ],
+    [
+     "537468",
+     "fundo -58 dB, sinal 36 dB acima, centro 2652 Hz; leitura de máquina: a small wave washing on a sandy beach 0.60",
+     "reserva: ondinha em conchas"
+    ],
+    [
+     "510094",
+     "fundo -54 dB, sinal 43 dB acima, centro 187 Hz; leitura de máquina: wind noise on a microphone 0.64",
+     "recusado: ronco de vento"
+    ]
+   ],
+   "nota": "É espuma de leite, não de mar: o som da bolha é parecido, mas só o ouvido confirma."
+  },
+  {
+   "nome": "Pata saindo da água",
+   "c": [
+    [
+     "470082",
+     "fundo -89 dB, sinal 67 dB acima, centro 5607 Hz; leitura de máquina: a small wave washing on a sandy beach 0.20",
+     "ESCOLHIDO: respingos pequenos e separados, 0,2 a 0,4 s, fundo quase nulo"
+    ],
+    [
+     "544710",
+     "fundo -72 dB, sinal 29 dB acima, centro 2072 Hz; leitura de máquina: a small wave washing on a sandy beach 0.30",
+     "ESCOLHIDO para a bolha: graveto na água, estouro de 1 kHz que sobe de tom"
+    ],
+    [
+     "544726",
+     "fundo -73 dB, sinal 29 dB acima, centro 1655 Hz; leitura de máquina: a small wave washing on a sandy beach 0.40",
+     "ESCOLHIDO (1 bolha)"
+    ],
+    [
+     "544716",
+     "fundo -71 dB, sinal 28 dB acima, centro 3487 Hz; leitura de máquina: rain 0.33",
+     "ESCOLHIDO (1 bolha)"
+    ],
+    [
+     "625270",
+     "fundo -70 dB, sinal 47 dB acima, centro 4608 Hz; leitura de máquina: sand trickling down 0.32",
+     "ESCOLHIDO para os pingos que caem depois"
+    ],
+    [
+     "576593",
+     "fundo -180 dB, sinal 164 dB acima, centro 3058 Hz; leitura de máquina: a small wave washing on a sandy beach 0.53",
+     "recusado: mão inteira mexendo, corpo grande demais"
+    ],
+    [
+     "498841",
+     "fundo -180 dB, sinal 145 dB acima, centro 1772 Hz; leitura de máquina: a fizzy drink 0.41",
+     "recusado: a tigela tilinta"
+    ],
+    [
+     "389987",
+     "fundo -180 dB, sinal 166 dB acima, centro 2269 Hz; leitura de máquina: a small wave washing on a sandy beach 0.31",
+     "recusado: braço saindo, 1 s de água"
+    ],
+    [
+     "612964",
+     "fundo -39 dB, sinal 23 dB acima, centro 3281 Hz; leitura de máquina: a small wave washing on a sandy beach 0.44",
+     "recusado: gente andando, fundo alto"
+    ]
+   ],
+   "nota": "O som final é respingo, bolha e dois pingos. A gravação não é de caranguejo; o tamanho certo só o ouvido confirma."
+  },
+  {
+   "nome": "Pata em areia molhada",
+   "c": [
+    [
+     "349457",
+     "fundo -45 dB, sinal 22 dB acima, centro 1752 Hz; leitura de máquina: scraping a stone 0.57",
+     "ESCOLHIDO: escavar areia molhada, batidas de 1,5 kHz"
+    ],
+    [
+     "349460",
+     "fundo -67 dB, sinal 43 dB acima, centro 1323 Hz; leitura de máquina: scraping a stone 0.51",
+     "ESCOLHIDO: mesmo autor e mesma areia"
+    ],
+    [
+     "539175",
+     "fundo -50 dB, sinal 27 dB acima, centro 1671 Hz; leitura de máquina: a person walking on gravel 0.52",
+     "reserva: passo de gente em areia grossa molhada"
+    ],
+    [
+     "514818",
+     "fundo -29 dB, sinal 14 dB acima, centro 3475 Hz; leitura de máquina: birds singing 0.42",
+     "recusado: pássaros"
+    ],
+    [
+     "378707",
+     "fundo -44 dB, sinal 20 dB acima, centro 525 Hz; leitura de máquina: big waves crashing 0.64",
+     "recusado: o mar cobre os passos"
+    ]
+   ],
+   "nota": ""
+  }
+ ]
+}

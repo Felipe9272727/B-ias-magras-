@@ -31,7 +31,7 @@ EVENTOS = {
     'toque':          [('pata_areia', 0, 0, (-1, 1)), ('pata_unha', -7, 0, (-1, 1)), ('pata_peso', -11, 0, (-2, 2))],
     'toque_pedra':    [('pata_pedra', -4, 0, (-1, 1))],
     'toque_molhado':  [('pata_molhada', 0, 0, (-1, 1)), ('pata_peso', -12, 0, (-2, 0))],
-    'sai_da_agua':    [('pata_agua', 0, 0, (-1, 2))],
+    'sai_da_agua':    [('pata_agua', 0, 0, (-1, 2)), ('agua_bolha', -6, .03, (0, 3)), ('agua_pinga', -8, .24, (-1, 2)), ('agua_pinga', -12, .45, (-1, 3))],
     'solta':          [('pata_raspa', -9, 0, (0, 3))],
     'trouxa_encosta': [('alga_seca', 0, 0, (-2, 0)), ('areia_baque', -4, .012, (-1, 1))],
     'trouxa_cede':    [('alga_aperta', -4, 0, (-1, 1))],
@@ -43,7 +43,7 @@ EVENTOS = {
     'pinca_abre':     [('casca_raspa', -4, 0, (-1, 1)), ('casca_estalo', -5, .06, (-1, 1))],
     'pinca_fecha':    [('casca_raspa', -7, 0, (1, 2)), ('casca_estalo', -6, .05, (-1, 1)), ('casca_bate', 0, .09, (-2, 0))],
     'puxa_entra':     [('areia_entra', 0, 0, (-1, 1))],
-    'puxa_arrasta':   [('areia_puxa', -2, 0, (-1, 1))],
+    'puxa_arrasta':   [('areia_puxa', 2, 0, (-1, 1))],
     'puxa_solta':     [('pata_raspa', -5, 0, (-1, 1)), ('areia_cai', -4, .05, (-1, 1))],
     'alisa':          [('areia_puxa', -7, 0, (1, 3))],
     'areia_escorre':  [('areia_cai', -4, 0, (-1, 1))],
@@ -195,12 +195,13 @@ def gestos(A, T):
     def dedo(quem, t, x): n = quem + '_dedo'; return A['mundo'][min(len(A['mundo']) - 1, int(t * float(A['qps']))), N.index(n), :3, 3].astype(float) if n in N else np.array([x, 0, .01])
     D = [(e['encosta'], e['solta'], np.array([e['x'], e['y'], 0.])) for e in I if e['o'] == 'deposita'] or ([(m['trouxa_encosta'], m['dedo_abre'][0], np.zeros(3))] if 'trouxa_encosta' in m else [])
     for a, b, P in D: R += [('trouxa_encosta', a, P, 1., None), ('trouxa_cede', a + .05, P, .9, max(.15, b - a - .03)), ('dedo_abre', b, P, 1., None), ('trouxa_acomoda', b + .08, P, 1., None), ('fiapo_solta', m.get('fiapo_solta_do_dedo', b + .7), P, 1., None)]
+    if 'info' not in (A or {}) and 'prepara' in m: R += [('alga_mexe', m['prepara'][0] + .1, np.zeros(3), .8, None), ('pinca_mexe', m['pinca_desce'][0] + .05, np.zeros(3), .8, None), ('alga_mexe', m['pinca_desce'][0] + .2, np.zeros(3), .9, None)]      # o braco com a trouxa comeca a se mexer
     L = [(e['pata'], e['t'], e['ate'], np.array([*e['de'], 0.]), np.array([*e['para'], 0.])) for e in I if e['o'] == 'puxa']; n = len(m.get('puxadas', L))
     if not L:
         for k, (q, a, b) in enumerate(m.get('puxadas', []) + m.get('alisa', [])): u, v = (fr.get('vai_por_cima_ate_a_areia', .3), fr.get('entra_e_arrasta_com_peso', .55)) if k < n else (.25, .6); i = a + u * (b - a); j = i + v * (b - a); z = 1 if q.endswith('E') else -1; L.append((q, i, j, dedo(q, i, z * .066), dedo(q, j, z * .012)))
     for k, (q, a, b, P, Q) in enumerate(L):
         if k < n: R += [('puxa_entra', a, P, 1., None), ('puxa_arrasta', a + .05, (P + Q) / 2, 1., b - a), ('puxa_solta', b, Q, 1., None)]
-        else: R += [('alisa', a, (P + Q) / 2, 1., b - a + .08), ('areia_escorre', b - .05, Q, .35, None)]
+        else: R += [('alisa', a, (P + Q) / 2, 1., b - a + .08), ('areia_escorre', b - .05, Q, .35, .5)]
     S = [(e['t'], e.get('sai', e['t'] + .4), np.array([e['x'], e['y'], 0.])) for e in I if e['o'] == 'assenta'] or ([(*m['pata_assenta'], np.zeros(3))] if 'pata_assenta' in m else [])
     for a, b, P in S: R += [('assenta', a, P, 1., None), ('assenta_sai', b, P, 1., None)]
     return R
@@ -262,7 +263,8 @@ def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7,
         for e, t, P, f in automaticos(A) if auto else ():
             if not (e == 'pinca_mexe' and any(abs(u[1] - t) < .4 and u[0][:4] in ('pinc', 'dedo', 'trou', 'puxa', 'alis') for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'trouxa_encosta' and t > u[1] - .12 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
     for e, t, P, f, d in L: m.toca('eventos', e, t, P, f, dur=d, quem='gesto')
-    m.b['cama'] = cama(bib, n, rng, F)
+    m.b['cama'] = cama(bib, n, rng, F); fim = (T or {}).get('marcos', {}).get('chao_liso_e_bicho_parado')
+    if fim: m.b['eventos'] *= np.clip(1 - (np.arange(n) / SR - fim[0] + .02) / .14, 0, 1)[:, None]      # dai em diante so vento e mar: nenhum grao escorre depois
     k = int(.03 * SR); r = np.ones(n); r[:k] = np.linspace(0, 1, k); r[-k:] = np.linspace(1, 0, k)
     for p in m.b: m.b[p] *= r[:, None]
     X = sum(m.b.values()); tp = pico_real(X); corte = min(0., TETO - .3 - tp)
