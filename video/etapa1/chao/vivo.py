@@ -138,7 +138,7 @@ class Reacao:
         g, e, giro, tom = self._guia
         if not len(g): return None
         P, vel, R = self.em(t); raio = .0030 * e; r = R[g] * (self.raio[g] / raio)[:, None] * .8; pos = P[g].copy(); pos[:, 2] += .55 * raio - .5 * self.raio[g]
-        return dict(pos=pos, vel=vel[g], rot=giro + np.stack([r[:, 1], -r[:, 0], 0 * r[:, 0]], 1), esc=np.repeat(e[:, None], 3, 1), qual=np.arange(len(g)) % 5, tom=tom, umido=.35 + .4 * tom)
+        return dict(pos=pos, vel=vel[g], rot=giro + np.stack([r[:, 1], -r[:, 0], 0 * r[:, 0]], 1), esc=np.repeat(e[:, None], 3, 1), qual=np.arange(len(g)) % 5, tom=tom, umido=.35 + .4 * tom if os.environ.get('CHAO_MOLHA') == 'antes' else .70 + .3 * tom)
 
 
 INSUMO = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/'

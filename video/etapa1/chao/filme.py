@@ -127,7 +127,7 @@ def liso(o):
 if __name__ == '__main__':
     A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); caso, lente = A.get('caso', 'cobre'), A.get('lente', 'P4'); W, H = (int(v) for v in A.get('res', '1280x720').split('x'))
     de, ate = (int(round(float(A.get(k, v)) * QPS)) for k, v in (('de', 12.5), ('ate', 14.6))); todos = list(range(de, ate + 1, int(A.get('passo', 1)))); todos = [int(round(float(v) * QPS)) for v in A['tempos'].split(',')] if 'tempos' in A else todos; k, n = (int(v) for v in A.get('parte', '1/1').split('/')); quadros = todos[(k - 1) * len(todos) // n:k * len(todos) // n]; de, ate = quadros[0], quadros[-1]
-    for c, v in (('reacao', 'CHAO_REACAO'), ('espera', 'CHAO_ESPERA'), ('molha', 'CHAO_MOLHA')):
+    for c, v in (('reacao', 'CHAO_REACAO'), ('espera', 'CHAO_ESPERA'), ('molha', 'CHAO_MOLHA'), ('barro', 'CHAO_BARRO')):
         if c in A: os.environ[v] = A[c]
     exec(A.get('troca', ''))          # as mesmas medidas trocadas no ensaio da areia (TROCA em buraco.py)
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5

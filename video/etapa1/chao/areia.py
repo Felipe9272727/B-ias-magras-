@@ -27,6 +27,9 @@ MOLHA = os.environ.get('CHAO_MOLHA', 'forte')          # 'antes' volta à umidad
 ESCURECE = dict(forte=((.36, .345, .33), (.40, .385, .37), .06), antes=((.70, .68, .66), (.76, .745, .73), .15))[MOLHA]          # quanto da cor fica na areia cavada, ainda úmida: nos grãos, no pó entre eles; e quanto da umidade resta vista de longe (ela seca na subida da câmera)
 
 
+BARRO = float(os.environ.get('CHAO_BARRO', .55)) * (MOLHA != 'antes'), (.020, .0175, .0150)          # pó fino molhado colado no grão: apaga o salpico claro e o brilho, e a areia cavada lê junta
+
+
 def _encharca(n, u):
     """a areia cavada lê úmida por inteiro, não só no alto do monte"""
     return u if MOLHA == 'antes' else n.faixa(u, .12, .68)
@@ -52,10 +55,10 @@ def tinta_grao(mineral):
     cima = n('ShaderNodeSeparateXYZ', n.no('ShaderNodeNewGeometry').outputs['Normal'], de='Z')
     po = n.vezes(n.faixa(cima, .25, .95, 0, PO), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
     if mineral != 'vidro': cor = n.mistura(po, cor, (.215, .206, .196))
-    longe = _de_longe(n); cor = n.mistura(n.vezes(_encharca(n, molhado), n.faixa(longe, 0, 1, 1., ESCURECE[2], False)), cor, n.mistura(1., cor, ESCURECE[0], 'MULTIPLY')); cor = n.vetor('SCALE', cor); n.liga(n.faixa(longe, 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
-    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': brilho})
+    longe = _de_longe(n); agua = n.vezes(_encharca(n, molhado), n.faixa(longe, 0, 1, 1., ESCURECE[2], False)); cor = n.mistura(agua, cor, n.mistura(BARRO[0], n.mistura(1., cor, ESCURECE[0], 'MULTIPLY'), BARRO[1])); cor = n.vetor('SCALE', cor); n.liga(n.faixa(longe, 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
+    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': n.faixa(agua, 0, 1, brilho, brilho * (1 - .8 * BARRO[0]), False)})
     if mineral != 'vidro': n.liga(n.relevo(n.soma(salpico, n.vezes(fino, .5)), .000045, .9), p.inputs['Normal'])
-    if mineral == 'vidro': p.inputs['Transmission Weight'].default_value = .72; p.inputs['IOR'].default_value = 1.54
+    if mineral == 'vidro': n.liga(n.faixa(agua, 0, 1, .72, .72 * (1 - BARRO[0]), False), p.inputs['Transmission Weight']); p.inputs['IOR'].default_value = 1.54
     if mineral == 'oliva': p.inputs['Transmission Weight'].default_value = .30; p.inputs['IOR'].default_value = 1.65
     fecha(n, p.outputs[0]); return m
 
