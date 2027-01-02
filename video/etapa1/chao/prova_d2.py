@@ -51,7 +51,9 @@ def mede():
 
 if A.get('linha'):          # de onde vem a beira reta ao lado da cova no fim da subida: o mesmo recorte com uma camada desligada por vez
     r = cena.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 600 / 1920, 1500 / 1920, 0., 200 / 1080; cena.frame_set(892); fixo = {n: bpy.data.objects.get(n) for n in ('graos_parados', 'graos_em_cima', 'graos_vivos', 'graos_po')}; print('CAMADAS', [o.name for o in bpy.data.objects if 'gra' in o.name or 'chao' in o.name], flush=True)
-    foto('tudo'); ar.olho; g = bpy.data.objects['graos_parados']; g.hide_render = True; foto('sem_graos'); g.hide_render = False; ms = [o.data for o in (bpy.data.objects['chao'], bpy.data.objects.get('chao_vivo')) if o]; antes = []
+    foto('tudo')
+    if A['linha'] == 'so': raise SystemExit
+     g = bpy.data.objects['graos_parados']; g.hide_render = True; foto('sem_graos'); g.hide_render = False; ms = [o.data for o in (bpy.data.objects['chao'], bpy.data.objects.get('chao_vivo')) if o]; antes = []
     for me in ms: v = np.empty(len(me.vertices), np.float32); me.attributes['perto'].data.foreach_get('value', v); antes.append(v); me.attributes['perto'].data.foreach_set('value', 0 * v); me.update()
     foto('sem_po'); g.hide_render = True; foto('sem_os_dois'); g.hide_render = False
     for me, v in zip(ms, antes): me.attributes['perto'].data.foreach_set('value', v); me.update()

@@ -1,4 +1,2 @@
 # nome script argumentos
-qa chao/buraco_teste.sh 17.6 .75 qa "" "pass"
-qb chao/buraco_teste.sh 17.6 .75 qb "" "chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES)"
-qc chao/buraco_teste.sh 17.6 .75 qc "" "puxa.SULCO=.35"
+lin2 chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af

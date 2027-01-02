@@ -141,7 +141,7 @@ def _linhas(a, b, passo, ate=60., cresce=1.03):
 
 def relevo_malha(olho, fino, fino_ate):
     """(pontos, faces): grade fina em volta de onde a câmera olha de perto e, além dela, até 60 m: um leque que parte da câmera, se ela quase não anda; uma grade de 1 cm em tudo o que aparece até 6,5 m da cova, se ela viaja"""
-    c = olho.alvo; lx, ly = (passos(PERTO, fino, f, 1.035) for f in fino_ate); xs, ys = c[0] + np.concatenate([-lx[:0:-1], lx]), c[1] + np.concatenate([-ly[:0:-1], ly]); X, Y = np.meshgrid(xs, ys); Z = chao.altura(X, Y, 0., parada=True) + graos.pele(X, Y); V = np.stack([X, Y, Z], -1).reshape(-1, 3); F = _faces(len(ys), len(xs))
+    c = olho.alvo; lx, ly = (passos(PERTO, fino, f, 1.035, .0025 if olho.viaja else .006) for f in fino_ate); xs, ys = c[0] + np.concatenate([-lx[:0:-1], lx]), c[1] + np.concatenate([-ly[:0:-1], ly]); X, Y = np.meshgrid(xs, ys); Z = chao.altura(X, Y, 0., parada=True) + graos.pele(X, Y) * ((1 - graos.suave(np.hypot(X - c[0], Y - c[1]) + .16 * chao.ruido(X, Y, .17, 2203) + .05 * chao.ruido(X, Y, .05, 2204), .42, .70)) if olho.viaja else 1.); V = np.stack([X, Y, Z], -1).reshape(-1, 3); F = _faces(len(ys), len(xs))
     if olho.viaja:
         x, y = (v.ravel() for v in np.meshgrid(np.arange(-6.5, 6.51, .1), np.arange(-6.5, 6.51, .1))); v = olho.ve(x, y, chao.altura(x, y, 0., parada=True), .05)[0] & (np.hypot(x, y) < 6.5); x, y = np.append(x[v], c[:1]), np.append(y[v], c[1:2]); X, Y = np.meshgrid(_linhas(x.min() - .1, x.max() + .1, PASSO_ONDA), _linhas(y.min() - .1, y.max() + .1, PASSO_ONDA))
     else:
