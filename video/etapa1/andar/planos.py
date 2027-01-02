@@ -47,7 +47,7 @@ AJEITA_E2 = ('freada1', 'E2', 138.52)                                          #
 PASSA = (6.02, 6.31, 6.70, .0030)                                               # o casco passa uns 3 mm do ponto e volta uma vez. No vídeo a volta é de 1% do casco (0,8 mm): o resto é escolha nossa
 PESA = dict(cede=(.95, .75, 15.), rola=(.75, .75, 340.), sobe=(4.6, .5, .0068), tranco=(.9, .8, 3.))
 ALTO_ANDA = .0385                                                               # 6 mm acima da v22 (36 mm de média medida): 17% mais alto, no limite do alcance das patas
-MAOS = dict(E=dict(pos=(.015, -.081, .0270), rumo=(-.72, -.64, -.24)), D=dict(pos=(.016, -.074, .0190), rumo=(-.74, -.66, -.06)))      # andando, as duas mãos recolhidas e fora do chão
+MAOS = dict(E=dict(pos=(.015, -.081, .0270), rumo=(-.72, -.64, -.24)), D=dict(pos=(.016, -.074, .0225), rumo=(-.74, -.66, -.06)))      # andando, as duas mãos recolhidas e fora do chão
 FREADA = None                                                                   # bicho inteiro filmado (casco também): dict(capt=..., de=.3, ate=1.5, t=5.2, vem=.07)
 
 

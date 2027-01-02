@@ -8,6 +8,20 @@ V = {n: v.astype(float) / 1e5 for n, v in np.load(os.path.join(AQUI, 'malha_maos
 FAIXA = dict(puxa=(2., 4.), alisa=(0., 1.))
 
 
+_G = {}
+
+
+def grade(f, x0=-.16, y0=-.13, p=.0005, nx=641, ny=421):
+    """o nível numa grade de meio milímetro em volta da cova: perguntar ponto a ponto levava minutos"""
+    if 'z' not in _G: _G['z'] = np.asarray(f(*np.meshgrid(x0 + p * np.arange(nx), y0 + p * np.arange(ny), indexing='ij')), float)
+    z = _G['z']
+
+    def h(x, y):
+        a, b = np.clip((x - x0) / p, 0, nx - 1.001), np.clip((y - y0) / p, 0, ny - 1.001); i, j = a.astype(int), b.astype(int); u, v = a - i, b - j
+        return z[i, j] * (1 - u) * (1 - v) + z[i + 1, j] * u * (1 - v) + z[i, j + 1] * (1 - u) * v + z[i + 1, j + 1] * u * v
+    return h
+
+
 def janelas(l):
     """[(modo, hora em que já está no fundo, hora em que larga, caminho)] da mão l"""
     import gesto as G
@@ -38,10 +52,13 @@ def acerta(A, k, C, esq, ang):
         for modo, a, b, n in janelas(l):
             q, t0, t1, c, _ = G.puxadas()[n]; T = np.flatnonzero((t >= a) & (t <= b)); d = []
             for j in T:
-                f = fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, A.pl['nivel'])
+                f = fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel']))
                 d.append((f - G.quer(modo, G.avanco(n, float(t[j])))) / 1000)
+            m0 = t0 + G.VAI * (t1 - t0); antes = [j for j in np.flatnonzero((t >= m0 - .1) & (t < a))]          # cravando: só não pode passar do fundo
+            da = [max(0., fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel'])) - G.quer(modo, 0.)) / 1000 for j in antes]
+            ts += list(t[antes]); dz += da
             pior = max(pior, 1000 * np.abs(d).max())
-            ts += [a - .13, *t[T], b + .13]; dz += [0., *d, 0.]
+            ts += [min(a, m0 - .1) - .10, *t[T], b + .13]; dz += [0., *d, 0.]
         o = np.argsort(ts); A.pin[l].acerto = A.pin[l].acerto + np.clip(gauss(np.interp(A.t, np.array(ts)[o], np.array(dz)[o]), .012), -.012, .012)
     print('acerto do fundo das mãos: pior diferença %.2f mm' % pior)
     return pior > .25
@@ -49,13 +66,17 @@ def acerta(A, k, C, esq, ang):
 
 if __name__ == '__main__':
     sys.path[:0] = [AQUI, sys.argv[3]]
-    import chao
+    import chao, gesto
     z, e = np.load(sys.argv[1]), json.load(open(sys.argv[2]))['pecas']; chao.usa('A')
     N, q, M, ruim = [str(n) for n in z['pecas']], float(z['qps']), z['mundo'].astype(float), 0
     for l in 'DE':
         piv = {p: np.array(e[f'pinca_{l}_{p}']['pivo'], float) for p in ('palma', 'dedo')}
         for modo, a, b, n in janelas(l):
-            K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, chao.sem_cova) for j in K])
+            K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(chao.sem_cova)) for j in K])
             lo, hi = FAIXA[modo]; fora = (d < lo) | (d > hi); ruim += fora.sum()
             print(f'fundo da mão {l}, {modo} {n + 1}, {a:.2f} a {b:.2f} s: %.1f a %.1f mm abaixo (pede {lo:.0f} a {hi:.0f})' % (d.min(), d.max()), 'APROVADO' if not fora.any() else 'REPROVADO em ' + ', '.join('%.2f s (%.1f)' % (k / q, x) for k, x in zip(K[fora], d[fora])))
+        for n, (q_, a, b, c, modo) in enumerate(gesto.puxadas()):                          # cravando e soltando a mão ainda não tem de estar no fundo, mas nunca passa dele
+            if q_[-1] != l: continue
+            K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(chao.sem_cova)) for j in K]); f = d > FAIXA[modo][1]; ruim += f.sum()
+            print(f'   gesto {n + 1} inteiro, mão {l}: mais fundo %.1f mm em %.2f s' % (d.max(), K[d.argmax()] / q), 'REPROVADO em ' + ', '.join('%.2f' % (k / q) for k in K[f]) if f.any() else 'APROVADO')
     print('PROFUNDIDADE DAS MÃOS:', 'REPROVADA, %d quadros' % ruim if ruim else 'APROVADA')

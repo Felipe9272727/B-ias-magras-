@@ -780,7 +780,7 @@ def patas_ang(A, k):
         nomes, sg = [f'pata_{p}_{q}' for q in PARTES], LADO[p[0]]
         ponta = np.array(e.p[nomes[-1]]['ponta'], float)
         cad = Cadeia(e, nomes, ponta)
-        if FAIXA:                                                            # o CORPO conferiu a malha em foto dentro desta faixa de giro: a pata escolhe a dobra que fica nela (com folga)
+        if FAIXA and p[1] == '4':                                                            # o CORPO conferiu a malha em foto dentro desta faixa de giro: a pata escolhe a dobra que fica nela (com folga)
             cad.bom = np.radians(np.array([l for n in nomes for l in FAIXA[n]], float)).T
         X, firme_ = A.ponta(i, todos)
         vel = np.gradient(gauss(np.einsum('nji,nj->ni', A.Rc, X - A.pos), .012), DT, axis=0)[k]     # velocidade da ponta vista do corpo
@@ -871,7 +871,7 @@ class Pinca:
         if o is not None and o.pinca == s.lado:                               # e a trouxa também não raspa, enquanto é carregada
             bal = o.balanca(W)                                               # com o balanço da freada, que baixa a ponta dela
             q = np.einsum('nij,kj->nki', giro((0, 1, 0), -bal[:, 0]) @ giro((1, 0, 0), bal[:, 1]) @ o.rumo(t, D), o.bolas) + W[:, None]
-            f = np.maximum(0, (A.solo(q) - q[..., 2]).max(1) + o.grosso + .0060) * (1 - suave((t - o.vira[0] + .1) / .3))
+            f = np.maximum(0, (A.solo(q) - q[..., 2]).max(1) + o.grosso + .0085) * (1 - suave((t - o.vira[0] + .1) / .3))
             f = np.max(np.stack([f[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)
             W[:, 2] += gauss(f, .07)
         for peso, X, U, V in s.guias:
@@ -1268,7 +1268,7 @@ def anda(plano, esq, altura, afunda=None):
     a2, erro_p = pincas_ang(A, k)
     if A.pl.get('nivel'):
         import fundo_mao
-        for _ in range(3):                                                  # mede na malha o ponto mais baixo da mão no arrasto e acerta a altura do punho, sem tocar no percurso
+        for _ in range(5):                                                  # mede na malha o ponto mais baixo da mão no arrasto e acerta a altura do punho, sem tocar no percurso
             if not fundo_mao.acerta(A, k, C, esq, {**ang, **a2}):
                 break
             a2, erro_p = pincas_ang(A, k)

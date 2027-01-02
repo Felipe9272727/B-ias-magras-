@@ -4,8 +4,9 @@ import numpy as np
 import passos
 from passos import DT, LADO, PATAS, PISA, Trilha, gauss, giro, mola, suave, unit
 
+RECUA = dict(D=(.006, .018), E=(.006, .016))                          # onde a pata 1 pisa na mudança de postura: recuada, para o punho caber na frente dela quando a mão vai buscar areia longe
 TRAB = np.array([.003, .064])                                    # onde o meio do corpo trabalha: meio passo além de onde parou, de frente para o buraco
-AFASTA = dict(E=dict(pos=(.053, -.069, .0125), rumo=(-.42, -.90, -.10), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
+AFASTA = dict(E=dict(pos=(.053, -.071, .0220), rumo=(-.42, -.86, -.28), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
               D=dict(pos=(.067, -.094, .0140), rumo=(-.17, -.97, -.14), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
 ATRAS = dict(E=.016, D=.019)                                                     # a mão não vai mais para trás do que isto (y do mundo): dali em diante o ombro não deixa
 ENTREGA = ((-.82, -.46, -.36), (-.38, -.12, .92))                  # rumo e topo da mão que põe a trouxa (lado E)
@@ -125,7 +126,7 @@ def g_prepara(A, t, **k):
     A.rosto.mira['D'].vai(o0 + .10, .10, (14., 0.))
     P, fr, (b0, b1) = A.pin['D'], m['comeca_a_frear'], m['pinca_livre_toca_a_borda']
     P.pose(fr + .05, 1.10, dict(AFASTA['D'], pos=(.071, -.092, .0240)))                    # na freada a mão D abre por cima do monte, sem entrar nele
-    xy = np.array([-.0520, -.0185])                                                       # a beira do monte, do lado da mão livre: toca com a ponta e recolhe
+    xy = np.array([-.0540, -.0210])                                                       # a beira do monte, do lado da mão livre: toca com a ponta e recolhe
     z = float(chao.altura(*xy, 0., parada=True))
     bate = lambda t: np.interp(t, [b0, b0 + .20, b0 + .30, b1], [1., 0., 0., 1.])
 
@@ -171,7 +172,7 @@ def g_poe(A, t, pinca='E', **k):
     P.abre.vai(sa + .08, .42, AFASTA[pinca]['abre'])
     if pinca == 'E':                                                                        # a pata E1 ainda está no caminho: a mão espera à frente dela e só recolhe depois que ela passa
         b = relogio()['muda_de_postura'][0] + .68
-        P.pose(sa - .1, .1, dict(pos=(.052, -.094, .0125), rumo=(-.41, -.91, -.03), topo=(-.04, -.02, 1.)))
+        P.pose(sa - .1, .1, dict(pos=(.052, -.092, .0230), rumo=(-.41, -.89, -.20), topo=(-.04, -.02, 1.)))
         P.pose(b, .5, dict(AFASTA['E'], abre=None))
         c = relogio()['muda_de_postura'][0]
         A.pin['D'].pose(sa + .1, .5, dict(pos=(.078, -.091, .0110), rumo=(-.08, -.99, -.12), topo=(-.05, -.10, .99)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
@@ -197,11 +198,11 @@ def g_postura(A, t, **k):
     """do pôr para o puxar: abre as patas da frente, baixa o casco, põe as mãos fora do meio"""
     a, b = relogio()['muda_de_postura']
     c, g = A.corpo, A.corpo.em(a)
-    passo(A, a + .12, 'D1', casa('D1', mais=(.012, .008)), .18, .012)
+    passo(A, a + .12, 'D1', casa('D1', mais=RECUA['D']), .18, .012)
     passo(A, a + .16, 'D3', casa('D3', mais=(.004, .003)), .16, .010)
     passo(A, a + .42, 'D2', casa('D2', mais=(.003, .016)), .22, .011)
     c.vai(a + .16, .46, g + [.0042, .0024, -.0016, 2.2, -.4, 1.2])
-    passo(A, a + .68, 'E1', casa('E1', mais=(.011, .003)), .13, .011)
+    passo(A, a + .68, 'E1', casa('E1', mais=RECUA['E']), .13, .011)
     c.vai(a + .58, .50, g + [-.0026, -.0015, -.0040, -1.0, -2.4, -.8])
     A.rosto.mira['E'].vai(a + .30, .12, (6., 0.))
     A.ev.append(dict(o='postura', t=a, fim=b))
@@ -281,7 +282,7 @@ def g_fim(A, t, **k):
     c.vai(a - .20, .26, g + [.0016, .0008, -.0004, 1.4, .3, .4])                             # tira o peso da pata de trás do lado D
     passo(A, a + .04, 'D4', casa('D4', mais=(.005, -.002)), .17, .010)
     c.vai(a + .18, .36, g + [-.0004, .0010, -.0022, 1.8, .5, 0])
-    A.pin['E'].pose(a - .22, .50, dict(AFASTA['E'], pos=(.056, -.074, .0110)))
+    A.pin['E'].pose(a - .22, .50, dict(AFASTA['E'], pos=(.056, -.074, .0210)))
     A.pin['D'].pose(a - .05, .55, dict(AFASTA['D'], pos=(.066, -.082, .0110)))
     A.rosto.mira['E'].vai(b + .12, .11, (-3., 0.))                                           # um olho sobe, depois o outro
     A.rosto.mira['D'].vai(b + .25, .11, (-2., 0.))
