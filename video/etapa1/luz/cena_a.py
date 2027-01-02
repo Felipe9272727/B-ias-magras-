@@ -52,7 +52,7 @@ def cova_travada(chao):
 
 def monta(cena, op):
     arq = op.get('corpo', 'cinza'); TEM.clear(); TEM.update(op=op, chao=None, novos=[], taru=arq == 'monta' or os.path.basename(arq).startswith('taru_')); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_taru(arq) if TEM['taru'] else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
-    os.environ.setdefault('CHAO_REACAO', 'v2'); import chao; chao.usa('A'); cova_travada(chao); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
+    import chao; chao.usa('A'); cova_travada(chao); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
@@ -128,7 +128,7 @@ def dobra():
 
 PEDRA_MUDA = dict(rocha_1=(-.125, .84))       # a pedra furada grande ficava colada atrás do casco em P1 e P2. Aqui ela fica sempre a 85 px ou mais do bicho, e não aparece em P3 nem P4. Muda só a pedra, nos quatro planos: o relevo da areia fica como está, senão o chão sob as patas mudaria até 1,8 mm e o movimento teria de ser refeito
 
-ESCONDE = {p: ('planta_rasteira',) for p in ('P1', 'P2', 'P4')}        # cortada pela borda nestes planos
+ESCONDE = dict(P1=('planta_rasteira', 'ramo_0'), P2=('planta_rasteira',))        # cortada pela borda nos dois; em P4 ela fica (e a D2 sai de P4). ramo_0 saía de trás do olho direito em P1
 RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
 
 

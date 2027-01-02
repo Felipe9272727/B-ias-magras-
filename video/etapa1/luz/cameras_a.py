@@ -8,7 +8,7 @@ import json, math, os
 
 LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.)       # 225: com 200 a trouxa do P3 ficava 2% ao sol; com 225, 60%
 # acerto de cor por plano, em pontos: a luz não muda, mas a mesma areia clareia quando a câmera fica de costas para o sol (P2) e escurece de lado (P3). Medido com mesma_areia.py: 1,4 ponto de diferença sem isto
-TOM = dict(P1=0., P2=0., P3=0., P4=0.)          # escolha de 02/01/2027: um valor só na Cena A e na demo (cartão cinza de 18% em 118); acerto por plano mudaria o bicho
+TOM = dict(P1=-.25, P2=.4, P3=0., P4=.25)          # pontos de exposição por plano, decididos em 02/01/2027: P2 e P4 olham a areia de costas para o sol; sem isto ela muda 2,7 vezes no corte P1-P2. Só aqui: a cor final (cor_final.py, 0,6) vem depois e não mexe no brilho
 GRAOS = {}                                # plano que precisar de instâncias para caber na memória: dict(P2='inst'). Na T4 a malha única poupa 27 s por quadro em P1: as instâncias são reentregues à placa a cada quadro
 SEM_COSTA = ('P2', 'P3', 'P4')            # olham para baixo: nada além de 1 m aparece, então a costa nem é carregada
 RELOGIO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cena_a', 'tempo.json')))      # um relógio só para todos os blocos
@@ -54,17 +54,17 @@ def camera(nome, t, corpo):
     """corpo(t) = (x, y, z) do centro do casco, lido do arquivo do movimento e já alisado (contas.py, sempre com a cena inteira).
     Devolve pos, alvo (ponto no meio do quadro), mm, foco (ponto nítido) e abertura. Função só de t: nunca do pedaço nem da máquina."""
     if nome == 'P1':                                                    # do lado da cova, a uns 17 graus de altura e 25 fora do frontal: a cova perto e legível no terço esquerdo desde o começo, o vulcão no fundo, e o bicho entra pela direita e cresce vindo para cá
-        k = _vai(t, *_plano('P1')); pos = _mistura((-.045, -.290, .130), (.015, -.215, .112), k)
-        return dict(pos=pos, alvo=_olha(pos, 11. + 3.6 * k, -28. + 12. * k), mm=18, foco=_mistura((.20, .02, .02), (.12, .03, .02), k), abertura=16)
+        k = _vai(t, *_plano('P1')); pos = _mistura((-.045, -.290, .130), (.000, -.225, .114), k)
+        return dict(pos=pos, alvo=_olha(pos, 11. + 3.6 * k, -30.3 + 5.6 * k), mm=18, foco=_mistura((.20, .02, .02), (.12, .03, .02), k), abertura=16)
     if nome in ('P2', 'P2b'):                                           # três quartos pelo lado da pinça que carrega: a pinça livre fica atrás da cova; acompanha no trilho e para um pouco antes do bicho
         a, X = _trilho(corpo); k = min(max((t - a) * 120, 0.), len(X) - 1); i = min(int(k), len(X) - 2); x = X[i] + (X[i + 1] - X[i]) * (k - i); y = corpo(M['parado'] + 1)[1]
-        az, el, d_, mm = (305, 31, .36, 28) if nome == 'P2' else (325, 29, .37, 28); al = (x - .020 - .022 * _vai(t, 4.8, 6.9), y - .035 + .006 * _vai(t, 4.8, 6.9), .014 + .004 * _vai(t, 4.8, 6.9))
+        az, el, d_, mm = (305, 31, .378, 28) if nome == 'P2' else (325, 29, .37, 28); al = (x - .009 - .022 * _vai(t, 4.8, 6.9), y - .028 + .006 * _vai(t, 4.8, 6.9), .014 + .004 * _vai(t, 4.8, 6.9))
         return dict(pos=_de(al, az, el, d_), alvo=al, mm=mm, foco=(x + .010, y - .045, .022), abertura=16)
     if nome == 'P3':                                                    # do lado da pinça parada, alta: a trouxa inteira no fundo da cova, a pinça que a solta e os dois olhos. Deste lado a areia ao sol casa com a de P2 e P4
-        k = _vai(t, *_plano('P3')); a = (.006, .031, .010); d = .432 - .018 * k; e, g = math.radians(40), math.radians(210)
+        k = _vai(t, *_plano('P3')); a = (.006, .031, .010); d = .446 - .018 * k; e, g = math.radians(40), math.radians(210)
         return dict(pos=(a[0] + d * math.cos(e) * math.cos(g), a[1] + d * math.cos(e) * math.sin(g), a[2] + d * math.sin(e)), alvo=a, mm=35, foco=(.003, .006, .006), abertura=16)
     if nome in ('P4', 'P4b'):                                           # fora do eixo e com lente mais longa, para a altura do monte aparecer contra a sombra
-        k = _vai(t, *_plano('P4')); az, el, d_, al = (298, 25, .50, (.004, .026, .020)) if nome == 'P4' else (242, 21, .50, (.002, .026, .020))
+        k = _vai(t, *_plano('P4')); az, el, d_, al = (298, 25, .515, (.0115, .0295, .0215)) if nome == 'P4' else (242, 21, .50, (.002, .026, .020))
         return dict(pos=_de(al, az, el, d_ - .018 * k), alvo=al, mm=50, foco=(-.003, .012, .006), abertura=16)
     if nome == 'R':                                                     # rosto no maior close (meta A3): prova de pele e de rosto
         x, y, z = corpo(t); pos = (x, y - .030 - .172, z + .012)

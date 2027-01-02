@@ -1,5 +1,8 @@
 # nome script argumentos
-e1 luz/sois.sh e1 118 225 235 245 revela=-.25,-.4,-.55
-e2 luz/sois.sh e2 169 225 235 245 revela=.25,.4,.5
-e3 luz/sois.sh e3 271 235
-e4 luz/sois.sh e4 421 225 235 245 revela=.25,.4,.5
+c1 luz/roda.sh c1 3 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend quadros=1,25,120 res=960x540 amostras=24 guarda=1
+c2 luz/roda.sh c2 2 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend quadros=121,139,193,222 res=960x540 amostras=24 guarda=1
+c3 luz/roda.sh c3 2 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend quadros=223,342 res=960x540 amostras=24 guarda=1
+c4 luz/roda.sh c4 2 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend quadros=343,424,481,570 res=960x540 amostras=24 guarda=1
+d2 luz/roda.sh d2 2 cena=luz/cena_a.py cameras=luz/cameras_demo.py mov=cenaA.npz corpo=nenhum quadros=601,770,850,899 res=960x540 amostras=24 guarda=1
+m1 luz/custo.sh m1 60,61 amostras=1
+m2 luz/custo.sh m2 160,161 amostras=1

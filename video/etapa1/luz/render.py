@@ -227,6 +227,11 @@ def pais(o):
     return L
 
 
+def tom_do_plano(cams_mod, n, t):
+    """exposição do plano n no instante t, em pontos: um número por plano, ou uma função de t quando ela muda dentro do plano (a D2)"""
+    v = getattr(cams_mod, 'TOM', {}).get(n, 0.); return v(t) if callable(v) else v
+
+
 def principal():
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; qps = float(op['qps']); cams_mod = modulo(op['cameras']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True)
     mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); op['_planos'] = sorted({next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), '') for f in lista(op['quadros'], cams_mod.PLANOS, qps)}); op['_sem_costa'] = list(getattr(cams_mod, 'SEM_COSTA', ())); op['_graos'] = dict(getattr(cams_mod, 'GRAOS', {})); pedido = mod.monta(cena, op) or {}
@@ -241,7 +246,7 @@ def principal():
 
     def troca(f):
         """põe a câmera do quadro; quando o plano muda, a cena recebe os quadros e o percurso da câmera no plano INTEIRO (nunca só os deste pedaço)"""
-        n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f); cena.view_settings.exposure = L['exposicao'] + getattr(cams_mod, 'TOM', {}).get(n, 0.) * (op.get('tom', '1') == '1')      # a luz é uma só; o acerto fixo de cada plano é o do colorista
+        n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f); cena.view_settings.exposure = L['exposicao'] + tom_do_plano(cams_mod, n, f / qps) * (op.get('tom', '1') == '1')      # a luz é uma só; o acerto fixo de cada plano é o do colorista
         if n != troca.antes and hasattr(mod, 'plano'):
             i, j = inteiro(cams_mod, n, usados[n], qps); Q = sorted({int(round(v)) for v in np.linspace(i, j, 17)}) if (i, j) != (min(usados[n]), min(usados[n])) else [i]; mod.plano(cena, n, Q, [dict(cams_mod.camera(n, q / qps, corpo), t=q / qps) for q in Q]); cena.frame_set(f)
         troca.antes = n

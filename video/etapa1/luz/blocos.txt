@@ -1,9 +1,9 @@
 # versão travada de cada bloco: a cena montada é a mesma em qualquer máquina. Para atualizar, troque o número (bloco, commit)
-andar 8dda3fa
-chao 0419f81
+andar cd3e6b0
+chao e8db430
 corpo 4042c3c
-praia 21f43f5
+praia 1386d04
 # movimento e corpo: os arquivos publicados no release, nunca refeitos aqui (o .npz do ramo do ANDAR era mais velho que o motor do mesmo commit: 2 cm de diferença no casco)
-mov andar_cenaA_v23.npz
+mov andar_cenaA_v23c.npz
 boneco corpo_krav_v8.blend
 esqueleto corpo_esqueleto_v8.json
