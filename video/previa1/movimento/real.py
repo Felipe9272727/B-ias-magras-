@@ -106,7 +106,8 @@ class Real:
         diz("LoRA no modelo:", nl, "pesos,", list(p.transformer.peft_config)); assert nl, "a LoRA nao entrou"
         if POUPA: p.vae.to(torch.float32)
         if bloco:
-            p.transformer.enable_group_offload(onload_device=torch.device(A.D), offload_device=torch.device("cpu"), offload_type="block_level", num_blocks_per_group=1, use_stream=True, low_cpu_mem_usage=True)
+            p.transformer.enable_group_offload(onload_device=torch.device(A.D), offload_device=torch.device("cpu"), offload_type="block_level", num_blocks_per_group=1, use_stream=True,
+                                                   low_cpu_mem_usage=os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") < 50e9)  # com 50 GB, os pesos ficam presos na memoria (lidos do disco a cada passo ficava 3x mais lento)
             p.vae.to(A.D); p.audio_vae.to(A.D); s.ladrilho = (512, 512, None, 448, 448)
         else: p.to(A.D); s.ladrilho = (960, 960, None, 768, 768)
         if POUPA: poupa(p.transformer); s.ladrilho = (384, 384, None, 320, 320)
