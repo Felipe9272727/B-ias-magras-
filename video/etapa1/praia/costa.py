@@ -78,7 +78,7 @@ def some(x, y):
     return sobe(EMENDA[0], EMENDA[1], np.hypot(x, y) + .45 * lad('mancha')(x, y) + .22 * lad('calombo')(x, y) + .14 * lad('calombo')(x * 4.3 + 7., y * 4.3))
 def dobra(x, y):
     """metros para somar na altura da areia do bloco CHAO: nada ate 1,2 m do buraco, depois a forma da praia; alem da emenda ela mergulha"""
-    x = np.asarray(x, float); y = np.asarray(y, float); s, l = COSTA.beira(x, y); d = np.hypot(x, y); return (NIVEL + perfil(s)) * sobe(1.2, 4., d) - .04 * sobe(.5, 1., some(x, y))
+    x = np.asarray(x, float); y = np.asarray(y, float); s, l = COSTA.beira(x, y); d = np.hypot(x, y); return (NIVEL + perfil(s)) * sobe(1.2, 4., d) - .04 * sobe(.5, 1., some(x, y)) - 1.5 * sobe(6.5, 8.5, d)      # a minha tem duna e a dele nao: 4 cm nao bastavam, e de longe a dele aflorava em manchas. As plantas e pedras dele acabam em 6,4 m
 def minha(x, y):
     """a minha areia: igual a altura, so que perto do buraco ela mergulha embaixo da areia do bloco CHAO. No meio da passagem as duas tem a mesma altura"""
     z = altura(x, y); return z if ONDE != 'toca' else z - .04 * (1 - sobe(0., .5, some(x, y)))

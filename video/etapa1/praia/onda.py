@@ -204,11 +204,15 @@ def escuro(s, l, t, lustro=False):
 class Bolhas:
     """bolhas soltas da onda i: cada uma tem rotulo (q, l) e raio. Andam em jangadas de dois tamanhos que se afastam quando a agua estica:
     a espuma rasga em vez de esticar. A jangada pequena encalha inteira e vai se gastando pela borda."""
-    def __init__(b, i, q, l, r, P, lado, grossa=None):
+    def __init__(b, i, q, l, r, P, lado, grossa=None, rala=False):
         g = np.random.default_rng(4000 + i); b.i, b.k, b.q, b.l, b.r = i, ONDAS[i][2], q.astype(np.float32), l.astype(np.float32), r.astype(np.float32); n = len(P); b.u = g.random(len(q)).astype(np.float32)
         b.q2, b.l2, _, f2 = b._jangada(.17, 1 + i); b.q1, b.l1, borda, f1 = b._jangada(.045, 50 + i); b.solta1 = (1.05 + 1.1 * f2).astype(np.float32); b.solta0 = (1. + .16 * f1).astype(np.float32); b.borda = borda
         b.P = P[np.floor((l + .37 * i) / lado * n).astype(int) % n, np.floor((q + .61 * i) / lado * n).astype(int) % n]; b.ts = b._encalha()
         b.vida = .5 + 2.6 * b.u ** 1.6; b.alto = np.zeros(len(q), np.float32); b.cheia = np.zeros(len(q), bool)
+        b.denso = np.ones(len(q), np.float32); b.rala = rala
+        if rala:                                                     # espuma rala: densa so na frente da onda; atras, furos de varios tamanhos e fiapos que ligam uma placa a outra
+            atras = np.maximum(b.q - Onda(i, b.l, 0.).inicio(), 0); b.denso = np.exp(-np.square(atras / (.07 + .05 * np.clip(lad('mancha')(b.l, 3.7 * b.k), -1, 1)))).astype(np.float32); e = 2.7
+            b.furo = P[np.floor(((l * e + .71) / lado) % 1 * n).astype(int) % n, np.floor(((q * e + .29) / lado) % 1 * n).astype(int) % n]; b.furo = b.furo > .50 * (1 - b.denso) * (.75 + .5 * b.u); b.fio = (np.abs(lad('torce')(b.q * .9, b.l * 1.5 + 2.1 * b.k)) < .085) | (np.abs(lad('mancha')(b.q * 2.2 + 5., b.l * 3.1)) < .06)
         if grossa: b._junta(grossa)
     def _junta(b, g):
         """a beirada grossa entra por cima da renda; a renda sai de dentro das bolhas grandes"""
@@ -236,6 +240,7 @@ class Bolhas:
     def agora(b, t, novas=()):
         """(indices vivos, s, encalhada) no tempo t; `novas` = ondas mais novas, que lavam as bolhas encalhadas"""
         o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .05 * seco) * np.exp(-seco / 2.); gasta = b.borda * (.035 * np.maximum(te - 1.2, 0) + .10 * np.minimum(seco, 2.))
-        j = np.nonzero((b.P - gasta > 1 - D) & (tp > .05) & (np.where(b.cheia, tp - o.tu + .35, seco) < b.vida))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta & (te[j] < w.tu), np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3      # so na subida: na volta a beirada que foge juntava as bolhas num risco
+        vale = b.P - gasta > 1 - D; vale = (vale & b.furo) | (b.fio & (b.P - gasta > .74 - D) & (D > .05)) if b.rala else vale
+        j = np.nonzero(vale & (tp > .05) & (np.where(b.cheia, tp - o.tu + .35, seco) < b.vida))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta & (te[j] < w.tu), np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3      # so na subida: na volta a beirada que foge juntava as bolhas num risco
         for n in novas: fica &= Onda(n, b.l[j], t).frente < s - .002
         return j[fica], s[fica].astype(np.float32), (~solta)[fica]

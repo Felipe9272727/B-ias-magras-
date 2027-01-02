@@ -1,3 +1,2 @@
-d2 praia/d2.sh 736,811,892 chao=e8db430 res=1920x1080 amostras=32
-eb praia/demo.sh 1/1 262,268,277 res=1280x720 amostras=32
-ea praia/demo.sh 1/1 80,84,88 res=720x406 amostras=16
+ea praia/demo.sh 1/1 88 res=1280x720 amostras=32
+d2 praia/d2.sh 889-892 chao=e8db430 res=1920x1080 amostras=32
