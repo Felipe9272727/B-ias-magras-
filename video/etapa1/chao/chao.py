@@ -106,7 +106,7 @@ def _teste(x, y):
 FUNDO, BOCA = .0165, .029               # o buraco raso: 1,65 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((184., 51., .0490, .0162), (-10., 40., .0480, .0098))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura
+MONTES = ((184., 54., .0490, .0174), (-10., 42., .0480, .0108))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura
 CONCHA = (.092, -.058)                  # a concha quebrada mora sempre aqui
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -274,7 +274,7 @@ def _onda(x, y):
     """marca de vento: -1 na cava, 1 na crista; e quanto dela sobrou (0 onde o bicho pisoteou)"""
     a = np.radians(28)                  # crista atravessada, para o sol de lado desenhar
     corta, longo = x * np.sin(a) + y * np.cos(a), x * np.cos(a) - y * np.sin(a)
-    fase = corta / .074 + .50 * ruido(x, y, .26, 13) + .16 * ruido(x, y, .09, 14)
+    fase = corta / .082 + 1.35 * ruido(x, y, .85, 19) + .62 * ruido(x, y, .26, 13) + .18 * ruido(x, y, .09, 14)          # o espaço entre as ondas muda de um lugar para outro
     s = np.sin(2 * np.pi * fase)
     onda = (s + .32 * np.sin(4 * np.pi * fase + .9)) * (1 + .40 * ruido(longo, corta, .16, 15))
     livre = suave(np.maximum(np.abs(x - .05) / 1.9, np.abs(y - .035)), .075, .190)          # fora do corredor pisoteado
@@ -283,8 +283,8 @@ def _onda(x, y):
 
 def _relevo(x, y):
     """ondulação de dezenas de centímetros, marca de vento de poucos centímetros e aspereza miúda"""
-    onda, mancha = _onda(x, y); longe = suave(np.hypot(x - .05, y - .05), .55, 1.6)
-    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + (.0031 + .0056 * longe) * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
+    onda, mancha = _onda(x, y); r = np.hypot(x - .05, y - .05); sobe = .0010 + .0024 * suave(r, .35, 1.3) + .0044 * suave(r, 1.5, 3.6)          # quase liso em volta da cova
+    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + sobe * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
 
 
 def _montinhos(x, y):
@@ -306,8 +306,8 @@ def monte(x, y):
     """altura da areia cavada em volta do buraco"""
     x, y = np.asarray(x, float), np.asarray(y, float); z = np.zeros(np.broadcast(x, y).shape)
     for k, (_, _, _, alto) in enumerate(MONTES):
-        da, r, longe = _arco(x, y, k); d = np.abs(r * (1 + .10 * ruido(x, y, .028, 23 + 30 * k)) - longe) + .010 * np.clip(da - .55, 0, 1)
-        topo = alto * np.clip(1 - da * da, 0, 1) * (1 + .22 * ruido(x, y, .020, 24 + 30 * k)) + .0011 * ruido(x, y, .0065, 25 + 30 * k) * np.clip(1 - da, 0, 1)
+        da, r, longe = _arco(x, y, k); d = np.abs(r * (1 + .15 * ruido(x, y, .030, 23 + 30 * k) + .06 * ruido(x, y, .011, 26 + 30 * k)) - longe) + .010 * np.clip(da - .55, 0, 1)
+        topo = alto * np.clip(1 - da ** 1.6, 0, 1) * (1 + .34 * ruido(x, y, .022, 24 + 30 * k) + .14 * ruido(x, y, .010, 27 + 30 * k)) + .0011 * ruido(x, y, .0065, 25 + 30 * k) * np.clip(1 - da, 0, 1)
         z = z + np.maximum(_rampa(topo - np.tan(REPOUSO) * _rampa(d - .003, .0025), .0010) - .0005, 0)
     return z
 
