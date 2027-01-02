@@ -1,5 +1,1 @@
-x1b praia/abertura.sh x1_mundo_cima_b 1/1 2,75,148
-sol praia/abertura.sh m_sol_nasce 1/1 2,110
-mata praia/abertura.sh m_floresta 1/1 2,130
-ping praia/abertura.sh n0_olho 1/1 2,12,17
-polvo praia/abertura.sh o0_olho 1/1 2,26
+x1_mundo_cima-080 praia/abertura.sh x1_mundo_cima 1/1 80-109
