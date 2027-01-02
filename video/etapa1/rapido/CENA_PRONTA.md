@@ -17,6 +17,8 @@ a rapido/completa.sh a
 b rapido/completa.sh b
 ```
 
+**Só gere depois de travar quatro coisas: areia, movimento, cor e tamanho da imagem.** Amostras podem mudar depois. Para outro tamanho, ponha `res=1280x720` no fim de cada linha e peça o mesmo `res` na placa.
+
 O bicho, o movimento e os blocos saem do `luz/blocos.txt` do commit. Para usar outro bicho: `corpo=<arquivo.blend>` no fim da linha.
 
 O script desenha 4 quadros do jeito de hoje, grava a pasta do plano inteiro, tira os blocos da máquina, desenha os mesmos 4 quadros pela pasta e compara ponto a ponto. Só sobe no release `etapa1-insumos` se a diferença máxima for de até 3 em 255. No fim ele escreve a marca:
@@ -25,7 +27,7 @@ O script desenha 4 quadros do jeito de hoje, grava a pasta do plano inteiro, tir
 MARCA P1 3e9cb1b144
 ```
 
-Copie a linha `P1 3e9cb1b144` para `luz/prontos.txt` e faça o commit com `[skip ci]` na mensagem.
+Copie a linha `<plano> <marca>` para `luz/prontos.txt`, tirando a antiga do mesmo plano (com linha velha a placa baixa a pasta antes de recusar), e faça o commit com `[skip ci]` na mensagem.
 
 ## 2. Abrir a pasta na placa
 
@@ -80,14 +82,14 @@ São 8 pastas. O andar da Cena A derruba 6 delas: P1, P2, P3, P4, D1 e D2. Faça
 |---|---|---|---|
 | P1 | 120 | 20 min (medido) | 762 MB |
 | P2 | 102 | 18 min (estimado) | 470 MB |
-| P3 | 120 | 17 min (estimado) | 340 MB |
+| P3 | 120 | 23 min (medido, sem os ensaios) | 492 MB |
 | P4 | 244 | 25 min (estimado) | a medir |
 | D1 | 150 | 22 min (estimado) | a medir |
-| D2 | 308 | 28 min (estimado) | a medir |
+| D2 | 308 | **falhou**: a máquina caiu aos 45 min, causa desconhecida | a medir |
 | a | 180 | a medir | a medir |
 | b | 120 | a medir | a medir |
 
-As 6 que dependem do andar: cerca de 50 min com 3 máquinas, ou 30 min com 6. Sem contar espera na fila.
+As 6 que dependem do andar: cerca de 50 min com 3 máquinas, ou 30 min com 6. É estimativa, e pode passar disso por causa da D2, que já gastou 45 min sem terminar. Sem contar espera na fila.
 
 ## 5. Prova de imagem igual
 
@@ -97,10 +99,13 @@ Quadros em 1080 linhas, hoje contra a cena pronta, diferença de 0 a 255 em cada
 |---|---|---|---|---|
 | P1, plano inteiro | taru_pronto_v2 | 1, 45, 60, 110 | 1 | até 0,005% |
 | P2, plano inteiro | corpo_krav_v8 | 121, 171, 172 | 1 | até 0,001% |
+| P3, plano inteiro | taru_pronto_v2 | 223, 260, 301, 342 | 0 | nenhum |
 | P4, 5 quadros | corpo_krav_v8 | 343, 450, 451, 452, 586 | 1 | até 0,0005% |
 
-Em P1, cada processo começou do meio da fita. O ganho na placa ainda não foi medido.
+Em P1 e P3, o segundo processo começou do meio da fita. Falta provar: D2, D1, a, b, P4 inteiro, qualquer plano com taru_pronto_v2_foto, dois processos ao mesmo tempo na mesma pasta (até aqui rodaram um depois do outro) e o ganho na placa.
+
+As pastas P1 e P3 que estão no release são do bicho e do movimento antigos: servem de prova, não para o filme.
 
 ## 6. Ainda em teste, não ligar
 
-`junta=5 fino=4,14,30 area=1` põe numa malha só os grãos perto das pegadas que estão parados. Tira outra espera grande, mas muda a imagem de leve e precisa de aprovação.
+`junta=5 fino=4,14,30 area=1` põe numa malha só os grãos perto das pegadas que estão parados. Tira outra espera grande, mas muda a imagem de leve e precisa de aprovação. Em P3, a diferença média ficou em 1,2 de 255, e a areia escureceu 0,24 de 255.
