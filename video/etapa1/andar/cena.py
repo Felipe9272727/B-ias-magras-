@@ -119,7 +119,7 @@ def g_prepara(A, t, **k):
     A.rosto.mira['E'].vai(a + .80, .10, (15., -3.))                                          # e os dois acham a cova, um depois do outro
     A.rosto.mira['D'].vai(a + .94, .10, (14., -3.))
     fr = relogio()['comeca_a_frear']
-    A.pin['D'].pose(fr - .05, .95, dict(AFASTA['D'], pos=(.071, -.090, .0150)))     # já na freada a mão D abre, para não passar por dentro do monte
+    A.pin['D'].pose(fr + .05, 1.10, dict(AFASTA['D'], pos=(.071, -.090, .0150)))     # já na freada a mão D abre, para não passar por dentro do monte
     A.pin['D'].pose(a + .34, .62, AFASTA['D'])
     A.ev.append(dict(o='prepara', t=a, fim=b))
 
@@ -160,8 +160,8 @@ def g_poe(A, t, pinca='E', **k):
         P.pose(sa - .1, .1, dict(pos=(.052, -.094, .0125), rumo=(-.41, -.91, -.03), topo=(-.04, -.02, 1.)))
         P.pose(b, .5, dict(AFASTA['E'], abre=None))
         c = relogio()['muda_de_postura'][0]
-        A.pin['D'].pose(sa + .1, .5, dict(pos=(.070, -.094, .0110), rumo=(-.15, -.98, -.12), topo=(-.05, -.10, .99)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
-        A.pin['D'].pose(c + .32, .5, AFASTA['D'])
+        A.pin['D'].pose(sa + .1, .5, dict(pos=(.078, -.091, .0110), rumo=(-.08, -.99, -.12), topo=(-.05, -.10, .99)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
+        A.pin['D'].pose(c + .72, .45, AFASTA['D'])
     g = A.corpo.em(a - .23)
     sg = P.sg
     A.corpo.vai(a - .22, .42, g + [-sg * .0078, .0034, .0016, sg * 3.6, 1.2, sg * 2.0])             # antes de a mão descer, o peso vai para o outro lado

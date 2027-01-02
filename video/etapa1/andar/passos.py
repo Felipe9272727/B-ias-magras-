@@ -533,7 +533,7 @@ class Andar:
         elif r < PERTO[int(p[1])]:
             v = v * PERTO[int(p[1])] / r
         if p[1] == '3':                                                     # a pata 3 não entra por baixo do casco: pelo menos 54 mm para fora
-            v = v + lado * max(0, .054 - v @ lado)
+            v = v + lado * max(0, .058 - v @ lado)
         return c + v
 
     def firme(s, F, viz, t):
@@ -592,8 +592,9 @@ class Andar:
         f_ = C * np.einsum('nia,na->ni', A_, np.linalg.solve(S, com[..., None])[..., 0])
         s.peso = np.clip(f_, 0, None)
         Fz, Mx, My = f_.sum(1) - 1, (f_ * X).sum(1) - b[:, 0], (f_ * Y).sum(1) - b[:, 1]
-        s.bob = mola(np.clip(Fz, -.5, .5), 5.2, .5) * .0046 * g0           # falta pata, o casco cede; chega a outra, ele sobe
-        rx, ry = mola(np.clip(Mx, -.03, .03), 5., .5) * 150. * g0, mola(np.clip(My, -.03, .03), 5., .5) * 130. * g0
+        pe = dict(rola=(5., .5, 150.), sobe=(5.2, .5, .0046), tranco=(3.4, .42, 2.2)) | s.pl.get('casco_pesa', {})     # (ciclos por segundo, amortecimento, quanto)
+        s.bob = mola(np.clip(Fz, -.5, .5), *pe['sobe'][:2]) * pe['sobe'][2] * g0           # falta pata, o casco cede; chega a outra, ele sobe
+        rx, ry = mola(np.clip(Mx, -.03, .03), *pe['rola'][:2]) * pe['rola'][2] * g0, mola(np.clip(My, -.03, .03), 5., .5) * 130. * g0
         ant = C[np.minimum(np.arange(len(t)) + int(.16 / DT), len(t) - 1)]                                 # de caso pensado: o peso vai para o outro lado antes de a pata sair
         ant = mola(ant, 2.4, 1.) + 1e-3
         mx, my = (ant * X).sum(1) / ant.sum(1) - X.mean(1), (ant * Y).sum(1) / ant.sum(1) - Y.mean(1)
@@ -610,9 +611,10 @@ class Andar:
         falta = np.max(np.stack([falta[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)   # ergue antes de chegar no obstáculo
         z = z + gauss(falta, .05)
         ax = gauss(np.gradient(gauss(np.einsum('ni,ni->n', c - c[0], s.dir), .02), DT), .02)
+        axr = mola(np.clip(np.gradient(ax, DT), -2.2, 2.2), *pe['tranco'][:2]) * pe['tranco'][2]      # o mesmo tranco, no tempo da rolagem
         ax = mola(np.clip(np.gradient(ax, DT), -2.2, 2.2), 3.4, .42)           # freou, o casco ainda quer ir; arrancou, ele fica
         ix, iy = s.dir[:, 0] * ca + s.dir[:, 1] * sa, s.dir[:, 1] * ca - s.dir[:, 0] * sa
-        s.rola = np.degrees(np.arctan(q[:, 1])) * .92 + rx + 2.0 * frente - 90. * mx + 2.2 * ax * ix - 30. * puxao[:, 0] + g[:, 3]
+        s.rola = np.degrees(np.arctan(q[:, 1])) * .92 + rx + 2.0 * frente - 90. * mx + axr * ix - 30. * puxao[:, 0] + g[:, 3]
         s.arfa = -np.degrees(np.arctan(q[:, 2])) * .85 - ry + s.pl.get('arfa', FRENTE) + 110. * my - 2.2 * ax * iy + 30. * puxao[:, 1] + g[:, 4]
         s.gira = s.yaw + mola(Mx * .5 - My * .5, 4., .7) * 60. * g0 + 300. * puxao[:, 2] + g[:, 5]
         gx, gy = g[:, 0] + .42 * mx - .0026 * ax * ix + .020 * puxao[:, 0], g[:, 1] + .42 * my - .0026 * ax * iy + .020 * puxao[:, 1]
