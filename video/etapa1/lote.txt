@@ -1,3 +1,2 @@
 # nome script argumentos
-m2 luz/memoria.sh m2 185 -- nada foto_da_praia=256 fundo=0 detalhe_praia=.35 alivia=0 fundo=0,alivia=0 desfoque=0
-m1 luz/memoria.sh m1 46 -- nada fundo=0 detalhe_praia=.35 alivia=0
+giro luz/giro.sh
