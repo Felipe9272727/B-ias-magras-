@@ -1,5 +1,5 @@
 """A subida do fim da demo (plano D2 do bloco LUZ) só com o chão: malha contra grãos a 3 m da cova, e a beira da área de grãos.
-Uso: prova_d2.py -- [fase=0,1] [mancha=1] [quadros=736,811,892] [res=1920x1080] [coisas=0]"""
+Uso: prova_d2.py -- [fase=0,1] [mancha=1] [quadros=736,770,811,892] [res=1920x1080] [coisas=0]"""
 import bpy, math, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -7,7 +7,7 @@ import chao, palco, areia, graos
 from nos import material, fecha, malha, objeto
 from mathutils import Vector
 
-A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); S = os.environ['SAIDA']; W, H = (int(v) for v in A.get('res', '1920x1080').split('x')); QUADROS = [int(v) for v in A.get('quadros', '736,811,892').split(',')]
+A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); S = os.environ['SAIDA']; W, H = (int(v) for v in A.get('res', '1920x1080').split('x')); QUADROS = [int(v) for v in A.get('quadros', '736,770,811,892').split(',')]
 
 
 def _calma(u, r=.30):
@@ -29,6 +29,9 @@ for q in range(601, 893, 3):
 cena.frame_set(601); palco.luz(cena, 37.); t0 = time.time(); ar = areia.monta(cena, 'aberta', 20., quadros=list(range(601, 893, 15)) + [892], coisas=A.get('coisas', '0') == '1', provisao=False); print('MONTOU', round(time.time() - t0, 1), 's', flush=True)
 if 'rocha_1' in bpy.data.objects:          # no filme o bloco LUZ põe esta pedra em outro lugar (PEDRA_MUDA em cena_a.py)
     r = bpy.data.objects['rocha_1']; r.location = (-.125, .840, r.location.z + float(chao.altura(-.125, .840)) - float(chao.altura(.360, .430)))
+for n, (dx, dy) in dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05)).items():          # RAMO_MUDA, também do cena_a.py da LUZ
+    r = bpy.data.objects.get(n)
+    if r: v = np.empty(len(r.data.vertices) * 3); r.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3)[::97]; r.location = (dx, dy, float(np.median(chao.altura(v[:, 0] + dx, v[:, 1] + dy) - chao.altura(v[:, 0], v[:, 1]))))
 X0, X1, Y0, Y1 = -.55, .35, 2.7, 3.4; G = None
 if A.get('mancha', '1') == '1':
     partes = [graos.sorteia(k, (x, x + .1, y, y + .1)) for k in ('grosso', 'fino', 'graudo') for x in np.arange(X0, X1 - .01, .1) for y in np.arange(Y0, Y1 - .01, .1)]; g = graos.junta(partes); G = areia.planta('mancha', g, areia.arvore_instancias(ar.col)); print('MANCHA', len(g['tom']), 'graos', flush=True)
