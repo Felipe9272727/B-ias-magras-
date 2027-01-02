@@ -1,0 +1,375 @@
+[
+{
+"ano": 0,
+"mapa": "O...N.............................K",
+"chao": "MMMGGTTMMPFFTTMMPFCCTMPCCDDCMMPFDDP",
+"regioes": {
+"gpt": 1,
+"gemini": 1,
+"claude": 1,
+"livres": 32
+},
+"atr": null,
+"nivel": null
+},
+{
+"ano": 100,
+"mapa": "OOO.N...O.NN.....N.......KK.....KKK",
+"chao": "MMMGGTTMMPFFTTMMPFCCTMPCCDDCMMPFDDP",
+"regioes": {
+"gpt": 5,
+"gemini": 4,
+"claude": 4,
+"livres": 22
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 2,
+"uniao": 2,
+"cria": 5
+},
+"gemini": {
+"forca": 2,
+"mente": 2,
+"uniao": 7,
+"cria": 2
+},
+"claude": {
+"forca": 2,
+"mente": 8,
+"uniao": 1,
+"cria": 3
+}
+},
+"nivel": {
+"gpt": "bando",
+"gemini": "bando",
+"claude": "bando"
+}
+},
+{
+"ano": 200,
+"mapa": "OOO.NNNOOONNK..OONKK.....KK.....KKK",
+"chao": "MMMGGTTMMPFFTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 8,
+"gemini": 6,
+"claude": 8,
+"livres": 13
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 3,
+"uniao": 2,
+"cria": 6
+},
+"gemini": {
+"forca": 2,
+"mente": 2,
+"uniao": 6,
+"cria": 3
+},
+"claude": {
+"forca": 2,
+"mente": 8,
+"uniao": 3,
+"cria": 3
+}
+},
+"nivel": {
+"gpt": "tribo",
+"gemini": "bando",
+"claude": "tribo"
+}
+},
+{
+"ano": 300,
+"mapa": "OOO.NNNOOONNKN.OONKKNOO.NKKK....KKK",
+"chao": "MMMGGTTMMPFFTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 9,
+"gemini": 9,
+"claude": 10,
+"livres": 7
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 2,
+"uniao": 2,
+"cria": 7
+},
+"gemini": {
+"forca": 2,
+"mente": 4,
+"uniao": 7,
+"cria": 3
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 3,
+"cria": 4
+}
+},
+"nivel": {
+"gpt": "bando",
+"gemini": "tribo",
+"claude": "tribo"
+}
+},
+{
+"ano": 400,
+"mapa": "OOONNNNOOONNKNOOONNKNOONNKKKONNKKKK",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 9,
+"gemini": 14,
+"claude": 12,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 3,
+"uniao": 2,
+"cria": 8
+},
+"gemini": {
+"forca": 2,
+"mente": 4,
+"uniao": 9,
+"cria": 3
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 3,
+"cria": 5
+}
+},
+"nivel": {
+"gpt": "tribo",
+"gemini": "tribo",
+"claude": "tribo"
+}
+},
+{
+"ano": 500,
+"mapa": "OOONKKKOOONNKNOOONNKNOONNKKKONNKKKK",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 12,
+"gemini": 11,
+"claude": 12,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 3,
+"uniao": 4,
+"cria": 8
+},
+"gemini": {
+"forca": 3,
+"mente": 4,
+"uniao": 10,
+"cria": 3
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 3,
+"cria": 5
+}
+},
+"nivel": {
+"gpt": "tribo",
+"gemini": "tribo",
+"claude": "tribo"
+}
+},
+{
+"ano": 600,
+"mapa": "OOONKKKOOONNKNOOONNKNOONNKKNONNKKKK",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 11,
+"gemini": 12,
+"claude": 12,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 3,
+"uniao": 5,
+"cria": 7
+},
+"gemini": {
+"forca": 3,
+"mente": 4,
+"uniao": 10,
+"cria": 5
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 3,
+"cria": 4
+}
+},
+"nivel": {
+"gpt": "tribo",
+"gemini": "tribo",
+"claude": "tribo"
+}
+},
+{
+"ano": 700,
+"mapa": "OOONKKKOOONNKNOONNNKNOONNKKNONNKKKK",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 11,
+"gemini": 13,
+"claude": 11,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 4,
+"uniao": 5,
+"cria": 8
+},
+"gemini": {
+"forca": 3,
+"mente": 5,
+"uniao": 10,
+"cria": 5
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 4,
+"cria": 4
+}
+},
+"nivel": {
+"gpt": "tribo",
+"gemini": "cidade",
+"claude": "cidade"
+}
+},
+{
+"ano": 800,
+"mapa": "OOONKKKOOONNKNOONNNKNOONNKKNONNKKKK",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 11,
+"gemini": 13,
+"claude": 11,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 5,
+"uniao": 6,
+"cria": 8
+},
+"gemini": {
+"forca": 4,
+"mente": 5,
+"uniao": 10,
+"cria": 5
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 6,
+"cria": 4
+}
+},
+"nivel": {
+"gpt": "cidade",
+"gemini": "cidade",
+"claude": "império"
+}
+},
+{
+"ano": 900,
+"mapa": "OOONKKKOOONNKKOONNNKNOONNKKNONNKKKN",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 11,
+"gemini": 13,
+"claude": 11,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 5,
+"uniao": 5,
+"cria": 9
+},
+"gemini": {
+"forca": 4,
+"mente": 6,
+"uniao": 10,
+"cria": 5
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 7,
+"cria": 4
+}
+},
+"nivel": {
+"gpt": "cidade",
+"gemini": "cidade",
+"claude": "império"
+}
+},
+{
+"ano": 1000,
+"mapa": "OOONKKKOOONNNKOONNNKNOONNKKNONNKKKN",
+"chao": "MMMGGTTMMPGGTTMMPFCCTMPCDDDDMMPFDDP",
+"regioes": {
+"gpt": 10,
+"gemini": 14,
+"claude": 11,
+"livres": 0
+},
+"atr": {
+"gpt": {
+"forca": 2,
+"mente": 5,
+"uniao": 7,
+"cria": 9
+},
+"gemini": {
+"forca": 4,
+"mente": 7,
+"uniao": 10,
+"cria": 6
+},
+"claude": {
+"forca": 2,
+"mente": 10,
+"uniao": 6,
+"cria": 4
+}
+},
+"nivel": {
+"gpt": "cidade",
+"gemini": "império",
+"claude": "império"
+}
+}
+]

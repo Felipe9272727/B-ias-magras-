@@ -1,0 +1,30 @@
+name: Previa1 mapa
+on:
+  push:
+    branches: ["previa1"]
+    paths: ["video/previa1/nuvem/mapa_relevo.py"]
+permissions: {contents: write}
+jobs:
+  mapa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          [ -x ~/blender/blender ] || { mkdir -p ~/blender; curl -sfL --retry 6 --retry-all-errors --retry-delay 5 https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1; }
+          mkdir -p mapa; time ~/blender/blender -b --python-exit-code 7 -P video/previa1/nuvem/mapa_relevo.py -- video/previa1/dados/seculos.json $PWD/mapa 2 > log.txt 2>&1; c=$?; grep -i "error\|Traceback\|RELEVO\|PRONTO\|ruidos\|line" log.txt | tail -20; [ $c = 0 ] || exit $c
+          pip install -q pillow; python3 - <<'P'
+          from PIL import Image; import glob, os
+          for f in glob.glob('mapa/relevo_*.png'): Image.open(f).convert('RGB').save(f[:-4] + '.jpg', quality=93, subsampling=0); os.remove(f)
+          a = Image.open('mapa/relevo_0.jpg'); a.resize((1400, 1000), Image.LANCZOS).save('ver.jpg', quality=85); a.crop((1200, 0, 2640, 810)).save('perto.jpg', quality=85)
+          P
+          ls -la mapa; (cd mapa && zip -q -r ../mapa_v1.zip .); gh release view previa1-insumos -R $GITHUB_REPOSITORY > /dev/null 2>&1 || gh release create previa1-insumos -R $GITHUB_REPOSITORY --prerelease --target previa1 --title "insumos da previa 1" --notes "Imagens, voz e sons da previa. Temporario."
+          gh release upload previa1-insumos mapa_v1.zip -R $GITHUB_REPOSITORY --clobber
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: mapa-ver, path: "ver.jpg\nperto.jpg\nlog.txt", retention-days: 5}
