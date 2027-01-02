@@ -15,7 +15,7 @@ git fetch -q --depth 1 origin $LUZ; git show FETCH_HEAD:video/etapa1/luz/cameras
 python3 limpa.py $PH/cand previa/fontes.json $PH/nova; mkdir -p $SAIDA/bib; cp $PH/nova/provas/*.jpg $SAIDA/bib; python3 junta_bib.py $PH/nova $(dirname $(ls $PH/v2/*/indice.json $PH/v2/indice.json 2>/dev/null | head -1)) $PH/bib
 python3 - $W <<'P'
 import json, sys, requests
-for m in json.load(open('previa/musica_fontes.json')): r = requests.get(m['url'], headers={'User-Agent': 'Mozilla/5.0'}, timeout=300); r.raise_for_status(); open(f"{sys.argv[1]}/musica/{m['arq']}", 'wb').write(r.content); print(m['arq'], len(r.content))
+for m in json.load(open('previa/musica_fontes.json')): r = requests.get(m['url'], headers={'User-Agent': 'Mozilla/5.0 (compatible; music-license-check)'}, timeout=300); r.raise_for_status(); open(f"{sys.argv[1]}/musica/{m['arq']}", 'wb').write(r.content); print(m['arq'], len(r.content))
 P
 python3 previa/trilha.py $PH/bib $W $SAIDA; python3 previa/creditos.py $PH/bib $PH/cand/fichas.json $SAIDA
 pip install -q transformers; pip install -q torch --index-url https://download.pytorch.org/whl/cpu; python3 previa/prova.py $W $SAIDA ouvido | tee $SAIDA/prova_numeros.txt
