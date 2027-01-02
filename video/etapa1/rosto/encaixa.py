@@ -79,6 +79,7 @@ def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', coleca
     """veste=True já passa o preparo da pele, na ordem certa: corpo INTEIRO, só então o corte, e o rosto à parte. pronta = pele_krav_vN.blend (o corpo já preparado pela PELE): pula o preparo do corpo; corpo_blend tem de ser o corpo de onde ela saiu"""
     import krav
     esq = krav.le_esqueleto(junta_esqueletos(corpo_json, rosto_json)); obj = krav.carrega(corpo_blend, peso, colecao)
+    pronta = pronta or (os.environ.get('PELE_PRONTA') if veste else None)
     if pronta:
         import bpy, pele, bruto as B
         cru = obj; obj = krav.carrega(pronta, peso, colecao); assert set(cru) == set(obj), set(cru) ^ set(obj); pele.tira_pelo([cru['corpo']]); v = _co(cru['corpo']); w = _co(obj['corpo']); assert len(v) == len(w), f'a pele pronta não saiu deste corpo: {len(w) // 3} pontos contra {len(v) // 3}'; d = np.linalg.norm((v - w).reshape(-1, 3), axis=1) * 1000; print('PELE PRONTA: dorso devolvido, mexeu até', round(float(d.max()), 2), 'mm em', int((d > .05).sum()), 'pontos', flush=True); assert d.max() < 4; _co(obj['corpo'], v); [bpy.data.objects.remove(o) for o in cru.values()]; veste = True
