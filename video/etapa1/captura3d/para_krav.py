@@ -175,7 +175,17 @@ def leva(a, esq, trecho):
     info = dict(trecho=trecho, fonte=dict(endereco=fonte.get('video'), t0=fonte.get('t0'), t1=fonte.get('t1'), autor=fonte.get('autor'), licenca=fonte.get('licenca')),
                 frente='E' if D @ lado > 0 else 'D', casco_px=float(a['L_px']), passo=s, vel_L_s=float(np.median(v[est == 2])) if (est == 2).any() else float(v.mean()),
                 arfa_real_graus=float(np.degrees(arfa0)), razao_pata=raz.round(3).tolist(), pior_falta_mm=float(1000 * LK * ek.max()), pincas='medidas' if PINCA else 'NAO medidas: pose de repouso do corpo, confianca 0')
-    comum = dict(qps=QPS, apoio=ap, conf=conf.astype(np.float32), estado=est, olhos=None)
+    # apoio que escorrega mais de 3 mm no ajuste (antes de prender a ponta): o lugar da pisada não é confiável
+    firme, ruins = np.ones((N, 8), bool), []
+    for k, (l, i, j) in enumerate(tre):
+        if j - i >= 3:
+            y = tip[i + (i > 0):j - (j < n), l, :2]
+            mm = 1000 * LK * np.linalg.norm(y - np.median(y, 0), axis=1).max()
+            if mm > 3:
+                firme[dono[:, l] == k, l] = False
+                ruins.append([PATAS[l], round(i / fps, 2), round(j / fps, 2), round(float(mm), 1)])
+    info['apoio_nao_confiavel'] = ruins
+    comum = dict(qps=QPS, apoio_confiavel=firme & ap, apoio=ap, conf=conf.astype(np.float32), estado=est, olhos=None)
     ck2 = ck.copy()
     ck2[:, 4] += beta
     cs = graus(ck2)
@@ -210,6 +220,7 @@ if __name__ == '__main__':
     k, r = leva(a, esq, sys.argv[3])
     relata(r, 'real', 1000 * LK)
     relata(k, 'krav', 1000)
+    print('apoios que escorregam mais de 3 mm no ajuste:', json.loads(k['info'])['apoio_nao_confiavel'])
     print('info', k['info'])
     print('estados', {int(e): int((k['estado'] == e).sum()) for e in np.unique(k['estado'])}, 'confiança média', k['conf'].mean(0).round(2).tolist())
     print('ponta mais funda, mm:', round(float(1000 * k['ponta'][..., 2].min()), 2), '| altura do casco', (1000 * k['corpo'][:, 2]).min().round(1), 'a', (1000 * k['corpo'][:, 2]).max().round(1))
