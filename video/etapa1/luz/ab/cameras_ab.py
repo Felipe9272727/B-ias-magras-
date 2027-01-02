@@ -29,7 +29,7 @@ def camera(nome, t, corpo=None):
     if nome == 'k3_pedra_chegam': return poe(entre((-.085, -.43, .092), (-.100, -.41, .090), u), entre((-.97, 1.09, .032), (-.62, .85, .030), u), 60, entre((-.86, .97, .035), (-.44, .69, .035), u), 9, t, 6.)
     if nome == 'k3_pedra_larga': return poe(entre((-.420, -.215, .098), (-.408, -.200, .094), u), (-.190, .105, .058), 38, (c[0], c[1] + .012, c[2]), 11, t, 7., .0008)
     if nome == 'k3_pedra_costas': return poe(entre((-.095, -.285, .098), (-.110, -.270, .096), u), (-.255, .30, .037), 40, (c[0], c[1], c[2]), 10, t, 8.)
-    if nome == 'k3_ensina_cima': x, y = L.CIMA; return poe(entre((x + .02, y - .43, 1.52), (x + .01, y - .37, 1.30), u), (x + .01, y + .005, .02), 31, (x, y, .03), 16, t, 9., .0020)
+    if nome == 'k3_ensina_cima': x, y = L.CIMA; return poe(entre((x + .02, y - .455, 1.60), (x + .01, y - .37, 1.30), u), entre((x + .01, y - .006, .02), (x + .01, y + .005, .02), u), 31, (x, y, .03), 16, t, 9., .0020)
     if nome == 'k3_ensina_baixo': x, y = L.CIMA; return poe(entre((x + .300, y - .560, .066), (x + .275, y - .520, .061), u), (x + .070, y + .005, .034), 44, (x + .070, y + .005, .030), 7.5, t, 14., .0008)          # do ANDAR: pelo lado direito o companheiro fica de perfil contra o céu e o olhar dele para o doente lê
     if nome == 'k0_de_cima': return poe(entre((.02, -.33, 1.20), (-.01, -.30, 1.10), u), (0., .005, .02), 31, (0., 0., .03), 16, t, 10., .0020, 'k0')
     if nome == 'k0_de_cima_b': return poe(entre((-.03, -.25, .92), (-.02, -.24, .89), u), (-.02, .02, .02), 31, (0., 0., .03), 16, t, 11., .0020, 'k0')
