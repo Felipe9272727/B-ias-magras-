@@ -14,7 +14,7 @@ def monta(cena, op):
     T['praia'] = praia.Praia(cena, float(op.get('detalhe', 1)), R.livre); return dict(nevoa=[])
 def chao_do_buraco(cena, quadros, detalhe):
     """a areia do bloco CHAO em volta do buraco, na forma da praia. Ela mergulha embaixo da minha a uns 6 m; ali o relevo proprio dela ja sumiu"""
-    import chao, areia; chao.usa('A'); chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y))); [m.__setitem__('chao', 1) for m in __import__('bpy').data.materials]; T['chao'] = areia.monta(cena, detalhe, 0., quadros=quadros, coisas=T['op'].get('coisas', '1') == '1', provisao=False)
+    import chao, areia; chao.usa('A'); chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y))); T['chao'] = areia.monta(cena, detalhe, 0., quadros=quadros, coisas=T['op'].get('coisas', '1') == '1', provisao=False)
 def cartao(cena, x, y, m=.025):
     """prova de exposicao: cartao cinza de 18% deitado ao sol, de 2m de lado, 3 cm acima da areia"""
     import bpy; z = float(C.altura(np.array(x), np.array(y))) + .03; me = bpy.data.meshes.new('cartao'); me.from_pydata([(x + a, y + b, z) for a, b in ((-m, -m), (m, -m), (m, m), (-m, m))], [], [(0, 1, 2, 3)])

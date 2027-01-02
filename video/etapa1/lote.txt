@@ -1,10 +1,4 @@
-m1 praia/demo.sh 1/8 a res=720x406 amostras=16
-m2 praia/demo.sh 2/8 a res=720x406 amostras=16
-m3 praia/demo.sh 3/8 a res=720x406 amostras=16
-m4 praia/demo.sh 4/8 a res=720x406 amostras=16
-m5 praia/demo.sh 5/8 a res=720x406 amostras=16
-m6 praia/demo.sh 6/8 a res=720x406 amostras=16
-m7 praia/demo.sh 7/8 a res=720x406 amostras=16
-m8 praia/demo.sh 8/8 a res=720x406 amostras=16
+b1 praia/demo.sh 1/1 226 res=960x540 amostras=24
+b2 praia/demo.sh 1/1 262 res=960x540 amostras=24
+b3 praia/demo.sh 1/1 294 res=960x540 amostras=24
 al praia/demo.sh 1/1 1918 onde=toca res=960x540 amostras=24
-co praia/demo.sh 1/1 1918 onde=toca cartao=1 linear=1 res=960x540 amostras=24

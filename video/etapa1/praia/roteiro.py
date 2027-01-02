@@ -39,7 +39,7 @@ def _olha(x, y, h, gira, desce, mm, abertura, foco, t=0.):
     z = (0. if C.ONDE == 'toca' and math.hypot(x, y) < 3 else _chao(x, y)) + h; g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); return dict(pos=(x, y, z), alvo=tuple(a + b for a, b in zip((x, y, z), d)), mm=mm, abertura=abertura, foco=tuple(a + foco * b for a, b in zip((x, y, z), d)), sensor=SENSOR)
 def camera(nome, t):
     if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .130 + .045 * u, .176 - .010 * u, -2.2 + 2.0 * u, 11.6 - .2 * u, 21, 11, .57 - .035 * u)
-    if nome == 'b': u = (t - 6) / 4.; return _olha(.176 + .020 * u, .405 + .006 * u, .088 - .004 * u, 11. + 2. * u, 19.5, 26, 11, .245)
+    if nome == 'b': u = (t - 6) / 4.; k = float(O.sobe(.05, 1., u)); return _olha(.176 + .030 * u, .405 + .030 * k, .088 + .088 * k, 11. + 2. * u, 19.5 + 17. * k, 26, 11, .245 + .045 * k)      # sobe e vai olhando para baixo: de raspao so se ve a parede clara do buraco da pata
     if nome == 'rente': u = (t - 13) / 2.; x, y = C.COSTA.lugar(4.47, -9.0 + .05 * u); return _olha(float(x), float(y), .056 + .004 * u, -31. + 1.5 * u, 7.6, 28, 13, .24 + .03 * u)
     if nome == 'mare': l = 4.30 + .06 * (t - 16); x, y = C.COSTA.lugar(float(O.mare(np.array(4.4))) + .45, l); return _olha(float(x), float(y), .068, -40., 7.4, 70, 11, .63)
     if nome == 'emenda': u = (t - 60) / 2.; return _olha(.25 + .05 * u, 4.55, .09, -4., 6.5, 24, 11, 1.35)
@@ -62,7 +62,7 @@ def marcas(npz):
     import chao; S = []
     for x, y, toca, solta, _, ux, uy in chao.pisadas_do_andar(npz):
         if solta < 5.3 or x < .07: continue
-        s, l = (float(v) for v in C.COSTA.beira(x, y)); i = next(i for i, o in enumerate(O.ONDAS) if o[2] == 16); h = np.arange(toca, 11., .02); m = np.array([float(O.Onda(i, np.array([l]), t).frente[0]) for t in h]) > s + .002; S.append((x, y, toca, solta, AFUNDA if x < UMIDA else AFUNDA * 1.35, ux, uy, float(h[m][0]) if m.any() else 99., x < UMIDA))
+        s, l = (float(v) for v in C.COSTA.beira(x, y)); i = next(i for i, o in enumerate(O.ONDAS) if o[2] == 16); h = np.arange(toca, 11., .02); m = np.array([float(O.Onda(i, np.array([l]), t).frente[0]) for t in h]) > s + .002; S.append((x, y, toca, solta, AFUNDA, ux, uy, float(h[m][0]) if m.any() else 99., float(.86 - .36 * O.sobe(UMIDA, UMIDA + .09, x)) if x < UMIDA + .11 else 0.))
     return S
 
 
