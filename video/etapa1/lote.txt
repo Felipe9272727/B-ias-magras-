@@ -1,6 +1,5 @@
 # nome script argumentos
-t1 luz/sois.sh t1 1,25,118 225 245
-t2 luz/sois.sh t2 124,169,220 225 245
-t3 luz/sois.sh t3 226,271,340 225 245
-t4 luz/sois.sh t4 346,421,556 225 245
-praia luz/sois.sh praia 91 225 245
+e1 luz/sois.sh e1 118 225 235 245 revela=-.25,-.4,-.55
+e2 luz/sois.sh e2 169 225 235 245 revela=.25,.4,.5
+e3 luz/sois.sh e3 271 235
+e4 luz/sois.sh e4 421 225 235 245 revela=.25,.4,.5
