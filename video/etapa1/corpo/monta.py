@@ -149,6 +149,16 @@ def labio(f, X, N):
     return jt.alisa_laco(r, 5)
 
 
+for n in P:   # a ponta do esqueleto tem de ser o fim da malha: na E4 ela ficava antes do fim e a pata pisava fundo demais
+    for campo in ('ponta', 'ponta_fixa'):
+        if n in pc and campo in pc[n] and n.startswith(('pata', 'pinca')):
+            velha = np.array(pc[n][campo], float); pv = np.array(pc[n]['pivo']); e = jt.uni(velha - pv); V = P[n]['V'].astype(float); perto_ = V[np.linalg.norm(V - velha, axis=1) < 6e-3]
+            if n.endswith('_dactilo'): perto_ = V
+            fim = perto_[int(np.argmax((perto_ - pv) @ e))]; falta = float((fim - velha) @ e) * 1e3; longe_ = float(np.linalg.norm(fim - velha)) * 1e3; muda = n.endswith('_dactilo') and longe_ > .5
+            if muda: pc[n][campo] = fim.round(6).tolist()
+            diz('PONTA', n, campo, 'velha', velha.round(6).tolist(), 'fim da malha', fim.round(6).tolist(), 'falta %.2f mm no eixo, %.2f mm de distancia' % (falta, longe_), 'CORRIGIDA' if muda else 'fica')
+
+
 CLARO = {}   # parede de dentro de cada peca: usa o pedaco da foto da propria peca mais parecido com a membrana. Herdando o pixel da beira, que as vezes e preto, a junta dobrada parecia ter furo
 for n in P:
     if n.startswith(('pata', 'pinca')):
