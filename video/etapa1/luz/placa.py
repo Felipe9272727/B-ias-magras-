@@ -149,7 +149,7 @@ if 'fluidez' in tarefas: roda(f'cd {R} && bash {L}/fluidez.sh {os.environ.get("I
 if 'demo' in tarefas:                                                                                # SO="P1 P2:170-222 D2" escolhe partes e quadros (falta.py escreve essa linha); sem SO, a Cena A
     from concurrent.futures import ThreadPoolExecutor
     def plano_da_demo(w):
-        w, _, j = w.partition('*'); n, _, q = w.partition(':'); qs = [(int(x.split('-')[0]), int(x.split('-')[-1])) for x in q.split(',')] if q else [PARTES[n]]; d = f'{SA}/demo_{n}'; os.makedirs(d, exist_ok=True); J = int(j or os.environ.get('JUNTOS', 1))
+        j = re.search(r'[*](\d+)', w); n, _, q = re.sub(r'[*]\d+', '', w).partition(':'); qs = [(int(x.split('-')[0]), int(x.split('-')[-1])) for x in q.split(',')] if q else [PARTES[n]]; d = f'{SA}/demo_{n}'; os.makedirs(d, exist_ok=True); J = int(j[1] if j else os.environ.get('JUNTOS', 1))
         for vez in range(4):                                                                         # um processo caiu por memória? o que faltou volta com um processo a menos
             if 'demo_' + n in SEM_ESPACO:                                                            # saiu por falta de memória: espera um dos outros acabar antes de voltar
                 SEM_ESPACO.discard('demo_' + n); k = len([1 for p, _, _ in list(FILA) if p.poll() is None]); diz(n, 'espera uma vaga na memória')
