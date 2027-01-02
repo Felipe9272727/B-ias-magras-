@@ -1,2 +1,2 @@
 # nome script argumentos
-cdb rapido/dupla.sh cdb lista_b.txt cameras=luz/cameras_demo.py corpo=nenhum quadros=896 recorte=520,220,600,340
+c2b rapido/dupla.sh c2b lista_b.txt corpo=taru_pronto_v1.blend quadros=160 recorte=1180,380,480,300

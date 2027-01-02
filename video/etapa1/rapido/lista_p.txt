@@ -1,6 +1,6 @@
-# quadros seguidos: o que pisca. aNN = sorteio novo a cada quadro (hoje); fNN = o mesmo sorteio em todos os quadros. r1 = referência de cada quadro
+# quadros seguidos: o que pisca. aNN = sorteio novo a cada quadro (hoje); fNN = o mesmo sorteio em todos os quadros. r1 e r2 = referência de cada quadro
 a64 semente=1
 a32 semente=1 am=32
-f64 semente=1 anim=0
 f32 semente=1 am=32 anim=0
-r1 semente=101 am=192 adap=0 limpa=0
+r1 semente=101 am=72 adap=0 limpa=0
+r2 semente=102 am=72 adap=0 limpa=0
