@@ -11,7 +11,7 @@ def print(*a, **k):   # o log da nuvem so guarda o fim: os numeros vao tambem pa
     builtins.print(*a, **k); open(SA + '/numeros_%s.txt' % '_'.join(x.replace('@', '') for x in argumentos()[3:5]), 'a').write(' '.join(map(str, a)) + '\n')
 
 
-arq, ej, mv, oque, *resto = argumentos(); vazio(); esq = krav.le_esqueleto(ej); pc = esq['pecas']; FX = json.load(open(AQUI + '/faixa_andar.json'))['faixa']
+arq, ej, mv, oque, *resto = argumentos(); vazio(); esq = krav.le_esqueleto(ej); pc = esq['pecas']; FX = json.load(open(AQUI + ('/faixa_andar_v2.json' if 'v2' in resto else '/faixa_andar.json')))['faixa']
 d = dict(np.load(mv, allow_pickle=False)); d['pecas'] = [str(x) for x in d['pecas']]; d['qps'] = q_ = float(d['qps']); W = d['mundo'].astype(float); AP = d['apoio'].astype(float) > .5; ix = {n: i for i, n in enumerate(d['pecas'])}; SEG = ('coxa', 'mero', 'carpo', 'propodo', 'dactilo')
 
 
