@@ -71,11 +71,40 @@ def amostra(P, Q, im):
     return C
 
 
+def abre_uv(objs, lado, diz):
+    """uv em que dois triangulos nunca dividem um pixel: cada par mora numa caixa so dele, do tamanho da area. A abertura automatica sobrepunha faces e manchava a textura"""
+    At, U = [], []
+    for o, _ in objs.values():
+        m = o.data; k = len(m.polygons); f = np.empty(k * 3, int); m.loops.foreach_get('vertex_index', f); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); X = v.reshape(-1, 3)[f].reshape(k, 3, 3); den = np.zeros(len(m.vertices)); m.attributes['dentro'].data.foreach_get('value', den)
+        L = np.stack([np.linalg.norm(X[:, (c + 2) % 3] - X[:, (c + 1) % 3], axis=1) for c in range(3)], 1); reto = np.argmax(L, 1)   # o canto do maior angulo vira o canto reto
+        ar = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1) / 2; At.append(np.c_[np.maximum(L.max(1) * .7, np.sqrt(2 * ar)) * np.where(den[f].reshape(k, 3).max(1) > .5, .5, 1.), reto])
+    A = np.concatenate(At); ordem = np.argsort(-A[:, 0], kind='stable'); n = len(A); lo, hi = 1., 1e6
+    def arruma(d):
+        t = np.clip(np.round(A[ordem, 0] * d), 2, 96).astype(int); cx = []; x = y = alt = 0
+        for p in range(0, n, 2):
+            b = t[p] + 5
+            if x + b > lado: x = 0; y += alt; alt = 0
+            alt = max(alt, b); cx.append((x, y, t[p])); x += b
+        return cx, y + alt
+    for _ in range(24):
+        d = (lo * hi) ** .5
+        if arruma(d)[1] <= lado: lo = d
+        else: hi = d
+    cx, h = arruma(lo); assert h <= lado, 'nao coube'; R = np.zeros((n, 3, 2))
+    for p, (x, y, t) in enumerate(cx):
+        b = t + 5
+        for q, pts in ((2 * p, ((1.5, 1.5), (1.5 + t, 1.5), (1.5, 1.5 + t))), (2 * p + 1, ((b - 1.5, b - 1.5), (b - 1.5 - t, b - 1.5), (b - 1.5, b - 1.5 - t)))):
+            if q < n:
+                g = ordem[q]; r = int(A[g, 1])
+                for c in range(3): R[g, (r + c) % 3] = (x + pts[c][0], y + pts[c][1])
+    a = 0
+    for o, _ in objs.values(): k = len(o.data.polygons); o.data.uv_layers.active.data.foreach_set('uv', (R[a:a + k] / lado).ravel()); o.data.update(); a += k
+    diz('uv propria', n, 'triangulos', 'pixels por mm %.1f' % (lo / 1000))
+
+
 def assa(objs, cheias, lado, im, nome, diz):
     """objs = {peca: (objeto da casca leve, origem)}; cheias = {peca: (V, F, U, M)}. Abre uv nova para todas juntas e pinta uma textura so"""
-    for o in bpy.data.objects: o.select_set(False)
-    for o, _ in objs.values(): o.select_set(True)
-    bpy.context.view_layer.objects.active = next(iter(objs.values()))[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.35, margin_method='FRACTION', island_margin=4. / lado, area_weight=.5, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    abre_uv(objs, lado, diz)
     T = np.zeros((lado, lado, 3), np.float32); cheio = np.zeros((lado, lado), bool); briga = 0; certo = cheio.copy()   # certo = miolo de um triangulo: a sobra da beira de outro nunca pinta por cima
     for n, (o, pv) in objs.items():
         m = o.data; k = len(m.polygons); u = np.empty(k * 6); m.uv_layers.active.data.foreach_get('uv', u); u = u.reshape(k, 3, 2) * lado; f = np.empty(k * 3, int); m.loops.foreach_get('vertex_index', f); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); X = (v.reshape(-1, 3) + pv)[f].reshape(k, 3, 3); den = np.zeros(len(m.vertices)); m.attributes['dentro'].data.foreach_get('value', den); den = den[f].reshape(k, 3)
