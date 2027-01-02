@@ -85,6 +85,7 @@ def rastro(x, y, tudo=False):
 
 
 # ---------------------------------------------------------------- a trouxa
+AFUNDA = .0016                          # quanto a trouxa afunda na areia fofa enquanto tomba, já solta: não muda a hora nem a altura de soltar
 GIRA = 1.1                              # como ela pende da pinça, em volta da vertical
 
 
@@ -92,7 +93,7 @@ def _tomba(w):
     """a trouxa encostada na areia: w = 0 em pé, com a pega em cima; w = 1 deitada"""
     C, raio = trouxa.bolas(); D = trouxa.deitada(); M = trouxa.solta(trouxa.pendurada((0, 0, 0), GIRA), w, D); R = M[:3, :3]; pe = D[:3, :3] @ C.mean(0) + D[:3, 3]
     q = C @ R.T; pega = D[:3, 3] - pe; pega = pega[:2] / (np.linalg.norm(pega[:2]) + 1e-9); q = q - q.mean(0) + [*(pe[:2] - pega * .0085 * (1 - _mole(w))), 0]                # em pé, ela se apoia do lado para onde a pega não cai
-    z = float(np.max(chao.altura(q[:, 0], q[:, 1], 0., parada=True) - q[:, 2] + raio)) - .0006 - .0016 * _mole(w); M = np.eye(4); M[:3, :3] = R; M[:3, 3] = q.mean(0) + [0, 0, z] - R @ C.mean(0); return M
+    z = float(np.max(chao.altura(q[:, 0], q[:, 1], 0., parada=True) - chao.monte(q[:, 0], q[:, 1]) - q[:, 2] + raio)) - .0006 - AFUNDA * _mole(w); M = np.eye(4); M[:3, :3] = R; M[:3, 3] = q.mean(0) + [0, 0, z] - R @ C.mean(0); return M          # apoia no fundo da cova: a saia fofa do monte cede e não a levanta
 
 
 def provisao(t):

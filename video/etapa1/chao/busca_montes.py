@@ -9,6 +9,7 @@ import chao, puxa, trator
 from trator import X, Y, D, GX, GY
 
 A = dict(a.split('=', 1) for a in sys.argv[3:]); chao.usa('A'); K = trator.formas(np.load(sys.argv[1], allow_pickle=False)); FOLGA = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'folga_maos.npy')) / 10.; TETO, PESO_S = float(A.get('teto', 16)), float(A.get('sombra', .15)); FUNDO = A.get('fundo', 'livre')
+puxa.AFUNDA = float(A.get('afunda', puxa.AFUNDA))
 # cada medida: menor, maior, começo (milímetros)
 M = [('1x0', -78, -38, -52), ('1y0', -24, 20, -3), ('1x1', -46, -27, -37), ('1y1', -16, 18, 2), ('1h0', 3, 19, 11), ('1h1', 3, 19, 13),
      ('2x0', 40, 78, 64), ('2y0', -32, 8, -14), ('2x1', 26, 46, 36), ('2y1', -24, 12, -6), ('2h0', 2, 13, 8), ('2h1', 2, 13, 9),
@@ -48,7 +49,7 @@ def cma(f, x, sig, fim, rng, lam=24):
 if __name__ == '__main__':
     trator.lib(); rng = np.random.default_rng(int(A.get('semente', 1))); u0 = (X0 - LO) / (HI - LO); t = time.time()
     with mp.Pool(os.cpu_count()) as pool: n, u = cma(lambda L: pool.map(nota, L), np.clip(u0 + .12 * rng.standard_normal(len(u0)), .05, .95), .18, t + 60 * float(A.get('minutos', 15)), rng)
-    v = LO + (HI - LO) * np.clip(u, 0, 1); n, d, r = nota(u, True); print('NOTA', round(n, 2), d); print('TROCA', f"chao.TOPO={tuple(round(q, 4) for q in chao.TOPO)};chao.FUNDO={chao.FUNDO:.4f};chao.MONTES={tuple(tuple(round(q, 4) for q in m) for m in chao.MONTES)}".replace(' ', ''), flush=True)
+    v = LO + (HI - LO) * np.clip(u, 0, 1); n, d, r = nota(u, True); print('NOTA', round(n, 2), d); print('TROCA', f"puxa.AFUNDA={puxa.AFUNDA};chao.TOPO={tuple(round(q, 4) for q in chao.TOPO)};chao.FUNDO={chao.FUNDO:.4f};chao.MONTES={tuple(tuple(round(q, 4) for q in m) for m in chao.MONTES)}".replace(' ', ''), flush=True)
     from PIL import Image
     def luz(H): gy, gx = np.gradient(H, D); L = np.array([-.671, -.671, .316]); c = np.clip((-gx * L[0] - gy * L[1] + L[2]) / np.sqrt(1 + gx ** 2 + gy ** 2), 0, 1) * ~sombra(H) + .06; return Image.fromarray((np.clip(c * 1.5, 0, 1)[::-1] ** .6 * 255).astype('uint8')).resize((700, 450), Image.BICUBIC)
     F = Image.new('L', (1410, 450), 0); F.paste(luz(r['ini']), (0, 0)); F.paste(luz(r['H']), (710, 0)); F.save(f"{sys.argv[2]}/{A.get('nome', 'busca')}.jpg", quality=90)

@@ -22,7 +22,7 @@ def _p(a, t=ctypes.c_float): return a.ctypes.data_as(ctypes.POINTER(t))
 
 
 def topo_trouxa():
-    C, rb = trouxa.bolas(); M = trouxa.deitada(); W = (C @ M[:3, :3].T + M[:3, 3]) * 1e3; r = rb * 1e3; T = np.full(X.shape, -99.)
+    C, rb = trouxa.bolas(); M = puxa.provisao(puxa.MARCOS['alisa'][-1][2]); W = (C @ M[:3, :3].T + M[:3, 3]) * 1e3; r = rb * 1e3; T = np.full(X.shape, -99.)
     for (x, y, z), q in zip(W, r): d2 = (X - x) ** 2 + (Y - y) ** 2; m = d2 < q * q; T[m] = np.maximum(T[m], z + np.sqrt(q * q - d2[m]))
     return T, W, r
 
