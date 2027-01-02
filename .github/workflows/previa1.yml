@@ -20,7 +20,7 @@ jobs:
       - uses: actions/cache@v4
         with: {path: ~/ffbin, key: ffbin-v1}
       - run: |
-          pip install -q numpy scipy pillow onnxruntime & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait; ffmpeg -version | head -1
+          pip install -q numpy scipy pillow onnxruntime & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait; ffmpeg -version | head -1
       - id: p
         run: python3 nuvem/prepara.py pedido.json public/insumos
       - uses: actions/upload-artifact@v4
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/cache@v4
         with: {path: ~/ffbin, key: ffbin-v1}
       - run: |
-          pip install -q numpy scipy & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait
+          pip install -q numpy scipy & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait
           time LIMITE=150 PISTAS=1 python3 nuvem/som.py public/insumos/linha.json public/insumos som.wav som_rel.json
       - uses: actions/upload-artifact@v4
         with: {name: som, path: "video/previa1/som.wav\nvideo/previa1/som_rel.json\nvideo/previa1/pista_*.mp3", retention-days: 3, compression-level: 0}
@@ -112,7 +112,7 @@ jobs:
       - uses: actions/cache@v4
         with: {path: ~/ffbin, key: ffbin-v1}
       - run: |
-          pip install -q pillow & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait
+          pip install -q pillow & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait
           N=$(python3 -c "import json; print(json.load(open('pedido.json')).get('nome') or 'filme')")
           python3 nuvem/junta.py tudo/insumos/linha.json tudo tudo/som/som.wav tudo/som/som_rel.json entrega "$N"; c=$?; python3 nuvem/folha.py quadros entrega/${N}_folha.jpg 6 426; exit $c
       - uses: actions/upload-artifact@v4
