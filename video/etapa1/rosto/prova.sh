@@ -3,5 +3,6 @@ set -e; A=$(dirname $0); V=$1; R=repos/$GITHUB_REPOSITORY/contents/video/etapa1;
 pega() { gh api "$R/$1?ref=$2" -H 'Accept: application/vnd.github.raw' > $PH/$(basename $1); }
 pega corpo/krav.py $CO; for f in pele.py cena.py bruto.py cerdas_raiz.json; do pega pele/$f $PE; done
 I=(corpo_krav_$CORPO.blend corpo_esqueleto_$CORPO.json); [ -f $SAIDA/rosto_$V.blend ] || I+=(rosto_$V.blend rosto_recorte_$V.npz)
+[ -z "$PRONTA" ] || I+=($PRONTA)
 [ -f $SAIDA/rosto_esqueleto.json ] || cp $A/rosto_esqueleto.json $PH/
 bash $A/mede.sh prova.py "${I[@]}" -- "$@"

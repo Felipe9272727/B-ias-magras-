@@ -10,18 +10,31 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import recorte
 
+MIRA = (-3., 22.)       # graus que a haste tomba para a frente (olhar baixo); medido em mira.py
+def com_mira(c):
+    """terceiro eixo do olho: a haste inteira tomba para a frente em volta do próprio pé. Entra aqui, e não no rosto_esqueleto, porque os arquivos do release não mudam. O krav.py zera calado o ângulo de tamanho errado: as poses ganham o terceiro número junto"""
+    for l in 'ED':
+        n = 'olho_' + l; p = c['pecas'][n]
+        if len(p['eixos']) == 2: p['eixos'] = p['eixos'] + [[1., 0., 0.]]; p['limites'] = p['limites'] + [list(MIRA)]
+        for a in c['poses'].values():
+            if n in a: a[n] = (list(a[n]) + [0., 0., 0.])[:3]
+    return c
+
 def junta_esqueletos(corpo, rosto):
     """corpo e rosto: dicionário ou caminho. devolve um dicionário só (passar por krav.le_esqueleto)"""
-    c, r = (json.load(open(x)) if isinstance(x, str) else json.loads(json.dumps({k: v for k, v in x.items() if k != 'ordem'})) for x in (corpo, rosto)); fora = lambda n: n.startswith(('olho_', 'dobra_olho_')); c['pecas'] = {k: v for k, v in c['pecas'].items() if not fora(k)}; c['pecas'].update(r['pecas']); c['poses'] = {p: {k: v for k, v in a.items() if not fora(k)} for p, a in c['poses'].items()}; [c['poses'].setdefault(p, a) for p, a in r['poses'].items()]; return c
+    c, r = (json.load(open(x)) if isinstance(x, str) else json.loads(json.dumps({k: v for k, v in x.items() if k != 'ordem'})) for x in (corpo, rosto)); fora = lambda n: n.startswith(('olho_', 'dobra_olho_')); c['pecas'] = {k: v for k, v in c['pecas'].items() if not fora(k)}; c['pecas'].update(r['pecas']); c['poses'] = {p: {k: v for k, v in a.items() if not fora(k)} for p, a in c['poses'].items()}; [c['poses'].setdefault(p, a) for p, a in r['poses'].items()]; return com_mira(c)
 
 def com_foto(obj):
     """tudo o que a pele veste: o corpo inteiro e as peças do rosto que têm foto"""
     return {n: o for n, o in obj.items() if not n.startswith(('cornea_', 'cerda_', 'antena_', 'antenula_'))}
 
 def veste(obj, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., **k):
-    """pele.krav_casca no bicho inteiro, com a boca sempre mais úmida que a casca"""
+    """pele.krav_casca no bicho inteiro, com a boca sempre mais úmida que a casca. nivel='foto' (só com o corpo já pronto da PELE): corpo lê as fotos assadas; o rosto não tem foto assada e segue no cálculo inteiro"""
     import pele
-    P = com_foto(obj); fora = pele.krav_casca(P, semente, clareza, molhado, areia, espiral, **k); pele.muda([o for n, o in P.items() if n.startswith(('boca_', 'palpo_', 'miolo_'))], molhado=min(1., max(.45, molhado + .25))); return fora
+    P = com_foto(obj); era = pele.foto; pele.foto = lambda m: era(m) if 'foto_dados' in m.node_tree.nodes else m
+    try: fora = pele.krav_casca(P, semente, clareza, molhado, areia, espiral, **k)
+    finally: pele.foto = era
+    pele.muda([o for n, o in P.items() if n.startswith(('boca_', 'palpo_', 'miolo_'))], molhado=min(1., max(.45, molhado + .25))); return fora
 
 def _co(o, v=None):
     me = o.data
@@ -45,11 +58,14 @@ def limpa_rosto(o):
     def poe(k, v): me.attributes[k].data.foreach_set('color', v.astype(np.float32).ravel())
     nu = le('kr_n'); poe('kr_n', np.concatenate([nu[:, :2] * (1 - w) + np.minimum(nu[:, :2], .36) * w, nu[:, 2:] * (1 - w) + (.5 + (nu[:, 2:] - .5) * .4) * w], 1)); m = le('kr_m'); m[:, 1] *= 1 - w[:, 0]; poe('kr_m', m); a = le('kr_a'); a[:, 0] *= 1 - .5 * w[:, 0]; poe('kr_a', a); me.update(); print('LIMPA_ROSTO', int((w > .5).sum()), 'pontos sem crosta', flush=True)
 
-def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', colecao=None, veste=False, labio=.002):
-    """veste=True já passa o preparo da pele, na ordem certa: corpo INTEIRO, só então o corte, e o rosto à parte"""
+def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', colecao=None, veste=False, labio=.002, pronta=None):
+    """veste=True já passa o preparo da pele, na ordem certa: corpo INTEIRO, só então o corte, e o rosto à parte. pronta = pele_krav_vN.blend (o corpo já preparado pela PELE): pula o preparo do corpo; corpo_blend tem de ser o corpo de onde ela saiu"""
     import krav
     esq = krav.le_esqueleto(junta_esqueletos(corpo_json, rosto_json)); obj = krav.carrega(corpo_blend, peso, colecao)
-    if veste:
+    if pronta:
+        import bpy, pele, bruto as B
+        cru = obj; obj = krav.carrega(pronta, peso, colecao); assert set(cru) == set(obj), set(cru) ^ set(obj); pele.tira_pelo([cru['corpo']]); v = _co(cru['corpo']); w = _co(obj['corpo']); assert len(v) == len(w), f'a pele pronta não saiu deste corpo: {len(w) // 3} pontos contra {len(v) // 3}'; d = np.linalg.norm((v - w).reshape(-1, 3), axis=1) * 1000; print('PELE PRONTA: dorso devolvido, mexeu até', round(float(d.max()), 2), 'mm em', int((d > .05).sum()), 'pontos', flush=True); assert d.max() < 4; _co(obj['corpo'], v); [bpy.data.objects.remove(o) for o in cru.values()]; veste = True
+    elif veste:
         import bpy, pele, bruto as B
         ec = krav.le_esqueleto(corpo_json); krav.posa(obj, krav.mundo(ec, {}, np.eye(4)), ec); bpy.context.view_layer.update(); pele.tira_pelo(obj); casca = ('corpo',); antes = {n: _co(obj[n]) for n in casca}; pele.prepara(obj, None, pele.pontas_do_esqueleto(ec), cima=B.gira((0, .45, .89)), palma=B.PALMA, **(dict(juntas=pele.juntas_do_esqueleto(ec)) if hasattr(pele, 'juntas_do_esqueleto') else {})); [_co(obj[n], v) for n, v in antes.items()]   # a lima da pele afunda o dorso 1,7 mm e descola do rosto; o corpo já vem limpo
     corta = lambda X: recorte.apaga(X, recorte.FOLGA[peso]); inteiro = obj['corpo'].data.copy(); t = len(inteiro.polygons); n = krav.tira_rosto(obj, corta, labio)

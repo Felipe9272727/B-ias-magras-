@@ -23,7 +23,7 @@ def volta(t, desce, fica, sobe_):
 
 def rosto(t, eventos=(), semente=0, recolhe=(150., 150.), tremor=1.):
     """recolhe = graus do olho deitado (E, D): usar poses['olho_recolhe'] do rosto_esqueleto.json"""
-    a = {k + l: [0., 0.] for k in ('boca_', 'palpo_', 'olho_', 'antena_', 'antenula_') for l in 'ED'}; rg = np.random.default_rng(900 + int(semente)); deita = dict(E=recolhe[0], D=recolhe[1]); fila = []
+    a = {k + l: [0., 0.] + [0.] * (k == 'olho_') for k in ('boca_', 'palpo_', 'olho_', 'antena_', 'antenula_') for l in 'ED'}; rg = np.random.default_rng(900 + int(semente)); deita = dict(E=recolhe[0], D=recolhe[1]); fila = []
     for n, e in enumerate(eventos):
         t0, g = e[0], e[1]; lado = e[2] if len(e) > 2 else 'ED'[int(np.random.default_rng([semente, n]).integers(2))]
         if g == 'come': fila += [(t0, 'abre', lado), (t0 + .62, 'mastiga', lado), (t0 + 1.62, 'varre', lado)]
@@ -51,18 +51,20 @@ def rosto(t, eventos=(), semente=0, recolhe=(150., 150.), tremor=1.):
 
 def olhos_do_andar(mov, esq_rosto, rec=None, solta=6.):
     """liga os olhos do ANDAR aos olhos do rosto. mov = o .npz do ANDAR (pecas, mundo, qps); esq_rosto = rosto_esqueleto.json (caminho ou dicionário).
-    devolve {'olho_E': (quadros, 2), 'olho_D': ..., 'antena_E': ..., 'antena_D': ...} em graus, nos eixos do rosto. Uso, no quadro q:
+    devolve {'olho_E': (quadros, 3), 'olho_D': ..., 'antena_E': (quadros, 2), 'antena_D': ...} em graus, nos eixos do rosto. Uso, no quadro q:
         ang = vida.rosto(t, eventos, recolhe=...); [ang.__setitem__(p, [x + y for x, y in zip(ang[p], v[q])]) for p, v in olhos.items()]
     O ANDAR deita o olho por outro eixo e mais longe que a órbita deste rosto, por isso não se copia matriz nem grau:
       recolhida: a fração (0 a 1) vale o curso da órbita. rec = {'E': série, 'D': série} se o ANDAR gravar; sem rec, sai da matriz, e recolhida fraca (menos de ~25%) se perde
+      mira: o olhar baixo vem da série `mira` do ANDAR (quadros x 2 x 2, para a frente e para fora), no terceiro eixo (encaixa.com_mira); para fora este rosto não tem eixo
       balanço: a haste compensa o corpo; entra só o que cabe no eixo de deitar, até +-solta graus em volta da pose parada"""
-    import json
+    import json; from encaixa import MIRA
+    mi = mov['mira'] if 'mira' in (mov.files if hasattr(mov, 'files') else mov) else None
     r = json.load(open(esq_rosto)) if isinstance(esq_rosto, str) else esq_rosto; P = [str(x) for x in mov['pecas']]; W = np.asarray(mov['mundo'], float); Rc = W[:, P.index('corpo'), :3, :3]; S = {}; u = lambda v: np.asarray(v, float) / np.linalg.norm(v)
     for l in 'ED':
         R = np.einsum('nji,njk->nik', Rc, W[:, P.index('olho_' + l), :3, :3]); a = np.degrees(np.arctan2(-R[:, 1, 2], R[:, 2, 2])); ref = np.median(a); q = r['pecas']['olho_' + l]; deita = float(r['poses']['olho_recolhe']['olho_' + l][0])
         f = np.clip(((ref - a) / (ref + 77.6) - .25) / .55, 0, 1) if rec is None else np.clip(np.asarray(rec[l], float), 0, 1)
         e, h = u(q['eixos'][0]), u(np.subtract(r['pecas']['cornea_' + l]['centro'], q['pivo'])); m = R[int(np.argmin(np.abs(R - np.median(R, 0)).sum((1, 2))))]; d = np.einsum('nij,kj,k->ni', R, m, h); lado = np.cross(e, h); b = np.degrees(np.arctan2(d @ u(lado), d @ h)); k = max(1, int(round(float(mov['qps']) * .10))); w = np.hanning(2 * k + 3)[1:-1]; w /= w.sum(); b = np.convolve(np.pad(b * (1 - f), k, 'edge'), w, 'valid'); b = solta * np.tanh(b / solta)
-        S['olho_' + l] = np.stack([b * (1 - f) + deita * f, 0 * f], 1); S['antena_' + l] = np.stack([(-8 if l == 'E' else 8) * f, 6 * f], 1)
+        fr = 0 * f if mi is None else np.clip(np.asarray(mi, float)[:, 'ED'.index(l), 0], *MIRA); S['olho_' + l] = np.stack([b * (1 - f) + deita * f, 0 * f, fr * (1 - f)], 1); S['antena_' + l] = np.stack([(-8 if l == 'E' else 8) * f, 6 * f], 1)
     return S
 
 if __name__ == '__main__':
