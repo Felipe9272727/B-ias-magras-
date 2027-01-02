@@ -1,4 +1,2 @@
-enct rosto/encaixe_teste.sh v1
-p1 rosto/tudo.sh v1 - emendaE:vista=emendaE,am=28,res=1280x720,areia=.1 emendaT:vista=emendaT,am=28,res=1280x720,areia=.1 meio:vista=meio,corpo=descanso,am=32,molhado=.3
-p2 rosto/tudo.sh v1 - quartoE:vista=quartoE,am=40,az=-40,molhado=.3,areia=.2 emendaD:vista=emendaD,am=28,az=-140,res=1280x720,areia=.1 emendaB:vista=emendaB,am=24,az=-55,res=1280x720,areia=.1
-p3 rosto/tudo.sh v1 - quartoD:vista=quartoD,am=40,az=-140,molhado=.3,areia=.2 boca:vista=boca,am=36,az=-55,molhado=.3,areia=.15 olhoE:vista=olhoE,am=36,az=-55,molhado=.3,areia=.15
+m1 rosto/junto.sh v1 frente:vista=frente,am=40,az=-55,molhado=.3,areia=.2 quartoE:vista=quartoE,am=40,az=-40,molhado=.3,areia=.2 emendaT:vista=emendaT,am=24,res=1280x720,areia=.1 emendaE:vista=emendaE,am=24,res=1280x720,areia=.1
+m2 rosto/tudo.sh v1 - quartoD:vista=quartoD,am=40,az=-140,molhado=.3,areia=.2 boca:vista=boca,am=36,az=-55,molhado=.3,areia=.15 meio:vista=meio,corpo=descanso,am=32,molhado=.3 emendaD:vista=emendaD,am=24,az=-140,res=1280x720,areia=.1
