@@ -24,7 +24,7 @@ def junta(v, n):
     iv, in_ = v['quais'], n['quais']; todos = np.union1d(iv, in_); pos = np.zeros((len(todos), 3), np.float32); raio = np.zeros(len(todos), np.float32); um = np.zeros(len(todos), np.float32); kv, kn = np.searchsorted(todos, iv), np.searchsorted(todos, in_)
     for k, a in ((kn, n), (kv, v)): pos[k], raio[k], um[k] = a['inicio'], a['raio'], a['umido']          # a aprovada por último: é dela o começo de quem está nas duas
     fica = zona(pos[:, 0], pos[:, 1]); usa_v = fica | ~np.isin(todos, in_); usa_v[~np.isin(todos, iv)] = False; pos[kn[~usa_v[kn]]] = n['inicio'][~usa_v[kn]]; C, Q, O = [], [], []
-    for (a, p), (b, r) in zip(lances(v), lances(n)): a, b = kv[a], kn[b]; i, j = fica[a], ~usa_v[b]; C.append(int(i.sum() + j.sum())); Q += [a[i], b[j]]; O += [p[i], r[j]]
+    for (a, p), (b, r) in zip(lances(v), lances(n)): a, b = kv[a], kn[b]; i, j = fica[a], ~usa_v[b]; C.append(int(i.sum() + j.sum())); e = np.concatenate([a[i], b[j]]); o = np.argsort(e, kind='stable'); Q.append(e[o]); O.append(np.concatenate([p[i], r[j]])[o])
     ny, nx = v['muda'].shape[1:]; cel = float(v['mapa_cel']); c = v['caixa']; X, Y = np.meshgrid(c[0] + (np.arange(nx) + .5) * cel, c[1] + (np.arange(ny) + .5) * cel); z = zona(X, Y)
     return dict({k: v[k] for k in v.files}, quais=todos, raio=raio, umido=um, inicio=pos, conta=np.array(C, np.int32), quem=np.concatenate(Q).astype(np.int32), onde=np.concatenate(O), muda=np.where(z[None], v['muda'], n['muda']), marca=str(v['marca']) + '+' + str(n['marca'])), z, X, Y
 
@@ -33,7 +33,10 @@ if __name__ == '__main__':
     chao.usa('A'); exec(sys.argv[4] if len(sys.argv) > 4 else ''); v, n = (np.load(f, allow_pickle=False) for f in sys.argv[1:3]); s, z, X, Y = junta(v, n); np.savez_compressed(sys.argv[3], **s)
     hv, hn = (np.cumsum(a['muda'], 0, dtype=np.int32)[-1] * .02 for a in (v, n)); b = z & ~(np.roll(z, 1, 0) & np.roll(z, -1, 0) & np.roll(z, 1, 1) & np.roll(z, -1, 1)); print('COSTURA', len(s['raio']), 'grãos;', int(z.sum()), 'casas da aprovada; degrau na emenda, mm: p95', round(float(np.percentile(abs(hv - hn)[b], 95)), 2), 'pior', round(float(abs(hv - hn)[b].max()), 2))
     # prova: a aprovada costurada nela mesma tem de sair idêntica; e na costura de verdade, todo grão da zona tem de andar igual
-    e, _, _, _ = junta(v, v); print('ELA NELA MESMA idêntica:', all(np.array_equal(e[k], v[k]) for k in v.files if k != 'marca'))
+    
+    def ordem(a): L = [(i[o], p[o]) for i, p in lances(a) for o in [np.argsort(i, kind='stable')]]; return dict({k: a[k] for k in v.files if k not in ('marca', 'quem', 'onde')}, quem=np.concatenate([i for i, _ in L]), onde=np.concatenate([p for _, p in L]))          # dentro de um quadro a ordem dos grãos não muda nada
+    def iguais(a, b): a, b = ordem(a), ordem(b); return [k for k in a if not np.array_equal(a[k], b[k])]
+    print('APROVADA COM ELA MESMA, campos diferentes:', iguais(junta(v, v)[0], v)); print('APROVADA COM A SIMULAÇÃO NOVA, campos diferentes:', iguais(s, v))
     def caminho(a, ids):
         r = np.full((len(a['conta']) // 30 + 1, len(ids), 3), -1, np.int64); k0 = np.searchsorted(ids, a['quais']); ok = (k0 < len(ids)) & (ids[np.minimum(k0, len(ids) - 1)] == a['quais']); P = np.full((len(ids), 3), -1, np.int64); q = 0
         for f, (i, p) in enumerate(lances(a)):
