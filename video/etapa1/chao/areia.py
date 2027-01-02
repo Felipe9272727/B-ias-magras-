@@ -5,11 +5,12 @@ import chao, graos
 from nos import Nos, material, fecha, malha, atributo, objeto
 
 # cor de cada mineral: escura e clara, em luz linear
-COR = {'basalto': ((.017, .017, .020), (.066, .063, .067)), 'cinza': ((.092, .089, .090), (.225, .216, .210)), 'claro': ((.42, .380, .325), (.74, .700, .630)),
-       'ferrugem': ((.110, .056, .038), (.440, .270, .180)), 'oliva': ((.070, .078, .036), (.190, .200, .100)), 'vidro': ((.64, .610, .55), (.88, .860, .81))}
+COR = {'basalto': ((0.018, 0.0172, 0.022), (0.07, 0.0636, 0.0737)), 'cinza': ((0.0975, 0.0899, 0.099), (0.2385, 0.2182, 0.231)),
+       'claro': ((0.4452, 0.3838, 0.3575), (0.7844, 0.707, 0.693)), 'ferrugem': ((0.1166, 0.0566, 0.0418), (0.4664, 0.2727, 0.198)),
+       'oliva': ((0.0742, 0.0788, 0.0396), (0.2014, 0.202, 0.11)), 'vidro': ((0.6784, 0.6161, 0.605), (0.9328, 0.8686, 0.891))}
 PO = .11                         # quanto de pó claro cobre o alto de cada grão
 RASTRO = .5                      # o grão risca metade do que riscaria com o obturador da cena: riscado demais, vira pelo
-FRESTA = .62                     # a malha é pintada mais escura que o grão: desconta a sombra que um grão faz no outro (medido em prova_cor.py)
+FRESTA = .76                     # a malha é pintada mais escura que o grão: desconta a sombra que um grão faz no outro (medido em prova_cor.py)
 TINTA = {'basalto': (.50, .9), 'cinza': (.58, .6), 'claro': (.42, .5), 'ferrugem': (.74, .4), 'oliva': (.22, .7), 'vidro': (.09, .8)}      # aspereza, brilho
 
 
@@ -44,7 +45,7 @@ def tinta_grao(mineral):
 def colecao_graos(nivel, graudo=None):
     """as formas em dois tamanhos de malha: primeiro a do grão comum, depois a do graúdo"""
     c = bpy.data.collections.new('graos'); tintas = {m: tinta_grao(m) for m in graos.NOMES}
-    for k, (m, V, F) in enumerate(graos.formas(nivel) + graos.formas(graudo or nivel)): objeto(f'grao_{k:03d}', malha(f'grao_{k:03d}', V, F, [tintas[m]]), c)
+    for k, (m, V, F) in enumerate(graos.formas(nivel) + graos.formas(graudo or nivel)): me = malha(f'grao_{k:03d}', V, F, [tintas[m]]); me.set_sharp_from_angle(angle=math.radians(24)); objeto(me.name, me, c)
     return c
 
 
@@ -65,13 +66,16 @@ def tinta_areia():
     graudo = n.vezes(n.conta('GREATER_THAN', s2.outputs[1], .93), n.conta('LESS_THAN', d2, .40))
     cor = n.mistura(graudo, c1, c2)
     cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, FRESTA - .22, FRESTA + .22, False)] * 3), 'MULTIPLY')
+    cor = n.mistura(1., cor, (1., 1.025, 1.07), 'MULTIPLY')                  # o mesmo tom dos grãos de verdade (prova_cor.py)
+    # entre os grãos de verdade a malha é só o pó fino e escuro que enche os vãos
+    perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .75, .78), 'MULTIPLY'))
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
-    nrm = n.relevo(grao, .00030, .9)
+    nrm = n.relevo(n.mistura(perto, n.vezes(grao, .00030), n.vezes(n.conta('SUBTRACT', 1., d0), .00010)), 1., .9)
     difuso = n('ShaderNodeBsdfDiffuse', cor, 1., nrm)
     solta = n.vetor('NORMALIZE', n.vetor('ADD', geo.outputs['Normal'], n.vetor('SCALE', n.vetor('SUBTRACT', r1, (.5, .5, .5)))))
     faisca = n('ShaderNodeBsdfGlossy', entra={'Color': (.8, .78, .74), 'Roughness': .16, 'Normal': solta})
-    fecha(n, n('ShaderNodeMixShader', n.vezes(n.conta('GREATER_THAN', s1.outputs[0], .95), .35), difuso, faisca)); return m
+    fecha(n, n('ShaderNodeMixShader', n.vezes(n.vezes(n.conta('GREATER_THAN', s1.outputs[0], .95), .35), n.conta('SUBTRACT', 1., perto)), difuso, faisca)); return m
 
 
 def passos(ate, fino, fino_ate, cresce):
@@ -81,15 +85,22 @@ def passos(ate, fino, fino_ate, cresce):
     return np.array(l)
 
 
-def relevo_malha(centro, fino=.0006, fino_ate=(.16, .12), ate=60., cresce=1.035, t=0.):
-    """uma malha só, sem emenda: fina em volta do centro, cada vez mais larga até o horizonte"""
-    lx, ly = (passos(ate, fino, f, cresce) for f in fino_ate)
-    xs, ys = centro[0] + np.concatenate([-lx[:0:-1], lx]), centro[1] + np.concatenate([-ly[:0:-1], ly])
-    X, Y = np.meshgrid(xs, ys); perto = 1 - graos.suave(np.hypot(X - centro[0], Y - centro[1]), 1.5, 4.)
-    Z = chao.altura(X, Y, t) + graos.pele(X, Y) * perto
-    i = np.arange(X.size).reshape(X.shape)
-    F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
-    return np.stack([X, Y, Z], -1).reshape(-1, 3), F
+def _faces(n, m): i = np.arange(n * m).reshape(n, m); return np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
+
+
+PERTO = .80                      # meio lado do quadrado de malha fina; dali em diante vale o leque
+
+
+def relevo_malha(olho, fino, fino_ate):
+    """(pontos, faces): grade fina em volta de onde a câmera olha e, além dela, um leque que parte da câmera, com casa do tamanho de poucos pixels até 60 m"""
+    c = olho.alvo; lx, ly = (passos(PERTO, fino, f, 1.035) for f in fino_ate); xs, ys = c[0] + np.concatenate([-lx[:0:-1], lx]), c[1] + np.concatenate([-ly[:0:-1], ly]); X, Y = np.meshgrid(xs, ys); Z = chao.altura(X, Y, 0., parada=True) + graos.pele(X, Y); V = np.stack([X, Y, Z], -1).reshape(-1, 3); F = _faces(len(ys), len(xs))
+    A = []
+    for pos, R, tx, ty, *_ in olho.poses:
+        for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): d = R @ np.array([a * tx, b * ty, -1.]); A.append(math.atan2(d[1], d[0]) - math.pi / 2)
+    A = (np.array(A) + math.pi) % (2 * math.pi) - math.pi; a0, a1 = A.min() - .06, A.max() + .06; dentro = np.linspace(a0, a1, int((a1 - a0) / math.radians(.085))); az = math.pi / 2 + np.concatenate([dentro, np.linspace(a1, a0 + 2 * math.pi, 90)[1:]]); r = [.35]
+    while r[-1] < 60.: r.append(r[-1] * 1.0068)
+    Q, Az = np.meshgrid(np.array(r), az, indexing='ij'); X, Y = olho.pos[0] + Q * np.cos(Az), olho.pos[1] + Q * np.sin(Az); sob = (np.abs(X - c[0]) < PERTO - .03) & (np.abs(Y - c[1]) < PERTO - .03); Z = chao.altura(X, Y, 0., parada=True) - .0010 * sob; G = _faces(*X.shape); G = G[~sob.ravel()[G].all(1)]
+    F = np.concatenate([F, G + len(V)]); V = np.concatenate([V, np.stack([X, Y, Z], -1).reshape(-1, 3)]); usa = np.zeros(len(V), bool); usa[F] = True; n = np.cumsum(usa) - 1; return V[usa], n[F]
 
 
 def arvore_instancias(colecao, anda=False):
@@ -137,7 +148,10 @@ class Olho:
         return viu, mpp
 
 
-def graos_da_foto(olho, t=0., px=(1.1, 2.0), ladrilho=.04, longe=1.6, camadas=('grosso', 'fino', 'graudo'), fora_de=None):
+GRAO_PX = (.8, 2.3)              # o grão de verdade entra aos poucos entre estes tamanhos na tela, em pixels
+
+
+def graos_da_foto(olho, t=0., px=GRAO_PX, ladrilho=.04, longe=1.6, camadas=('grosso', 'fino', 'graudo'), fora_de=None):
     """sorteia só onde a câmera vê e só enquanto o grão tem tamanho na tela; some aos poucos entre px[0] e px[1] pixels"""
     k = np.arange(math.floor((olho.pos[0] - longe) / ladrilho), math.ceil((olho.pos[0] + longe) / ladrilho)); l = np.arange(math.floor((olho.pos[1] - longe) / ladrilho), math.ceil((olho.pos[1] + longe) / ladrilho))
     K, L = (v.ravel() for v in np.meshgrid(k, l)); cx, cy = (K + .5) * ladrilho, (L + .5) * ladrilho; ok, mpp = olho.ve(cx, cy, chao.altura(cx, cy, t), .75 * ladrilho + .01); partes = []
@@ -160,13 +174,21 @@ class Areia:
     def __init__(self, cena, detalhe='media', t=0., quadros=None, coisas=True, provisao=True):
         import vivo
         t0 = time.time(); self.olho = Olho(cena, quadros); self.detalhe = detalhe; self.reacao = vivo.reacao(); self.passos = chao.passos(); alvo = self.olho.alvo
-        V, F = relevo_malha((alvo[0], alvo[1]), *MALHA[detalhe], t=0.); self.XY = V[:, :2].astype(float); self.Z0 = V[:, 2].copy(); me = malha('chao', V - np.array([0, 0, .00012]), F, [tinta_areia()]); atributo(me, 'claro', graos.claro(V[:, 0], V[:, 1])); atributo(me, 'umido', chao.umido(V[:, 0], V[:, 1], 0.)); self.chao = objeto('chao', me)
+        V, F = relevo_malha(self.olho, *MALHA[detalhe]); tinta = tinta_areia()
         caixa = self.reacao.caixa if self.reacao else None
         self.na_caixa = (lambda x, y, f=.0012: (x > caixa[0] + f) & (x < caixa[3] - f) & (y > caixa[1] + f) & (y < caixa[4] - f)) if caixa is not None else (lambda x, y, f=0: np.zeros(np.shape(x), bool))
+        x, y = V[:, :2].T; viva = self.na_caixa(x, y, 0) | vivo.perto_de_pisada(V, self.passos); Fv = viva[F].all(1); _, mpp = self.olho.ve(*V.T, folga=.05); perto = graos.suave(graos.CAMADAS['grosso'][1] / mpp, *GRAO_PX)
+
+        def monta_malha(nome, F):
+            usa = np.zeros(len(V), bool); usa[F] = True; n = np.cumsum(usa) - 1; P = V[usa].astype(float); me = malha(nome, P - np.array([0, 0, .00012]), n[F], [tinta]); atributo(me, 'claro', graos.claro(P[:, 0], P[:, 1])); atributo(me, 'umido', chao.umido(P[:, 0], P[:, 1], 0.)); atributo(me, 'perto', perto[usa]); return objeto(nome, me), P
+        self.chao, _ = monta_malha('chao', F[~Fv]); self.viva_malha = None
+        if Fv.any():
+            self.viva_malha, P = monta_malha('chao_vivo', F[Fv]); self.XY = P[:, :2]; x, y = self.XY.T; self.Z0 = P[:, 2] - .00012
+            if self.reacao: c = self.reacao.caixa; self.Z0 += (self.reacao.assento(x, y) - .0017) * self.na_caixa(x, y, 0) * graos.suave(np.min([x - c[0], c[3] - x, y - c[1], c[4] - y], 0), 0, .004)
         print('CHAO', len(V), 'pontos', len(F) * 2, 'triangulos', round(time.time() - t0, 1), 's', flush=True)
         self.col = colecao_graos(*NIVEL[detalhe]); parada, viva = arvore_instancias(self.col), arvore_instancias(self.col, True); self.viva = viva
         g = graos_da_foto(self.olho, 0., fora_de=self.na_caixa); mexe = vivo.perto_de_pisada(g['pos'], self.passos); self.pisados = {k: v[mexe] for k, v in g.items()}; self.total = len(mexe)
-        planta('graos_parados', {k: v[~mexe] for k, v in g.items()}, parada); self.malha_viva = np.flatnonzero(self.na_caixa(self.XY[:, 0], self.XY[:, 1], 0) | vivo.perto_de_pisada(self.XY, self.passos)); self.provisao = None
+        planta('graos_parados', {k: v[~mexe] for k, v in g.items()}, parada); self.provisao = None
         if coisas or provisao:
             import coisas as co
             if coisas:
@@ -177,11 +199,7 @@ class Areia:
 
     def atualiza(self, cena, t):
         import vivo
-        i = self.malha_viva
-        if len(i):
-            x, y = self.XY[i].T; z = chao.altura(x, y, t) + graos.pele(x, y) - .00012; dentro = self.na_caixa(x, y, 0)
-            if self.reacao: z += (self.reacao.assento(x, y) - .0017) * dentro * graos.suave(np.min([x - self.reacao.caixa[0], self.reacao.caixa[3] - x, y - self.reacao.caixa[1], self.reacao.caixa[4] - y], 0), 0, .004)
-            co = np.empty(len(self.XY) * 3, np.float32); self.chao.data.vertices.foreach_get('co', co); co[i * 3 + 2] = z; self.chao.data.vertices.foreach_set('co', co); self.chao.data.update()
+        if self.viva_malha: me = self.viva_malha.data; me.vertices.foreach_set('co', np.column_stack([self.XY, self.Z0 + chao.mexida(*self.XY.T, t)]).astype(np.float32).ravel()); me.update()
         P = []
         if len(self.pisados['tom']): P.append(vivo.pisa(self.pisados, self.passos, t))
         pingo = vivo.pingos(self.passos, t)

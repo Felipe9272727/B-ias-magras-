@@ -10,11 +10,12 @@ S = os.environ['SAIDA']; MEDIDO = {}
 palco.LENTES['cor'] = ((.300, .050, .0), .16, 0, 22, 60, 64)
 for umido in (0, 1):
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; chao.usa('A'); guarda = chao.umido; chao.umido = lambda x, y, t=0.: np.full(np.broadcast(x, y).shape, float(umido))
-    palco.ajusta(cena, 640, 360, 96); palco.camera(cena, 'cor'); palco.luz(cena, float(A.get('lado', 60))); areia.monta(cena, 'media', coisas=False, provisao=False); chao.umido = guarda
+    palco.ajusta(cena, 640, 360, 96); palco.camera(cena, 'cor'); palco.luz(cena, float(A.get('lado', 70))); areia.monta(cena, 'media', coisas=False, provisao=False); chao.umido = guarda
     cena.render.image_settings.file_format = 'OPEN_EXR'; cena.render.image_settings.color_depth = '32'
     for nome in ('graos', 'malha'):
         for o in bpy.data.objects:
             if o.name.startswith('graos_'): o.hide_render = nome == 'malha'
+        if nome == 'malha': me = bpy.data.objects['chao'].data; areia.atributo(me, 'perto', np.zeros(len(me.vertices))); me.update()
         arq = f'{S}/cor_{nome}_{umido}.exr'; cena.render.filepath = arq; bpy.ops.render.render(write_still=True); im = bpy.data.images.load(arq); p = np.empty(640 * 360 * 4, np.float32); im.pixels.foreach_get(p); p = p.reshape(360, 640, 4)[40:320, 40:600, :3]
         MEDIDO[nome, umido] = p.mean((0, 1)); l = p @ np.array([.2126, .7152, .0722]); print('COR', nome, 'umido', umido, 'media', np.round(p.mean((0, 1)), 4), 'vermelho/azul', round(float(p[..., 0].mean() / p[..., 2].mean()), 3), 'contraste', round(float(l.std() / l.mean()), 3), flush=True)
         os.remove(arq)

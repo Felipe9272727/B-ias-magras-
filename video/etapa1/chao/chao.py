@@ -335,10 +335,27 @@ def usa(nome):
     _qual = nome
 
 
+_dobra = None
+
+
+def usa_dobra(f):
+    """f(x, y) somada à altura além de 1,2 m do buraco: a forma da praia (costa.dobra, do bloco PRAIA). Areia, pedra e tufo acompanham"""
+    global _dobra
+    _dobra = f
+
+
+def mexida(x, y, t):
+    """quanto pisadas e areia simulada já mudaram a altura no instante t"""
+    u, v = np.ravel(x).astype(float), np.ravel(y).astype(float); return (_pisado(u, v, t) + (_reagiu(u, v, t) if _qual == 'A' else 0)).reshape(np.shape(x))
+
+
 def altura(x, y, t=0.0, parada=False):
     """altura da areia no instante t; `parada=True` dá só o chão antes de alguém mexer"""
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
     u, v = x.ravel(), y.ravel(); z = CHAOS[_qual](u, v)
+    if _dobra:
+        m = np.flatnonzero(np.hypot(u, v) > 1.2)
+        if len(m): z[m] += _dobra(u[m], v[m])
     if not parada: z = z + _pisado(u, v, t) + (_reagiu(u, v, t) if _qual == 'A' else 0)
     return z.reshape(x.shape)
 

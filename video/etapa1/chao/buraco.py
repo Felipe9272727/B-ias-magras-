@@ -4,7 +4,7 @@ Com o arquivo do andar, as oito patas de verdade também mexem a areia, desde qu
 import hashlib, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import chao, rola, puxa
+import chao, graos, rola, puxa
 from chao import suave
 exec(os.environ.get('TROCA', ''))          # para ensaiar outras medidas: TROCA="chao.BOCA = .030; puxa.PUXA[1]['z'] = -.005"
 
@@ -28,7 +28,7 @@ def fundo(x, y):
     cava = .0045 + .0035 * suave(.078 - r, 0, .02) * suave(r, .020, .034); return sem_monte - cava * suave(borda, 0, BORDA) - .0012
 
 
-t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
+t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; R = R * np.exp(.13 * graos.mancha(P[:, 0], P[:, 1])); print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
 prog = rola.compila(); op = dict(prog=prog, **eval('dict(%s)' % os.environ.get('MUDA', '')))
 _, P = rola.roda(P, R, np.ones(len(P), 'u1'), fundo, CAIXA, ASSENTA, QPS, None, manso=220, **op); print('ASSENTOU', round(time.time() - t, 1), 's', flush=True)
 umido0 = np.maximum(chao.umido(P[:, 0], P[:, 1]), .55 * suave(topo(P[:, 0], P[:, 1]) - P[:, 2], .0012, .0036))

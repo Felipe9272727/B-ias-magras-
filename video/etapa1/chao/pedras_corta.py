@@ -39,7 +39,6 @@ for im in {n.image for m in L.data.materials for n in m.node_tree.nodes if n.typ
 guarda = []
 for k, (semente, cortes, estica) in enumerate(((1, 2, (1, .92, .80)), (2, 3, (1, .80, .72)), (5, 4, (.90, 1, .66)), (9, 3, (1, .86, .58)))):
     o = L.copy(); o.data = L.data.copy(); cena.objects.link(o); g = np.random.default_rng(semente + 50); Q, _ = np.linalg.qr(g.normal(size=(3, 3))); Q *= np.sign(np.linalg.det(Q)); V = quebra(V0 @ Q.T, semente, cortes) * estica; V = V * (1 + .05 * onda(V, semente + 90, 2, 5)[:, None]); E = np.ptp(V, 0).max(); V = V / E; V[:, :2] -= (V[:, :2].max(0) + V[:, :2].min(0)) / 2; V[:, 2] -= V[:, 2].min(); poe(o, V); o.name = o.data.name = f'lava_{k}'; o.matrix_world = o.matrix_world.Identity(4); reduz(o, 42000); guarda.append(o)
-    p = o.copy(); p.data = o.data.copy(); cena.objects.link(p); p.name = p.data.name = f'lavinha_{k}'; reduz(p, 2200); guarda.append(p)
 for n, o in OB.items():
     if n == 'lava': continue
     V = verts(o) @ np.array(o.matrix_world.to_3x3()).T; V[:, :2] -= (V[:, :2].max(0) + V[:, :2].min(0)) / 2; V[:, 2] -= V[:, 2].min(); poe(o, V); o.parent = None; o.matrix_world = o.matrix_world.Identity(4); reduz(o, 60000 if 'kelp' in n else 20000); guarda.append(o)
