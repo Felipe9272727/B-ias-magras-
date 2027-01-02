@@ -151,18 +151,18 @@ if oque == 'dedo':   # o dedo da pinca E abre e fecha em 12 quadros, na camera d
         for o in obj.values(): o.pass_index = 0
         V0.append(avesso('dedo quadro %d' % k)); im.save(SA + '/dedo_%02d.jpg' % k, quality=88); ims.append(escreve(im, 'quadro %d  %.0f graus' % (k + 1, an['pinca_E_dedo'][0])))
     folha(ims, 3, 'dedo', 2000, 90); print('DEDO avesso por quadro', V0)
-if oque == 'planos':   # os planos P2 e P4 da LUZ, com o movimento do ANDAR, recortados em volta do bicho (chao cinza liso no P2; sem chao no P4, que tem cova)
+if oque.startswith('planos'):   # planos=<mov.npz>@P4@15.4@17.5 escolhe movimento, plano e segundos; os planos P2 e P4 da LUZ, com o movimento do ANDAR, recortados em volta do bicho (chao cinza liso no P2; sem chao no P4, que tem cova)
     sys.path.append(os.environ['LUZ_PY']); import contas, cameras_a, mathutils, bpy_extras
-    d = dict(np.load(PH + '/cenaA.npz', allow_pickle=False)); d['pecas'] = [str(x) for x in d['pecas']]; d['qps'] = float(d['qps']); corpo_ = contas.caminho(d); poe({}); ims = []
+    mv = oque.split('=')[1].split('@') if '=' in oque else None; d = dict(np.load(PH + '/' + (mv[0] if mv else 'cenaA.npz'), allow_pickle=False)); d['pecas'] = [str(x) for x in d['pecas']]; d['qps'] = float(d['qps']); corpo_ = contas.caminho(d); poe({}); ims = []
     for nome, a, b in cameras_a.PLANOS:
-        if nome not in ('P2', 'P4'): continue
-        for u in (.12, .5, .88):
+        if nome not in ((mv[1],) if mv else ('P2', 'P4')): continue
+        for u in ([(float(x) - a) / (b - a) for x in mv[2:]] if mv else (.12, .5, .88)):
             t = a + (b - a) * u; W = d['mundo'][min(int(round(t * d['qps'])), len(d['mundo']) - 1)]; cs = cameras_a.camera(nome, t, corpo_); camera_foto((0, 0, 0), 0, 0, 1, cs['mm'], (1920, 1080)); cam = c.camera; cam.data.sensor_width = contas.SENSOR; p_, q_ = mathutils.Vector(cs['pos']), mathutils.Vector(cs['alvo']); cam.location = p_; cam.rotation_quaternion = (q_ - p_).to_track_quat('-Z', 'Y'); chao(nome == 'P2')
             for k_, n in enumerate(d['pecas']):
                 if n in obj: obj[n].rotation_mode = 'QUATERNION'; M_ = mathutils.Matrix(W[k_].tolist()); obj[n].location = M_.translation; obj[n].rotation_quaternion = M_.to_quaternion()
             for n in obj:
                 if n not in d['pecas']: bpy.context.view_layer.update(); obj[n].matrix_world = obj[pc[n]['pai'] if n in pc else n[6:]].matrix_world.copy() if n.startswith('dobra_') else obj[n].matrix_world; print('SEM MOVIMENTO', n) if u < .2 else None
-            bpy.context.view_layer.update(); xy = np.array([(v.x * 1920, (1 - v.y) * 1080) for o in obj.values() for v in (bpy_extras.object_utils.world_to_camera_view(c, cam, o.matrix_world @ mathutils.Vector(k)) for k in o.bound_box)]); x0, y0 = np.maximum(xy.min(0) - 20, 0); x1, y1 = np.minimum(xy.max(0) + 20, (1920, 1080)); im = Image.open(fotografa('x', 40)).convert('RGB').crop((int(x0), int(y0), int(x1), int(y1))); im.save(SA + '/%s_%02d.jpg' % (nome, int(u * 100)), quality=91); print('PLANO', nome, round(t, 2), im.size)
+            bpy.context.view_layer.update(); xy = np.array([(v.x * 1920, (1 - v.y) * 1080) for o in obj.values() for v in (bpy_extras.object_utils.world_to_camera_view(c, cam, o.matrix_world @ mathutils.Vector(k)) for k in o.bound_box)]); x0, y0 = np.maximum(xy.min(0) - 20, 0); x1, y1 = np.minimum(xy.max(0) + 20, (1920, 1080)); im = Image.open(fotografa('x', 40)).convert('RGB').crop((int(x0), int(y0), int(x1), int(y1))); im.save(SA + '/%s_%s.jpg' % (nome, ('%.2f' % t) if mv else '%02d' % int(u * 100)), quality=91); print('PLANO', nome, round(t, 2), im.size)
 if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
     import pose
     M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]
