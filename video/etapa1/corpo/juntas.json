@@ -1,0 +1,19 @@
+{
+ "o_que_e": "onde procurar cada junta. ponta = ponto da malha corpo_base_v0. janela = mm andados desde a junta anterior (a primeira, desde a ponta). sementes = tiros na malha no referencial simetrico do arquivo: [de onde olha, a, b]",
+ "pata_D1": {"ponta": 16632,  "janela": {"dactilo": [20, 28], "propodo": [16, 29], "carpo": [6, 20], "mero": [37.5, 45.5], "coxa": [2.0, 7.5]}},
+ "pata_E1": {"ponta": 275894, "janela": {"dactilo": [20, 28], "propodo": [16, 29], "carpo": [6, 20], "mero": [37.5, 45.5], "coxa": [2.0, 7.5]}},
+ "pata_D2": {"ponta": 303343, "janela": {"dactilo": [22, 31], "propodo": [18, 31], "carpo": [7, 22], "mero": [40.5, 48.5], "coxa": [2.0, 7.5]}},
+ "pata_E2": {"ponta": 270865, "janela": {"dactilo": [21, 29], "propodo": [18, 31], "carpo": [7, 22], "mero": [41.0, 49.5], "coxa": [2.0, 7.5]}},
+ "pata_D3": {"ponta": 315315, "janela": {"dactilo": [20, 28], "propodo": [17, 30], "carpo": [6, 21], "mero": [38.0, 46.5], "coxa": [2.0, 7.5]}},
+ "pata_E3": {"ponta": 308377, "janela": {"dactilo": [19, 27], "propodo": [17, 30], "carpo": [6, 21], "mero": [38.0, 46.5], "coxa": [2.0, 7.5]}},
+ "pata_D4": {"ponta": 3375,   "janela": {"dactilo": [14, 22], "propodo": [11, 23], "carpo": [5, 18], "mero": [30.0, 38.0], "coxa": [2.0, 7.0]}},
+ "pata_E4": {"ponta": 143638, "janela": {"dactilo": [15, 23], "propodo": [11, 23], "carpo": [5, 18], "mero": [31.0, 39.5], "coxa": [2.0, 7.0]}},
+ "pinca_E": {"ponta": 153410, "fixo": 112136,
+   "mero": [["tras", 1.76, 0.58], ["tras", 1.70, 0.85], ["tras", 1.85, 0.40], ["frente", 1.74, 0.50], ["frente", 1.66, 0.72]],
+   "carpo": [["frente", 2.20, 1.10], ["frente", 1.95, 1.20], ["frente", 2.45, 1.05]],
+   "palma": [["frente", 2.20, 0.40], ["frente", 2.50, 0.60], ["frente", 2.60, 0.10]]},
+ "pinca_D": {"ponta": 166205, "fixo": 196182,
+   "mero": [["tras", -1.76, 0.58], ["tras", -1.70, 0.80], ["tras", -1.85, 0.40], ["frente", -1.74, 0.50]],
+   "carpo": [["frente", -2.20, 1.10], ["frente", -1.95, 1.20], ["frente", -2.45, 1.05]],
+   "palma": [["frente", -2.20, 0.40], ["frente", -2.50, 0.60], ["frente", -2.60, 0.10]]}
+}
