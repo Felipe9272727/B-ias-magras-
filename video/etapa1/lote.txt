@@ -1,6 +1,3 @@
 # nome script argumentos
-lin3 chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af
-sa chao/buraco_teste.sh 17.6 .75 sa "" "chao.MONTES=tuple((*m[:4],m[4]*1.15,m[5]*1.15) for m in chao.MONTES);puxa.SULCO=.35;puxa.ALISA=[dict(p,z=-.0010) for p in puxa.ALISA]"
-sb chao/buraco_teste.sh 17.6 .75 sb "" "chao.MONTES=tuple((*m[:4],m[4]*1.25,m[5]*1.25) for m in chao.MONTES);puxa.SULCO=.35;puxa.ALISA=[dict(p,z=-.0010) for p in puxa.ALISA]"
-sc chao/buraco_teste.sh 17.6 .75 sc "" "chao.MONTES=tuple((*m[:4],m[4]*1.25,m[5]*1.25) for m in chao.MONTES);puxa.SULCO=.35;puxa.ALISA=[dict(p,z=-.0010) for p in puxa.ALISA];puxa.ROLA=(8.,-5.)"
-sd chao/buraco_teste.sh 17.6 .75 sd "" "chao.MONTES=tuple((*m[:4],m[4]*1.2,m[5]*1.2) for m in chao.MONTES);puxa.SULCO=.35;puxa.ALISA=[dict(p,z=-.0010) for p in puxa.ALISA];puxa.FUNDO_NA_ENTRADA=.8;puxa.ROLA=(8.,-5.)"
+mfim chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af "lados=300,1800 alto=330"
+mmeio chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af "quadro=770 lados=200,1720 alto=700"
