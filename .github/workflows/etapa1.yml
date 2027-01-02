@@ -4,7 +4,7 @@ on:
     branches: ["etapa1-*"]
 # video/etapa1/lote.txt: <nome> <script.py ou .sh, relativo a video/etapa1> <argumentos...>   uma linha = uma maquina; saida em $SAIDA vira o artefato <nome>
 permissions: {contents: read, actions: read}
-concurrency: {group: rapido-pixels, cancel-in-progress: false}
+concurrency: {group: rapido-pixels-2, cancel-in-progress: false}      # duas pistas: esta com 2 maquinas, a outra (rapido-pixels) com 1; nunca passam de 3 somadas
 jobs:
   divide:
     runs-on: ubuntu-24.04
@@ -26,12 +26,13 @@ jobs:
     timeout-minutes: 200
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/etapa1/"}
-      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 ffmpeg xvfb fonts-dejavu-core python3-pil python3-numpy python3-venv > /dev/null
+      - run: |
+          for i in 1 2 3 4; do sudo timeout -k 5 75 apt-get -o Acquire::http::Timeout=10 -o Acquire::Retries=1 update -qq; sudo dpkg --configure -a; sudo timeout -k 5 200 apt-get -o Acquire::http::Timeout=10 install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 ffmpeg xvfb fonts-dejavu-core python3-pil python3-numpy python3-venv > /dev/null && break; done; command -v ffmpeg
       - id: b
         uses: actions/cache@v4
         with: {path: ~/blender, key: blender-4.2.3}
