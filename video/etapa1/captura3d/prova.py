@@ -38,6 +38,7 @@ solta = pat & np.array(['anca' not in n for n in B.NOMES])
 print('ERRO EM 3D, % da largura do casco (meio do erro; 90% dos pontos abaixo de)')
 for nome, E in (('visto do corpo', e_corpo), ('no mundo', e_mundo)):
     print('  %-15s casco %s | patas à vista %s | patas escondidas %s | pinças %s' % (nome, f(E[:, :5]), f(E[:, solta][ve[:, solta]]), f(E[:, solta][~ve[:, solta]]), f(E[:, pin])))
+print('  cada pata à vista, no mundo: ' + ' | '.join('%s %s' % (p, f(e_mundo[:, 10 + 5 * l:14 + 5 * l][ve[:, 10 + 5 * l:14 + 5 * l]])) for l, p in enumerate(B.PATAS)))
 for k, n in enumerate(B.JUNTAS):
     print('  junta %-10s %s' % (n, f(e_corpo[:, 9 + k:49:5])))
 im = 100 * np.linalg.norm(a['uv'] - v['uv'], axis=-1) / float(a['L_px'])

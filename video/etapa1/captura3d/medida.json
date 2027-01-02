@@ -1,5 +1,5 @@
 {
- "nota": "Tamanho de cada osso em larguras de casco (entre os cantos da frente). Ponto de partida, nao medida de artigo: nao achei tabela publicada. Mero, carpo e propodo batem com o maior comprimento aparente nas marcas a mao do trecho lado1; dactilo e pata 4 apareceram encurtados e ficam no palpite. Por isso a folga de 12%. Forma do casco: a do caranguejo escaneado.",
+ "nota": "Tamanho de cada osso em larguras de casco (entre os cantos da frente). Ponto de partida, nao medida de artigo: nao achei tabela publicada. Mero, carpo e propodo batem com o maior comprimento aparente nas marcas a mao do trecho lado1; dactilo e pata 4 apareceram encurtados e ficam no palpite. Por isso a folga de 12%. Forma do casco: a largura de tras (0,81 da frente) sai dos quatro cantos do quadro 9,80 s; o comprimento e partida.",
  "ossos": [
   [
    0.66,
@@ -28,13 +28,13 @@
  ],
  "folga_ossos": 0.12,
  "forma": [
-  0.33,
-  0.32,
+  0.34,
+  0.4,
   -0.42,
   -0.1
  ],
  "folga_forma": [
-  0.02,
+  0.03,
   0.03,
   0.04,
   0.08

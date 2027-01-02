@@ -213,16 +213,16 @@ class Junto:
         sv[12:68] = np.tile(r_(np.array([9., 5, 12, 15, 7, 10, 2.5])), 8)
         sv[68:84], sv[84:] = np.tile(r_(np.array([6., 6, 7, 7, 8, 8, 8, 6])), 2), r_(4)
         s.sv = sv * k25
+        # o casco não muda de altura nem de inclinação depressa: quanto cada uma pode andar por quadro
+        s.sp = np.array([.015, r_(1.2), r_(1.2)]) * 25. / D['fps']
         # pose de descanso, puxão fraco (vale pelo trecho, não por quadro)
         s.q0, s.sq = B.q_neutro(1)[0], np.full(NV, 1e3)
         s.sq[3:6], s.sq[8:11] = 1.5, [.2, r_(12), r_(15)]
         s.sq[12:68], s.sq[68:84], s.sq[84:] = np.tile(FOLGA * 1.2, 8), np.tile([.8] * 7 + [.3], 2), r_(25)
-        # altura e inclinação do casco ficam perto do meio do trecho; pata que sumiu da imagem volta para perto do descanso em vez de inventar
-        s.q0[8], s.q0[9], s.q0[10] = np.clip(np.median(s.q[:, 8]), .38, .70), 0, np.clip(np.median(s.q[:, 10]), r_(2), r_(32))
-        s.sq[8:11] = [.05, r_(9), r_(9)]
+        # altura e inclinação do casco: palpite fraco, valendo uma vez pelo trecho; o que segura é mudar devagar (sp). Pata que sumiu da imagem volta para perto do descanso em vez de inventar
+        s.q0[8], s.q0[9], s.q0[10] = .55, 0, r_(18)
+        s.sq[8:11] = [.12, r_(8), r_(12)]
         s.kq = np.full((s.N, NV), min(1., 12. / s.N))
-        s.kq[:, 8] = 1.
-        s.kq[:, 9:11] = .5
         # pata que não aparece: a ponta fica perto do chão (confiança baixa do mesmo jeito)
         s.some = np.stack([np.clip(1 - D['w'][:, 11 + 5 * l:14 + 5 * l].sum(1) / .9, 0, 1) for l in range(8)], 1) * (s.pis < 0)
         for l in range(8):
@@ -269,7 +269,7 @@ class Junto:
         T = dict(imagem=gm((a ** 2).sum(-1), f['corte']).sum(), areia=gm((b ** 2).sum(-1), 5.).sum(), pisada=gm((pe ** 2).sum(-1), f['corte_pe']).sum(), fundo=(fu ** 2).sum(), some=(so ** 2).sum(),
                  tranco=9 * np.log1p(ac ** 2 / 9).sum(), descanso=(s.kq * ((q - s.q0) / s.sq) ** 2).sum(),
                  limite=((np.maximum(0, q - s.hi) + np.maximum(0, s.lo - q)) ** 2).sum() / r_(2) ** 2, forma=(((g - s.g0) / s.sg) ** 2).sum(),
-                 igual=((g[24:40] - g[40:56]) ** 2).sum() / f['igual'] ** 2, plano=(P[:, 2] ** 2).sum() / .015 ** 2, comeco=((q[0, :6] / 1e-3) ** 2).sum())
+                 igual=((g[24:40] - g[40:56]) ** 2).sum() / f['igual'] ** 2, plano=(P[:, 2] ** 2).sum() / .015 ** 2, passo=((np.diff(q[:, 8:11], axis=0) / s.sp) ** 2).sum(), comeco=((q[0, :6] / 1e-3) ** 2).sum())
         return T if partes else sum(T.values())
 
     def derivadas(s, q, g):
@@ -401,6 +401,12 @@ class Junto:
         o1[:-2] -= 2 * w
         o1[1:-1] -= 2 * w
         o2[:-2] += w
+        dv = np.diff(q[:, 8:11], axis=0) / s.sp ** 2
+        gf[1:, 8:11] += dv
+        gf[:-1, 8:11] -= dv
+        dg[1:, 8:11] += 1 / s.sp ** 2
+        dg[:-1, 8:11] += 1 / s.sp ** 2
+        o1[:-1, 8:11] -= 1 / s.sp ** 2
         dg += s.kq / s.sq ** 2
         gf += s.kq * (q - s.q0) / s.sq ** 2
         v = np.maximum(0, q - s.hi) - np.maximum(0, s.lo - q)

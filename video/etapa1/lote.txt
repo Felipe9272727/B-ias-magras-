@@ -1,2 +1,4 @@
 # nome script argumentos
-tres captura3d/conjunto.sh lado1:32,44 freada1:28,40,52 lado2:28,40,52
+tres_sem captura3d/conjunto.sh lado1:32,44 freada1:28,40,52 lado2:28,40,52
+tres_com captura3d/conjunto.sh fotos lado1:32,44 freada1:28,40,52 lado2:28,40,52
+imita captura3d/imita.sh
