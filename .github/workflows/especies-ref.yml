@@ -1,0 +1,46 @@
+name: Especies referencia
+on:
+  push:
+    branches: ["especies-ref*"]
+# baixa cada video real (ref_videos.txt: <nome> <url>) e devolve folhas pequenas: panorama com o tempo, e tiras de quadros seguidos onde ha mais movimento
+jobs:
+  corta:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/especies3d/*.txt"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-numpy python3-pil > /dev/null
+      - run: |
+          mkdir -p v saida; while read n u; do [ -z "$n" ] && continue; curl -fsSL --retry 3 -A "Mozilla/5.0" -o v/$n "$u" || echo "FALHOU $n"; sleep 2; done < video/especies3d/ref_videos.txt; ls -la v
+          cat > corta.py <<'P'
+          import subprocess, json, glob, os
+          import numpy as np
+          from PIL import Image, ImageDraw, ImageFont
+          F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 15)
+          def folha(quadros, cols, arq):
+              w, h = quadros[0][1].size; n = len(quadros); L = -(-n // cols); S = Image.new('RGB', (w * cols, h * L))
+              for k, (t, im) in enumerate(quadros): im = im.copy(); d = ImageDraw.Draw(im); d.rectangle((0, 0, 92, 19), fill=(0, 0, 0)); d.text((4, 1), t, font=F, fill=(255, 230, 60)); S.paste(im, (w * (k % cols), h * (k // cols)))
+              S.save(arq, quality=80)
+          for p in sorted(glob.glob('v/*')):
+              n = os.path.basename(p); j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', p], capture_output=True, text=True).stdout or '{}'); s = next((x for x in j.get('streams', []) if x['codec_type'] == 'video'), None)
+              if not s: print('SEM VIDEO', n); continue
+              a, b = s['avg_frame_rate'].split('/'); fps = float(a) / max(1, float(b)); fps = fps if 5 < fps < 121 else 30; W = 360; H = int(round(W * s['height'] / s['width'] / 2)) * 2
+              if s['height'] > s['width']: W = 220; H = int(round(W * s['height'] / s['width'] / 2)) * 2
+              r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vf', f'fps={fps},scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout; N = len(r) // (W * H * 3)
+              if N < 10: print('CURTO', n, N); continue
+              X = np.frombuffer(r, np.uint8)[:N * W * H * 3].reshape(N, H, W, 3); im = lambda i: (f'{i / fps:.2f}s', Image.fromarray(X[i])); print(n, s['width'], s['height'], round(fps, 2), 'qps', N, 'quadros', round(N / fps, 1), 's')
+              folha([im(int(i)) for i in np.linspace(0, N - 1, min(30, N))], 6, f'saida/{n}_0panorama.jpg')
+              g = X[..., 1].astype(np.int16); d = np.array([0] + [np.abs(g[i] - g[i - 1]).mean() for i in range(1, N)]); corte = d > max(12, np.median(d) * 8); jan = int(fps * 1.2); m = np.convolve(np.where(corte, 0, d), np.ones(jan) / jan, 'valid') if N > jan else np.array([1.]); usados = []
+              for _ in range(4):
+                  c = m.copy(); [c.__setitem__(slice(max(0, u - 2 * jan), u + 2 * jan), -1) for u in usados]; k = int(c.argmax())
+                  if c[k] <= 0: break
+                  usados.append(k)
+              passo = max(1, round(fps / 20))
+              for z, k in enumerate(sorted(usados)): folha([im(min(N - 1, k + i * passo)) for i in range(24)], 6, f'saida/{n}_{z + 1}tira_{k / fps:.1f}s.jpg')
+              calmo = m.argmin() if len(m) > 1 else 0; folha([im(min(N - 1, int(calmo) + i * passo)) for i in range(24)], 6, f'saida/{n}_5calmo_{calmo / fps:.1f}s.jpg')
+          P
+          python3 corta.py | tee saida/medidas.txt; ls saida | wc -l
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: ref, path: saida, retention-days: 30}
