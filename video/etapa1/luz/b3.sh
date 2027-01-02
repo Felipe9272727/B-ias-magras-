@@ -1,0 +1,3 @@
+# b3.sh <quadro>: o mesmo quadro do plano (b) em três tamanhos, com o tempo de cada um. Para decidir o que a base precisa ter
+L=$(cd "$(dirname "$0")" && pwd); D=$SAIDA; PH=$PH bash "$L/traz.sh" cenaA 120 > /dev/null || exit 3
+for v in "1280x720 32" "1280x720 16" "960x540 32"; do set -- "$1" $v; export SAIDA=$PH/b3_$2_$3; mkdir -p "$SAIDA"; bash "$L/praia.sh" 1/1 "$1" res=$2 amostras=$3 formato=png > "$SAIDA/log.txt" 2>&1 || { tail -30 "$SAIDA/log.txt"; exit 7; }; for q in "$SAIDA"/q*.png; do cp "$q" "$D/b_$2_$3.png"; done; echo "$2, $3 amostras: $(grep -o 'QUADRO.*' "$SAIDA/log.txt" | tail -1)"; done

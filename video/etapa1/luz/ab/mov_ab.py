@@ -12,7 +12,10 @@ for i, b in enumerate(P.bichos(nome)):
     c = b.get('concha')
     if c:                                                                # a concha anda presa na palma até a hora de soltar; nessa hora ela está exatamente no lugar dela em cima da pedra
         w = W[:, N.index('pinca_E_palma')]; T = np.arange(len(w)) / 30; q = int(round(c['solta'] * 30)) if 'solta' in c else None
-        if q is not None: fim = P.concha_na_pedra(L); X = w @ (np.linalg.inv(w[q]) @ fim); X[q:] = fim
-        else: X = w @ np.array(c['pega'], float)
+        R_, o = w[:, :3, :3], w[:, :3, 3]; ponta = R_ @ (passos.pega(e, 'E') - np.array(e.p['pinca_E_palma']['pivo'], float)) + o; u = ponta - o; u[:, 2] = 0; u /= np.linalg.norm(u, axis=1)[:, None]      # a boca da pinça e para onde ela aponta
+        if q is not None:
+            fim = P.concha_na_pedra(L); X = w @ (np.linalg.inv(w[q]) @ fim); X[q:] = fim; v = ponta[q] - fim[:3, 3]; print('SOLTA: boca da pinça a', np.round(np.array(L.local(*ponta[q, :2])) * 1000 - np.array(L.CONCHA) * 1000, 1), 'mm do meio da concha e', round(float(v[2]) * 1000, 1), 'mm acima do fundo dela; corre até lá', [np.round(np.r_[L.local(*ponta[k, :2]), ponta[k, 2] - L.nivel_pedra()] * 1000).astype(int).tolist() for k in range(0, len(w), 8)], flush=True)
+        else:
+            X = np.tile(np.eye(4), (len(w), 1, 1)); X[:, :3, 0] = np.c_[u[:, 1], -u[:, 0], 0 * u[:, 0]]; X[:, :3, 1] = -u; X[:, :3, 3] = ponta + u * .019 - np.array((0, 0, .0095))
         m['pecas'] = np.append(m['pecas'], 'concha'); m['mundo'] = np.concatenate([m['mundo'], X[:, None].astype(np.float32)], 1); g = np.degrees(np.arccos(np.clip(X[:, 2, 2], -1, 1))); print('CONCHA inclina de', round(float(g[0]), 1), 'a', round(float(g[-1]), 1), 'graus; mais alta', round(float(X[:, 2, 3].max() - L.nivel_pedra()) * 1000), 'mm acima da pedra', flush=True)
     passos.grava(f'{SAI}/ab_{i}.npz', m)

@@ -52,9 +52,14 @@ def monta(cena, op):
     return r
 
 
-FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4))
+FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4), k3_pedra_chegam=dict(em=(-.2, .1), fino=.0022, longe=2.0, pisa=1), k3_pedra_larga=dict(em=(-.25, .15), fino=.0016, longe=1.4, pisa=1), k3_pedra_costas=dict(em=(-.2, .2), fino=.0020, longe=1.8, pisa=1))
+def marcas():
+    """onde cada pata pisa neste plano: a areia seca guarda uma cova rasa, que aparece na hora em que a pata encosta"""
+    import chao; M = []
+    for n in range(len(P.bichos(PLANO))): M += [(x, y, a, b, .0042, ux, uy, 99., 0.) for x, y, a, b, _, ux, uy in chao.pisadas_do_andar(dict(np.load(f"{os.environ['PH']}/ab_{n}.npz", allow_pickle=False)))]
+    print('MARCAS', len(M), flush=True); return M
 def plano(cena, nome, quadros, percurso):
-    cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em']); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4))
+    cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em']); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4), marcas=marcas() if k.get('pisa') else None)
     if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
         if 'toca' not in T: toca(p, cena)
         T['toca'].data.materials.clear(); T['toca'].data.materials.append(p.m_areia); me = p.chao_.data; import praia; v = praia.co(me).copy(); cx, cy = L.mundo(*(L.TOCA - L.M * .12)); q = .46 - np.maximum(np.abs(v[:, 0] - cx), np.abs(v[:, 1] - cy)); v[:, 2] -= .20 * C.sobe(.012, .040, q); me.vertices.foreach_set('co', v.ravel()); me.update()

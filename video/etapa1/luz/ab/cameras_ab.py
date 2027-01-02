@@ -24,4 +24,7 @@ def camera(nome, t, corpo=None):
     if nome == 'k3_toca_doente': return poe(entre((-.19, -1.10, .135), (-.165, -1.07, .133), u), (.612, 1.03, .034), 100, (*(L.TOCA - L.M * .05), .03), 9, t, 3., .0006)
     if nome == 'k3_pedra_de_dentro': p = L.TOCA - L.M * .27; return poe(entre((*p, .012), (*(p + L.M * .018), .014), u), (-.20, 0., .030), 27, (-.20, 0., .05), 9, t, 4., .0008)
     if nome == 'k3_concha_perto': return poe(entre((-.318, -.150, .092), (-.300, -.156, .090), u), (c[0] + .004, c[1], c[2] - .001), 62, (c[0], c[1] - .008, c[2]), 13, t, 5., .0005)
+    if nome == 'k3_pedra_chegam': return poe(entre((-.085, -.43, .086), (-.100, -.41, .084), u), (-.44, .62, .030), 40, (-.48, .82, .035), 8, t, 6.)
+    if nome == 'k3_pedra_larga': return poe(entre((-.385, -.215, .100), (-.372, -.222, .097), u), (-.212, .070, .050), 42, (-.207, .045, .058), 11, t, 7., .0008)
+    if nome == 'k3_pedra_costas': return poe(entre((-.095, -.285, .098), (-.110, -.270, .096), u), (-.300, .30, .035), 40, (c[0], c[1], c[2]), 7, t, 8.)
     raise KeyError(nome)
