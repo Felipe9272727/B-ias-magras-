@@ -282,13 +282,18 @@ def principal():
     if op.get('so_contas') == '1': return
     dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, blocos=blocos(), insumos=insumos(), marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
     json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', 'PLACA ' + placa if placa else 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
-    for f in quadros:
+    S = op.get('sinal', ''); avisa = lambda x: S and open(f'{S}_{x}', 'w').close(); avisa('pronto')       # medida com vários processos: avisa que está montado e só faz o quadro k quando o placa.py cria <sinal>_vai<k>
+    for k, f in enumerate(quadros):
+        while S and not os.path.exists(f'{S}_vai{k}'): time.sleep(.05)
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
         t0 = time.time()                                                                                 # o tempo do quadro conta também a areia andando no processador
         if op.get('perfil') == '1' and tempos: import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, f); pstats.Stats(c).sort_stats('cumulative').print_stats(28)
         else: troca(f)
-        t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t0; tempos.append(s);
+        t1 = time.time(); cena.render.filepath = arq
+        try: bpy.ops.render.render(write_still=True)
+        except RuntimeError: os.path.exists(arq) and os.remove(arq); raise                               # placa sem memória: o quadro estragado não fica no disco, e quem chamou refaz com menos processos
+        s = time.time() - t0; tempos.append(s); avisa(f'fim{k}')
         revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f + 1, do_plano(f), '%.2f s' % s, '(areia %.1f)' % (t1 - t0), 'memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), tons or '')
     if len(tempos) > 1: diz('MEDIDA %s %s amostras %s: %.2f s por quadro (sem contar o primeiro, que levou %.1f); pior %.2f' % (op.get('nome', ''), op['res'], op['amostras'], np.mean(tempos[1:]), tempos[0], max(tempos[1:])))
     for v in [x for x in op.get('variacoes', '').split(',') if x]:

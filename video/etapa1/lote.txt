@@ -1,3 +1,2 @@
-# nome script argumentos      (no máximo 2 máquinas: medida de quantos processos cabem na mesma placa)
-d1 placas/disputa.sh d1 P3:300:10:1 P3:300:10:2 P3:300:10:3 P3:300:10:4
-d2 placas/disputa.sh d2 P1:40:5:1 P2:180:5:1 P4:440:5:1 P2:180:5:1:vestido D2:700:4:1
+# nome script argumentos
+n1 luz/ensaio.sh n1 LIMITE=15 PLANOS=2 TAMANHO="res=480x270 amostras=1" SO="P3:300-305 b:268-270 a:88-89" -- demo
