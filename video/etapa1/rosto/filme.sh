@@ -5,7 +5,8 @@ printf 'rosto %s\npele %s\ncorpo %s\n' $(git rev-parse HEAD) ${PELE:-dbae838d5f2
 bash $L/traz.sh; bash $L/traz_taru.sh; P=${PELE_V:-pele_krav_v9.blend}; for f in corpo_krav_$TCORPO.blend rosto_$ROSTO.blend $P; do [ -f $PH/$f ] || gh release download etapa1-insumos -p $f -D $PH; done; export PELE_PRONTA=$PH/$P
 grep -q "'mira'" $L/render.py || sed -i "s/'apoio', 'recolhe')/'apoio', 'recolhe', 'mira')/" $L/render.py      # o render da LUZ ainda jogava fora a série do olhar baixo
 [ -z "$NIVEL" ] || sed -i "s/^PECA = dict(/PECA = dict(nivel='$NIVEL', /" $L/taru.py
-mkdir -p $PH/fq; $BLENDER -b --python-exit-code 7 -P $L/render.py -- nome=f saida=$PH/fq cena=luz/cena_a.py mov=cenaA.npz corpo=monta quadros=$Q res=1920x1080 amostras=48 "$@" 2>&1 | grep -v '^Fra:\|^$\|^Info' | cut -c1-260; [ ${PIPESTATUS[0]} = 0 ]
+mkdir -p $PH/fq      # um processo por quadro: trocar de plano no mesmo processo quebra no alivia.py da LUZ (grãos de tamanhos diferentes)
+for q in ${Q//,/ }; do $BLENDER -b --python-exit-code 7 -P $L/render.py -- nome=f saida=$PH/fq cena=luz/cena_a.py mov=cenaA.npz corpo=monta quadros=$q res=1920x1080 amostras=48 "$@" 2>&1 | grep -v '^Fra:\|^$\|^Info' | cut -c1-260; [ ${PIPESTATUS[0]} = 0 ] || echo "ERRO no quadro $q"; done
 python3 - $PH/fq $SAIDA <<'P' || (python3 -m pip install -q pillow; for f in $PH/fq/*.png; do cp $f $SAIDA/; done)
 import sys, glob, os; from PIL import Image
 for a in glob.glob(sys.argv[1] + '/*.png'): Image.open(a).convert('RGB').save(f'{sys.argv[2]}/{os.path.basename(a)[:-4]}.jpg', quality=95)
