@@ -71,6 +71,9 @@ for n in pc:
 
 for n in P:
     if n not in pc: continue
+    if n.startswith('pata') and n.endswith('_mero'):   # lingua da raiz do mero que passa para tras da junta: com a pata levantada ela pendurava embaixo do corpo
+        pv = np.array(pc[n]['pivo']); e = jt.uni(np.array(pc[n[:-4] + 'carpo']['pivo']) - pv); l = min((l for l in rc.voltas_da_borda(P[n]['F']) if len(l) > 20), key=lambda l: np.linalg.norm(P[n]['V'][l].mean(0) - BEIRA[n][0])); h = (P[n]['V'][l] - pv) @ e; corte = np.median(h) - 5e-4
+        f_ = (P[n]['V'].astype(float) - pv) @ e - corte; V2, F2, cs, _, lado, _ = rc.parte_triangulos(P[n]['V'].astype(float), P[n]['F'], {'U': P[n]['U'], 'M': P[n]['M']}, f_); u_, i_ = np.unique(F2[lado], return_inverse=True); diz('lingua', n, 'beira de %.2f a %.2f mm, corte em %.2f, sairam %d faces' % (h.min() * 1e3, h.max() * 1e3, corte * 1e3, (~lado).sum())); P[n].update(V=V2[u_], F=i_.reshape(-1, 3), U=cs['U'][lado], M=cs['M'][lado])
     k = acaba.sem_lasca(P[n])
     if k: diz('lasca solta', n, k, 'faces')
     if n.startswith(('pata', 'pinca')): P[n]['V'] = acaba.beiras_lisas(P[n]['V'], P[n]['F'])
@@ -114,6 +117,38 @@ def debaixo_da(n, folga=2.5e-4):
     return f
 
 
+FAIXA = json.load(open(AQUI + '/faixa_andar.json'))['faixa']
+
+
+def sai_da_mae(n):
+    """quanto cada ponto da pele fura a casca da mae em algum angulo que a cena usa (0 = nao fura)"""
+    m = P[pc[n]['pai']]; b = BVHTree.FromPolygons(m['V'].tolist(), m['F'].tolist()); bd = np.concatenate([m['V'][l] for l in rc.voltas_da_borda(m['F'])]); pv, a = np.array(pc[n]['pivo']), np.array(pc[n]['eixos'][0]); lo, hi = FAIXA.get(n, pc[n]['limites'])[0]
+
+    def f(X):
+        r = np.zeros(len(X))
+        for g in np.linspace(lo, hi, 7):
+            Y = jt.gira(X, pv, a, np.radians(g)); q = [b.find_nearest(y.tolist(), 3e-3) for y in Y]; i = np.array([k for k, v in enumerate(q) if v[0] is not None], int)
+            if not len(i): continue
+            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > 4e-4; r[i] = np.maximum(r[i], np.where((h > -1e-4) & longe, h + 2e-4, 0))
+        return r
+    return f
+
+
+PELE = {}   # a superficie que a pele de cada filha varre: o labio da mae encosta nela
+for n in P:
+    if n in BEIRA and len(pc[n]['eixos']) == 1:
+        l = min((l for l in rc.voltas_da_borda(P[n]['F']) if len(l) > 20), key=lambda l: np.linalg.norm(P[n]['V'][l].mean(0) - BEIRA[n][0])); X, G, _, _ = jt.saia(P[n]['V'][l].astype(float), np.array(pc[n]['pivo']), np.array(pc[n]['eixos'][0]), pc[n]['limites'][0], passo=7e-4, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro, sai=sai_da_mae(n)); PELE[n] = BVHTree.FromPolygons(X.tolist(), G.tolist())
+
+
+def labio(f, X, N):
+    """quanto a beira X da mae tem de crescer para chegar na pele da filha f"""
+    ate = 2.6e-3 if f.startswith('pinca') else 1.1e-3; r = np.zeros_like(X)
+    for i, x in enumerate(X):
+        q = PELE[f].find_nearest(x.tolist(), ate + 1e-3)
+        if q[0] is not None and q[3] > 1.2e-4: d = np.array(q[0]) - x; d -= N[i] * max(d @ N[i], 0); r[i] = d * (1 - 1.2e-4 / q[3]) * min(1, ate / q[3])
+    return jt.alisa_laco(r, 5)
+
+
 MATP = {k: [bpy.data.materials.new('krav_foto_' + k)] for k in PESOS if k != 'perto'}
 conta = {}
 for peso, alvo in PESOS.items():
@@ -132,7 +167,7 @@ for peso, alvo in PESOS.items():
             if f and f[0] == n: continue
             if len(l) < 3: continue
             g = l[fv[l] >= 0]
-            if f: X, G, I = jt.copo(V[l], N[l], passo=passo, **(dict(aneis=((1.3e-4, 0.), (2.2e-4, 5e-4)), fecha=False) if n.endswith('_coxa') else {})); X, G = X[len(l):], np.where(G < len(l), l[np.minimum(G, len(l) - 1)], G - len(l) + nV); I = l[I]; novo = I[len(l):]
+            if f: X, G, I = jt.copo(V[l], N[l], passo=passo, labio=labio(f[0], V[l], N[l]) if f[0] in PELE and peso != 'multidao' else None, **(dict(aneis=((1.3e-4, 0.), (2.2e-4, 5e-4)), fecha=False) if n.endswith('_coxa') else {})); X, G = X[len(l):], np.where(G < len(l), l[np.minimum(G, len(l) - 1)], G - len(l) + nV); I = l[I]; novo = I[len(l):]
             else: X = np.zeros((0, 3)); G = l[jt.tampa(V[l])][:, ::-1]; I = l; novo = l[:0]
             quem = np.r_[np.arange(nV), novo] if len(novo) else np.arange(nV); pr = quem[G[:, 0]] if len(novo) else G[:, 0]; Vs.append(X); Fs.append(G); u = U[fv[pr], cv[pr]]; Us.append(np.repeat(u[:, None], 3, 1)); Ms.append(M[fv[pr]]); D.append(np.ones(len(X))); nV += len(X); viva.append(np.stack([l, np.roll(l, -1)], 1))
             V = np.concatenate(Vs); fv = np.r_[fv, np.full(len(X), -1)]; cv = np.r_[cv, np.zeros(len(X), int)]; N = np.r_[N, np.zeros((len(X), 3))]
@@ -141,8 +176,8 @@ for peso, alvo in PESOS.items():
         es_ = AJ['estufa_mm'].get(n.split('_')[0], AJ['estufa_mm']['*']); CHAO = np.array(AJ['cor_dobra'].get(n.split('_')[0], AJ['cor_dobra']['*']), float)
         if not pc[n].get('pai'): continue
         ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
-        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro, puxa=es_[0] / 1e3, larg=es_[1] / 1e3)
-        elif n in de: l = ls[de[n]]; X, G, UV, S = jt.esfera(V[l], pv, jt.laco(V[l])[1], passo=passo, fundo=AJ['fundo'], dentro=dentro)
+        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro, puxa=es_[0] / 1e3, larg=es_[1] / 1e3, sai=sai_da_mae(n))
+        elif n in de: l = ls[de[n]]; mr = n.startswith('pata') and n.endswith('_mero'); X, G, UV, S = jt.esfera(V[l], pv, jt.laco(V[l])[1], R0=.93 * np.linalg.norm(V[l] - pv, axis=1).mean() if mr else None, mistura=20. if mr else 35., passo=passo, fundo=AJ['fundo'], dentro=dentro)
         elif n.endswith('_base'):
             e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.esfera(L, pv, e, passo=passo, dentro=debaixo_da(n)); l = None
         else:

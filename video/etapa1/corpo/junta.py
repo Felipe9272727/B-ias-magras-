@@ -61,7 +61,7 @@ def para_dentro(P, p, a):
     k = np.clip((s - .25) / .5, 0, 1) * np.clip(gl / 1.2e-3, 0, 1); return uni(alisa_laco(uni(k * N + (1 - k) * uni(K)), 6))
 
 
-def saia(P, p, a, lim, passo=7e-4, fundo=2.6e-4, margem=14., n=None, chao=3, dentro=None, puxa=0., larg=5e-3):
+def saia(P, p, a, lim, passo=7e-4, fundo=2.6e-4, margem=14., n=None, chao=3, dentro=None, puxa=0., larg=5e-3, sai=None):
     """pele presa na filha. P = beira da filha (sentido das faces dela); lim = (min, max) em graus. devolve V, F, UV (mm ao longo, mm para dentro), s = mm desde a beira"""
     c, e, L, _ = laco(P); n = n or max(10, int(round(L / passo))); Q, ta, tb = reparte(P, n); D = para_dentro(Q, p, a); v = np.cross(a, Q - p) @ e; k = np.clip(v / 6e-4, -1, 1); k = .5 + .5 * np.sin(k * np.pi / 2)
     A = np.radians(k * (max(lim[1], 0) + margem) - (1 - k) * (max(-lim[0], 0) + margem)); A = alisa_laco(A[:, None], 2)[:, 0]
@@ -74,7 +74,14 @@ def saia(P, p, a, lim, passo=7e-4, fundo=2.6e-4, margem=14., n=None, chao=3, den
         ok = np.array([dentro(gira(Q + D * (u_ - e_)[:, None], p, a, -A * x)) for x, u_, e_ in zip(f, fu, es)]).astype(float); ok = np.minimum(ok, np.minimum(np.roll(ok, 1, 1), np.roll(ok, -1, 1)))
         for _ in range(4): g_ = np.pad(ok, ((1, 1), (0, 0)), mode='edge'); ok = np.minimum(ok, (ok * 2 + np.roll(ok, 1, 1) + np.roll(ok, -1, 1) + g_[:-2] + g_[2:]) / 6)
         es = es * ok
-    for x, u_, e_ in zip(f, fu, es): V.append(gira(Q + D * (u_ - e_)[:, None], p, a, -A * x)); S.append(arco * x + 1e-5)
+    poe = np.array(fu) - es
+    if sai is not None:   # onde o giro faria a pele furar a casca da mae, ela recolhe para dentro da junta em vez de sair em lasca
+        for _ in range(2):
+            k = sai(np.concatenate([gira(Q + D * u_[:, None], p, a, -A * x) for x, u_ in zip(f, poe)])).reshape(len(f), n)
+            if k.max() <= 0: break
+            for _ in range(3): g_ = np.pad(k, ((1, 1), (0, 0)), mode='edge'); k = np.maximum(k, .7 * np.max([np.roll(k, 1, 1), np.roll(k, -1, 1), g_[:-2], g_[2:]], 0))
+            poe = np.minimum(poe + 1.15 * k, 3e-3)
+    for x, u_ in zip(f, poe): V.append(gira(Q + D * u_[:, None], p, a, -A * x)); S.append(arco * x + 1e-5)
     F = [costura(len(P), n, ta, tb)]; b = len(P); i = np.arange(n); m = (i + 1) % n
     for j in range(len(f) - 1): F.append(np.r_[np.stack([b + m, b + i, b + n + i], 1), np.stack([b + m, b + n + i, b + n + m], 1)]); b += n
     X = np.concatenate(V); S = np.concatenate(S); t = tampa(X[b:b + n]); F.append(t[:, ::-1] + b); u = np.concatenate([ta * L] + [tb * L] * len(f))
@@ -109,13 +116,16 @@ def esfera(P, p, e, R0=None, passo=8e-4, fundo=3e-4, n=None, mistura=35., polo=9
     X = np.concatenate(V); S = np.concatenate(S); F.append(tampa(X[b0:b0 + n])[:, ::-1] + b0); u = np.concatenate([ta * L] + [tb * L] * len(f)); return X, np.concatenate(F), np.stack([u, S], 1) * 1000, S
 
 
-def copo(P, N, aneis=((1.3e-4, 0.), (2.2e-4, 6e-4), (5e-4, 1.3e-3)), passo=8e-4, n=None, fecha=True):
+def copo(P, N, aneis=((1.3e-4, 0.), (2.2e-4, 6e-4), (5e-4, 1.3e-3)), passo=8e-4, n=None, fecha=True, labio=None):
     """parede de dentro da peca mae, atras da beira. P = beira da mae no sentido das faces dela; N = normal da casca em cada ponto. devolve V, F, indice do ponto da beira de onde sai cada ponto"""
     c, e, L, _ = laco(P); T = uni(np.roll(P, -1, 0) - np.roll(P, 1, 0)); N = uni(alisa_laco(N, 4)); G = uni(alisa_laco(uni(np.cross(N, T)), 6)); n = n or max(8, int(round(L / passo))); _, ta, tb = reparte(P, n); pega = np.clip(np.searchsorted(ta, tb, 'right') - 1, 0, len(P) - 1)
     V = [P]; I = [np.arange(len(P))]
+    if labio is not None:   # labio mole: a beira da mae cresce ate quase encostar na pele da filha, que escorrega por ela em qualquer giro
+        for b_, desce in ((1., 0.), (.95, 5e-4)): V.append((P + labio * b_ + G * desce)[pega]); I.append(pega)
+        aneis = aneis[1:]
     for esp, desce in aneis: V.append(reparte(P - N * esp + G * desce, n)[0]); I.append(pega)
     F = [costura(len(P), n, ta, tb)]; b = len(P); i = np.arange(n); m = (i + 1) % n
-    for _ in range(len(aneis) - 1): F.append(np.r_[np.stack([b + m, b + i, b + n + i], 1), np.stack([b + m, b + n + i, b + n + m], 1)]); b += n
+    for _ in range(len(V) - 2): F.append(np.r_[np.stack([b + m, b + i, b + n + i], 1), np.stack([b + m, b + n + i, b + n + m], 1)]); b += n
     X = np.concatenate(V)
     if fecha: F.append(tampa(X[b:b + n])[:, ::-1] + b)
     return X, np.concatenate(F), np.concatenate(I)
