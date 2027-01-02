@@ -1,6 +1,5 @@
-# cena pronta do lote 2, no tamanho do filme: P4 e D2 primeiro, que são as da pressa
+# cena pronta do lote 2, no tamanho do filme. A D2 espera a areia de longe mudar (bloco LUZ)
 P4 rapido/completa.sh P4 res=1280x720
-D2 rapido/completa.sh D2 res=1280x720
 P3 rapido/completa.sh P3 res=1280x720
 P1 rapido/completa.sh P1 res=1280x720
 P2 rapido/completa.sh P2 res=1280x720
