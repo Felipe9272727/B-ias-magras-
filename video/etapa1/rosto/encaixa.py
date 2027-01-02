@@ -59,6 +59,15 @@ def limpa_rosto(o):
     def poe(k, v): me.attributes[k].data.foreach_set('color', v.astype(np.float32).ravel())
     nu = le('kr_n'); poe('kr_n', np.concatenate([nu[:, :2] * (1 - w) + np.minimum(nu[:, :2], .36) * w, nu[:, 2:] * (1 - w) + (.5 + (nu[:, 2:] - .5) * .4) * w], 1)); m = le('kr_m'); m[:, 1] *= 1 - w[:, 0]; poe('kr_m', m); a = le('kr_a'); a[:, 0] *= 1 - .5 * w[:, 0]; poe('kr_a', a); me.update(); print('LIMPA_ROSTO', int((w > .5).sum()), 'pontos sem crosta', flush=True)
 
+def _some(obj):
+    """apaga peças que só serviram de medida, com malha, material e foto que ninguém mais usa. Sem isto os nomes ficam ocupados (a pele pronta viraria corpo.001 e a cena não acharia a peça) e sobra memória presa"""
+    import bpy
+    me = {o.data for o in obj.values()}; ma = {m for x in me for m in x.materials if m}; im = {n.image for m in ma if m.use_nodes for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image}; [bpy.data.objects.remove(o) for o in obj.values()]
+    for D, X in ((bpy.data.meshes, me), (bpy.data.materials, ma), (bpy.data.images, im)):
+        for x in X:
+            x.use_fake_user = False
+            if not x.users: D.remove(x)
+
 def assenta(obj, alcance=.004):
     """tira o degrau da emenda no dorso (a língua do meio aparecia como remendo de beira reta visto de cima): perto do corte a casca do corpo sobe ou desce até a altura da beira do rosto, sumindo em 4 mm. Por baixo do rosto ela fica 0,10 mm afundada. Peças na pose do escaneamento"""
     from mathutils.bvhtree import BVHTree
@@ -71,9 +80,9 @@ def assenta(obj, alcance=.004):
         a, n, _, d = T.find_nearest(P[i].tolist(), alcance + .001)
         if a is None or n[2] < .25: continue
         v = np.array(a) - P[i]; h = float(v @ np.array(n)); lado = float(np.linalg.norm(v - h * np.array(n)))
-        if abs(h) < .0007: g[i] = h - (.0001 if lado < 2e-5 else 0.); w[i] = 1 - s(lado / alcance); N[i] = n
+        if abs(h) < .0007: g[i] = h - (.00003 if lado < 2e-5 else 0.); w[i] = 1 - s(lado / alcance); N[i] = n
     b = np.isfinite(g); e = np.empty(len(c.data.edges) * 2, int); c.data.edges.foreach_get('vertices', e); e = e.reshape(-1, 2); e = e[b[e].all(1)]; i, j = np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]]; m = np.maximum(1, np.bincount(i, minlength=len(P))); x = np.where(b, g, 0.); y = N.copy()
-    for _ in range(3): x = np.where(b, .4 * x + .6 * np.bincount(i, x[j], len(P)) / m, 0.); y = .4 * y + .6 * np.stack([np.bincount(i, y[j, q], len(P)) / m for q in range(3)], 1)
+    for _ in range(5): x = np.where(b, .4 * x + .6 * np.bincount(i, x[j], len(P)) / m, 0.); y = .4 * y + .6 * np.stack([np.bincount(i, y[j, q], len(P)) / m for q in range(3)], 1)
     y /= np.maximum(1e-9, np.linalg.norm(y, axis=1, keepdims=True)); D = y * (x * w)[:, None]; _co(c, (P + D - Oc).astype(np.float32).ravel()); z = np.abs(x * w)[b] * 1000; print('ASSENTA', int(b.sum()), 'pontos do dorso; degrau antes (mm): mediana', round(float(np.median(np.abs(g[b & (w > .9)]))) * 1000, 3), '; mexeu até', round(float(z.max()), 3), '; sobra na beira (mm): maior', round(float(np.abs((g - x)[b & (w > .9)]).max()) * 1000, 3), flush=True)
 
 def iguala_cor(obj):
@@ -96,7 +105,7 @@ def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', coleca
     pronta = pronta or (os.environ.get('PELE_PRONTA') if veste else None)
     if pronta:
         import bpy, pele, bruto as B
-        cru = obj; obj = krav.carrega(pronta, peso, colecao); assert set(cru) == set(obj), set(cru) ^ set(obj); pele.tira_pelo([cru['corpo']]); v = _co(cru['corpo']); w = _co(obj['corpo']); assert len(v) == len(w), f'a pele pronta não saiu deste corpo: {len(w) // 3} pontos contra {len(v) // 3}'; d = np.linalg.norm((v - w).reshape(-1, 3), axis=1) * 1000; print('PELE PRONTA: dorso devolvido, mexeu até', round(float(d.max()), 2), 'mm em', int((d > .05).sum()), 'pontos', flush=True); assert d.max() < 4; _co(obj['corpo'], v); [bpy.data.objects.remove(o) for o in cru.values()]; veste = True
+        cru = obj; obj = krav.carrega(pronta, peso, colecao); assert set(cru) == set(obj), set(cru) ^ set(obj); pele.tira_pelo([cru['corpo']]); v = _co(cru['corpo']); w = _co(obj['corpo']); assert len(v) == len(w), f'a pele pronta não saiu deste corpo: {len(w) // 3} pontos contra {len(v) // 3}'; d = np.linalg.norm((v - w).reshape(-1, 3), axis=1) * 1000; print('PELE PRONTA: dorso devolvido, mexeu até', round(float(d.max()), 2), 'mm em', int((d > .05).sum()), 'pontos', flush=True); assert d.max() < 4; _co(obj['corpo'], v); _some(cru); [setattr(o, 'name', n) for n, o in obj.items()]; trocado = [o.name for n, o in obj.items() if o.name != n and not colecao]; trocado and print('AVISO nome com sufixo (outro bicho na cena?):', trocado[:5], flush=True); veste = True
     elif veste:
         import bpy, pele, bruto as B
         ec = krav.le_esqueleto(corpo_json); krav.posa(obj, krav.mundo(ec, {}, np.eye(4)), ec); bpy.context.view_layer.update(); pele.tira_pelo(obj); casca = ('corpo',); antes = {n: _co(obj[n]) for n in casca}; pele.prepara(obj, None, pele.pontas_do_esqueleto(ec), cima=B.gira((0, .45, .89)), palma=B.PALMA, **(dict(juntas=pele.juntas_do_esqueleto(ec)) if hasattr(pele, 'juntas_do_esqueleto') else {})); [_co(obj[n], v) for n, v in antes.items()]   # a lima da pele afunda o dorso 1,7 mm e descola do rosto; o corpo já vem limpo
