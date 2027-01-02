@@ -65,6 +65,7 @@ def acerta(A, k, C, esq, ang, erro=None, volta=0):
         mede = lambda j: toca(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, n0)
         for modo, a, b, n in janelas(l):
             _, t0, t1, _, _ = G.puxadas()[n]; m0 = t0 + G.VAI * (t1 - t0); J = np.flatnonzero((t >= m0 - .1) & (t <= t1 + .10))
+            if not ((t >= a) & (t <= b)).any(): continue
             for j in J:
                 f, x, y, _ = mede(j); T = float(t[j]); d = np.zeros(3); w = float(np.clip((T - m0 + .1) / .1, 0, 1) * np.clip((t1 + .10 - T) / (t1 + .10 - b), 0, 1))
                 d[:2] = (pedido(n, T) - [x, y]) * w

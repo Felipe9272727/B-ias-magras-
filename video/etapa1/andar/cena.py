@@ -165,7 +165,7 @@ def g_poe(A, t, pinca='E', **k):
             return X[n], Uu[n], Tt[n]
         p = o.puxa.provisao(min(t, solta))[:3, 3].copy()
         v = .30 * suave((t - solta - .02) / .34) + .70 * suave((t - sa + .05) / .5)          # solta e já recua um pouco, para a trouxa passar; depois sai para trás e para cima, na linha dos dedos
-        return p - u1 * .020 * v + np.array([0, 0, .012]) * v ** 1.4, u1, w1
+        return p - u1 * .020 * v + np.array([0, 0, .012]) * v ** 1.4 + np.array([0, 0, .0030]) * suave((t - solta - .04) / .2), u1, w1
     P.pose(sa - .1, .1, dict(AFASTA[pinca], abre=None))
     P.guia(a, sa + .22, .05, .62, f_)
     P.abre.vai(abre[0], abre[1] - abre[0], 36., 'larga')

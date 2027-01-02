@@ -1029,7 +1029,8 @@ def braco(A, lado, k, F, solo):
             teto = teto + (v_ - teto) * suave((A.t[k] - t0_ + .3) / .3) * (1 - suave((A.t[k] - t1_) / .3))
     firme_cai = (pa * rijo) if A.pl.get('nivel') else 0. * pa
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
-    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085 if lado == 'E' else .0074), (1, .0062), (2, .0042))]
+    salto = max(1, int(round(.05 / (A.t[k[1]] - A.t[k[0]])))) if len(k) > 1 else 0          # a pata que passa depressa: o braço já desvia de onde ela estará em 0,05 s, e só volta quando ela saiu
+    pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (np.roll(np.pad(A.osso[lado + q], ((salto, salto), (0, 0), (0, 0)), 'edge'), v, 0)[salto:salto + len(k)] for q in '12' for v in ((0, -salto, salto) if salto else (0,))) for i, r in ((0, .0085 if lado == 'E' else .0100), (1, .0062), (2, .0042))]
 
     def fk(th):
         R, X, We, Qe = np.eye(3), np.zeros(3), np.empty((D, 3)), np.empty((D, 3))
@@ -1081,9 +1082,9 @@ def braco(A, lado, k, F, solo):
         N_, d_ = np.vstack(lin), np.minimum(np.concatenate(dist), .006)
         m = d_ > 0
         custo += (d_[m] ** 2).sum() / .0009 ** 2
-        mg = np.radians(4)
+        mg, km = np.radians(4 + 4 * firme_cai[n]), 300. + 2700. * firme_cai[n]       # fazendo força a junta fica longe do batente
         sobra, falta = np.maximum(0, th - hi + mg), np.maximum(0, lo + mg - th)
-        custo += 300. * ((sobra + falta) ** 2).sum()
+        custo += km * ((sobra + falta) ** 2).sum()
         sai = (float(l), float(max(0, d_.max())), int(d_.argmax()) // len(P) if d_.max() > 0 else -1)
         if so_custo:
             return custo, sai
@@ -1098,7 +1099,7 @@ def braco(A, lado, k, F, solo):
             j = np.tile(np.arange(len(P)), len(lin))[m]
             Jn = np.einsum('mda,ma->md', np.cross(We[None], P[j][:, None] - Qe[None]) * mexe[j], N_[m])
             H, g = H + Jn.T @ Jn / .0009 ** 2, g + Jn.T @ d_[m] / .0009 ** 2
-        return custo, sai, H + np.diag(kr + 300. * ((sobra + falta) > 0)), g + kr * (ref - th) + 300. * (falta - sobra)
+        return custo, sai, H + np.diag(kr + km * ((sobra + falta) > 0)), g + kr * (ref - th) + km * (falta - sobra)
 
     def acha(th, ref, n, kr, voltas):
         mu = 1.
