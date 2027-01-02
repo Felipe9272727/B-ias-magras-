@@ -1,7 +1,2 @@
-# abertura no GitHub, 960x540 com 32 amostras
-toca_01 luz/ab/ab.sh k3_pedra_toca 1-45 res=960x540
-toca_02 luz/ab/ab.sh k3_pedra_toca 46-90 res=960x540
-toca_03 luz/ab/ab.sh k3_pedra_toca 91-134 res=960x540
-toca_04 luz/ab/ab.sh k3_pedra_toca 135-178 res=960x540
-doente_01 luz/ab/ab.sh k3_toca_doente 1-54 res=960x540
-doente_02 luz/ab/ab.sh k3_toca_doente 55-108 res=960x540
+# claro da areia, agora por cima da duna
+az1 luz/ab/varios.sh k3_ensina_baixo:20,200

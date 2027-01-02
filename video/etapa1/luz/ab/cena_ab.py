@@ -64,8 +64,8 @@ def cartao(cena, em, k=1.):
 
 def areia_clara(cena, k=1.):
     """ensina_baixo: o claro da areia ao sol que sobe para a cara do doente, pela esquerda e por baixo. Fraco, três pontos abaixo do sol, e quase não alcança o companheiro"""
-    from mathutils import Vector; sol = max((o.data.energy for o in cena.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), default=3.); l = bpy.data.lights.new('areia_clara', 'AREA'); l.shape = 'ELLIPSE'; l.size, l.size_y = .18, .07; l.energy = .018 * sol * k; l.color = (1., .92, .84); o = bpy.data.objects.new('areia_clara', l); cena.collection.objects.link(o)
-    cx, cy = L.CIMA; x, y = L.mundo(cx - .14, cy - .20); a, b = L.mundo(cx, cy - .035); z = L.ORIG['z']; o.location = (x, y, z + .022); o.rotation_euler = Vector((a - x, b - y, .016)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = o.visible_glossy = False; print('AREIA CLARA', round(l.energy, 4), 'W', flush=True)
+    from mathutils import Vector; sol = max((o.data.energy for o in cena.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), default=3.); l = bpy.data.lights.new('areia_clara', 'AREA'); l.shape = 'ELLIPSE'; l.size, l.size_y = .18, .07; l.energy = .028 * sol * k; l.color = (1., .92, .84); o = bpy.data.objects.new('areia_clara', l); cena.collection.objects.link(o)
+    cx, cy = L.CIMA; x, y = L.mundo(cx - .09, cy - .23); a, b = L.mundo(cx, cy - .035); z = max(float(L.base(*map(np.array, p))) for p in ((x, y), (a, b))); o.location = (x, y, z + .045); o.rotation_euler = Vector((a - x, b - y, -.008)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = o.visible_glossy = False; print('AREIA CLARA', round(l.energy, 4), 'W', flush=True)
 
 
 CARTAO = dict(k3_pedra_larga=(-.20, .08), k3_pedra_chegam=(-.20, .05), k3_pedra_costas=(-.20, .05), k3_concha_perto=(-.20, .03), k3_toca_doente=(.55, .85), k3_pedra_toca=(-.10, .10), k3_pedra_toca_b=(-.10, .10), k3_ensina_baixo=(L.CIMA[0] + .05, L.CIMA[1]))
