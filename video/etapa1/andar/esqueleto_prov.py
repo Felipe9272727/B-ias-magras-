@@ -48,7 +48,7 @@ def monta(perfis, juntas):
             for a, b in lim:
                 per.append([[round(v / 1000, 5) for v in C[k]] + [round(max(.15, R[k][0]) / 1000, 5), round(max(.12, R[k][1]) / 1000, 5)] for k in range(len(C)) if a <= f['s'][k] * 1000 <= b][::4])
             poe(nome + 'coxa', 'corpo', pts[0], [CIMA], [[-65, 65]], pts[1], 5.)
-            poe(nome + 'mero', nome + 'coxa', pts[1], [n, d[1]], [[-75, 85], [-50, 50]], pts[2], 4.4, perfil=per[3], plano=n)
+            poe(nome + 'mero', nome + 'coxa', pts[1], [n, d[1]], [[-60, 130], [-50, 50]], pts[2], 4.4, perfil=per[3], plano=n)
             poe(nome + 'carpo', nome + 'mero', pts[2], [n], [[-fc + math.copysign(4, fc), math.copysign(40, fc)]], pts[3], 3.9, perfil=per[2], plano=n)
             poe(nome + 'propodo', nome + 'carpo', pts[3], [vet(n, d[3])], [[-18, 18]], pts[4], 3.5, perfil=per[1], plano=n)
             poe(nome + 'dactilo', nome + 'propodo', pts[4], [n], [[-fd - math.copysign(18, fd), math.copysign(38, fd)]], pts[5], 1.4, perfil=per[0], plano=n, ponta=pts[5])

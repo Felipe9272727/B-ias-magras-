@@ -21,7 +21,7 @@ def camera(vista, cam, w, h):
         alvo, olho = np.array([a, b, 0.]), np.array([a, b - d * .02, d])
     z = passos.unit(olho - alvo)
     x = passos.unit(np.cross([0, 0, 1.] if vista != 'cima' else [0, 1., 0], z))
-    return olho, np.stack([x, np.cross(z, x), z]), w * 1.95
+    return olho, np.stack([x, np.cross(z, x), z]), 2 * w * 1.95
 
 
 def projeta(p, cam, w, h):
@@ -59,7 +59,7 @@ def cena(z, esq, chao, vista, w=960, h=540):
         lista = []
         for a, (p0, p1, r) in O.items():
             q, prof = projeta(np.stack([p0[k], p1[k]]), cam, w * 2, h * 2)
-            lista.append((prof.mean(), 'osso', a, q, r * cam[2] * 2 / prof))
+            lista.append((prof.mean(), 'osso', a, q, r * cam[2] / prof))
         pc = casco.reshape(-1, 3) @ Mc[k, :3, :3].T + Mc[k, :3, 3]
         q, prof = projeta(pc, cam, w * 2, h * 2)
         lista.append((prof.mean() - .004, 'casco', None, (q.reshape(casco.shape[:2] + (2,)), prof.reshape(casco.shape[:2]), pc.reshape(casco.shape)), None))
@@ -68,10 +68,10 @@ def cena(z, esq, chao, vista, w=960, h=540):
             W = M[k, nomes.index(n)]
             pt = W[:3, :3] @ (np.array(esq.p[n].get('ponta', esq.p[n].get('fim'))) - np.array(esq.p[n]['pivo'])) + W[:3, 3]
             q, prof = projeta(np.stack([W[:3, 3], pt]), cam, w * 2, h * 2)
-            lista.append((prof.mean() - .02, 'olho', n, q, np.array([.0016, .0032]) * cam[2] * 2 / prof))
+            lista.append((prof.mean() - .02, 'olho', n, q, np.array([.0016, .0032]) * cam[2] / prof))
         for o, e in inf['objetos'].items():
             q, prof = projeta(M[k, nomes.index(o), :3, 3][None], cam, w * 2, h * 2)
-            lista.append((prof[0], 'bola', o, q, e['raio'] * cam[2] * 2 / prof))
+            lista.append((prof[0], 'bola', o, q, e['raio'] * cam[2] / prof))
         for prof, tipo, a, q, r in sorted(lista, key=lambda x: -x[0]):
             if tipo in ('osso', 'olho'):
                 tom = TOM[a.split('_')[0]]

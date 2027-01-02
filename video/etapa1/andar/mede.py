@@ -117,6 +117,7 @@ def mede(arq, esq, chao, saida=None):
     R['parado_de_verdade_s'] = [(round(a / qps, 2), round(b / qps, 2)) for a, b in janelas(q) if b - a > .15 * qps]
     R['maior_giro_por_quadro_graus'] = round(float(np.degrees(dR.max())), 1)
     R['pior_erro_junta_mm'] = {k: round(v['pior_mm'], 3) for k, v in {**inf['pata'], **inf['pinca']}.items()}
+    faixa = json.loads(str(z['faixa'])) if 'faixa' in z.files else {}
     R['estica'] = {k: round(v['estica'], 2) for k, v in inf['pata'].items()}
     R['no_limite'] = {k: round(v['no_limite'], 2) for k, v in inf['pata'].items() if v['no_limite'] > 0}
     for k, x in R.items():
@@ -127,6 +128,8 @@ def mede(arq, esq, chao, saida=None):
         print('pinca', k, x)
     for e in inf['eventos']:
         print('evento', e)
+    for k, x in faixa.items():
+        print('faixa usada', k, x)
     # tabela como a 9.1 A do estudo: uma casa = 0,04 s
     passo_t = np.arange(0, min(t[-1], 2.4), .04)
     k = np.clip(np.round(passo_t * qps).astype(int), 0, n - 1)

@@ -31,7 +31,7 @@ ENCOSTA = {'tras': {1: .00, 4: .06, 2: .26, 3: .66}, 'frente': {3: .23, 1: .36, 
 SOLTO = .04                                             # desencontro sorteado a cada passo, em fração do ciclo
 
 # onde a ponta pisa com o bicho em pé, em metros, do centro do casco: (para fora, para trás)
-PISA = {1: (.080, -.046), 2: (.110, .006), 3: (.093, .052), 4: (.055, .072)}
+PISA = {1: (.085, -.034), 2: (.110, .008), 3: (.092, .050), 4: (.055, .070)}
 ALTO = .0325                                            # centro do casco acima do chão
 FRENTE = 22.                                            # vivo, a frente fica uns 20 a 25 graus mais alta que no escaneamento
 BARRIGA = .0235                                         # do centro até o ponto mais baixo do casco, já com a frente erguida
@@ -263,8 +263,9 @@ class Andar:
         s.dir[:] = s.jan[0]['d'] if s.jan else (-1., 0.)
         for j in s.jan:
             n = gauss(rg.normal(size=len(t)), .22)
-            v = suave((t - j['t0']) / j['ta']) * (1 - suave((t - j['t1'] + j['tb']) / j['tb'])) * (1 + j['varia'] * n / n.std())
-            j['v'] = v * j['D'] / (v.sum() * DT)
+            liso = j['V'] * suave((t - j['t0']) / j['ta']) * (1 - suave((t - j['t1'] + j['tb']) / j['tb']))
+            v = liso * (1 + j['varia'] * n / n.std())
+            j['v'] = v * liso.sum() / v.sum()
             j['s'] = np.minimum(np.cumsum(j['v']) * DT, j['D'])
             m = t >= j['t0']
             s.base[m], s.dir[m] = j['de'] + j['s'][m, None] * j['d'], j['d']
@@ -905,6 +906,7 @@ def anda(plano, esq, altura, afunda=None):
     return dict(qps=qps, pecas=np.array(nomes), mundo=M.astype(np.float32), ponta=np.stack(ponta, 1).astype(np.float32), apoio=ap,
                 carga=(A.c[k] * ap).astype(np.float32), corpo=np.c_[A.pos[k], A.rola[k], A.arfa[k], A.gira[k]].astype(np.float32),
                 pisadas=np.array(pis, np.float32), info=np.array(json.dumps(info, default=float)),
+                faixa=np.array(json.dumps({n: [[round(float(a)), round(float(b))] for a, b in zip(np.degrees(v.min(0)), np.degrees(v.max(0)))] for n, v in ang.items()})),
                 graus=np.array(json.dumps({n: [round(float(x), 1) for x in np.degrees(v[0])] for n, v in ang.items()})),
                 convencao=np.array('mundo = matrix_world do objeto com a origem na junta: M(peca) . T(pivo) do contrato, secao 3'))
 
