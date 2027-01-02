@@ -45,6 +45,7 @@ def traz(nome, solda=1e-5):
     print('JUNTO', n0, '->', len(o.data.vertices), 'v', len(o.data.polygons), 'f', flush=True); return o
 
 def sel(objs):
+    bpy.context.view_layer.update()
     for o in bpy.context.view_layer.objects: o.select_set(False)
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
