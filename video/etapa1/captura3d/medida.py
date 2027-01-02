@@ -19,7 +19,7 @@ for a in av.get('%s v%s' % (d.get('trecho'), d.get('versao')), []):
         if s:
             d['apoio'][p] = s[:i] + '?' * (j - i) + s[j:]
     print('aviso aplicado:', a)
-mao = {(q_, k) for q_, V in P.items() for k, p in enumerate(V) if p[0] is not None and p[3] in (.7, .35)} if d.get('trecho') != 'lado1' else set()     # marcado à mão
+mao = {(q_, k) for q_, V in P.items() for k, p in enumerate(V) if p[0] is not None and p[3] in (.7, .35)} if d.get('trecho') != 'lado1' or d.get('versao', 1) >= 2 else set()     # marcado à mão
 regra = av.get('regras', {}).get(d.get('trecho'), {})
 print('ENTROU:', d.get('trecho'), 'versão', d.get('versao'), '| apoio decidido em %.0f%%' % (100 * sum(c in '#.' for s in d['apoio'].values() for c in s) / (8 * n)))
 pouso = []                                                       # a ponta pode ter ficado presa no lugar onde o pé ainda ia pisar
@@ -44,6 +44,8 @@ for nome, V in P.items():
             p[3] = round(max(.04, min(1., (p[3] - .28) / .32)) * p[3] ** .5, 3)
 for p, k in pouso:
     P[f'{p}_ponta'][k][3] = round(.25 * P[f'{p}_ponta'][k][3], 3)
+if d.get('trecho') == 'lado1' and d.get('versao', 1) >= 2:            # arrancada do corpo inteiro, movimento real (aviso do 2D): nada perde peso aqui
+    mao |= {(q_, k) for q_, V in P.items() for k in range(len(V)) if 149.385 < float(d['t0']) + k / float(d['fps']) < 149.655}
 # ---- salto e troca: posição em relação ao meio da frente do casco, em larguras de casco
 L = [math.dist(a[:2], b[:2]) for a, b in zip(P['casco_fe'], P['casco_fd']) if a[0] is not None and b[0] is not None]
 L = sorted(L)[len(L) // 2] if L else float(d['largura_casco_px'])             # sem o canto direito à vista só há a escala aproximada

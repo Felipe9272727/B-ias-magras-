@@ -88,6 +88,10 @@ def leva(a, esq, trecho):
     RR = B.corpo_R(c[:, 3], c[:, 4], c[:, 5])
     conf = np.clip(np.stack([np.interp(t, tf, x) for x in a['conf'].T], 1), 0, 1)
 
+    # pata que não aparece em metade do trecho: no Krávi fica em repouso, sem apoio, com confiança 0
+    some = [l for l in range(8) if np.median(a['conf'][:, l]) < .05]
+    conf[:, some], ap[:, some], dono[:, some] = 0, False, -1
+
     # ponta real no mundo, 120 por segundo: presa no apoio, e no ar passando pelos pontos medidos
     def pontas(tipf, Pk, ang_tip):
         T = ang_tip.copy()
@@ -139,6 +143,8 @@ def leva(a, esq, trecho):
     ck[:, :2] = c[:, :2] * s
     ck[:, 2] = ALTO / LK + (c[:, 2] - np.median(c[:, 2])) * s
     CK = ck[:, :3]
+    ang = ang.copy()
+    ang[:, some] = np.tile(B.NEUTRO, (2, 1))[some]
     jk = junta(ang, HK, LK4)
     angk = mundo(jk, RR, CK)[..., 4, :]
     Pk = np.zeros((len(tre), 3))
@@ -184,7 +190,7 @@ def leva(a, esq, trecho):
             if mm > 3:
                 firme[dono[:, l] == k, l] = False
                 ruins.append([PATAS[l], round(i / fps, 2), round(j / fps, 2), round(float(mm), 1)])
-    info['apoio_nao_confiavel'] = ruins
+    info['apoio_nao_confiavel'], info['patas_em_repouso'] = ruins, [PATAS[l] for l in some]
     comum = dict(qps=QPS, apoio_confiavel=firme & ap, apoio=ap, conf=conf.astype(np.float32), estado=est, olhos=None)
     ck2 = ck.copy()
     ck2[:, 4] += beta

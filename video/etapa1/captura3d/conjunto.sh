@@ -18,7 +18,7 @@ for volta in 1 2; do
 done
 for x in "$@"; do
   c=${x%%:*}; case $c in foto*) python3 $A/relata.py $SAIDA/$c.json $SAIDA/$c.npz | grep "CORPO\|CASCO por\|FORMA"; continue;; esac
-  echo "=== $c"; python3 $A/relata.py $SAIDA/$c.json $SAIDA/$c.npz
-  python3 $A/para_krav.py $SAIDA/$c.npz $PH/corpo_esqueleto_v1.json $c $SAIDA/$c
+  echo "=== $c"; python3 $A/relata.py $SAIDA/$c.json $SAIDA/$c.npz > $SAIDA/$c.txt; cat $SAIDA/$c.txt
+  python3 $A/para_krav.py $SAIDA/$c.npz $PH/corpo_esqueleto_v1.json $c $SAIDA/$c | tee -a $SAIDA/$c.txt
   python3 $A/tres_quadros.py $SAIDA/$c.json $SAIDA/$c.npz $SAIDA/${c}_krav.npz $SAIDA/${c}_tres $PH/video/etapa1/captura2d
 done
