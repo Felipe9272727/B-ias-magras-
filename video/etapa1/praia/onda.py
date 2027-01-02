@@ -213,6 +213,7 @@ class Bolhas:
         if rala:                                                     # espuma rala: densa so na frente da onda; atras, furos de varios tamanhos e fiapos que ligam uma placa a outra
             atras = np.maximum(b.q - Onda(i, b.l, 0.).inicio(), 0); b.denso = np.exp(-np.square(atras / (.07 + .05 * np.clip(lad('mancha')(b.l, 3.7 * b.k), -1, 1)))).astype(np.float32); e = 2.7
             b.furo = P[np.floor(((l * e + .71) / lado) % 1 * n).astype(int) % n, np.floor(((q * e + .29) / lado) % 1 * n).astype(int) % n]; b.furo = b.furo > .50 * (1 - b.denso) * (.75 + .5 * b.u); b.fio = (np.abs(lad('torce')(b.q * .9, b.l * 1.5 + 2.1 * b.k)) < .085) | (np.abs(lad('mancha')(b.q * 2.2 + 5., b.l * 3.1)) < .06)
+            b.r = b.r * (1 + (1 - b.denso) * (np.clip(np.exp(.42 * np.random.default_rng(7000 + i).normal(size=len(q))), .55, 2.1) - 1)).astype(np.float32)      # tamanhos bem misturados: iguais, elas viravam escama
         if grossa: b._junta(grossa)
     def _junta(b, g):
         """a beirada grossa entra por cima da renda; a renda sai de dentro das bolhas grandes"""
