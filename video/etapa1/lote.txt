@@ -1,6 +1,3 @@
-# abertura no GitHub: concha de perto inteira (216) em 4 pedaços; prova da pedra_larga com o doente ao fundo
-concha_01 luz/ab/ab.sh k3_concha_perto 1-54 amostras=16
-concha_02 luz/ab/ab.sh k3_concha_perto 55-108 amostras=16
-concha_03 luz/ab/ab.sh k3_concha_perto 109-162 amostras=16
-concha_04 luz/ab/ab.sh k3_concha_perto 163-216 amostras=16
-ax1 luz/ab/varios.sh k3_pedra_larga:8,45
+# prova dos ajustes: preenchimento e espuma do ensina_baixo; camera mais longe no k0_do_chao
+ay1 luz/ab/varios.sh k3_ensina_baixo:20,200
+ay2 luz/ab/varios.sh k0_do_chao:35,55,80
