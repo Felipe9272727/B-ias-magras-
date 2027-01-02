@@ -46,4 +46,4 @@ def plano(cena, nome, quadros, percurso):
     if C.ONDE == 'toca': chao_do_buraco(cena, quadros, 'aberta')
     if T['op'].get('tira'): tira(T['op']['tira'])
     if T['op'].get('mancha'): mancha(float(T['op']['mancha']))
-def atualiza(cena, t): T['praia'].atualiza(t); print('PREPARA t=%.3f %.1f s' % (t, T['praia'].seg), flush=True)
+def atualiza(cena, t): T['praia'].atualiza(t); import resource; print('PREPARA t=%.3f %.1f s, memoria no pico %.1f GB, %d bolhas' % (t, T['praia'].seg, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20, getattr(T['praia'], 'n_bolhas', 0)), flush=True)

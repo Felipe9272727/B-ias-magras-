@@ -151,7 +151,7 @@ def beirada_grossa(i, l0, l1):
     Q, LL, RR = (np.array(v) for v in (Q, LL, RR)); m = int((l1 - l0) * .020 * 3.4e6); l = g.uniform(l0, l1, m); w = np.interp(l, L, larg); d = w * 1.15 * g.random(m) ** .8; x = np.clip(d / (1.15 * w), 0, 1); r = .00022 + .00060 * g.random(m) ** 2.2 * (.5 + .5 * x); alto = (.0004 + .0022 * np.sin(np.pi * x ** .7) * (.6 + .4 * sobe(-1, 1, lad('calombo')(l * 4., d * 30.)))) * g.random(m) ** .8; q = np.interp(l, L, I) + d; fica = np.ones(m, bool)
     for a, b, c in zip(Q, LL, RR): fica &= (q - a) ** 2 + (l - b) ** 2 + alto ** 2 > (.97 * c) ** 2
     f = np.clip((RR - .001) / .005, 0, 1); vg = .42 + 1.5 * (1 - f) ** 1.5 + .14 * g.random(len(RR)); vm = 1.3 + 2.2 * g.random(m) ** 1.5
-    return {c: np.concatenate(v).astype(np.float32) for c, v in dict(q=(Q, q[fica]), l=(LL, l[fica]), r=(RR, r[fica]), alto=(0 * Q, alto[fica]), vida=(vg, vm[fica])).items()}
+    return {c: np.concatenate(v).astype(np.float32) for c, v in dict(meio=(np.interp(LL, L, I + .5 * larg), np.interp(l, L, I + .5 * larg)[fica]), q=(Q, q[fica]), l=(LL, l[fica]), r=(RR, r[fica]), alto=(0 * Q, alto[fica]), vida=(vg, vm[fica])).items()}
 
 
 def na_rampa(l, t, antes=1.6, depois=16.):
@@ -213,7 +213,7 @@ class Bolhas:
         """a beirada grossa entra por cima da renda; a renda sai de dentro das bolhas grandes"""
         G = g['r'] > .00095; fica = np.ones(len(b.q), bool)
         for q, l, r in zip(g['q'][G], g['l'][G], g['r'][G]): fica &= (b.q - q) ** 2 + (b.l - l) ** 2 > (.95 * r) ** 2
-        n = Bolhas(b.i, g['q'], g['l'], g['r'], np.ones((2, 2), np.float32) * 2, 1.); n.vida = g['vida']; n.alto = g['alto']; n.cheia[:] = True
+        n = Bolhas(b.i, g['q'], g['l'], g['r'], np.ones((2, 2), np.float32) * 2, 1.); n.vida = g['vida']; n.alto = g['alto']; n.cheia[:] = True; n.q1 = n.q2 = g['meio']; n.l1 = n.l2 = n.l; n.solta1[:] = n.solta0[:] = 1.05; n.ts = n._encalha()      # o cordao anda e para inteiro: em jangadas ele rachava numa fenda reta
         for k, v in list(vars(b).items()):
             if isinstance(v, np.ndarray): setattr(b, k, np.concatenate([v[fica], getattr(n, k)]))
     def _jangada(b, tam, sem):
