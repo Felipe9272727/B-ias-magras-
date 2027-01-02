@@ -1,3 +1,7 @@
-# cintilação do grão: os mesmos três quadros seguidos da P3 em 540p e em 720p
-cin540 luz/ensaio.sh cin540 GUARDA_PNG=1 TAMANHO='res=960x540 amostras=32' SO="P3:300,301,302" -- demo
-cin720 luz/ensaio.sh cin720 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P3:300,301,302" -- demo
+# abertura no GitHub, 960x540 com 32 amostras
+toca_01 luz/ab/ab.sh k3_pedra_toca 1-45 res=960x540
+toca_02 luz/ab/ab.sh k3_pedra_toca 46-90 res=960x540
+toca_03 luz/ab/ab.sh k3_pedra_toca 91-134 res=960x540
+toca_04 luz/ab/ab.sh k3_pedra_toca 135-178 res=960x540
+doente_01 luz/ab/ab.sh k3_toca_doente 1-54 res=960x540
+doente_02 luz/ab/ab.sh k3_toca_doente 55-108 res=960x540
