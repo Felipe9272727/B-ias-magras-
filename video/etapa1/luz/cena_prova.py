@@ -89,6 +89,9 @@ def faz_scan(corpo):
 CORES = np.array([(.030, .029, .030), (.050, .047, .046), (.10, .095, .09), (.19, .175, .16), (.42, .38, .32), (.20, .095, .055)]); PESO = np.array([.34, .28, .17, .11, .065, .035])
 
 
+CLARA = np.array([(.42, .37, .30), (.55, .49, .40), (.30, .25, .19), (.62, .56, .48), (.72, .68, .61), (.36, .24, .16)])      # só para a foto gêmea: cascalho claro
+
+
 def areia():
     """grão desenhado na textura (para longe): a mesma mistura de cores dos grãos de verdade"""
     m = material('areia', (.1, .1, .1), .85); n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; co = n.new('ShaderNodeTexCoord'); vo = n.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 900; l.new(co.outputs['Object'], vo.inputs['Vector'])
@@ -132,8 +135,8 @@ def longe(x, y):
     """o que fica fora do palco: a praia desce para o mar à esquerda, sobe à direita, e o vulcão ao fundo"""
     mar = np.clip(-x - .35 * y - 3.0 + .25 * np.minimum(y, 200), 0, None); z = -.05 * np.minimum(mar, 120); terra = np.clip(x + .25 * y - 1, 0, None); z = z + .010 * np.minimum(terra, 400)
     a = math.radians(69); u, v = x * math.cos(a) + y * math.sin(a) - 27500, -x * math.sin(a) + y * math.cos(a)                                                 # Teide a 27,5 km, 21 graus à direita do eixo da P1
-    r = np.hypot(u * .8, v); z = z + 2050 * np.exp(-(r / 8200) ** 2) + 1650 * np.exp(-np.abs(r / 3300) ** 1.5) + 260 * np.exp(-(r / 14000) ** 2) * np.sin(v / 1900) ** 2
-    return z
+    r = np.hypot(u * .8, v); serra = 2050 * np.exp(-(r / 8200) ** 2) + 1650 * np.exp(-np.abs(r / 3300) ** 1.5) + 260 * np.exp(-(r / 14000) ** 2) * np.sin(v / 1900) ** 2
+    return z + serra * boneco.s5((np.hypot(x, y) - 4000) / 7000)                               # a serra só existe de 4 km em diante
 
 
 def chao(fundo):
@@ -150,6 +153,8 @@ def chao(fundo):
 
 
 def monta(cena, op):
+    global CORES
+    if op.get('areia') == 'clara': CORES = CLARA
     VIVO.clear(); fundo = op.get('fundo', '1') == '1'; chao(fundo)
     if op.get('graos', '1') == '1': graos(-.30, .62, -.15, .42, float(op.get('grao', .0012)))
     bicho = op.get('bicho', 'boneco'); nomes = op.get('_pecas', ['corpo'])
