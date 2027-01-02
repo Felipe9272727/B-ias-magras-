@@ -10,6 +10,7 @@
 #   qps=30 res=1920x1080 amostras=64 desfoque=180 (graus do obturador; 0 desliga) gpu=auto|1|0 limpeza=auto|cpu persistente=1
 #   pedaco=3/10      esta máquina faz a 3ª de 10 partes   passes=profundidade,vetor   formato=png|jpg|exr   conferir=1 (ficha inteira por quadro, para comparar duas máquinas) | leve (só câmera e pontas das patas)   vista=1 (céu aberto? câmera tapada?)
 #   variacoes=desfoque:0,parados:0    depois do pedido, refaz os 2 últimos quadros mudando uma coisa por vez (desfoque, persistente, amostras, limpeza, parados, vivos) e mede o tempo: diz o que pesa
+#   folga=3   mede a distância do bicho às bordas no plano inteiro, a cada 3 quadros, e sai (obrigatório para toda câmera nova)
 #   contas=1  mede quanto a pata firme desliza (mm e px)   so_contas=1  mede e sai sem renderizar
 #   revela=.4,.8  salva também com a exposição mudada, sem renderizar de novo
 #   azimute= pontos= compensa= rebate= hdri=    troca a luz da sequência (só para teste)
@@ -221,6 +222,22 @@ def conta_apoio(cena, mov, quadros, qps, cams, do_plano):
     diz('APOIO pata firme: desliza no máximo %.3f mm por quadro (%s), %.3f mm no apoio inteiro (%s), %.2f px na tela com câmera parada (%s)' % (*pior['mm'], *pior['apoio'], *pior['px']))
 
 
+def conta_folga(cena, cams_mod, qps, corpo, nomes, passo):
+    """a menor distância do bicho a cada borda, no plano INTEIRO (em 1920x1080). Três fotos por plano não bastam: em P1 ele já saiu do quadro no meio sem ninguém ver"""
+    from contas import Olho
+    pecas = []
+    for o in bpy.data.objects:
+        if o.type == 'MESH' and any(a.name in nomes for a in [o] + pais(o)): v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); pecas.append((o, v[::max(1, len(v) // 400)]))
+    for n, a, b in cams_mod.PLANOS:
+        pior = {}
+        for f in range(int(round(a * qps)), int(round(b * qps)), passo):
+            cena.frame_set(f); olho = Olho(cams_mod.camera(n, f / qps, corpo))
+            for o, v in pecas:
+                M = np.array(o.matrix_world); x, y, _ = olho.tela(v @ M[:3, :3].T + M[:3, 3])
+                for lado, d in (('esquerda', x.min()), ('direita', 1920 - x.max()), ('cima', y.min()), ('baixo', 1080 - y.max())): pior[lado] = min(pior.get(lado, (1e9,)), (float(d), o.name, f + 1))
+        for lado, (d, o, q) in pior.items(): diz('FOLGA', n, lado, '%d px' % d, o, 'quadro', q, 'SAI DO QUADRO' if d < 0 else '')
+
+
 def pais(o):
     L = []
     while o.parent: o = o.parent; L.append(o)
@@ -242,6 +259,7 @@ def principal():
     if mov: aplica_movimento(mov, qps)
     esq = f'{PH}/krav_esqueleto.json'; corpo = caminho(mov, esq if os.path.exists(esq) else None); quadros = lista(op['quadros'], cams_mod.PLANOS, qps); do_plano = lambda f: op['plano'] or next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), cams_mod.PLANOS[-1][0]); usados = {}
     for f in quadros: usados.setdefault(do_plano(f), []).append(f)
+    if op.get('folga') and mov: conta_folga(cena, cams_mod, qps, corpo, op['_pecas'], int(op['folga'])); return
     cams = cria_cameras(cena, cams_mod, usados, qps, corpo)
 
     def troca(f):
