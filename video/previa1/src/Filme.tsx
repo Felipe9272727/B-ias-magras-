@@ -13,6 +13,9 @@ import {sobe} from './tema';
 const PlacarS: React.FC<{o: Sobre; t: number}> = ({o, t}) => <Placar o={o} t={t} dur={o.dur} />;
 const COMP: Record<string, React.FC<{o: Sobre; t: number}>> = {frase: Frase, pensamento: Pensamento, recado: Recado, nome: Nome, selo: Selo, numero: Numero, titulo: Titulo, placar: PlacarS};
 
+/** de que lado da tela o bicho NÃO está (pela caixa do recorte, na câmera do momento) */
+function livre(L: Linha, o: Sobre) { const p = L.planos[o.iP], c = p?.fonte.arq ? L.prof?.[p.fonte.arq]?.caixa : null; if (!c || L.prof![p.fonte.arq!].area > 0.6) return undefined; const a = p.camera?.de ?? [0.5, 0.5, 1], b = p.camera?.ate ?? a, z = (a[2] + b[2]) / 2, x = ((c[0] + c[2]) / 2 - (a[0] + b[0]) / 2) * z + 0.5; return o.tipo === 'nome' ? (x < 0.42 ? 'direita' : 'esquerda') : x > 0.52 ? 'esquerda' : 'direita'; }
+
 /** corte pelo preto e corte pela pálpebra (o olho da deusa se fecha sobre a cena e abre em outro tempo) */
 const Cortes: React.FC<{L: Linha; t: number}> = ({L, t}) => <>{L.fim > 0 && t > L.dur - L.fim ? <AbsoluteFill style={{background: '#000', opacity: sobe((t - L.dur + L.fim) / (L.fim - 0.15))}} /> : null}{L.planos.filter((p) => p.passagem.seg > 0 && (p.passagem.tipo === 'escuro' || p.passagem.tipo === 'palpebra') && t >= p.ini && t < p.ini + p.passagem.seg).map((p) => {
   const e = entrada(p, t), k = e < 0.5 ? sobe(e / 0.44) : 1 - sobe((e - 0.56) / 0.44); if (p.passagem.tipo === 'escuro') return <AbsoluteFill key={p.id} style={{background: '#000', opacity: k}} />;
@@ -27,8 +30,8 @@ export const Filme: React.FC<{linha?: Linha}> = ({linha: L}) => {
     <Palco linha={L} f={f} W={width} H={height} />
     {ok ? <AbsoluteFill style={{width: 1920, height: 1080, transform: `scale(${width / 1920})`, transformOrigin: '0 0', overflow: 'hidden'}}>
       {P.filter((p) => p.fonte.tipo === 'tela').map((p) => { const prox = P.find((x) => x !== p && x.ini >= p.fim - 1e-6), tipo = p.passagem.tipo, e = entrada(p, t), op = (tipo === 'escuro' || tipo === 'palpebra' ? (e < 0.5 ? 0 : 1) : sobe(e)) * (prox ? (['escuro', 'palpebra'].includes(prox.passagem.tipo) ? (entrada(prox, t) < 0.5 ? 1 : 0) : 1 - sobe(entrada(prox, t) * 1.6)) : 1), T = t - p.ini;
-        return <AbsoluteFill key={p.id} style={{opacity: op}}>{p.fonte.tela === 'mapa' ? <SobreMapa p={p} t={t} /> : p.fonte.tela === 'balanca' ? <Balanca p={p} t={T} /> : p.fonte.tela === 'painel' ? <Painel p={p} t={T} /> : p.fonte.tela === 'deusas' ? <Deusas p={p} t={T} /> : p.fonte.tela === 'placar' ? <Placar o={p.fonte} t={T} /> : p.fonte.tela === 'titulo' ? <Titulo o={{tipo: 'titulo', plano: p.id, iP: 0, t: p.ini, dur: p.fim - p.ini, ...p.fonte} as any} t={T} /> : null}</AbsoluteFill>; })}
-      {L.sobre.filter((o) => t >= o.t && t < o.t + o.dur).map((o, i) => { const C = COMP[o.tipo]; return C ? <C key={o.plano + o.tipo + o.t + i} o={o} t={t - o.t} /> : null; })}
+        return <AbsoluteFill key={p.id} style={{opacity: op}}>{p.fonte.tela === 'mapa' ? <SobreMapa p={p} t={t} /> : p.fonte.tela === 'balanca' ? <Balanca p={p} t={T} /> : p.fonte.tela === 'painel' ? <Painel p={p} t={T} /> : p.fonte.tela === 'deusas' ? <Deusas p={p} t={T} /> : p.fonte.tela === 'placar' ? <Placar o={p.fonte} t={T} /> : p.fonte.tela === 'titulo' ? <Titulo o={{...p.fonte, tipo: 'titulo', plano: p.id, iP: 0, t: p.ini, dur: p.fim - p.ini} as any} t={T} /> : null}</AbsoluteFill>; })}
+      {L.sobre.filter((o) => t >= o.t && t < o.t + o.dur).map((o, i) => { const C = COMP[o.tipo]; return C ? <C key={o.plano + o.tipo + o.t + i} o={{...o, _livre: livre(L, o)}} t={t - o.t} /> : null; })}
       <Cortes L={L} t={t} />
       <Olhos L={L} t={t} /><Anos L={L} t={t} /><Rascunho L={L} t={t} />
     </AbsoluteFill> : null}

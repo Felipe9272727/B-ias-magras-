@@ -15,10 +15,10 @@ const Corrido: React.FC<{texto: string; t: number; fonte: string; css: React.CSS
 export const Pensamento: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
   const D = DEUSA[(o.deusa ?? 'gpt') as Deusa], k = janela(t, o.dur, 0.5, 0.5), dir = o.lado === 'direita', max = 1180, x = dir ? 1920 - max - 150 : 190, y = o.y ?? 360, fonte = '500 italic 74px Spectral', css: React.CSSProperties = {fontFamily: SERIFA, fontStyle: 'italic', fontWeight: 500, fontSize: 74, color: COR.osso, textShadow: SOMBRA};
   return <div style={{position: 'absolute', left: x, top: y, opacity: k}}>
-    <svg width={260} height={260} viewBox="-130 -130 260 260" style={{position: 'absolute', left: -116, top: -106, overflow: 'visible'}}>{[0, 1, 2, 3].map((i) => { const c = (t * 0.34 + i / 4) % 1; return <circle key={i} r={30 + 120 * c} fill="none" stroke={D.cor} strokeWidth={2.6} opacity={0.75 * Math.sin(Math.PI * Math.pow(c, 0.6))} />; })}<circle r={10} fill={D.cor} /></svg>
-    <div style={{...cap, fontSize: 38, color: D.cor, marginLeft: 62, marginTop: 6}}>{D.nome} PENSA</div>
+    <svg width={200} height={200} viewBox="-100 -100 200 200" style={{position: 'absolute', left: -72, top: -76, overflow: 'visible'}}>{[0, 1, 2].map((i) => { const c = (t * 0.34 + i / 3) % 1; return <circle key={i} r={14 + 54 * c} fill="none" stroke={D.cor} strokeWidth={2.6} opacity={0.75 * Math.sin(Math.PI * Math.pow(c, 0.6))} />; })}<circle r={10} fill={D.cor} /></svg>
+    <div style={{...cap, fontSize: 38, color: D.cor, marginLeft: 116, marginTop: 6}}>{D.nome} PENSA</div>
     <div style={{position: 'relative', marginTop: 46}}>
-      {[2, 1].map((n) => { const d = 0.20 * n, kk = sobe((t - d - 0.2) / 0.8); return <div key={n} style={{position: 'absolute', left: 0, top: 0, opacity: 0.20 / n * kk, transform: `translate(${n * 15 + 5 * Math.sin(t * 0.8 + n)}px, ${n * 11}px) scale(${1 + n * 0.012})`, transformOrigin: '0 0'}}><Corrido texto={o.texto} t={t - d - 0.25} fonte={fonte} css={{...css, textShadow: 'none', color: D.cor}} max={max} alt={96} /></div>; })}
+      {[2, 1].map((n) => { const d = 0.20 * n, kk = sobe((t - d - 0.2) / 0.8); return <div key={n} style={{position: 'absolute', left: 0, top: 0, opacity: 0.30 / n * kk, transform: `translate(${n * 15 + 5 * Math.sin(t * 0.8 + n)}px, ${n * 11}px) scale(${1 + n * 0.012})`, transformOrigin: '0 0'}}><Corrido texto={o.texto} t={t - d - 0.25} fonte={fonte} css={{...css, textShadow: 'none', color: D.cor}} max={max} alt={96} /></div>; })}
       <Corrido texto={o.texto} t={t - 0.25} fonte={fonte} css={css} max={max} alt={96} />
     </div>
   </div>;
@@ -26,21 +26,21 @@ export const Pensamento: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
 
 /** RECADO secreto: um bilhete dobrado que vai do olho de uma ao olho da outra. */
 export const Recado: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
-  const A = DEUSA[(o.de ?? 'claude') as Deusa], B = DEUSA[(o.para ?? 'gemini') as Deusa], k = janela(t, o.dur, 0.45, 0.45), v = sobe((t - 0.25) / 1.25), x0 = 250, x1 = 1230, xb = entre(x0, x1, v), arco = (x: number) => -52 * Math.sin(Math.PI * (x - x0) / (x1 - x0)), abre = sobe((t - 1.15) / 0.6), larg = 1480, fonte = '500 58px Spectral';
-  const pts = Array.from({length: 60}, (_, i) => { const x = entre(x0, x1, i / 59); return `${x},${84 + arco(x)}`; });
-  return <div style={{position: 'absolute', left: 220, top: o.y ?? 560, width: larg, opacity: k}}>
-    <svg width={larg} height={170} style={{position: 'absolute', left: 0, top: -150, overflow: 'visible', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,.6))'}}>
-      <polyline points={pts.join(' ')} fill="none" stroke={COR.osso} strokeWidth={3} strokeDasharray="2 13" strokeLinecap="round" opacity={0.75} />
-      <g transform={`translate(${xb} ${84 + arco(xb)}) rotate(${entre(-9, 9, v)}) scale(${1 - 0.25 * abre})`} opacity={1 - 0.65 * abre}><path d="M-34 -22 H34 V22 H-34 Z" fill={COR.papel} stroke={COR.tinta} strokeWidth={2.5} /><path d="M-34 -22 L0 6 L34 -22" fill="none" stroke={COR.tinta} strokeWidth={2.5} /></g>
+  const A = DEUSA[(o.de ?? 'claude') as Deusa], B = DEUSA[(o.para ?? 'gemini') as Deusa], fonte = '500 58px Spectral', P = useMemo(() => String(o.texto).trim().split(/\s+/), [o.texto]), Q = useMemo(() => quebra(P, fonte, 1290), [P]), txt = Math.max(...Q.larg), larg = Math.max(1080, txt + 150), esq = 960 - larg / 2;
+  const k = janela(t, o.dur, 0.45, 0.45), v = sobe((t - 0.25) / 1.25), x0 = 196, x1 = larg - 196, xb = entre(x0, x1, v), arco = (x: number) => -56 * Math.sin(Math.PI * (x - x0) / (x1 - x0)), abre = sobe((t - 1.15) / 0.6);
+  const risco = (ate: number) => Array.from({length: 60}, (_, i) => { const x = entre(x0, entre(x0, x1, ate), i / 59); return `${x.toFixed(1)},${(84 + arco(x)).toFixed(1)}`; }).join(' ');
+  const quem = (D: typeof A, a: number, lado: 'left' | 'right', id: string, olhar: number) => <div style={{position: 'absolute', [lado]: 20, top: -122, width: 160, textAlign: 'center'}}><Olho a={a} cor={D.cor} larg={140} t={t} id={id + o.plano} olhar={olhar} /><div style={{...cap, fontSize: 34, color: D.cor, marginTop: 4, whiteSpace: 'nowrap'}}>{D.nome}</div></div>;
+  return <div style={{position: 'absolute', left: esq, top: (o.y ?? 560) - (Q.linhas > 2 ? 40 : 0), width: larg, opacity: k}}>
+    <svg width={larg} height={170} style={{position: 'absolute', left: 0, top: -150, overflow: 'visible'}}>
+      <polyline points={risco(1)} fill="none" stroke={COR.osso} strokeWidth={3} strokeDasharray="1 14" strokeLinecap="round" opacity={0.6} /><polyline points={risco(v)} fill="none" stroke={COR.ouro} strokeWidth={4} strokeLinecap="round" opacity={0.9 * (1 - 0.7 * abre)} />
+      <circle cx={xb} cy={84 + arco(xb)} r={26} fill={COR.ouro} opacity={0.22 * (1 - abre)} /><circle cx={xb} cy={84 + arco(xb)} r={10} fill="#FFF3D2" opacity={1 - 0.5 * abre} />
     </svg>
-    <div style={{position: 'absolute', left: 84, top: -114}}><Olho a={1} cor={A.cor} larg={128} t={t} id={'ra' + o.plano} olhar={7} /><div style={{...cap, fontSize: 34, color: A.cor, textAlign: 'center', width: 190, marginLeft: -31, marginTop: 6}}>{A.nome}</div></div>
-    <div style={{position: 'absolute', left: 1268, top: -114}}><Olho a={entre(0.25, 1, sobe((t - 1.2) / 0.5))} cor={B.cor} larg={128} t={t} id={'rb' + o.plano} olhar={-7} /><div style={{...cap, fontSize: 34, color: B.cor, textAlign: 'center', width: 190, marginLeft: -31, marginTop: 6}}>{B.nome}</div></div>
+    {quem(A, 1, 'left', 'ra', 7)}{quem(B, entre(0.25, 1, sobe((t - 1.2) / 0.5)), 'right', 'rb', -7)}
     <div style={{position: 'absolute', left: 0, top: 56, width: larg, transformOrigin: '50% 0', transform: `perspective(1400px) rotateX(${(1 - abre) * -78}deg)`, opacity: sobe((t - 1.1) / 0.25)}}>
-      <div style={{background: COR.papel, padding: '34px 70px 40px', boxShadow: '0 24px 60px rgba(0,0,0,.5)', clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%)', position: 'relative'}}>
-        <div style={{...cap, textShadow: 'none', fontSize: 30, color: '#8B4A2B'}}>RECADO SECRETO</div>
-        <div style={{marginTop: 18}}><Corrido texto={o.texto} t={t - 1.55} fonte={fonte} css={{fontFamily: SERIFA, fontWeight: 500, fontSize: 58, color: COR.tinta}} max={larg - 140} alt={76} passo={0.06} /></div>
+      <div style={{background: `linear-gradient(176deg, #F4ECDA, ${COR.papel} 46%, #E6DBC3)`, padding: '32px 75px 40px', boxShadow: '0 24px 60px rgba(0,0,0,.5)', clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%)', position: 'relative'}}>
+        <div style={{...cap, textShadow: 'none', fontSize: 32, color: '#8B4A2B', textAlign: 'center'}}>{o.rotulo ?? 'RECADO SECRETO'}</div>
+        <div style={{marginTop: 16}}><Corrido texto={o.texto} t={t - 1.55} fonte={fonte} css={{fontFamily: SERIFA, fontWeight: 500, fontSize: 58, color: COR.tinta}} max={larg - 150} alt={76} passo={0.06} centro /></div>
         <svg width={48} height={48} style={{position: 'absolute', right: 0, bottom: 0}}><path d="M0 48 L48 0 L0 0 Z" fill="#CFC3A8" /></svg>
-        <div style={{position: 'absolute', left: 0, right: 0, top: '50%', height: 2, background: 'linear-gradient(90deg, rgba(90,70,40,0), rgba(90,70,40,.20), rgba(90,70,40,0))'}} />
       </div>
     </div>
   </div>;
@@ -55,10 +55,10 @@ export const Marca: React.FC<{marca: string; k: number; tam: number; apaga?: num
   </svg>;
 };
 export const Nome: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
-  const k = janela(t, o.dur, 0.3, 0.45), e = sai3((t - 0.35) / 0.6), e2 = sai3((t - 0.6) / 0.6), dir = o.lado === 'direita', mk = o.marca ?? 'espiral', D = o.deusa ? DEUSA[o.deusa as Deusa] : null;
+  const k = janela(t, o.dur, 0.3, 0.45), e = sai3((t - 0.35) / 0.6), e2 = sai3((t - 0.6) / 0.6), dir = (o.lado ?? o._livre) === 'direita', mk = o.marca ?? 'espiral', D = o.deusa ? DEUSA[o.deusa as Deusa] : null;
   return <div style={{position: 'absolute', [dir ? 'right' : 'left']: 0, bottom: 0, width: 1150, height: 380, opacity: k}}>
     <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse at ${dir ? 100 : 0}% 100%, rgba(0,0,0,.78), rgba(0,0,0,0) 70%)`}} />
-    <div style={{position: 'absolute', [dir ? 'right' : 'left']: 96, bottom: 84, display: 'flex', alignItems: 'center', gap: 34, flexDirection: dir ? 'row-reverse' : 'row'}}>
+    <div style={{position: 'absolute', [dir ? 'right' : 'left']: 96, bottom: dir ? 118 : 84, display: 'flex', alignItems: 'center', gap: 34, flexDirection: dir ? 'row-reverse' : 'row'}}>
       {o.marca === null ? null : <Marca marca={mk} k={sobe((t - 0.1) / 1.3)} tam={138} apaga={o.acabou ? sobe((t - 1.6) / 1.0) : 0} />}
       <div style={{overflow: 'hidden', padding: '0 8px 8px', textAlign: dir ? 'right' : 'left'}}>
         <div style={{fontFamily: SERIFA, fontWeight: 600, fontSize: 124, lineHeight: '122px', color: COR.osso, textShadow: SOMBRA, transform: `translateY(${(1 - e) * 130}px)`}}>{o.nome}</div>
@@ -70,7 +70,7 @@ export const Nome: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
 
 /** SELO: etiqueta de espécime de museu, batida em cima da cena. */
 export const Selo: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
-  const s = pr(1 - sobe((t - o.dur + 0.3) / 0.3)), b = mola(t, 2.6, 0.55), esc = t < 0 ? 0 : entre(1.5, 1, b), gira = o.gira ?? entre(-3.4, 2.6, sorte(o.t)), esq = o.lado === 'esquerda', linhas = String(o.texto).split('\n'), tam = o.tamanho ?? (o.texto.length > 26 ? 64 : 78);
+  const s = pr(1 - sobe((t - o.dur + 0.3) / 0.3)), b = mola(t, 2.6, 0.55), esc = t < 0 ? 0 : entre(1.5, 1, b), gira = o.gira ?? entre(-3.4, 2.6, sorte(o.t)), esq = (o.lado ?? o._livre) === 'esquerda', linhas = String(o.texto).split('\n'), tam = o.tamanho ?? (o.texto.length > 26 ? 64 : 78);
   return <div style={{position: 'absolute', [esq ? 'left' : 'right']: 110, top: o.y ?? 640, opacity: s * sobe(t / 0.09), transform: `rotate(${gira}deg) scale(${esc})`, transformOrigin: '50% 50%', filter: `drop-shadow(0 ${8 + 26 * (1 - pr(b))}px ${14 + 30 * (1 - pr(b))}px rgba(0,0,0,.55))`}}>
     <div style={{background: COR.papel, padding: '20px 40px 22px 78px', maxWidth: 900, position: 'relative', clipPath: 'polygon(0 24%, 34px 0, 100% 0, 100% 100%, 34px 100%, 0 76%)'}}>
       <div style={{position: 'absolute', left: 30, top: '50%', width: 22, height: 22, marginTop: -11, borderRadius: '50%', background: '#2B2A26', boxShadow: '0 0 0 5px #C9B98F'}} />

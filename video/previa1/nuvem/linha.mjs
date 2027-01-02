@@ -105,13 +105,16 @@ export function monta(filme, op = {}) {
         if (o.dur && o.dur < min - 0.05) avisos.push(`${p.id}: ${o.tipo} pedia ${o.dur} s, precisa de ${min.toFixed(1)} s para dar tempo de ler`);
         if (ini + d > dur - 0.15) { const novo = Math.max(0.15, dur - 0.15 - d); if (novo < ini - 0.01 && o.vira == null && !o.preso) { avisos.push(`${p.id}: ${o.tipo} adiantado de ${ini.toFixed(1)} para ${novo.toFixed(1)} s, para não ser cortado`); ini = novo; } if (ini + d > dur + 0.02) avisos.push(`${p.id}: ${o.tipo} passa ${(ini + d - dur).toFixed(1)} s do fim do plano (continua por cima do seguinte)`); }
         sobre.push({...o, plano: p.id, cap: c.id, t: P.ini + ini, dur: d, iP: planos.length - 1});
-        const fu = FUNDO[o.tipo]; if (fu && o.fundo !== false) fundo.push({a: P.ini + ini, b: P.ini + ini + d, desfoque: o.desfoque ?? fu[0], escuro: o.escuro ?? fu[1], pensa: o.tipo === 'pensamento' ? 1 : 0});
       }
       t = q1 / fps;
     }
     capT.push({id: c.id, titulo: c.titulo, ini: c0, fim: t, ano_de: c.ano_de, ano_ate: c.ano_ate});
     for (const m of lista(c.musica)) { const x = typeof m === 'string' ? {arq: m} : m; musicas.push({arq: x.arq ?? x.faixa, t: c0 + (x.ini ?? 0), ate: x.fim != null ? c0 + x.fim : t, vol_db: x.vol_db ?? -17, pula: x.pula ?? 0, cap: c.id}); arq.musica.add(x.arq ?? x.faixa); }
   }
+  // dois textos de centro de tela nunca se cruzam: o segundo espera o primeiro sair
+  const centro = sobre.filter((o) => o.tipo in FUNDO).sort((a, b) => a.t - b.t);
+  for (let i = 1; i < centro.length; i++) { const a = centro[i - 1], b = centro[i], x = a.t + a.dur - 0.25 - b.t; if (x > 0) { avisos.push(`${b.plano}: ${b.tipo} esperou ${x.toFixed(1)} s para não cair por cima de ${a.tipo} (${a.plano})`); b.t += x; if (b._vira != null && b.vira != null) b._vira = Math.max(0.8, b._vira - x); } }
+  for (const o of centro) { const fu = FUNDO[o.tipo]; if (o.fundo !== false) fundo.push({a: o.t, b: o.t + o.dur, desfoque: o.desfoque ?? fu[0], escuro: o.escuro ?? fu[1], pensa: o.tipo === 'pensamento' ? 1 : 0}); }
   // OLHO: planos seguidos com a mesma deusa viram um olho só na tela, que abre e fecha no lugar
   const olhos = [], sabe = {};
   for (const o of sobre.filter((x) => x.tipo === 'olho')) {

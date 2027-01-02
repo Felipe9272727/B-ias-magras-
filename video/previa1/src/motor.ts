@@ -85,8 +85,8 @@ void main(){
   vec2 q = gl_FragCoord.xy/uTela; q.y = 1.-q.y; float asp = uTela.x/uTela.y, th = .42;
   vec2 s = (q-.5)*vec2(asp,1.)*2.*th; float sp = sin(uPitch), cp = cos(uPitch), D = 5.35/uZ;
   vec3 alvo = vec3(uC.x*7., uC.y*5., .08), cam = alvo+D*vec3(0., sp, cp), dir = vec3(s.x, -sp+s.y*cp, -cp-s.y*sp);
-  float hm = .50, t0 = (cam.z-hm)/(-dir.z), t1 = cam.z/(-dir.z), ta = t0, tb = t1; bool fora = dir.z > -.02;
-  if (!fora) { float dt = (t1-t0)/22.; float t = t0; for (int i = 0; i < 22; i++) { t += dt; vec3 p = cam+dir*t; if (p.z < altura(p.xy/vec2(7.,5.))) { tb = t; ta = t-dt; break; } ta = t-dt; tb = t; } for (int i = 0; i < 5; i++) { float m = .5*(ta+tb); vec3 p = cam+dir*m; if (p.z < altura(p.xy/vec2(7.,5.))) tb = m; else ta = m; } }
+  float hm = .53, t0 = (cam.z-hm)/(-dir.z), t1 = cam.z/(-dir.z), ta = t0, tb = t1; bool fora = dir.z > -.02;
+  if (!fora) { float dt = (t1-t0)/38.; float t = t0; for (int i = 0; i < 38; i++) { t += dt; vec3 p = cam+dir*t; if (p.z < altura(p.xy/vec2(7.,5.))) { tb = t; ta = t-dt; break; } ta = t-dt; tb = t; } for (int i = 0; i < 6; i++) { float m = .5*(ta+tb); vec3 p = cam+dir*m; if (p.z < altura(p.xy/vec2(7.,5.))) tb = m; else ta = m; } }
   vec3 P = cam+dir*tb; vec2 uv = P.xy/vec2(7.,5.); float pe = tb*2.*th/uTela.y, lod = max(0., log2(pe*uRegTam.x/7.)-.25);
   vec3 col = textureLod(uRelA, uv, lod).rgb; if (uMist > .001) col = mix(col, textureLod(uRelB, uv, lod).rgb, uMist);
   float agua = mix(textureLod(uAltA, uv, 1.).g, textureLod(uAltB, uv, 1.).g, uMist);
@@ -94,13 +94,15 @@ void main(){
   col = mix(vec3(lum(col)), col, .86);
   int r0 = reg(uv); float fr, fx, dif = 0., divisa = 0.; vec4 d0 = dono(r0, P.xy, fr), soma = d0; float ra = max(pe*1.9, .011);
   for (int i = 0; i < 12; i++) { float a = float(i)*.5236; vec2 o = (i%2==0 ? 1. : .55)*ra*vec2(cos(a), sin(a)); int ri = reg((P.xy+o)/vec2(7.,5.)); vec4 di = dono(ri, P.xy+o, fx); soma += di; if (ri != r0) divisa += 1.; if (distance(di, d0) > .02) dif += 1.; }
-  soma /= 13.; vec3 tinta = soma.a > .01 ? soma.rgb/soma.a : vec3(1.); float l = lum(col);
-  float al = soma.a*uForca*(.60-.18*agua); col = mix(col, tinta*(.16+1.22*l)+tinta*.05, al);
+  soma /= 13.; vec3 tinta = soma.a > .01 ? soma.rgb/soma.a : vec3(1.); float l = lum(col), perto = 0.;
+  for (int i = 0; i < 14; i++) { float a = float(i)*2.39996, r = .045+.125*sqrt((float(i)+.5)/14.); vec2 o = r*vec2(cos(a), sin(a)); vec4 di = dono(reg((P.xy+o)/vec2(7.,5.)), P.xy+o, fx); if (distance(di, d0) > .02) perto += 1.; }
+  perto = smoothstep(0., .62, perto/14.); vec3 seca = mix(col, tinta*(.20+1.18*l), mix(.44, .80, perto)); float fh = (P.x+P.y)*7.5, wh = max(pe*7.5*1.6, .02), hz = smoothstep(.30+wh, .30-wh, abs(fract(fh)-.5)*1.15);
+  vec3 mar = mix(col, tinta*(.30+1.1*l), mix(.16, .55, perto)); mar = mix(mar, tinta*.92, .34*hz*(1.-.6*perto)); col = mix(col, mix(seca, mar, agua), soma.a*uForca);
   col = mix(col, vec3(.96,.93,.86), .20*smoothstep(0., 5., divisa)*(1.-soma.a*.55));
   float li = smoothstep(.5, 4.5, dif); col = mix(col, mix(vec3(.97,.94,.87), tinta*1.25, .62), li*.92*step(.02, soma.a+d0.a));
-  col += fr*tinta*.9; float de = uDest[r0]; if (de > .001) { float pu = .5+.5*sin(uT*4.2); col = mix(col, vec3(1.,.95,.84), de*(.10+.16*pu)); col = mix(col, vec3(1.,.90,.66), de*smoothstep(.5,4.,divisa)); }
+  col = mix(col, tinta*1.12+.06, .72*fr); float de = uDest[r0]; if (de > .001) { float pu = .5+.5*sin(uT*4.2); col = mix(col, vec3(1.,.95,.84), de*(.10+.16*pu)); col = mix(col, vec3(1.,.90,.66), de*smoothstep(.5,4.,divisa)); }
   float h2 = 1.05, tc = (cam.z-h2)/(-dir.z); vec2 pc = (cam+dir*tc).xy, sb = P.xy+vec2(-.42,.34);
-  vec2 cm = abs(P.xy-vec2(3.5,2.5))/vec2(3.5,2.5); float beira = max(cm.x, cm.y), fb = smoothstep(.93, 1.10, beira+.07*(fbm(P.xy*2.2)-.5)); if (fora) fb = 1.;
+  vec2 cm = abs(P.xy-vec2(3.5,2.5))/vec2(3.5,2.5); float beira = max(cm.x, cm.y), fb = smoothstep(.84, .985, beira+.16*(fbm(P.xy*1.7+3.)-.5)); if (fora) fb = 1.;
   float ns = fbm(sb*.62+vec2(uT*.045,0.)+uLuzT); col *= 1.-.30*uNuvem*smoothstep(.56,.76,ns);
   vec3 bruma = mix(vec3(.050,.074,.092), vec3(.13,.17,.20), smoothstep(.9,.0,q.y)); col = mix(col, bruma, fb);
   vec2 cn = abs(pc-vec2(3.5,2.5))/vec2(3.5,2.5); float n = fbm(pc*.62+vec2(uT*.045,0.)+uLuzT), nu = smoothstep(.60,.90,n+.30*smoothstep(.75,1.25,max(cn.x,cn.y))+.62*max(0.,uNuvem-1.))*min(uNuvem,1.); if (cam.z < h2+.3) nu = 0.;
