@@ -16,6 +16,7 @@ import marcas as K
 
 torch.set_num_threads(4)
 LADO = 384          # lado da janela depois de ampliada
+PISO = 0.30         # abaixo disto o ponto sai: visivel 0, sem coordenada
 INI = time.time()
 
 
@@ -216,8 +217,8 @@ def um(trecho, MOD):
                     c[list(fim)] = 0
             fora = (P[:, 0] < 1) | (P[:, 0] > W - 2) | (P[:, 1] < 1) | (P[:, 1] > H - 2)
             c[fora] = 0
-            P[c < 0.08] = np.nan
-            c[c < 0.08] = 0
+            P[c < PISO] = np.nan
+            c[c < PISO] = 0
             pontos[q] = (P, c)
             bruto[q] = np.concatenate([np.stack([x[2] for x in r]), np.stack([x[3] for x in r])[..., None]], 2)
             erros += [(e, q, T[x[0]]) for e, x in zip(erro, r)]
@@ -244,7 +245,7 @@ def um(trecho, MOD):
     J = {'video': nome, 'autor': C.FONTES[nome].get('autor'), 'licenca': C.FONTES[nome].get('licenca'), 'pagina': C.FONTES[nome].get('pagina'), 'trecho': trecho,
          't0': round(float(T[0]), 4), 't1': round(float(T[-1]), 4), 'fps': round(fps, 4), 'largura': W, 'altura': H, 'frente': cab.get('frente'), 'nota': cab.get('nota'),
          'largura_casco_px': round(L, 1),
-         'pontos': {q: [[nn(x, 1), nn(y, 1), int(cc >= 0.08), round(float(cc), 2)] for (x, y), cc in zip(*pontos[q])] for q in K.NOMES},
+         'pontos': {q: [[nn(x, 1), nn(y, 1), int(cc >= PISO), round(float(cc), 2)] for (x, y), cc in zip(*pontos[q])] for q in K.NOMES},
          'fundo': [[[nn(x, 1), nn(y, 1)] if np.isfinite(x) else None for x, y in f] for f in F],
          'homografia': [[[float(f'{v:.9g}') for v in l] for l in m] for m in M],
          'apoio': ap}
@@ -254,7 +255,7 @@ def um(trecho, MOD):
         a.write('ponto,conf_media,conf_minima,quadros_sem_ponto\n')
         for q in K.NOMES:
             c = pontos[q][1]
-            a.write(f'{q},{c.mean():.2f},{c.min():.2f},{int((c < 0.08).sum())}\n')
+            a.write(f'{q},{c.mean():.2f},{c.min():.2f},{int((c < PISO).sum())}\n')
     import confere
     confere.video(J, X)
     print(f'  pronto em {(time.time() - INI) / 60:.1f} min', flush=True)
