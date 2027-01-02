@@ -108,7 +108,7 @@ FUNDO, BOCA = .0178, .029               # o buraco raso: 1,8 cm de fundo, uns 5,
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
 MONTES = ((184., 54., .0490, .0160), (-10., 42., .0480, .0108))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura
-CONCHA = (.118, -.106)                  # a concha quebrada mora sempre aqui
+CONCHA = (-.170, -.130)                 # a concha quebrada, 3 cm: marca o lugar na subida do fim e fica fora de P1 a P4 (região conferida pelo bloco LUZ, 4b5fc56)
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
 VENTO = (-.47, -.88)                    # para onde o vento sopra (atravessa as cristas)
@@ -341,7 +341,7 @@ def _cena_a(x, y):
     r0 = np.hypot(x, y); r = r0 * (1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22)) + ATRAS * np.maximum(y, 0) / np.maximum(r0, 1e-9) * suave(r0, 0, .010)
     beira = .0010 * np.exp(-((r - BOCA * 1.10) / .006) ** 2)
     z = (_relevo(x, y) + _montinhos(x, y) - _relevo(np.zeros(1), np.zeros(1))[0]) * (1 - suave(np.hypot(x, y), *LIMITE)) + cova(r, FUNDO, BOCA) + monte(x, y) + beira + _marcado(x, y)
-    for cx, cy, raio in PEDRAS + ((*CONCHA, .0132),):
+    for cx, cy, raio in PEDRAS + ((*CONCHA, .0097),):
         m = np.flatnonzero((np.abs(x - cx) < 6 * raio) & (np.abs(y - cy) < 6 * raio))
         if len(m): z[m] += _ao_vento(x[m], y[m], cx, cy, raio) * (1 - suave(y[m], .17, .30) if (cx, cy, raio) == PEDRAS[1] else 1)          # no filme a pedra 1 mora em outro lugar (LUZ, PEDRA_MUDA): sem ela, o fosso e a cauda pareciam uma cratera. Na faixa onde o bicho pisa nada muda
     return z

@@ -19,6 +19,15 @@ def _tom(n):
     return n.conta('FRACT', n.soma(n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='tom'), n.no('ShaderNodeNewGeometry').outputs['Random Per Island']))
 
 
+DE_LONGE = (.8, 2.4)            # metros entre câmera e areia: o acerto de tom abaixo entra aos poucos neste trecho
+CLAREIA = 1.22                  # vista de longe, a área de grãos lê mais escura que a praia pintada em volta (um grão sombreia o outro): mancha de 40 cm no fim da subida
+
+
+def _de_longe(n):
+    """0 de perto e em toda câmera que não viaja; 1 quando a câmera que viaja já está longe"""
+    liga = n('ShaderNodeValue'); liga.node.name = 'viaja_liga'; liga.node.outputs[0].default_value = 0.; return n.vezes(liga, n.faixa(n.no('ShaderNodeCameraData').outputs['View Distance'], *DE_LONGE))
+
+
 def tinta_grao(mineral):
     """um grão: cor pelo sorteio, salpico de cristal, brilho quebrado (parte polida, parte fosca) e poeira clara em cima"""
     m, n = material('grao_' + mineral); tom = _tom(n); a, b = COR[mineral]; aspero, brilho = TINTA[mineral]
@@ -34,7 +43,7 @@ def tinta_grao(mineral):
     cima = n('ShaderNodeSeparateXYZ', n.no('ShaderNodeNewGeometry').outputs['Normal'], de='Z')
     po = n.vezes(n.faixa(cima, .25, .95, 0, PO), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
     if mineral != 'vidro': cor = n.mistura(po, cor, (.215, .206, .196))
-    cor = n.mistura(molhado, cor, n.mistura(1., cor, (.70, .68, .66), 'MULTIPLY'))
+    longe = _de_longe(n); cor = n.mistura(n.vezes(molhado, n.faixa(longe, 0, 1, 1., .15, False)), cor, n.mistura(1., cor, (.70, .68, .66), 'MULTIPLY')); cor = n.vetor('SCALE', cor); n.liga(n.faixa(longe, 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
     p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': brilho})
     if mineral != 'vidro': n.liga(n.relevo(n.soma(salpico, n.vezes(fino, .5)), .000045, .9), p.inputs['Normal'])
     if mineral == 'vidro': p.inputs['Transmission Weight'].default_value = .72; p.inputs['IOR'].default_value = 1.54
@@ -105,7 +114,7 @@ def tinta_areia():
     cor = n.mistura(1., cor, (1.01, 1.04, 1.055), 'MULTIPLY')                  # o mesmo tom dos grãos de verdade (prova_cor.py)
     # entre os grãos de verdade a malha é só o pó fino e escuro que enche os vãos
     perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .75, .78), 'MULTIPLY'))
-    cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
+    alto = _de_longe(n); cor = n.mistura(n.vezes(umido, n.faixa(alto, 0, 1, 1., .15, False)), cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY')); cor = n.vetor('SCALE', cor); n.liga(n.faixa(n.vezes(alto, perto), 0, 1, 1., CLAREIA, False), cor.node.inputs['Scale'])
     cor = n.vetor('MULTIPLY', cor, _fase(n, geo, perto))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     miudo = n.soma(n.vezes(n.ruido(pos, 62., 2., .6), .0022), n.vezes(n.ruido(pos, 170., 1., .5), .0010)); longe = n.faixa(n('ShaderNodeVectorMath', pos, de='Value', operation='LENGTH'), .55, 1.05)          # de um metro para fora não há grão de verdade: caroço de 6 a 16 mm com 1 a 2 mm de altura, que a câmera alta ainda enxerga
@@ -141,7 +150,10 @@ def _linhas(a, b, passo, ate=60., cresce=1.03):
 
 def relevo_malha(olho, fino, fino_ate):
     """(pontos, faces): grade fina em volta de onde a câmera olha de perto e, além dela, até 60 m: um leque que parte da câmera, se ela quase não anda; uma grade de 1 cm em tudo o que aparece até 6,5 m da cova, se ela viaja"""
-    c = olho.alvo; lx, ly = (passos(PERTO, fino, f, 1.035) for f in fino_ate); xs, ys = c[0] + np.concatenate([-lx[:0:-1], lx]), c[1] + np.concatenate([-ly[:0:-1], ly]); X, Y = np.meshgrid(xs, ys); Z = chao.altura(X, Y, 0., parada=True) + graos.pele(X, Y); V = np.stack([X, Y, Z], -1).reshape(-1, 3); F = _faces(len(ys), len(xs))
+    c = olho.alvo; lx, ly = (passos(PERTO, fino, f, 1.035, .0025 if olho.viaja else .006) for f in fino_ate); xs, ys = c[0] + np.concatenate([-lx[:0:-1], lx]), c[1] + np.concatenate([-ly[:0:-1], ly]); X, Y = np.meshgrid(xs, ys); Z = chao.altura(X, Y, 0., parada=True)
+    if olho.viaja: r = np.hypot(X - c[0], Y - c[1]); some = lambda de, ate, torto, mm, s: 1 - graos.suave(r + torto * chao.ruido(X, Y, mm, s), de, ate); Z = Z + graos.pele(X, Y, some(.11, .24, .05, .08, 2205)) * some(.42, .70, .16, .17, 2203)          # a aspereza some aos poucos e com contorno torto antes de a casa da malha ficar maior que ela: quando sumia de uma vez, a câmera alta via uma linha reta
+    else: Z = Z + graos.pele(X, Y)
+    V = np.stack([X, Y, Z], -1).reshape(-1, 3); F = _faces(len(ys), len(xs))
     if olho.viaja:
         x, y = (v.ravel() for v in np.meshgrid(np.arange(-6.5, 6.51, .1), np.arange(-6.5, 6.51, .1))); v = olho.ve(x, y, chao.altura(x, y, 0., parada=True), .05)[0] & (np.hypot(x, y) < 6.5); x, y = np.append(x[v], c[:1]), np.append(y[v], c[1:2]); X, Y = np.meshgrid(_linhas(x.min() - .1, x.max() + .1, PASSO_ONDA), _linhas(y.min() - .1, y.max() + .1, PASSO_ONDA))
     else:
@@ -252,6 +264,8 @@ class Areia:
         self.col = colecao_graos(*NIVEL[detalhe]); parada, viva = arvore_instancias(self.col), arvore_instancias(self.col, True); self.viva = viva
         if self.reacao: self.reacao.escolhe(self.olho, GRAO_PX)
         tomado = (lambda x, y: self.na_caixa(x, y, 0) & (chao.acaso((x * 1e6).astype(int), (y * 1e6).astype(int), 97) < self.reacao.vale(x, y))) if self.reacao else None
+        for m in bpy.data.materials:
+            if m.node_tree and 'viaja_liga' in m.node_tree.nodes: m.node_tree.nodes['viaja_liga'].outputs[0].default_value = float(self.olho.viaja)
         g = graos_da_foto(self.olho, 0., fora_de=tomado); mexe = vivo.perto_de_pisada(g['pos'], self.passos); self.pisados = {k: v[mexe] for k, v in g.items()}; self.total = len(mexe)
         planta('graos_parados', {k: v[~mexe] for k, v in g.items()}, parada); self.provisao = None
         if coisas or provisao:

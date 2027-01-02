@@ -72,9 +72,9 @@ def mineral(u, c=0.):
 
 
 # ---------------------------------------------------------------- superfície onde os grãos pousam
-def pele(x, y):
+def pele(x, y, fina=1.):
     """aspereza de 2 a 6 mm que a pata não sente, mas o sol baixo desenha"""
-    return .00034 * ruido(x, y, .0060, 31) + .00018 * ruido(x, y, .0024, 32)
+    return .00034 * ruido(x, y, .0060, 31) + .00018 * fina * ruido(x, y, .0024, 32)
 
 
 def claro(x, y):
