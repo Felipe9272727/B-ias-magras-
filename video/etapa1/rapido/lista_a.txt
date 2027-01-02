@@ -1,0 +1,12 @@
+# quantas amostras bastam, com a receita de hoje. r1/r2 = referência: 512 + 512 amostras sem limpeza nem parada antecipada
+a64 semente=1
+a32 semente=1 am=32
+r1 semente=101 am=512 adap=0 limpa=0
+a24 semente=1 am=24
+a16 semente=1 am=16
+b32 semente=2 am=32
+b64 semente=2
+b24 semente=2 am=24
+b16 semente=2 am=16
+a48 semente=1 am=48
+r2 semente=102 am=512 adap=0 limpa=0

@@ -282,6 +282,7 @@ def principal():
     if op.get('so_contas') == '1': return
     dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, blocos=blocos(), insumos=insumos(), marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
     json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', 'PLACA ' + placa if placa else 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
+    if op.get('provas'): modulo(op['provas']).roda(cena, op, quadros, troca, diz); return                  # rapido/ciclos.py: o mesmo quadro com um ajuste mudado por vez
     for f in quadros:
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue

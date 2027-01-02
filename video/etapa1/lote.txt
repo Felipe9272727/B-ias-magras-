@@ -1,8 +1,4 @@
 # nome script argumentos
-f1 luz/roda.sh f1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=60,118
-f2 luz/roda.sh f2 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=180
-f3 luz/roda.sh f3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=271
-f4 luz/roda.sh f4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=361,421,457
-g1 luz/roda.sh g1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=118
-g3 luz/roda.sh g3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=271
-g4 luz/roda.sh g4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=457
+c2a rapido/provas.sh c2a lista_a.txt corpo=taru_pronto_v1.blend quadros=160 recorte=980,300,800,450
+c3a rapido/provas.sh c3a lista_a.txt corpo=taru_pronto_v1.blend quadros=271 recorte=200,330,800,450
+cda rapido/provas.sh cda lista_a.txt cameras=luz/cameras_demo.py corpo=nenhum quadros=896 recorte=420,180,800,450
