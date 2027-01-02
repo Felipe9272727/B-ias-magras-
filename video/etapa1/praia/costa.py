@@ -14,7 +14,7 @@ lad, sobe = O.lad, O.sobe
 FI = math.radians(6.8); CF, SF = math.cos(FI), math.sin(FI)
 ORIGENS = dict(agua=4.0, toca=11.2)                      # metros da origem ate a linha d'agua parada
 S0, NIVEL, COSTA, ONDE = 0., 0., None, ''                # quem preenche e usa()
-EMENDA = (5.4, 6.6)                                      # m do buraco: a areia do bloco CHAO some embaixo da minha entre estes raios
+EMENDA = (5.0, 7.0)                                      # m do buraco: a areia do bloco CHAO some embaixo da minha entre estes raios
 
 
 class Costa:
@@ -68,7 +68,7 @@ def altura_sl(s, l):
     return z + k * relevo(s, l)
 def some(x, y):
     """0 perto do buraco, 1 longe; a passagem tem borda torta para ninguem achar a emenda"""
-    return sobe(EMENDA[0], EMENDA[1], np.hypot(x, y) + .45 * lad('mancha')(x, y) + .16 * lad('calombo')(x, y))
+    return sobe(EMENDA[0], EMENDA[1], np.hypot(x, y) + .45 * lad('mancha')(x, y) + .22 * lad('calombo')(x, y) + .14 * lad('calombo')(x * 4.3 + 7., y * 4.3))
 def dobra(x, y):
     """metros para somar na altura da areia do bloco CHAO: nada ate 1,2 m do buraco, depois a forma da praia; alem da emenda ela mergulha"""
     x = np.asarray(x, float); y = np.asarray(y, float); s, l = COSTA.beira(x, y); d = np.hypot(x, y); return (NIVEL + perfil(s)) * sobe(1.2, 4., d) - .04 * sobe(.5, 1., some(x, y))

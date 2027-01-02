@@ -15,7 +15,7 @@ from pincel import Mat, Grupo, V
 RELEASE = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/'; INSUMOS = 'praia_insumos_v3.blend'; RENDA = 'praia_renda_v1.npy'; LADO_RENDA = 2.4
 lad, sobe, NIV = O.lad, O.sobe, lambda: C.NIVEL
 CINZA = (.2126, .7152, .0722)
-MEDIA = (.1436, .1299, .1351)                            # cor media da areia pintada do bloco CHAO (soma dos minerais dele x .76 de sombra x o tom que ele mede em prova_cor.py)
+MEDIA = (.1450, .1318, .1332)                            # cor media da areia pintada do bloco CHAO (soma dos minerais dele x .76 de sombra x o tom que ele mede em prova_cor.py)
 ENCHARCA = (.63, .605, .58)                            # a areia que a onda encharca e mais escura que a areia so umida do CHAO
 
 
@@ -123,18 +123,23 @@ class Praia:
         cor, rel, md = P.foto(nome); m = Mat('coisa_' + nome); c = m.img(cor, m.uv()); c = m.cor(c, mistura, forca) if mistura else c; esc, umi = P.molhado(m); g = m.ruido(m.geo(), 260., 3); c = m.vezes(c, (.72 + .50 * g) * ganho * (1. - .25 * esc)); n = m.mapa_normal(m.img(rel, m.uv()), 1.) if rel else None; b = m.solido(c, m.num(rug, .26, esc), n); return m.sai(m.mistura(b, m.passa_luz(c, n), transluz) if transluz else b)
     def mat_alga(P):
         m = Mat('alga'); t = m.attr('tom'); esc, umi = P.molhado(m); g = m.ruido(m.geo(), 420., 3, .6); g2 = m.ruido(m.geo(), 30., 2); c = m.rampa(m.corta(t * .85 + (g2 - .5) * .5 + .04), [(0., (.030, .021, .013)), (.30, (.080, .043, .019)), (.62, (.150, .080, .032)), (1., (.27, .185, .095))]); c = m.vezes(c, (.70 + .60 * g) * (1. - .35 * esc)); n = m.relevo(g, .0004, .6); return m.sai(m.mistura(m.solido(c, m.num(.58, .26, esc), n, Specular_IOR_Level=.45), m.passa_luz(m.vezes(c, 1.5), n), .30))
+    def miudeza(P, m, p, dist, esc, c):
+        """o que se ve da areia entre 1 e 20 m: torrao, sombra de calombo, cascalho preto e caco claro. Na areia molhada, bem menos"""
+        k = m.passo(1.2, 3., dist) * (1. - m.passo(14., 32., dist)) * (1. - .7 * esc); a, b = m.ruido(p, 55., 3, .62), m.ruido(p, 210., 2, .6); c = m.vezes(c, m.num(1., (.40 + 1.2 * a) * (.55 + .9 * b), k))
+        v = m.no('TexVoronoi'); m.poe(v.inputs['Vector'], p); v.inputs['Scale'].default_value = 48.; r, g, _ = m.sep(V(m, v.outputs['Color'])); d = V(m, v.outputs['Distance']); dentro = lambda raio: m.passo(raio, raio * .75, d) * k
+        c = m.cor(c, (.030, .028, .031), m.f('GREATER_THAN', r, .84) * dentro(.10 + .22 * g)); return m.cor(c, (.36, .33, .29), m.f('LESS_THAN', r, .035) * dentro(.08 + .14 * g))
     def vento(P, m, p, dist, s, umi, nrm):
         """marca de vento na areia alta e seca, com o passo e a direcao das do bloco CHAO (chao._onda)"""
         x, y, _ = m.sep(p); a = math.radians(28); corta = x * math.sin(a) + y * math.cos(a); fase = corta / .074 + 1.6 * m.ruido(p, 3.8, 2) + .5 * m.ruido(p, 11., 2)
         onda = m.f('SINE', fase * (2 * math.pi)); alto = m.passo(6.2, 8.6, s) * (1. - umi) * m.passo(.36, .58, m.ruido(p, 1.6, 2)) * (1. - m.passo(9., 30., dist))
-        return m.relevo(onda * alto, .0031, 1., nrm)
+        nrm = m.relevo(onda * alto, .0031, 1., nrm); return m.relevo(m.ruido(p, 55., 3, .62) * (1. - umi) * m.passo(1.2, 3., dist) * (1. - m.passo(10., 26., dist)), .006, .8, nrm)
     def mat_areia(P):
         """a areia pintada do bloco CHAO, igual; por cima: molhado que muda com a onda, mancha larga, cor media ao longe e o ar"""
         mat = areia.tinta_areia(); mat.name = 'praia_areia'; m = Mat.de(mat); nt = m.nt; no = lambda tipo: next(n for n in nt.nodes if n.type == tipo); esc, umi = P.molhado(m); dist = m.longe(); p = m.geo(); s, l = P.sl(m)
         for n in [n for n in nt.nodes if n.type == 'ATTRIBUTE' and n.attribute_name == 'umido']:
             for k in [k for o in n.outputs for k in o.links]: alvo = k.to_socket; nt.links.remove(k); nt.links.new(esc.s, alvo)
-        d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); nrm = P.vento(m, p, dist, s, umi, nrm); m.poe(d.inputs['Normal'], nrm); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(1.6, 7., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
-        cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), m.vm('MULTIPLY', cor, m.cor((1, 1, 1), ENCHARCA, esc)), perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(7., 14., m.vm('LENGTH', p)) if C.ONDE == 'toca' else 1.; k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
+        d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); nrm = P.vento(m, p, dist, s, umi, nrm); m.poe(d.inputs['Normal'], nrm); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(7., 20., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
+        cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), m.vm('MULTIPLY', cor, m.cor((1, 1, 1), ENCHARCA, esc)), perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(4.6, 7.2, m.vm('LENGTH', p) + 1.6 * (grande - .5)) if C.ONDE == 'toca' else 1.; cor = P.miudeza(m, p, dist, esc, cor); k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
         brilho = m.fresnel(nrm) * esc * .55; saida = m.mistura(saida, m.brilho((1, 1, 1), .30, nrm), brilho); lus = m.usa(P.g_mol)['lus']; saida = m.mistura(saida, m.brilho((1, 1, 1), m.num(.24, .07, lus)), m.fresnel(None) * m.passo(.05, .8, lus)); return m.sai(P.nevoa(m, saida))
 
     # ---------------- pedras enterradas de verdade

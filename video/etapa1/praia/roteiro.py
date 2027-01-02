@@ -8,8 +8,7 @@ import numpy as np
 import costa as C, onda as O
 
 SENSOR = 24.89
-LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.25)      # a mesma da cena A (luz/cameras_a.py): um sol so na demo inteira
-TOM = dict(a=-.45, b=-.25)       # pontos por plano: aqui o sol bate de frente na pinca branca; sem isto ela estoura e o casco lava
+LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.); VISUAL = 'AgX - High Contrast'      # fixado para a demo inteira: cartao de 18% ao sol = 118 em 255
 PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62), ('alto', 62, 64)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
 AFUNDA = .0095                                 # m que a ponta entra na areia umida
 UMIDA = .245                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao

@@ -14,8 +14,14 @@ def monta(cena, op):
     T['praia'] = praia.Praia(cena, float(op.get('detalhe', 1)), R.livre); return dict(nevoa=[])
 def chao_do_buraco(cena, quadros, detalhe):
     """a areia do bloco CHAO em volta do buraco, na forma da praia. Ela mergulha embaixo da minha a uns 6 m; ali o relevo proprio dela ja sumiu"""
-    import chao, areia; chao.usa('A'); chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.8, 6.2, np.hypot(x, y))); [m.__setitem__('chao', 1) for m in __import__('bpy').data.materials]; T['chao'] = areia.monta(cena, detalhe, 0., quadros=quadros, coisas=T['op'].get('coisas', '1') == '1', provisao=False)
+    import chao, areia; chao.usa('A'); chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y))); [m.__setitem__('chao', 1) for m in __import__('bpy').data.materials]; T['chao'] = areia.monta(cena, detalhe, 0., quadros=quadros, coisas=T['op'].get('coisas', '1') == '1', provisao=False)
+def cartao(cena, x, y):
+    """prova de exposicao: cartao cinza de 18% deitado ao sol, 5 cm de lado, 3 cm acima da areia"""
+    import bpy; z = float(C.altura(np.array(x), np.array(y))) + .03; me = bpy.data.meshes.new('cartao'); me.from_pydata([(x + a, y + b, z) for a, b in ((-.025, -.025), (.025, -.025), (.025, .025), (-.025, .025))], [], [(0, 1, 2, 3)])
+    m = bpy.data.materials.new('cartao'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.18, .18, .18, 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m); cena.collection.objects.link(bpy.data.objects.new('cartao', me))
 def plano(cena, nome, quadros, percurso):
+    cena.view_settings.look = R.VISUAL
+    if T['op'].get('cartao') == '1' and 'cartao' not in T: T['cartao'] = cartao(cena, .17, .47)
     k = dict(R.FOCO[nome])
     if k.pop('pisadas', 0): k['marcas'] = R.marcas(np.load(T['op']['_mov'], allow_pickle=False)); print('MARCAS', [tuple(round(float(v), 3) for v in m) for m in k['marcas']], flush=True)
     T['praia'].foca(quadros, **k)
