@@ -34,7 +34,7 @@ def abre(arq):
     doura(); return r
 
 
-OURO = dict(claro=(.50, .235, .028), fundo=(.70, .385, .048), cobre=.86, mica=.16, liso=.80)          # cores em luz (não em tela). claro: onde o pigmento é ralo (a borda, mais queimada); fundo: onde é cheio (o miolo do traço); cobre: quanto ele tapa a casca por baixo; mica: o brilho; liso: quanto a aspereza cai
+OURO = dict(claro=(.37, .150, .022), fundo=(.60, .305, .042), cobre=(.52, .88), mica=.14, liso=.82)          # cores em luz (não em tela). claro: onde o pigmento é ralo (a borda, mais queimada); fundo: onde é cheio (o miolo do traço); cobre: quanto ele tapa a casca por baixo, do ralo ao cheio, em manchas de 1 a 4 mm (chapado, com .86 em tudo, parecia tinta); mica: o brilho; liso: quanto a aspereza cai
 def doura():
     """a espiral do Taru precisa ser lida como dourada (o narrador diz "essa espiral dourada"). A pele pinta a marca multiplicando a casca por um ocre escuro, e sai marrom: aqui o mesmo pigmento, com o mesmo desenho, as mesmas falhas e a mesma borda, passa a cobrir a casca com ocre-ouro"""
     import numpy as np
@@ -48,7 +48,7 @@ def doura():
             if hasattr(e, 'default_value') and hasattr(e.default_value, '__len__'):
                 if perto(e.default_value, (.43, .255, .030)): e.default_value = (*OURO['claro'], *list(e.default_value)[3:])
                 elif perto(e.default_value, (.215, .122, .012)): e.default_value = (*OURO['fundo'], *list(e.default_value)[3:])
-        sai = lambda n: [k for o in n.outputs for k in o.links]; vezes = sai(cor[0])[0].to_node; vezes.blend_type = 'MIX'; fat = lambda n: next(e for e in n.inputs if e.enabled and e.name in ('Fac', 'Factor') and e.type == 'VALUE'); fat(vezes).default_value = OURO['cobre']
+        sai = lambda n: [k for o in n.outputs for k in o.links]; vezes = sai(cor[0])[0].to_node; vezes.blend_type = 'MIX'; fat = lambda n: next(e for e in n.inputs if e.enabled and e.name in ('Fac', 'Factor') and e.type == 'VALUE'); r = T.nodes.new('ShaderNodeTexNoise'); r.inputs['Scale'].default_value = 420.; r.inputs['Detail'].default_value = 5.; r.inputs['Roughness'].default_value = .68; o_ = T.nodes.new('ShaderNodeTexCoord'); T.links.new(o_.outputs['Object'], r.inputs['Vector']); f_ = T.nodes.new('ShaderNodeMapRange'); T.links.new(r.outputs[0], f_.inputs['Value']); [setattr(f_.inputs[a], 'default_value', b) for a, b in (('From Min', .36), ('From Max', .62), ('To Min', OURO['cobre'][0]), ('To Max', OURO['cobre'][1]))]; T.links.new(f_.outputs[0], fat(vezes))
         fora = sai(vezes)[0].to_node; pg = fat(fora).links[0].from_socket                                                       # quanto pigmento há em cada ponto: o mesmo fator que a pele usa
         for b in [n for n in T.nodes if n.type == 'BSDF_PRINCIPLED']:
             x = T.nodes.new('ShaderNodeMath'); x.operation = 'MULTIPLY'; x.inputs[1].default_value = OURO['mica']; T.links.new(pg, x.inputs[0]); not b.inputs['Metallic'].links and T.links.new(x.outputs[0], b.inputs['Metallic'])

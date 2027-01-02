@@ -1,3 +1,2 @@
-# abertura: primeiros quadros, tamanho leve
-ab1 luz/ab/varios.sh k3_pedra_toca:30 k3_toca_doente:30 k3_pedra_de_dentro:30 k3_concha_perto:30 k0_olho:8,30
-ab2 luz/ab/varios.sh k3_pedra_larga:8,45 k3_pedra_chegam:50 k3_pedra_costas:50 k0_do_chao:60 k0_de_cima:30
+# a espiral dourada com menos cara de tinta
+ouro2 luz/ensaio.sh ouro2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:60" -- demo
