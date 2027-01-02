@@ -1,5 +1,4 @@
 enct rosto/encaixe_teste.sh v1
-p1 rosto/tudo.sh v1 - frente:vista=frente,am=40,az=-55,molhado=.3 emendaE:vista=emendaE,am=28,res=1280x720 emendaT:vista=emendaT,am=28,res=1280x720
-p2 rosto/tudo.sh v1 aberta_cor+boca_barro quartoE:vista=quartoE,am=40,az=-40,molhado=.3 emendaD:vista=emendaD,am=28,az=-140,res=1280x720 emendaB:vista=emendaB,am=28,az=-55,res=1280x720
-t1 rosto/tudo.sh v1 - tira_boca:tira=abre,quadros=12,cols=4,ate=1.0,vista=boca,larg=46,am=20,az=-55,molhado=.3,res=800x600
-t2 rosto/tudo.sh v1 - tira_olho:tira=olho,quadros=12,cols=4,ate=.66,vista=olhos,larg=74,am=20,az=-55,molhado=.3,res=800x450 fechado:vista=frente,am=24,az=-55,res=960x540,molhado=.3 aberto:vista=frente,pose=boca_abre,am=24,az=-55,res=960x540,molhado=.3 mastiga:vista=frente,pose=mastiga,am=24,az=-55,res=960x540,molhado=.3 recolhido:vista=frente,pose=olho_recolhe,am=24,az=-55,res=960x540,molhado=.3
+p1 rosto/tudo.sh v1 - emendaE:vista=emendaE,am=28,res=1280x720,areia=.1 emendaT:vista=emendaT,am=28,res=1280x720,areia=.1 meio:vista=meio,corpo=descanso,am=32,molhado=.3
+p2 rosto/tudo.sh v1 - quartoE:vista=quartoE,am=40,az=-40,molhado=.3,areia=.2 emendaD:vista=emendaD,am=28,az=-140,res=1280x720,areia=.1 emendaB:vista=emendaB,am=24,az=-55,res=1280x720,areia=.1
+p3 rosto/tudo.sh v1 - quartoD:vista=quartoD,am=40,az=-140,molhado=.3,areia=.2 boca:vista=boca,am=36,az=-55,molhado=.3,areia=.15 olhoE:vista=olhoE,am=36,az=-55,molhado=.3,areia=.15

@@ -1,0 +1,13 @@
+{
+ "para": "bloco PELE: mesmas cerdas do rosto na beira das patas. Medidas em mm para casco de 80 mm; cores lineares (base, a ponta fica 1,8 vez mais clara)",
+ "de_onde": "proporção lida nas fotos reais de C. convexus (creditos.md) e nas raízes do escaneamento; comprimentos iguais aos da boca já provada",
+ "cores": {"pardo": [0.115, 0.060, 0.026], "castanho": [0.215, 0.112, 0.043], "ouro": [0.43, 0.245, 0.092]},
+ "fio": {"aneis": 5, "lados": 4, "afina": "raio * (0.12 + 0.88 * (1 - s)^0.8)", "translucido": 0.22, "aspereza": 0.36},
+ "zonas": [
+  {"peca": "propodo", "onde": "as duas quinas, fileira dupla", "por_mm": 2.2, "comprimento": [0.5, 1.3], "raio": [0.012, 0.020], "inclina_para_a_ponta": 0.8, "cor": "metade pardo, metade castanho"},
+  {"peca": "dactilo", "onde": "quatro linhas ao longo, param a 25% da ponta", "por_mm": 2.6, "comprimento": [0.25, 0.7], "raio": [0.009, 0.015], "inclina_para_a_ponta": 1.0, "cor": "castanho, um terço ouro"},
+  {"peca": "carpo", "onde": "só a quina de cima", "por_mm": 1.0, "comprimento": [0.4, 0.9], "raio": [0.010, 0.016], "inclina_para_a_ponta": 0.6, "cor": "pardo"},
+  {"peca": "mero", "onde": "quina de cima, rala, em tufos de 2 a 4", "por_mm": 0.6, "comprimento": [0.4, 1.0], "raio": [0.010, 0.016], "inclina_para_a_ponta": 0.5, "cor": "pardo"},
+  {"peca": "coxa", "onde": "beira virada para a barriga", "por_mm": 1.5, "comprimento": [0.5, 1.1], "raio": [0.012, 0.018], "inclina_para_a_ponta": 0.3, "cor": "metade pardo, metade castanho"}],
+ "regras": ["sorteio de 30% na cor e 20 graus na direção, senão vira pente", "raiz 0,04 mm dentro da casca", "pesos mais leves: fica o fio cujo sorteio q < 0,30 (medio) e < 0,05 (multidao)"]
+}

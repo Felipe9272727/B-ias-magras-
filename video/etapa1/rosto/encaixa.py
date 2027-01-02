@@ -1,9 +1,9 @@
 """encaixa.py: põe o rosto no corpo articulado. Serve para todos os blocos.
     import krav, encaixa
-    obj, esq = encaixa.bicho('corpo_krav_v1.blend', 'corpo_esqueleto_v1.json', 'rosto_v1.blend', 'rosto_esqueleto.json', peso='perto')
+    obj, esq = encaixa.bicho('corpo_krav_v1.blend', 'corpo_esqueleto_v1.json', 'rosto_v1.blend', 'rosto_esqueleto.json', peso='perto', veste=True)
     krav.posa(obj, krav.mundo(esq, {**esq['poses']['descanso'], **vida.rosto(t, eventos)}, M_corpo), esq)
-    encaixa.prepara(obj, esq); pele.krav_casca(encaixa.com_foto(obj), ...)     só as peças com foto: a pele trocaria córnea e cerda por couro
-    NUNCA pele.prepara com corpo e rosto juntos: o alisamento dela conta passos pela aresta mediana, o rosto é 5 vezes mais fino e o dorso do corpo afunda milímetros
+    pele.krav_casca(encaixa.com_foto(obj), ...)     só as peças com foto: a pele trocaria córnea e cerda por couro
+    Com veste=True o preparo da pele (pele.prepara) já foi feito. NÃO chamar pele.prepara depois do corte: a lima dela encolhe a beira aberta uns 2 mm e abre uma fenda no dorso.
 obj = {peça: objeto} do bicho inteiro; esq = um esqueleto só (olhos do corpo saem, entram os do rosto)."""
 import json, os, sys
 import numpy as np
@@ -18,14 +18,26 @@ def com_foto(obj):
     """tudo o que a pele veste: o corpo inteiro e as peças do rosto que têm foto"""
     return {n: o for n, o in obj.items() if not n.startswith(('cornea_', 'cerda_', 'antena_', 'antenula_'))}
 
-def prepara(obj, esq):
-    """preparo da pele, com o bicho na pose do escaneamento: corpo e rosto em separado (malhas de finura diferente)"""
-    import pele, bruto as B
-    P = com_foto(obj); r = {n: o for n, o in P.items() if n.startswith(('rosto_', 'boca_', 'palpo_', 'miolo_', 'olho_'))}; c = {n: o for n, o in P.items() if n not in r}; cima = B.gira((0, .45, .89)); z = lambda o: np.array([v.co[2] for v in o.data.vertices]); a = z(obj['corpo']); pele.prepara(c, None, pele.pontas_do_esqueleto(esq), cima=cima, palma=B.PALMA); d = z(obj['corpo']) - a; print('DORSO depois do preparo: mexeu no máximo', round(float(np.abs(d).max() * 1000), 2), 'mm; p99', round(float(np.percentile(np.abs(d), 99) * 1000), 2), flush=True); pele.prepara(r, None, [], cima=cima); return P
+def _co(o, v=None):
+    me = o.data
+    if v is None: v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); return v
+    me.vertices.foreach_set('co', v); me.update()
 
-def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', colecao=None):
+def prepara_rosto(obj):
+    """preparo da pele nas peças do rosto. A malha já vem limpa: desfaz a lima da pele, que encolhe toda beira aberta"""
+    import pele, bruto as B
+    r = {n: o for n, o in com_foto(obj).items() if n.startswith(('rosto_', 'boca_', 'palpo_', 'miolo_', 'olho_'))}; antes = {n: _co(o) for n, o in r.items()}; pele.prepara(r, None, [], cima=B.gira((0, .45, .89))); [_co(r[n], v) for n, v in antes.items()]
+
+def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', colecao=None, veste=False):
+    """veste=True já passa o preparo da pele, na ordem certa: corpo INTEIRO, só então o corte, e o rosto à parte"""
     import krav
-    esq = krav.le_esqueleto(junta_esqueletos(corpo_json, rosto_json)); obj = krav.carrega(corpo_blend, peso, colecao); n = krav.tira_rosto(obj, lambda X: recorte.apaga(X, recorte.FOLGA[peso])); print('TIRA_ROSTO', peso, n, 'faces do corpo saíram', flush=True); obj.update(krav.carrega(rosto_blend, peso, colecao)); falta = [k for k in obj if k not in esq['pecas']]; assert not falta, falta; return obj, esq
+    esq = krav.le_esqueleto(junta_esqueletos(corpo_json, rosto_json)); obj = krav.carrega(corpo_blend, peso, colecao)
+    if veste:
+        import bpy, pele, bruto as B
+        ec = krav.le_esqueleto(corpo_json); krav.posa(obj, krav.mundo(ec, {}, np.eye(4)), ec); bpy.context.view_layer.update(); pele.prepara(obj, None, pele.pontas_do_esqueleto(ec), cima=B.gira((0, .45, .89)), palma=B.PALMA)
+    n = krav.tira_rosto(obj, lambda X: recorte.apaga(X, recorte.FOLGA[peso])); print('TIRA_ROSTO', peso, n, 'faces do corpo saíram', flush=True); obj.update(krav.carrega(rosto_blend, peso, colecao)); falta = [k for k in obj if k not in esq['pecas']]; assert not falta, falta
+    if veste: krav.posa(obj, krav.mundo(esq, {}, np.eye(4)), esq); bpy.context.view_layer.update(); prepara_rosto(obj)
+    return obj, esq
 
 def emenda(obj):
     """mede a emenda: distância (mm) de cada ponto da beira cortada do corpo até o rosto parado; positivo = o rosto passa por cima"""
@@ -35,3 +47,11 @@ def emenda(obj):
     for p in q - ro:
         x = t.find_nearest(p.tolist()); D.append(-np.dot(p - np.array(x[0]), np.array(x[1])) * 1000 if x[0] is not None and x[3] < .004 else np.nan)
     D = np.array(D); return q, D
+
+def fresta(obj, alcance=.003):
+    """de cada ponto da beira cortada do corpo, um raio atravessa a emenda: devolve (pontos, fração sem nada do rosto por cima nem por baixo = fresta vazada)"""
+    import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    b = bmesh.new(); b.from_mesh(obj['rosto_fixo'].data); t = BVHTree.FromBMesh(b); b.free(); ro = obj['rosto_fixo'].matrix_world.translation; co = obj['corpo'].matrix_world.translation; b = bmesh.new(); b.from_mesh(obj['corpo'].data); b.normal_update(); L = {v for e in b.edges if len(e.link_faces) == 1 for v in e.verts}; L = [(v.co + co, v.normal.copy()) for v in L]; b.free(); reg = recorte.regiao(recorte.no_arquivo(np.array([p[:] for p, _ in L])), .05); L = [x for x, k in zip(L, reg) if k]
+    nada = [t.ray_cast(p - ro + n * alcance, -n, 2 * alcance)[0] is None for p, n in L]; return np.array([p[:] for p, _ in L]), np.array(nada)
