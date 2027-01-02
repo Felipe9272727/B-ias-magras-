@@ -54,14 +54,14 @@ def camera(nome, t, corpo):
     """corpo(t) = (x, y, z) do centro do casco, lido do arquivo do movimento e já alisado (contas.py, sempre com a cena inteira).
     Devolve pos, alvo (ponto no meio do quadro), mm, foco (ponto nítido) e abertura. Função só de t: nunca do pedaço nem da máquina."""
     if nome == 'P1':                                                    # do lado da cova, a uns 17 graus de altura e 25 fora do frontal: a cova perto e legível no terço esquerdo desde o começo, o vulcão no fundo, e o bicho entra pela direita e cresce vindo para cá
-        k = _vai(t, *_plano('P1')); pos = _mistura((-.060, -.300, .135), (-.005, -.235, .118), k)
-        return dict(pos=pos, alvo=_olha(pos, 11. + 2. * k, -27 + 5 * k), mm=18, foco=_mistura((.20, .02, .02), (.12, .03, .02), k), abertura=16)
+        k = _vai(t, *_plano('P1')); pos = _mistura((-.045, -.290, .130), (.015, -.215, .112), k)
+        return dict(pos=pos, alvo=_olha(pos, 11. + 3.6 * k, -28. + 12. * k), mm=18, foco=_mistura((.20, .02, .02), (.12, .03, .02), k), abertura=16)
     if nome in ('P2', 'P2b'):                                           # três quartos pelo lado da pinça que carrega: a pinça livre fica atrás da cova; acompanha no trilho e para um pouco antes do bicho
         a, X = _trilho(corpo); k = min(max((t - a) * 120, 0.), len(X) - 1); i = min(int(k), len(X) - 2); x = X[i] + (X[i + 1] - X[i]) * (k - i); y = corpo(M['parado'] + 1)[1]
         az, el, d_, mm = (305, 31, .36, 28) if nome == 'P2' else (325, 29, .37, 28); al = (x - .020 - .022 * _vai(t, 4.8, 6.9), y - .035 + .006 * _vai(t, 4.8, 6.9), .014 + .004 * _vai(t, 4.8, 6.9))
         return dict(pos=_de(al, az, el, d_), alvo=al, mm=mm, foco=(x + .010, y - .045, .022), abertura=16)
     if nome == 'P3':                                                    # do lado da pinça parada, alta: a trouxa inteira no fundo da cova, a pinça que a solta e os dois olhos. Deste lado a areia ao sol casa com a de P2 e P4
-        k = _vai(t, *_plano('P3')); a = (.006, .031, .010); d = .416 - .018 * k; e, g = math.radians(40), math.radians(210)
+        k = _vai(t, *_plano('P3')); a = (.006, .031, .010); d = .432 - .018 * k; e, g = math.radians(40), math.radians(210)
         return dict(pos=(a[0] + d * math.cos(e) * math.cos(g), a[1] + d * math.cos(e) * math.sin(g), a[2] + d * math.sin(e)), alvo=a, mm=35, foco=(.003, .006, .006), abertura=16)
     if nome in ('P4', 'P4b'):                                           # fora do eixo e com lente mais longa, para a altura do monte aparecer contra a sombra
         k = _vai(t, *_plano('P4')); az, el, d_, al = (298, 25, .50, (.004, .026, .020)) if nome == 'P4' else (242, 21, .50, (.002, .026, .020))

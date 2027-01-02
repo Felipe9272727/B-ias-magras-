@@ -1,5 +1,6 @@
 # nome script argumentos
-s1 luz/sois.sh s1 118 225 245 262
-s2 luz/sois.sh s2 175 225 245 262
-s3 luz/sois.sh s3 319 225 245 262
-s4 luz/sois.sh s4 451 225 245 262
+t1 luz/sois.sh t1 1,25,118 225 245
+t2 luz/sois.sh t2 124,169,220 225 245
+t3 luz/sois.sh t3 226,271,340 225 245
+t4 luz/sois.sh t4 346,421,556 225 245
+praia luz/sois.sh praia 91 225 245
