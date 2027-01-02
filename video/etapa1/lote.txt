@@ -1,8 +1,4 @@
 # nome script argumentos
-mede corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz mede v2
-foA corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz fotos D3@junta@mero@1 D3@junta@coxa@1 v2
-foB corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz fotos E3@junta@coxa@1 E1@junta@coxa@1 v2
-num corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz numeros D3,E3,E1 v2
-vD3 corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz varre D3 so=coxa,mero v2
-vE3 corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz varre E3 so=coxa v2
-vE1 corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz varre E1 so=coxa v2
+medeC corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24c.npz mede v2
+numC corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24c.npz numeros E1,D1,D3,E3 v2
+foC corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v24b.npz fotos E1@12.8@coxa@1 D3@1.0@coxa@1 v2
