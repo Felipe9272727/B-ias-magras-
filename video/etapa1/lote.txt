@@ -1,1 +1,1 @@
-mata praia/abertura.sh m_floresta 1/1 5,230 amostras=16
+m_costa-001 praia/abertura.sh m_costa 1/1 1-28 desfoque=70 amostras=16
