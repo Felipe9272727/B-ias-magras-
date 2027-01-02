@@ -1,4 +1,9 @@
 # nome script argumentos      (ramo etapa1-rapido-pixels: no maximo 3 maquinas ao mesmo tempo)
-p2a rapido_pixels/rende.sh p2 corpo=taru_pronto_v1.blend quadros=121-134 janela=1044,408,768,432 outras=p720:720:64,p540:540:64 guia=1
-p2b rapido_pixels/rende.sh p2 corpo=taru_pronto_v1.blend quadros=135-148 janela=1044,408,768,432 outras=p720:720:64,p540:540:64 guia=1
-p2c rapido_pixels/rende.sh p2 corpo=taru_pronto_v1.blend quadros=149-161 janela=1044,408,768,432 outras=p720:720:64,p540:540:64 guia=1
+cont rapido_pixels/contornos.sh
+p4a rapido_pixels/rende.sh p4 corpo=taru_pronto_v1.blend quadros=403-415 janela=636,444,576,324 guia=1
+am rapido_pixels/prova.sh am p2 53290874375:p2a,53290874375:p2b,53290874375:p2c amplia
+itp rapido_pixels/prova.sh itp p2 53290874375:p2a,53290874375:p2b,53290874375:p2c interpola
+p4b rapido_pixels/rende.sh p4 corpo=taru_pronto_v1.blend quadros=416-427 janela=636,444,576,324 guia=1
+p2n rapido_pixels/rende.sh n28 corpo=taru_pronto_v1.blend quadros=121-127 janela=1044,408,768,432 amostras=28 outras=n16:1080:16,p810:810:64
+fun rapido_pixels/prova.sh fun p4 aqui:cont,aqui:p4a fundo+interpola CADA=4_12 QLUPA=404,408,412 LUPA=300,90,260,220 LINHA=190 FAIXA=40,560
+cmp rapido_pixels/prova.sh cmp p2 53290874375:p2a,aqui:p2n,aqui:am amplia810+acumula+compara PASTAS=n28,n16,ac_n16,ac_n28,p810_lanczos,p810_span,p720_lanczos,p720_span,p720_esrgan QLUPA=122,125

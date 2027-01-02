@@ -1,14 +1,17 @@
-# rende.py: o mesmo render.py da LUZ (lido, nunca copiado), com três coisas a mais. Serve para medir menos pixels e menos quadros contra o nativo de 1080 linhas:
+# rende.py: o mesmo render.py da LUZ (lido, nunca copiado), com quatro coisas a mais. Serve para medir menos pixels e menos quadros contra o nativo de 1080 linhas:
 #   janela=x,y,l,a     rende só este retângulo, em pixels de 1920x1080 contados do canto de cima (múltiplos de 12: cai em pixel inteiro em 810, 720 e 540 linhas)
-#   outras=p720:720:64,p540:540:64,n28:1080:28,sB:1080:64:7@126    no MESMO quadro já montado refaz com outras linhas, amostras e semente: nome:linhas:amostras[:semente][@último quadro]
+#   outras=p720:720:64,n28:1080:28,sB:1080:64:s7@126,sd:1080:64:d0:par    no MESMO quadro já montado refaz com outras linhas e amostras: nome:linhas:amostras[:sN semente][:d0 sem desfoque][:par só um quadro sim, outro não][@último quadro]
 #   guia=1             por quadro, um EXR sem desfoque nem foco: profundidade, vetor de movimento e quem é quem (1 bicho, 2 trouxa, 3 areia que anda)
+#   contorno=1         por quadro, pontos de cada peça do bicho no mundo: dá a máscara do bicho e da sombra dele sem renderizar nada
 # tempos.jsonl guarda os segundos de cada render; o resto (pedido, cena, câmera, luz) é igual ao render.py
 import json, os, sys, time
 AQ = os.path.dirname(os.path.abspath(__file__)); ARQ = os.path.join(os.path.dirname(AQ), 'luz', 'render.py'); fonte = open(ARQ).read().rstrip(); assert fonte.endswith('principal()')
 g = {'__name__': '__main__', '__file__': ARQ}; exec(compile(fonte[:-len('principal()')], ARQ, 'exec'), g)
-bpy, op, diz = g['bpy'], g['op'], g['diz']; J = [int(v) for v in op['janela'].split(',')] if op.get('janela') else [0, 0, 1920, 1080]; assert all(v % 12 == 0 for v in J), 'janela tem de ser multiplo de 12'
+bpy, op, diz, np = g['bpy'], g['op'], g['diz'], g['np']; J = [int(v) for v in op['janela'].split(',')] if op.get('janela') else [0, 0, 1920, 1080]; assert all(v % 12 == 0 for v in J), 'janela tem de ser multiplo de 12'
 OUTRAS = []
-for p in [p for p in op.get('outras', '').split(',') if p]: p, _, ate = p.partition('@'); v = p.split(':'); OUTRAS.append((v[0], int(v[1]), int(v[2]), int(v[3]) if len(v) > 3 else 0, int(ate or 10 ** 9)))
+for p in [p for p in op.get('outras', '').split(',') if p]:
+    p, _, ate = p.partition('@'); v = p.split(':'); OUTRAS.append(dict(nome=v[0], linhas=int(v[1]), am=int(v[2]), sem=next((int(x[1:]) for x in v[3:] if x[0] == 's'), 0), d0='d0' in v[3:], par='par' in v[3:], ate=int(ate or 10 ** 9)))
+OUTRAS.sort(key=lambda o: o['d0'])                       # as sem desfoque por último: ligar e desligar obriga a entregar a cena de novo
 
 
 def recorta(r, linhas):
@@ -30,17 +33,28 @@ def quem():
     for o in bpy.data.objects: nomes = {o.name} | {p.name for p in g['pais'](o)}; o.pass_index = 1 if nomes & dele else 2 if 'provisao' in nomes else 3 if 'vivo' in o.name else 0
 
 
+def contorno(f):
+    """até 150 pontos de cada peça do bicho (e do que anda preso nela), no mundo"""
+    if not hasattr(contorno, 'P'):
+        contorno.P = []; ac = np.random.default_rng(3)
+        for o in bpy.data.objects:
+            if o.type == 'MESH' and o.pass_index in (1, 2) and len(o.data.vertices): v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); i = np.unique(np.r_[v.argmin(0), v.argmax(0), ac.choice(len(v), min(len(v), 144), replace=False)]); contorno.P.append((o, v[i]))
+    X = [v @ (M := np.array(o.matrix_world))[:3, :3].T + M[:3, 3] for o, v in contorno.P]; np.savez_compressed(f'{op["saida"]}/guia/c{f:05d}.npz', p=np.concatenate(X).astype(np.float32), n=np.array([len(x) for x in X]), nome=np.array([o.name for o, _ in contorno.P]))
+
+
 def depois(cena, arq):
     """chamado pelo render.py logo depois de cada quadro principal, com a cena ainda montada"""
-    r, c, v, i = cena.render, cena.cycles, cena.view_layers[0], cena.render.image_settings; f = cena.frame_current + 1; n = '%05d' % f; anota(quadro=f, nome='principal', linhas=r.resolution_y, amostras=c.samples, s=round(time.time() - depois.t, 2)); antes = r.resolution_y, c.samples, c.seed
-    for nome, linhas, am, sem, ate in OUTRAS:
-        if f > ate: continue
-        tela(cena, linhas); c.samples, c.seed, c.adaptive_min_samples = am, sem, min(16, am); d = f'{op["saida"]}/{nome}'; os.makedirs(d, exist_ok=True); r.filepath = f'{d}/q{n}.png'; t = time.time(); bpy.ops.render.render(write_still=True); anota(quadro=f, nome=nome, linhas=linhas, amostras=am, s=round(time.time() - t, 2))
+    r, c, v, i = cena.render, cena.cycles, cena.view_layers[0], cena.render.image_settings; f = cena.frame_current + 1; n = '%05d' % f; depois.um = getattr(depois, 'um', None) or int(op.get('primeiro', f)); anota(quadro=f, nome='principal', linhas=r.resolution_y, amostras=c.samples, s=round(time.time() - depois.t, 2)); antes = r.resolution_y, c.samples, c.seed; liga = float(op['desfoque']) > 0
+    for o in OUTRAS:
+        if f > o['ate'] or o['par'] and (f - depois.um) % 2: continue
+        tela(cena, o['linhas']); c.samples, c.seed, c.adaptive_min_samples = o['am'], o['sem'], min(16, o['am']); r.use_motion_blur = liga and not o['d0']; d = f'{op["saida"]}/{o["nome"]}'; os.makedirs(d, exist_ok=True); r.filepath = f'{d}/q{n}.png'; t = time.time(); bpy.ops.render.render(write_still=True); anota(quadro=f, nome=o['nome'], linhas=o['linhas'], amostras=o['am'], s=round(time.time() - t, 2))
     tela(cena, antes[0]); c.samples, c.seed = antes[1:]; c.adaptive_min_samples = min(16, c.samples)
     if op.get('guia') == '1':
         quem(); ex = (i.file_format, i.color_depth, i.compression); d = op['saida'] + '/guia'; os.makedirs(d, exist_ok=True); v.use_pass_z = v.use_pass_vector = v.use_pass_object_index = True; r.use_motion_blur = False; c.use_denoising = False; c.samples = 1; cena.camera.data.dof.use_dof = False
         i.file_format = 'OPEN_EXR_MULTILAYER'; i.color_depth = '32'; i.exr_codec = 'ZIP'; r.filepath = f'{d}/g{n}.exr'; t = time.time(); bpy.ops.render.render(write_still=True); anota(quadro=f, nome='guia', linhas=r.resolution_y, amostras=1, s=round(time.time() - t, 2))
-        v.use_pass_z = v.use_pass_vector = v.use_pass_object_index = False; r.use_motion_blur = float(op['desfoque']) > 0; c.use_denoising = op['limpeza'] != 'nao'; c.samples = antes[1]; cena.camera.data.dof.use_dof = True; i.file_format, i.color_depth = ex[:2]; i.compression = ex[2]; i.color_mode = 'RGB'
+        v.use_pass_z = v.use_pass_vector = v.use_pass_object_index = False; c.use_denoising = op['limpeza'] != 'nao'; c.samples = antes[1]; cena.camera.data.dof.use_dof = True; i.file_format, i.color_depth = ex[:2]; i.compression = ex[2]; i.color_mode = 'RGB'
+        if op.get('contorno') == '1': contorno(f)
+    r.use_motion_blur = liga
     json.dump(dict(pos=list(cena.camera.matrix_world.translation), giro=[list(l) for l in cena.camera.matrix_world.to_3x3()], mm=cena.camera.data.lens, sensor=cena.camera.data.sensor_width, janela=J), open(f'{op["saida"]}/cam{n}.json', 'w'))
     diz('FEITO', f); depois.t = time.time()
 depois.t = time.time(); g['ajusta'] = ajusta; g['revela'] = depois; eval(compile('principal()', ARQ, 'exec'), g)

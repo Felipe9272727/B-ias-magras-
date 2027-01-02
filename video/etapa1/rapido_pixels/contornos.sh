@@ -1,0 +1,1 @@
+L=$(cd "$(dirname "$0")" && pwd)/../luz; bash "$L/traz.sh" > /dev/null || exit 3; bash "$L/traz_taru.sh" || exit 3; "$BLENDER" -b --python-exit-code 7 -P "$(dirname "$0")/contornos.py" -- cena=luz/cena_a.py mov=cenaA.npz corpo=taru_pronto_v1.blend fundo=0 folga=1 quadros=1-570 saida=$SAIDA 2>&1 | grep "CONTORNOS\|Error\|line \|LUZ\|AVISO"; ls -la "$SAIDA"

@@ -1,0 +1,25 @@
+# prova.sh <nome> <sequencia> <rodada:artefato,...> <tarefa+tarefa> [CHAVE=valor ...]      tarefas: amplia (720 e 540 linhas) | pesadas | interpola | fundo | amplia810 | acumula (SOMA=n16,n28) | compara (PASTAS=a,b)
+# chaves: LUPA=x,y,l,a  QLUPA=quadros  LINHA=y da fatia  FAIXA=x0,x1  CADA=4_8_16 (fundo: um quadro inteiro a cada tantos)  GUARDA=quantos quadros de cada técnica vão no artefato, para comparar depois
+N=$1; T=$4; for a in "${@:5}"; do case $a in [A-Z]*=*) export "$a";; esac; done; . "$(dirname "$0")/prepara.sh" "$2" "$3"; S=$SAIDA/$N; mkdir -p "$S"; cp "$D/todos_tempos.jsonl" "$S/"; P=$PH/pesos; n=$D/nativo; python3 "$R/custo.py" "$D/todos_tempos.jsonl"; LUPA=${LUPA:-360,100,280,230}; export PY R D S n
+mede() { printf '%s\n' "$@" | FIOS=1 OMP_NUM_THREADS=1 xargs -P 4 -I{} sh -c 'x="{}"; $PY -W ignore "$R/mede.py" "$n" "$D/guia" "$S/m_${x%%=*}.json" "$x" 2>&1 | grep -v "^NATIVO"'; }      # uma técnica por processo
+clipe() { $PY "$R/clipe.py" "$S/$1.mp4" "${@:2}"; }
+lupa() { $PY "$R/lupa.py" "$S/$1.png" 2 "$LUPA" "${@:2}"; }
+fatia() { $PY "$R/fatia.py" "$S/$1.png" "${LINHA:-300}" ${FAIXA:-200,760} 6 "${@:2}"; }
+guarda() { for m in "$@"; do mkdir -p "$S/$m"; ls "$D/$m"/q*.png | head -${GUARDA:-12} | xargs -I{} cp {} "$S/$m/"; cp "$D/$m/tempo.json" "$S/$m/" 2>/dev/null; done; }
+hora() { echo "HORA $1 $(date -u +%T)"; }
+CADA=$(echo ${CADA:-4_8_16} | tr _ " ")
+for t in $(echo $T | tr + " "); do hora "$t"; case $t in
+amplia) pesos_amplia; hora redes; for e in p720 p540; do amplia $e lanczos lanczos; amplia $e nitido nitido; amplia $e span rede $P/span.safetensors; amplia $e compacta rede $P/compacta.pth; amplia $e esrgan rede $P/esrgan.pth 9; done; hora contas
+  mede $(for e in p720 p540; do for m in lanczos nitido span compacta esrgan; do echo ${e}_$m=$D/${e}_$m; done; done); hora clipes
+  clipe amplia720 2 nativo_1080=$n 720_lanczos=$D/p720_lanczos 720_lanczos+nitidez=$D/p720_nitido 720_rede_SPAN=$D/p720_span; clipe amplia540 2 nativo_1080=$n 540_lanczos=$D/p540_lanczos 540_rede_SPAN=$D/p540_span 540_rede_compacta=$D/p540_compacta
+  for e in p720 p540; do lupa lupa_$e ${QLUPA:-122,127} nativo=$n lanczos=$D/${e}_lanczos nitido=$D/${e}_nitido SPAN=$D/${e}_span compacta=$D/${e}_compacta ESRGAN=$D/${e}_esrgan; done; fatia fatia_amplia nativo=$n p720_lanczos=$D/p720_lanczos p720_SPAN=$D/p720_span p540_lanczos=$D/p540_lanczos p540_SPAN=$D/p540_span
+  guarda p720_lanczos p720_nitido p720_span p720_compacta p720_esrgan p540_lanczos p540_span p540_esrgan;;
+pesadas) pesos_amplia; amplia p720 swinir rede $P/swinir.pth 3; amplia p720 hat rede $P/hat_s.safetensors 2; mede p720_swinir=$D/p720_swinir p720_hat=$D/p720_hat; guarda p720_swinir p720_hat;;
+interpola) pesos_interpola; hora redes; for m in mistura rife rife05; do interpola nativo i_$m $m; done; RESERVA=$D/i_rife interpola nativo i_vetor vetor; interpola nativo i_film film; hora contas
+  mede $(for m in mistura rife rife05 film vetor; do echo i_$m=$D/i_$m; done); hora clipes
+  clipe interpola 2 nativo_30=$n RIFE_de_15=$D/i_rife FILM_de_15=$D/i_film vetor_do_Blender=$D/i_vetor; lupa lupa_interpola ${QLUPA:-122,124,132} nativo=$n RIFE=$D/i_rife RIFE_05=$D/i_rife05 FILM=$D/i_film vetor=$D/i_vetor; fatia fatia_interpola nativo=$n RIFE=$D/i_rife FILM=$D/i_film vetor=$D/i_vetor; guarda i_rife i_film i_vetor;;
+fundo) for k in $CADA; do $PY "$R/fundo.py" "$D" "$D/contornos.npz" "$D/fundo$k" $k 2>&1 | grep -v Warn; done; mede $(for k in $CADA; do echo fundo$k=$D/fundo$k; done); clipe fundo 2 nativo=$n $(for k in $CADA; do echo fundo_de_$k=$D/fundo$k; done); lupa lupa_fundo ${QLUPA:-122,124,132} nativo=$n $(for k in $CADA; do echo de_$k=$D/fundo$k; done); fatia fatia_fundo nativo=$n $(for k in $CADA; do echo fundo$k=$D/fundo$k; done);;
+amplia810) pesos_amplia; amplia p810 lanczos lanczos; amplia p810 span rede $P/span.safetensors;;
+acumula) for e in $(echo ${SOMA:-n16,n28} | tr , ' '); do $PY -W ignore "$R/acumula.py" "$D" "$D/$e" "$D/ac_$e" ${RAIO:-3}; done;;
+compara) X=$(echo "$PASTAS" | tr , ' '); mede $(for m in $X; do echo $m=$D/$m; done); lupa lupa_$N ${QLUPA:-122,127} nativo=$n $(for m in $X; do echo $m=$D/$m; done); fatia fatia_$N nativo=$n $(for m in $X; do echo $m=$D/$m; done);;
+esac; done; hora fim
