@@ -1,0 +1,59 @@
+"""Simula a areia em volta do buraco, de 11,4 s a 19 s da cena A, e guarda num arquivo que o render só lê.
+Roda com o python comum (numpy + gcc). Uso: buraco.py <pasta de saída> [tempo final] [grão médio em mm] [arquivo do andar]"""
+import os, sys, time
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import chao, rola, puxa
+from chao import suave
+
+saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = 11.4, 60, .45
+CAIXA = (-.098, -.072, -.034, .088, .078, .032); BORDA = .006
+
+
+def topo(x, y): return chao.altura(x, y, 0.)
+
+
+def fundo(x, y):
+    """areia firme: 4,5 mm abaixo da superfície, mais fundo onde a pinça cava e por baixo do monte; sobe na borda da caixa"""
+    r = np.hypot(x, y); sem_monte = topo(x, y) - chao.monte(x, y); borda = np.min([x - CAIXA[0], CAIXA[3] - x, y - CAIXA[1], CAIXA[4] - y], axis=0)
+    cava = .0045 + .0030 * suave(.075 - r, 0, .02) * suave(r, .020, .034); return sem_monte - cava * suave(borda, 0, BORDA) - .0012
+
+
+t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
+prog = rola.compila(); op = dict(atrito=.23, prog=prog)
+_, P = rola.roda(P, R, np.ones(len(P), 'u1'), fundo, CAIXA, ASSENTA, QPS, None, manso=160, **op); print('ASSENTOU', round(time.time() - t, 1), 's', flush=True)
+umido0 = np.maximum(chao.umido(P[:, 0], P[:, 1]), .55 * suave(topo(P[:, 0], P[:, 1]) - P[:, 2], .0012, .0036))
+ev, final = rola.roda(P, R, np.zeros(len(P), 'u1'), fundo, CAIXA, fim - T0, QPS, lambda s: puxa.capsulas(T0 + s), **op); print('RODOU', round(time.time() - t, 1), 's; quadros', len(ev), flush=True)
+
+# mapa de alturas a cada 1/15 s, em casas de 1 mm
+CEL = .001; nx, ny = int(round((CAIXA[3] - CAIXA[0]) / CEL)), int(round((CAIXA[4] - CAIXA[1]) / CEL))
+def mapa(Q):
+    i = np.clip(((Q[:, 0] - CAIXA[0]) / CEL).astype(int), 0, nx - 1); j = np.clip(((Q[:, 1] - CAIXA[1]) / CEL).astype(int), 0, ny - 1); H = np.full(ny * nx, -1.); np.maximum.at(H, j * nx + i, Q[:, 2] + .5 * R); H = H.reshape(ny, nx)
+    for _ in range(4): v = np.pad(H, 1, 'edge'); H = np.where(H < -.5, np.max([v[:-2, 1:-1], v[2:, 1:-1], v[1:-1, :-2], v[1:-1, 2:]], 0), H)
+    for _ in range(2): v = np.pad(H, 1, 'edge'); H = (v[:-2, 1:-1] + v[2:, 1:-1] + v[1:-1, :-2] + v[1:-1, 2:] + 2 * H) / 6
+    return H
+# quem aparece alguma vez: perto da superfície na hora em que ela foi olhada, ou que se mexeu
+Q = P.copy(); H = [mapa(Q)]; visto = np.zeros(len(P), bool); mexeu = np.zeros(len(P), bool)
+def olha():
+    i = np.clip(((Q[:, 0] - CAIXA[0]) / CEL).astype(int), 0, nx - 1); j = np.clip(((Q[:, 1] - CAIXA[1]) / CEL).astype(int), 0, ny - 1); visto[Q[:, 2] > H[-1][j, i] - .0017] = True
+olha()
+for q, i, p in ev:
+    Q[i] = p; mexeu[i] = True
+    if q % 4 == 0: H.append(mapa(Q)); olha()
+novo = np.cumsum(visto) - 1; quadro, quem, onde = [], [], []
+for q, i, p in ev:
+    k = visto[i]; quadro.append(int(k.sum())); quem.append(novo[i[k]].astype(np.int32)); onde.append(p[k])
+quem, onde = np.concatenate(quem), np.concatenate(onde); base = np.array(CAIXA[:3]); passo = 2e-6                      # 2 micrômetros por unidade
+np.savez_compressed(f'{saida}/chao_reacao_v1.npz', caixa=CAIXA, t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo)
+H = np.array(H); np.savez_compressed(f'{saida}/reacao_altura_v1.npz', caixa=np.array(CAIXA), cel=CEL, t0=T0, qps=QPS / 4, h=np.round((H + .05) * 1e6 / 2).astype(np.uint16))
+print('GUARDOU', int(visto.sum()), 'de', len(P), 'grãos;', len(quem), 'mudanças;', int(mexeu.sum()), 'mexeram;', [f'{f} {os.path.getsize(saida + "/" + f) / 1e6:.1f} MB' for f in sorted(os.listdir(saida)) if f.endswith('npz')], round(time.time() - t, 1), 's', flush=True)
+
+# folha: vista de cima e de perfil, sem Blender
+from PIL import Image, ImageDraw
+def cima(H, L=(-.80, -.45, .40)):
+    gy, gx = np.gradient(H, CEL); L = np.array(L) / np.linalg.norm(L); q = 1 / np.sqrt(1 + gx ** 2 + gy ** 2); return np.clip((-gx * L[0] - gy * L[1] + L[2]) * q, 0, 1)
+quando = [11.4, 12.1, 15.3, 15.6, 15.9, 16.3, 16.6, 16.95, 17.3, 17.65, 17.9, 18.6]; F = Image.new('L', (4 * 470, 3 * 480), 20); D = ImageDraw.Draw(F)
+for k, s in enumerate(quando):
+    i = min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1); im = Image.fromarray((cima(H[i])[::-1] ** .7 * 255).astype('uint8')).resize((460, 371), Image.BICUBIC); F.paste(im, ((k % 4) * 470 + 5, (k // 4) * 480 + 5)); j = int((0 - CAIXA[1]) / CEL); c = H[i][j]; x0, y0 = (k % 4) * 470 + 5, (k // 4) * 480 + 425
+    D.line([(x0 + 460 * a / nx, y0 - c[a] * 2000) for a in range(nx)], fill=255); D.line([(x0, y0), (x0 + 460, y0)], fill=90); D.text((x0 + 4, y0 + 30), f'{s:.2f} s   corte em y=0', fill=255)
+F.save(f'{saida}/buraco.jpg', quality=90); z = H[-1]; print('CENTRO no fim', np.round(z[int(.072 / CEL) - 8:int(.072 / CEL) + 9:4, int(.098 / CEL) - 12:int(.098 / CEL) + 13:6] * 1000, 1).tolist())

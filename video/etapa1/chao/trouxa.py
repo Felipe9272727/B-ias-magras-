@@ -1,7 +1,8 @@
 """A provisão: alga seca enrolada e torcida num rolo de 3 cm, com fiapos. Metros.
 
-Referencial da trouxa: origem no ponto de pega (meio do rolo, onde a pinça aperta); X = direção em que os dedos fecham;
-Z = para cima quando ela está no chão; o resto do rolo fica para -Y... `APERTO` é a grossura ali.
+Referencial da trouxa: a origem é o ponto de pega, no meio da grossura do rolo, onde a pinça aperta; X = direção em que os
+dedos fecham (radial); Y = ao longo do rolo; Z = para cima quando ela está deitada. `APERTO` é a grossura ali.
+`deitada()` é a pose dela no fundo do buraco: quem anima a pinça leva a origem até lá.
 """
 import numpy as np
 from fios import fios, junta_malhas, treme
@@ -62,6 +63,11 @@ def monta(semente=7, fitas=64, laminas=9, fiapos=46, n=90):
     V, F, fio, ao = fios(C, .00075 * (1 + .12 * np.sin(u * 37)), .00018, 8, 1.57, 0., .1); P.append((V, F, fio + 300, ao, 3 * np.ones(len(V))))
     V, F, fio, ao, tipo = junta_malhas(P)
     return V - _alma(np.array([.36]))[0], F, fio, ao, tipo
+
+
+def deitada(x=0., y=0., z=-.0104, gira=2.3, tomba=-.13):
+    """matriz 4x4 da trouxa pousada no buraco da cena A: o meio do rolo fica em (x, y, z), um pouco tombado"""
+    c, s, a, b = np.cos(gira), np.sin(gira), np.cos(tomba), np.sin(tomba); R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, a, -b], [0, b, a]]); M = np.eye(4); M[:3, :3] = R; M[:3, 3] = np.array([x, y, z]) - R @ bolas()[0].mean(0); return M
 
 
 def bolas(n=15):

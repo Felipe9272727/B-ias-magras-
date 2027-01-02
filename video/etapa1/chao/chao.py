@@ -86,10 +86,10 @@ def _teste(x, y):
 
 
 # ---------------------------------------------------------------- cena A: areia alta e seca, buraco raso na origem
-FUNDO, BOCA = .020, .034                # o buraco raso: 2 cm de fundo, uns 6,8 cm de boca
+FUNDO, BOCA = .018, .032                # o buraco raso: 1,8 cm de fundo, uns 6,4 cm de boca
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MEIA_LUA = (168., 54., .0535, .0115)    # monte da areia cavada, à esquerda: ângulo do meio, meia abertura, raio, altura
+MEIA_LUA = (168., 60., .0535, .0130)    # monte da areia cavada, à esquerda: ângulo do meio, meia abertura, raio, altura
 CONCHA = (.092, -.058)                  # a concha quebrada mora sempre aqui
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -233,16 +233,19 @@ def _relevo(x, y):
     return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + .0031 * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
 
 
-def _cena_a(x, y):
-    r = np.hypot(x, y)
-    torto = 1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22)
-    meio, meia, longe, alto = MEIA_LUA
+def monte(x, y):
+    """altura do monte de areia cavada, à esquerda do buraco"""
+    x, y = np.asarray(x, float), np.asarray(y, float); meio, meia, longe, alto = MEIA_LUA
     da = np.abs((np.degrees(np.arctan2(y, x)) - meio + 180) % 360 - 180) / meia
-    d = np.abs(r * (1 + .10 * ruido(x, y, .028, 23)) - longe) + .010 * np.clip(da - .55, 0, 1)
+    d = np.abs(np.hypot(x, y) * (1 + .10 * ruido(x, y, .028, 23)) - longe) + .010 * np.clip(da - .55, 0, 1)
     topo = alto * np.clip(1 - da * da, 0, 1) * (1 + .22 * ruido(x, y, .020, 24)) + .0011 * ruido(x, y, .0065, 25) * np.clip(1 - da, 0, 1)
-    monte = np.maximum(_rampa(topo - np.tan(REPOUSO) * _rampa(d - .003, .0025), .0010) - .0005, 0)
-    beira = .0010 * np.exp(-((r * torto - BOCA * 1.10) / .006) ** 2)
-    z = _relevo(x, y) - _relevo(np.zeros(1), np.zeros(1))[0] + cova(r * torto, FUNDO, BOCA) + monte + beira + _marcado(x, y)
+    return np.maximum(_rampa(topo - np.tan(REPOUSO) * _rampa(d - .003, .0025), .0010) - .0005, 0)
+
+
+def _cena_a(x, y):
+    r = np.hypot(x, y) * (1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22))
+    beira = .0010 * np.exp(-((r - BOCA * 1.10) / .006) ** 2)
+    z = _relevo(x, y) - _relevo(np.zeros(1), np.zeros(1))[0] + cova(r, FUNDO, BOCA) + monte(x, y) + beira + _marcado(x, y)
     for cx, cy, raio in PEDRAS + ((*CONCHA, .011),):
         m = np.flatnonzero((np.abs(x - cx) < 6 * raio) & (np.abs(y - cy) < 6 * raio))
         if len(m): z[m] += _ao_vento(x[m], y[m], cx, cy, raio)
