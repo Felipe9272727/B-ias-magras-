@@ -95,6 +95,8 @@ for q, _ in zip(gestos, puxa.PUXA + puxa.ALISA):
     print('MONTE na frente', q, 'altura mm e cm3:', L, flush=True)
 for s in [T0 + 1.4] + [q[2] + .1 for q in gestos] + [fim]:
     h = Hm(s); i, j = ((W[:, 0] - CAIXA[0]) / CEL).astype(int), ((W[:, 1] - CAIXA[1]) / CEL).astype(int); fora = W[:, 2] + rb - h[j, i]; cobre = -fora; lado = lambda m: round(float((fora[m] > .0012).mean()), 2); print('TROUXA de fora aos', round(s, 2), 's: ponta D', lado(W[:, 0] < -.004), 'meio', lado(abs(W[:, 0] - .002) <= .006), 'ponta E', lado(W[:, 0] > .008), 'areia em cima: menor', round(float(cobre.min()) * 1e3, 1), 'mediana', round(float(np.median(cobre)) * 1e3, 1), 'mm', flush=True)
+i, j = ((W[:, 0] - CAIXA[0]) / CEL).astype(int), ((W[:, 1] - CAIXA[1]) / CEL).astype(int); depois = [(T0 + 4 * k / QPS, float((H[k][j, i] - W[:, 2] - rb).min()) * 1e3) for k in range(len(H)) if T0 + 4 * k / QPS >= M['alisa'][-1][2]]          # a regra: depois da última alisada nada dela aparece, em quadro nenhum
+if depois: s, v = min(depois, key=lambda d: d[1]); print('COBERTA em todos os', len(depois), 'mapas de', round(depois[0][0], 2), 'a', round(depois[-1][0], 2), 's: o pior é', round(v, 1), 'mm aos', round(s, 2), 's', flush=True)
 z = H[-1] - raso; r = np.hypot(X, Y)
 for raio in (.035, .065, .085): v = z[r < raio] * 1e3; print('SOBRA final ate', raio, 'm: p2', round(float(np.percentile(v, 2)), 1), 'p98', round(float(np.percentile(v, 98)), 1), 'media', round(float(v.mean()), 2), 'min', round(float(v.min()), 1), 'max', round(float(v.max()), 1), flush=True)
 np.save(f'{saida}/final.npy', (z * 1e5).astype(np.int16))

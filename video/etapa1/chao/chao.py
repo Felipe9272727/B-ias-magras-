@@ -325,7 +325,12 @@ def _montinhos(x, y):
 
 def _cordao(x, y, k):
     """(distância até o eixo do monte k, altura do eixo no ponto mais próximo)"""
-    x0, y0, x1, y1, a0, a1 = MONTES[k]; ex, ey = x1 - x0, y1 - y0; u = np.clip(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(x - x0 - u * ex, y - y0 - u * ey), (a0 + (a1 - a0) * u) * (.55 + .45 * suave(u, 0, .40))          # a ponta de fora morre no chão
+    x0, y0, x1, y1, a0, a1 = MONTES[k][:6]; ex, ey = x1 - x0, y1 - y0
+    if len(MONTES[k]) > 6 and MONTES[k][6]:          # monte em arco, com a mesma conta de `curva` do puxa.py: o mais perto de 14 pedaços retos
+        c = MONTES[k][6]; T = np.linspace(0, 1, 15); px, py = x0 + ex * T - ey * c * 4 * T * (1 - T), y0 + ey * T + ex * c * 4 * T * (1 - T); x, y = np.asarray(x, float), np.asarray(y, float); d, u = np.full(x.shape, 9.), np.zeros(x.shape)
+        for i in range(14): a, b = px[i + 1] - px[i], py[i + 1] - py[i]; w = np.clip(((x - px[i]) * a + (y - py[i]) * b) / (a * a + b * b), 0, 1); e = np.hypot(x - px[i] - w * a, y - py[i] - w * b); m = e < d; d, u = np.where(m, e, d), np.where(m, T[i] + w / 14, u)
+        return d, (a0 + (a1 - a0) * u) * (.55 + .45 * suave(u, 0, .40))
+    u = np.clip(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(x - x0 - u * ex, y - y0 - u * ey), (a0 + (a1 - a0) * u) * (.55 + .45 * suave(u, 0, .40))          # a ponta de fora morre no chão
 
 
 def monte(x, y):
@@ -421,9 +426,12 @@ def umido(x, y, t=0.0):
         return np.zeros_like(x)
     r = np.hypot(x, y) * (1 + .22 * ruido(x, y, .022, 51) + .12 * ruido(x, y, .008, 52))
     dentro = .85 * suave(BOCA * .92 - r, 0, .014)
-    monte = np.zeros_like(x)
-    for k in range(len(MONTES)):
-        d, alto = _cordao(x, y, k); d = d * (1 + .22 * ruido(x, y, .018, 53 + 30 * k)); monte = np.maximum(monte, .80 * suave(1.55 * alto - d, 0, .010) * (.72 + .55 * ruido(x, y, .010, 54 + 30 * k)))
+    monte = np.zeros_like(x); perto = np.hypot(x, y) < .16
+    if perto.any():
+        X, Y = x[perto], y[perto]; h = np.zeros(len(X))
+        for k in range(len(MONTES)):
+            d, alto = _cordao(X, Y, k); d = d * (1 + .22 * ruido(X, Y, .018, 53 + 30 * k)); h = np.maximum(h, .80 * suave(1.55 * alto - d, 0, .010) * (.72 + .55 * ruido(X, Y, .010, 54 + 30 * k)))
+        monte[perto] = np.maximum(h, .50 * suave(_leque(X, Y), .0006, .0030))          # a camada jogada secou mais: é fina
     return np.clip(np.maximum(dentro, monte), 0, 1)
 
 

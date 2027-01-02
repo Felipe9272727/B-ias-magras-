@@ -3,7 +3,7 @@ Lugar fixo: a planta rasteira (chao.PLANTA) e a concha quebrada (chao.CONCHA), s
 import bmesh, bpy, math, os, urllib.request
 import numpy as np
 from mathutils import Euler, Matrix, Vector
-import chao, graos, planta
+import chao, graos, planta, puxa
 from chao import acaso, ruido, suave
 from fios import fios, junta_malhas, treme
 from nos import Nos, material, fecha, malha, atributo, objeto
@@ -277,6 +277,9 @@ def monta(t=0.):
     g = {q: w[fica] for q, w in dict(pos=np.stack([x, y, chao.altura(x, y, t) + d * .16], 1), rot=np.stack([(u(5) - .5) * .8, (u(6) - .5) * .8, 6.283 * u(7)], 1), esc=np.repeat(d[:, None], 3, 1), qual=(u(8) * 12).astype(int).clip(0, 11), tom=u(9), umido=0 * d).items()}; areia.planta('pedrisco_longe', g, areia.arvore_instancias(col)); print('PEDRISCO', len(fica), flush=True)
     # torrões úmidos que rolaram para fora do monte, longe de onde a pinça passa
     col = bpy.data.collections.new('torroes'); [objeto(me.name, me, col) for me in torroes()]; n = 46; k = np.arange(n); s = np.stack([acaso(k, 0 * k + q, 500) for q in range(6)], 1); a = np.radians(184. + 80 * (s[:, 0] - .5) * 2); r = .0805 + .034 * s[:, 1] ** 2.0; x, y = r * np.cos(a), r * np.sin(a); e = .22 + .75 * s[:, 2] ** 2.5
+    # os que ele jogou junto com a areia, em volta da boca: muitos miúdos perto, poucos e maiores longe. Nenhum no caminho das pinças: torrão não se mexe, e a mão passaria por dentro dele
+    w = np.arange(260); u = np.stack([acaso(w, 0 * w + q, 540) for q in range(7)], 1); a = np.radians(-90 + 128 * (2 * u[:, 0] - 1)); r = chao.BOCA * 1.12 + .062 * u[:, 1] ** 1.5; x, y = np.r_[x, r * np.cos(a)], np.r_[y, r * np.sin(a)]; e = np.r_[e, .10 + .42 * u[:, 2] ** 3 + .22 * u[:, 1] * u[:, 3]]; s = np.r_[s, u[:, [0, 1, 2, 4, 5, 6]]]
+    livre = (puxa.rastro(x, y, tudo=True) > .0215) & (np.hypot(x, y) > chao.BOCA * 1.10) & (np.r_[np.ones(n), y[n:] < .024] > 0) & (np.r_[np.ones(n), ruido(x[n:], y[n:], .017, 541) + .25 > 0] > 0); x, y, e, s = x[livre], y[livre], e[livre], s[livre]; k = np.arange(len(x)); print('TORROES', len(x), flush=True)
     g = dict(pos=np.stack([x, y, chao.altura(x, y, t) + .0030 * e * .55], 1), rot=s[:, 3:6] * 6.283, esc=np.repeat(e[:, None], 3, 1), qual=k % 5, tom=s[:, 4], umido=.35 + .5 * s[:, 5]); areia.planta('torroes_soltos', g, areia.arvore_instancias(col))
     # concha, cacos e craca
     E = escaneados(); c = E['concha_quebrada']; cena.objects.link(c); _poe(c, *chao.CONCHA, .30, (.26, -.10, .5), .87); suja.append((c, .8, .00040)); cacos = sorted(k for k in E if k.startswith('caco')); x, y, s = espalha(58, 2, .55, .9, folga=.004)

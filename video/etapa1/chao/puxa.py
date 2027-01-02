@@ -75,10 +75,10 @@ def ponta(quem, t):
     g = gesto(quem, t); return None if g is None else (g['ponta'], g['rumo'])
 
 
-def rastro(x, y):
-    """distância, no plano, até o caminho mais próximo de uma puxada"""
+def rastro(x, y, tudo=False):
+    """distância, no plano, até o caminho mais próximo de uma puxada; com `tudo`, também o das alisadas"""
     d = np.full(np.shape(x), 9.)
-    for c in PUXA:
+    for c in PUXA + (ALISA if tudo else []):
         a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']
         for u in np.linspace(0, 1, 24): p = a + (b - a) * u + lado * 4 * u * (1 - u); d = np.minimum(d, np.hypot(x - p[0], y - p[1]))
     return d

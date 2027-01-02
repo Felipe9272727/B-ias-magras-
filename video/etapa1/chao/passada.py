@@ -23,6 +23,18 @@ def passada(l, t0, t1, n=21):
     return np.array(r)
 
 
+def encaixa(D):
+    """(de, até, curva) do arco mais parecido com o centro do contato, na conta de puxa.PUXA"""
+    C = D[:, 1:3] / 1e3; a, b = C[0], C[-1]; L = np.hypot(*(b - a)); n = np.array([a[1] - b[1], b[0] - a[0]]); u = ((C - a) @ (b - a)) / L ** 2; g = 4 * u * (1 - u); v = ((C - a) @ n) / L ** 2; return a, b, float((v * g).sum() / max((g * g).sum(), 1e-9)), L
+
+
+def monte_embaixo(a, b, c, entra=.013, sai=.041):
+    """o monte que cabe nesse arco: começa `entra` depois de a mão pousar e acaba a `sai` do centro da cova (ali o pé dele já toca a boca)"""
+    n = np.array([a[1] - b[1], b[0] - a[0]]) * c; u = np.linspace(0, 1, 400); P = a + (b - a) * u[:, None] + n * (4 * u * (1 - u))[:, None]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; i = int(np.searchsorted(s, entra)); fora = np.flatnonzero(np.hypot(*P.T) > sai); j = int(fora[-1]) if len(fora) else i
+    if j <= i: return None
+    p, q = P[i], P[j]; m = P[(i + j) // 2]; L = np.hypot(*(q - p)); k = np.array([p[1] - q[1], q[0] - p[0]]); return p, q, float(((m - (p + q) / 2) @ k) / L ** 2), float(s[j] - s[i])
+
+
 if __name__ == '__main__':
     chao.usa('A'); puxa.usa_andar(np.load(sys.argv[1], allow_pickle=False), maos=True)
     trechos = [(s.split(':')[1], *map(float, s.split(':')[0].split('-')), 'passada') for s in sys.argv[2:]] or [(q[-1], a, b, m) for q, a, b, _, m in puxa.puxadas()]
@@ -31,3 +43,6 @@ if __name__ == '__main__':
         D = R[R[:, 3] < -1.]
         if len(D) < 3: print('  quase não entra na areia'); continue
         p, q = D[0, 1:3], D[-1, 1:3]; d = np.hypot(*(q - p)); print('  dentro da areia de %.2f a %.2f s: %.0f %.0f -> %.0f %.0f, %.0f mm, termina a %.0f mm do centro da cova, largura mediana %.0f mm' % (D[0, 0], D[-1, 0], *p, *q, d, np.hypot(*q), np.median(D[:, 5])))
+        a_, b_, c_, L = encaixa(D); desvio = [np.hypot(*((a_ + (b_ - a_) * u + np.array([a_[1] - b_[1], b_[0] - a_[0]]) * c_ * 4 * u * (1 - u)) * 1e3 - v[1:3])) for v in D for u in [np.clip(((v[1:3] / 1e3 - a_) @ (b_ - a_)) / L ** 2, 0, 1)]]; M = monte_embaixo(a_, b_, c_)
+        print('  puxa : de=(%.4f, %.4f), ate=(%.4f, %.4f), curva=%.2f   (a mão se afasta até %.0f mm desse arco)' % (*a_, *b_, c_, max(desvio)))
+        print('  monte: ' + ('não cabe: o caminho é curto demais antes da cova' if M is None else '%.4f, %.4f, %.4f, %.4f, alto, alto, %.2f   (%.0f mm de comprimento)' % (*M[0], *M[1], M[2], M[3] * 1e3)))
