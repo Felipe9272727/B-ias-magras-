@@ -4,7 +4,7 @@
 cd "$(dirname "$0")" || exit 1
 K="${COLAB:-bash $HOME/colab/colab.sh}"; N=movimento1; G=$PREFIX/bin/grep; I=$(date +%s); OK=
 COMMIT=$1; LISTA=$2; MAX=$3; OPC=$4; shift 4
-para(){ trap - EXIT; for k in 1 2 3; do timeout 60 $K stop -s $N && break; sleep ${PAUSA:-5}; done; [ -n "$VIGIA" ] && kill $VIGIA 2>/dev/null; timeout 60 $K usage | tail -3; }
+para(){ trap - EXIT; for k in 1 2 3; do timeout 60 $K stop -s $N && break; sleep ${PAUSA:-5}; done; [ -n "$VIGIA" ] && kill -- -$VIGIA 2>/dev/null; timeout 60 $K usage | tail -3; }
 trap para EXIT; trap 'exit 143' TERM INT HUP
 timeout 60 $K usage
 for P in "$@"; do echo "TENTANDO $P"; if timeout 300 $K new -s $N --gpu $P; then OK=$P; break; fi; timeout 60 $K stop -s $N >/dev/null 2>&1; done
