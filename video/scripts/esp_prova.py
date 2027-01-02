@@ -30,6 +30,7 @@ def relevo_(nt, altura, dist, normal=None, forca=1.):
 # ---------- luz
 if 'luz' in PV:
     def luz(cor, x, y, z, forca, tam=2.4, alvo=None): L = luz_deusa((1, 1, 1), (x, y, z), alvo or (0, 0, .1), tam); L.hide_render = True; return L
+_luzes = {}
 def sol_do_ceu():
     """acha o sol dentro da foto do céu, gira céu e sol juntos para a contraluz lateral e dosa a lâmpada pela sombra pedida"""
     nt = sc.world.node_tree; e = next(n for n in nt.nodes if n.type == 'TEX_ENVIRONMENT'); mp = next(n for n in nt.nodes if n.type == 'MAPPING'); forca = nt.nodes['Background'].inputs['Strength'].default_value
@@ -38,18 +39,18 @@ def sol_do_ceu():
     br = lu > lu.max() * .3; jj, ii = np.nonzero(br); w = lu[br]; j0, i0 = np.unravel_index(lu.argmax(), lu.shape); perto = (np.abs(jj - j0) < H / 60) & (np.abs(ii - i0) < W / 60); J = (jj[perto] * w[perto]).sum() / w[perto].sum(); I = (ii[perto] * w[perto]).sum() / w[perto].sum(); alt_ = (J + .5) / H * math.pi - math.pi / 2; az = math.pi - (I + .5) / W * 2 * math.pi
     dO = np.cos(th) * (math.pi / H) * (2 * math.pi / W); cima = th > 0; ceu = float((np.minimum(lu, 6) * forca * (np.sin(th) * dO)[:, None])[cima].sum()); real = float((np.maximum(lu - 6, 0) * forca * (np.sin(th) * dO)[:, None])[cima].sum()); cr = a[max(0, j0 - 2):j0 + 3, max(0, i0 - 2):i0 + 3].reshape(-1, 3).mean(0); cr = cr / cr.max()
     c = ([k for k in sorted(CENAS, key=lambda c: c['a']) if 'az' in k] or [dict(az=gr(270))])[0]; alvo = c['az'] + gr(AZ_SOL); g = alvo - az; mp.inputs['Rotation'].default_value = (0, 0, -g); d = Vector((math.cos(alvo) * math.cos(alt_), math.sin(alvo) * math.cos(alt_), math.sin(alt_)))
-    o = next(o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SUN'); o.data.angle = .0093; o.data.energy = (2 ** PONTOS - 1) * ceu / math.sin(alt_); cor = tuple(float(mix(1, v, .8)) for v in cr); o.data.color = cor; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    o = next(o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SUN'); o.data.angle = .0093; o.data.energy = (2 ** PONTOS - 1) * ceu / math.sin(alt_); _luzes['expo'] = math.log2(math.pi / (ceu + o.data.energy * math.sin(alt_))) + float(E_('COMP', '.4')); cor = tuple(float(mix(1, v, .8)) for v in cr); o.data.color = cor; o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     print('SOL: altura', round(math.degrees(alt_), 1), 'giro', round(math.degrees(g)), 'ceu no chao', round(ceu, 2), 'sol da foto', round(real, 2), 'pontos da foto', round(math.log2(1 + real / max(1e-6, ceu)), 2), 'lampada', round(o.data.energy, 2), 'cor', [round(v, 2) for v in cor], flush=True)
 # ---------- lente: f real / K, com a folga que o quadro pequeno permite
 ABRE = {'geral': 2.4, 'aberto': 2.2, 'inteiro': 2.0, 'busto': 1.6, 'olhos': 2.5}
 # ---------- fundo
 if 'fundo' in PV:
     def horizonte(onde, clima, sem): pass
-    def vulcao(erupta=None, az=64, longe=900, alto=150):
+    def vulcao(erupta=None, az=64, longe=1600, alto=205):
         """cone com a inclinação medida nos vulcões de verdade: uns 33 graus no alto, 20 no meio, 5 na base"""
         a = gr(az); cx, cy = longe * math.cos(a), longe * math.sin(a); n, KK = 220, 90; r0 = alto / math.tan(gr(33)); boca = .085 * alto / .65; V = []
         for k in range(KK + 1):
-            r = boca + (4.2 * r0 - boca) * (k / KK) ** 1.7; h0 = alto * math.exp(-(r - boca) / r0)
+            r = boca + (3.4 * r0 - boca) * (k / KK) ** 1.7; h0 = alto * math.exp(-(r - boca) / r0)
             for i in range(n):
                 w = 6.2832 * i / n; cw, sw = math.cos(w), math.sin(w); sulco = nz(cw * 9 + r * .002, sw * 9, 1, 3) * .6 + nz(cw * 23, sw * 23 + r * .004, 1, 5) * .35; f = math.sin(math.pi * min(1, k / KK * 1.15)) ; V.append((cx + r * cw, cy + r * sw, h0 * (1 + .05 * nz(cw * 2, sw * 2, 1, 8)) + sulco * alto * .035 * f + (alto * .03 * nz(cw * 3, sw * 3, 1, 2) if k < 3 else 0) - 2))
         M, nt, b = material('vulcao'); nt['nevoa'] = 1; g = no(nt, 'ShaderNodeNewGeometry'); pos = g.outputs['Position']; c = mistura(nt, ruido_em(nt, pos, .020, 9, .35, .65), (.040, .034, .032), (.115, .082, .062)); c = mistura(nt, conta(nt, 'MULTIPLY', ruido_em(nt, pos, .045, 8, .52, .62), .6), c, (.085, .095, .045)); b.inputs['Roughness'].default_value = .95; nt.links.new(c, b.inputs['Base Color']); nt.links.new(relevo_(nt, ruido_em(nt, pos, .06, 9, .2, .8), 5.), b.inputs['Normal'])
@@ -66,7 +67,7 @@ def areia2():
     M, nt, b = material('chao'); g = no(nt, 'ShaderNodeNewGeometry'); pos = g.outputs['Position']; s = no(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(pos, s.inputs[0]); cd = no(nt, 'ShaderNodeCameraData')
     def graos(mm, paradas):
         v = no(nt, 'ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 1 / (mm * .001 * K); nt.links.new(pos, v.inputs['Vector']); q = no(nt, 'ShaderNodeSeparateColor'); nt.links.new(v.outputs['Color'], q.inputs[0]); return rampa(nt, q.outputs[0], paradas), v.outputs['Distance'], q.outputs[1]
-    BAS, MED, OLI, CON = (.052, .049, .050), (.125, .105, .088), (.24, .20, .125), (.62, .56, .48)
+    BAS, MED, OLI, CON = (.064, .060, .060), (.155, .132, .112), (.29, .245, .165), (.66, .60, .52)
     c1, d1, _ = graos(.55, [(0, BAS), (.50, MED), (.76, OLI), (.91, CON)]); c2, d2, s2 = graos(1.5, [(0, BAS), (.42, (.15, .085, .060)), (.62, OLI), (.80, CON)])
     gr_ = conta(nt, 'MULTIPLY', conta(nt, 'GREATER_THAN', s2, .90), conta(nt, 'LESS_THAN', d2, .42)); c = mistura(nt, gr_, c1, c2)
     faixa = ruido_em(nt, pos, 1.3, 7, .36, .64, (.35, 2.6, 1)); c = mistura(nt, 1, c, mistura(nt, faixa, (.66, .65, .66), (1.30, 1.25, 1.16)), 'MULTIPLY'); c = mistura(nt, 1, c, mistura(nt, ruido_em(nt, pos, 7, 8, .3, .7), (.84,) * 3, (1.14,) * 3), 'MULTIPLY')
@@ -117,11 +118,12 @@ def tralha():
         while len(L) < n:
             n -= 0; x = g.uniform(-4.2, 4.2); y = g.uniform(-2.4, 2.0) if zona == 'solta' else mare(x) + g.gauss(0, .10 if zona == 'linha' else .30); t = t0 + (t1 - t0) * g.random() ** pot
             if zona == 'linha' and nz(x, 0, 1.7, 51) < -.05 and g.random() < .8: continue
+            if zona != 'linha' and nz(x, y, .9, 61) < .02 and g.random() < .85: continue
             if not pode(x, y, t * 2): sorteia.falhas = getattr(sorteia, 'falhas', 0) + 1; continue
             e = (t * g.uniform(.75, 1.2), t * g.uniform(.75, 1.2), t * achata * g.uniform(.8, 1.2)); L.append((g.randrange(moldes), (x, y, alt(x, y) + e[2] * (1 - 2 * g.uniform(*enterra))), (g.gauss(0, .22), g.gauss(0, .22), g.uniform(0, 6.28)), e, g.random()))
         return L
     PE = [bolota(12, 8, s, (1, .82, .70), .55) for s in range(6)]; M, nt, b = material('seixo'); nev(M); tx = no(nt, 'ShaderNodeNewGeometry').outputs['Position']; c = tom(M, [(0, (.038, .036, .038)), (.45, (.078, .070, .066)), (.70, (.150, .075, .050)), (.86, (.19, .165, .13)), (1, (.48, .43, .37))]); nt.links.new(mistura(nt, 1, c, mistura(nt, ruido_em(nt, tx, 30, 8, .3, .7), (.60,) * 3, (1.35,) * 3), 'MULTIPLY'), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .78; nt.links.new(relevo_(nt, ruido_em(nt, tx, 90, 7, .2, .8), .004), b.inputs['Normal'])
-    planta('seixos', PE, sorteia(150, .030, .115, 2.6, 'solta', 6, .72, (.15, .45)) + sorteia(1500, .007, .020, 1.6, 'solta', 6, .8, (.05, .4)) + sorteia(900, .007, .026, 1.8, 'larga', 6, .8, (.05, .4)), M)
+    planta('seixos', PE, sorteia(46, .024, .085, 3.0, 'solta', 6, .70, (.25, .55)) + sorteia(650, .005, .015, 1.8, 'solta', 6, .8, (.05, .4)) + sorteia(1100, .006, .024, 2.2, 'larga', 6, .8, (.05, .45)), M)
     CC = [caco(s) for s in range(9)]; M, nt, b = material('caco'); nev(M); tx = no(nt, 'ShaderNodeNewGeometry').outputs['Position']; c = tom(M, [(0, (.66, .59, .50)), (.35, (.72, .66, .58)), (.58, (.50, .33, .25)), (.78, (.30, .20, .15)), (1, (.60, .52, .50))]); nt.links.new(mistura(nt, 1, c, mistura(nt, ruido_em(nt, tx, 40, 6, .3, .7), (.72, .70, .66), (1.08,) * 3), 'MULTIPLY'), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .38; b.inputs['Subsurface Weight'].default_value = .08; b.inputs['Subsurface Scale'].default_value = .01; nt.links.new(relevo_(nt, ruido_em(nt, tx, 120, 5, .2, .8), .0015), b.inputs['Normal'])
     planta('cacos', CC, sorteia(230, .018, .085, 2.2, 'linha', 9, .9, (.10, .45)) + sorteia(90, .014, .055, 2., 'solta', 9, .9, (.15, .5)), M)
     TO = [bolota(9, 6, s + 20, (1, .9, .8), .40) for s in range(5)]; planta('torroes', TO, sorteia(700, .008, .030, 2., 'solta', 5, .8, (.10, .45)), bpy.data.materials['chao'])
@@ -162,12 +164,7 @@ def antes_de_gravar(q):
         def mede(arq):
             im = bpy.data.images.load(arq); a = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return (a.reshape(-1, 4)[:, :3] @ np.array([.2126, .7152, .0722], np.float32)) * 255
         if 'luz' in PV:
-            guarda = r.filepath; r.resolution_x, r.resolution_y = 240, 135; c.samples = 8; alvo = float(E_('MEDIANA', '92'))
-            for _ in range(4):
-                r.filepath = f'{S}/_tom.jpg'; bpy.ops.render.render(write_still=True); md = float(np.median(mede(r.filepath)))
-                if abs(md - alvo) < 4: break
-                sc.view_settings.exposure += max(-2, min(2, (alvo - md) / 34))
-            print('EXPOSICAO', round(sc.view_settings.exposure, 2), 'mediana', round(md), flush=True); os.remove(r.filepath); r.filepath = guarda; c.samples = am
+            sc.view_settings.exposure = _luzes['expo']; print('EXPOSICAO', round(_luzes['expo'], 2), flush=True)
         r.resolution_x, r.resolution_y = W, H; _medido[0] = True
     if 'lente' in PV and Bicho.todos:
         c = ([x for x in sorted(CENAS, key=lambda c: c['a']) if x['a'] <= q] or CENAS[:1])
