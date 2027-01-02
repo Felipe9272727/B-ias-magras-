@@ -1,5 +1,3 @@
 # nome script argumentos
-v4_placas video/folhas.sh necora placa1/44.6-46.5/0.04/6x8/400,140,260,195/320 placa2/46.7-48.3/0.04/6x8/400,140,260,195/320 frente1/142.3-148.3/0.08/6x8/350,140,220,165/320 frente2/148.3-158/0.16/6x8/350,140,220,165/320 dentro/57-58.6/0.04/6x8/450,180,170,128/320
-v4_quadrado video/folhas.sh marisma_quadrado come/3-20/0.25/4x7/-/480
-v4_mare video/folhas.sh chama_mare_nps leva/10.5-23/0.25/5x9/-/384 junta/59.4-62.5/0.1/5x8/-/384 aceno2/174.6-176.8/0.067/6x8/640,110,300,170/320
-v4_olho video/folhas.sh fantasma_vcr parado/0-36/0.25/6x8/-/320 fantasma_toca olhos/0-18.6/0.25/6x8/-/320
+v5_ilha video/folhas.sh ilhas_virgens tudo/0-7.7/0.1/5x8/-/384
+v5_quadrado video/folhas.sh marisma_quadrado ida1/5.1-5.9/0.0417/4x5/860,380,680,510/480 ida2/8.6-9.4/0.0417/4x5/800,340,740,555/480 ida3/11.0-11.8/0.0417/4x5/900,260,700,525/480 ida4/13.2-14.0/0.0417/4x5/900,290,640,480/480 ida5/18.4-19.2/0.0417/4x5/780,480,640,480/480
