@@ -128,7 +128,7 @@ def dobra():
 
 PEDRA_MUDA = dict(rocha_1=(-.125, .84))       # a pedra furada grande ficava colada atrás do casco em P1 e P2. Aqui ela fica sempre a 85 px ou mais do bicho, e não aparece em P3 nem P4. Muda só a pedra, nos quatro planos: o relevo da areia fica como está, senão o chão sob as patas mudaria até 1,8 mm e o movimento teria de ser refeito
 
-ESCONDE = dict(P2=('planta_rasteira',))        # cortada e fora de foco na borda de baixo de P2; em P4 ela está inteira e em foco, e fica
+ESCONDE = {p: ('planta_rasteira',) for p in ('P1', 'P2', 'P4')}        # cortada pela borda nestes planos
 RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
 
 

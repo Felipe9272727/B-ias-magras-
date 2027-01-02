@@ -38,8 +38,11 @@ def mexe(mov):
     caminhos(); import krav, encaixa, vida
     a = arquivos(); esq = krav.le_esqueleto(encaixa.junta_esqueletos(a[1], a[3])); p = esq['poses']['olho_recolhe']; dele = lambda n: n.startswith(('olho_', 'dobra_olho_')); fica = [i for i, n in enumerate(mov['pecas']) if not dele(n)]; novas = [n for n in krav.le_esqueleto(a[3])['ordem']]
     W = np.asarray(mov['mundo'], float); c = mov['pecas'].index('corpo'); desc = esq['poses']['descanso']; E = np.empty((len(W), len(novas), 4, 4))
+    rec = mov.get('recolhe'); olhos = vida.olhos_do_andar(mov, a[3], **({} if rec is None else dict(rec=dict(E=np.asarray(rec)[:, 0], D=np.asarray(rec)[:, 1]))))       # o ANDAR manda o giro do olho, o ROSTO traduz para a junta dele (copiar a matriz atravessa a casca)
     for q in range(len(W)):
-        M = krav.mundo(esq, {**desc, **vida.rosto(q / mov['qps'], [], recolhe=(p['olho_E'][0], p['olho_D'][0]))}, W[q, c])
+        ang = vida.rosto(q / mov['qps'], [], recolhe=(p['olho_E'][0], p['olho_D'][0]))
+        for n, v in olhos.items(): ang[n] = [x + y for x, y in zip(ang[n], v[q])]
+        M = krav.mundo(esq, {**desc, **ang}, W[q, c])
         for k, n in enumerate(novas): E[q, k] = krav.do_objeto(esq, M, n)
     return dict(mov, pecas=[mov['pecas'][i] for i in fica] + novas, mundo=np.concatenate([W[:, fica], E], 1))
 
