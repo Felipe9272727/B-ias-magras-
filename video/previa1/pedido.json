@@ -1,1 +1,1 @@
-{"nome": "previa_taru_1080p", "filme": "dados/previa_abertura.json", "capitulos": "02", "altura": 1080, "fps": 30, "modo": "video", "maquinas": 2, "seg_por_maquina": 6, "ganho": 4.0, "profundidade": false, "estrito": true}
+{"nome":"teste_ano","filme":"dados/previa_abertura.json","capitulos":"02,03","ate_plano":"3D_cena_A_P4","fim":"escuro:0.6","altura":720,"fps":30,"modo":"fotos","fotos":[0.1,0.3,0.42,0.5,0.6,0.8,6.13,6.2,12.2,12.5,12.77,12.9,13.1,13.6],"profundidade":false,"estrito":false}

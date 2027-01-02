@@ -45,6 +45,9 @@ def pega(nome, pasta, outros=()):
 def dur(p): return float(roda(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]).stdout.strip() or 0)
 
 filme = json.load(open(ped['filme'])); caps = ped.get('capitulos') or 'todos'; caps = caps if isinstance(caps, str) else ','.join(map(str, caps))
+if ped.get('ate_plano'):                                                 # trecho solto: o último capítulo pedido para depois deste plano
+    c = [c for c in filme['capitulos'] if caps == 'todos' or c['id'] in caps.split(',')][-1]; i = [p.get('chave') for p in c['planos']].index(ped['ate_plano']); c['planos'] = c['planos'][:i + 1]; filme['fim'] = ped.get('fim') or filme.get('fim')
+    ped['filme'] = f'{S}/filme_cortado.json'; json.dump(filme, open(ped['filme'], 'w'), ensure_ascii=False)
 def linha(durj=''):
     r = roda(['node', 'nuvem/linha.mjs', ped['filme'], f'{S}/linha.json', caps, durj, str(ped.get('altura') or ''), str(ped.get('fps') or '')])
     if r.returncode: sys.exit('linha.mjs: ' + r.stderr[-1500:])

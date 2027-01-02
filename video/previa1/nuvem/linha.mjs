@@ -163,9 +163,9 @@ export function monta(filme, op = {}) {
     if (a && a.iP === o.iP - 1) { const u = a.passos[a.passos.length - 1]; if (u.v !== de || de !== ate) a.passos.push({t: o.t + o.rel, v: ate, seg: o.dur ?? (Math.abs(ate - u.v) >= 50 ? 2.4 : 0.9)}); a.fim = o.fimP; a.iP = o.iP; }
     else anos.push({ini: o.t + Math.min(0.1, o.rel), fim: o.fimP, iP: o.iP, passos: [{t: o.t, v: de, seg: 0}, ...(ate !== de ? [{t: o.t + o.rel + 0.3, v: ate, seg: o.dur ?? 2.4}] : [])], grande: !!o.grande});
   }
-  // ETIQUETA DO CANTO: ano (ou século) e os três olhinhos; contínua enquanto nada muda; nasce quando o cartão do século acaba
+  // ETIQUETA DO CANTO: ano (ou século) e os três olhinhos; contínua enquanto nada muda; nasce quando o cartão do século acaba; quem entra pelo preto ou pela pálpebra só nasce no meio dela, junto com a imagem
   const cantos = [];
-  for (const p of planos) { if (!p.canto) continue; const k = JSON.stringify([p.canto.texto, p.canto.olhos]), u = cantos[cantos.length - 1], cartao = sobre.find((o) => o.tipo === 'seculo' && o.t >= p.ini - 0.01 && o.t < p.fim), ini = cartao ? cartao.t + cartao.dur - 0.06 : p.ini; if (u && !cartao && u.k === k && Math.abs(u.fim - p.ini) < 1e-6) u.fim = p.fim; else cantos.push({k, ini, fim: p.fim, texto: p.canto.texto, olhos: p.canto.olhos, ...(cartao ? {chega: 0.05} : {})}); }
+  for (const p of planos) { if (!p.canto) continue; const k = JSON.stringify([p.canto.texto, p.canto.olhos]), u = cantos[cantos.length - 1], cartao = sobre.find((o) => o.tipo === 'seculo' && o.t >= p.ini - 0.01 && o.t < p.fim), ini = cartao ? cartao.t + cartao.dur - 0.06 : p.ini + (['escuro', 'palpebra'].includes(p.passagem.tipo) ? p.passagem.seg / 2 : 0); if (u && !cartao && u.k === k && Math.abs(u.fim - p.ini) < 1e-6) u.fim = p.fim; else { if (u && !cartao && Math.abs(u.fim - p.ini) < 1e-6) u.fim = ini; cantos.push({k, ini, fim: p.fim, texto: p.canto.texto, olhos: p.canto.olhos, ...(cartao ? {chega: 0.05} : {})}); } }
   // etiqueta RASCUNHO: contínua enquanto os planos seguidos forem rascunho
   const rascunhos = [];
   for (const p of planos) { if (p.estado !== 'rascunho') continue; const u = rascunhos[rascunhos.length - 1]; if (u && Math.abs(u[1] - p.ini) < 1e-6) u[1] = p.fim; else rascunhos.push([p.ini, p.fim]); }
