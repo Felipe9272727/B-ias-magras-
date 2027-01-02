@@ -1,4 +1,2 @@
 # nome script argumentos
 seco luz/placa_seco.sh
-b1 luz/corpo_real.sh b1 1 cena=luz/cena_a.py mov=cenaA.npz quadros=40,100 res=1920x1080 amostras=32 guarda=1
-b2 luz/corpo_real.sh b2 1 cena=luz/cena_a.py mov=cenaA.npz quadros=150,192 res=1920x1080 amostras=32 guarda=1
