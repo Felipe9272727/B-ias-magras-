@@ -67,4 +67,4 @@ def marcas(npz):
 
 
 def andar():
-    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, rumo=27., afunda=.0055, arfa=29., pinca={k: dict(pos=(.026, -.066, .003)) for k in 'ED'}, andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])
+    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, rumo=27., afunda=.0055, arfa=29., pinca=dict(E=dict(pos=(.026, -.066, .005)), D=dict(pos=(.054, -.062, .008), rumo=(-.08, -.60, -.80))), andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])

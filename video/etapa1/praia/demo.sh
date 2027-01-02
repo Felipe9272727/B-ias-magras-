@@ -7,6 +7,7 @@ while read -r b v _; do
   cp -r "$D/video/etapa1/$b" "$B/video/etapa1/"; touch "$B/.$b-$v"; echo "BLOCO $b $v"
 done < "$P/blocos.txt"
 E=${ESQ:-corpo_esqueleto_v1.json}; [ -f "$PH/$E" ] || curl -fsSL --retry 4 -o "$PH/$E" "https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/$E" || exit 3; cp "$PH/$E" "$PH/krav_esqueleto.json"
+case " $* " in *" andar="*) A=$(printf '%s\n' "$@" | sed -n 's/^andar=//p'); curl -fsSL --retry 4 -o "$PH/praia_andar.npz" "https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/$A" || exit 3;; esac      # andar=<arquivo do release>: troca o andar feito aqui por um pronto
 [ -f "$PH/praia_andar.npz" ] || PYTHONDONTWRITEBYTECODE=1 python3 - "$B/video/etapa1" "$P" "$PH/krav_esqueleto.json" "$PH/praia_andar.npz" <<'F' || exit 4
 import sys, time; d, praia, esq, saida = sys.argv[1:]; sys.path[:0] = [praia, d + '/andar', d + '/chao']; t = time.time()
 import passos, costa, roteiro

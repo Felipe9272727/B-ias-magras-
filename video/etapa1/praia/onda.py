@@ -209,6 +209,6 @@ class Bolhas:
     def agora(b, t, novas=()):
         """(indices vivos, s, encalhada) no tempo t; `novas` = ondas mais novas, que lavam as bolhas encalhadas"""
         o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .12 * seco) * np.exp(-seco / 1.3); gasta = b.borda * (.035 * np.maximum(te - 1.2, 0) + .10 * np.minimum(seco, 2.))
-        j = np.nonzero((b.P - gasta > 1 - D) & (tp > .05) & (seco < .5 + 3. * b.u ** 2))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta, np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3
+        j = np.nonzero((b.P - gasta > 1 - D) & (tp > .05) & (seco < .2 + .8 * b.u ** 2))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta, np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3
         for n in novas: fica &= Onda(n, b.l[j], t).frente < s - .002
         return j[fica], s[fica].astype(np.float32), (~solta)[fica]
