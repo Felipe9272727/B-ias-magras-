@@ -1,1 +1,2 @@
-t_sol16 praia/abertura.sh m_sol_nasce 1/1 90-97 amostras=16 res=960x540
+t_sol32 praia/abertura.sh m_sol_nasce 1/1 90-97 amostras=32 res=960x540
+t_mata16 praia/abertura.sh m_floresta 1/1 110-117 amostras=16 res=960x540
