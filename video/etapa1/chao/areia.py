@@ -133,7 +133,8 @@ def relevo_malha(olho, fino, fino_ate):
         for pos, R, tx, ty, *_ in olho.poses:
             for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): d = R @ np.array([a * tx, b * ty, -1.]); A.append(math.atan2(d[1], d[0]) - math.pi / 2)
         A = (np.array(A) + math.pi) % (2 * math.pi) - math.pi; a0, a1 = A.min() - .06, A.max() + .06; dentro = np.linspace(a0, a1, int((a1 - a0) / math.radians(.085))); az = math.pi / 2 + np.concatenate([dentro, np.linspace(a1, a0 + 2 * math.pi, 90)[1:]]); r = [.35]; d = 0.
-        while r[-1] < 60.: d = min(r[-1] * .0068, PASSO_ONDA if r[-1] < 7. else d * 1.03); r.append(r[-1] + d)
+        g = np.linspace(0, 2 * math.pi, 180); longe = any(olho.ve(u * np.cos(g), u * np.sin(g), chao.altura(u * np.cos(g), u * np.sin(g), 0., parada=True))[0].any() for u in (1.6, 2.5, 4., 6.))          # P3 e P4 olham para baixo: não pagam a malha de 1 cm
+        while r[-1] < 60.: d = min(r[-1] * .0068, (PASSO_ONDA if r[-1] < 7. else d * 1.03) if longe else 9.); r.append(r[-1] + d)
         Q, Az = np.meshgrid(np.array(r), az, indexing='ij'); X, Y = olho.pos[0] + Q * np.cos(Az), olho.pos[1] + Q * np.sin(Az)
     sob = (np.abs(X - c[0]) < PERTO - .03) & (np.abs(Y - c[1]) < PERTO - .03); Z = chao.altura(X, Y, 0., parada=True) - .0010 * sob; G = _faces(*X.shape); G = G[~sob.ravel()[G].all(1)]
     F = np.concatenate([F, G + len(V)]); V = np.concatenate([V, np.stack([X, Y, Z], -1).reshape(-1, 3)]); usa = np.zeros(len(V), bool); usa[F] = True; n = np.cumsum(usa) - 1; return V[usa], n[F]

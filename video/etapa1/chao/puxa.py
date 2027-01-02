@@ -17,15 +17,15 @@ import chao, trouxa
 MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
-PUXA = [dict(de=(-.0800, .0120), ate=(-.0100, .0080), z=-.0030, curva=.05), dict(de=(.0760, -.0060), ate=(.0115, -.0008), z=-.0036, curva=.09), dict(de=(-.0660, -.0320), ate=(-.0065, -.0045), z=-.0030, curva=-.07)]
+PUXA = [dict(de=(-.0800, .0120), ate=(-.0100, .0080), z=-.0042, curva=.05), dict(de=(.0760, -.0060), ate=(.0115, -.0008), z=-.0036, curva=.09), dict(de=(-.0660, -.0320), ate=(-.0065, -.0045), z=-.0042, curva=-.07)]
 ALISA = [dict(de=(.0720, .0140), ate=(-.0200, -.0040), z=-.0014, curva=.10), dict(de=(-.0700, .0330), ate=(.0280, .0060), z=-.0012, curva=-.03)]
 APERTO = dict(quem='D1', onde=(-.006, -.008), fundo=.0045)
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
-# a beira da areia recém-empurrada cede sozinha depois que a pinça já saiu: (qual puxada, atraso depois do fim dela, lado, quanto entra, quanto dura). Toques que ninguém vê
-CEDE = ((0, .02, .0055, .0060, .24), (0, .14, -.0055, .0060, .26), (0, .28, .0005, .0055, .26), (1, .02, -.0050, .0060, .24), (1, .14, .0050, .0055, .26))
+# a beira da areia recém-empurrada cede sozinha enquanto a pinça sobe e logo depois: (qual puxada, atraso depois do fim dela, lado, quanto entra, quanto dura). Toques que ninguém vê
+CEDE = ((0, -.14, .0055, .0060, .20), (0, -.02, -.0055, .0060, .24), (0, .12, .0005, .0055, .28), (1, -.14, -.0050, .0060, .20), (1, -.02, .0050, .0055, .24), (1, .12, .0, .0050, .26), (2, -.14, .0050, .0055, .20), (2, -.02, -.0050, .0050, .24))
 
 
-SOLTO = 1.          # quanto o grão do monte cavado agarra no vizinho (1 = igual à areia firme)
+SOLTO = .6          # quanto o grão do monte cavado agarra no vizinho (1 = igual à areia firme)
 
 
 def _mole(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)

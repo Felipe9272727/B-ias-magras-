@@ -27,6 +27,8 @@ for q in range(601, 893, 3):
     for w in ('location', 'rotation_euler'): o.keyframe_insert(w, frame=q)
     c.keyframe_insert('lens', frame=q); c.dof.keyframe_insert('focus_distance', frame=q); c.dof.keyframe_insert('aperture_fstop', frame=q)
 cena.frame_set(601); palco.luz(cena, 37.); t0 = time.time(); ar = areia.monta(cena, 'aberta', 20., quadros=list(range(601, 893, 15)) + [892], coisas=A.get('coisas', '0') == '1', provisao=False); print('MONTOU', round(time.time() - t0, 1), 's', flush=True)
+if 'rocha_1' in bpy.data.objects:          # no filme o bloco LUZ põe esta pedra em outro lugar (PEDRA_MUDA em cena_a.py)
+    r = bpy.data.objects['rocha_1']; r.location = (-.125, .840, r.location.z + float(chao.altura(-.125, .840)) - float(chao.altura(.360, .430)))
 X0, X1, Y0, Y1 = -.55, .35, 2.7, 3.4; G = None
 if A.get('mancha', '1') == '1':
     partes = [graos.sorteia(k, (x, x + .1, y, y + .1)) for k in ('grosso', 'fino', 'graudo') for x in np.arange(X0, X1 - .01, .1) for y in np.arange(Y0, Y1 - .01, .1)]; g = graos.junta(partes); G = areia.planta('mancha', g, areia.arvore_instancias(ar.col)); print('MANCHA', len(g['tom']), 'graos', flush=True)
