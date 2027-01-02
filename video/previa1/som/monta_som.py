@@ -112,11 +112,15 @@ def abafa(x, fc):
     return x if fc > 19000 else np.fft.irfft(np.fft.rfft(x) / np.sqrt(1 + (np.fft.rfftfreq(len(x), 1 / SR) / fc) ** 2), len(x))
 
 
+PULA = {}      # evento -> parte que fica sem som (0 a 1): os toques mais leves calam primeiro, como numa mixagem de cinema
+FORA = set()   # gravacoes que nao podem tocar (numero de origem)
+
 class Biblioteca:
     "sorteia sem repetir: a mesma gravacao so volta depois que passaram quase todas da familia"
     def __init__(s, pasta, rng, troca=None):
         s.ix = json.load(open(os.path.join(pasta, 'indice.json'))); s.p = pasta; s.rng = rng; s.fam = {}; s.ult = {}; s.som = {}; s.ficha = {a['arquivo']: a for a in s.ix['sons']}
-        for a in s.ix['sons']: s.fam.setdefault(a['familia'], []).append(a['arquivo'])
+        for a in s.ix['sons']:
+            if str(a['origem']) not in FORA: s.fam.setdefault(a['familia'], []).append(a['arquivo'])
         for a, b in (troca or {}).items(): s.fam[a] = s.fam[b]
     def pega(s, f):
         if f not in s.fam: raise SystemExit(f'a biblioteca {s.p} nao tem a familia {f}')
@@ -259,10 +263,12 @@ def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7,
     if not F or F[0][0] > 0: F.insert(0, (0., dict(CAMA), alvo_cama))
     if A is not None:
         tq, sai = ([r for r in l if r[0] < dur - .03 and not any(u[0].startswith('assenta') and abs(u[1] - r[0]) < .15 and np.linalg.norm(u[2][:2] - r[2][:2]) < .035 for u in L)] for l in pousos(A)); vm = np.median([r[3] for r in tq]) if tq else 1
+        rp = np.random.default_rng(semente + 1); u = np.argsort(np.argsort([r[3] for r in tq])) / max(1, len(tq)) * .7 + rp.random(len(tq)) * .3; tq = [r for r, c in zip(tq, u) if c >= PULA.get('toque', 0)]; sai = [r for r in sai if rp.random() >= PULA.get('solta', 0)]
         for t, i, P, v, peso, piso in tq: st, g = VOZ[PATAS[i][1]]; m.toca('patas', ('toque', 'toque_pedra', 'toque_molhado')[piso], t, P, float(np.clip((v / vm) ** .7, .4, 1.9)), semi=st, db_mais=GANHO_PATA + g + peso, quem=PATAS[i])
         for t, i, P in sai: m.toca('patas', 'solta', t, P, 1., semi=VOZ[PATAS[i][1]][0], db_mais=GANHO_PATA, quem=PATAS[i])
         for e, t, P, f in automaticos(A) if auto else ():
-            if not (e == 'pinca_mexe' and any(abs(u[1] - t) < .4 and u[0][:4] in ('pinc', 'dedo', 'trou', 'puxa', 'alis') for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'trouxa_encosta' and t > u[1] - .12 or u[0] == e and abs(u[1] - t) < .3 for u in L)): m.toca('eventos', e, t, P, f, quem='auto')
+            if not (e == 'pinca_mexe' and any(abs(u[1] - t) < .4 and u[0][:4] in ('pinc', 'dedo', 'trou', 'puxa', 'alis') for u in L)) and not (e == 'alga_mexe' and any(u[0] == 'trouxa_encosta' and t > u[1] - .12 or u[0] == e and abs(u[1] - t) < .3 for u in L)) and rp.random() >= PULA.get('auto', 0): m.toca('eventos', e, t, P, f, quem='auto')
+    L = [x for k, x in enumerate(L) if not any(x[0] == q and sum(y[0] == q for y in L[:k]) in w for q, w in PULA.get('gestos', {}).items())]
     for e, t, P, f, d in L: m.toca('eventos', e, t, P, f, dur=d, quem='gesto')
     m.b['cama'] = cama(bib, n, rng, F); fim = (T or {}).get('marcos', {}).get('chao_liso_e_bicho_parado')
     if fim: m.b['eventos'] *= np.clip(1 - (np.arange(n) / SR - fim[0] + .02) / .14, 0, 1)[:, None]      # dai em diante so vento e mar: nenhum grao escorre depois

@@ -18,5 +18,8 @@
  "pedrinha": {"tipo": "toque", "nivel": -24, "teto": -3, "max": 0.12, "grave": 350, "tira": 0.9, "depois": 10, "antes": 10, "de": {"435839": {"auto": 6}}},
  "tambor": {"tipo": "longo", "nivel": -26, "teto": -3, "mede": 400, "grave": 28, "tira": 0.3, "entra": 0.002, "sai": 1.2, "de": {"375262": [[0, 6.0]], "375263": [[0, 5.4]], "375275": [[0, 4.8]]}},
  "baixo": {"tipo": "longo", "nivel": -26, "teto": -6, "mede": 1000, "grave": 30, "tira": 0.5, "entra": 0.18, "sai": 5.0, "de": {"373134": [[0, 11.0]]}},
- "baixo_fundo": {"tipo": "longo", "nivel": -28, "teto": -6, "mede": 1000, "grave": 28, "tira": 0.5, "entra": 0.18, "sai": 5.0, "de": {"373106": [[0, 11.0]]}}
+ "baixo_fundo": {"tipo": "longo", "nivel": -28, "teto": -6, "mede": 1000, "grave": 28, "tira": 0.5, "entra": 0.18, "sai": 5.0, "de": {"373106": [[0, 11.0]]}},
+ "areia_umida_puxa": {"tipo": "longo", "nivel": -25, "teto": -6, "grave": 180, "agudo": 5500, "tira": 0.6, "semi": -2, "entra": 0.04, "sai": 0.25, "de": {"60923": [[0.25, 1.85], [3.5, 4.7], [6.1, 7.25]], "349458": [[0.9, 2.6]], "349460": [[0.1, 1.5]], "349457": [[0.08, 1.1]]}},
+ "areia_umida_alisa": {"tipo": "longo", "nivel": -26, "teto": -7, "grave": 250, "agudo": 5000, "tira": 0.6, "semi": -1, "entra": 0.06, "sai": 0.2, "de": {"60923": [[2.4, 3.05], [5.05, 5.85]], "349458": [[1.7, 2.7]]}},
+ "areia_umida_solta": {"tipo": "longo", "nivel": -25, "teto": -6, "grave": 180, "agudo": 5500, "tira": 0.6, "entra": 0.01, "sai": 0.15, "de": {"349459": [[0.3, 0.64]], "349456": [[0.06, 0.45]], "60923": [[8.1, 8.55]]}}
 }

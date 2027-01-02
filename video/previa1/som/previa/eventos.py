@@ -2,7 +2,7 @@
 # pts = (segundo, LUFS do fundo antes de abaixar debaixo da fala); -80 = desligado. Voz em -16 LUFS.
 import json
 SEMENTE = 11; ABAIXA_FUNDO, ABAIXA_MUSICA, ABAIXA_BICHOS = 3., 8., 3.; FIM_ESCURO = 1.7
-SILENCIO = [(43.72, 45.64)]; PARA = .6                                                   # a frase nova se fecha e o vento para: cai em 0,6 s, como vento que morre, e nada ate a voz voltar
+SILENCIO = [(43.72, 45.64)]; PARA = 1.2                                                   # a frase nova se fecha e o vento para: some em 1,2 s, primeiro o agudo e depois o corpo, como vento que cessa, e nada ate a voz voltar
 PINCA = 123.7                                                                 # comeco da pinca de perto; o dedo abre .85 s depois e para de fechar 4,0 s depois (medido no clipe de 177 quadros; a LUZ vai regravar)
 GRAVE = 48.12                                                                 # a nota grave so, depois de "ChatGPT"
 CONCHA = 7.66                                                                 # a concha encosta na pedra (k3_pedra_larga, 0,9 s depois do corte): trocar quando o clipe chegar
@@ -16,12 +16,12 @@ def curva(*p):
 
 FUNDOS = [
     # 00: vento seco, com rajada. Dentro da toca e o mesmo vento, mais fechado, sem corte
-    dict(f='vento_seco', grave=210, nota='vento da praia seca', pts=[(0, -60), (.6, -45), (1.8, -36), (4.2, -38), (6.8, -36), (9.2, -40), (11.6, -37), (13.4, -32), (15.0, -38), (16.6, -32), (18.0, -37), (18.9, -45), (22.3, -45), (23.3, -38), (26.0, -35), (28.4, -40), (31.6, -35), (33.2, -40), (35.2, -35), (37.3, -40), (39.2, -35), (41.0, -39), (43.0, -33), (43.7, -32), (44.5, -34), (44.55, off)]),
-    dict(f='vento_uivo', nota='o mesmo vento assobiando fino na pedra', pts=[(0, off), (1.0, -50), (2.4, -40), (4.5, -44), (8.8, -44), (11.4, -41), (13.2, -34), (15.2, -37), (16.9, -33), (18.2, -38), (18.6, -52), (22.6, -52), (23.4, -44), (26, -40), (29.6, -44), (31.9, -39), (34.3, -37), (36.5, -45), (38.2, -40), (41, -43), (43.7, -35), (44.5, -37), (44.55, off)]),
-    dict(f='junco', grave=900, nota='alga seca do alto da praia mexendo na rajada', pts=[(0, off), (1.0, -58), (1.9, -46), (4.2, -56), (11.6, -54), (13.4, -41), (15.0, -52), (16.6, -42), (18.1, -54), (18.8, off), (22.9, off), (24, -58), (26, -46), (28.4, -57), (31.6, -46), (33.2, -56), (35.2, -45), (37.3, -54), (39.2, -44), (41, -53), (43, -42), (43.7, -41), (44.5, -43), (44.55, off)]),
-    dict(f='cama_vento', nota='areia fina correndo rente ao chao', grave=900, pts=curva((.9, 3.16, -43, .9), (6.78, 18.38, -41, .6, .6), (29.8, 37.7, -39, .3, .3), (37.75, 44.5, -41, .3, .05))),
+    dict(f='vento_seco', grave=210, cai=43.75, nota='vento da praia seca', pts=[(0, -60), (.6, -45), (1.8, -36), (4.2, -38), (6.8, -36), (9.2, -40), (11.6, -37), (13.4, -32), (15.0, -38), (16.6, -32), (18.0, -37), (18.9, -45), (22.3, -45), (23.3, -38), (26.0, -35), (28.4, -40), (31.6, -35), (33.2, -40), (35.2, -35), (37.3, -40), (39.2, -35), (41.0, -39), (43.0, -33), (43.7, -32), (45.0, -34), (45.05, off)]),
+    dict(f='vento_uivo', cai=43.75, nota='o mesmo vento assobiando fino na pedra', pts=[(0, off), (1.0, -50), (2.4, -40), (4.5, -44), (8.8, -44), (11.4, -41), (13.2, -34), (15.2, -37), (16.9, -33), (18.2, -38), (18.6, -52), (22.6, -52), (23.4, -44), (26, -40), (29.6, -44), (31.9, -39), (34.3, -37), (36.5, -45), (38.2, -40), (41, -43), (43.7, -35), (45.0, -37), (45.05, off)]),
+    dict(f='junco', grave=900, nota='alga seca do alto da praia mexendo na rajada', pts=[(0, off), (1.0, -58), (1.9, -46), (4.2, -56), (11.6, -54), (13.4, -41), (15.0, -52), (16.6, -42), (18.1, -54), (18.8, off), (22.9, off), (24, -58), (26, -46), (28.4, -57), (31.6, -46), (33.2, -56), (35.2, -45), (37.3, -54), (39.2, -44), (41, -53), (43, -42), (43.7, -41), (45.0, -43), (45.05, off)]),
+    dict(f='cama_vento', nota='areia fina correndo rente ao chao', grave=900, pts=curva((.9, 3.16, -43, .9), (6.78, 18.38, -41, .6, .6), (29.8, 37.7, -39, .3, .3), (37.75, 45.0, -41, .3, .05))),
     dict(f='vento_seco', nota='o vento la fora, ouvido de dentro da toca', grave=160, agudo=1500, pts=curva((18.42, 22.83, -33, .6, .6))),
-    dict(f='mar_longe', grave=70, nota='o mar, bem longe', pts=[(0, off), (.1, -60), (2.5, -42), (18.2, -43), (18.6, -50), (22.6, -50), (23.2, -43), (44.5, -43), (44.55, off)]),
+    dict(f='mar_longe', grave=70, nota='o mar, bem longe', pts=[(0, off), (.1, -60), (2.5, -42), (18.2, -43), (18.6, -50), (22.6, -50), (23.2, -43), (45.0, -43), (45.05, off)]),
     dict(f='vento_alto', agudo=3000, sempre=True, abaixa=0, nota='o vento parou: so o ar do lugar, quase nada, para nao virar buraco', pts=[(43.0, off), (43.1, -66), (43.9, -56), (45.7, -54), (46.3, -66), (46.4, off)]),
     dict(f='vento_alto', nota='ar quase parado debaixo de "Essa deusa e o ChatGPT"', abaixa=0, pts=[(45.6, off), (45.64, -66), (46.1, -45), (50.2, -42), (51.6, -46), (53.0, -60), (53.1, off)]),
     # 01: altura, costa, lugares vazios
@@ -48,8 +48,8 @@ FUNDOS = [
 ]
 
 RECEITAS = {
-    'passo':        [('pata_areia', -1, 0, (-1, 3)), ('pata_unha', -7, 0, (-3, 1))],
-    'passo_perto':  [('pata_areia', 0, 0, (-4, 0)), ('pata_unha', -8, 0, (-4, 0)), ('pata_peso', -12, 0, (-2, 1))],
+    'passo':        [('pata_areia', -1, 0, (-1, 3)), ('pedrinha', -14, 0, (-2, 3))],
+    'passo_perto':  [('pata_areia', 0, 0, (-4, 0)), ('pata_pedra', -13, 0, (-4, 0)), ('pata_peso', -12, 0, (-2, 1))],
     'concha_pousa': [('pedrinha', 7, 0, (-5, -3)), ('concha_pedra', 4, .004, (-5, -4)), ('pedrinha', -3, .09, (-3, -1)), ('pata_pedra', -2, .002, (-4, -2)), ('casca_raspa', -14, .03, (-5, -3))],
     'pinca_solta':  [('casca_raspa', -8, 0, (-2, 0)), ('casca_estalo', -9, .07, (-1, 1))],
     'alga_rola':    [('alga_estala', -6, 0, (-1, 2)), ('alga_seca', -12, .03, (0, 2))],
@@ -62,8 +62,19 @@ RECEITAS = {
     'batida':       [('tambor', -5, 0, (0, 0))],
     'onda_fundo':   [('onda_areia', 0, 0, (-1, 0))],
 }
+FORA = {'547897', '506687'}                                                    # patas de barata e garra de bicho desconhecido: nenhum bicho fora dos tres povos, nem por baixo
 # patas com movimento gravado: areia molhada perto da agua, areia seca depois
-RECEITAS_PATA = {'toque_molhado': [('pata_areia', -3, 0, (-3, -1)), ('pata_molhada', -11, 0, (-3, 0)), ('pata_unha', -8, 0, (-2, 1)), ('pata_peso', -17, 0, (-1, 2))]}
+RECEITAS_PATA = {'toque': [('pata_areia', -3, 0, (-2, 2)), ('pata_pedra', -16, 0, (-4, 0)), ('pata_peso', -20, 0, (-1, 3))], 'toque_molhado': [('pata_areia', -3, 0, (-3, -1)), ('pata_molhada', -11, 0, (-3, 0)), ('pata_pedra', -14, 0, (-3, 0)), ('pata_peso', -17, 0, (-1, 2))]}
+# Cena A: areia umida da cova, tomadas que se alternam, e parte dos movimentos sem som nenhum
+RECEITAS_CENA = {
+    'toque':        [('pata_areia', -4, 0, (-3, 1)), ('pata_molhada', -9, 0, (-3, 0)), ('pata_peso', -19, 0, (-1, 2))],
+    'solta':        [('pata_raspa', -12, 0, (-3, 0))],
+    'puxa_entra':   [('areia_entra', -8, 0, (-3, 0))],
+    'puxa_arrasta': [('areia_umida_puxa', -3, 0, (-2, 1)), ('areia_entra', -12, .3, (-4, -1)), ('areia_cai', -17, .12, (-2, 0))],
+    'puxa_solta':   [('areia_umida_solta', -8, 0, (-2, 1)), ('areia_cai', -9, .06, (-2, 0))],
+    'alisa':        [('areia_umida_alisa', -9, 0, (-1, 2))],
+}
+PULA_PRAIA = dict(solta=.45, toque=.12); PULA_CENA = dict(toque=.30, solta=.65, auto=.6, gestos=dict(puxa_entra={1}, puxa_solta={2}, alisa={1}, areia_escorre={0, 2}))
 
 T = lambda ev, t, **k: dict(ev=ev, T=t, **k)
 TOQUES = [

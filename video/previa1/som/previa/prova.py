@@ -45,4 +45,5 @@ if len(sys.argv) > 3:
         x = X[int(c['ini'] * SR):int((c['ini'] + c['dur']) * SR)].mean(1)
         if len(x) > SR and np.abs(x).max() > 1e-4: a, b, _ = O.ouve(x, 3); print(f"{c['ini']:6.1f} {c['chave']:18s} AST {', '.join(f'{k} {v}' for k, v in a)} | CLAP {', '.join(f'{k} {v}' for k, v in b)}")
     K, q = O.minutos(X.mean(1)); print('s\t' + '\t'.join(K)); print('\n'.join('\t'.join(map(str, z)) for z in q))
+toca_proibido = sorted({e['arquivo'] for e in EV['eventos'] if e['arquivo'].startswith('pata_unha') or e['arquivo'].endswith('pata_pedra_09.wav')}); ok('nenhum som de inseto', not toca_proibido, str(toca_proibido)); cn = [e for e in EV['eventos'] if 129.9 <= e['ini'] < 149 and e['pista'] == 'bichos']; print('cena A:', len(cn), 'sons,', len({e['arquivo'] for e in cn}), 'tomadas diferentes')
 print('\n'.join(R)); open(f'{sai}/prova_previa.txt', 'w').write('\n'.join(R) + '\n')
