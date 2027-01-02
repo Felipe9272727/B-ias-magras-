@@ -95,6 +95,18 @@ def saia(V, T_, uvt, aneis=((.45, .24), (1.9, .85))):
     for k in range(len(aneis)): A, B_ = m + k * q + novo[a], m + k * q + novo[b]; C, E = A + q, B_ + q; Tn += [np.c_[B_, A, C], np.c_[B_, C, E]]; Un += [np.stack([u[:, 1], u[:, 0], u[:, 0]], 1), np.stack([u[:, 1], u[:, 0], u[:, 1]], 1)]
     return np.concatenate(Vn), np.concatenate(Tn), np.concatenate(Un)
 
+def sem_lasca(V, Q, minimo=1500):
+    """tira pedaço solto (lasca de captura boiando perto da boca)"""
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+    a, b = np.r_[Q[:, 0], Q[:, 1], Q[:, 2]], np.r_[Q[:, 1], Q[:, 2], Q[:, 3]]; _, r = connected_components(csr_matrix((np.ones(len(a), np.int8), (a, b)), (len(V), len(V))), False); n = np.bincount(r); diz('pedaços', np.sort(n)[::-1][:8].tolist()); V, Q, _ = compacta(V, Q[n[r[Q[:, 0]]] >= minimo]); return V, Q
+
+def forro(P, F, V, T_, uvt, fundo=.5):
+    """atrás do primeiro dente a beira do escaneamento é rasgada: o próprio escaneamento, 0,5 mm para dentro, tampa a fresta pelos dois lados. cor: a do ponto do rosto mais perto"""
+    from scipy.spatial import cKDTree
+    c = P[F].mean(1) / U; k = (np.abs(c[:, 0] - K.MEIO) > 1.0) & (np.abs(c[:, 0] - K.MEIO) < 1.47) & (c[:, 2] > .85) & (c[:, 1] < -.50) & (c[:, 1] > -1.05); k[k] = regiao(c[k], .05) & ~regiao(c[k], -.12); G, H_, us = compacta(P, F[k]); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); N = np.zeros_like(P); [np.add.at(N, F[:, e], n) for e in range(3)]; N = N[us]; N /= np.maximum(1e-12, np.linalg.norm(N, axis=1, keepdims=True)); G = G - N * fundo
+    u = np.zeros((len(V), 2)); u[T_.ravel()] = uvt.reshape(-1, 2); i = cKDTree(V).query(G[H_].mean(1))[1]; diz('forro', len(H_)); return G, H_, np.repeat(u[i][:, None], 3, 1)
+
 def uv_da_foto(ft, V, Q):
     """UV original esticado a partir do triângulo mais próximo do meio de cada face nova"""
     c = V[Q].mean(1); f, L, d = ft.perto(c, 5.); f = np.maximum(f, 0); a, b, e = ft.V[ft.F[f, 0]], ft.V[ft.F[f, 1]], ft.V[ft.F[f, 2]]; n = np.cross(b - a, e - a); A = np.maximum((n * n).sum(1), 1e-12); k = Q.shape[1]; uv = np.zeros((len(Q), k, 2))

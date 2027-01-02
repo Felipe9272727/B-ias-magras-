@@ -66,9 +66,9 @@ def main():
     # ---------- parte parada
     sf, lugar = boca.abre_lugar(sm.copy(), n, med, Y); boca.tira_prateleira(sf, n); boca.fossa(sf, n)
     for l in 'DE': tira_olho(sf, n, olhos[l][2])
-    diz('volume aberto'); V, Q, f, L, d = casca_fixa(sf, None, ft, w, None); im_r, uvq = atlas.assa(V, Q, ft, rng, diz); T_ = triang(Q); uvt = np.concatenate([uvq[:, [0, 1, 2]], uvq[:, [0, 2, 3]]]); diz('fixo', len(V), 'quadros', len(Q))
+    diz('volume aberto'); V, Q, f, L, d = casca_fixa(sf, None, ft, w, None); V, Q = sem_lasca(V, Q); im_r, uvq = atlas.assa(V, Q, ft, rng, diz); T_ = triang(Q); uvt = np.concatenate([uvq[:, [0, 1, 2]], uvq[:, [0, 2, 3]]]); diz('fixo', len(V), 'quadros', len(Q))
     cerda = mat_cor('rosto_cerda', .36, .22, .5); mb = casca_simples('casca_boca', im_boca); mr = casca_simples('casca_rosto', imagem('krav_rosto', im_r)); ant = mat_cor('rosto_antena', .50, 0, .5, .15); rugoso(ant); import cornea; mc = cornea.material(); zero = para_mm(np.zeros((1, 3)))[0]
-    peca('rosto_fixo', 'corpo', zero, [], [], [dict(zip(('V', 'F', 'uvf'), saia(V, T_, uvt)), mat=0)], [mr]); peca('cerda_rosto', 'rosto_fixo', zero, [], [], [pelos.pelos_fixos(V, Q, rng)], [cerda], True)
+    peca('rosto_fixo', 'corpo', zero, [], [], [dict(zip(('V', 'F', 'uvf'), saia(V, T_, uvt)), mat=0), dict(zip(('V', 'F', 'uvf'), forro(P, F0, V, T_, uvt)), mat=0)], [mr]); peca('cerda_rosto', 'rosto_fixo', zero, [], [], [pelos.pelos_fixos(V, Q, rng)], [cerda], True)
     for l in 'DE':
         porta, palpo, lobs, m = *lados[l], med[l]; pp, lo_ = m['palpo'], m['lobulo']
         for p in porta + palpo:
