@@ -1,7 +1,8 @@
 """Quadros seguidos da areia reagindo, com ferramentas cinza no lugar do bicho.
 Uso: filme.py -- caso=pisa|cobre lente=P4 de=12.5 ate=14.6 passo=1 parte=1/7 res=1280x720 amostras=24 reacao=t3a espera=1200
+corpo=andar_xxx.npz põe o bicho de verdade, em cinza; pincas=0 tira as ferramentas
 de e ate em segundos do relógio da cena; 30 quadros por segundo; `parte` divide os quadros entre máquinas"""
-import bpy, math, os, sys, time
+import bpy, json, math, os, subprocess, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Matrix, Vector
@@ -67,6 +68,28 @@ def aponta(o, p, d, quadro):
     for c in ('location', 'rotation_quaternion'): o.keyframe_insert(c, frame=quadro)
 
 
+def insumo(nome):
+    """arquivo do release etapa1-insumos, baixado uma vez"""
+    p = os.path.join(os.environ.get('PH', '/tmp'), nome)
+    if not os.path.exists(p): subprocess.run(['gh', 'release', 'download', 'etapa1-insumos', '-p', nome, '-D', os.path.dirname(p)], check=True)
+    return p
+
+
+def bicho(npz, mat, quadros, so=''):
+    """o corpo inteiro em cinza (peças do bloco CORPO), movido pelo arquivo do bloco ANDAR: `mundo` leva cada peça, contada a partir do pivô dela. `so` = começo dos nomes que entram"""
+    Z, J = np.load(insumo('corpo_pecas_v1.npz'), allow_pickle=False), json.load(open(insumo('corpo_esqueleto_v9.json')))['pecas']; a = np.load(insumo(npz), allow_pickle=False); nomes = [str(n) for n in a['pecas']]; W, qps, t0 = a['mundo'], float(a['qps']), float(a['t0']) if 't0' in a else 0.; n_ = 0
+    for peca in (str(n) for n in Z['nomes']):
+        if peca not in nomes or not peca.startswith(so): continue
+        o = objeto('bicho_' + peca, malha('bicho_' + peca, Z['V_' + peca].astype(float) - np.array(J[peca]['pivo']), Z['F_' + peca], [mat])); k = nomes.index(peca); o.rotation_mode = 'QUATERNION'; n_ += 1; antes = None
+        for q in quadros:
+            o.matrix_world = Matrix(W[int(np.clip(round((q / QPS - t0) * qps), 0, len(W) - 1)), k].astype(float).tolist())
+            if antes is not None: o.rotation_quaternion.make_compatible(antes)
+            antes = o.rotation_quaternion.copy()
+            for c in ('location', 'rotation_quaternion'): o.keyframe_insert(c, frame=q)
+        liso(o)
+    print('BICHO', npz, n_, 'peças', flush=True)
+
+
 def liso(o):
     for c in o.animation_data.action.fcurves:
         for k in c.keyframe_points: k.interpolation = 'LINEAR'
@@ -77,6 +100,7 @@ if __name__ == '__main__':
     de, ate = (int(round(float(A.get(k, v)) * QPS)) for k, v in (('de', 12.5), ('ate', 14.6))); todos = list(range(de, ate + 1, int(A.get('passo', 1)))); todos = [int(round(float(v) * QPS)) for v in A['tempos'].split(',')] if 'tempos' in A else todos; k, n = (int(v) for v in A.get('parte', '1/1').split('/')); quadros = todos[(k - 1) * len(todos) // n:k * len(todos) // n]; de, ate = quadros[0], quadros[-1]
     for c, v in (('reacao', 'CHAO_REACAO'), ('espera', 'CHAO_ESPERA')):
         if c in A: os.environ[v] = A[c]
+    exec(A.get('troca', ''))          # as mesmas medidas trocadas no ensaio da areia (TROCA em buraco.py)
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
     palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4, compensa=float(A.get('expo', 0))); mat = cinza()
     if caso == 'pisa':
@@ -85,6 +109,7 @@ if __name__ == '__main__':
             o = haste(f'pata_{lado}_{k}', .0009, .0024, .030, mat)
             for q in range(de - 2, ate + 3): p = ponta(lista, q / QPS); aponta(o, p, (.25 * lado, .10 * (k - 1.5), 1), q)
             liso(o)
+    elif 'corpo' in A: bicho(A['corpo'], mat, range(de - 2, ate + 3), A.get('so', ''))
     else:
         for quem in ('pinca_D', 'pinca_E') if A.get('pincas', '1') == '1' else ():
             o = pinca(quem, mat)
