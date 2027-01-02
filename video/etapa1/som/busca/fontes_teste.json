@@ -1,0 +1,303 @@
+{
+ "ta": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "510091": {
+    "auto": 12,
+    "grave": 250,
+    "centro": [
+     500,
+     14000
+    ]
+   }
+  }
+ },
+ "tb": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "510092": {
+    "auto": 6,
+    "grave": 300,
+    "centro": [
+     500,
+     14000
+    ]
+   },
+   "510096": {
+    "auto": 8,
+    "grave": 300,
+    "centro": [
+     500,
+     14000
+    ]
+   }
+  }
+ },
+ "tc": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "516923": {
+    "auto": 14,
+    "trechos": [
+     [
+      3,
+      10.5
+     ],
+     [
+      26,
+      39
+     ]
+    ],
+    "antes": 10,
+    "depois": 8,
+    "acima": 20
+   }
+  }
+ },
+ "td": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "543699": {
+    "auto": 14,
+    "antes": 12,
+    "depois": 10
+   }
+  }
+ },
+ "te": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "319214": {
+    "auto": 10
+   },
+   "319229": [
+    {
+     "t": 0.338
+    }
+   ]
+  }
+ },
+ "tf": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "471837": {
+    "auto": 14,
+    "antes": 8,
+    "depois": 8,
+    "trechos": [
+     [
+      0.5,
+      15
+     ]
+    ]
+   }
+  }
+ },
+ "tg": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "435838": {
+    "auto": 12,
+    "antes": 12,
+    "depois": 10
+   },
+   "435837": {
+    "auto": 4,
+    "antes": 10,
+    "depois": 8
+   }
+  }
+ },
+ "th": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "543714": {
+    "auto": 14,
+    "antes": 9,
+    "depois": 8
+   }
+  }
+ },
+ "ti": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "586185": {
+    "auto": 7,
+    "antes": 12,
+    "depois": 8
+   },
+   "586189": {
+    "auto": 5,
+    "antes": 12,
+    "depois": 8
+   },
+   "586188": {
+    "auto": 6,
+    "antes": 12,
+    "depois": 8
+   }
+  }
+ },
+ "tk": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "445619": {
+    "auto": 12,
+    "antes": 10,
+    "depois": 8
+   }
+  }
+ },
+ "tl": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "414535": {
+    "auto": 10,
+    "antes": 8,
+    "depois": 6
+   },
+   "414536": {
+    "auto": 4,
+    "antes": 8,
+    "depois": 6
+   }
+  }
+ },
+ "tm": {
+  "tipo": "toque",
+  "nivel": -24,
+  "teto": -3,
+  "max": 0.09,
+  "grave": 200,
+  "tira": 0.8,
+  "de": {
+   "547897": {
+    "auto": 12,
+    "antes": 8,
+    "depois": 6
+   }
+  }
+ },
+ "pata_raspa": {
+  "tipo": "longo",
+  "nivel": -26,
+  "teto": -3,
+  "grave": 250,
+  "tira": 0.7,
+  "entra": 0.012,
+  "sai": 0.05,
+  "de": {
+   "164445": [
+    [
+     0.9,
+     0.99
+    ],
+    [
+     3.0,
+     3.1
+    ],
+    [
+     5.0,
+     5.09
+    ],
+    [
+     7.0,
+     7.1
+    ],
+    [
+     8.0,
+     8.08
+    ],
+    [
+     10.6,
+     10.7
+    ]
+   ]
+  }
+ },
+ "cama_vento": {
+  "tipo": "cama",
+  "nivel": -30,
+  "grave": 150,
+  "laco": 3,
+  "calma": 0.5,
+  "de": {
+   "376965": [
+    [
+     62,
+     110
+    ]
+   ]
+  }
+ },
+ "cama_mar": {
+  "tipo": "cama",
+  "nivel": -30,
+  "grave": 60,
+  "laco": 4,
+  "calma": 0.3,
+  "de": {
+   "539808": [
+    [
+     6,
+     80
+    ]
+   ]
+  }
+ }
+}

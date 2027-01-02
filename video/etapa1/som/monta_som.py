@@ -7,6 +7,7 @@
 # eventos.txt   uma linha por evento:  evento tempo x intensidade [duracao]      tempo em segundos, x em metros no mundo, intensidade 1 = normal
 # planos.json   cameras da cena: [{"ini": 0, "fim": 4, "pos": [x,y,z], "alvo": [x,y,z], "campo": graus na horizontal, "pos_fim": .., "alvo_fim": ..}]
 #               (se o .npz tiver a peca `camera` e a chave `campo`, valem eles)
+# --troca a=b   usa a familia b no lugar da a (ex.: --troca pata_areia=pata_molhada)
 # --pistas      grava tambem as tres pistas separadas (patas, eventos, cama) e a lista de toques, para a mixagem final
 import argparse, json, os, wave
 import numpy as np
@@ -97,9 +98,10 @@ def abafa(x, fc):
 
 class Biblioteca:
     "sorteia sem repetir: a mesma gravacao so volta depois que passaram quase todas da familia"
-    def __init__(s, pasta, rng):
+    def __init__(s, pasta, rng, troca=None):
         s.ix = json.load(open(os.path.join(pasta, 'indice.json'))); s.p = pasta; s.rng = rng; s.fam = {}; s.ult = {}; s.som = {}
         for a in s.ix['sons']: s.fam.setdefault(a['familia'], []).append(a['arquivo'])
+        for a, b in (troca or {}).items(): s.fam[a] = s.fam[b]
     def pega(s, f):
         L = s.fam[f]; u = s.ult.setdefault(f, []); op = [a for a in L if a not in u] or L; a = op[int(s.rng.integers(len(op)))]; u.append(a); del u[:-max(1, int(len(L) * .6))]
         return a, s.abre(a)
@@ -189,8 +191,8 @@ def cama(bib, n, rng):
     return S
 
 
-def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7, auto=True, alvo_cama=ALVO_CAMA):
-    rng = np.random.default_rng(semente); bib = Biblioteca(bib_pasta, rng); A = np.load(anima, allow_pickle=False) if anima else None; A = {k: A[k] for k in A.files} if A is not None else None
+def monta(bib_pasta, anima=None, eventos=None, planos=None, dur=None, semente=7, auto=True, alvo_cama=ALVO_CAMA, troca=None):
+    rng = np.random.default_rng(semente); bib = Biblioteca(bib_pasta, rng, troca); A = np.load(anima, allow_pickle=False) if anima else None; A = {k: A[k] for k in A.files} if A is not None else None
     dur = dur or (len(A['apoio']) / float(A['qps'])); n = int(round(dur * SR)); cam = Camera(json.load(open(planos)) if planos else [dict(ini=0, fim=1e9, pos=[0, -.6, .05], alvo=[0, 0, .03], campo=35)], A); m = Mesa(n, bib, cam, rng); tq = []
     if A is not None:
         tq, sai = pousos(A); vm = np.median([r[3] for r in tq]) if tq else 1
@@ -223,8 +225,8 @@ def audivel(m, tq):
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); [p.add_argument('--' + k) for k in ('bib', 'anima', 'eventos', 'planos', 'sai', 'pistas')]; p.add_argument('--dur', type=float); p.add_argument('--semente', type=int, default=7); p.add_argument('--sem_auto', action='store_true'); a = p.parse_args()
-    T, m, R = monta(a.bib, a.anima, a.eventos, a.planos, a.dur, a.semente, not a.sem_auto); grava(a.sai, T); print(json.dumps(R, ensure_ascii=False, indent=1))
+    p = argparse.ArgumentParser(); [p.add_argument('--' + k) for k in ('bib', 'anima', 'eventos', 'planos', 'sai', 'pistas')]; p.add_argument('--dur', type=float); p.add_argument('--semente', type=int, default=7); p.add_argument('--sem_auto', action='store_true'); p.add_argument('--troca', nargs='*', default=[]); a = p.parse_args()
+    T, m, R = monta(a.bib, a.anima, a.eventos, a.planos, a.dur, a.semente, not a.sem_auto, troca=dict(t.split('=') for t in a.troca)); grava(a.sai, T); print(json.dumps(R, ensure_ascii=False, indent=1))
     if a.pistas:
         os.makedirs(a.pistas, exist_ok=True); [grava(f'{a.pistas}/{k}.wav', x) for k, x in m.b.items()]; json.dump(R, open(f'{a.pistas}/relatorio.json', 'w'), ensure_ascii=False, indent=1); K = list(m.feito[0]) if m.feito else []
         open(f'{a.pistas}/toques.tsv', 'w').write('\t'.join(K) + '\n' + '\n'.join('\t'.join(str(f[k]) for k in K) for f in sorted(m.feito, key=lambda f: f['t'])) + '\n')

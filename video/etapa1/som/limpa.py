@@ -4,12 +4,14 @@
 #   toque  corte = segundo aproximado do toque; o programa acha o ataque exato. nivel = volume K dos 25 ms mais fortes
 #   longo  corte = [inicio, fim]; nivel = volume K dos 400 ms mais fortes
 #   cama   corte = [inicio, fim]; fecha em laco sem emenda e grava esquerda (_E) e direita (_D); nivel = LUFS
+#   no lugar dos cortes de um toque pode vir {"auto": n, ...}: o programa procura n toques isolados e diferentes (ver acha.py) e imprime os tempos
 #   opcoes da familia ou do corte ({"t":..,"max":..}): grave (corta abaixo, Hz), max (s), tira (0 a 1, quanto tira de chiado), semi (semitons), canal (0/1)
 import sys, os, json, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, istft, stft
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from monta_som import SR, db, lin, grava, kpond, lufs, tom, pico_real
 from folha import faixa, junta, le
+from acha import escolhe
 
 def env(x, ms): n = max(1, int(ms * SR / 1000)); c = np.concatenate([[0], np.cumsum(x ** 2)]); i = np.arange(len(x)); a, b = np.maximum(0, i - n // 2), np.minimum(len(x), i + n - n // 2); return 10 * np.log10((c[b] - c[a]) / (b - a) + 1e-15)
 def grave(x, fc): return sosfilt(butter(2, fc, 'high', fs=SR, output='sos'), x, axis=0) if fc else x
@@ -55,6 +57,8 @@ if __name__ == '__main__':
         os.makedirs(f'{saida}/{fam}', exist_ok=True); n = 0; T = []
         for i, cortes in o['de'].items():
             if i not in cru: cru = {i: le(f'{pasta}/{i}.flac', 2)}                            # um de cada vez na memoria
+            if isinstance(cortes, dict):
+                q = {**o, **cortes}; x = canal(cru[i], q.get('canal')); ts, a, b = escolhe(x, q['auto'], q); print(f'  {fam} {i}: {a} toques, {b} servem, escolhidos {ts}'); cortes = [{**cortes, 't': t} for t in ts]
             for c in cortes:
                 p = {**o, **(c if isinstance(c, dict) else {})}; c = c['t'] if isinstance(c, dict) else c; x = cru[i]
                 if np.abs(x[:, 0] - x[:, 1]).max() < 1e-6: x = x[:, 0]
