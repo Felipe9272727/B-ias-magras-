@@ -104,9 +104,9 @@ void main(){
   col = mix(col, vec3(.96,.93,.86), .20*smoothstep(0., 5., divisa)*(1.-soma.a*.55));
   float li = smoothstep(.5, 4.5, dif); col = mix(col, mix(vec3(.97,.94,.87), tinta*1.25, .62), li*.92*step(.02, soma.a+d0.a));
   col = mix(col, tinta*1.12+.06, .72*fr); float de = uDest[r0]; if (de > .001) { float pu = .5+.5*sin(uT*4.2); col = mix(col, vec3(1.,.95,.84), de*(.10+.16*pu)); col = mix(col, vec3(1.,.90,.66), de*smoothstep(.5,4.,divisa)); }
-  float casa = 0.; if (uCasaF > .001) for (int k = 0; k < 3; k++) if (abs(uCasa[k]-float(r0)) < .5) { casa = uCasaF; vec3 cc = uCor[k+1]; col = mix(col, cc*(.66+.62*l), .66*uCasaF); col = mix(col, cc*1.2+.08, uCasaF*smoothstep(.5,4.,divisa)); }
+  float casa = 0.; if (uCasaF > .001) for (int k = 0; k < 3; k++) if (abs(uCasa[k]-float(r0)) < .5) { vec2 bo = abs(P.xy-vec2(3.5,2.5))/vec2(3.5,2.5); casa = fora ? 0. : uCasaF*smoothstep(1.02, .90, max(bo.x, bo.y)+.13*(fbm(P.xy*2.6+7.)-.5)); vec3 cc = uCor[k+1]; col = mix(col, cc*(.80+.50*l), .80*casa); col = mix(col, cc*1.15+.10, casa*smoothstep(.5,4.,divisa)); }
   float h2 = 1.05, tc = (cam.z-h2)/(-dir.z); vec2 pc = (cam+dir*tc).xy, sb = P.xy+vec2(-.42,.34);
-  vec2 cm = abs(P.xy-vec2(3.5,2.5))/vec2(3.5,2.5); float beira = max(cm.x, cm.y), fb = smoothstep(.84, .985, beira+.16*(fbm(P.xy*1.7+3.)-.5)); if (fora) fb = 1.; else fb *= 1.-.72*casa;
+  vec2 cm = abs(P.xy-vec2(3.5,2.5))/vec2(3.5,2.5); float beira = max(cm.x, cm.y), fb = smoothstep(.84, .985, beira+.16*(fbm(P.xy*1.7+3.)-.5)); if (fora) fb = 1.; else fb = mix(fb, smoothstep(.93, 1.03, beira+.16*(fbm(P.xy*1.7+3.)-.5)), min(1., casa*1.3));
   float ns = fbm(sb*.62+vec2(uT*.045,0.)+uLuzT); col *= 1.-.30*uNuvem*smoothstep(.56,.76,ns);
   vec3 bruma = mix(vec3(.050,.074,.092), vec3(.13,.17,.20), smoothstep(.9,.0,q.y)); col = mix(col, bruma, fb);
   vec2 cn = abs(pc-vec2(3.5,2.5))/vec2(3.5,2.5); float n = fbm(pc*.62+vec2(uT*.045,0.)+uLuzT), nu = smoothstep(.60,.90,n+.30*smoothstep(.75,1.25,max(cn.x,cn.y))+.62*max(0.,uNuvem-1.))*min(uNuvem,1.); if (cam.z < h2+.3) nu = 0.;
