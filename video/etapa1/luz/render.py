@@ -254,7 +254,10 @@ def principal():
     for f in quadros:
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
-        troca(f); t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f + 1, do_plano(f), '%.2f s' % s, 'memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), tons or '')
+        t0 = time.time()
+        if op.get('perfil') == '1' and tempos: import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, f); pstats.Stats(c).sort_stats('cumulative').print_stats(28)
+        else: troca(f)
+        t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t0; tempos.append(s);          # o tempo do quadro conta também a areia andando no processador revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f + 1, do_plano(f), '%.2f s' % s, '(areia %.1f)' % (t1 - t0), 'memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), tons or '')
     if len(tempos) > 1: diz('MEDIDA %s %s amostras %s: %.2f s por quadro (sem contar o primeiro, que levou %.1f); pior %.2f' % (op.get('nome', ''), op['res'], op['amostras'], np.mean(tempos[1:]), tempos[0], max(tempos[1:])))
     for v in [x for x in op.get('variacoes', '').split(',') if x]:
         nome, _, val = v.partition(':'); r, c = cena.render, cena.cycles; antes = (r.use_motion_blur, r.use_persistent_data, c.samples, c.use_denoising); some = [o for o in bpy.data.objects if {'parados': o.name in ('graos_parados', 'graos_juntos', 'graos_em_cima'), 'vivos': o.name == 'graos_vivos', 'graos': o.name.startswith('graos_')}.get(nome, False)]
