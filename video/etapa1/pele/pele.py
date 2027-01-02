@@ -261,10 +261,11 @@ def membrana(cor_atr=None):
     nome = 'krav_membrana' + ('_' + cor_atr if cor_atr else '')
     if nome in bpy.data.materials: return bpy.data.materials[nome]
     M = bpy.data.materials.new(nome); M.use_nodes = True; nt = M.node_tree; nt.nodes.clear(); n = Nos(nt); p0 = n.atr('pos_corpo').outputs['Vector']; mm = n.vet('SCALE', p0, esc=1000.); _, molhado, areia, _ = n.obj4('bicho')
-    g = n.ruido(mm, 2.6, 2., .5); uvs = n.novo('SeparateXYZ'); n.poe(uvs.inputs[0], n.novo('UVMap', uv_map='UVMap').outputs[0]); fundo = n.faixa(uvs.outputs[1], .5, 3.4) if cor_atr else 0.; clara = n.mix(g, (.40, .300, .200), (.56, .450, .320))
-    cor = n.mix(1., n.atr(cor_atr).outputs['Color'], n.mix(g, (.86, .84, .82), (1.10, 1.10, 1.10)), 'MULTIPLY') if cor_atr else clara; cor = n.mix(n.vezes(fundo, .5), cor, n.mix(1., cor, (.45, .36, .30), 'MULTIPLY')); po = n.vezes(areia, n.faixa(g, .56, .72), n.nao(molhado), .45); cor = n.mix(po, cor, (.160, .145, .125)); cor = n.mix(n.vezes(molhado, .45), cor, n.mix(1., cor, (.5, .46, .42), 'MULTIPLY'))
-    b = n.novo('Bump'); n.poe(b.inputs['Distance'], 1.); n.poe(b.inputs['Strength'], 1.); n.poe(b.inputs['Height'], n.vezes(g, 7e-5)); s = n.novo('BsdfPrincipled', subsurface_method='RANDOM_WALK'); I = s.inputs
-    for k, v in (('Base Color', cor), ('Roughness', n.mixf(molhado, .46, .22)), ('Normal', b.outputs[0]), ('Subsurface Weight', n.vezes(n.nao(po), n.nao(n.vezes(fundo, .6)), .85)), ('Subsurface Radius', (1., .58, .34)), ('Subsurface Scale', .0021)): n.poe(I[k], v)
+    g = n.ruido(mm, 2.6, 2., .5); uv = n.novo('UVMap', uv_map='UVMap').outputs[0]; uvs = n.novo('SeparateXYZ'); n.poe(uvs.inputs[0], uv); gm = n.ruido(mm, .62, 3., .6); gf = n.ruido(mm, .17, 2., .55); prega = n.ruido(n.vet('MULTIPLY', uv, (.16, 1., 1.)), .95, 2., .5, .6)      # couro: poro fino, grão médio e prega rasa ao longo da beira
+    fundo = n.faixa(uvs.outputs[1], .5, 3.4) if cor_atr else 0.; clara = n.mix(g, (.40, .300, .200), (.56, .450, .320))
+    cor = n.mix(1., n.atr(cor_atr).outputs['Color'], n.mix(g, (.86, .84, .82), (1.10, 1.10, 1.10)), 'MULTIPLY') if cor_atr else clara; cor = n.mix(1., cor, n.mix(n.faixa(gm, .30, .70), (.80, .76, .71), (1.07, 1.06, 1.05)), 'MULTIPLY'); cor = n.mix(n.vezes(fundo, .5), cor, n.mix(1., cor, (.45, .36, .30), 'MULTIPLY')); po = n.vezes(areia, n.faixa(g, .56, .72), n.nao(molhado), .45); cor = n.mix(po, cor, (.160, .145, .125)); cor = n.mix(n.vezes(molhado, .45), cor, n.mix(1., cor, (.5, .46, .42), 'MULTIPLY'))
+    b = n.novo('Bump'); n.poe(b.inputs['Distance'], 1.); n.poe(b.inputs['Strength'], 1.); n.poe(b.inputs['Height'], n.soma(n.vezes(g, 7e-5), n.vezes(prega, 9e-5), n.vezes(gm, 6e-5), n.vezes(gf, 1.6e-5))); s = n.novo('BsdfPrincipled', subsurface_method='RANDOM_WALK'); I = s.inputs
+    for k, v in (('Base Color', cor), ('Roughness', n.mixf(molhado, n.faixa(gm, .25, .75, .62, .46), .22)), ('Normal', b.outputs[0]), ('Subsurface Weight', n.vezes(n.nao(po), n.nao(n.vezes(fundo, .6)), .45)), ('Subsurface Radius', (1., .58, .34)), ('Subsurface Scale', .0008)): n.poe(I[k], v)
     o = n.novo('OutputMaterial'); n.poe(o.inputs[0], s.outputs[0]); return M
 
 
