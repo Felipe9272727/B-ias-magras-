@@ -3,7 +3,6 @@ import bpy, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chao, palco, coisas
-from PIL import Image
 
 S = os.environ['SAIDA']; bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; chao.usa('A'); palco.ajusta(cena, 800, 450, 16); palco.camera(cena, 'aberta'); palco.luz(cena, 70); coisas.monta(); m = bpy.data.materials['basalto_lava']; a = m.node_tree; fim = next(n for n in a.nodes if n.type == 'BSDF_PRINCIPLED'); saida = next(n for n in a.nodes if n.type == 'OUTPUT_MATERIAL')
 for o in bpy.data.objects:

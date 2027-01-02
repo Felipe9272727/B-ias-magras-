@@ -1,7 +1,2 @@
 # nome script argumentos
 lava chao/prova_lava.py
-pelo2 chao/filme.py caso=cobre lente=P4 de=12.5 ate=13.7 passo=36 reacao=t3a nome=pelo2 res=1920x1080 amostras=32
-macro chao/foto.py lente=macro nome=macro amostras=32 bloco=0
-faixa chao/foto.py lente=faixa nome=faixa amostras=32 bloco=0
-trouxa chao/filme.py caso=cobre lente=trouxa de=12.5 ate=12.5 reacao=t3a nome=trouxa res=1280x720 amostras=32
-cor chao/prova_cor.py

@@ -15,11 +15,12 @@ LENTES = {      # alvo, distância, lado e altura da câmera em graus, milímetr
     'pisa': ((.071, .027, .003), .10, 10, 20, 60, 13),         # de perto, onde a pata do filme de prova pousa
     'cobre': ((-.016, .000, .000), .175, 10, 31, 50, 13),      # perto e de cima: a areia descendo sobre a trouxa
 }
-DETALHE = {'cena': 'aberta', 'P1': 'aberta', 'P3': 'media', 'P4': 'media', 'faixa': 'aberta', 'trouxa': 'media', 'cobre': 'media', 'pisa': 'macro', 'cor': 'media'}          # quanto detalhe de areia cada lente pede
+DETALHE = {'cena': 'aberta', 'P1': 'aberta', 'P3': 'media', 'P4': 'media', 'puxa': 'media', 'faixa': 'aberta', 'trouxa': 'media', 'cobre': 'media', 'pisa': 'macro', 'cor': 'media'}          # quanto detalhe de areia cada lente pede
 PLANOS = {      # as câmeras da cena A do bloco LUZ (cameras_a.py): lugar, graus para baixo, graus para a esquerda, milímetros (Super 35), ponto nítido, abertura
     'P1': ((.082, -.160, .090), 15, 0, 15, (.10, .050, .035), 16),
     'P3': ((.004, -.257, .1265), 20, 0, 35, (.0, .012, .005), 16),
     'faixa': ((.0, -.30, .16), 7, 0, 24, (.0, 1.6, .0), 11),      # de 1 a 6 m, para conferir pedra, alga e capim
+    'puxa': ((-.026, -.205, .135), 27, -5, 30, (-.01, .004, -.004), 11),      # P4 mais alta: a cova inteira e um pouco do horizonte
     'P4': ((-.034, -.226, .078), 11.5, -6, 24, (-.01, .012, .0), 8),
 }
 
