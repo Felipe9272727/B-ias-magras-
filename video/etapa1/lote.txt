@@ -1,2 +1,3 @@
-m1 rosto/junto.sh v1 frente:vista=frente,am=40,az=-55,molhado=.3,areia=.2 emendaT:vista=emendaT,am=20,res=1280x720,areia=.1 emendaE:vista=emendaE,am=20,res=1280x720,areia=.1
-m2 rosto/novo.sh v1 frente_pele_nova:vista=frente,am=32,az=-55,molhado=.3,areia=.2 quartoE:vista=quartoE,am=32,az=-40,molhado=.3,areia=.2 emendaD:vista=emendaD,am=20,az=-140,res=1280x720,areia=.1 meio:vista=meio,corpo=descanso,am=28,molhado=.3
+pub rosto/sobe_commit.sh v1 709a7ccd2d6b376855bdc287735d3bc1e6d8968e
+t1 rosto/novo.sh v1 tira_boca:tira=abre,quadros=12,cols=4,ate=1.0,vista=boca,larg=46,am=16,az=-55,molhado=.3,areia=.1,res=640x480
+t2 rosto/novo.sh v1 tira_olho:tira=olho,quadros=12,cols=4,ate=.66,vista=olhos,larg=74,am=16,az=-55,molhado=.3,areia=.1,res=640x360 aberto:vista=frente,pose=boca_abre,am=24,az=-55,res=960x540,molhado=.3,areia=.2 mastiga:vista=frente,pose=mastiga,am=24,az=-55,res=960x540,molhado=.3,areia=.2 recolhido:vista=frente,pose=olho_recolhe,am=24,az=-55,res=960x540,molhado=.3,areia=.2
