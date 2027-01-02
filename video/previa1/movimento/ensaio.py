@@ -61,6 +61,8 @@ av = AutoencoderKLLTX2Audio(base_channels=4, output_channels=2, ch_mult=(1,), nu
 voc = LTX2Vocoder(in_channels=16, hidden_channels=32, out_channels=2, upsample_kernel_sizes=[4, 4], upsample_factors=[2, 2], resnet_kernel_sizes=[3], resnet_dilations=[[1, 3, 5]], leaky_relu_negative_slope=0.1, output_sampling_rate=16000)
 LTX2ImageToVideoPipeline(scheduler=FlowMatchEulerDiscreteScheduler(), vae=vae, audio_vae=av, text_encoder=te, tokenizer=tok, connectors=con, transformer=tr, vocoder=voc).save_pretrained("mini_ltx")
 LTX2LatentUpsamplerModel(in_channels=4, mid_channels=32, num_blocks_per_stage=1).save_pretrained("mini_ltx/latent_upsampler")
+real, mini_ = json.load(open(dt + "/model_index.json")), json.load(open("mini_ltx/model_index.json")); mini_.update({k: v for k, v in real.items() if k not in mini_ or k in ("_class_name", "processor", "prompt_enhancer", "duration_head")})
+json.dump(mini_, open("mini_ltx/model_index.json", "w")); print("indice de verdade misturado:", sorted(k for k in mini_))  # o indice do repositorio tem pecas que nao baixamos
 def tw_(): return WanTransformer3DModel(patch_size=(1, 2, 2), num_attention_heads=2, attention_head_dim=12, in_channels=36, out_channels=16, text_dim=32, freq_dim=256, ffn_dim=32, num_layers=2, cross_attn_norm=True, qk_norm="rms_norm_across_heads", rope_max_seq_len=32)
 T = "hf-internal-testing/tiny-random-t5"
 WanImageToVideoPipeline(tokenizer=AutoTokenizer.from_pretrained(T), text_encoder=T5EncoderModel(AutoConfig.from_pretrained(T)).eval(), vae=AutoencoderKLWan(base_dim=3, z_dim=16, dim_mult=[1, 1, 1, 1], num_res_blocks=1, temperal_downsample=[False, True, True]),
