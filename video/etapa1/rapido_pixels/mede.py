@@ -8,7 +8,7 @@
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import comum as C
-nat, guia, saida = sys.argv[1:4]; N = C.pasta(nat); BORDA = 20; corta = lambda a: a[BORDA:-BORDA, BORDA:-BORDA]
+nat, guia, saida = sys.argv[1:4]; N = C.pasta(nat); N = {k: N[k] for k in sorted(N)[:int(os.environ.get('QMAX', 30))]}; BORDA = 20; corta = lambda a: a[BORDA:-BORDA, BORDA:-BORDA]
 try:
     import lpips, torch; torch.set_num_threads(int(os.environ.get("FIOS", os.cpu_count()))); rede = lpips.LPIPS(net='alex', verbose=False).eval(); tens = lambda a: torch.from_numpy(a.copy()).permute(2, 0, 1)[None] * 2 - 1
     def olho(x, y):
@@ -37,7 +37,12 @@ def passo(a, b, k):
 base = {}
 def tempo(S, K):
     R = [passo(C.cinza(S[k]), C.cinza(S[k + 1]), k) for k in K if k in S and k + 1 in S and g(k) is not None]; return np.array([r[0] for r in R]), np.array([r[1] for r in R]), [r[2] for r in R]
-I = {k: C.le(p) for k, p in N.items()}; K = sorted(I); base = dict(zip(['r', 'd', 'v'], tempo(I, K))); print('NATIVO quadros', len(K), 'residuo da areia %.4f' % base['r'].mean(), 'degrau medio %.3f px' % base['d'].mean(), flush=True); T = {'nativo': dict(residuo=float(base['r'].mean()), degrau=float(base['d'].mean()), degrau_pior=float(base['d'].max()))}
+I = {k: C.le(p) for k, p in N.items()}; K = sorted(I); cb = os.environ.get('BASE', '')      # BASE=arquivo: a conta do nativo fica guardada para os outros processos
+if cb and os.path.exists(cb): base = dict(np.load(cb))
+else:
+    base = dict(zip(['r', 'd', 'v'], tempo(I, K)))
+    if cb: np.savez(cb, **base)
+print('NATIVO quadros', len(K), 'residuo da areia %.4f' % base['r'].mean(), 'degrau medio %.3f px' % base['d'].mean(), flush=True); T = {'nativo': dict(residuo=float(base['r'].mean()), degrau=float(base['d'].mean()), degrau_pior=float(base['d'].max()))}
 fin = {k: C.fino(C.cinza(a)) for k, a in I.items()}
 for par in sys.argv[4:]:
     nome, d = par.split('=', 1); P = C.pasta(d); J = [k for k in sorted(P) if k in I]

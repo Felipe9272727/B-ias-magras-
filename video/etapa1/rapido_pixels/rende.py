@@ -1,7 +1,7 @@
 # rende.py: o mesmo render.py da LUZ (lido, nunca copiado), com quatro coisas a mais. Serve para medir menos pixels e menos quadros contra o nativo de 1080 linhas:
 #   janela=x,y,l,a     rende só este retângulo, em pixels de 1920x1080 contados do canto de cima (múltiplos de 12: cai em pixel inteiro em 810, 720 e 540 linhas)
 #   outras=p720:720:64,n28:1080:28,sB:1080:64:s7@126,sd:1080:64:d0:par    no MESMO quadro já montado refaz com outras linhas e amostras: nome:linhas:amostras[:sN semente][:d0 sem desfoque][:par só um quadro sim, outro não][@último quadro]
-#   guia=1             por quadro, um EXR sem desfoque nem foco: profundidade, vetor de movimento e quem é quem (1 bicho, 2 trouxa, 3 areia que anda)
+#   guia=1             por quadro, um EXR sem desfoque nem foco: profundidade, vetor de movimento e quem é quem (1 bicho, 2 trouxa, 3 areia que anda, 4 água e espuma)
 #   contorno=1         por quadro, pontos de cada peça do bicho no mundo: dá a máscara do bicho e da sombra dele sem renderizar nada
 # tempos.jsonl guarda os segundos de cada render; o resto (pedido, cena, câmera, luz) é igual ao render.py
 import json, os, sys, time
@@ -30,7 +30,7 @@ def anota(**k): open(op['saida'] + '/tempos.jsonl', 'a').write(json.dumps(k) + '
 
 def quem():
     dele = set(op['_pecas']) - {'provisao'}
-    for o in bpy.data.objects: nomes = {o.name} | {p.name for p in g['pais'](o)}; o.pass_index = 1 if nomes & dele else 2 if 'provisao' in nomes else 3 if 'vivo' in o.name else 0
+    for o in bpy.data.objects: nomes = {o.name} | {p.name for p in g['pais'](o)}; o.pass_index = 1 if nomes & dele else 2 if 'provisao' in nomes else 3 if 'vivo' in o.name else 4 if o.name.split('.')[0] in ('mar', 'mar_longe', 'lamina') or 'espuma' in o.name or 'bolha' in o.name else 0
 
 
 def contorno(f):

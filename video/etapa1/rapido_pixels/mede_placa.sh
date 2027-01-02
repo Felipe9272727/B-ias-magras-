@@ -1,0 +1,2 @@
+# mede_placa.sh: para rodar UMA vez na máquina com placa (Colab): tempo de cada rede em 1080 linhas. Uso: PH=/content/ph SAIDA=/content/saida bash video/etapa1/rapido_pixels/mede_placa.sh
+export PH=${PH:-/content/ph} SAIDA=${SAIDA:-/content/saida}; mkdir -p "$PH/pesos" "$SAIDA"; R=$(cd "$(dirname "$0")" && pwd); eval "$(sed -n '/^peso()/,$p' "$R/prepara.sh")"; pesos_amplia; pesos_interpola; pip -q install spandrel > /dev/null 2>&1; python3 "$R/mede_placa.py" "$PH/pesos" | tee "$SAIDA/redes_na_placa.txt"

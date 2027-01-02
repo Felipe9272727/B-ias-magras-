@@ -3,7 +3,7 @@
 import glob, json, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import comum as C, mascara as M
-D, arq, sai, N = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]); Q = C.pasta(D + '/nativo'); K = sorted(Q); os.makedirs(sai, exist_ok=True); B = M.Bicho(arq); H, W = C.le(Q[K[0]]).shape[:2]
+D, arq, sai, N = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]); Q = C.pasta(D + '/nativo'); K = sorted(Q); os.makedirs(sai, exist_ok=True); B = M.Bicho(arq) if os.path.exists(arq) else None; H, W = C.le(Q[K[0]]).shape[:2]
 def cam(k): d = json.load(open(f'{D}/cam{k:05d}.json')); return M.Camera(d['pos'], d['giro'], d['mm'], d['sensor'], d['janela'])
 cams = {k: cam(k) for k in K}; G = {k: dict(np.load(f'{D}/guia/g{k:05d}.npz')) for k in K}; I = {k: C.le(Q[k]) for k in K}; Y, X = np.mgrid[0:H, 0:W].astype(np.float32); t0 = time.time()
 
@@ -12,10 +12,10 @@ def fluxo(a, m):
     """para onde a areia parada vista em a vai em m, só pela câmera"""
     z = np.minimum(G[a]['z'], 1e4); x, y, d = cams[m].tela(cams[a].mundo(X.astype(float), Y.astype(float), z.astype(float))); return (x - X).astype(np.float32), (y - Y).astype(np.float32), z
 def anda(k):
-    """areia que anda sozinha (puxada, pingo): o vetor do Blender difere do da câmera"""
+    """areia que anda sozinha (puxada, pingo) e água: o vetor do Blender difere do da câmera, ou é mar"""
     if k + 1 not in cams: return np.zeros((H, W), bool)
-    dx, dy, _ = fluxo(k, k + 1); v = G[k]['vai']; return C.engorda(G[k]['quem'] == 2, 8) | C.engorda((np.hypot(v[..., 0] - dx, v[..., 1] - dy) > .35) & (G[k]['quem'] != 1), 4)
-O = {k: B.mancha(k, cams[k], W, H) | anda(k) for k in K}; custo = []; inventados = []
+    dx, dy, _ = fluxo(k, k + 1); v = G[k]['vai']; return C.engorda(G[k]['quem'] == 2, 8) | C.engorda(G[k]['quem'] == 4, 6) | C.engorda((np.hypot(v[..., 0] - dx, v[..., 1] - dy) > .35) & (G[k]['quem'] != 1), 4)
+O = {k: (B.mancha(k, cams[k], W, H) if B else False) | anda(k) for k in K}; custo = []; inventados = []
 for a in K[::N]:
     b = a + N; C.grava(f'{sai}/q{a:05d}.png', I[a])
     if b not in I: break
