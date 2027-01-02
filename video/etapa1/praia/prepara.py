@@ -1,4 +1,4 @@
-# junta o material livre num arquivo so, limpo e leve: praia_insumos_v2.blend (vai para o release).  uso: prepara.py
+# junta o material livre num arquivo so, limpo e leve: praia_insumos_v3.blend (vai para o release).  uso: prepara.py
 import bpy, sys, os, math, json, subprocess, time
 import numpy as np
 from mathutils import Vector, Matrix
@@ -12,6 +12,20 @@ def ph(nome, res):
     for k, v in d['include'].items(): baixa(v['url'], f'{nome}/{res}/{k}')
     return f
 def acervo(k): x = next(a for a in L if a['id'].startswith(k)); return baixa(x['link_download'], k + '/m.glb')
+def bk(k):
+    """BlenderKit: o endereco devolve um JSON com o caminho do .blend"""
+    x = next(a for a in L if a['id'].startswith(k)); f = baixa(json.load(open(baixa(x['link_download'], k + '/f.json')))['filePath'], k + '/m.blend')
+    with bpy.data.libraries.load(f) as (de, para): para.objects = de.objects
+    M = []
+    for o in para.objects:
+        if o and o.type == 'MESH': bpy.context.scene.collection.objects.link(o); M.append(o)
+    bpy.context.view_layer.update()
+    for o in M: w = o.matrix_world.copy(); o.parent = None; o.matrix_world = w; o.hide_set(False)
+    for o in M:
+        so(o)
+        for d in list(o.modifiers): o.modifiers.remove(d)
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    print(k, [(o.name, tris(o), [round(float(v), 3) for v in np.ptp(verts(o), 0)]) for o in M][:6], flush=True); return M
 def so(*obs):
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs: o.select_set(True)
@@ -125,6 +139,26 @@ for nome, k, tam in CONCHAS:
             for j in range(5):
                 q = caco(o, f'caco_{nome}_{j}', 10 * j + len(nome))
                 if q: FIM.append(q); print(q.name, tris(q), [round(float(x), 4) for x in np.ptp(verts(q), 0)])
+for nome, k, n, px in (('concha_a', 'bk_4b4a2e51', 9000, 2048), ('concha_b', 'bk_dec8c941', 9000, 2048), ('concha_c', 'bk_30f5f1f7', 9000, 1024), ('concha_d', 'bk_9e28d809', 9000, 1024), ('torre', 'bk_6c437b25', 9000, 1024), ('pedra_preta', 'bk_aa66f708', 260000, 4096), ('crista_preta', 'bk_cf47a290', 260000, 4096), ('seixos', 'bk_9f2461a8', 50000, 4096)):
+    @tenta
+    def doblenderkit():
+        o = junta(bk(k), nome); pronto(o, px, n)
+        if nome in ('concha_a', 'concha_b', 'concha_c', 'concha_d'):
+            for j in range(4):
+                q = caco(o, f'caco_{nome}_{j}', 100 + 10 * j + ord(nome[-1]))
+                if q: FIM.append(q)
+@tenta
+def renda_real():
+    """Foam003 (ambientCG) virada em mapa de cobertura: o valor de cada ponto e a posicao dele na fila, entao mostrar 'valor > 1 - D' da exatamente a cobertura D"""
+    import zipfile; z = zipfile.ZipFile(baixa('https://ambientcg.com/get?file=Foam003_4K-JPG.zip', 'espuma/f.zip')); print(z.namelist()); 
+    for n in z.namelist():
+        if 'Opacity' in n or 'Color' in n: open(f'{PH}/espuma/{"o" if "Opacity" in n else "c"}.jpg', 'wb').write(z.read(n))
+    v = {}
+    for k in 'oc': im = bpy.data.images.load(f'{PH}/espuma/{k}.jpg'); im.scale(2048, 2048); p = np.empty(2048 * 2048 * 4, np.float32); im.pixels.foreach_get(p); v[k] = p.reshape(2048, 2048, 4)[..., 0]; bpy.data.images.remove(im)
+    def bl(a, s): f = np.fft.fftfreq(2048); g = np.exp(-2 * (np.pi * s) ** 2 * (f[:, None] ** 2 + f[None] ** 2)); return np.fft.ifft2(np.fft.fft2(a) * g).real
+    a = v['o'] + .35 * v['c'] * v['o'] + .9 * bl(v['o'], 5) + .7 * bl(v['o'], 18); o = np.argsort(a, axis=None, kind='stable'); P = np.empty(a.size, np.float32); P[o] = (np.arange(a.size) + .5) / a.size; P = P.reshape(2048, 2048); np.save(f'{PH}/renda.npy', (P * 65535).astype(np.uint16)); print('cheio', float(v['o'].mean()), float(v['c'].mean()))
+    from_png = lambda q, f: (lambda im: (im.pixels.foreach_set(np.repeat(q[..., None], 4, 2).astype(np.float32).ravel()), setattr(im, 'filepath_raw', f), setattr(im, 'file_format', 'JPEG'), im.save(), bpy.data.images.remove(im)))(bpy.data.images.new('t', q.shape[1], q.shape[0]))
+    for D in (.8, .5, .25): from_png((P[:1024, :1024] > 1 - D).astype(np.float32), f'{SOLTAS}/f_renda_{int(D*100)}.jpg')
 for nome, res, px in (('leipoldtia_schultzei', '2k', 2048), ('crystalline_iceplant', '2k', 2048), ('shrub_04', '2k', 2048), ('searsia_lucida', '1k', 1024), ('grass_medium_02', '1k', 1024), ('dry_branches_medium_01', '1k', 1024), ('rock_09', '1k', 1024), ('moon_rock_01', '1k', 1024), ('coast_land_rocks_03', '2k', 2048)):
     @tenta
     def planta():
@@ -135,7 +169,7 @@ for o in list(bpy.data.objects):
 bpy.ops.outliner.orphans_purge(do_recursive=True)
 for im in bpy.data.images:
     if im.size[0]: cor = im.colorspace_settings.name; f = f'{PH}/soltas/{im.name.replace("/","_")[:60]}.{"png" if im.channels == 4 and im.depth == 32 else "jpg"}'; im.file_format = 'PNG' if f.endswith('png') else 'JPEG'; im.filepath_raw = f; im.save(); im.source = 'FILE'; im.filepath = f; im.reload(); im.colorspace_settings.name = cor; im.pack()
-f = PH + '/praia_insumos_v2.blend'; bpy.ops.wm.save_as_mainfile(filepath=f, compress=True); print('arquivo', round(os.path.getsize(f) / 1e6, 1), 'MB', len(FIM), 'pecas', f'{time.time()-T0:.0f}s')
+f = PH + '/praia_insumos_v3.blend'; bpy.ops.wm.save_as_mainfile(filepath=f, compress=True); print('arquivo', round(os.path.getsize(f) / 1e6, 1), 'MB', len(FIM), 'pecas', f'{time.time()-T0:.0f}s')
 # folha de conferencia
 c = bpy.context.scene; r = c.render; r.engine = 'CYCLES'; c.cycles.device = 'CPU'; c.cycles.samples = 16; c.cycles.use_denoising = True; r.resolution_x, r.resolution_y = 480, 340; c.view_settings.view_transform = 'AgX'; r.image_settings.file_format = 'JPEG'; w = bpy.data.worlds.new('w'); c.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .62, .8, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .7
 s = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN')); s.data.energy = 4; s.data.angle = .01; s.rotation_euler = (math.radians(58), 0, math.radians(-50)); c.collection.objects.link(s); cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); cam.data.lens = 50; c.collection.objects.link(cam); c.camera = cam; cam.data.clip_end = 1e4

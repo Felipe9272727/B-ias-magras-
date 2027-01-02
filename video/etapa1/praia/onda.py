@@ -175,27 +175,31 @@ def escuro(s, l, t):
 
 
 class Bolhas:
-    """bolhas soltas da onda i: cada uma tem rotulo (q, l) e raio. Andam em jangadas de dois tamanhos que se afastam quando a agua estica: a espuma rasga em vez de esticar."""
-    def __init__(b, i, q, l, r, P, lado, sem=0):
-        g = np.random.default_rng(4000 + 10 * i + sem); b.i, b.q, b.l, b.r = i, q.astype(np.float32), l.astype(np.float32), r.astype(np.float32); n = len(P); b.P = P[(np.floor((l + .37 * i) / lado * n).astype(int)) % n, np.floor((q + .61 * i) / lado * n).astype(int) % n]; b.u = g.random(len(q)).astype(np.float32)
-        b.q2, b.l2 = b._jangada(.15, 1 + i); b.q1, b.l1 = b._jangada(.042, 50 + i); b.ts = b._encalha()
+    """bolhas soltas da onda i: cada uma tem rotulo (q, l) e raio. Andam em jangadas de dois tamanhos que se afastam quando a agua estica:
+    a espuma rasga em vez de esticar. A jangada pequena encalha inteira e vai se gastando pela borda."""
+    def __init__(b, i, q, l, r, P, lado):
+        g = np.random.default_rng(4000 + i); b.i, b.k, b.q, b.l, b.r = i, ONDAS[i][2], q.astype(np.float32), l.astype(np.float32), r.astype(np.float32); n = len(P); b.u = g.random(len(q)).astype(np.float32)
+        b.q2, b.l2, _, f2 = b._jangada(.17, 1 + i); b.q1, b.l1, borda, f1 = b._jangada(.045, 50 + i); b.solta1 = (1.05 + 1.1 * f2).astype(np.float32); b.solta0 = (1. + .16 * f1).astype(np.float32); b.borda = borda
+        b.P = P[np.floor((l + .37 * i) / lado * n).astype(int) % n, np.floor((q + .61 * i) / lado * n).astype(int) % n]; b.ts = b._encalha()
     def _jangada(b, tam, sem):
-        """centro da jangada de cada bolha: celulas tortas de tamanho `tam`"""
-        g = np.random.default_rng(6000 + sem); a = lad('torce'); u = (b.q + .25 * tam * a(b.q / tam * .22, b.l / tam * .22)) / tam; v = (b.l + .25 * tam * a(b.l / tam * .22 + 3, b.q / tam * .22)) / tam; i0, j0 = np.floor(u).astype(int), np.floor(v).astype(int); m = 211; cx, cy = g.random((m, m)), g.random((m, m)); melhor = np.full(len(u), 9e9); bq = np.zeros(len(u)); bl = np.zeros(len(u))
+        """celulas tortas de tamanho `tam`: centro da jangada de cada bolha, quao perto da borda ela esta (0 a 1) e um sorteio por jangada"""
+        g = np.random.default_rng(6000 + sem); a = lad('torce'); u = (b.q + .30 * tam * a(b.q / tam * .22, b.l / tam * .22)) / tam; v = (b.l + .30 * tam * a(b.l / tam * .22 + 3, b.q / tam * .22)) / tam; i0, j0 = np.floor(u).astype(int), np.floor(v).astype(int); m = 211
+        cx, cy, f = g.random((m, m)), g.random((m, m)), g.random((m, m)); d1 = np.full(len(u), 9e9); d2 = d1.copy(); bq, bl, bf = np.zeros(len(u)), np.zeros(len(u)), np.zeros(len(u))
         for di in (-1, 0, 1):
-            for dj in (-1, 0, 1): I, J = i0 + di, j0 + dj; x = I + cx[I % m, J % m]; y = J + cy[I % m, J % m]; d = (x - u) ** 2 + (y - v) ** 2; z = d < melhor; melhor = np.where(z, d, melhor); bq = np.where(z, x, bq); bl = np.where(z, y, bl)
-        return (bq * tam).astype(np.float32), (bl * tam).astype(np.float32)
-    def _s(b, o, tp):
-        """lugar ao longo da rampa, sem contar o encalhe"""
-        q2 = np.maximum(b.q2, .01); e = o.estica(q2, tp); return o.onde(q2, tp) - (b.q1 - b.q2) * np.minimum(e, 1.7) - (b.q - b.q1) * np.minimum(e, 1.08)
+            for dj in (-1, 0, 1):
+                I, J = (i0 + di) % m, (j0 + dj) % m; x = i0 + di + cx[I, J]; y = j0 + dj + cy[I, J]; d = np.hypot(x - u, y - v); z = d < d1; d2 = np.where(z, d1, np.minimum(d2, d)); d1 = np.where(z, d, d1); bq = np.where(z, x, bq); bl = np.where(z, y, bl); bf = np.where(z, f[I, J], bf)
+        return (bq * tam).astype(np.float32), (bl * tam).astype(np.float32), (1 - sobe(.02, .42, d2 - d1)).astype(np.float32), bf.astype(np.float32)
+    def _s(b, o2, tp, j=slice(None), centro=False):
+        """lugar ao longo da rampa (da bolha, ou do centro da jangada pequena dela)"""
+        q2 = np.maximum(b.q2[j], .01); e = o2.estica(q2, tp); s = o2.onde(q2, tp) - (b.q1[j] - b.q2[j]) * np.minimum(e, b.solta1[j]); return s if centro else s - (b.q[j] - b.q1[j]) * np.minimum(e, b.solta0[j])
     def _encalha(b):
-        """hora em que a beirada passa por baixo da bolha na volta: dai em diante ela fica parada na areia"""
-        o = Onda(b.i, b.l, 0.); o2 = Onda(b.i, b.l2, 0.); a = o.tu.copy(); z = o.tu + o.td
-        for _ in range(16): m = (a + z) / 2; fora = b._s(o2, m) > o.beirada(m); z = np.where(fora, m, z); a = np.where(fora, a, m)
+        """hora em que a beirada passa pelo centro da jangada na volta: dai em diante ela fica parada na areia"""
+        o = Onda(b.i, b.l1, 0.); o2 = Onda(b.i, b.l2, 0.); a = o.tu.copy(); z = o.tu + o.td
+        for _ in range(14): m = (a + z) / 2; fora = b._s(o2, m, centro=True) > o.beirada(m); z = np.where(fora, m, z); a = np.where(fora, a, m)
         return np.where(z > o.tu + o.td - .01, 99., z).astype(np.float32)
     def agora(b, t, novas=()):
         """(indices vivos, s, encalhada) no tempo t; `novas` = ondas mais novas, que lavam as bolhas encalhadas"""
-        o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .05 * seco) * np.exp(-seco / 2.4); vivo = (b.P > 1 - D) & (tp > .05) & (seco < 1. + 7. * b.u); j = np.nonzero(vivo)[0]
-        o2 = Onda(b.i, b.l2[j], t); v = object.__new__(Bolhas); v.q, v.l, v.q1, v.q2 = b.q[j], b.l[j], b.q1[j], b.q2[j]; s = v._s(o2, te[j]); w = Onda(b.i, b.l[j], t); teto = w.beirada(te[j]) - .0015 - .5 * b.r[j]; s = np.minimum(s, teto); fica = s > -.3
+        o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .05 * seco) * np.exp(-seco / 2.4); gasta = b.borda * (.035 * np.maximum(te - 1.2, 0) + .10 * np.minimum(seco, 2.))
+        j = np.nonzero((b.P - gasta > 1 - D) & (tp > .05) & (seco < 1. + 7. * b.u))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta, np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3
         for n in novas: fica &= Onda(n, b.l[j], t).frente < s - .002
-        return j[fica], s[fica].astype(np.float32), (seco[j] > 0)[fica]
+        return j[fica], s[fica].astype(np.float32), (~solta)[fica]

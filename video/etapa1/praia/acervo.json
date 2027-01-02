@@ -21,6 +21,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "O NOSSO, no original: trocar a textura de 1024 pela de 8192 deste mesmo arquivo",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_450236e46fbc43fcb25815e028cdcbac.jpg"
  },
  {
@@ -45,6 +46,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "MELHOR ESCANEADO PARA PRAIA: caranguejo-fantasma de olho em haste, em pé, 8K. Protagonista em close",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_c33f72a27536486d98408a25e9403fa3.jpg"
  },
  {
@@ -69,7 +71,33 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "CORPO ESCURO LISTRADO, PINÇAS CLARAS E OLHOS EM HASTE, patas abertas: o escaneado que mais lembra o nosso, com muito mais detalhe. Candidato número 2 a protagonista",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_df22116f354348729226cfcebbb106a6.jpg"
+ },
+ {
+  "tipo": "caranguejo",
+  "id": "b5b6e63103664083bc985c3f457890c8",
+  "nome": "CC0 Burrowing Crab, M. japonicus",
+  "link_pagina": "https://sketchfab.com/3d-models/b5b6e63103664083bc985c3f457890c8",
+  "autor": "ffish.asia / floraZia.com",
+  "licenca": "CC0",
+  "licenca_lida_em": "API pública do Sketchfab",
+  "link_download": "https://huggingface.co/datasets/YiboZhang2001/TexVerse/resolve/main/glbs/glbs_4k/000-032/b5b6e63103664083bc985c3f457890c8_4096.glb",
+  "poligonos": 754201,
+  "textura_px": 4096,
+  "arquivo_mb": 47.3,
+  "mapas_de_textura": [
+   "baseColorTexture"
+  ],
+  "medido_no_arquivo": true,
+  "link_leve": "https://huggingface.co/datasets/YiboZhang2001/TexVerse-1K/resolve/main/glbs/glbs_1k/000-070/b5b6e63103664083bc985c3f457890c8_1024.glb",
+  "textura_leve_px": 1024,
+  "arquivo_leve_mb": 33.1,
+  "licenca_dentro_do_arquivo": "CC0-1.0",
+  "login": "não",
+  "para_que_serve": "PINÇAS ERGUIDAS: mesma espécie do escuro listrado, em pose de ameaça; molde para o aceno. Tirar a base e o cubo de cores",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "miniatura": "miniaturas/caranguejo_b5b6e63103664083bc985c3f457890c8.jpg"
  },
  {
   "tipo": "caranguejo",
@@ -93,6 +121,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Pinças claras iguais, 8 patas abertas e separadas: o mais fácil de pôr esqueleto; já tem a carapaça clara manchada",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_cf0f9e7c50ce454a83d4f88cd36d5514.jpg"
  },
  {
@@ -173,6 +202,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Fantasma quase branco, patas bem abertas; serve para a carapaça clara do século 1",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_bf68a281970e461584f1352d67316197.jpg"
  },
  {
@@ -197,6 +227,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Corpo escuro e pinças claras grandes, muito parecido com o desenho do Krávi, com mais detalhe",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_18274b2d31cb4c58aba07c5f9c6fa950.jpg"
  },
  {
@@ -221,6 +252,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Costão rochoso, cinza-pedra; figurante sobre basalto",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_4967d3d1e2074b12b9cd2a6e97b39593.jpg"
  },
  {
@@ -245,6 +277,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Sally-light-foot, o caranguejo de rocha vulcânica; figurante no costão",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_37e17b81c84543bfb9905c05072d1823.jpg"
  },
  {
@@ -269,6 +302,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Caranguejo de rocha com casco áspero; figurante no costão",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_8a2e13f470194856943c81f001e04e25.jpg"
  },
  {
@@ -293,6 +327,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Caranguejo terrestre de pinça vermelha, 8K; figurante na areia seca",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_f2c86b2c05ec4979b97599d0c9b849d1.jpg"
  },
  {
@@ -317,6 +352,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Chama-maré com uma pinça enorme; referência de pinça grande",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_290ed6a2d8b74bf491662aad3ecb0465.jpg"
  },
  {
@@ -341,6 +377,7 @@
   "licenca_dentro_do_arquivo": "CC0-1.0",
   "login": "não",
   "para_que_serve": "Ermitão com concha; figurante e escala",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
   "miniatura": "miniaturas/caranguejo_76004c04636e427993c713b8469b84ac.jpg"
  },
  {
@@ -356,7 +393,7 @@
   "textura_px": "baixa",
   "arquivo_mb": 0.99,
   "login": "não",
-  "para_que_serve": "ANDAR DE LADO + PARADO, CC0, mesma convenção do nosso (frente -Y, cima +Z, 3 ossos por pata)",
+  "para_que_serve": "ANDAR DE LADO + PARADO, CC0, mesma convenção do nosso (frente -Y, cima +Z, 3 ossos por pata). Atrasar um lado em meio ciclo: no arquivo os dois lados andam juntos",
   "esqueleto_e_animacao": "45 ossos; ações idle (48 quadros) e walk (24 quadros); IK por pata; .blend 4.4",
   "miniatura": "miniaturas/animacao_oga_crab.jpg"
  },
@@ -376,8 +413,10 @@
   "medido_no_arquivo": true,
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
-  "para_que_serve": "ANDAR DE LADO (1,67 s) + PARADO: melhor ordem de patas, tetrápode alternado correto",
-  "esqueleto_e_animacao": "54 ossos, 8 patas de 5 ossos; a pata troca em fase 0/0,5",
+  "para_que_serve": "PARADO (1,67 s). O andar NÃO serve: medido na ponta, o pé escorrega e quase todas as patas ficam no alto ao mesmo tempo",
+  "esqueleto_e_animacao": "54 ossos, 8 patas de 5 ossos; ver a seção final",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Crab\" de rkuhlf, CC BY 4.0, https://sketchfab.com/3d-models/f75d0b6dcd214b489751c76858979f2b",
   "miniatura": "miniaturas/animacao_f75d0b6dcd214b489751c76858979f2b.jpg"
  },
  {
@@ -398,8 +437,10 @@
   "medido_no_arquivo": true,
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
-  "para_que_serve": "ANDAR DE LADO \"walkLeft\" (1,21 s) com balanço do corpo",
+  "para_que_serve": "ANDAR DE LADO \"walkLeft\" (1,21 s): só o balanço do corpo interessa; os dois lados andam juntos, o que o caranguejo real não faz",
   "esqueleto_e_animacao": "40 ossos, 8 patas",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Low Poly Crab\" de anatella, CC BY 4.0, https://sketchfab.com/3d-models/977692ea635a486ea5a0efd813b6e592",
   "miniatura": "miniaturas/animacao_977692ea635a486ea5a0efd813b6e592.jpg"
  },
  {
@@ -420,6 +461,8 @@
   "login": "não",
   "para_que_serve": "SAI DA TOCA, acena a pinça grande e volta: 15 s",
   "esqueleto_e_animacao": "91 ossos, 8 patas de 6 ossos; esconder o plano de areia do arquivo",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Crab\" de Lary, CC BY 4.0, https://sketchfab.com/3d-models/384f82fcb40f41128ee67ffc84727bb2",
   "miniatura": "miniaturas/animacao_384f82fcb40f41128ee67ffc84727bb2.jpg"
  },
  {
@@ -442,6 +485,8 @@
   "login": "não",
   "para_que_serve": "ACENO da pinça (dança do chama-maré), 2,4 s; modelo também bonito",
   "esqueleto_e_animacao": "45 ossos",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Dancing Crab - Uca Mjoebergi\" de Bohdan Lvov, CC BY 4.0, https://sketchfab.com/3d-models/280863886fee409ab3c8168f07caa89f",
   "miniatura": "miniaturas/animacao_280863886fee409ab3c8168f07caa89f.jpg"
  },
  {
@@ -464,6 +509,8 @@
   "login": "não",
   "para_que_serve": "PARADO respirando sobre as patas, 2,4 s; siri realista",
   "esqueleto_e_animacao": "44 ossos",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Pangxie\" de wsrttys, CC BY 4.0, https://sketchfab.com/3d-models/0846167f9302450cba1926c6fc5d6d42",
   "miniatura": "miniaturas/animacao_0846167f9302450cba1926c6fc5d6d42.jpg"
  },
  {
@@ -484,8 +531,10 @@
   "medido_no_arquivo": true,
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
-  "para_que_serve": "ANDA À DIREITA, ANDA À ESQUERDA e ATACA; cartunesco, só para o movimento",
-  "esqueleto_e_animacao": "44 ossos, 6 patas",
+  "para_que_serve": "O MELHOR ANDAR DE LADO PRONTO: à direita, à esquerda e ataque. Pé plantado, só lateral, lados alternados; corpo cartunesco, usar só o movimento",
+  "esqueleto_e_animacao": "44 ossos, mas só 6 patas; ciclo 0,79 s; ver a seção final",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Animated Crab\" de dercruz926, CC BY 4.0, https://sketchfab.com/3d-models/bbfe14b8698d4cdf901f90536b7d4e1e",
   "miniatura": "miniaturas/animacao_bbfe14b8698d4cdf901f90536b7d4e1e.jpg"
  },
  {
@@ -493,7 +542,7 @@
   "id": "bk_rocky",
   "nome": "Rocky shore crab",
   "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/4c5a3e0b-f109-4799-944b-05b29abc467f/",
-  "link_download": "https://www.blenderkit.com/api/v1/downloads/327ff6a4-5c97-40d5-917d-27b61a90c020/?scene_uuid=<uuid4 qualquer>",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/327ff6a4-5c97-40d5-917d-27b61a90c020/?scene_uuid=00000000-0000-4000-8000-000000000000",
   "autor": "Joachim Bornemann",
   "licenca": "CC0",
   "licenca_lida_em": "campo license=cc_zero na API do BlenderKit",
@@ -531,13 +580,45 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/coast_sand_05/coast_sand_05_4k.gltf",
-  "arquivo_mb": 33.3,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_05/coast_sand_05_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_05/coast_sand_05_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_05/coast_sand_05_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_05/coast_sand_05_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_05/coast_sand_05_disp_4k.jpg"
+  },
+  "arquivo_mb": 34.4,
   "textura_px": 4096,
   "textura_maxima_px": 8192,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/coast_sand_05/coast_sand_05_diff_8k.jpg",
+  "link_16k": null,
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   25.0,
+   25.0
+  ],
   "para_que_serve": "AREIA ESCURA: a mais próxima de areia vulcânica",
+  "cor_media_linear": [
+   0.056,
+   0.045,
+   0.028
+  ],
+  "multiplicador_areia_seca": [
+   2.93,
+   3.23,
+   4.75
+  ],
+  "multiplicador_areia_molhada": [
+   1.32,
+   1.41,
+   2.19
+  ],
+  "mm_por_pixel": {
+   "4K": 6.1,
+   "8K": 3.05
+  },
+  "obs": "cobre 25,0 m; mm por pixel: 4K 6,1, 8K 3,05",
   "miniatura": "miniaturas/chao_coast_sand_05.jpg"
  },
  {
@@ -549,13 +630,45 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/damp_beach_sand_02/damp_beach_sand_02_4k.gltf",
-  "arquivo_mb": 46.3,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/damp_beach_sand_02/damp_beach_sand_02_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/damp_beach_sand_02/damp_beach_sand_02_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/damp_beach_sand_02/damp_beach_sand_02_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/damp_beach_sand_02/damp_beach_sand_02_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/damp_beach_sand_02/damp_beach_sand_02_disp_4k.jpg"
+  },
+  "arquivo_mb": 44.1,
   "textura_px": 4096,
   "textura_maxima_px": 8192,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/damp_beach_sand_02/damp_beach_sand_02_diff_8k.jpg",
+  "link_16k": null,
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   1.87,
+   1.87
+  ],
   "para_que_serve": "Areia escura molhada, faixa onde a onda passou",
+  "cor_media_linear": [
+   0.109,
+   0.092,
+   0.06
+  ],
+  "multiplicador_areia_seca": [
+   1.52,
+   1.56,
+   2.2
+  ],
+  "multiplicador_areia_molhada": [
+   0.68,
+   0.68,
+   1.01
+  ],
+  "mm_por_pixel": {
+   "4K": 0.46,
+   "8K": 0.23
+  },
+  "obs": "cobre 1,9 m; mm por pixel: 4K 0,46, 8K 0,23",
   "miniatura": "miniaturas/chao_damp_beach_sand_02.jpg"
  },
  {
@@ -567,13 +680,46 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/coast_sand_03/coast_sand_03_4k.gltf",
-  "arquivo_mb": 51.2,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_03/coast_sand_03_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_03/coast_sand_03_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_03/coast_sand_03_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_03/coast_sand_03_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_03/coast_sand_03_disp_4k.jpg"
+  },
+  "arquivo_mb": 46.3,
   "textura_px": 4096,
   "textura_maxima_px": 16384,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/coast_sand_03/coast_sand_03_diff_8k.jpg",
+  "link_16k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/16k/coast_sand_03/coast_sand_03_diff_16k.jpg",
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   3.0,
+   3.0
+  ],
   "para_que_serve": "Areia escura com pedrisco",
+  "cor_media_linear": [
+   0.223,
+   0.194,
+   0.141
+  ],
+  "multiplicador_areia_seca": [
+   0.74,
+   0.74,
+   0.95
+  ],
+  "multiplicador_areia_molhada": [
+   0.33,
+   0.32,
+   0.44
+  ],
+  "mm_por_pixel": {
+   "4K": 0.73,
+   "8K": 0.37,
+   "16K": 0.18
+  },
+  "obs": "cobre 3,0 m; mm por pixel: 4K 0,73, 8K 0,37, 16K 0,18",
   "miniatura": "miniaturas/chao_coast_sand_03.jpg"
  },
  {
@@ -585,13 +731,45 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/coast_sand_04/coast_sand_04_4k.gltf",
-  "arquivo_mb": 47.2,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_04/coast_sand_04_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_04/coast_sand_04_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_04/coast_sand_04_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_04/coast_sand_04_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/coast_sand_04/coast_sand_04_disp_4k.jpg"
+  },
+  "arquivo_mb": 48.6,
   "textura_px": 4096,
   "textura_maxima_px": 8192,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/coast_sand_04/coast_sand_04_diff_8k.jpg",
+  "link_16k": null,
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   3.94,
+   3.94
+  ],
   "para_que_serve": "Areia úmida com fragmentos",
+  "cor_media_linear": [
+   0.118,
+   0.093,
+   0.056
+  ],
+  "multiplicador_areia_seca": [
+   1.4,
+   1.55,
+   2.39
+  ],
+  "multiplicador_areia_molhada": [
+   0.63,
+   0.68,
+   1.1
+  ],
+  "mm_por_pixel": {
+   "4K": 0.96,
+   "8K": 0.48
+  },
+  "obs": "cobre 3,9 m; mm por pixel: 4K 0,96, 8K 0,48",
   "miniatura": "miniaturas/chao_coast_sand_04.jpg"
  },
  {
@@ -603,13 +781,45 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/aerial_beach_01/aerial_beach_01_4k.gltf",
-  "arquivo_mb": 8.0,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/aerial_beach_01/aerial_beach_01_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/aerial_beach_01/aerial_beach_01_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/aerial_beach_01/aerial_beach_01_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/aerial_beach_01/aerial_beach_01_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/aerial_beach_01/aerial_beach_01_disp_4k.jpg"
+  },
+  "arquivo_mb": 7.3,
   "textura_px": 4096,
   "textura_maxima_px": 8192,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/aerial_beach_01/aerial_beach_01_diff_8k.jpg",
+  "link_16k": null,
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   30.0,
+   30.0
+  ],
   "para_que_serve": "Ondulação do vento em areia seca; usar em escala menor e escurecer",
+  "cor_media_linear": [
+   0.283,
+   0.237,
+   0.196
+  ],
+  "multiplicador_areia_seca": [
+   0.58,
+   0.61,
+   0.68
+  ],
+  "multiplicador_areia_molhada": [
+   0.26,
+   0.27,
+   0.31
+  ],
+  "mm_por_pixel": {
+   "4K": 7.32,
+   "8K": 3.66
+  },
+  "obs": "cobre 30,0 m; mm por pixel: 4K 7,32, 8K 3,66",
   "miniatura": "miniaturas/chao_aerial_beach_01.jpg"
  },
  {
@@ -621,13 +831,45 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/shell_floor_01/shell_floor_01_4k.gltf",
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/shell_floor_01/shell_floor_01_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/shell_floor_01/shell_floor_01_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/shell_floor_01/shell_floor_01_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/shell_floor_01/shell_floor_01_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/shell_floor_01/shell_floor_01_disp_4k.jpg"
+  },
   "arquivo_mb": 32.8,
   "textura_px": 4096,
   "textura_maxima_px": 8192,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/shell_floor_01/shell_floor_01_diff_8k.jpg",
+  "link_16k": null,
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   3.0,
+   3.0
+  ],
   "para_que_serve": "Areia com conchas quebradas",
+  "cor_media_linear": [
+   0.295,
+   0.241,
+   0.183
+  ],
+  "multiplicador_areia_seca": [
+   0.56,
+   0.6,
+   0.73
+  ],
+  "multiplicador_areia_molhada": [
+   0.25,
+   0.26,
+   0.33
+  ],
+  "mm_por_pixel": {
+   "4K": 0.73,
+   "8K": 0.37
+  },
+  "obs": "cobre 3,0 m; mm por pixel: 4K 0,73, 8K 0,37",
   "miniatura": "miniaturas/chao_shell_floor_01.jpg"
  },
  {
@@ -639,13 +881,45 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/seaside_rock/seaside_rock_4k.gltf",
-  "arquivo_mb": 44.3,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/seaside_rock/seaside_rock_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/seaside_rock/seaside_rock_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/seaside_rock/seaside_rock_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/seaside_rock/seaside_rock_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/seaside_rock/seaside_rock_disp_4k.jpg"
+  },
+  "arquivo_mb": 40.7,
   "textura_px": 4096,
   "textura_maxima_px": 8192,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/seaside_rock/seaside_rock_diff_8k.jpg",
+  "link_16k": null,
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   2.0,
+   2.0
+  ],
   "para_que_serve": "Rocha escura do costão, para a laje de basalto",
+  "cor_media_linear": [
+   0.063,
+   0.054,
+   0.04
+  ],
+  "multiplicador_areia_seca": [
+   2.64,
+   2.68,
+   3.34
+  ],
+  "multiplicador_areia_molhada": [
+   1.19,
+   1.17,
+   1.54
+  ],
+  "mm_por_pixel": {
+   "4K": 0.49,
+   "8K": 0.24
+  },
+  "obs": "cobre 2,0 m; mm por pixel: 4K 0,49, 8K 0,24",
   "miniatura": "miniaturas/chao_seaside_rock.jpg"
  },
  {
@@ -657,13 +931,46 @@
   "licenca": "CC0",
   "licenca_lida_em": "polyhaven.com/license (vale para todo o acervo)",
   "login": "não",
-  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/gltf/4k/ganges_river_pebbles/ganges_river_pebbles_4k.gltf",
-  "arquivo_mb": 43.3,
+  "link_download": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/ganges_river_pebbles/ganges_river_pebbles_diff_4k.jpg",
+  "mapas": {
+   "cor": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/ganges_river_pebbles/ganges_river_pebbles_diff_4k.jpg",
+   "relevo_normal": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/ganges_river_pebbles/ganges_river_pebbles_nor_gl_4k.jpg",
+   "aspereza": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/ganges_river_pebbles/ganges_river_pebbles_rough_4k.jpg",
+   "displacement": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/ganges_river_pebbles/ganges_river_pebbles_disp_4k.jpg"
+  },
+  "arquivo_mb": 41.3,
   "textura_px": 4096,
   "textura_maxima_px": 16384,
+  "link_8k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/ganges_river_pebbles/ganges_river_pebbles_diff_8k.jpg",
+  "link_16k": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/16k/ganges_river_pebbles/ganges_river_pebbles_diff_16k.jpg",
   "poligonos": null,
   "medido_no_arquivo": true,
+  "tamanho_real_m": [
+   2.16,
+   2.16
+  ],
   "para_que_serve": "Seixos rolados misturados",
+  "cor_media_linear": [
+   0.232,
+   0.195,
+   0.155
+  ],
+  "multiplicador_areia_seca": [
+   0.71,
+   0.74,
+   0.86
+  ],
+  "multiplicador_areia_molhada": [
+   0.32,
+   0.32,
+   0.39
+  ],
+  "mm_por_pixel": {
+   "4K": 0.53,
+   "8K": 0.26,
+   "16K": 0.13
+  },
+  "obs": "cobre 2,2 m; mm por pixel: 4K 0,53, 8K 0,26, 16K 0,13",
   "miniatura": "miniaturas/chao_ganges_river_pebbles.jpg"
  },
  {
@@ -800,6 +1107,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MEXILHÃO inteiro, marrom escuro",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"northern horsemussel (Modiolus modiolus)\" de The Watt Institution, CC BY 4.0, https://sketchfab.com/3d-models/770613037be84c7b9597a8284ec1a840",
   "miniatura": "miniaturas/objeto_770613037be84c7b9597a8284ec1a840.jpg"
  },
  {
@@ -1496,6 +1805,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PRAIA VULCÂNICA PRONTA: afloramento de basalto, seixos pretos rolados e um tronco claro. Melhor peça única da lista",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Basalt Rocks and Driftwood\" de b_nealie, CC BY 4.0, https://sketchfab.com/3d-models/5ce5074605e042389b470b2d6df9e09f",
   "miniatura": "miniaturas/rocha_5ce5074605e042389b470b2d6df9e09f.jpg"
  },
  {
@@ -1520,6 +1831,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GRANDE: afloramento de basalto rachado saindo da areia",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Basalt rock outcrop on beach\" de b_nealie, CC BY 4.0, https://sketchfab.com/3d-models/7cfd1e2118c54a5da3dcb0e324eefec8",
   "miniatura": "miniaturas/rocha_7cfd1e2118c54a5da3dcb0e324eefec8.jpg"
  },
  {
@@ -1544,6 +1857,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "LAJE: calçada natural de basalto (topo das colunas), preta; chão para o caranguejo andar",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Природная мостовая на острове Кунашир\" de Mikhail Volkov, CC BY 4.0, https://sketchfab.com/3d-models/60dc214a35f349feb5e7d5875ada50b9",
   "miniatura": "miniaturas/rocha_60dc214a35f349feb5e7d5875ada50b9.jpg"
  },
  {
@@ -1568,6 +1883,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "LAJE: a mesma calçada, arredondada pelo mar, com poça ferrugem",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Природная мостовая на острове Кунашир (2)\" de Mikhail Volkov, CC BY 4.0, https://sketchfab.com/3d-models/aa1403f4a292409488a3db2a2008d2f1",
   "miniatura": "miniaturas/rocha_aa1403f4a292409488a3db2a2008d2f1.jpg"
  },
  {
@@ -1592,6 +1909,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "LAVA CORDADA (pahoehoe) em dobras grossas",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Lava flow\" de b_nealie, CC BY 4.0, https://sketchfab.com/3d-models/7a2d0f3d36bd460c8ecfd8f649e0d9c1",
   "miniatura": "miniaturas/rocha_7a2d0f3d36bd460c8ecfd8f649e0d9c1.jpg"
  },
  {
@@ -1616,6 +1935,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "LAVA PRETA esburacada com conchinhas presas nas dobras",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Lava flow 2\" de b_nealie, CC BY 4.0, https://sketchfab.com/3d-models/6a9917c19022477384f6bcca9fe09d57",
   "miniatura": "miniaturas/rocha_6a9917c19022477384f6bcca9fe09d57.jpg"
  },
  {
@@ -1640,6 +1961,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "POÇAS: anéis de lava na areia, com craca e água; cenário de maré pronto",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Lava tree casts at Takapuna 4\" de b_nealie, CC BY 4.0, https://sketchfab.com/3d-models/381a2ce68c7240c9b5a996d00cd2cfd3",
   "miniatura": "miniaturas/rocha_381a2ce68c7240c9b5a996d00cd2cfd3.jpg"
  },
  {
@@ -1664,6 +1987,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "CAMPO de lava do Kilauea, leve (40 mil triângulos)",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Lava field from Mauna Ulu - Kīlauea, Hawaii\" de Tom, CC BY 4.0, https://sketchfab.com/3d-models/923fcaded6f646b09a7abb935bc82893",
   "miniatura": "miniaturas/rocha_923fcaded6f646b09a7abb935bc82893.jpg"
  },
  {
@@ -1688,6 +2013,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GRANDE: pedra preta quebrada sobre areia avermelhada",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Large Beach Rock\" de TheBanditOfRed, CC BY 4.0, https://sketchfab.com/3d-models/3d45c932270e4bbfa7aa7961ef771aed",
   "miniatura": "miniaturas/rocha_3d45c932270e4bbfa7aa7961ef771aed.jpg"
  },
  {
@@ -1712,6 +2039,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÉDIA: pedra vulcânica do Havaí meio enterrada na areia, com a areia junto",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Hawaiian Beach Rock - Volcanic - Buried\" de carbonatedmilktm, CC BY 4.0, https://sketchfab.com/3d-models/af023e9f74d442ed985c6253168c81af",
   "miniatura": "miniaturas/rocha_af023e9f74d442ed985c6253168c81af.jpg"
  },
  {
@@ -1736,6 +2065,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÃO: pedaço de lava islandesa cheio de bolhas; close",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Piece of Icelandic Lava\" de Vasilis Haroupas, CC BY 4.0, https://sketchfab.com/3d-models/28628a40b36541c28ab80072ecd72c82",
   "miniatura": "miniaturas/rocha_28628a40b36541c28ab80072ecd72c82.jpg"
  },
  {
@@ -1761,6 +2092,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÉDIA: pedra de lava esburacada, boa para espalhar",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Rock Scan 1\" de Eydeet, CC BY 4.0, https://sketchfab.com/3d-models/4212b4b751ac4d09b54af480ee602300",
   "miniatura": "miniaturas/rocha_4212b4b751ac4d09b54af480ee602300.jpg"
  },
  {
@@ -1785,6 +2118,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÉDIA: escória de 55 cm",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"A 55cm Scoria (Σκούρα ελαφρόπετρα)\" de Georgios Tsampounaris, CC BY 4.0, https://sketchfab.com/3d-models/ca10712b3548412b9d57f52cd5127661",
   "miniatura": "miniaturas/rocha_ca10712b3548412b9d57f52cd5127661.jpg"
  },
  {
@@ -1810,6 +2145,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÃO: pedra-pomes SECA (par com a molhada)",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Dry Pumice Stone\" de inciprocal, CC BY 4.0, https://sketchfab.com/3d-models/94c9a195dda7468b9086c34e110de75b",
   "miniatura": "miniaturas/rocha_94c9a195dda7468b9086c34e110de75b.jpg"
  },
  {
@@ -1835,6 +2172,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÃO: a mesma pedra-pomes MOLHADA; mostra quanto escurecer a pedra quando a onda passa",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Wet Pumice Stone\" de inciprocal, CC BY 4.0, https://sketchfab.com/3d-models/6699dad1ca444d7aa3185440a740fa0b",
   "miniatura": "miniaturas/rocha_6699dad1ca444d7aa3185440a740fa0b.jpg"
  },
  {
@@ -1859,6 +2198,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MÃO: lasca preta de lava cordada",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Pahoehoe basalt\" de Kantanat, CC BY 4.0, https://sketchfab.com/3d-models/c637fee756af4ad093b44e83741c40c1",
   "miniatura": "miniaturas/rocha_c637fee756af4ad093b44e83741c40c1.jpg"
  },
  {
@@ -1885,6 +2226,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GRANDE: matacão de praia, leve",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"4k photorealistic beach boulder\" de Lokaton, CC BY 4.0, https://sketchfab.com/3d-models/17d7471a920e4931be5cad7c9c5f3233",
   "miniatura": "miniaturas/rocha_17d7471a920e4931be5cad7c9c5f3233.jpg"
  },
  {
@@ -1909,6 +2252,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MEIA DISTÂNCIA: pilar de rocha no mar sobre areia preta",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Mohakatino Beach Sea Stack\" de afboyes, CC BY 4.0, https://sketchfab.com/3d-models/6b5d8a0c63264f37a46127c7b0b0f3a2",
   "miniatura": "miniaturas/rocha_6b5d8a0c63264f37a46127c7b0b0f3a2.jpg"
  },
  {
@@ -1933,6 +2278,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "FUNDO: costão de colunas de basalto dentro do mar",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Мыс Столбчатый, остров Кунашир\" de Mikhail Volkov, CC BY 4.0, https://sketchfab.com/3d-models/fb29b59bbd4341d295e21cc12831bab4",
   "miniatura": "miniaturas/rocha_fb29b59bbd4341d295e21cc12831bab4.jpg"
  },
  {
@@ -1959,6 +2306,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "COLUNA solta de basalto com blocos ao pé",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Mudeungsan_UnitC\" de KOREA HERITAGE SERVICE [KHS], CC BY 4.0, https://sketchfab.com/3d-models/518e81dc05734e7ebcd9b83e8ef7d4a5",
   "miniatura": "miniaturas/rocha_518e81dc05734e7ebcd9b83e8ef7d4a5.jpg"
  },
  {
@@ -1984,6 +2333,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SEIXOS: praia de pedras escuras de vários tamanhos",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Pebble Beach on Rügen / RealityScan\" de hhdev, CC BY 4.0, https://sketchfab.com/3d-models/702d6201069043cbae37c282f64849d4",
   "miniatura": "miniaturas/rocha_702d6201069043cbae37c282f64849d4.jpg"
  },
  {
@@ -2011,6 +2362,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SEIXOS MOLHADOS brilhando, com matacão escuro",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Flamboro - Beach 1\" de Paul, CC BY 4.0, https://sketchfab.com/3d-models/21da5957edc94bf2b3e6089db1d658c5",
   "miniatura": "miniaturas/rocha_21da5957edc94bf2b3e6089db1d658c5.jpg"
  },
  {
@@ -2036,6 +2389,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SEIXO liso solto, muito leve: espalhar às centenas",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Smooth sea pebble\" de HQ3DMOD, CC BY 4.0, https://sketchfab.com/3d-models/aea12eb1051b44df9e7ee97f14342a16",
   "miniatura": "miniaturas/rocha_aea12eb1051b44df9e7ee97f14342a16.jpg"
  },
  {
@@ -2060,6 +2415,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SEIXO escuro com veio branco, leve",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"KATSU \"Sea pebble\"\" de katsu_stones, CC BY 4.0, https://sketchfab.com/3d-models/72a33024835845e38e6d22fe9e03547a",
   "miniatura": "miniaturas/rocha_72a33024835845e38e6d22fe9e03547a.jpg"
  },
  {
@@ -2082,6 +2439,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "CRATERA rachada com canal de lava, Havaí, escaneada por drone",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Fissure 8, Leilani Estates, Pahoa, Hawaii\" de Hawaii Aerial Visions LLC, CC BY 4.0, https://sketchfab.com/3d-models/e92cfc6a003e4e74938f87e7cdfcfe81",
   "miniatura": "miniaturas/vulcao_e92cfc6a003e4e74938f87e7cdfcfe81.jpg"
  },
  {
@@ -2089,7 +2448,7 @@
   "id": "f04e043485f6460baf194cdbfd38c081",
   "nome": "SP Crater Volcano - Flagstaff, Arizona",
   "link_pagina": "https://sketchfab.com/3d-models/f04e043485f6460baf194cdbfd38c081",
-  "autor": "Nate Loper  🗺️ ⛏🏺",
+  "autor": "Nate Loper",
   "licenca": "CC-BY 4.0",
   "licenca_lida_em": "API pública do Sketchfab",
   "link_download": "https://huggingface.co/datasets/YiboZhang2001/TexVerse/resolve/main/glbs/glbs_8k/000-016/f04e043485f6460baf194cdbfd38c081_8192.glb",
@@ -2106,6 +2465,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "CONE inteiro, muito leve; silhueta de fundo",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"SP Crater Volcano - Flagstaff, Arizona\" de Nate Loper , CC BY 4.0, https://sketchfab.com/3d-models/f04e043485f6460baf194cdbfd38c081",
   "miniatura": "miniaturas/vulcao_f04e043485f6460baf194cdbfd38c081.jpg"
  },
  {
@@ -2132,6 +2493,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "LAVA ACESA escorrendo sobre pedra preta, com mapas completos",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Lava Flow - PBR 3D Scan\" de Sircher, CC BY 4.0, https://sketchfab.com/3d-models/630c377e961945db8a58ae1f0d0b72bd",
   "miniatura": "miniaturas/vulcao_630c377e961945db8a58ae1f0d0b72bd.jpg"
  },
  {
@@ -2156,6 +2519,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "ERUPÇÃO real na Islândia vista de longe",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Fagradalsfjall volcanic eruption 26.06.2021\" de Náttúrufræðistofnun, CC BY 4.0, https://sketchfab.com/3d-models/b53ddf3dd1ce45bfbfaf22c1a062d116",
   "miniatura": "miniaturas/vulcao_b53ddf3dd1ce45bfbfaf22c1a062d116.jpg"
  },
  {
@@ -2183,6 +2548,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PENAS: atlas com 11 penas reais, leve (3 mil triângulos)",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Bird feathers atlas\" de den4ik4irik, CC BY 4.0, https://sketchfab.com/3d-models/3251932626ff424889c2a1c9479e1e13",
   "miniatura": "miniaturas/objeto_3251932626ff424889c2a1c9479e1e13.jpg"
  },
  {
@@ -2207,6 +2574,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PENAS: duas pardas e uma azul (usar só as pardas)",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"3 Great Feathers Pack\" de Incg5764, CC BY 4.0, https://sketchfab.com/3d-models/ee6a816aa4bf46e399a0169ed826c276",
   "miniatura": "miniaturas/objeto_ee6a816aa4bf46e399a0169ed826c276.jpg"
  },
  {
@@ -2231,6 +2600,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "OSSINHO: peito de ave, limpo",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Turkey Breast Bone\" de RISD Nature Lab, CC BY 4.0, https://sketchfab.com/3d-models/c578151ff6b04e1cbb47f7223e5548b2",
   "miniatura": "miniaturas/objeto_c578151ff6b04e1cbb47f7223e5548b2.jpg"
  },
  {
@@ -2255,6 +2626,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "OSSINHO: crânio de ave de bico comprido",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Bird Skull\" de RISD Nature Lab, CC BY 4.0, https://sketchfab.com/3d-models/4507a5ff637246859fa4f7b2744b1055",
   "miniatura": "miniaturas/objeto_4507a5ff637246859fa4f7b2744b1055.jpg"
  },
  {
@@ -2279,6 +2652,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "OSSINHO: perna e pé de ave",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Duck Leg & Foot\" de RISD Nature Lab, CC BY 4.0, https://sketchfab.com/3d-models/488d4d37d8b446fbbdb8002628372889",
   "miniatura": "miniaturas/objeto_488d4d37d8b446fbbdb8002628372889.jpg"
  },
  {
@@ -2303,6 +2678,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "COCO seco de fibra, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Coconut\" de matousekfoto, CC BY 4.0, https://sketchfab.com/3d-models/afe3221922ef4bdbb0cb25a2656e1afb",
   "miniatura": "miniaturas/objeto_afe3221922ef4bdbb0cb25a2656e1afb.jpg"
  },
  {
@@ -2327,6 +2704,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "OVO DE RAIA seco, preto, com quatro pontas; lixo de maré típico",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Skate Egg Case\" de RISD Nature Lab, CC BY 4.0, https://sketchfab.com/3d-models/29db1880684c4f3c8a380939075c19b2",
   "miniatura": "miniaturas/objeto_29db1880684c4f3c8a380939075c19b2.jpg"
  },
  {
@@ -2351,6 +2730,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "OVOS DE TUBARÃO cor de âmbar; deixar a luz atravessar",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Mermaids Purses\" de Dave Green, CC BY 4.0, https://sketchfab.com/3d-models/8a2b5f4889fb4b218852f2b73617001d",
   "miniatura": "miniaturas/objeto_8a2b5f4889fb4b218852f2b73617001d.jpg"
  },
  {
@@ -2378,6 +2759,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "ESTRELA-DO-MAR seca, 8K, leve",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Starfish Scan\" de laboratorija, CC BY 4.0, https://sketchfab.com/3d-models/9dcc8e6cfe644dba85eb55326339c97e",
   "miniatura": "miniaturas/objeto_9dcc8e6cfe644dba85eb55326339c97e.jpg"
  },
  {
@@ -2402,6 +2785,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MOLHADA: tapete de alga parda de maré baixa, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Seaweed Patch\" de emcderm, CC BY 4.0, https://sketchfab.com/3d-models/ed57fa7a769f439ba0ac90e400b2e5af",
   "miniatura": "miniaturas/alga_ed57fa7a769f439ba0ac90e400b2e5af.jpg"
  },
  {
@@ -2426,6 +2811,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MOLHADA: alga cobrindo pedras, com alga verde na borda, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Seaweed Wreckage\" de emcderm, CC BY 4.0, https://sketchfab.com/3d-models/4c7e247fb8fd401e8bc6d5f81adf1a57",
   "miniatura": "miniaturas/alga_4c7e247fb8fd401e8bc6d5f81adf1a57.jpg"
  },
  {
@@ -2450,6 +2837,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MOLHADA: matacão inteiro coberto de alga pendurada, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Seaweed Covered Foundation/Anchor\" de emcderm, CC BY 4.0, https://sketchfab.com/3d-models/7dd0dad19deb4b59abe27ae25c374252",
   "miniatura": "miniaturas/alga_7dd0dad19deb4b59abe27ae25c374252.jpg"
  },
  {
@@ -2474,6 +2863,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "VERDE: película de alga sobre areia, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Seaweed and sand scan\" de emcderm, CC BY 4.0, https://sketchfab.com/3d-models/87877db7b4204ce2bb6931e4d0c630d6",
   "miniatura": "miniaturas/alga_87877db7b4204ce2bb6931e4d0c630d6.jpg"
  },
  {
@@ -2498,6 +2889,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SECANDO: monte de kelp laranja e marrom jogado pela maré",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Scan of Kelp and Seaweed on sand beach\" de sterlingcrispin, CC BY 4.0, https://sketchfab.com/3d-models/c9b5ef07047a4b7a90a4ffd6930ec22c",
   "miniatura": "miniaturas/alga_c9b5ef07047a4b7a90a4ffd6930ec22c.jpg"
  },
  {
@@ -2522,6 +2915,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SECA: lâmina de kelp encarquilhada, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"ARC3D MODEL Kelpgoliath 4\" de lemond, CC BY 4.0, https://sketchfab.com/3d-models/748c4f5f8c1e4b5fbe97ec599451b78a",
   "miniatura": "miniaturas/alga_748c4f5f8c1e4b5fbe97ec599451b78a.jpg"
  },
  {
@@ -2546,6 +2941,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GRANDE: raiz inteira prateada pelo sal, 8K; marco de cenário",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Large Pine Driftwood (Pacific Northwest)\" de Crew Froebel, CC BY 4.0, https://sketchfab.com/3d-models/95d1087e513e4fb992a27b7b8a05ca9e",
   "miniatura": "miniaturas/madeira_95d1087e513e4fb992a27b7b8a05ca9e.jpg"
  },
  {
@@ -2573,6 +2970,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "TRONCO sobre areia cinza molhada",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"K01 / driftwood trunk free sample\" de ENVIREST, CC BY 4.0, https://sketchfab.com/3d-models/25bf5889ff8442f18330346982b55371",
   "miniatura": "miniaturas/madeira_25bf5889ff8442f18330346982b55371.jpg"
  },
  {
@@ -2597,6 +2996,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "TRONCO cinza rachado com areia em volta, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Scan: drift wood log beach 01\" de MattMakesSwords, CC BY 4.0, https://sketchfab.com/3d-models/d09ec768238445cabd56d44e69e7513e",
   "miniatura": "miniaturas/madeira_d09ec768238445cabd56d44e69e7513e.jpg"
  },
  {
@@ -2621,6 +3022,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "TÁBUA natural gasta, 8K e leve",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Driftwood_001_(object_on_the_beach)\" de SKMT, CC BY 4.0, https://sketchfab.com/3d-models/aa0123f645164f5381d7a4715e1af7e8",
   "miniatura": "miniaturas/madeira_aa0123f645164f5381d7a4715e1af7e8.jpg"
  },
  {
@@ -2645,6 +3048,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "TRONCO curto, muito leve (11 mil)",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Driftwood Log 2\" de Montana Fire Pits, CC BY 4.0, https://sketchfab.com/3d-models/76230856690e44aeaacf7812d70eb8dc",
   "miniatura": "miniaturas/madeira_76230856690e44aeaacf7812d70eb8dc.jpg"
  },
  {
@@ -2669,6 +3074,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PEDAÇO corroído de mão, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Driftwood\" de Lion1469, CC BY 4.0, https://sketchfab.com/3d-models/38b45cfa785347a7bed665aafdd4b80a",
   "miniatura": "miniaturas/madeira_38b45cfa785347a7bed665aafdd4b80a.jpg"
  },
  {
@@ -2696,6 +3103,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GALHO fino e liso",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Driftwood Scan\" de HeartOfLines, CC BY 4.0, https://sketchfab.com/3d-models/07422ed79cdd46c88aa5999486403804",
   "miniatura": "miniaturas/madeira_07422ed79cdd46c88aa5999486403804.jpg"
  },
  {
@@ -2723,6 +3132,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GRAVETOS amontoados sobre areia, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Driftwood_003_(object_on_the_beach)\" de SKMT, CC BY 4.0, https://sketchfab.com/3d-models/1609b6199173428eb9b2d65289964721",
   "miniatura": "miniaturas/madeira_1609b6199173428eb9b2d65289964721.jpg"
  },
  {
@@ -2748,6 +3159,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "GRAVETOS espalhados sobre areia, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Driftwood_002_(object_on_the_beach)\" de SKMT, CC BY 4.0, https://sketchfab.com/3d-models/3021a06effd843cb8243fbb915949804",
   "miniatura": "miniaturas/madeira_3021a06effd843cb8243fbb915949804.jpg"
  },
  {
@@ -2772,6 +3185,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "TRONCO CARBONIZADO: conta a história do vulcão sem uma palavra",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Chared Drift Log\" de Jorgen Nelson, CC BY 4.0, https://sketchfab.com/3d-models/8a4c5bd6e8344414883699e57dfe5d6f",
   "miniatura": "miniaturas/madeira_8a4c5bd6e8344414883699e57dfe5d6f.jpg"
  },
  {
@@ -2850,6 +3265,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "SUCULENTA DE PRAIA nascida na areia grossa, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Plant in the sand\" de Emm, CC BY 4.0, https://sketchfab.com/3d-models/dc6cd441196542d1a8deff14ac05b80c",
   "miniatura": "miniaturas/planta_dc6cd441196542d1a8deff14ac05b80c.jpg"
  },
  {
@@ -2967,6 +3384,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "CAPIM DE DUNA seco, muito leve, para espalhar",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Dry grass\" de Pixel-bit, CC BY 4.0, https://sketchfab.com/3d-models/d1484537470441b999d37077aeb9b47a",
   "miniatura": "miniaturas/planta_d1484537470441b999d37077aeb9b47a.jpg"
  },
  {
@@ -3380,6 +3799,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "TOCA DE CARANGUEJO REAL, escaneada na praia (Libéria), com buraco e areia revirada",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Crab - habitat\" de Atlas of Habitats, CC BY 4.0, https://sketchfab.com/3d-models/79dd9b88829541e2a295eee25fdf1244",
   "miniatura": "miniaturas/chao_79dd9b88829541e2a295eee25fdf1244.jpg"
  },
  {
@@ -3407,6 +3828,29 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "PEDRISCO PRETO: o mais vulcânico de todos",
+  "cor_media_linear": [
+   0.076,
+   0.073,
+   0.067
+  ],
+  "multiplicador_areia_seca": [
+   2.18,
+   1.96,
+   1.98
+  ],
+  "multiplicador_areia_molhada": [
+   0.98,
+   0.86,
+   0.91
+  ],
+  "tamanho_real_m": [
+   1.5
+  ],
+  "mm_por_pixel": {
+   "4K": 0.37,
+   "8K": 0.18
+  },
+  "obs": "cobre 1,5 m; mm por pixel: 4K 0,37, 8K 0,18",
   "miniatura": "miniaturas/chao_Gravel024.jpg"
  },
  {
@@ -3434,6 +3878,21 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "AREIA ONDULADA seca (1 de 3)",
+  "cor_media_linear": [
+   0.301,
+   0.234,
+   0.16
+  ],
+  "multiplicador_areia_seca": [
+   0.55,
+   0.62,
+   0.83
+  ],
+  "multiplicador_areia_molhada": [
+   0.25,
+   0.27,
+   0.38
+  ],
   "miniatura": "miniaturas/chao_Ground094A.jpg"
  },
  {
@@ -3461,6 +3920,21 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "A MESMA areia, úmida no fundo das ondas (2 de 3)",
+  "cor_media_linear": [
+   0.262,
+   0.201,
+   0.138
+  ],
+  "multiplicador_areia_seca": [
+   0.63,
+   0.72,
+   0.96
+  ],
+  "multiplicador_areia_molhada": [
+   0.28,
+   0.31,
+   0.44
+  ],
   "miniatura": "miniaturas/chao_Ground094B.jpg"
  },
  {
@@ -3488,6 +3962,21 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "A MESMA areia com água parada (3 de 3): trocar entre as três conforme a maré",
+  "cor_media_linear": [
+   0.174,
+   0.134,
+   0.093
+  ],
+  "multiplicador_areia_seca": [
+   0.95,
+   1.07,
+   1.44
+  ],
+  "multiplicador_areia_molhada": [
+   0.43,
+   0.47,
+   0.66
+  ],
   "miniatura": "miniaturas/chao_Ground094C.jpg"
  },
  {
@@ -3515,6 +4004,29 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "AREIA MOLHADA com ondulação fina; escurecer",
+  "cor_media_linear": [
+   0.36,
+   0.33,
+   0.215
+  ],
+  "multiplicador_areia_seca": [
+   0.46,
+   0.44,
+   0.62
+  ],
+  "multiplicador_areia_molhada": [
+   0.21,
+   0.19,
+   0.29
+  ],
+  "tamanho_real_m": [
+   1.8
+  ],
+  "mm_por_pixel": {
+   "4K": 0.44,
+   "8K": 0.22
+  },
+  "obs": "cobre 1,8 m; mm por pixel: 4K 0,44, 8K 0,22",
   "miniatura": "miniaturas/chao_Ground059.jpg"
  },
  {
@@ -3542,6 +4054,29 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "AREIA MOLHADA com conchinhas; escurecer",
+  "cor_media_linear": [
+   0.305,
+   0.28,
+   0.193
+  ],
+  "multiplicador_areia_seca": [
+   0.54,
+   0.52,
+   0.69
+  ],
+  "multiplicador_areia_molhada": [
+   0.24,
+   0.23,
+   0.32
+  ],
+  "tamanho_real_m": [
+   1.6
+  ],
+  "mm_por_pixel": {
+   "4K": 0.39,
+   "8K": 0.2
+  },
+  "obs": "cobre 1,6 m; mm por pixel: 4K 0,39, 8K 0,2",
   "miniatura": "miniaturas/chao_Ground056.jpg"
  },
  {
@@ -3569,6 +4104,29 @@
   "medido_no_arquivo": true,
   "login": "não",
   "para_que_serve": "ONDULAÇÃO DO VENTO em areia seca; escurecer",
+  "cor_media_linear": [
+   0.345,
+   0.315,
+   0.221
+  ],
+  "multiplicador_areia_seca": [
+   0.48,
+   0.46,
+   0.6
+  ],
+  "multiplicador_areia_molhada": [
+   0.22,
+   0.2,
+   0.28
+  ],
+  "tamanho_real_m": [
+   1.5
+  ],
+  "mm_por_pixel": {
+   "4K": 0.37,
+   "8K": 0.18
+  },
+  "obs": "cobre 1,5 m; mm por pixel: 4K 0,37, 8K 0,18",
   "miniatura": "miniaturas/chao_Ground055S.jpg"
  },
  {
@@ -3590,6 +4148,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PEDAÇO 3D real: areia cinza em ondas com pedrinhas",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Sand at Sunset Beach\" de Terrie Simmons-Ehrhardt, CC BY 4.0, https://sketchfab.com/3d-models/1ac0847acae44ffe9c3783be28e82bcf",
   "miniatura": "miniaturas/chao_1ac0847acae44ffe9c3783be28e82bcf.jpg"
  },
  {
@@ -3611,6 +4171,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PEDAÇO 3D real: areia com PEGADAS DE AVE; referência para o rastro do caranguejo",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Bird footprints in the sand\" de Terrie Simmons-Ehrhardt, CC BY 4.0, https://sketchfab.com/3d-models/37704158200c42e8812d3193fae77401",
   "miniatura": "miniaturas/chao_37704158200c42e8812d3193fae77401.jpg"
  },
  {
@@ -3635,6 +4197,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PEDAÇO 3D real: pedrisco escuro de praia com pedras e concha, 8K; pesado",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Shore Surface Scan\" de CommonSpence, CC BY 4.0, https://sketchfab.com/3d-models/8181c27f414a4eceacb6138083ef4488",
   "miniatura": "miniaturas/chao_8181c27f414a4eceacb6138083ef4488.jpg"
  },
  {
@@ -3659,6 +4223,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "PEDAÇO 3D real: areia cinza muito pisada, 8K",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Sand Ground\" de mitakazoom, CC BY 4.0, https://sketchfab.com/3d-models/6768b61344bc4a5086299c0412e7610e",
   "miniatura": "miniaturas/chao_6768b61344bc4a5086299c0412e7610e.jpg"
  },
  {
@@ -3738,6 +4304,8 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MAR ABERTO animado e repetível, 10,4 s; só fundo",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Free Ocean simulation-Tiled\" de the9thearl, CC BY 4.0, https://sketchfab.com/3d-models/ec999170128341a29dfe6d75878e2303",
   "miniatura": "miniaturas/agua_ec999170128341a29dfe6d75878e2303.jpg"
  },
  {
@@ -3762,6 +4330,1000 @@
   "licenca_dentro_do_arquivo": "CC-BY-4.0",
   "login": "não",
   "para_que_serve": "MAR AGITADO animado, 10,4 s; só fundo e tempestade",
+  "licenca_conferida_em": "2027-01-02, API oficial do Sketchfab",
+  "credito_pronto": "\"Big Churning Ocean Waves Free\" de the9thearl, CC BY 4.0, https://sketchfab.com/3d-models/2b43abfdc96d49b8a5c442703f1a89b9",
   "miniatura": "miniaturas/agua_2b43abfdc96d49b8a5c442703f1a89b9.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_813228",
+  "nome": "Stromboli beach",
+  "link_pagina": "https://freesound.org/people/nicola_ariutti/sounds/813228/",
+  "link_download": "https://cdn.freesound.org/previews/813/813228_1433145-hq.mp3",
+  "autor": "nicola_ariutti",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 8.26,
+  "duracao_s": 356.1,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "25.7 MB, 48 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Soundscape recorded at the Spiaggia dei Castriota beach on the island of Stromboli. The microphone is positioned just above ground level, a sand of very thin black stones, a short distance from where the waves break on the beach. One can hear the sounds of the waves of a very calm sea, some birds, a gentle wind. Some bumps derived from the handling of the microphone. Recorded date: 16/06/2025 at 1",
+  "login": "não",
+  "para_que_serve": "CAMA DA PRAIA VULCÂNICA: gravado em Stromboli, com o microfone rente a um chão de pedrinhas pretas bem finas; mar calmo, aves, vento. Tem batidas de mão no microfone para cortar",
+  "miniatura": "miniaturas/som_fs_813228.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_607269",
+  "nome": "Keaukaha Beach Tide Pool Waves",
+  "link_pagina": "https://freesound.org/people/MasoMusic/sounds/607269/",
+  "link_download": "https://cdn.freesound.org/previews/607/607269_4888679-hq.mp3",
+  "autor": "MasoMusic",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 34.11,
+  "duracao_s": 1486.0,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "272.1 MB, 48 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Recording from Keaukaha Beach Hilo, Hawai'i Recorded with Zoom H6 XY Mics",
+  "login": "não",
+  "para_que_serve": "POÇAS DE MARÉ no Havaí (Keaukaha, Hilo), 24 minutos: cama para a cena das pedras",
+  "miniatura": "miniaturas/som_fs_607269.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_135828",
+  "nome": "Easter Island 5 minute MD recording of waves crashing against volcanic ro~1",
+  "link_pagina": "https://freesound.org/people/cybergenic/sounds/135828/",
+  "link_download": "https://cdn.freesound.org/previews/135/135828_1650933-hq.mp3",
+  "autor": "cybergenic",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 5.6,
+  "duracao_s": 244.8,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "61.8 MB, 44.1 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "A recording of the wild Pacific swell crashing down on a small beach of black volcanic rock on the very isolated and very special island, Isla De Pascua - Chile.",
+  "login": "não",
+  "para_que_serve": "MAR BRAVO em praia pequena de rocha vulcânica preta (Ilha de Páscoa): tempestade",
+  "miniatura": "miniaturas/som_fs_135828.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_376874",
+  "nome": "Black Sand Beach Walk",
+  "link_pagina": "https://freesound.org/people/deepseapro/sounds/376874/",
+  "link_download": "https://cdn.freesound.org/previews/376/376874_2401023-hq.mp3",
+  "autor": "deepseapro",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 13.4,
+  "duracao_s": 564.8,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "95.0 MB, 44.1 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Walking on thick-grained black sand at beach on Maui. Sounds like gravel, but with ocean waves crashing and misting throughout. Some passing people noise present also.",
+  "login": "não",
+  "para_que_serve": "PASSOS EM AREIA PRETA grossa em Maui, com mar ao fundo; tem gente passando em alguns trechos",
+  "miniatura": "miniaturas/som_fs_376874.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_654443",
+  "nome": "Nice small waves on sand",
+  "link_pagina": "https://freesound.org/people/bruno.auzet/sounds/654443/",
+  "link_download": "https://cdn.freesound.org/previews/654/654443_11519060-hq.mp3",
+  "autor": "bruno.auzet",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 2.21,
+  "duracao_s": 91.9,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "25.3 MB, 48 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "very small waves are breaking on the sand. Very close up with detailled foam France, Britany, Plougrescant, oct 2022 Recorded with 2 sennheieser mkh20 in a AB set-up recorded on Soundevice Mixpre6 24bits, 48Khz, wave stereo",
+  "login": "não",
+  "para_que_serve": "ONDINHAS UMA A UMA, separadas por silêncio, com a espuma bem detalhada: a melhor para casar com a lâmina de água na tela",
+  "miniatura": "miniaturas/som_fs_654443.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_542120",
+  "nome": "small waves on the sand close up",
+  "link_pagina": "https://freesound.org/people/bruno.auzet/sounds/542120/",
+  "link_download": "https://cdn.freesound.org/previews/542/542120_11519060-hq.mp3",
+  "autor": "bruno.auzet",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 4.83,
+  "duracao_s": 210.1,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "119.6 MB, 96 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Small waves ( 30cm) are breaking on the sand. Close up with clear details. Mics are very close to the water, following the movement. No disturbing noise. Corsica, mediterranean sea, 2020. You can also lesen to \"small waves on the sand general.wav\" on the same beach: https://freesound.org/people/bruno.auzet/sounds/542121 Recorded with an AB stereo set of Clippy EM127 recorded on sounddevice 633 24b",
+  "login": "não",
+  "para_que_serve": "ONDA PEQUENA DE PERTO, 30 cm, microfone acompanhando a água; 96 kHz",
+  "miniatura": "miniaturas/som_fs_542120.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_575902",
+  "nome": "4. waves, close recording, beach, portugal",
+  "link_pagina": "https://freesound.org/people/VMan533/sounds/575902/",
+  "link_download": "https://cdn.freesound.org/previews/575/575902_3283195-hq.mp3",
+  "autor": "VMan533",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 7.18,
+  "duracao_s": 318.4,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "174.9 MB, 96 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "A very close recording of waves coming to the beach. I did it to get more details on the small differenc sounds waves are producing.",
+  "login": "não",
+  "para_que_serve": "ONDA DE PERTO, 96 kHz e 24 bits: aguenta câmera lenta de duas vezes sem perder brilho",
+  "miniatura": "miniaturas/som_fs_575902.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_785566",
+  "nome": "Small waves washing over and through sand, shells and shingle",
+  "link_pagina": "https://freesound.org/people/Sandy-Ogilvie/sounds/785566/",
+  "link_download": "https://cdn.freesound.org/previews/785/785566_10711943-hq.mp3",
+  "autor": "Sandy-Ogilvie",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 33.22,
+  "duracao_s": 1455.3,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "244.8 MB, 44.1 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "On Seacliff Beach in East Lothian using a Tascam DR-05X, waves just reaching where I stood, washing over and then through the shells, shingle and sand with a really nice glittery sound and sizzling, bubbling finish. Later in the recording some of the waves wash past the microphone.",
+  "login": "não",
+  "para_que_serve": "ÁGUA PASSANDO POR CONCHAS E CASCALHO, com chiado e bolhas no fim; o microfone chega a ser alcançado pela onda",
+  "miniatura": "miniaturas/som_fs_785566.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_845414",
+  "nome": "Beach Waves Crashing and Fizzing",
+  "link_pagina": "https://freesound.org/people/flumpytripod/sounds/845414/",
+  "link_download": "https://cdn.freesound.org/previews/845/845414_6998158-hq.mp3",
+  "autor": "flumpytripod",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 1.19,
+  "duracao_s": 51.6,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "9.5 MB, 48 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Sound of waves of the Pacific Ocean, recorded very close to the waves and sand. Recorded in Crissey Field State Recreation Site, Oregon.",
+  "login": "não",
+  "para_que_serve": "ARREBENTAÇÃO COM CHIADO DE ESPUMA, bem perto",
+  "miniatura": "miniaturas/som_fs_845414.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_803187",
+  "nome": "Waves on Wet Stones",
+  "link_pagina": "https://freesound.org/people/letaidye/sounds/803187/",
+  "link_download": "https://cdn.freesound.org/previews/803/803187_11468367-hq.mp3",
+  "autor": "letaidye",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 1.08,
+  "duracao_s": 47.8,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "8.8 MB, 48 kHz, 32 bit, Mono",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Recording of a shoreline in Maine. Waves breaking and receding over a beach of smooth stones, creating an interesting rattling sound.",
+  "login": "não",
+  "para_que_serve": "RECUO DA ONDA arrastando pedras lisas: o chocalho da volta",
+  "miniatura": "miniaturas/som_fs_803187.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_635918",
+  "nome": "Water Through Rocks",
+  "link_pagina": "https://freesound.org/people/Kinoton/sounds/635918/",
+  "link_download": "https://cdn.freesound.org/previews/635/635918_2247456-hq.mp3",
+  "autor": "Kinoton",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 2.75,
+  "duracao_s": 118.5,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "32.6 MB, 48 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Ambience of sea waves breaking in a small cave between rocks with a splashing sound. Close distance. XY-Stereo; Recorder / Mic: PCM-D100",
+  "login": "não",
+  "para_que_serve": "ÁGUA ENTRE PEDRAS, batendo numa fenda",
+  "miniatura": "miniaturas/som_fs_635918.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_868874",
+  "nome": "Waves on the beach (close to the sand) - Rémire-Montjoly, French Guiana",
+  "link_pagina": "https://freesound.org/people/felix.blume/sounds/868874/",
+  "link_download": "https://cdn.freesound.org/previews/868/868874_1661766-hq.mp3",
+  "autor": "felix.blume",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 10.97,
+  "duracao_s": 481.3,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "132.9 MB, 48 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Recording of waves breaking close to the microphones on the beach in Rémire-Montjoly, French Guiana, with the microphones positioned about 20 cm above the sand, partly surrounded by water. The close sound of the waves is mixed with a light breeze and occasional distant road noise. Recorder MixPre6 II ORTF Setup: 2 x CCM4 Schoeps Microphones in a Cinela windscreen Original Recording in Wave, 96kHz,",
+  "login": "não",
+  "para_que_serve": "BEIRA A 20 CM DA AREIA, microfone quase cercado de água; estrada ao longe",
+  "miniatura": "miniaturas/som_fs_868874.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_867878",
+  "nome": "Crayfish clicking sound - out of water",
+  "link_pagina": "https://freesound.org/people/felix.blume/sounds/867878/",
+  "link_download": "https://cdn.freesound.org/previews/867/867878_1661766-hq.mp3",
+  "autor": "felix.blume",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 3.79,
+  "duracao_s": 193.8,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "53.5 MB, 48 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Crayfish sound recorded out of water, consisting of short, dry clicking/pulsed sounds produced by a Signal crayfish (Pacifastacus leniusculus). Similar sound production in freshwater crayfish was documented by Italian researchers Favaro et al. (2011), who showed that Procambarus clarkii produces pulsed sounds through the movement of the scaphognathite within the branchial chambers. Species: Signal",
+  "login": "não",
+  "para_que_serve": "CRUSTÁCEO DE VERDADE FORA DA ÁGUA: estalos secos de um lagostim vivo; boca e pinças do caranguejo",
+  "miniatura": "miniaturas/som_fs_867878.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_770031",
+  "nome": "Crab - Legs",
+  "link_pagina": "https://freesound.org/people/Vrymaa/sounds/770031/",
+  "link_download": "https://cdn.freesound.org/previews/770/770031_13973196-hq.mp3",
+  "autor": "Vrymaa",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.29,
+  "duracao_s": 11.6,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "1.1 MB, 48 kHz, 16 bit, Mono",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "The sound of crustacean legs or crabs, made with nails on a hard surface. * No background noise. * No reverb nor echo. * Clean sound, close range. Recorded with Iphone 15 or Thomann micro t.bone SC 420.",
+  "login": "não",
+  "para_que_serve": "PATAS: unhas em superfície dura, limpo, sem eco nem fundo; base para o andar em pedra",
+  "miniatura": "miniaturas/som_fs_770031.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_506687",
+  "nome": "Claws on smooth rock",
+  "link_pagina": "https://freesound.org/people/magzlurban/sounds/506687/",
+  "link_download": "https://cdn.freesound.org/previews/506/506687_10949426-hq.mp3",
+  "autor": "magzlurban",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.39,
+  "duracao_s": 16.3,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "1.4 MB, 44.1 kHz, 16 bit, Mono",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "The clicking sound an animals claws make on smooth hard surfaces",
+  "login": "não",
+  "para_que_serve": "PATAS EM PEDRA LISA: garras de bicho; tem ronco grave de fundo, cortar os graves",
+  "miniatura": "miniaturas/som_fs_506687.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_827733",
+  "nome": "Patitas",
+  "link_pagina": "https://freesound.org/people/Jhoanl/sounds/827733/",
+  "link_download": "https://cdn.freesound.org/previews/827/827733_13024459-hq.mp3",
+  "autor": "Jhoanl",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.03,
+  "duracao_s": 1.0,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "178.0 KB, 44.1 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "I made this sound for a videogame, it's like the footsteps of a insect, quicly, gross, umconfortable I recorded with my mic, touching a table quick with my fingers, to simulate the footsteps Use it whatever you want :)",
+  "login": "não",
+  "para_que_serve": "PATAS, 1 segundo: batidinhas rápidas, para preencher",
+  "miniatura": "miniaturas/som_fs_827733.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_800116",
+  "nome": "shells and quartz crystals delicately scraping marble and tapping ceramic plate",
+  "link_pagina": "https://freesound.org/people/CVLTIV8R/sounds/800116/",
+  "link_download": "https://cdn.freesound.org/previews/800/800116_2520418-hq.mp3",
+  "autor": "CVLTIV8R",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.5,
+  "duracao_s": 20.6,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "6.9 MB, 44.1 kHz, 32 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "quartz crystal foley scrape drag sfx fx perc percussion tink ceramic glass natural",
+  "login": "não",
+  "para_que_serve": "CARAPAÇA E PINÇA RASPANDO: conchas e cristais arrastados em mármore",
+  "miniatura": "miniaturas/som_fs_800116.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_26911",
+  "nome": "stick scratching sand",
+  "link_pagina": "https://freesound.org/people/thedapperdan/sounds/26911/",
+  "link_download": "https://cdn.freesound.org/previews/26/26911_11337-hq.mp3",
+  "autor": "thedapperdan",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.33,
+  "duracao_s": 12.9,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "2.2 MB, 44.1 kHz, 16 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "A small stick being used to scratch circles in the hard, wet sand of a cigarette butt receptacle. Recorded with an M-Audio 24/96.",
+  "login": "não",
+  "para_que_serve": "PONTA DA PATA RISCANDO AREIA úmida e dura (feito com um graveto)",
+  "miniatura": "miniaturas/som_fs_26911.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_651294",
+  "nome": "Digging in wet course sand (raw file)",
+  "link_pagina": "https://freesound.org/people/f3bbbo/sounds/651294/",
+  "link_download": "https://cdn.freesound.org/previews/651/651294_13486200-hq.mp3",
+  "autor": "f3bbbo",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.29,
+  "duracao_s": 12.3,
+  "link_direto_entrega": "MP3 128 kbps, 44.1 kHz",
+  "original": "1.5 MB, 44.1 kHz, 24 bit, Mono",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Digging in wet course sand with a plastic hand shovel. Recorded indoors with HyperX QuadCast S.",
+  "login": "não",
+  "para_que_serve": "SAIR DA TOCA: escavação em areia grossa molhada, golpes separados por silêncio",
+  "miniatura": "miniaturas/som_fs_651294.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_662864",
+  "nome": "digging sand with hands",
+  "link_pagina": "https://freesound.org/people/schneidi67/sounds/662864/",
+  "link_download": "https://cdn.freesound.org/previews/662/662864_4895143-hq.mp3",
+  "autor": "schneidi67",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 1.56,
+  "duracao_s": 66.2,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "18.2 MB, 48 kHz, 24 bit, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "shovelling sand with bare hands on a wet sandy beach",
+  "login": "não",
+  "para_que_serve": "CAVAR COM AS MÃOS em praia molhada, 66 s",
+  "miniatura": "miniaturas/som_fs_662864.jpg"
+ },
+ {
+  "tipo": "som",
+  "id": "fs_859912",
+  "nome": "Shifting sand",
+  "link_pagina": "https://freesound.org/people/DigPro120/sounds/859912/",
+  "link_download": "https://cdn.freesound.org/previews/859/859912_7414526-hq.mp3",
+  "autor": "DigPro120",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do som no Freesound",
+  "poligonos": null,
+  "textura_px": null,
+  "arquivo_mb": 0.11,
+  "duracao_s": 4.4,
+  "link_direto_entrega": "MP3 128 kbps, 48 kHz",
+  "original": "103.4 KB, 48 kHz, Stereo",
+  "original_pede_login": "sim, gratuito",
+  "medido_no_arquivo": true,
+  "descricao_do_autor": "Holding sand and capturing sound as it falls to the ground. Recorded using an Apple iPhone 12. (By Jack U.)",
+  "login": "não",
+  "para_que_serve": "AREIA ESCORRENDO da carapaça, 4 s",
+  "miniatura": "miniaturas/som_fs_859912.jpg"
+ },
+ {
+  "tipo": "chao",
+  "id": "bk_9f2461a8",
+  "nome": "Beach rock ground",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/9f2461a8-0475-46c9-ad49-a688ccba4ea4/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/67c3b7c3-5b03-42b2-a8d5-0b366fb71be7/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 43938,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/34922c37-c0fa-47bf-8e74-6f5023dc966c/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 13.5,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   300.4,
+   252.0,
+   60.6
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "O MELHOR PEDAÇO DE PRAIA PARA PERTO DA CÂMERA: pedra arredondada, seixos e cascalho escuro com cara de molhado, com relevo",
+  "tamanho_real_m": [
+   3.0
+  ],
+  "mm_por_pixel": {
+   "4K": 0.73,
+   "8K": 0.37
+  },
+  "obs": "tamanho real 3,0 x 2,52 x 0,61 m; 8K em link próprio; mm por pixel: 4K 0,73, 8K 0,37",
+  "miniatura": "miniaturas/chao_bk_9f2461a8.jpg"
+ },
+ {
+  "tipo": "chao",
+  "id": "bk_a80ce89f",
+  "nome": "Scan Small rock ground",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/a80ce89f-98fa-4db4-89de-a6679ddc9eb2/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/6d51cf35-b813-4645-9235-276ab72dfc37/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "Free poly",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 30042,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/265b644f-8d17-4578-96b5-b5b537c04d92/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 12.6,
+  "mapas_de_textura": [
+   "diffuse",
+   "normal"
+  ],
+  "tamanho_real_cm": [
+   335.5,
+   478.7,
+   16.4
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "SEIXOS E CACOS ESCUROS em faixa, como a linha que a maré deixa",
+  "tamanho_real_m": [
+   4.79
+  ],
+  "mm_por_pixel": {
+   "4K": 1.17,
+   "8K": 0.58
+  },
+  "obs": "tamanho real 3,35 x 4,79 x 0,16 m; 8K em link próprio; mm por pixel: 4K 1,17, 8K 0,58",
+  "miniatura": "miniaturas/chao_bk_a80ce89f.jpg"
+ },
+ {
+  "tipo": "chao",
+  "id": "bk_a639da31",
+  "nome": "Scan Beach rock",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/a639da31-cf96-4c9b-a501-b0c4dced9a0c/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/1fa65847-e93c-4b13-bb6d-58142726ed22/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "Free poly",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 99990,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/1d41b4e7-659c-40bd-a01c-c960cdbeb03f/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 15.9,
+  "mapas_de_textura": [
+   "diffuse",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   582.5,
+   517.7,
+   99.3
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "CASCALHO CINZA-ESCURO com laje quebrada",
+  "tamanho_real_m": [
+   5.83
+  ],
+  "mm_por_pixel": {
+   "4K": 1.42,
+   "8K": 0.71
+  },
+  "obs": "tamanho real 5,82 x 5,18 x 0,99 m; 8K em link próprio; mm por pixel: 4K 1,42, 8K 0,71",
+  "miniatura": "miniaturas/chao_bk_a639da31.jpg"
+ },
+ {
+  "tipo": "chao",
+  "id": "bk_63e08e51",
+  "nome": "Scan Broken small rock",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/63e08e51-f9ba-4e57-801f-3803790ad3d1/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/fc0bfdac-b39b-4983-93a1-e6a7918a6503/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "Free poly",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 30080,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/431a57b0-a4a8-4aba-b021-1be8d0deb978/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 9.6,
+  "mapas_de_textura": [
+   "diffuse",
+   "normal"
+  ],
+  "tamanho_real_cm": [
+   153.9,
+   228.7,
+   8.2
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "AREIA CLARA com pedrinhas pretas; escurecer a areia",
+  "tamanho_real_m": [
+   2.29
+  ],
+  "mm_por_pixel": {
+   "4K": 0.56,
+   "8K": 0.28
+  },
+  "obs": "tamanho real 1,54 x 2,29 x 0,08 m; 8K em link próprio; mm por pixel: 4K 0,56, 8K 0,28",
+  "miniatura": "miniaturas/chao_bk_63e08e51.jpg"
+ },
+ {
+  "tipo": "chao",
+  "id": "bk_4f5edbd5",
+  "nome": "Scan Stone sand pile",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/4f5edbd5-e790-4ef8-94aa-113b6bdc9c32/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/a421c4e5-a0d9-4ff2-8df4-158e5f93a405/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "Free poly",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 30050,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/57ebe448-923c-4284-99ca-cff6ed4e4477/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 10.4,
+  "mapas_de_textura": [
+   "diffuse",
+   "normal"
+  ],
+  "tamanho_real_cm": [
+   747.6,
+   717.8,
+   182.5
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "MONTE DE PEDRISCO CINZA-ESCURO",
+  "tamanho_real_m": [
+   7.48
+  ],
+  "mm_por_pixel": {
+   "4K": 1.83,
+   "8K": 0.91
+  },
+  "obs": "tamanho real 7,48 x 7,18 x 1,83 m; 8K em link próprio; mm por pixel: 4K 1,83, 8K 0,91",
+  "miniatura": "miniaturas/chao_bk_4f5edbd5.jpg"
+ },
+ {
+  "tipo": "rocha",
+  "id": "bk_aa66f708",
+  "nome": "PX Rock",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/aa66f708-2f64-40e0-9f03-1120017e32b6/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/0de2ab92-b996-46bf-886a-59a39292bfee/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 499815,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/54cc6e81-3772-4f24-bf95-6e6157d1a042/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 38.8,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   170.4,
+   238.7,
+   60.7
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "GRANDE: rocha preta quebrada brotando de areia avermelhada",
+  "obs": "tamanho real 1,7 x 2,39 x 0,61 m; 8K em link próprio",
+  "miniatura": "miniaturas/rocha_bk_aa66f708.jpg"
+ },
+ {
+  "tipo": "rocha",
+  "id": "bk_cf47a290",
+  "nome": "PX Rock",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/cf47a290-b1ee-4cd6-9efe-660947872f45/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/a1a14244-702e-402a-9d9f-7bc7d83938ee/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 499593,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/3a3228c9-6ab3-4839-b1a0-edd19846079a/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 41.3,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   118.2,
+   328.3,
+   33.1
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "GRANDE: crista baixa de rocha preta facetada",
+  "obs": "tamanho real 1,18 x 3,28 x 0,33 m; 8K em link próprio",
+  "miniatura": "miniaturas/rocha_bk_cf47a290.jpg"
+ },
+ {
+  "tipo": "objeto",
+  "id": "bk_4b4a2e51",
+  "nome": "River Shell",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/4b4a2e51-5549-47eb-a5e6-7a6864a5e576/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/847e8d4d-c2fd-41a9-b35c-d8a9003540af/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 8998,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/59e189d8-d036-453e-86da-10c3aebccf74/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 5.2,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   9.1,
+   8.2,
+   4.4
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "CONCHA branca canelada, gasta pelo mar",
+  "obs": "tamanho real 9,1 x 8,2 x 4,4 cm; 8K em link próprio",
+  "miniatura": "miniaturas/objeto_bk_4b4a2e51.jpg"
+ },
+ {
+  "tipo": "objeto",
+  "id": "bk_dec8c941",
+  "nome": "River Shell",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/dec8c941-c140-4508-88d4-ee95f4d8eef9/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/8cfa3e38-86de-45ca-afe1-f76ed6f0791b/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 9000,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/c099d5df-dd92-4d74-b158-8e3be146766e/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 4.2,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   9.7,
+   9.2,
+   3.9
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "CONCHA branca canelada, inteira",
+  "obs": "tamanho real 9,7 x 9,2 x 3,9 cm; 8K em link próprio",
+  "miniatura": "miniaturas/objeto_bk_dec8c941.jpg"
+ },
+ {
+  "tipo": "objeto",
+  "id": "bk_30f5f1f7",
+  "nome": "River Shell",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/30f5f1f7-74f9-4913-8c24-25a232791a13/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/085084d4-f4c1-4948-acbb-0f72245dd73c/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 9000,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/c1f215f6-aab9-4c25-a5c5-ac765c98bcb7/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 4.3,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   5.3,
+   5.1,
+   1.5
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "CONCHA gasta cinza-escura",
+  "obs": "tamanho real 5,3 x 5,1 x 1,5 cm; 8K em link próprio",
+  "miniatura": "miniaturas/objeto_bk_30f5f1f7.jpg"
+ },
+ {
+  "tipo": "objeto",
+  "id": "bk_9e28d809",
+  "nome": "River Shell",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/9e28d809-1031-441b-a931-6d7b030f75d1/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/5daecb47-1411-4295-985a-a06f617c8592/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 9000,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/dec52fc1-06fc-4a63-99f8-6c73b81d5786/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 3.7,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   5.5,
+   5.1,
+   1.5
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "CONCHA lisa azulada",
+  "obs": "tamanho real 5,5 x 5,1 x 1,5 cm; 8K em link próprio",
+  "miniatura": "miniaturas/objeto_bk_9e28d809.jpg"
+ },
+ {
+  "tipo": "objeto",
+  "id": "bk_6c437b25",
+  "nome": "River Shell",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/6c437b25-933e-478b-9b2c-92553c08a529/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/ce9e5c43-cd43-42fc-880d-8cdd22ba2634/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 9118,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/51c34ee2-6793-48ec-a568-c5a5a5b59b2c/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 5.0,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   6.9,
+   1.8,
+   1.8
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "CARACOL comprido em espiral",
+  "obs": "tamanho real 6,9 x 1,8 x 1,8 cm; 8K em link próprio",
+  "miniatura": "miniaturas/objeto_bk_6c437b25.jpg"
+ },
+ {
+  "tipo": "madeira",
+  "id": "bk_929e8a59",
+  "nome": "PX Log",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/929e8a59-ec55-4ce0-bab3-b37e554b5f06/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/c76850a4-caa9-4ec1-97ba-24e3ff9dbca1/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 18700,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/a7905e1b-920a-4ec9-b119-86a245bfd76a/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 13.1,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "normal",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   335.9,
+   96.3,
+   22.3
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "GALHO CLARO descascado, em forquilha",
+  "obs": "tamanho real 3,36 x 0,96 x 0,22 m; 8K em link próprio",
+  "miniatura": "miniaturas/madeira_bk_929e8a59.jpg"
+ },
+ {
+  "tipo": "madeira",
+  "id": "bk_27e4815a",
+  "nome": "Debris and twigs",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/27e4815a-5201-44f6-b60e-7c64cb1c1c6e/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/a2965b5e-68f7-4f50-a72c-34d538445645/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 1366,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/9bbb535f-6036-438b-86fe-816136ddcc84/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 3.8,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "opacity",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   4.1,
+   18.8,
+   2.8
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "TOCO PEQUENO gasto",
+  "obs": "tamanho real 4,1 x 18,8 x 2,8 cm; 8K em link próprio",
+  "miniatura": "miniaturas/madeira_bk_27e4815a.jpg"
+ },
+ {
+  "tipo": "madeira",
+  "id": "bk_b18868f0",
+  "nome": "Debris and twigs",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/b18868f0-2fd3-45cd-9ee8-b165e47d29c9/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/a3728288-e782-47fe-ba78-e2831d01d0cb/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "PBRPX",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": 2218,
+  "textura_px": 4096,
+  "textura_maxima_px": 8192,
+  "link_8k": "https://www.blenderkit.com/api/v1/downloads/e7868c54-8166-4b04-b25c-12db4fc42800/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "arquivo_mb": 3.4,
+  "mapas_de_textura": [
+   "albedo",
+   "displacement",
+   "roughness"
+  ],
+  "tamanho_real_cm": [
+   15.2,
+   37.4,
+   1.9
+  ],
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "GRAVETO em forquilha",
+  "obs": "tamanho real 15,2 x 37,4 x 1,9 cm; 8K em link próprio",
+  "miniatura": "miniaturas/madeira_bk_b18868f0.jpg"
+ },
+ {
+  "tipo": "vulcao",
+  "id": "bk_1aa3e084",
+  "nome": "Molten Magma",
+  "link_pagina": "https://www.blenderkit.com/asset-gallery-detail/1aa3e084-fbf9-4982-a9ac-88825f01e25d/",
+  "link_download": "https://www.blenderkit.com/api/v1/downloads/08c99b4a-218e-441a-bd02-d138d233ac4b/?scene_uuid=00000000-0000-4000-8000-000000000000",
+  "como_baixar": "o link devolve um JSON; o campo filePath traz o endereço do .blend (testado sem login)",
+  "autor": "Texture Wizard",
+  "licenca": "CC0",
+  "licenca_lida_em": "página do item (Creative commons zero license) e campo license da API",
+  "poligonos": null,
+  "textura_px": null,
+  "textura_maxima_px": null,
+  "link_8k": null,
+  "arquivo_mb": 0.1,
+  "mapas_de_textura": [],
+  "tamanho_real_cm": null,
+  "medido_no_arquivo": true,
+  "login": "não",
+  "para_que_serve": "LAVA procedural: crosta preta com rachaduras acesas; material pronto do Blender",
+  "obs": "procedural, sem imagem",
+  "miniatura": "miniaturas/vulcao_bk_1aa3e084.jpg"
  }
 ]
