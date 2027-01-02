@@ -105,7 +105,7 @@ class Onda:
         x = 1 - s / o.R; return np.where(x > 0, o.tu + o.td * np.sqrt(np.clip(x, 0, 1)), -1e3).astype(np.float32)
     def velocidade(o, s):
         """velocidade da agua subindo a praia (m/s)"""
-        e = .02; q = o.rotulo(s, o.tp); return np.where(o.tp < .03, 0, (o.onde(q, o.tp + e) - o.onde(q, o.tp - e)) / (2 * e)).astype(np.float32)
+        e = .02; q = o.rotulo(s, o.tp); return np.where(o.tp < .03, 0, np.clip((o.onde(q, o.tp + e) - o.onde(q, o.tp - e)) / (2 * e), -2.6 * sobe(.3, 1.2, o.tp), 3.4)).astype(np.float32)
     def lamina(o, s):
         """espessura da agua (m); negativa na frente da ponta"""
         d = o.frente - s; x = np.maximum(o.tp, 0); tau = np.maximum(o.tp - o.tu, 0); a = .0085 + .084 * np.exp(-x / .72); a = a * np.where(tau > 0, np.exp(-tau / 1.9) * .88 + .12, 1); lam = .26 + .12 * x; p = .5 + .5 * sobe(-.5, 1.2, tau)

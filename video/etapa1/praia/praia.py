@@ -313,7 +313,7 @@ class Praia:
             for _ in range(int((l1 - l0) * 75 * dens)):                                   # cacos: caem para o lado do mar
                 n = mi[g.integers(len(mi))]; l = l0 + (l1 - l0) * g.random(); e = .28 + .75 * g.random() ** 2; poe(n, mare(l) + .03 - g.exponential(.10), l, e, .001, (g.normal(0, .35) + math.pi * (g.random() < .5), g.normal(0, .35))); nm += 1
         for n in ('seixo', 'rock_09_0', 'moon_rock_01_0'):                                 # pedrinha escura, mais embaixo e espalhada
-            me = P.peca[n].data; me.materials.clear(); me.materials.append(P.mat_pedra(n, .050 if n != 'moon_rock_01_0' else .09, .25)); t = float(max(P.peca[n].dimensions))
+            me = P.peca[n].data; a = P.mat_pedra(n, .050 if n != 'moon_rock_01_0' else .09, .25); me.materials.clear(); me.materials.append(a); t = float(max(P.peca[n].dimensions))
             for _ in range(330):
                 l = -11 + 30 * g.random() ** 1.3; s = mare(l) - g.exponential(.30) + .06 if g.random() < .62 else 1.6 + 6.5 * g.random(); d = .004 + .022 * g.random() ** 2.4; x, y = (float(a) for a in COSTA.lugar(s, l))
                 if livre(x, y, d): P.coisa(n, me, x, y, float(altura(x, y)), d / t, g.random() * 6.28, (g.normal(0, .5), g.normal(0, .5)), d * .22)
