@@ -1,2 +1,5 @@
 # nome script argumentos
 lava chao/prova_lava.py
+g chao/buraco_teste.sh 19.2 .75 g
+h chao/buraco_teste.sh 19.2 .75 h "" "puxa.CEDE=()"
+i chao/buraco_teste.sh 19.2 .75 i "" "puxa.PUXA[0]['z']=-.0024;puxa.PUXA[1]['z']=-.0032;puxa.PUXA[2]['z']=-.0026;puxa.ALISA[0]['z']=-.0008;puxa.ALISA[1]['z']=-.0006"

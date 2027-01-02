@@ -17,12 +17,12 @@ import chao, trouxa
 MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
-PUXA = [dict(de=(-.0800, .0070), ate=(-.0225, .0022), z=-.0030, curva=.06), dict(de=(.0760, -.0060), ate=(.0220, -.0018), z=-.0042, curva=.10), dict(de=(-.0600, -.0340), ate=(-.0175, -.0100), z=-.0036, curva=-.08)]
-ALISA = [dict(de=(.0720, .0200), ate=(-.0040, .0015), z=-.0014, curva=.14), dict(de=(-.0700, .0330), ate=(.0110, -.0060), z=-.0012, curva=-.10)]
+PUXA = [dict(de=(-.0800, .0070), ate=(-.0110, .0016), z=-.0030, curva=.05), dict(de=(.0760, -.0060), ate=(.0115, -.0008), z=-.0040, curva=.09), dict(de=(-.0600, -.0340), ate=(-.0070, -.0060), z=-.0034, curva=-.07)]
+ALISA = [dict(de=(.0720, .0210), ate=(-.0200, .0050), z=-.0014, curva=.10), dict(de=(-.0700, .0330), ate=(.0250, -.0110), z=-.0012, curva=-.08)]
 APERTO = dict(quem='D1', onde=(-.006, -.008), fundo=.0045)
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
 # a beira da areia recém-empurrada cede sozinha depois que a pinça já saiu: (qual puxada, atraso depois do fim dela, lado, quanto entra, quanto dura). Toques que ninguém vê
-CEDE = ((0, -.04, .0060, .0070, .24), (0, .12, -.0055, .0070, .26), (0, .30, .0010, .0060, .26), (1, -.04, -.0050, .0070, .24), (1, .14, .0050, .0065, .26), (2, -.04, .0050, .0065, .24), (2, .14, -.0045, .0060, .26))
+CEDE = ((0, .02, .0055, .0060, .24), (0, .14, -.0055, .0060, .26), (0, .28, .0005, .0055, .26), (1, .02, -.0050, .0060, .24), (1, .14, .0050, .0055, .26))
 
 
 def _mole(u): u = np.clip(u, 0, 1); return u * u * (3 - 2 * u)
@@ -36,7 +36,7 @@ def puxadas():
 def gesto(quem, t):
     for q, t0, t1, c, modo in puxadas():
         if q != quem or not t0 <= t <= t1: continue
-        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006; corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else 0)
+        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006; corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else .0016 * _mole((s - .55) / .45))
 
         def lugar(u): return a + (b - a) * u + lado * 4 * u * (1 - u)
 
@@ -115,5 +115,5 @@ def capsulas(t):
     if t >= MARCOS['trouxa_encosta'] - .5: C, raio = trouxa.bolas(); M = provisao(t); w = C @ M[:3, :3].T + M[:3, 3]; K[N:N + BOLAS] = np.concatenate([w, w, raio[:, None], raio[:, None]], 1)
     for k, (n, atraso, lado, entra, dura) in enumerate(CEDE):        # encosta por trás da crista, empurra de leve para o buraco e some
         _, _, t1, c, _ = puxadas()[n]; h = t1 + atraso
-        if h <= t <= h + dura: u = (t - h) / dura; b = np.array(c['ate']); r = np.hypot(*b); e = b / r; l = np.array([-e[1], e[0]]); q = e * (r + .0035 - entra * _mole(u)) + l * lado; z = -.0030 + .0035 * np.sin(np.pi * u) ** .5; c_r = .0002 + .0019 * _mole(u / .35) * _mole((1 - u) / .15); K[N + BOLAS + k] = [*(q - l * .0035), z, *(q + l * .0035), z, c_r, c_r]
+        if h <= t <= h + dura: u = (t - h) / dura; b = np.array(c['ate']); r = np.hypot(*b); e = b / r; l = np.array([-e[1], e[0]]); q = e * (r + .0035 - entra * _mole(u)) + l * lado; z = -.0012; c_r = .0002 + .0015 * _mole(u / .35) * _mole((1 - u) / .15); K[N + BOLAS + k] = [*(q - l * .0035), z, *(q + l * .0035), z, c_r, c_r]
     return K

@@ -66,9 +66,9 @@ def tinta_areia():
     graudo = n.vezes(n.conta('GREATER_THAN', s2.outputs[1], .93), n.conta('LESS_THAN', d2, .40))
     cor = n.mistura(graudo, c1, c2)
     cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, FRESTA - .22, FRESTA + .22, False)] * 3), 'MULTIPLY')
-    cor = n.mistura(1., cor, (1., 1.025, 1.07), 'MULTIPLY')                  # o mesmo tom dos grãos de verdade (prova_cor.py)
+    cor = n.mistura(1., cor, (1., 1.01, .942), 'MULTIPLY')                  # o mesmo tom dos grãos de verdade (prova_cor.py)
     # entre os grãos de verdade a malha é só o pó fino e escuro que enche os vãos
-    perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .75, .78), 'MULTIPLY'))
+    perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .74, .72), 'MULTIPLY'))
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     nrm = n.relevo(n.mistura(perto, n.vezes(grao, .00030), n.vezes(n.conta('SUBTRACT', 1., d0), .00010)), 1., .9)
@@ -148,7 +148,7 @@ class Olho:
         return viu, mpp
 
 
-VAO = -.00006                    # quanto a areia fina fica abaixo do mapa dos grãos simulados; negativo enterra mais
+VAO = -.00010                    # quanto a areia fina fica abaixo do mapa dos grãos simulados; negativo enterra mais
 GRAO_PX = (.8, 2.3)              # o grão de verdade entra aos poucos entre estes tamanhos na tela, em pixels
 
 
