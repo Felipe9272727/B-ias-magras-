@@ -1,3 +1,2 @@
 # nome script argumentos
-foto luz/roda.sh foto 1 bicho=scan areia=clara grao=.0022 fundo=0 cameras=luz/cameras_foto.py mov= quadros=0 res=1280x853 amostras=48 formato=jpg guarda=1
-fluidez luz/fluidez.sh 2 1 graos=0 res=960x540 amostras=12 formato=png
+mov luz/traz_mov.sh
