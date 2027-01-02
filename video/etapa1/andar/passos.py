@@ -13,9 +13,12 @@ O que o .npz leva além do contrato: 'corpo' (x, y, z, rola, arfa, gira), 'carga
 x, y, z do chão), 'info' (texto json: erros, eventos com hora, objetos) e 'convencao'.
 """
 import json
+import os
 import numpy as np
 
 DT = 1 / 240.
+_f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'faixa_patas.json')
+FAIXA = json.load(open(_f))['faixa'] if os.path.exists(_f) else None      # graus por junta (corpo/faixa_andar.json)
 PATAS = ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4')
 PARTES = ('coxa', 'mero', 'carpo', 'propodo', 'dactilo')
 LADO = {'E': 1., 'D': -1.}
@@ -168,6 +171,7 @@ class Cadeia:
             for e, l in zip(p.get('eixos') or [], p.get('limites') or []):
                 s.dof.append((n, unit(e), np.asarray(p['pivo'], float), np.radians(min(l)), np.radians(max(l))))
         s.lo, s.hi = np.array([d[3] for d in s.dof]), np.array([d[4] for d in s.dof])
+        s.bom = None                                                         # faixa preferida de cada junta (baixo, alto): sai dela só o que o contato pedir
 
     def fk(s, th):
         N = len(th)
@@ -209,6 +213,11 @@ class Cadeia:
                 g[:, :k] = g[:, :k] + np.einsum('ndi,ni->nd', K, X - Q[:, k]) / folga ** 2
             sobra, falta = np.maximum(0, th - (s.hi - mg)), np.maximum(0, s.lo + mg - th)
             A[:, I, I] += kr + kl * ((sobra + falta) > 0) + 1e-3
+            if s.bom is not None:
+                mais, menos = np.maximum(0, th - s.bom[1]), np.maximum(0, s.bom[0] - th)
+                kb = 1 / np.radians(1.2) ** 2
+                A[:, I, I] += kb * ((mais + menos) > 0)
+                g = g + kb * (menos - mais)
             d = np.linalg.solve(A, (g + kl * (falta - sobra))[..., None])[..., 0]
             d = d * np.minimum(1, .45 / np.maximum(np.abs(d).max(1), 1e-9))[:, None]
             th = np.clip(th + d, s.lo, s.hi)
@@ -264,7 +273,9 @@ class Andar:
         for p in ('E2', 'D2'):
             s.pisa[p] = s.pisa[p] + np.array([0., plano.get('recua2', 0.)])        # a pata 2 pisa um pouco mais atrás, longe da 1
         s.trajeto()
-        s.solo = Solo(s.h, s.base.min(0) - .17, s.base.max(0) + .17)
+        s.solo = s.nivel = Solo(s.h, s.base.min(0) - .17, s.base.max(0) + .17)
+        if plano.get('nivel'):                                             # o chão sem a cova e sem o monte: a altura a que a areia volta
+            s.nivel = Solo(lambda x, y, t=0.: np.asarray(plano['nivel'](x, y), float), s.base.min(0) - .17, s.base.max(0) + .17)
         s.ap = {p: [[-1e3, 1e3, None]] for p in PATAS}                     # apoios: [encosta, levanta, ponto]
         s.voo = {p: [] for p in PATAS}                                     # voos: [levanta, encosta, altura, curva para o lado]; o voo q liga o apoio q ao q + 1
         s.rg, s.duras = acaso(s.sem, 11), []
@@ -543,6 +554,8 @@ class Andar:
             v = v * PERTO[int(p[1])] / r
         if p[1] == '3':                                                     # a pata 3 não entra por baixo do casco: pelo menos 54 mm para fora
             v = v + lado * max(0, .058 - v @ lado)
+        if p[1] == '4':                                                     # nem a 4: empurrada até passar do meio do casco, a coxa saía da faixa de giro conferida
+            v = v + lado * max(0, .016 - v @ lado)
         return c + v
 
     def firme(s, F, viz, t):
@@ -665,6 +678,11 @@ class Andar:
                 X[m] = captura.voo(s, t[m], s.voo[p][q], np.r_[ap[q][2], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]])
             elif m.any():
                 X[m] = s.arco((t[m] - a) / (b - a), np.r_[ap[q][2] + cede[q], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]], arco, curva=curva, dura=b - a)
+            if m.any() and not film:                                       # no ar a pata dobra pelo joelho: quanto mais alta a ponta, mais perto do casco ela passa. Esticada só rente ao chão
+                h = X[m, 2] - np.interp(t[m], [a, b], [alt[q] - fundo[q], alt[q + 1]])
+                C = s.base[k[m]] + s.desvio[k[m], None] * s.dir[k[m]]
+                v = X[m, :2] - C; r = np.linalg.norm(v, axis=1)
+                X[m, :2] = C + v * np.minimum(1, s.longe[p] * (1 - s.pl.get('dobra_no_ar', 0.) * suave(h / .010)) / np.maximum(r, 1e-6))[:, None]
         for ge in s.gp[i]:                                                 # gesto de pata: movimentos em fila, cada um com hora
             q = next(q for q in range(len(ap) - 1, -1, -1) if ap[q][0] <= ge[0][0])
             P0 = np.r_[ap[q][2], alt[q] - fundo[q]]
@@ -762,6 +780,8 @@ def patas_ang(A, k):
         nomes, sg = [f'pata_{p}_{q}' for q in PARTES], LADO[p[0]]
         ponta = np.array(e.p[nomes[-1]]['ponta'], float)
         cad = Cadeia(e, nomes, ponta)
+        if FAIXA:                                                            # o CORPO conferiu a malha em foto dentro desta faixa de giro: a pata escolhe a dobra que fica nela (com folga)
+            cad.bom = np.radians(np.array([l for n in nomes for l in FAIXA[n]], float)).T
         X, firme_ = A.ponta(i, todos)
         vel = np.gradient(gauss(np.einsum('nji,nj->ni', A.Rc, X - A.pos), .012), DT, axis=0)[k]     # velocidade da ponta vista do corpo
         pts[:, i], ap[:, i] = X[k], firme_[k]
@@ -785,6 +805,7 @@ def patas_ang(A, k):
         Rf, Tf, _, Q = cad.fk(th)
         A.osso[p] = np.stack([Q[:, cad.corte[nomes[1]]], Q[:, cad.corte[nomes[2]]], Q[:, cad.corte[nomes[4]]], Rf @ ponta + Tf], 1)     # anca, joelho, tornozelo, ponta
         fora = [np.linalg.norm(Q[:, cad.corte[q]] - x, axis=1).max() for q, x, _ in meio]
+        A.erro_apoio = getattr(A, 'erro_apoio', {}) | {p: np.where(ap[:, i], 1000 * er, 0)}
         erro[p] = dict(inf, pior_mm=float(1000 * er.max()), estica=float((np.linalg.norm(alvo - J['mero'], axis=1) / sum(L)).max()), joelho_fora_mm=[round(float(1000 * f), 1) for f in fora],
                        no_limite=float(((th > cad.hi - .01) | (th < cad.lo + .01)).any(1).mean()))
     return ang, erro, pts, ap
@@ -805,6 +826,7 @@ class Pinca:
     def __init__(s, A, lado, pose):
         s.A, s.lado, s.sg = A, lado, LADO[lado]
         s.pos, s.rumo, s.topo, s.abre = (Trilha(pose[q]) for q in ('pos', 'rumo', 'topo', 'abre'))
+        s.cava, s.acerto = Trilha(0.), np.zeros(len(A.t))                      # cava = 1: a mão está dentro da areia, a arrastar; acerto = altura que o conferidor da malha mandou somar
         s.guias, s.pa = [], Trilha(0.)                                         # pa = 1: quem obedece é a beira de baixo da mão, não a ponta
 
     def pose(s, t0, dur, pose, jeito='suave'):
@@ -835,24 +857,27 @@ class Pinca:
         W = np.c_[C[:, :2] + X[:, :2], X[:, 2]]
         W[:, 2] += A.plano[:, 0] + (A.plano[:, 1:] * P[:, :2]).sum(1) + .6 * (C[:, 2] - gauss(A.pos[:, 2], .12))     # acompanha o plano em que o bicho pisa, não cada covinha
         D, T, pa = vira(D), vira(T), s.pa(t)
+        foi = suave((t - A.pl.get('levou', {}).get(s.lado, 1e9)) / .2)
         sobe = np.zeros(len(t))                                               # a mão passa por cima do que houver embaixo dela, da ponta ao punho
         vao, larg = A.vao(t), np.cross(D, T)                                   # vao = folga pedida entre a mão e o chão: grande andando, pequena trabalhando
         for u, w in ((0, .005), (.015, .008), (.030, .012), (.045, .016), (.060, .016)):
             for e in (-.007, 0., .007):
                 p = W - u * D - w * T + e * larg
-                sobe = np.maximum(sobe, A.solo(p) + vao - p[:, 2])
+                sobe = np.maximum(sobe, A.solo(p) * (1 - foi) + A.nivel(p) * foi + vao - p[:, 2])
         r = int(.14 / DT)
         sobe = np.max(np.stack([sobe[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)
         W[:, 2] += gauss(sobe, .07)
         o = A.obj.get('provisao')
         if o is not None and o.pinca == s.lado:                               # e a trouxa também não raspa, enquanto é carregada
-            q = np.einsum('nij,kj->nki', o.rumo(t, D), o.bolas) + W[:, None]
-            f = np.maximum(0, (A.solo(q) - q[..., 2]).max(1) + o.grosso + .0045) * (1 - suave((t - o.vira[0] + .1) / .3))
+            bal = o.balanca(W)                                               # com o balanço da freada, que baixa a ponta dela
+            q = np.einsum('nij,kj->nki', giro((0, 1, 0), -bal[:, 0]) @ giro((1, 0, 0), bal[:, 1]) @ o.rumo(t, D), o.bolas) + W[:, None]
+            f = np.maximum(0, (A.solo(q) - q[..., 2]).max(1) + o.grosso + .0060) * (1 - suave((t - o.vira[0] + .1) / .3))
             f = np.max(np.stack([f[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)
             W[:, 2] += gauss(f, .07)
         for peso, X, U, V in s.guias:
             w = peso[:, None]
             W, D, T = W + (X - W) * w, unit(D + (U - D) * w), unit(T + (V - T) * w)
+        W = W + np.c_[0 * t, 0 * t, s.acerto]
         s.rijo = np.max([g[0] for g in s.guias] + [np.zeros(len(t))], 0)           # 1 = preso a um caminho; 0 = mão solta, que cede ao chão e ao teto
         return W, D, T, pa
 
@@ -927,6 +952,7 @@ def braco(A, lado, k, F, solo):
     alvo, qu, qw = (np.einsum('nji,nj->ni', Rc, v) for v in (W[k] - pos, U[k], T[k]))
     qw = unit(qw - (qw * qu).sum(1)[:, None] * qu)
     vao = A.vao(A.t[k])
+    cava, fundo = np.maximum(A.pin[lado].cava(A.t[k]), suave((A.t[k] - A.pl.get('levou', {}).get(lado, 1e9)) / .2)), A.nivel
     pa, rijo, teto = pa[k], A.pin[lado].rijo[k], A.pl.get('teto', {}).get(lado, TETO)
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
     pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085 if lado == 'E' else .0074), (1, .0062), (2, .0042))]
@@ -975,7 +1001,7 @@ def braco(A, lado, k, F, solo):
         cima = np.broadcast_to(Rc[n][2], P.shape)
         cara = (P @ frente.T)[:, 1] < -.022
         lin.append(-cima), dist.append(np.where(cara & (nd > corte1), M[:, 2] - teto - pos[n][2] + ALTO, -1))
-        lin.append(cima), dist.append((solo(M) + vao[n] * .8 - (.0069 + vao[n] * .8) * pa[n] - M[:, 2]) * (1 - .6 * pa[n]))
+        lin.append(cima), dist.append(((solo(M) if cava[n] < .01 else solo(M) * (1 - cava[n]) + fundo(M) * cava[n]) + vao[n] * .8 - (.0069 + vao[n] * .8) * pa[n] - M[:, 2]) * (1 - .6 * pa[n]))
         N_, d_ = np.vstack(lin), np.minimum(np.concatenate(dist), .006)
         m = d_ > 0
         custo += (d_[m] ** 2).sum() / .0009 ** 2
@@ -1212,6 +1238,9 @@ GESTOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_')}
 
 # ------------------------------------------------------------------ junta tudo
 def anda(plano, esq, altura, afunda=None):
+    if any(g['o'] == 'cobre' for g in plano.get('gestos', [])) and 'nivel' not in plano:
+        import chao, gesto
+        plano = dict(plano, nivel=chao.sem_cova, levou={l: max(a + (gesto.VAI + gesto.ARRASTA) * (b - a) for q, a, b, _, m in gesto.puxadas() if m == 'puxa' and q[-1] == l) for l in 'ED'})     # a hora em que cada mão acabou de levar o monte do lado dela: dali em diante ele não está mais no caminho
     A = Andar(plano, esq, altura, afunda)
     A.refaz, A.rosto, carga = A.atitude, Rosto(A), plano.get('carga')       # carga = lado da pinça que traz a trouxa
     A.pin = {l: Pinca(A, l, dict(CARREGA if carga == l else CESTO, **plano.get('pinca', {}).get(l, {}))) for l in 'ED'}
@@ -1237,6 +1266,12 @@ def anda(plano, esq, altura, afunda=None):
     C[:, :3, :3], C[:, :3, 3], C[:, 3, 3] = A.Rc[k], A.pos[k], 1
     ang, erro, pts, ap = patas_ang(A, k)
     a2, erro_p = pincas_ang(A, k)
+    if A.pl.get('nivel'):
+        import fundo_mao
+        for _ in range(3):                                                  # mede na malha o ponto mais baixo da mão no arrasto e acerta a altura do punho, sem tocar no percurso
+            if not fundo_mao.acerta(A, k, C, esq, {**ang, **a2}):
+                break
+            a2, erro_p = pincas_ang(A, k)
     ang.update(a2)
     ang.update(A.rosto.ang(k))
     M, nomes = esq.mundo(C, ang), list(esq.nomes)
@@ -1257,6 +1292,7 @@ def anda(plano, esq, altura, afunda=None):
     info = dict(pata=erro, pinca=erro_p, janelas=jan, eventos=sorted(A.ev, key=lambda e: e['t']), plano=plano.get('nome', ''), chao=plano.get('chao', ''),
                 objetos={o: dict(pinca=d.pinca, bolas=np.round(d.bolas, 5).tolist(), grosso=d.grosso, solta=d.abre) for o, d in A.obj.items()})
     rosto = {'recolhe': np.stack([np.clip(A.rosto.recolhe[l](A.t[k]), 0, 1) for l in 'ED'], 1).astype(np.float32), 'mira': np.stack([A.rosto.mira[l](A.t[k]) for l in 'ED'], 1).astype(np.float32)}     # por quadro e olho (E, D): 0 em pé a 1 no encaixe; e graus da haste (para a frente, para fora)
+    rosto['contato'] = np.stack([(lambda W, o: W[:, :3, :3] @ (mao(esq, l)[4] - o) + W[:, :3, 3])(M[:, esq.nomes.index(f'pinca_{l}_palma')], np.array(esq.p[f'pinca_{l}_palma']['pivo'], float)) for l in 'ED'], 1).astype(np.float32)     # meio da beira de baixo de cada mão (E, D), no mundo
     return dict(**rosto, serie_pinca=serie.astype(np.float32), qps=qps, pecas=np.array(nomes), mundo=M.astype(np.float32), ponta=np.stack(ponta, 1).astype(np.float32), apoio=ap,
                 carga=(A.c[k] * ap).astype(np.float32), peso=(A.peso[k] * ap).astype(np.float32), corpo=np.c_[A.pos[k], A.rola[k], A.arfa[k], A.gira[k]].astype(np.float32),
                 pisadas=np.array(pis, np.float32), info=np.array(json.dumps(info, default=float)),

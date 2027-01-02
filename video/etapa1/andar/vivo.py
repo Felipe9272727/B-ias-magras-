@@ -33,3 +33,6 @@ if 'provisao' in N:
     for k in range(0, int(6.4 * q)):
         W = M[k, N.index('provisao')]; X = V @ W[:3, :3].T + W[:3, 3]; L.append((1000 * float((X[:, 2] - chao.altura(X[:, 0], X[:, 1], 0., parada=True)).min()), round(k / q, 2)))
     print('trouxa acima do chão, andando: mínimo %.1f em %.2f s, mediana %.1f' % (*min(L), np.median([x[0] for x in L])))
+if 'mira' in z.files:
+    f = z['mira'][..., 0].astype(float); d = np.abs(f[:, 0] - f[:, 1]); K = np.flatnonzero(d > 5); G = np.split(K, np.flatnonzero(np.diff(K) > 1) + 1) if len(K) else []
+    print('olhos: inclinação de %.0f a %.0f graus (pode de -3 a 22); um mais de 5 graus longe do outro em' % (f.min(), f.max()), [(round(g[0] / q, 2), round(len(g) / q, 2)) for g in G], '(hora, duração)', 'REPROVADO' if any(len(g) / q > .4 for g in G) or f.min() < -3.01 or f.max() > 22.01 else 'APROVADO')
