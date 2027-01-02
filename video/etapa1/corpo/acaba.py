@@ -1,0 +1,57 @@
+# acaba.py: acabamento das pecas. lima = achata os tocos de cerda rasgada do escaneamento; assa = textura nova para os pesos leves; costas = linha por onde a carapaca vai abrir
+import numpy as np, bpy
+from scipy.spatial import cKDTree
+from mathutils.bvhtree import BVHTree
+from malha import media_vizinho, relevo
+
+
+def lima(V, F, limiar, longe_de=(), raio=3e-3, rodadas=3):
+    """espinho = ponto muito acima da casca alisada. O espinho e a volta dele viram superficie lisa; beira e pontas ficam como estao. devolve V, quantos pontos mexeu"""
+    from recorte import voltas_da_borda
+    n = len(V); A = media_vizinho(n, F); fixo = np.zeros(n, bool)
+    for l in voltas_da_borda(F): fixo[l] = True
+    for p in longe_de: fixo |= np.linalg.norm(V - p, axis=1) < raio
+    for _ in range(3): fixo = (A @ fixo.astype(float)) > 0
+    V = V.astype(float).copy(); tudo = np.zeros(n, bool)
+    for _ in range(rodadas):
+        r, _ = relevo(V, F, A, 30); m = (np.abs(r) > limiar) & ~fixo
+        if not m.any(): break
+        for _ in range(4): m = (A @ m.astype(float)) > 0
+        m &= ~fixo; X = V.copy()
+        for _ in range(250): X[m] = (A @ X)[m]
+        V = X; tudo |= m
+    return V, int(tudo.sum())
+
+
+def amostra(P, Q, im):
+    """cor da casca de verdade (peca P, malha cheia) no ponto mais perto de cada Q"""
+    V, F, U, M = P; bvh = BVHTree.FromPolygons(V.tolist(), F.tolist()); K = np.zeros((len(Q), 3)); T = np.zeros(len(Q), int)
+    for i, q in enumerate(Q.tolist()): p, _, f, _ = bvh.find_nearest(q); K[i] = p; T[i] = f
+    a, b, c = V[F[T, 0]], V[F[T, 1]], V[F[T, 2]]; v0, v1, v2 = b - a, c - a, K - a; d = lambda x, y: (x * y).sum(1); d00, d01, d11, d20, d21 = d(v0, v0), d(v0, v1), d(v1, v1), d(v2, v0), d(v2, v1); z = np.maximum(d00 * d11 - d01 ** 2, 1e-20); w1 = np.clip((d11 * d20 - d01 * d21) / z, 0, 1); w2 = np.clip((d00 * d21 - d01 * d20) / z, 0, 1 - w1)
+    u = U[T, 0] * (1 - w1 - w2)[:, None] + U[T, 1] * w1[:, None] + U[T, 2] * w2[:, None]; C = np.zeros((len(Q), 3), np.float32)
+    for k, I in enumerate(im): s = M[T] == k; h, w = I.shape[:2]; C[s] = I[np.clip(u[s, 1] * h, 0, h - 1).astype(int), np.clip(u[s, 0] * w, 0, w - 1).astype(int)]
+    return C
+
+
+def assa(objs, cheias, lado, im, nome, diz):
+    """objs = {peca: (objeto da casca leve, origem)}; cheias = {peca: (V, F, U, M)}. Abre uv nova para todas juntas e pinta uma textura so"""
+    for o in bpy.data.objects: o.select_set(False)
+    for o, _ in objs.values(): o.select_set(True)
+    bpy.context.view_layer.objects.active = next(iter(objs.values()))[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=3. / lado, area_weight=0., correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+    T = np.zeros((lado, lado, 3), np.float32); cheio = np.zeros((lado, lado), bool); area = 0.
+    for n, (o, pv) in objs.items():
+        m = o.data; k = len(m.polygons); u = np.empty(k * 6); m.uv_layers.active.data.foreach_get('uv', u); u = u.reshape(k, 3, 2) * lado; f = np.empty(k * 3, int); m.loops.foreach_get('vertex_index', f); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); X = (v.reshape(-1, 3) + pv)[f].reshape(k, 3, 3); den = np.zeros(len(m.vertices)); m.attributes['dentro'].data.foreach_get('value', den); den = den[f].reshape(k, 3)
+        px, pq, pd = [], [], []
+        for t in range(k):
+            a, b, c = u[t]; lo = np.floor(u[t].min(0) - 1.5).astype(int); hi = np.ceil(u[t].max(0) + 1.5).astype(int); g = np.stack(np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1)), -1).reshape(-1, 2); z = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+            if abs(z) < 1e-9: continue
+            q = g + .5 - a; w1 = (q[:, 0] * (c[1] - a[1]) - q[:, 1] * (c[0] - a[0])) / z; w2 = (q[:, 1] * (b[0] - a[0]) - q[:, 0] * (b[1] - a[1])) / z; w0 = 1 - w1 - w2; e = 1.5 * np.sqrt(max(np.ptp(u[t], 0).max(), 1) ** 2) / abs(z); s = (np.minimum(np.minimum(w0, w1), w2) > -max(e, 1e-3)) & (g >= 0).all(1) & (g < lado).all(1)
+            W = np.clip(np.stack([w0, w1, w2], 1)[s], 0, 1); W /= W.sum(1, keepdims=True); px.append(g[s]); pq.append(W @ X[t]); pd.append(W @ den[t])
+        px, pq, pd = np.concatenate(px), np.concatenate(pq), np.concatenate(pd); _, i = np.unique(px[:, 1] * lado + px[:, 0], return_index=True); px, pq, pd = px[i], pq[i], pd[i]; C = amostra(cheias[n], pq, im) * (1 - .55 * pd)[:, None]; T[px[:, 1], px[:, 0]] = C; cheio[px[:, 1], px[:, 0]] = True
+    from scipy.ndimage import distance_transform_edt
+    i = distance_transform_edt(~cheio, return_distances=False, return_indices=True); T = T[i[0], i[1]]; img = bpy.data.images.new(nome, lado, lado, alpha=False); p = np.ones((lado, lado, 4), np.float32); p[..., :3] = T; img.pixels.foreach_set(p.ravel()); img.update(); img.pack(); diz('assada', nome, 'cobertura', round(float(cheio.mean()), 2)); return img
+
+
+def costas(V):
+    """so a marca: valor por ponto do 'corpo', 1 em cima da linha do meio das costas (do quarto da frente ate a beira de tras), caindo a zero em 1,5 mm. V na pose do escaneamento, em metros"""
+    meio = .0004; s = (V[:, 2] > .002) & (V[:, 1] > -.018) & (V[:, 1] < .034); return np.where(s, np.clip(1 - np.abs(V[:, 0] - meio) / 1.5e-3, 0, 1), 0.).astype(np.float32)

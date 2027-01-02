@@ -4,6 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import *
 import junta as jt, recorte as rc, esqueleto as eq, krav
 from malha import cor_por_ponto
+import acaba
 arq, saida = argumentos()[:2]; quais = argumentos()[2] if len(argumentos()) > 2 else 'tudo'
 PESOS = json.load(open(AQUI + '/ajustes.json'))['pesos']; AJ = json.load(open(AQUI + '/ajustes.json'))
 P = eq.le(PH + '/' + arq); z = np.load(PH + '/' + arq); cor2 = z['cor2'].astype(np.float32) / 255
@@ -58,6 +59,11 @@ def magra(n, alvo):
 def parentes(n): return [f for f in pc if pc[f].get('pai') == n]
 
 
+for n in pc:   # tocos de cerda rasgada viram casca lisa (a pele poe cerda de verdade)
+    lim = AJ['lima_mm'].get(n.split('_')[0]) if n in P else None
+    if lim:
+        pt = [np.array(pc[n]['ponta'])] if 'ponta' in pc[n] else []; P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], lim / 1000, pt)
+        if k: diz('lima', n, k, 'pontos')
 BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
 for n in pc:
     if pc[n].get('pai') and not n.endswith('_base') and n != 'abdome': BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))
@@ -89,6 +95,7 @@ def dentro(X, folga=1e-4):
     return r
 
 
+MATP = {k: [bpy.data.materials.new('krav_foto_' + k)] for k in PESOS if k != 'perto'}
 conta = {}
 for peso, alvo in PESOS.items():
     ar = {n: np.linalg.norm(np.cross(P[n]['V'][P[n]['F'][:, 1]] - P[n]['V'][P[n]['F'][:, 0]], P[n]['V'][P[n]['F'][:, 2]] - P[n]['V'][P[n]['F'][:, 0]]), axis=1).sum() / 2 for n in P}; tot = sum(len(P[n]['F']) for n in P); passo = {'perto': 7e-4, 'medio': 1.6e-3, 'multidao': 3.2e-3}[peso]; conta[peso] = {}
@@ -110,7 +117,7 @@ for peso, alvo in PESOS.items():
             else: X = np.zeros((0, 3)); G = l[jt.tampa(V[l])][:, ::-1]; I = l; novo = l[:0]
             quem = np.r_[np.arange(nV), novo] if len(novo) else np.arange(nV); pr = quem[G[:, 0]] if len(novo) else G[:, 0]; Vs.append(X); Fs.append(G); u = U[fv[pr], cv[pr]]; Us.append(np.repeat(u[:, None], 3, 1)); Ms.append(M[fv[pr]]); D.append(np.ones(len(X))); nV += len(X); viva.append(np.stack([l, np.roll(l, -1)], 1))
             V = np.concatenate(Vs); fv = np.r_[fv, np.full(len(X), -1)]; cv = np.r_[cv, np.zeros(len(X), int)]; N = np.r_[N, np.zeros((len(X), 3))]
-        F2, U2, M2 = np.concatenate(Fs), np.concatenate(Us), np.concatenate(Ms); me = objeto(n, peso, V, F2, U2, M2, MAT, {'dentro': ('FLOAT', 'POINT', np.concatenate(D).astype(np.float32))}, np.concatenate(viva) if viva else ()); conta[peso][n] = len(F2)
+        F2, U2, M2 = np.concatenate(Fs), np.concatenate(Us), np.concatenate(Ms); M2 = M2 if peso == 'perto' else M2 * 0; me = objeto(n, peso, V, F2, U2, M2, MAT if peso == 'perto' else MATP[peso], {'dentro': ('FLOAT', 'POINT', np.concatenate(D).astype(np.float32)), **({'linha_das_costas': ('FLOAT', 'POINT', acaba.costas(V))} if n == 'corpo' else {})}, np.concatenate(viva) if viva else ()); conta[peso][n] = len(F2)
         # pele da junta, presa na filha
         if not pc[n].get('pai'): continue
         ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
@@ -124,6 +131,13 @@ for peso, alvo in PESOS.items():
         cb = c0[l] if l is not None else np.tile(CHAO * 2, (len(L), 1)); nb = len(cb); K = np.zeros((len(X), 3)); K[:nb] = cb; seg = UV[:, 0] / max(UV[:, 0].max(), 1e-9); K[nb:] = cb[np.minimum((seg[nb:] * nb).astype(int), nb - 1)]; q = np.clip(S / .0009, 0, 1)[:, None]; rg = np.random.default_rng(len(X)); K = K * .75 * (1 - q) + CHAO * q; K = np.where(K <= .04045, K / 12.92, ((np.maximum(K, .04045) + .055) / 1.055) ** 2.4)   # a cor do ponto e lida em luz linear
         u = UV[G] / 1000 * 1000; per = UV[:, 0].max(); larga = np.ptp(u[..., 0], axis=1) > per / 2; u[larga, :, 0] = np.where(u[larga, :, 0] < per / 2, u[larga, :, 0] + per, u[larga, :, 0])
         objeto('dobra_' + n, peso, X, G, u, np.zeros(len(G), int), [DOB], {'dobra_cor': ('FLOAT_COLOR', 'POINT', np.c_[K, np.ones(len(K))].astype(np.float32))}); conta[peso]['dobra_' + n] = len(G)
+    if peso != 'perto':   # textura propria: a foto original nao aguenta a malha rala
+        ob = {}
+        for n in conta[peso]:
+            if not n.startswith('dobra_'): o = bpy.data.objects.new('a', bpy.data.meshes[n + '@' + peso]); bpy.context.scene.collection.objects.link(o); ob[n] = (o, np.array(pc[n]['pivo']))
+        img = acaba.assa(ob, {n: tuple(P[n][k] for k in 'VFUM') for n in ob}, {'medio': 2048, 'multidao': 1024}[peso], im_np, 'krav_cor_' + peso, diz)
+        for o, _ in ob.values(): bpy.data.objects.remove(o)
+        t = MATP[peso][0]; t.use_nodes = True; bs = t.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = .55; ti = t.node_tree.nodes.new('ShaderNodeTexImage'); ti.image = img; t.node_tree.links.new(ti.outputs['Color'], bs.inputs['Base Color'])
     diz('PESO', peso, 'triangulos', sum(conta[peso].values()), 'casca', sum(v for k, v in conta[peso].items() if not k.startswith('dobra')), 'dobras', sum(v for k, v in conta[peso].items() if k.startswith('dobra')))
 
 # objetos: um por peca, com a origem na junta

@@ -13,6 +13,11 @@ def poe(ang, corpo=None):
     M = krav.mundo(esq, ang, corpo); krav.posa(obj, M, esq); bpy.context.view_layer.update(); return M
 
 
+def mathutils_quat(d):
+    import mathutils
+    return mathutils.Vector(d).to_track_quat('-Z', 'Y')
+
+
 def escreve(im, t, cor=(255, 255, 255)):
     ImageDraw.Draw(im).text((6, 4), t, fill=cor, font=fonte(17), stroke_width=2, stroke_fill=(0, 0, 0)); return im
 
@@ -98,4 +103,45 @@ if oque == 'alcance':
         t = pes[q[1]]; sg = 1. if q[0] == 'E' else -1.; r = []
         for x in (.045, .055, .06, .07, .08, .09, .1, .11, .12): r.append('%d:%.1f' % (x * 1000, pose.pata(esq, M, q, [sg * x, t[1], 0], t[2], n=8)[1]['erro_mm']))
         print('ALCANCE', q, 'lado_mm:erro_mm', ' '.join(r))
+if oque == 'modulo':   # krav.py de ponta a ponta: angulos -> npz -> chaves -> foto borrada; tres pesos lado a lado; dois bichos na cena
+    import pose, mathutils
+    d = esq['poses']['descanso']; al = json.load(open(AQUI + '/ajustes.json'))['alvos']['descanso']; Q, C, t0 = [], [], time.time(); pior = 0; ult = {q: None for q in krav.PATAS}
+    for f in range(24):
+        M = pose.corpo(dict(al['corpo'], x=-.004 * f)); a = dict(d)
+        for k, q in enumerate(krav.PATAS):
+            sg = 1. if q[0] == 'E' else -1.; x = al['patas'][q[1]]; fase = (f / 12 + (k % 2) * .5) % 1; r, e = krav.ik_pata(esq, q, M, [sg * x[0] - .004 * f + .012 * np.cos(2 * np.pi * fase), x[1], max(0, .01 * np.sin(2 * np.pi * fase))], inicio=ult[q], em_pe=x[2]); ult[q] = r; a.update(r); pior = max(pior, e)
+        Q.append(a); C.append(M)
+    krav.grava_npz(PH + '/teste.npz', esq, Q, np.array(C)); print('MODULO ik s/pata', round((time.time() - t0) / 192, 4), 'pior erro mm', round(pior * 1000, 3)); qps, n = krav.anima(obj, PH + '/teste.npz'); z = np.load(PH + '/teste.npz'); pior = 0
+    c.render.fps = 30
+    for f in (1, 7, 20):
+        c.frame_set(f)
+        for o_i, nome in enumerate(z['pecas']):
+            if str(nome) in obj: pior = max(pior, float(np.abs(np.array(obj[str(nome)].matrix_world) - z['mundo'][f - 1, o_i]).max()))
+    print('MODULO pecas', len(z['pecas']), 'quadros', n, 'diferenca objeto x npz', pior); chao(); c.render.use_motion_blur = True; c.render.motion_blur_shutter = .5; c.frame_set(9); camera_foto((-.03, -.005, .022), -25, 9, .62, 85, (1000, 700)); ims = [escreve(Image.open(fotografa('x', 48)).convert('RGB'), 'andando, com borrao')]; c.render.use_motion_blur = False
+    for o in obj.values(): o.animation_data_clear(); o.hide_render = True
+    for p_ in ('perto', 'medio', 'multidao'):
+        ob = krav.carrega(arq, p_); krav.posa(ob, krav.mundo(esq, d, pose.corpo(al['corpo'])), esq); tr = sum(len(o.data.polygons) for o in ob.values())
+        for az in (-32, 150): camera_foto((0, -.005, .022), az, 12, .62, 85, (1000, 700)); ims.append(escreve(Image.open(fotografa('x', 32)).convert('RGB'), '%s, %d triangulos' % (p_, tr)))
+        for o in ob.values(): o.hide_render = True
+    folha(ims, 2, 'modulo', 2000, 88)
+if oque == 'explode':
+    import pose, colorsys
+    M0 = np.eye(4); pcn = [n for n in pc if not n.startswith('dobra')]; W = {}
+    for n in pcn:
+        t = np.zeros(3); k = n
+        while pc[k].get('pai'): v = np.array(pc[k]['pivo']) - np.array(pc[pc[k]['pai']]['pivo']); t += jt.uni(v) * (.016 if 'pata' in k or 'pinca' in k else .02); k = pc[k]['pai']
+        W[n] = krav.leva(t=t)
+    krav.posa(obj, {**W, **{'dobra_' + n: W[n] for n in pcn}}, esq); ims = []
+    for cor in (0, 1):
+        for i_, n in enumerate(pcn):
+            for o in (obj.get(n), obj.get('dobra_' + n)):
+                if o and cor:
+                    m = material('e' + o.name, cor=(*colorsys.hsv_to_rgb(i_ * .618 % 1, .65, .8 if o.name == n else .25), 1)); o.data.materials.clear(); o.data.materials.append(m); o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), int))
+        for o_, ci in (((0, 0, 1), (0, 1, 0)), ((0, 0, -1), (0, 1, 0)), ((0, -1, .3), (0, 0, 1))): camera_orto((0, .025, -.01), o_, ci, .33, (1000, 1000), 1.); ims.append(Image.open(fotografa('x', 20)).convert('RGB'))
+    folha(ims, 3, 'explode', 2000, 88)
+if oque == 'sol':   # luz rasante dando meia volta na carapaca: sombra que nao anda esta presa na foto
+    import pose
+    poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; c.world.node_tree.nodes['Background'].inputs[1].default_value = .12; sol = bpy.data.objects['sol']; sol.data.energy = 4; sol.data.angle = .02
+    for g in range(0, 181, 36): a = np.radians(g); sol.rotation_quaternion = mathutils_quat((-np.cos(a), -np.sin(a) * .9, -.45)); camera_foto((0, .0, .035), 0, 62, .5, 120, (900, 760)); ims.append(escreve(Image.open(fotografa('x', 32)).convert('RGB'), 'sol a %d graus' % g))
+    folha(ims, 3, 'sol', 2000, 88)
 diz('fim')
