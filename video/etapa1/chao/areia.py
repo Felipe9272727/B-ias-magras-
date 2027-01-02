@@ -163,7 +163,7 @@ def graos_da_foto(olho, t=0., px=GRAO_PX, ladrilho=.04, longe=1.6, camadas=('gro
             v, m = olho.ve(x, y, z); v = v * graos.suave(meio / m, *px)
             return v * ~fora_de(x, y) if fora_de else v
         partes += [graos.sorteia(c, (a * ladrilho, (a + 1) * ladrilho, b * ladrilho, (b + 1) * ladrilho), filtro, t) for a, b in zip(K[perto], L[perto])]
-    g = graos.junta(partes); print('GRAOS', len(g['tom']), 'em', int(ok.sum()), 'ladrilhos', flush=True); return g
+    g = graos.junta(partes or [graos.sorteia('grosso', (0, ladrilho, 0, ladrilho), lambda x, y, z, d: 0 * x, t)]); print('GRAOS', len(g['tom']), 'em', int(ok.sum()), 'ladrilhos', flush=True); return g
 
 
 MALHA = {'macro': (.00025, (.045, .05)), 'media': (.0005, (.11, .11)), 'aberta': (.0009, (.26, .24))}       # passo fino e até onde, por lente

@@ -1,7 +1,7 @@
 """O areal não pode mexer no que é de outro bloco: monta o chão com um cubo escuro, uma luz e um mundo já na cena e compara tudo antes e depois. Sai com erro se algo mudou"""
 import bpy, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import chao, areia
+import chao, areia, palco
 from nos import material, fecha, malha, objeto
 
 
@@ -23,7 +23,7 @@ def retrato():
 
 bpy.ops.wm.read_homefile(use_empty=False, use_factory_startup=True); cena = bpy.context.scene; chao.usa('A'); cubo = bpy.data.objects['Cube']; cubo.scale = (.02,) * 3
 m = bpy.data.materials.new('Material'); m.use_nodes = True; p = m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (.02, .015, .01, 1); p.inputs['Roughness'].default_value = .31; im = bpy.data.images.new('pele', 8, 8); t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = im; cubo.data.materials.clear(); cubo.data.materials.append(m)
-m2 = bpy.data.materials.new('com_foto'); m2.use_nodes = True; t = m2.node_tree.nodes.new('ShaderNodeTexImage'); t.image = im; m2.node_tree.links.new(t.outputs[0], m2.node_tree.nodes['Principled BSDF'].inputs['Base Color']); q = cubo.copy(); q.data = cubo.data.copy(); q.data.materials.clear(); q.data.materials.append(m2); cena.collection.objects.link(q); bpy.context.view_layer.update()
+m2 = bpy.data.materials.new('com_foto'); m2.use_nodes = True; t = m2.node_tree.nodes.new('ShaderNodeTexImage'); t.image = im; m2.node_tree.links.new(t.outputs[0], m2.node_tree.nodes['Principled BSDF'].inputs['Base Color']); q = cubo.copy(); q.data = cubo.data.copy(); q.data.materials.clear(); q.data.materials.append(m2); cena.collection.objects.link(q); palco.camera(cena, 'aberta'); bpy.context.view_layer.update()
 DONO = {k: list(getattr(bpy.data, k)) for k in ('materials', 'objects', 'lights', 'worlds', 'images')}; antes = retrato(); print('VIZINHO antes', len(antes), flush=True); areia.monta(cena, 'aberta'); bpy.context.view_layer.update(); depois = retrato()
 mudou = [k for k in antes if antes[k] != depois[k]]; print('VIZINHO conferidos', len(antes), sorted(antes)); print('VIZINHO MUDOU', mudou)
 b = bpy.data.materials['basalto_lava']; print('LAVA passou pelo desgaste:', bool(b.get('chao')), '; gastos:', sorted(x.name for x in bpy.data.materials if x.get('chao'))); sys.exit(1 if mudou or b.get('chao') else 0)

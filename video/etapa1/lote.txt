@@ -1,11 +1,2 @@
 # nome script argumentos
-cor chao/prova_cor.py alto=22
-rente chao/filme.py caso=cobre lente=rente de=12.5 ate=12.5 reacao=g4 nome=rente res=1920x1080 amostras=24
-g5 chao/buraco_teste.sh 19.2 .75 g5 "" "puxa.PUXA[0].update(de=(-.0800,.0120),ate=(-.0100,.0080));puxa.PUXA[2].update(de=(-.0660,-.0320),ate=(-.0065,-.0045));puxa.ALISA[0].update(de=(.0720,.0140),ate=(-.0200,-.0040));puxa.ALISA[1].update(de=(-.0700,.0330),ate=(.0280,.0060),curva=-.03)"
-seq1 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=1/7 reacao=g4 nome=seq res=960x540 amostras=20
-seq2 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=2/7 reacao=g4 nome=seq res=960x540 amostras=20
-seq3 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=3/7 reacao=g4 nome=seq res=960x540 amostras=20
-seq4 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=4/7 reacao=g4 nome=seq res=960x540 amostras=20
-seq5 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=5/7 reacao=g4 nome=seq res=960x540 amostras=20
-seq6 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=6/7 reacao=g4 nome=seq res=960x540 amostras=20
-seq7 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=7/7 reacao=g4 nome=seq res=960x540 amostras=20
+vizinho chao/prova_vizinho.py
