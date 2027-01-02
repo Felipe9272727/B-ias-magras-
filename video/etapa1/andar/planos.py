@@ -39,12 +39,13 @@ PLANOS = {
 FATOR = 1.                                                                      # um só para a cena inteira
 # a freada do vídeo: o segundo u cai na hora t da cena. casco = pedaço do desenho de velocidade; patas = pedaço de cada uma com confiança alta na tabela
 FILME = dict(trecho='freada1', u=139.28, t=6.37, casco=(138.28, 139.24), manso=.72,
-             patas=dict(E1=(138.24, 139.24), E2=(138.10, 139.24), E3=(138.28, 139.24), E4=(138.00, 139.30), D1=(137.96, 139.30)),
-             mais=dict(D1=[(139.09, 139.26)]))      # a D1 filmada sai em 139,28, de confiança baixa; aqui sai 0,2 s antes, para pisar antes do congelamento
+             patas=dict(E1=(138.24, 139.24), E2=(138.10, 139.24), E3=(138.28, 139.24), E4=(138.00, 139.30), D1=(137.96, 139.50)),      # a D1 crava em 5,77, segura o casco 0,6 s e só se ajeita depois que ele parou (6,37 a 6,53): tempos do vídeo
+             adiante={('D1', 138.68): .012})      # quanto esse apoio alcança além de uma passada comum: escolha nossa
 ONDA = .88                                                                      # escala das arrancadas do andar
 AJEITA_E2 = ('freada1', 'E2', 139.32)                                          # depois de parado: a duração é a deste voo do vídeo
 # o peso do casco, mirado na linha dos olhos de lado1 e freada1: a rolagem muda 0,5 grau em 0,1 s (máximo 1,8 e 3,4) numa faixa de 6 a 8; a altura, 1,2 a 1,8% do casco
-PESA = dict(rola=(.75, .75, 340.), sobe=(4.6, .5, .0068), tranco=(.9, .8, 3.))
+PASSA = (6.02, 6.31, 6.70, .0030)                                               # o casco passa uns 3 mm do ponto e volta uma vez. No vídeo a volta é de 1% do casco (0,8 mm): o resto é escolha nossa
+PESA = dict(cede=(.95, .75, 15.), rola=(.75, .75, 340.), sobe=(4.6, .5, .0068), tranco=(.9, .8, 3.))
 FREADA = None                                                                   # bicho inteiro filmado (casco também): dict(capt=..., de=.3, ate=1.5, t=5.2, vem=.07)
 
 
@@ -60,7 +61,7 @@ def cena_a():
     ondas = [(-1.3, .8), (-.10, .78), (.12, 1.75), (.33, .88), (.78, .70), (1.03, 2.6), (1.29, .98), (1.62, .74), (1.83, 1.5), (2.05, .82), (2.58, .68), (2.83, 2.25), (3.08, .92),
              (3.50, .72), (3.71, 1.65), (3.94, .86), (4.32, .70), (4.56, 2.35), (4.82, .95), (5.20, .60)]
     perfil = [(t, ONDA * v * .08) for t, v in ondas] + captura.freada(FILME, FATOR) + [(pa - .02, 0.)]                    # dali em diante ele freia aos trancos, como no vídeo
-    anda = [dict(ate=PARADA, rumo=(-1., -.046), perfil=perfil, varia=0., pulso=.5, filme=FILME['t'] - (FILME['u'] - FILME['casco'][0]) * FATOR)]
+    anda = [dict(ate=PARADA, rumo=(-1., -.046), perfil=perfil, varia=0., pulso=.5, passa=PASSA, filme=FILME['t'] - (FILME['u'] - FILME['casco'][0]) * FATOR)]
     if FREADA:
         vem = float(FREADA.get('vem', .07))                                     # velocidade do trecho quando ele entra, m/s
         antes = [q for q in perfil if q[0] < FREADA['t'] - .3] + [(FREADA['t'], vem)]

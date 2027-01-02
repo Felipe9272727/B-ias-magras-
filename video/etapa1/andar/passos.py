@@ -320,7 +320,7 @@ class Andar:
                 T = D / v + (ta + tb) / 2
                 t0, d = (tr['chega'] - T if 'chega' in tr else tr['t']), (ate - de) / D
                 j = dict(t0=t0, t1=t0 + T, V=v, nos=None, ta=ta, tb=tb, de=de)
-            j.update(d=d, D=D, ate=ate, passo=tr.get('passo', 1.), pulso=tr.get('pulso', 1.), ar=tr.get('ar', 1.), varia=tr.get('varia', .22), filme=tr.get('filme', 1e6))
+            j.update(d=d, D=D, ate=ate, passo=tr.get('passo', 1.), pulso=tr.get('pulso', 1.), ar=tr.get('ar', 1.), varia=tr.get('varia', .22), **({'passa': tr['passa']} if 'passa' in tr else {}), filme=tr.get('filme', 1e6))
             J.append(j)
             p = ate
         return J
@@ -498,6 +498,9 @@ class Andar:
         x = np.cumsum(j['v'] * amp * n * m) * DT
         u = np.clip((s.t - j['t0']) / (min(j['t1'], j['filme']) - j['t0']), 0, 1)
         s.desvio = s.desvio + np.where(m, x - u * x[m][-1], 0)
+        if 'passa' in j:                                                   # freou: o casco passa do ponto em cima das patas cravadas e volta uma vez
+            a, b, c_, q = j['passa']                                       # começa, pico, termina (s), quanto (m)
+            s.desvio = s.desvio + q * suave((s.t - a) / (b - a)) * (1 - suave((s.t - b) / (c_ - b)))
 
     # ---- 4. onde cada pata pisa
     def pontos(s):
@@ -595,6 +598,9 @@ class Andar:
         pe = dict(rola=(5., .5, 150.), sobe=(5.2, .5, .0046), tranco=(3.4, .42, 2.2)) | s.pl.get('casco_pesa', {})     # (ciclos por segundo, amortecimento, quanto)
         s.bob = mola(np.clip(Fz, -.5, .5), *pe['sobe'][:2]) * pe['sobe'][2] * g0           # falta pata, o casco cede; chega a outra, ele sobe
         rx, ry = mola(np.clip(Mx, -.03, .03), *pe['rola'][:2]) * pe['rola'][2] * g0, mola(np.clip(My, -.03, .03), 5., .5) * 130. * g0
+        if 'cede' in pe:                                                   # o lado que carrega mais peso cede: a fração do peso que passa pelas patas de cada lado, pela massa do casco
+            lado_ = (s.peso[:, :4].sum(1) - s.peso[:, 4:].sum(1)) / np.maximum(s.peso.sum(1), .2)
+            rx = -mola(np.clip(lado_, -.8, .8), *pe['cede'][:2]) * pe['cede'][2] * g0
         ant = C[np.minimum(np.arange(len(t)) + int(.16 / DT), len(t) - 1)]                                 # de caso pensado: o peso vai para o outro lado antes de a pata sair
         ant = mola(ant, 2.4, 1.) + 1e-3
         mx, my = (ant * X).sum(1) / ant.sum(1) - X.mean(1), (ant * Y).sum(1) / ant.sum(1) - Y.mean(1)

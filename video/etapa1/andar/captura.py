@@ -175,7 +175,7 @@ def pes(s, c):
         for a, b in bom:
             fim = b >= ate - .02
             k = hora(a) + .5 * ((a + .40 if fim else b) - a) * f         # o último apoio não sabe que o casco vai parar: crava onde cravaria andando
-            F = s.neutro(p, k)
+            F = s.neutro(p, k) + c.get('adiante', {}).get((p, round(a, 2)), 0.) * s.dir[s.i(hora(a))]
             for q in (hora(a), hora(b)):
                 F = s.alcanca(p, F, q)
             novo.append([hora(a), 1e3 if fim else hora(b), F])
