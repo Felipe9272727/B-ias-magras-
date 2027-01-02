@@ -1,6 +1,7 @@
 """O movimento das pinças e da trouxa na cena A. O percurso das pinças é o do CHÃO (chao/puxa.py: gesto, puxadas), lido na hora, sem copiar coordenada.
 Aqui só se acrescenta: a mão chega com velocidade (crava, não pousa); dois gestos seguidos da mesma mão são um caminho só; e a trouxa tomba em volta da ponta que
 encostou, com o dedo abrindo durante o tombo. Metros e segundos."""
+import os
 import numpy as np
 import chao, puxa, trouxa
 
@@ -68,10 +69,13 @@ JEITO = [((23, 39, 53, 67, 79, 87, 95, 103, 111), (60, 50, 40, 28, 20, 12, 5, -4
          ((-23, -5, 15, 30), (95, 88, 72, 58), (-10, -10, -5, 0))]
 
 
+_MAIS = [float(x) for x in os.environ.get('JEITO_MAIS', '0 0').split()]                                  # só nas provas: soma graus em aponta e inclina
+
+
 def _jeito(n, g):
     sg = 1. if g['quem'][-1] == 'E' else -1.; x = 1000 * sg * (g['ponta'][0] - MEIO); f, a, i = JEITO[n]
     longe = float(_mole((x - 84) / 14)) if sg < 0 else 0.
-    return dict(g, aponta=float(np.interp(x, f, a)), inclina=float(np.interp(x, f, i)), rola=g['rola'] + 9. * longe)
+    return dict(g, aponta=float(np.interp(x, f, a)) + _MAIS[0], inclina=float(np.interp(x, f, i)) + _MAIS[1], rola=g['rola'] + 9. * longe)
 
 
 def _um(q, a, b, t):

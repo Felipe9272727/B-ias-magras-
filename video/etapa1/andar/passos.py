@@ -296,6 +296,7 @@ class Andar:
         fixas = [p for c in plano.get('pes', []) for p in c['patas']]
         s.ritmo(fixas)
         s.segura(fixas)
+        s.acomoda(fixas)
         s.c = s.carga_bruta()
         s.atitude()
 
@@ -451,6 +452,31 @@ class Andar:
                 v[1] = min(max(v[1], livre + max(.07, .6 * dur, np.linalg.norm(b[2] - a[2]) / .48)), b[1] - .08)
                 a[1], b[0] = v[0], v[1]
                 b[2] = s.alcanca(p, b[2], v[1])
+
+    def acomoda(s, fixas=()):
+        """quem esperou a vizinha pisar ficou com o casco por cima do pé: o pé pousa um pouco mais para fora; se ainda assim não cabe, as vizinhas que estão no ar pisam antes e ele sai na hora"""
+        filme = (s.jan[-1]['t1'] if s.jan else 1e9) - 1.6                    # dali em diante os tempos das patas fixas são os do vídeo
+        for p in PATAS:
+            for k, l in enumerate(s.ap[p]):
+                if l[0] < s.t[0] or l[1] > 900 or l[2] is None or p in fixas and l[1] > filme:
+                    continue
+                F = s.alcanca(p, s.alcanca(p, l[2], l[1]), l[0])
+                if .001 < np.linalg.norm(F - l[2]) < .020 and np.linalg.norm(F - s.alcanca(p, F, l[1])) < .002:
+                    l[2] = F
+                    continue
+                aperta = [q for q in np.arange(l[0] + .12, l[1], .01) if np.linalg.norm(l[2] - s.alcanca(p, l[2], q)) > .004]
+                if not aperta or l[1] - aperta[0] > .14:
+                    continue
+                t = float(aperta[0])
+                viz = [(q, m, v) for q in PATAS if q != p and q[0] == p[0] for m, v in enumerate(s.voo[q]) if v[0] < t < v[1] <= l[1] + .02]
+                if any(q in fixas and v[1] > filme or t - v[0] < .09 for q, _, v in viz):
+                    continue
+                for q, m, v in viz:
+                    b = next(x for x in s.ap[q] if abs(x[0] - v[1]) < 1e-6)
+                    v[1] = b[0] = t - .01
+                    b[2] = s.alcanca(q, b[2], t)
+                v = next(v for v in s.voo[p] if abs(v[0] - l[1]) < 1e-6)
+                v[0] = l[1] = t
 
     def dura(s, p, t):
         """fator do tempo no ar: voos curtos e secos misturados com longos, como no filme (0,04 a 0,64 s, metade abaixo de 0,2); nunca dois seguidos iguais"""
@@ -770,7 +796,7 @@ def pose_neutra(cad, alvo, meio, cima, semente):
     return th[q], dict(erro=float(er[q]), joelho_mm=float(1000 * (Q[q, k] - Q[q, 0]) @ cima), fora_mm=float(1000 * fora[q]), graus=np.degrees(th[q]).round(0).tolist())
 
 
-OSSO = (.0047, .0044, .0026)                                                     # meia grossura do mero, do carpo com o própodo e do dáctilo, medida nas batidas da malha
+OSSO = (.0053, .0047, .0029)                                                     # meia grossura do mero, do carpo com o própodo e do dáctilo, medida nas batidas da malha
 
 
 def afasta(osso, dt):
@@ -831,11 +857,11 @@ def patas_ang(A, k):
         guarda[p] = [cad, alvo, ref, np.array(firm), meio, th, er, inf, L, J, nomes, ponta]
     dt = float(A.t[k[1]] - A.t[k[0]]) if len(k) > 1 else DT
     ossos = lambda: {p: (lambda R, T, Q, g: np.stack([Q[:, g[0].corte[g[10][1]]], Q[:, g[0].corte[g[10][2]]], Q[:, g[0].corte[g[10][4]]], R @ g[11] + T], 1))(*[g[0].fk(g[5])[x] for x in (0, 1, 3)], g) for p, g in guarda.items()}
-    for volta in range(7):
+    for volta in range(11):
         sai, pior = afasta(ossos(), dt)
         if volta == 0: A.batia = {' '.join(p): (round(1000 * v, 1), round(float(A.t[k[n]]), 2)) for p, (v, n) in pior.items()}
         A.bate = {' '.join(p): (round(1000 * v, 1), round(float(A.t[k[n]]), 2)) for p, (v, n) in pior.items()}
-        if volta == 6 or not pior or max(v for v, _ in pior.values()) < .0004: break
+        if volta == 10 or not pior or max(v for v, _ in pior.values()) < .0004: break
         for p, g in guarda.items():
             m = np.abs(sai[p]).max((1, 2)) > 1e-5
             if not m.any(): continue
@@ -870,7 +896,7 @@ class Pinca:
     def __init__(s, A, lado, pose):
         s.A, s.lado, s.sg = A, lado, LADO[lado]
         s.pos, s.rumo, s.topo, s.abre = (Trilha(pose[q]) for q in ('pos', 'rumo', 'topo', 'abre'))
-        s.cava, s.acerto = Trilha(0.), np.zeros(len(A.t))                      # cava = 1: a mão está dentro da areia, a arrastar; acerto = altura que o conferidor da malha mandou somar
+        s.cava, s.acerto = Trilha(0.), np.zeros((len(A.t), 3))                      # cava = 1: a mão está dentro da areia, a arrastar; acerto = altura que o conferidor da malha mandou somar
         s.guias, s.pa = [], Trilha(0.)                                         # pa = 1: quem obedece é a beira de baixo da mão, não a ponta
 
     def pose(s, t0, dur, pose, jeito='suave'):
@@ -921,7 +947,7 @@ class Pinca:
         for peso, X, U, V in s.guias:
             w = peso[:, None]
             W, D, T = W + (X - W) * w, unit(D + (U - D) * w), unit(T + (V - T) * w)
-        W = W + np.c_[0 * t, 0 * t, s.acerto]
+        W = W + s.acerto
         s.rijo = np.max([g[0] for g in s.guias] + [np.zeros(len(t))], 0)           # 1 = preso a um caminho; 0 = mão solta, que cede ao chão e ao teto
         return W, D, T, pa
 
@@ -1284,7 +1310,8 @@ GESTOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_')}
 
 
 # ------------------------------------------------------------------ junta tudo
-def anda(plano, esq, altura, afunda=None):
+def monta_cena(plano, esq, altura, afunda=None):
+    """o bicho com todos os gestos postos, antes de resolver as juntas"""
     if any(g['o'] == 'cobre' for g in plano.get('gestos', [])) and 'nivel' not in plano:
         import chao, gesto
         plano = dict(plano, nivel=chao.sem_cova, levou={l: max(a + (gesto.VAI + gesto.ARRASTA) * (b - a) for q, a, b, _, m in gesto.puxadas() if m == 'puxa' and q[-1] == l) for l in 'ED'})     # a hora em que cada mão acabou de levar o monte do lado dela: dali em diante ele não está mais no caminho
@@ -1304,6 +1331,11 @@ def anda(plano, esq, altura, afunda=None):
         b += .10 * (v - v[0])
     A.braco_peso = gauss(b, .03)
     A.refaz()
+    return A, plano
+
+
+def anda(plano, esq, altura, afunda=None):
+    A, plano = monta_cena(plano, esq, altura, afunda)
     qps = plano.get('qps', 60)
     passo = int(round(1 / DT / qps))
     if abs(passo * qps * DT - 1) > 1e-6:
@@ -1315,8 +1347,8 @@ def anda(plano, esq, altura, afunda=None):
     a2, erro_p = pincas_ang(A, k)
     if A.pl.get('nivel'):
         import fundo_mao
-        for _ in range(5):                                                  # mede na malha o ponto mais baixo da mão no arrasto e acerta a altura do punho, sem tocar no percurso
-            if not fundo_mao.acerta(A, k, C, esq, {**ang, **a2}):
+        for volta in range(7):                                              # mede na malha a parte da mão que toca a areia e acerta o punho por ela: caminho e fundo
+            if not fundo_mao.acerta(A, k, C, esq, {**ang, **a2}, erro_p, volta):
                 break
             a2, erro_p = pincas_ang(A, k)
     ang.update(a2)

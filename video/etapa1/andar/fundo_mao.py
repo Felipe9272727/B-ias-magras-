@@ -41,32 +41,59 @@ def fundo(l, palma, dedo, piv, nivel):
     return 1000 * float((np.asarray(nivel(X[:, 0], X[:, 1])) - X[:, 2]).max())
 
 
-def acerta(A, k, C, esq, ang):
-    """soma em Pinca.acerto o que falta para a malha correr no fundo pedido. Devolve False quando já está a menos de 0,25 mm"""
+def toca(l, palma, dedo, piv, nivel):
+    """(fundo mm, x, y, largura mm) da parte da malha que toca a areia: a fatia de 1,5 mm mais funda, pesada pelo fundo; a largura é a do que está abaixo do nível"""
+    X = np.vstack([(V[f'{l}_{q}'] - piv[q]) @ W[:3, :3].T + W[:3, 3] for q, W in (('palma', palma), ('dedo', dedo))])
+    X = X[X[:, 2] < X[:, 2].min() + .012]; f = np.asarray(nivel(X[:, 0], X[:, 1])) - X[:, 2]; w = np.maximum(0, f - f.max() + .0015); c = (X[:, :2] * w[:, None]).sum(0) / w.sum(); Y = X[f > 0][:, :2]
+    return 1000 * float(f.max()), float(c[0]), float(c[1]), 1000 * float(np.linalg.norm(Y.max(0) - Y.min(0))) if len(Y) > 1 else 0.
+
+
+def pedido(n, t):
+    """lugar (x, y) em que a parte que toca tem de estar: o percurso do CHÃO, na hora dele"""
+    import puxa, gesto as G
+    q, t0, t1, *_ = G.puxadas()[n]; return puxa.gesto(q, float(np.clip(t, t0 + G.VAI * (t1 - t0) * 1.0001, t0 + (G.VAI + G.ARRASTA) * (t1 - t0) * .9999)))['ponta'][:2]
+
+
+def acerta(A, k, C, esq, ang, erro=None, volta=0):
+    """soma em Pinca.acerto o que falta para a parte da malha que toca a areia correr no caminho e no fundo pedidos. Onde a junta já não deu conta, não insiste. False = pronto"""
     import gesto as G
     from passos import gauss
-    nomes = [f'pinca_{l}_{q}' for l in 'ED' for q in ('base', 'mero', 'carpo', 'palma', 'dedo')]
-    M, N, t, pior = esq.mundo(C, ang), list(esq.nomes), A.t[k], 0.
+    M, N, t, pz, pl, n0 = esq.mundo(C, ang), list(esq.nomes), A.t[k], 0., 0., grade(A.pl['nivel'])
     for l in 'ED':
-        piv = {q: np.array(esq.p[f'pinca_{l}_{q}']['pivo'], float) for q in ('palma', 'dedo')}; ts, dz = [], []
+        piv = {q: np.array(esq.p[f'pinca_{l}_{q}']['pivo'], float) for q in ('palma', 'dedo')}; ts, dv = [], []; e = None if erro is None else erro[l]['serie'][:, 0]
+        mede = lambda j: toca(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, n0)
         for modo, a, b, n in janelas(l):
-            q, t0, t1, c, _ = G.puxadas()[n]; T = np.flatnonzero((t >= a) & (t <= b)); d = []
-            for j in T:
-                f = fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel']))
-                d.append((f - G.quer(modo, G.avanco(n, float(t[j])))) / 1000)
-            m0 = t0 + G.VAI * (t1 - t0); antes = [j for j in np.flatnonzero((t >= m0 - .1) & (t < a))]          # cravando: só não pode passar do fundo
-            da = [max(0., fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel'])) - G.quer(modo, 0.)) / 1000 for j in antes]
-            if len(d): da = [max(x, d[0] / 1 * max(0., 1 - (a - t[j]) / .1)) if d[0] > 0 else (d[0] * max(0., 1 - (a - t[j]) / .1) if x == 0 else x) for x, j in zip(da, antes)]
-            sai = np.flatnonzero((t > b) & (t <= t1 + .10)); ds = []
-            for j in sai:                                                              # soltando: sobe já, sem a palma arrastar atrás
-                f = fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel'])); ds.append(max(0., f - (2. if modo == 'puxa' else .3)) / 1000)
-            fim = (float(t[sai[-1]]) if len(sai) else b) + .13
-            ts += [*t[antes], *t[sai]]; dz += [*da, *ds]
-            pior = max(pior, 1000 * np.abs(d).max())
-            ts += [min(a, m0 - .1) - .10, *t[T], fim]; dz += [0., *d, 0.]
-        o = np.argsort(ts); A.pin[l].acerto = A.pin[l].acerto + np.clip(gauss(np.interp(A.t, np.array(ts)[o], np.array(dz)[o]), .012), -.012, .012)
-    print('acerto do fundo das mãos: pior diferença %.2f mm' % pior)
-    return pior > .25
+            _, t0, t1, _, _ = G.puxadas()[n]; m0 = t0 + G.VAI * (t1 - t0); J = np.flatnonzero((t >= m0 - .1) & (t <= t1 + .10))
+            for j in J:
+                f, x, y, _ = mede(j); T = float(t[j]); d = np.zeros(3); w = float(np.clip((T - m0 + .1) / .1, 0, 1) * np.clip((t1 + .10 - T) / (t1 + .10 - b), 0, 1))
+                d[:2] = (pedido(n, T) - [x, y]) * w
+                if a <= T <= b: d[2] = (f - G.quer(modo, G.avanco(n, T))) / 1000; pz = max(pz, 1000 * abs(d[2])); pl = max(pl, 1000 * np.linalg.norm(d[:2]))
+                elif T < a: d[2] = max(0., f - G.quer(modo, 0.)) / 1000
+                else: d[2] = max(0., f - (2. if modo == 'puxa' else .3)) / 1000
+                d = d * (.8 if e is None else .8 * float(np.clip(1.6 - e[j] / 2.5, .15, 1)))
+                ts.append(T); dv.append(d)
+            ts += [float(t[J[0]]) - .12, float(t[J[-1]]) + .10]; dv += [np.zeros(3)] * 2
+        o = np.argsort(ts); ts, dv = np.array(ts)[o], np.array(dv)[o]
+        soma = gauss(np.stack([np.interp(A.t, ts, c) for c in dv.T], 1), .012)
+        A.pin[l].acerto = np.clip(A.pin[l].acerto + soma, [-.045, -.045, -.014], [.045, .045, .014])
+    print('volta %d das mãos: pior fundo fora %.2f mm, pior lugar fora %.1f mm' % (volta, pz, pl), flush=True)
+    return pz > .25 or pl > 2.
+
+
+def confere(M, N, e, q, t0, nivel):
+    """trava: fundo e lugar da parte que toca, quadro a quadro. M = quadros x peças; o quadro 0 é o instante t0"""
+    import gesto as G
+    ruim = 0
+    for l in 'DE':
+        piv = {p: np.array(e[f'pinca_{l}_{p}']['pivo'], float) for p in ('palma', 'dedo')}; h = grade(nivel)
+        for modo, a, b, n in janelas(l):
+            _, g0, g1, _, _ = G.puxadas()[n]; m0 = g0 + G.VAI * (g1 - g0)
+            K = np.arange(int(np.ceil((g0 - t0) * q)), int((g1 - t0) * q) + 1); K = K[(K >= 0) & (K < len(M))]; T = t0 + K / q
+            R = np.array([toca(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, h) for j in K]); d = R[:, 0]; L = 1000 * np.array([np.linalg.norm(pedido(n, t) - r[1:3]) for t, r in zip(T, R)])
+            lo, hi = FAIXA[modo]; no = (T >= a) & (T <= b); arr = (T >= m0) & (T <= b); f1 = no & ((d < lo) | (d > hi)) | ~no & (d > hi); f2 = arr & (L > 5) & (modo == 'puxa'); ruim += (f1 | f2).sum()
+            print(f'gesto {n + 1}, mão {l}, {modo}, arrasta {m0:.2f} a {b:.2f} s: fundo %.1f a %.1f mm (pede {lo:.0f} a {hi:.0f}); lugar fora até %.1f mm em %.2f s; largura que corta %.0f a %.0f mm' % (d[no].min(), d[no].max(), L[arr].max(), T[arr][L[arr].argmax()], R[no, 3].min(), R[no, 3].max()),
+                  '| FUNDO REPROVADO em ' + ', '.join('%.2f (%.1f)' % v for v in zip(T[f1], d[f1])) if f1.any() else '| fundo ok', '| LUGAR REPROVADO em ' + ', '.join('%.2f (%.0f)' % v for v in zip(T[f2], L[f2])) if f2.any() else '| lugar ok')
+    return ruim
 
 
 if __name__ == '__main__':
@@ -74,20 +101,11 @@ if __name__ == '__main__':
     import chao, gesto
     z, e = np.load(sys.argv[1]), json.load(open(sys.argv[2]))['pecas']; chao.usa('A')
     N, q, M, ruim = [str(n) for n in z['pecas']], float(z['qps']), z['mundo'].astype(float), 0
-    for l in 'DE':
-        piv = {p: np.array(e[f'pinca_{l}_{p}']['pivo'], float) for p in ('palma', 'dedo')}
-        for modo, a, b, n in janelas(l):
-            K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(chao.sem_cova)) for j in K])
-            lo, hi = FAIXA[modo]; fora = (d < lo) | (d > hi); ruim += fora.sum()
-            print(f'fundo da mão {l}, {modo} {n + 1}, {a:.2f} a {b:.2f} s: %.1f a %.1f mm abaixo (pede {lo:.0f} a {hi:.0f})' % (d.min(), d.max()), 'APROVADO' if not fora.any() else 'REPROVADO em ' + ', '.join('%.2f s (%.1f)' % (k / q, x) for k, x in zip(K[fora], d[fora])))
-        for n, (q_, a, b, c, modo) in enumerate(gesto.puxadas()):                          # cravando e soltando a mão ainda não tem de estar no fundo, mas nunca passa dele
-            if q_[-1] != l: continue
-            K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(chao.sem_cova)) for j in K]); f = d > FAIXA[modo][1]; ruim += f.sum()
-            print(f'   gesto {n + 1} inteiro, mão {l}: mais fundo %.1f mm em %.2f s' % (d.max(), K[d.argmax()] / q), 'REPROVADO em ' + ', '.join('%.2f' % (k / q) for k in K[f]) if f.any() else 'APROVADO')
+    ruim = confere(M, N, e, q, 0., chao.sem_cova)
     para = lambda x, y: chao.altura(x, y, 0., parada=True)
     m = chao.relogio()['marcos']; mx = 0
     for l, a, b, lim, nome in (('E', m['pinca_desce'][0] + .2, 9.8, -1., 'pondo a trouxa, folga sobre cova e montes'), ('D', *m['pinca_livre_toca_a_borda'], 1., 'tocando a borda')):
         piv = {p: np.array(e[f'pinca_{l}_{p}']['pivo'], float) for p in ('palma', 'dedo')}; _G.clear()
         K = np.arange(int(np.ceil(a * q)), int(b * q) + 1); d = np.array([fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(para)) for j in K]); f = d > lim
         print(f'mão {l}, {nome}: no pior instante %.1f mm %s da areia, em %.2f s' % (abs(d.max()), 'dentro' if d.max() > 0 else 'acima', K[d.argmax()] / q), 'REPROVADO em ' + ', '.join('%.2f' % (k / q) for k in K[f]) if f.any() else 'APROVADO')
-    print('PROFUNDIDADE DAS MÃOS:', 'REPROVADA, %d quadros' % ruim if ruim else 'APROVADA')
+    print('PROFUNDIDADE E CAMINHO DAS MÃOS:', 'REPROVADOS, %d quadros' % ruim if ruim else 'APROVADOS')
