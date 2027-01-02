@@ -7,7 +7,7 @@
 import glob
 vram = float((roda('nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits', capture_output=True).stdout.split() or ['0'])[0]) / 1024 if GPU == '1' else 99.
 planos = os.environ.get('SO', 'P1 P2 D2 b a').split(); LIM = float(os.environ.get('LIMITE', .9 * RAM)); montam = max(1, int(LIM / float(os.environ.get('MONTA', 8.5)))); cabe = min(montam, len(planos), int(os.environ.get('CABEM', max(1, int(vram * .92 / 4.4)))))
-RES = os.environ.get('TAMANHO', 'res=1920x1080 amostras=64'); JANELA = float(os.environ.get('JANELA', 100)); COMECO = dict(P1=60, P2=180, P3=270, P4=449, D2=850, D1=60, a=88, b=268); G = f'{SA}/pacote'; os.makedirs(G, exist_ok=True)
+JANELA = float(os.environ.get('JANELA', 100)); COMECO = dict(P1=60, P2=180, P3=270, P4=449, D2=850, D1=60, a=88, b=268); G = f'{SA}/pacote'; os.makedirs(G, exist_ok=True)
 diz(f'PACOTE: placa com {vram:.0f} GB, até {cabe} processos nela; até {montam} montados na máquina; planos', planos); P, quem, feitos, tentou, aberto, tab = {}, {}, {}, {}, {}, {}; espera = planos[:]; na_placa = []; medidos = set()
 uso = open(f'{G}/placa.txt', 'w'); olho = sp.Popen('nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 | while read -r l; do echo "$(date +%s) $l"; done', shell=True, stdout=uso) if GPU == '1' else None
 
@@ -24,7 +24,7 @@ def mata(n):
 def turma(n): return 'praia' if n in 'ab' else 'costa' if n == 'P1' or n[0] == 'D' else n          # quem baixa as mesmas peças
 def abre(n):
     [os.remove(f) for f in glob.glob(f'{G}/{n}_*')]; d = f'{G}/q_{n}'; os.makedirs(d, exist_ok=True); q = f'{COMECO[n]}-{COMECO[n] + 29}'; feitos[n] = 0; quem.pop(n, 0); tentou[n] = tentou.get(n, 0) + 1; aberto[n] = time.time()
-    x = f'gpu={os.environ.get("MOTOR", GPU) if GPU == "1" else GPU} nome={n} saida={d} sinal={G}/{n} refaz=1 formato=png {RES} > {G}/{n}.log 2>&1'
+    x = f'gpu={os.environ.get("MOTOR", GPU) if GPU == "1" else GPU} nome={n} saida={d} sinal={G}/{n} refaz=1 formato=png {tamanho(n)} > {G}/{n}.log 2>&1'
     P[n] = sp.Popen(f'{praia(q)} {x}' if n in 'ab' else f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- {base} plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + x, shell=True, executable='/bin/bash')
 def cuida():
     """chamada em toda espera: abre quem falta, encerra o último aberto se a máquina for encher, e para tudo no fim do tempo. Devolve a memória somada"""

@@ -10,6 +10,7 @@
 #           pacote    a medida curta (até 25 min, com TETO=25): P1 P2 D2 b a, cada um sozinho e depois juntos: segundos por quadro, quadros por minuto, ocupação e memória da placa (pacote.py)
 #           juntos    o mesmo plano (SO=P1) com 1, 2 e 3 processos na mesma placa: quadros por minuto
 #           demo      a demo em 1080 linhas, um processo por plano: SO="P1 P2 P3 P4" (padrão), "D2 b", "a", ou com quadros "P2:170-222". A cada 30 quadros sai um vídeo em /content/partes: baixe durante a sessão. Caiu? falta.py diz o SO que falta
+#                     PLANOS=4: quatro planos ao mesmo tempo, e quando um acaba o próximo da fila já entra: a montagem de um não deixa a placa parada. SO="D2*2 P4*2 a P1" diz quantos processos vão em cada plano (sem o *, vale JUNTOS). Ponha os planos maiores primeiro
 # variáveis: CORPO= MOV= ESQ= trocam as peças travadas; CASA= outra pasta no lugar de /content; GPU=0 é o ensaio sem placa (quadro pequeno)      MOTOR=optix|cuda obriga um (sem ele: OptiX, e CUDA se não houver)      JUNTOS=2 processos por plano na demo      LIMITE= GB (padrão: 80% da máquina)      resultado: /content/luz_<plano>.zip e /content/saida_luz.zip
 import json, os, re, subprocess as sp, sys, time
 T0 = time.time(); COMMIT = os.environ.get('COMMIT', ''); CASA = os.environ.get('CASA', '/content'); GPU = os.environ.get('GPU', '1'); R, PH, SA, BL = (f'{CASA}/{x}' for x in ('r1', 'ph', 'saida', 'blender/blender')); tarefas = sys.argv[1:] or ['custo']
@@ -21,7 +22,7 @@ diz(roda('nvidia-smi --query-gpu=name,memory.total --format=csv,noheader; nproc;
 if not os.path.exists(BL): roda('apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 zip ffmpeg > /dev/null 2>&1; mkdir -p {C}/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ -C {C}/blender --strip-components=1 && break; done'.replace('{C}', CASA), check=True)
 if not os.path.exists(R): roda(f'git clone -q --depth 1 --filter=blob:none --sparse --no-checkout https://github.com/Felipe9272727/B-ias-magras-.git {R} && cd {R} && git sparse-checkout set --no-cone /video/etapa1/', check=True)
 roda(f'cd {R} && git fetch -q --depth 1 --filter=blob:none origin {COMMIT} && git checkout -q -f {COMMIT}', check=True); diz('commit', COMMIT[:7], '|', ' | '.join(l.strip() for l in open(f'{R}/video/etapa1/luz/blocos.txt') if l[0] != '#'))
-os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); os.environ.setdefault('CORPO', re.search(r'^boneco (\S+)', open(f'{L}/blocos.txt').read(), re.M)[1]); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
+os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); os.environ.setdefault('CORPO', (re.search(r'^taru (\S+)', open(f'{L}/blocos.txt').read(), re.M) or re.search(r'^boneco (\S+)', open(f'{L}/blocos.txt').read(), re.M))[1]); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
 if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
 for c in sorted({os.environ['CORPO'], os.environ.get('CORPO2', '')}):
     if c.endswith('.blend') and not os.path.exists(f'{PH}/{c}'): roda(f'curl -fsSL --retry 4 -o {PH}/_{c} https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{c} && mv {PH}/_{c} {PH}/{c}', check=True); diz('BICHO', c, os.path.getsize(f'{PH}/{c}') >> 20, 'MB')
@@ -42,6 +43,8 @@ def familia(p):
 def memoria(p):
     try: return int(re.search(r'VmRSS:\s+(\d+)', open(f'/proc/{p}/status').read())[1]) / 2 ** 20
     except (OSError, TypeError): return 0.
+import threading
+FILA = []; TRAVA = threading.Lock(); TRAVA_ZIP = threading.Lock(); TRAVAS = {k: threading.RLock() for k in ('praia', 'costa')}; SEM_ESPACO = set(); PLANOS = int(os.environ.get('PLANOS', 1))                # FILA: todos os processos abertos, do mais velho para o mais novo. SEM_ESPACO: quem saiu por falta de memória
 def vigia(ps, nome):
     """olha a memória 5 vezes por segundo e encerra o Blender mais novo antes de a máquina cair (o Colab não tem troca). Devolve o pico da soma em GB"""
     pico = 0.; quem = {}
@@ -49,14 +52,19 @@ def vigia(ps, nome):
         vivos = [p for p in ps if p.poll() is None]
         for p in vivos:
             if not quem.get(p.pid): quem[p.pid] = familia(p.pid)
-        g = sum(memoria(quem[p.pid]) for p in vivos if quem[p.pid]); pico = max(pico, g); fim = TETO and time.time() - T0 > TETO; motivo = 'acabou o tempo da sessão' if fim else f'a soma passou de {LIMITE:.1f} GB' if g > LIMITE else ''
+        with TRAVA:
+            FILA[:] = [(p, b or familia(p.pid), m) for p, b, m in FILA if p.poll() is None]; g = sum(memoria(b) for p, b, m in FILA if b); novo = FILA[-1] if FILA else None
+            if g > LIMITE and novo: SEM_ESPACO.add(novo[2])
+            if g > LIMITE and novo and novo[0] not in vivos: novo[1] and sp.run(['kill', '-9', str(novo[1])]); novo[0].kill(); FILA.pop(); diz(f'ERRO {novo[2]}: a soma de todos passou de {LIMITE:.1f} GB; encerrei o mais novo, e o que faltou dele volta depois'); continue
+        pico = max(pico, g); fim = TETO and time.time() - T0 > TETO; motivo = 'acabou o tempo da sessão' if fim else f'a soma passou de {LIMITE:.1f} GB' if g > LIMITE else ''
         for p in () if not motivo else vivos if fim else vivos[-1:]: quem[p.pid] and sp.run(['kill', '-9', str(quem[p.pid])]); p.kill(); p.wait(); diz(f'ERRO {nome}: {motivo}; encerrei um processo e a sessão continua')
         time.sleep(.2)
     return pico
-def guarda(nome=''): roda(f'cd {SA} && rm -f ../saida_luz.zip && zip -q -0 -r ../saida_luz.zip . -x "demo_*/*" "quadros/*" > /dev/null 2>&1' + (f' && rm -f ../luz_{nome}.zip && zip -q -0 -r ../luz_{nome}.zip {nome}' if nome else ''))
+def guarda(nome=''):
+  with TRAVA_ZIP: roda(f'cd {SA} && rm -f ../saida_luz.zip && zip -q -0 -r ../saida_luz.zip . -x "demo_*/*" "quadros/*" > /dev/null 2>&1' + (f' && rm -f ../luz_{nome}.zip && zip -q -0 -r ../luz_{nome}.zip {nome}' if nome else ''))
 
 
-def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', juntos=1):
+def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', juntos=1, trava=None):
     """juntos=3: três processos na mesma placa, cada um com um quadro em cada três"""
     if TETO and time.time() - T0 > TETO: diz('PULOU', nome, ': acabou o tempo da sessão'); return f'{SA}/{nome}'
     d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); v = sp.Popen(GPU == '0' and f'exec sleep 9999 > {d}/placa.txt' or f'exec nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > {d}/placa.txt', shell=True); ps = []; g = os.environ.get('MOTOR', GPU) if GPU == '1' else GPU
@@ -64,8 +72,10 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
         a = f'gpu={g} nome={nome} saida={d}'; fim = f' > {d}/log{i if i > 1 else ""}.txt 2>&1'; c = comando.replace('demo.sh 1/1', f'demo.sh {i}/{juntos}')          # nos planos da praia a divisão é por pedaços seguidos: um ponto dela muda de um processo para outro, e alternado ele piscaria
         if not comando and juntos > 1: fim = f' passo={i}/{juntos}' + fim
         ps.append(sp.Popen(f'{c} {a} {args}{fim}' if comando else f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- {a} {base} {args}{fim}', shell=True, executable='/bin/bash'))
-        if i == 1 and juntos > 1:                                                                    # o primeiro baixa as peças; os outros só entram depois, senão dois gravam o mesmo arquivo
+        with TRAVA: FILA.append((ps[-1], 0, nome))
+        if i == 1 and (juntos > 1 or trava and PLANOS > 1):                                                                    # o primeiro baixa as peças; os outros só entram depois, senão dois gravam o mesmo arquivo
             while ps[0].poll() is None and not re.search('praia pronta|CENA PRONTA|PRAIA fora', open(f'{d}/log.txt', errors='ignore').read() if os.path.exists(f'{d}/log.txt') else ''): time.sleep(1)
+        if i == 1 and trava: trava.release()
     alto = vigia(ps, nome); v.terminate(); v.wait(); usada = max([int(x) for x in open(f'{d}/placa.txt').read().split() if x.isdigit()] or [0]); diz(f'MEMORIA {nome}: máquina {alto:.1f} GB, placa {usada / 1024:.1f} GB, processos {juntos}')
     for i, p in enumerate(ps, 1):
         s = open(f'{d}/log{i if i > 1 else ""}.txt', errors='ignore').read(); m = re.search(r'PRONTO para.*', s); m and diz(f'{nome} processo {i}:', m[0][:200])
@@ -77,14 +87,19 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
 PARTES = dict(P1=(1, 120), P2=(121, 222), P3=(223, 342), P4=(343, 586), D2=(593, 900), D1=(1, 150), a=(1, 180), b=(181, 300))        # P4 e D2 com as sobras da fusão
+AMOSTRAS = dict(a=32)
+def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
 def praia(q):
     """os planos a e b: o script do bloco PRAIA, em pasta própria, com as versões que ela trava, menos o renderizador, que é o deste commit"""
     os.makedirs(f'{CASA}/ph_praia', exist_ok=True); b = f'{PH}/blocos/video/etapa1/praia/blocos.txt'; t = open(b).read(); open(b, 'w').write(re.sub(r'(?m)^luz .*$', 'luz ' + os.environ.get('LUZ_PRAIA', COMMIT), t)); return f'env -u MOV -u ESQ -u CORPO -u CENA PH={CASA}/ph_praia bash {PH}/blocos/video/etapa1/praia/demo.sh 1/1 {q}'
 def parte(n, quadros, extra, nome, mostra=None, juntos=1):
     """rende um pedaço de um plano da demo. Os planos a e b são do bloco PRAIA, com as versões que ele trava, em pasta separada para não misturar com as daqui"""
     m = mostra or 'MEDIDA|AVISO|CENA PRONTA|Error|QUADRO .*0 '; q = ','.join('%d-%d' % x if x[0] != x[1] else str(x[0]) for x in quadros)
-    if n in 'ab': return render(nome, extra, m, praia(q), juntos)
-    return render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + extra, m, juntos=juntos)
+    t = TRAVAS['praia'] if n in 'ab' else TRAVAS['costa'] if n == 'P1' or n[0] == 'D' else None; t and t.acquire()          # planos que baixam as mesmas peças: o segundo só monta quando o primeiro já tem tudo no disco
+    try: return render(nome, extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + extra, m, juntos=juntos, trava=t)
+    finally:
+        try: t and t.release()                                                                       # só se saiu antes de soltar
+        except RuntimeError: pass
 def limpa(d):
     """quadro gravado pela metade (queda no meio da gravação) sai, para ser refeito"""
     for x in os.listdir(d):
@@ -132,22 +147,29 @@ for k, v in RELOGIO['testes_antes_do_render_final'].items():
 if 'igual' in tarefas: [render(f'igual_{q}', f'quadros={q} res=960x540 amostras=24 formato=png conferir=1 refaz=1') for q in (46, 192, 319, 450)]          # um plano por processo: junto, o segundo plano já não sai igual
 if 'fluidez' in tarefas: roda(f'cd {R} && bash {L}/fluidez.sh {os.environ.get("INICIO", "2")} 2 {base} res=1920x1080 amostras=64 2>&1 | tail -40')
 if 'demo' in tarefas:                                                                                # SO="P1 P2:170-222 D2" escolhe partes e quadros (falta.py escreve essa linha); sem SO, a Cena A
-    import threading
-    for w in os.environ.get('SO', 'P1 P2 P3 P4').split():
-        n, _, q = w.partition(':'); qs = [(int(x.split('-')[0]), int(x.split('-')[-1])) for x in q.split(',')] if q else [PARTES[n]]; d = f'{SA}/demo_{n}'; os.makedirs(d, exist_ok=True); J = int(os.environ.get('JUNTOS', 1))
+    from concurrent.futures import ThreadPoolExecutor
+    def plano_da_demo(w):
+        j = re.search(r'[*](\d+)', w); n, _, q = re.sub(r'[*]\d+', '', w).partition(':'); qs = [(int(x.split('-')[0]), int(x.split('-')[-1])) for x in q.split(',')] if q else [PARTES[n]]; d = f'{SA}/demo_{n}'; os.makedirs(d, exist_ok=True); J = int(j[1] if j else os.environ.get('JUNTOS', 1))
         for vez in range(4):                                                                         # um processo caiu por memória? o que faltou volta com um processo a menos
+            if 'demo_' + n in SEM_ESPACO:                                                            # saiu por falta de memória: espera um dos outros acabar antes de voltar
+                SEM_ESPACO.discard('demo_' + n); k = len([1 for p, _, _ in list(FILA) if p.poll() is None]); diz(n, 'espera uma vaga na memória')
+                while k and len([1 for p, _, _ in list(FILA) if p.poll() is None]) >= k and not (TETO and time.time() - T0 > TETO): time.sleep(3)
             limpa(d); feito = prontos(d) | {int(x[1:6]) for x in os.listdir(d) if re.fullmatch(r'q\d{5}\.png', x)}; quer = [x for a, b in qs for x in range(a, b + 1) if x not in feito]; faixas = []
             for x in quer:
                 if faixas and x == faixas[-1][1] + 1: faixas[-1][1] = x
                 else: faixas.append([x, x])
             if not quer: diz(n, 'está pronto'); break
-            fim = threading.Event(); h = threading.Thread(target=pacotes, args=(n, d, fim)); h.start(); parte(n, [tuple(f) for f in faixas], os.environ.get('TAMANHO', 'res=1920x1080 amostras=' + os.environ.get('AMOSTRAS', '64')) + ' formato=png', 'demo_' + n, juntos=min(max(J - vez, 1), len(quer))); fim.set(); h.join()
+            fim = threading.Event(); h = threading.Thread(target=pacotes, args=(n, d, fim), daemon=True); h.start(); parte(n, [tuple(f) for f in faixas], tamanho(n) + ' formato=png', 'demo_' + n, juntos=min(max(J - vez, 1), len(quer))); fim.set(); h.join()
             if TETO and time.time() - T0 > TETO: break
+    def sem_queda(w):
+        try: plano_da_demo(w)
+        except Exception as e: diz('ERRO no plano', w, repr(e)[:300])
+    with ThreadPoolExecutor(PLANOS) as x: list(x.map(sem_queda, os.environ.get('SO', 'P1 P2 P3 P4').split()))
 if 'pacote' in tarefas: exec(compile(open(f'{L}/pacote.py').read(), 'pacote.py', 'exec'))
 if 'juntos' in tarefas:                                                                              # vale a pena dividir a placa? o mesmo plano com 1, 2 e 3 processos: quadros por minuto depois de montado
     n = os.environ.get('SO', 'P1').split()[0]; a = PARTES[n][0] + 40
     for k in (int(x) for x in os.environ.get('QUANTOS', '1 2 3').split()):
-        d = parte(n, [(a, a + 4 * k - 1)], os.environ.get('TAMANHO', 'res=1920x1080 amostras=64') + ' formato=png refaz=1', f'juntos_{n}_{k}', M, juntos=k); S = [float(x) for i in range(1, k + 1) for x in re.findall(r'QUADRO \d+ \w+ ([\d.]+) s', open(f'{d}/log{i if i > 1 else ""}.txt').read())[1:]] if os.path.isdir(d) and os.path.exists(f'{d}/log.txt') else []
+        d = parte(n, [(a, a + 4 * k - 1)], tamanho(n) + ' formato=png refaz=1', f'juntos_{n}_{k}', M, juntos=k); S = [float(x) for i in range(1, k + 1) for x in re.findall(r'QUADRO \d+ \w+ ([\d.]+) s', open(f'{d}/log{i if i > 1 else ""}.txt').read())[1:]] if os.path.isdir(d) and os.path.exists(f'{d}/log.txt') else []
         S and diz(f'JUNTOS {n} com {k} processo(s): {sum(S) / len(S):.1f} s por quadro em cada um, {60 * k / (sum(S) / len(S)):.2f} quadros por minuto na placa')
 if 'medida' in tarefas:                                                                              # a sessão de medida: memória e tempo com o bicho vestido nos dois modos de pele, D2, e os planos da praia; em (a), 64 contra 32 amostras no mesmo quadro
     K = 'res=1920x1080 formato=png refaz=1 amostras=' if GPU == '1' else 'res=480x270 formato=png refaz=1 amostras='; n64, n32 = ('64', '32') if GPU == '1' else ('2', '1'); C1 = os.environ['CORPO']; C2 = os.environ.get('CORPO2', ''); F = {}
