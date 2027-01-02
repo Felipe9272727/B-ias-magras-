@@ -50,7 +50,10 @@ def tinta_pedra(nome, escura, clara, relevo, bolhas=.5, po=.16):
     fecha(n, n('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(fino, .3, .7, .88, .52, False), 'Specular IOR Level': .5, 'Normal': n.relevo(alt, relevo, .9)})); return m
 
 
-def tinta_alga(nome='alga_seca', clara=1.):
+TROUXA = float(__import__('os').environ.get('CHAO_TROUXA', .5))          # quanto da luz a trouxa devolve: em 1 ela acendia dentro da cova, 2,2 vezes a areia seca ao sol
+
+
+def tinta_alga(nome='alga_seca', clara=1., luz=1.):
     """alga parda seca: dourado-oliva no corpo fino, quase preta onde dobra, com sal e deixando passar um pouco de luz"""
     m, n = material(nome); onde = n('ShaderNodeTexCoord', de='Object'); ao, tom, tipo = (_peca(k)(n) for k in ('ao', 'tom', 'tipo'))
     mancha, risco = n.ruido(onde, 420., 5., .65), n.ruido(n('ShaderNodeCombineXYZ', n.vezes(ao, 9.), n.vezes(tom, 91.), 0.), 3.2, 4., .7); k = clara
@@ -58,8 +61,9 @@ def tinta_alga(nome='alga_seca', clara=1.):
     cor = n.mistura(n.faixa(ao, .84, 1., 0, .5), cor, (.330 * k, .235 * k, .105 * k)); cor = n.mistura(n.faixa(n.ruido(onde, 1900., 2.), .60, .72, 0, .55), cor, (.50, .46, .39)); cor = n.mistura(n.faixa(tipo, 2.5, 3., 0, .5), cor, (.300 * k, .185 * k, .060 * k))
     fibra = n.ruido(n('ShaderNodeCombineXYZ', n.soma(n.vezes(ao, 34.), n.vezes(mancha, 2.2)), n.vezes(tom, 53.), 0.), 3., 3., .7); ruga = n.ruido(onde, 1500., 4., .65); cor = n.mistura(n.faixa(fibra, .38, .64, .60, 0), cor, (.046, .028, .013))          # fibra fina ao longo da tira e ruga de coisa que secou
     rel = n.relevo(n.soma(n.soma(n.vezes(risco, .7), n.vezes(fibra, .6)), n.soma(n.vezes(mancha, .9), n.vezes(ruga, .7))), .00026, 1.); cor = n.mistura(n.faixa(n.ruido(onde, 760., 5., .7), .44, .68, 0, .42), cor, (.235, .205, .160))          # pó e sal secos por cima
+    if luz != 1.: cor = n.mistura(1., cor, (luz, luz, luz), 'MULTIPLY')
     p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(mancha, .3, .7, 1., .90, False), 'Specular IOR Level': .12, 'Sheen Weight': .10, 'Sheen Roughness': .6, 'Normal': rel})
-    passa = n('ShaderNodeBsdfTranslucent', n.mistura(.35, cor, (.45, .27, .07)), rel); fecha(n, n('ShaderNodeMixShader', n.faixa(tipo, 0, 1, .07, .20, False), p.outputs[0], passa)); return m
+    passa = n('ShaderNodeBsdfTranslucent', n.mistura(.35, cor, (.45 * luz, .27 * luz, .07 * luz)), rel); fecha(n, n('ShaderNodeMixShader', n.faixa(tipo, 0, 1, .07, .20, False), p.outputs[0], passa)); return m
 
 
 def _malha_com(nome, partes, mat, **atr):
@@ -245,7 +249,7 @@ def polvilha(pecas, semente=5, por_cm2=150., teto=60000):
 def provisao(t=0., graos_presos=420):
     """a trouxa de alga seca (V4) numa peça só, com areia grudada, e a origem no ponto de pega"""
     import trouxa
-    V, F, fio, ao, tipo = trouxa.monta(); tom = acaso(fio.astype(int), 0 * fio.astype(int), 91); g = np.random.default_rng(17); fs = graos.formas(1); mats = [tinta_alga('alga_provisao', 1.15)]
+    V, F, fio, ao, tipo = trouxa.monta(); tom = acaso(fio.astype(int), 0 * fio.astype(int), 91); g = np.random.default_rng(17); fs = graos.formas(1); mats = [tinta_alga('alga_provisao', 1.15, TROUXA)]
     for m in graos.NOMES:
         if 'grao_' + m not in bpy.data.materials: import areia; areia.tinta_grao(m)
         mats.append(bpy.data.materials['grao_' + m])
