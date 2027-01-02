@@ -363,9 +363,13 @@ def poe_cena(c, d):
 # ---------- tocar ----------
 class Descanso:
     """junta=K: os grãos perto das pegadas que não se mexem no plano inteiro viram uma malha só, enviada uma vez; os que só descansam por K quadros, outra, pequena, refeita a cada K quadros (a regra da malha única); soltos ficam só os que andam"""
-    def __init__(s, pasta, K, n, fino=''):
+    def __init__(s, pasta, K, n, fino='', area=False):
         D = dict(np.load(f'{pasta}/descanso.npz')); s.fino = bool(fino); s.D, s.K, s.b, s.i, s.j = D, K, -1, int(D['i']), int(D['j']); N = s.i + s.j; s.muda, s.vel = (np.unpackbits(D[k], axis=1)[:, :N].astype(bool) for k in ('muda', 'vel')); s.nivel = D['nivel']
         if fino: a, b, c = (float(v) for v in fino.split(',')); s.nivel = np.select([D['px'] < a, D['px'] < b, D['px'] < c], [1, 2, 5], 4).astype(np.uint8)       # fino=2,14,30: na malha, 20 faces até 2 pixels, 80 até 14, 320 até 30; solto fica igual a hoje
+        if area:                                                                                          # forma de poucas faces cabe dentro da inteira e tapa menos: a areia abre buracos escuros. Aqui cada forma cresce até ter a área de fora da inteira (a sombra média de um corpo cheio é a área de fora dividida por 4)
+            S = lambda L, k: float(np.linalg.norm(np.cross(*(D[f'V{L}_{k}'][D[f'F{L}_{k}'][:, i]] - D[f'V{L}_{k}'][D[f'F{L}_{k}'][:, 0]] for i in (1, 2))), axis=1).sum()); R = {L: [(S(5, k) / S(L, k)) ** .5 for k in range(int(D['N']))] for L in (0, 1, 2, 3)}
+            for L in R: D.update({f'V{L}_{k}': (D[f'V{L}_{k}'] * np.float32(R[L][k])) for k in range(int(D['N']))})
+            print('DESCANSO área igual: cresce em média', {L: round(float(np.mean(v)), 3) for L, v in R.items()}, flush=True)
         o = bpy.data.objects['graos_vivos']; m = o.modifiers['instancias']; s.velha, s.nova = m.node_group.name, 'planta_graos_leves'; m.node_group = bpy.data.node_groups[s.nova]; d = bpy.data.objects['graos_descanso']; d.hide_render = False; s.vivos = o.data; s.nunca = ~(s.muda.any(0) | s.vel.any(0) | (s.nivel == 4)); d2 = d.copy(); d2.data = d.data.copy(); d2.name = d2.data.name = 'graos_descanso_bloco'; bpy.context.scene.collection.objects.link(d2); s.me, s.me2, s.antes = d.data, d2.data, None
         print('DESCANSO junta', K, ': parados no plano inteiro', int(s.nunca.sum()), 'de', N, flush=True)
         n = 4 * int(D['N']) + len(D['tons']); z = np.zeros((2 * n, 3), np.float32); s.reserva = dict(co=z + np.float32([0, 0, -3]), rot=z, esc=z + np.float32(.0004), qual=np.tile(np.arange(n, dtype=np.int32), 2)[:, None], tom=z[:, :1], umido=z[:, :1], vel=z)      # duas pedrinhas de cada forma, 3 m debaixo da areia: se uma forma some da cena ou fica com um dono só, o Cycles refaz as malhas que vêm depois dela
@@ -384,8 +388,8 @@ class Descanso:
 
 class Toca:
     """anda pela fita. O quadro seguinte é lido do disco enquanto a placa desenha o atual"""
-    def __init__(s, pasta, K=0, fino=''):
-        s.pasta = pasta; s.ficha = json.load(open(f'{pasta}/ficha.json')); s.todos = [f - 1 for f in s.ficha['quadros']]; s.cena = bpy.context.scene; s.M = {n: le_malha(bpy.data.objects[n].data) for n in s.ficha['malhas']}; s.onde = 0; s.des = Descanso(pasta, K, len(s.todos), fino) if K and os.path.exists(f'{pasta}/descanso.npz') else None; s.roda = {}; s.fila, s.pede = {}, queue.Queue(); s.tem = threading.Condition(); threading.Thread(target=s.le, daemon=True).start()
+    def __init__(s, pasta, K=0, fino='', area=False):
+        s.pasta = pasta; s.ficha = json.load(open(f'{pasta}/ficha.json')); s.todos = [f - 1 for f in s.ficha['quadros']]; s.cena = bpy.context.scene; s.M = {n: le_malha(bpy.data.objects[n].data) for n in s.ficha['malhas']}; s.onde = 0; s.des = Descanso(pasta, K, len(s.todos), fino, area) if K and os.path.exists(f'{pasta}/descanso.npz') else None; s.roda = {}; s.fila, s.pede = {}, queue.Queue(); s.tem = threading.Condition(); threading.Thread(target=s.le, daemon=True).start()
     def le(s):
         """lê de uma vez os quadros da fita entre um quadro desenhado e o próximo. O que um quadro mais adiante escreve por inteiro não é lido antes: começar do meio do plano custa pouco"""
         while True:
@@ -448,7 +452,7 @@ def abre(pasta):
 
 def desenha(cena, op, quadros, diz):
     """o laço de render da cena pronta: troca os números, desenha, grava"""
-    t0 = time.time(); fita = Toca(op['pronto'], int(op.get('junta', 0)), op.get('fino', '')); fi = fita.ficha; assert fi['res'] == op['res'] or op.get('forca') == '1', f"esta cena foi sorteada para {fi['res']}"; faltam = [f + 1 for f in quadros if f not in fita.todos]; assert not faltam, f'quadros que não estão na fita: {faltam[:9]}'
+    t0 = time.time(); fita = Toca(op['pronto'], int(op.get('junta', 0)), op.get('fino', ''), op.get('area') == '1'); fi = fita.ficha; assert fi['res'] == op['res'] or op.get('forca') == '1', f"esta cena foi sorteada para {fi['res']}"; faltam = [f + 1 for f in quadros if f not in fita.todos]; assert not faltam, f'quadros que não estão na fita: {faltam[:9]}'
     for o in bpy.data.objects:
         if op.get('some') and o.name in op['some'].split('+'): o.hide_render = True; print('SOME', o.name, flush=True)
     op.get('pares') == '1' and pares(cena, set(fi['malhas']) | {'graos_descanso'})
