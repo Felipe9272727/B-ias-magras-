@@ -70,6 +70,47 @@ def patas(B, quais):
             ls = B.linha('%s_%s' % (m, seg), 'corpo'); B.diz('  ', seg, 'custo', round(c * 1000, 2), 'lacos', [len(l) for l in ls], 'comprimento mm', [round(comprimento(B.V, l) * 1000, 1) for l in ls])
 
 
+def tiro(B, olho, a, b):
+    """face atingida por um raio no referencial simetrico do arquivo (frente/tras: a = x, b = z; baixo/cima: a = x, b = y)"""
+    import mathutils
+    g = np.radians(25.82); Rx = np.array([[1, 0, 0], [0, np.cos(g), -np.sin(g)], [0, np.sin(g), np.cos(g)]]); o3 = np.array([0., -.645, .425]); e = .08 / 2.875
+    o, d = {'tras': ((a, 9, b), (0, -1, 0)), 'frente': ((a, -9, b), (0, 1, 0)), 'baixo': ((a, b, -9), (0, 0, 1)), 'cima': ((a, b, 9), (0, 0, -1)), 'dir': ((-9, a, b), (1, 0, 0)), 'esq': ((9, a, b), (-1, 0, 0))}[olho]
+    h = B.bvh.ray_cast(mathutils.Vector((Rx @ np.array(o, float) - o3) * e), mathutils.Vector(Rx @ np.array(d, float)))
+    assert h[2] is not None, 'tiro no vazio %s %s %s' % (olho, a, b)
+    return h[2], np.array(h[0])
+
+
+SEGP = ['dedo', 'palma', 'carpo', 'mero', 'base']
+RAIO = {'palma': .006, 'carpo': .005, 'mero': .006, 'base': .0035}
+
+
+def pincas(B, quais):
+    from mathutils.bvhtree import BVHTree
+    for m in quais:
+        J = B.J[m]; B.diz(m); B.bvh = BVHTree.FromPolygons(B.V.tolist(), B.F.tolist()); sem = {}
+        for seg in SEGP[1:]:   # manchas de semente em volta de cada tiro
+            fs, ps = zip(*[tiro(B, *t) for t in J[seg]]); B.diz('   semente', seg, [(p * 1000).round(1).tolist() for p in ps])
+            sem[seg] = anda(B.G, np.unique(B.F[list(fs)]), RAIO[seg]) < RAIO[seg]
+        fx = anda(B.G, J['fixo'], .05); sem['palma'] |= fx < .036
+        dd = anda(B.G, J['ponta'], .06); sem['dedo'] = dd < .030
+        x = np.abs(B.V[:, 0]); esterno = (x < J.get('esterno_x', .0135)) | (B.V[:, 1] > .030) | (B.V[:, 2] > .012) & (x < .036)
+        for i, seg in enumerate(SEGP):
+            alem = np.zeros(len(B.V), bool)
+            for t in SEGP[i + 1:]: alem[:len(sem[t])] |= sem[t]
+            dentro = np.zeros(len(B.V), bool); dentro[:len(sem[seg])] = sem[seg]; corpo = B.nome == 0
+            te = np.zeros(len(B.V), bool); te[:len(esterno)] = esterno
+            if i == 0: alem[:len(dd)] |= (dd > .052) & np.isfinite(dd) | (fx < .036)
+            # a linha da junta anterior tambem e semente do lado de la
+            ante = np.zeros(len(B.V), bool)
+            if i: ante[np.unique(B.F[B.nome == B.nomes.index('%s_%s' % (m, SEGP[i - 1]))])] = True
+            fonte = corpo & (dentro | ante)[B.F].all(1); ralo = corpo & ~fonte & (alem | te)[B.F].all(1)
+            idx = np.flatnonzero(corpo); sub = Bsub(B, idx); n0 = len(B.V)
+            lado, f, c = sub.junta(fonte[idx], ralo[idx], seg)
+            ja = np.isin(B.nome, [B.nomes.index(n) for n in B.nomes if n.startswith(m + '_')]); f[np.unique(B.F[ja])] = 1.
+            B.aplica(f, '%s_%s' % (m, seg), dono='corpo')
+            ls = B.linha('%s_%s' % (m, seg), 'corpo'); B.diz('  ', seg, 'custo', round(c * 1000, 2), 'lacos', [len(l) for l in ls], 'comprimento mm', [round(comprimento(B.V, l) * 1000, 1) for l in ls], 'centro mm', [(B.V[l].mean(0) * 1000).round(1).tolist() for l in ls])
+
+
 class Bsub(Bicho):
     """vista de so algumas faces, com os mesmos pontos"""
     def __init__(s, B, idx):

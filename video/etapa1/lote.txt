@@ -1,6 +1,2 @@
 # nome script argumentos
-a_D1 corpo/atlas.sh pata_D1 sim
-a_E1 corpo/atlas.sh pata_E1 nao
-a_2 corpo/atlas.sh pata_D2,pata_E2 nao
-a_3 corpo/atlas.sh pata_D3,pata_E3 nao
-a_4 corpo/atlas.sh pata_D4,pata_E4 nao
+pesos corpo/pesos_teste.sh
