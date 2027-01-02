@@ -67,12 +67,12 @@ def amostra(P, Q, im):
     for i, q in enumerate(Q.tolist()): p, _, f, _ = bvh.find_nearest(q); K[i] = p; T[i] = f
     a, b, c = V[F[T, 0]], V[F[T, 1]], V[F[T, 2]]; v0, v1, v2 = b - a, c - a, K - a; d = lambda x, y: (x * y).sum(1); d00, d01, d11, d20, d21 = d(v0, v0), d(v0, v1), d(v1, v1), d(v2, v0), d(v2, v1); z = np.maximum(d00 * d11 - d01 ** 2, 1e-20); w1 = np.clip((d11 * d20 - d01 * d21) / z, 0, 1); w2 = np.clip((d00 * d21 - d01 * d20) / z, 0, 1 - w1)
     u = U[T, 0] * (1 - w1 - w2)[:, None] + U[T, 1] * w1[:, None] + U[T, 2] * w2[:, None]; C = np.zeros((len(Q), 3), np.float32)
-    for k, I in enumerate(im): s = M[T] == k; h, w = I.shape[:2]; C[s] = I[np.clip(u[s, 1] * h, 0, h - 1).astype(int), np.clip(u[s, 0] * w, 0, w - 1).astype(int)]
+    for k, I in enumerate(im): s = M[T] == k; h, w = I.shape[:2]; C[s] = I[np.clip(u[s, 1] % 1. * h, 0, h - 1).astype(int), np.clip(u[s, 0] % 1. * w, 0, w - 1).astype(int)]   # a uv do escaneamento passa de 1 e da a volta na foto; cortar na borda manchava
     return C
 
 
 def abre_uv(objs, lado, diz):
-    """uv em que dois triangulos nunca dividem um pixel: cada par mora numa caixa so dele, do tamanho da area. A abertura automatica sobrepunha faces e manchava a textura"""
+    """uv em que dois triangulos nunca dividem um pixel: cada par mora numa caixa so dele, do tamanho da area. Nenhuma sobreposicao e margem igual para todos"""
     At, U = [], []
     for o, _ in objs.values():
         m = o.data; k = len(m.polygons); f = np.empty(k * 3, int); m.loops.foreach_get('vertex_index', f); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); X = v.reshape(-1, 3)[f].reshape(k, 3, 3); den = np.zeros(len(m.vertices)); m.attributes['dentro'].data.foreach_get('value', den)
