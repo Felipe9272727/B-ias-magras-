@@ -48,16 +48,16 @@ RELOGIO = json.load(open(f'{R}/video/etapa1/cena_a/tempo.json'))
 M = 'QUADRO |MEDIDA|VARIACAO|JUNTOS|CENA PRONTA|CHAO do plano|AVISO|Error'; G = 'res=1920x1080 amostras=64 formato=jpg refaz=1 '
 if 'custo' in tarefas:                                                                               # um plano por processo, do mais leve ao mais pesado: se o último cair, os zips dos outros já estão prontos
     if GPU == '0': G = 'res=480x270 amostras=1 formato=jpg refaz=1 '
-    seg, monta = {}, {}
+    seg, monta, areia = {}, {}, {}
     for n, q in (('P3', '318-319'), ('P4', '449-450'), ('P1', '45-46'), ('P2', '191-192')):
-        t = time.time(); x = [float(v) for v in re.findall(r'QUADRO \d+ P\w+ ([\d.]+) s', open(render('custo_' + n, f'quadros={q} {G}', M) + '/log.txt').read())]
-        if len(x) == 2: seg[n] = x[1]; monta[n] = time.time() - t - x[1]
-    diz('SEGUNDOS por quadro, já montado:', {k: round(v, 1) for k, v in seg.items()}, '| montagem com o primeiro quadro:', {k: round(v) for k, v in monta.items()})
+        t = time.time(); x = [(float(v), float(w)) for v, w in re.findall(r'QUADRO \d+ P\w+ ([\d.]+) s \(areia ([\d.]+)\)', open(render('custo_' + n, f'quadros={q} {G}', M) + '/log.txt').read())]
+        if len(x) == 2: seg[n], areia[n] = x[1]; monta[n] = time.time() - t - x[1][0]
+    diz('SEGUNDOS por quadro inteiro, já montado:', {k: round(v, 1) for k, v in seg.items()}, '| disso, esperando o processador mover a areia:', areia, '| montagem com o primeiro quadro:', {k: round(v) for k, v in monta.items()})
     falta = [p for p in RELOGIO['planos'] if p not in seg]
     if falta: diz('SEM PREVISÃO: faltou medir', falta)
     else:
         teste = [('T' + k[1], (v[1] - v[0]) * 30, next(p for p, (a, b) in RELOGIO['planos'].items() if a <= v[0] < b)) for k, v in RELOGIO['testes_antes_do_render_final'].items()]; cena = sum(monta[p] + (b - a) * 30 * seg[p] for p, (a, b) in RELOGIO['planos'].items())
-        diz('PREVISÃO em minutos de placa (T1 a T3 são o teto: contam o tempo de 1080 linhas, e eles são em 540):', ', '.join(f'{n} até {(monta[p] + k * seg[p]) / 60:.0f}' for n, k, p in teste), '| Cena A inteira, 600 quadros:', round(cena / 60))
+        diz('PREVISÃO em minutos de placa (T1 a T3 são o teto: contam o tempo de 1080 linhas, e eles são em 540):', ', '.join(f'{n} até {(monta[p] + k * seg[p]) / 60:.0f}' for n, k, p in teste), '| Cena A inteira, 600 quadros:', round(cena / 60), '(montagem %d, areia no processador %d, placa o resto)' % (sum(monta.values()) / 60, sum((b - a) * 30 * areia[p] for p, (a, b) in RELOGIO['planos'].items()) / 60))
 if 'detalhe' in tarefas:
     for n, a in (('P3', 'quadros=317-319 variacoes=desfoque:0,parados:0,vivos:0,amostras:32,persistente:0 '), ('P3_sem_alivio', 'quadros=317-319 alivia=0 ')): render('detalhe_' + n, a + G, M); diz(n, 'por etapa'); print(roda(f'python3 {L}/etapas.py {SA}/detalhe_{n}/log.txt', capture_output=True).stdout, flush=True)
 for k, v in RELOGIO['testes_antes_do_render_final'].items():

@@ -116,6 +116,8 @@ def dobra():
 
 PEDRA_MUDA = dict(rocha_1=(-.125, .84))       # a pedra furada grande ficava colada atrás do casco em P1 e P2. Aqui ela fica sempre a 85 px ou mais do bicho, e não aparece em P3 nem P4. Muda só a pedra, nos quatro planos: o relevo da areia fica como está, senão o chão sob as patas mudaria até 1,8 mm e o movimento teria de ser refeito
 
+RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
+
 
 def plano(cena, nome, quadros, percurso):
     """câmera nova: a areia é sorteada de novo para o plano INTEIRO (todos os `quadros`), nunca para o pedaço desta máquina"""
@@ -130,6 +132,7 @@ def plano(cena, nome, quadros, percurso):
     import chao; pronta = bool(TEM.get('praia')) and hasattr(chao, 'usa_dobra')                       # CHÃO novo: ele mesmo segue a costa; o velho eu dobro depois
     chao.usa('A')
     if pronta: import costa as C; chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y)))          # a mesma conta da prova de emenda da PRAIA: o relevo do CHÃO some antes de a areia dela começar
+    import viva; viva.liga()
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
     k = float(op.get('concha', 1 if chao.CONCHA[0] > .1 else 0))             # a concha que marca o lugar: aparece em todos os planos a partir da cova nova do CHÃO (0,118; -0,106); na posição velha ficava na frente da lente
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
@@ -139,6 +142,9 @@ def plano(cena, nome, quadros, percurso):
     for n, (x, y) in PEDRA_MUDA.items():
         o = bpy.data.objects.get(n)
         if o: z = chao.altura(np.array([o.location.x, x]), np.array([o.location.y, y])); o.location = (x, y, o.location.z + float(z[1] - z[0])); print('PEDRA', n, 'mudou para', (x, y), flush=True)
+    for n, (dx, dy) in RAMO_MUDA.items():
+        o = bpy.data.objects.get(n)
+        if o: v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3)[::97]; dz = np.median(chao.altura(v[:, 0] + dx, v[:, 1] + dy) - chao.altura(v[:, 0], v[:, 1])); o.location = (dx, dy, float(dz)); print('RAMO', n, 'andou', (dx, dy, round(float(dz), 4)), flush=True)
     memoria('chão do plano')
     cor_do_bicho('depois do areal')
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos', op.get('_graos', {}).get(nome)) == 'inst' else (float(op.get('grao8', 4)), 14., 30.))

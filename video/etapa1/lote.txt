@@ -1,4 +1,4 @@
 # nome script argumentos
-perf luz/corpo_real.sh perf 1 cena=luz/cena_a.py mov=cenaA.npz quadros=318,319 res=480x270 amostras=1 perfil=1
-perf4 luz/corpo_real.sh perf4 1 cena=luz/cena_a.py mov=cenaA.npz quadros=449,450 res=480x270 amostras=1 perfil=1
-mp1 luz/memoria.sh mp1 100 -- graos=inst
+seco luz/placa_seco.sh
+a1 luz/corpo_real.sh a1 1 cena=luz/cena_a.py mov=cenaA.npz quadros=40,100 res=1920x1080 amostras=32 guarda=1
+a2 luz/corpo_real.sh a2 1 cena=luz/cena_a.py mov=cenaA.npz quadros=150,192 res=1920x1080 amostras=32 guarda=1
