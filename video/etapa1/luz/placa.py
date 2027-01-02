@@ -88,16 +88,20 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
 PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 177), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
+sys.path.insert(0, f'{L}/ab'); import planos_ab; PARTES.update({k: (1, v + 12) for k, v in planos_ab.QUADROS.items()})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
 AMOSTRAS = dict(a=32)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
+def abertura(n, q):
+    """um plano da abertura (pasta luz/ab): movimento dos bichos em pasta própria e o mesmo renderizador"""
+    return f'PLANO={n} bash {L}/ab/plano.sh {q}'
 def praia(q):
     """os planos a e b: o script do bloco PRAIA, em pasta própria, com as versões que ela trava, menos o renderizador, que é o deste commit"""
     return f'env PHP={CASA}/ph_praia LUZ_PRAIA={os.environ.get("LUZ_PRAIA", COMMIT)} bash {L}/praia.sh 1/1 {q}'
 def parte(n, quadros, extra, nome, mostra=None, juntos=1):
     """rende um pedaço de um plano da demo. Os planos a e b são do bloco PRAIA, com as versões que ele trava, em pasta separada para não misturar com as daqui"""
     m = mostra or 'MEDIDA|AVISO|CENA PRONTA|Error|QUADRO .*0 '; q = ','.join('%d-%d' % x if x[0] != x[1] else str(x[0]) for x in quadros)
-    t = TRAVAS['praia'] if n in 'ab' else TRAVAS['costa'] if n == 'P1' or n[0] == 'D' else None; t and t.acquire()          # planos que baixam as mesmas peças: o segundo só monta quando o primeiro já tem tudo no disco
-    try: return render(nome, f'plano={n} ' + extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + ('mov=gesto_d1.npz ' if n == 'D1' else '') + extra, m, juntos=juntos, trava=t)
+    t = TRAVAS['praia'] if n in 'ab' else TRAVAS['costa'] if n == 'P1' or n[0] in 'Dk' else None; t and t.acquire()          # planos que baixam as mesmas peças: o segundo só monta quando o primeiro já tem tudo no disco
+    try: return render(nome, f'plano={n} ' + extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, extra, m, abertura(n, q), juntos, t) if n[:3] in ('k3_', 'k0_') else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + ('mov=gesto_d1.npz ' if n == 'D1' else '') + extra, m, juntos=juntos, trava=t)
     finally:
         try: t and t.release()                                                                       # só se saiu antes de soltar
         except RuntimeError: pass

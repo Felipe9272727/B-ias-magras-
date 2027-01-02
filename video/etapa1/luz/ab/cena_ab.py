@@ -45,7 +45,7 @@ def monta(cena, op):
         def mexe(mov):
             J = []
             for n in range(N):
-                m = mov if not n else {k: x for k, x in np.load(f"{os.environ['PH']}/ab_{n}.npz", allow_pickle=False).items()}
+                m = mov if not n else {k: x for k, x in np.load(f"{os.environ.get('PHAB') or os.environ['PH']}/ab_{n}.npz", allow_pickle=False).items()}
                 if n: m['pecas'] = [str(x) for x in m['pecas']]; m['qps'] = float(m['qps'])
                 J.append(taru.mexe(m))
             return dict(J[0], pecas=J[0]['pecas'] + [f'b{n}_{x}' for n in range(1, N) for x in J[n]['pecas']], mundo=np.concatenate([np.asarray(j['mundo'], float)[:len(J[0]['mundo'])] for j in J], 1))
@@ -72,7 +72,7 @@ FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_t
 def marcas():
     """onde cada pata pisa neste plano: a areia seca guarda uma cova rasa, que aparece na hora em que a pata encosta"""
     import chao; M = []
-    for n in range(len(P.bichos(PLANO))): M += [(x, y, a, b, .0042, ux, uy, 99., 0.) for x, y, a, b, _, ux, uy in chao.pisadas_do_andar(dict(np.load(f"{os.environ['PH']}/ab_{n}.npz", allow_pickle=False)))]
+    for n in range(len(P.bichos(PLANO))): M += [(x, y, a, b, .0042, ux, uy, 99., 0.) for x, y, a, b, _, ux, uy in chao.pisadas_do_andar(dict(np.load(f"{os.environ.get('PHAB') or os.environ['PH']}/ab_{n}.npz", allow_pickle=False)))]
     print('MARCAS', len(M), flush=True); return M
 def plano(cena, nome, quadros, percurso):
     cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em'], k.get('qual', 'k3')); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4), marcas=marcas() if k.get('pisa') else None, bolhas=(1.9, l - 1.6, l + 3.) if k.get('bolhas') else None)
