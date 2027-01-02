@@ -48,8 +48,8 @@ def monta(cena, op):
 def memoria(onde): print('MEMORIA %s: %.1f GB' % (onde, int(open('/proc/self/statm').read().split()[1]) * 4096 / 2 ** 30), flush=True)
 def cartoes(cena):
     """cartoes=1: cinza de 18% e branco de 90%, deitados ao sol ao lado do bicho (só para prova de exposição)"""
-    for x, v in ((.098, .18), (.128, .90)):
-        me = bpy.data.meshes.new('cartao'); a = .013; me.from_pydata([(-a, -a, 0), (a, -a, 0), (a, a, 0), (-a, a, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('cartao', me); o.location = (x, -.075, .008); cena.collection.objects.link(o)
+    for x, y, v in ((-.108, .000, .18), (-.132, .015, .90)):
+        me = bpy.data.meshes.new('cartao'); a = .0105; me.from_pydata([(-a, -a, 0), (a, -a, 0), (a, a, 0), (-a, a, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('cartao', me); o.location = (x, y, .010); cena.collection.objects.link(o)
         m = bpy.data.materials.new('cartao'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (v, v, v, 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m)
     for i in bpy.data.images: print('IMAGEM', i.name, tuple(i.size), 'espaco de cor', i.colorspace_settings.name, flush=True)
 
