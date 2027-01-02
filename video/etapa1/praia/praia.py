@@ -67,7 +67,7 @@ class Placa:
 
 class Praia:
     def __init__(P, cena, detalhe=1., livre=None):
-        t0 = time.time(); P.cena, P.detalhe = cena, detalhe; P.fala = lambda *a: print(f'[praia {time.time() - t0:5.1f}s]', *a, flush=True); P.livre = livre or (lambda x, y, r: True); P.relogios = []; P.bolhas = {}; P.amostra = {}; P.doplano = []; P.com_ceu = False; P.olho = np.array([0., 0., .13]); P.me_lam = None
+        t0 = time.time(); P.cena, P.detalhe = cena, detalhe; P.fala = lambda *a: print(f'[praia {time.time() - t0:5.1f}s]', *a, flush=True); P.livre = livre or (lambda x, y, r: True); P.relogios = []; P.bolhas = {}; P.amostra = {}; P.doplano = []; P.com_ceu = False; P.velhas = []; P.olho = np.array([0., 0., .13]); P.me_lam = None
         try: P.renda = np.load(baixa(RENDA)).astype(np.float32) / 65535
         except Exception as e: import espuma_tex; P.fala('sem renda pronta, faco uma', e); P.renda = espuma_tex.renda(1024, LADO_RENDA)
         chao.CHAOS['praia'] = C.minha; chao.usa('praia')
@@ -87,15 +87,18 @@ class Praia:
 
     # ---------------- molhado: dois mapas que atualiza() refaz a cada quadro, lidos por todos os materiais
     def sl(P, m):
-        """s e l do ponto (conta reta, vale perto da camera)"""
-        x, y, z = m.sep(m.geo()); return x * C.CF - y * C.SF + C.S0, x * C.SF + y * C.CF
+        """s e l do ponto. A conta e reta ate l = 40 m; dali em diante uma tabela desconta a curva da baia, senao a areia seca de longe sai como molhada"""
+        if not getattr(P, 't_curva', None):
+            c = C.COSTA; r, a = c.x * C.CF - c.y * C.SF + C.S0, c.x * C.SF + c.y * C.CF; k = c.l > 0; L = 40 + 500 * (np.arange(1000) + .5) / 1000; P.t_curva = imagem('curva', np.repeat(np.stack([np.interp(L, a[k], r[k]) * sobe(41, 50, L), 1 - (1 - np.interp(L, a[k], (c.tx * C.SF + c.ty * C.CF)[k])) * sobe(41, 50, L), 0 * L], -1)[None], 2, 0))
+        x, y, z = m.sep(m.geo()); s, l = x * C.CF - y * C.SF + C.S0, x * C.SF + y * C.CF; d, k, _ = m.sep(m.img(P.t_curva, m.vec((l - 40.) / 500., .5), ext='EXTEND')); return (s - d) * k, l
     def grupo_molhado(P):
         g = P.g_mol = Grupo('molhado', (), (('esc', 'Float'), ('umi', 'Float'), ('lus', 'Float'))); s, l = P.sl(g); P.jan = [g.valor(1.) for _ in range(8)]; u = lambda k: (g.vec((s - P.jan[k]) / P.jan[k + 1], (l - P.jan[k + 2]) / P.jan[k + 3])); a, b = (g.no('TexImage', extension='EXTEND', interpolation='Linear') for _ in (0, 1)); g.poe(a.inputs[0], u(0)); g.poe(b.inputs[0], u(4)); P.no_perto, P.no_largo = a, b
         x, y, _ = g.sep(u(0)); d = g.f('MAXIMUM', g.f('ABSOLUTE', x - .5), g.f('ABSOLUTE', y - .5)); r = g.sep(g.cor(V(g, a.outputs[0]), V(g, b.outputs[0]), g.passo(.46, .495, d))); g.sai(esc=r[0], umi=r[1], lus=r[2])
     def molhado(P, m): k = m.usa(P.g_mol); return k['esc'], k['umi']
     def _umidade(P, t):
         for no, M, nome in ((P.no_perto, P.m_perto, 'perto'), (P.no_largo, P.m_largo, 'largo')):       # imagem nova a cada quadro, para a placa nunca reaproveitar a velha
-            velha = no.image; no.image = imagem(f'molhado_{nome}_{t:.3f}', M.faz(t)); velha and bpy.data.images.remove(velha)
+            P.velhas.append(no.image); no.image = imagem(f'molhado_{nome}_{t:.3f}', M.faz(t))
+        while len(P.velhas) > 6: v = P.velhas.pop(0); v and bpy.data.images.remove(v)      # a velha so sai tres quadros depois: apagada na hora, a nova nascia no endereco dela e o render continuava com o mapa antigo
 
     # ---------------- material livre
     def pecas(P):
@@ -183,7 +186,7 @@ class Praia:
     def foca(P, quadros, s, l, fino=.0022, cresce=.0075, janela=None, com_graos=(1, 2), px=areia.GRAO_PX, ladrilho=.05, longe=1.7, bolhas=None, menor_bolha=.00076, atras=3., mar_de=.5, marcas=None, escala_bolha=1., pelicula=0., volume=None):
         """quadros: amostra dos quadros do plano inteiro; (s, l): onde a malha e mais fina; bolhas = (q maximo, l de, l ate) ou None"""
         toca = C.ONDE == 'toca' and com_graos is None; atras = max(atras, 15.) if toca else atras      # visto do alto: a malha comecava a 3 m e deixava uma fresta preta
-        P.esc_bolha.s.default_value = escala_bolha; P.so_orla.s.default_value = 1. if volume else 0.; P.cena.cycles.transparent_max_bounces = 28 if volume else 12; P.pel.s.default_value = P.molha_grao = pelicula; t0 = time.time(); P.ceu(); dobra, chao._dobra = chao._dobra, None; chao.usa('praia')
+        P.esc_bolha.s.default_value = escala_bolha; P.so_orla.s.default_value = 1. if volume else 0.; P.pel.s.default_value = P.molha_grao = pelicula; t0 = time.time(); P.ceu(); dobra, chao._dobra = chao._dobra, None; chao.usa('praia')
         for o in P.doplano: d = o.data; bpy.data.objects.remove(o); d.users == 0 and bpy.data.meshes.remove(d)
         P.doplano = []; P.bolhas = {}; P.volume = volume; P.marcas = marcas; P.sc, P.lc = s, l; d = P.detalhe; P.vista = areia.Olho(P.cena, list(quadros)); P.olho = P.vista.pos; fps = P.cena.render.fps; P.horas = [q / fps for q in quadros]; j = janela or (s - 2.2, 3.4, l - .8, 3.4); n = int(1100 * d ** .5); P.m_perto, P.m_largo = Mapa(j, (n, n)), Mapa((-.5, 8., l - atras - 1., 44.), (640, 1100)); [setattr(v.s, 'default_value', a) for v, a in zip(P.jan, P.m_perto.j + P.m_largo.j)]
         novo = lambda nome, me: P.doplano.append(P.poe(bpy.data.objects.new(nome, me))) or P.doplano[-1]
@@ -367,6 +370,7 @@ class Praia:
     def atualiza(P, t):
         t0 = time.time(); P.ceu()
         for n in P.relogios: n.s.default_value = t
+        hasattr(areia, 'acerta_fase') and areia.acerta_fase(P.cena)                                      # a areia do CHAO liga sozinha; aqui a minha tambem, quando ela esta sozinha na cena
         P._umidade(t); P._agua(t); P.lay and P._bolhas(t)
         if P.o_graos: a = P.o_graos.data.attributes['umido']; a.data.foreach_set('value', P.m_perto.le(*P.g_sl)); P.o_graos.data.update()
         if P.marcas: P._marcas(t)

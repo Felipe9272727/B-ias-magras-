@@ -143,7 +143,8 @@ def limiar(D, w):
 
 def beirada_grossa(i, l0, l1):
     """o cordao de bolhas da frente da espuma, de 1 a 3 cm de largura: meias esferas de 2 a 12 mm, as grandes atras, e miudas empilhadas em volta. Estouram na ordem de tamanho, as grandes primeiro"""
-    g = np.random.default_rng(7000 + i); k = ONDAS[i][2]; L = np.linspace(l0, l1, 2000); I = Onda(i, L, 0.).inicio(); larg = .010 + .020 * sobe(-.7, 1.1, lad('lobo')(L * 3., 2.7 * k)); n = int((l1 - l0) * 2600)
+    g = np.random.default_rng(7000 + i); k = ONDAS[i][2]; L = np.linspace(l0, l1, 2000); I = Onda(i, L, 0.).inicio() + .020 * np.clip(.15 + lad('calombo')(L * 1.7, 8.1 * k), 0, 1.6) ** .8 + .0035 * np.clip(.4 + lad('calombo')(L * 6., 6.3 * k), 0, 2); larg = .010 + .019 * sobe(-.9, 1.1, lad('calombo')(L * 2.1, 2.7 * k));      # lobulos de 2 a 6 cm, e dentinhos
+    n = int((l1 - l0) * 2600)
     r = np.sort(.001 + .005 * g.random(n) ** 2.6)[::-1]; l = g.uniform(l0, l1, n); w = np.interp(l, L, larg); r = np.minimum(r, .30 * w * g.uniform(.55, 1., n)); f = np.clip((r - .001) / .005, 0, 1); d = np.maximum(w * np.clip(.18 + .80 * f ** .5 + g.normal(0, .20, n), 0, 1.05), r); q = np.interp(l, L, I) + d; Q, LL, RR = [], [], []; vaga = g.random(n) < .35 + .65 * sobe(-.8, .4, lad('calombo')(l * 2., 4.4 * k))
     for a, b, c, v in zip(q, l, r, vaga):
         if not v or (Q and (np.hypot(np.array(Q) - a, np.array(LL) - b) < .86 * (np.array(RR) + c)).any()): continue
