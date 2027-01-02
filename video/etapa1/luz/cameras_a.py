@@ -2,13 +2,14 @@
 # Palco: buraco na origem; o bicho entra pela direita (+X) e anda para -X numa linha 6 a 8 cm ATRÁS do buraco, de frente para a câmera (-Y).
 # Assim as pinças trabalham na frente do rosto, como nas metas, e não de lado.
 # Lentes que existem, em sensor Super 35 (24,89 mm): 15 mm macro (P1), 24 mm (P2, P4), 35 mm macro (P3) e 60 mm macro (R).
+# Direção de cada plano (azimute de onde a câmera olha; 270 = de frente): P1 270, P2 240, P3 305 e mais alta, P4 262 e baixa. Todo corte muda 30 graus ou mais, ou muda muito de tamanho.
 # Depois de mexer aqui: python3 rascunho.py ... confere em segundos, sem Blender, se olhos, trouxa e pinças ficam dentro do quadro.
-import math
+import json, math, os
 
-LUZ = dict(hdri='autumn_field_puresky', azimute=200, pontos=2.5, compensa=0.0)
-PLANOS = [('P1', 0, 4), ('P2', 4, 9), ('P3', 9, 15), ('P4', 15, 20)]
-LINHA_Y = .080          # por onde anda o centro do casco (o plano 'cenaA' do ANDAR usa 0,082 a 0,084)
-PROVA = 361             # quadro da prova (30 por segundo): a pinça põe a trouxa
+LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.7)       # 225: com 200 a trouxa do P3 ficava 2% ao sol; com 225, 60%
+RELOGIO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cena_a', 'tempo.json')))      # um relógio só para todos os blocos
+PLANOS = [(n, float(a), float(b)) for n, (a, b) in sorted(RELOGIO['planos'].items(), key=lambda p: p[1])]; M = RELOGIO['marcos']
+PROVA = RELOGIO['quadro_prova']         # quadro = 1 + tempo x qps (30 por segundo): a pinça abriu e a trouxa está no fundo
 
 
 def _olha(pos, inclina, gira=0):
@@ -22,24 +23,34 @@ def _vai(t, a, b):
     u = min(max((t - a) / (b - a), 0.), 1.); return u * u * u * (u * (6 * u - 15) + 10)
 
 
+def _plano(nome): return next((a, b) for n, a, b in PLANOS if n == nome)
 def _mistura(p, q, k): return tuple(a + (b - a) * k for a, b in zip(p, q))
 
 
+def _trilho(corpo):
+    """P2: a câmera anda junto com o bicho e para ANTES dele, para a freada acontecer dentro do quadro. Lê a posição do corpo no arquivo do movimento"""
+    if getattr(corpo, 'trilho', None) is None:
+        a = dict((n, x) for n, x, _ in PLANOS)['P2']; fim = M['parado'] - .30; ini = fim - .80; n = int(round((fim - a) * 120)); X = [corpo(a)[0]]
+        for i in range(n): t0, t1 = a + i / 120, a + (i + 1) / 120; X.append(X[-1] + (corpo(t1)[0] - corpo(t0)[0]) * (1 - _vai((t0 + t1) / 2, ini, fim)))
+        corpo.trilho = (a, X)
+    return corpo.trilho
+
+
 def camera(nome, t, corpo):
-    """corpo(t) = (x, y, z) do centro do casco, já alisado no tempo (quem calcula é o contas.py, sempre com a cena inteira).
+    """corpo(t) = (x, y, z) do centro do casco, lido do arquivo do movimento e já alisado (contas.py, sempre com a cena inteira).
     Devolve pos, alvo (ponto no meio do quadro), mm, foco (ponto nítido) e abertura. Função só de t: nunca do pedaço nem da máquina."""
-    if nome == 'P1':                                                    # parada, 9 cm do chão (meta A1)
-        pos = (.086, -.152, .088)
-        return dict(pos=pos, alvo=_olha(pos, 15), mm=15, foco=(.10, LINHA_Y - .03, .035), abertura=16)
-    if nome == 'P2':                                                    # acompanha no trilho, 3/4 pela frente, patas inteiras no quadro (meta C1)
-        x, y, _ = corpo(t); a, d = math.radians(235), .262; pos = (x + d * math.cos(a), y + d * math.sin(a), .074)
-        return dict(pos=pos, alvo=_olha(pos, 11.5, 235 - 270 + 1), mm=24, foco=(x - .020, y - .040, .02), abertura=14)
-    if nome == 'P3':                                                    # de frente e mais do alto: a pinça solta a trouxa no fundo do buraco (meta A2)
-        k = _vai(t, 9, 15); pos = (.002, -.246 + .010 * k, .122 - .003 * k)
-        return dict(pos=pos, alvo=_olha(pos, 20), mm=35, foco=(.0, .012, .005), abertura=16)
-    if nome == 'P4':                                                    # baixa e mais longe: rosto e buraco juntos (meta C2); nos 2 s finais o foco desce para a areia lisa (meta C3)
-        pos = (-.030, -.196, .076); f = _mistura((-.01, .036, .02), (-.004, -.010, .0), _vai(t, 17.9, 18.9))
-        return dict(pos=pos, alvo=_olha(pos, 13, -6), mm=24, foco=f, abertura=8)
+    if nome == 'P1':                                                    # parada: bicho inteiro, trouxa e buraco juntos aos 1,5 s ("para onde ele leva aquilo?")
+        pos = (.172, -.290, .140)
+        return dict(pos=pos, alvo=_olha(pos, 11.5), mm=15, foco=(.12, .050, .025), abertura=16)
+    if nome == 'P2':                                                    # três quartos baixo; acompanha no trilho e para um pouco antes do bicho; a beira do buraco entra pela esquerda
+        a, X = _trilho(corpo); k = min(max((t - a) * 120, 0.), len(X) - 1); i = min(int(k), len(X) - 2); x = X[i] + (X[i + 1] - X[i]) * (k - i); y = corpo(M['parado'] + 1)[1]; ang, d = math.radians(240), .262; pos = (x - .030 + d * math.cos(ang), y + d * math.sin(ang), .060)
+        return dict(pos=pos, alvo=_olha(pos, 8.5, 240 - 270), mm=24, foco=(x - .025, y - .035, .025), abertura=14)
+    if nome == 'P3':                                                    # mais alta e na diagonal, do lado da pinça que trabalha: dois olhos e o buraco inteiro
+        k = _vai(t, *_plano('P3')); f = (.0076, .009, .0272); pos = _mistura((.1452, -.1876, .1772), (.1385, -.1780, .1699), k)
+        return dict(pos=pos, alvo=f, mm=35, foco=(.003, .006, .006), abertura=16)
+    if nome == 'P4':                                                    # baixa, quase de frente: olhos em cima, o monte de onde a areia sai à esquerda, a pinça e a cova; quase parada
+        k = _vai(t, *_plano('P4')); pos = _mistura((-.0320, -.1800, .0805), (-.0303, -.1715, .0777), k)
+        return dict(pos=pos, alvo=(-.0046, .0156, .0200), mm=24, foco=(-.005, .015, .008), abertura=11)
     if nome == 'R':                                                     # rosto no maior close (meta A3): prova de pele e de rosto
         x, y, z = corpo(t); pos = (x, y - .030 - .172, z + .012)
         return dict(pos=pos, alvo=(x, y - .030, z + .004), mm=60, foco=(x + .021, y - .030, z + .01), abertura=22)

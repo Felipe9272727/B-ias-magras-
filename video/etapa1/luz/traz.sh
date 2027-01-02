@@ -7,7 +7,7 @@ while read -r b v _; do
   (cd "$D" && git sparse-checkout set --no-cone "/video/etapa1/$b/" && { git cat-file -e "$v^{commit}" 2>/dev/null || git fetch -q --depth 200 --filter=blob:none origin "etapa1-$b"; } && git checkout -q -f "$v") || { echo "ERRO ao trazer $b $v"; exit 3; }
   rm -rf "$B/video/etapa1/$b"; cp -r "$D/video/etapa1/$b" "$B/video/etapa1/"; touch "$B/.$b-$v"; echo "BLOCO $b $v"
 done < "$L/blocos.txt"
-E=$B/video/etapa1/corpo/krav_esqueleto.json; [ -f "$E" ] || E=$B/video/etapa1/andar/esqueleto_prov.json; cp "$E" "$PH/krav_esqueleto.json"
+E=$B/video/etapa1/corpo/krav_esqueleto.json; [ -n "$ESQ" ] && { [ -f "$PH/$ESQ" ] || curl -fsSL --retry 4 -o "$PH/$ESQ" https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/$ESQ; E=$PH/$ESQ; }; [ -f "$E" ] || E=$B/video/etapa1/andar/esqueleto_prov.json; cp "$E" "$PH/krav_esqueleto.json"
 [ -f "$PH/$P.npz" ] || PYTHONDONTWRITEBYTECODE=1 python3 - "$B/video/etapa1" "$PH/krav_esqueleto.json" "$P" "$Q" "$PH/$P.npz" "$L" <<'F' || exit 4
 import sys, time; d, esq, nome, qps, saida, luz = sys.argv[1:]; sys.path[:0] = [d + '/andar', d + '/chao']; t = time.time()
 import passos, planos, chao

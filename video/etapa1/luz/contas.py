@@ -4,12 +4,23 @@ import numpy as np
 SENSOR = 24.89                                                           # Super 35, mm
 
 
-def caminho(d):
+MARCA = ((.0788, -.0049, -.0157), (1., -.016, -.015))                     # centro e rumo da espiral na palma esquerda, no corpo em pose de escaneamento (bloco PELE, bruto.py)
+
+
+class caminho:
     """corpo(t): centro do casco alisado (média em sino de 0,5 s), sempre com a cena INTEIRA: dá igual em qualquer pedaço"""
-    if not d or 'corpo' not in d['pecas']: return lambda t: (0.0, .058, .045)
-    P = d['mundo'][:, d['pecas'].index('corpo'), :3, 3].astype(np.float64); s = .5 * d['qps']; n = int(4 * s); g = np.exp(-.5 * (np.arange(-n, n + 1) / s) ** 2); g /= g.sum(); n = min(n, len(P) - 1); g = g[len(g) // 2 - n:len(g) // 2 + n + 1]; g /= g.sum()
-    Q = np.stack([np.convolve(np.pad(P[:, k], n, mode='reflect', reflect_type='odd'), g, 'valid') for k in range(3)], 1); tt = np.arange(len(Q)) / d['qps']
-    return lambda t: tuple(float(np.interp(t, tt, Q[:, k])) for k in range(3))
+    def __init__(s, d, esq=None):
+        s.d, s.esq, s.trilho = d, esq, None; s.tt = None
+        if not d or 'corpo' not in d['pecas']: return
+        P = d['mundo'][:, d['pecas'].index('corpo'), :3, 3].astype(np.float64); g0 = .5 * d['qps']; n = int(4 * g0); g = np.exp(-.5 * (np.arange(-n, n + 1) / g0) ** 2); g /= g.sum(); n = min(n, len(P) - 1); g = g[len(g) // 2 - n:len(g) // 2 + n + 1]; g /= g.sum()
+        s.Q = np.stack([np.convolve(np.pad(P[:, k], n, mode='reflect', reflect_type='odd'), g, 'valid') for k in range(3)], 1); s.tt = np.arange(len(s.Q)) / d['qps']
+
+    def __call__(s, t): return (0.0, .058, .045) if s.tt is None else tuple(float(np.interp(t, s.tt, s.Q[:, k])) for k in range(3))
+
+    def marca(s, a, b):
+        """onde a espiral do Taru fica e para onde olha: média do plano inteiro (a câmera não treme com a pinça)"""
+        if s.tt is None or 'pinca_E_palma' not in s.d['pecas']: return (.055, .0, .035), (.5, -.85, 0.)
+        import json; piv = np.array(json.load(open(s.esq))['pecas']['pinca_E_palma']['pivo'], float); M = s.d['mundo'][int(a * s.d['qps']):int(b * s.d['qps']) + 1, s.d['pecas'].index('pinca_E_palma')].astype(float); c = (M[:, :3, :3] @ (np.array(MARCA[0]) - piv) + M[:, :3, 3]).mean(0); n = (M[:, :3, :3] @ np.array(MARCA[1])).mean(0); return tuple(float(v) for v in c), tuple(float(v) for v in n / np.linalg.norm(n))
 
 
 def borrao(mm, abertura, foco, distancia, largura_px=1920, sensor=SENSOR):

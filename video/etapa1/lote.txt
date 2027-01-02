@@ -1,2 +1,10 @@
 # nome script argumentos
-mov luz/traz_mov.sh
+rasc luz/rascunho.sh
+custo0 luz/custo.sh custo0 317-319 res=960x540 amostras=16 alivia=0 variacoes=desfoque:0,parados:0,vivos:0,persistente:0
+custo1 luz/custo.sh custo1 317-319 res=960x540 amostras=16 alivia=1 variacoes=desfoque:0,parados:0,vivos:0,persistente:0
+v4p1 luz/roda.sh v4p1 2 cena=luz/cena_a.py mov=cenaA.npz quadros=46,90,119 res=1280x720 amostras=32 guarda=1
+v4p2 luz/roda.sh v4p2 2 cena=luz/cena_a.py mov=cenaA.npz quadros=125,165,192,250 res=1280x720 amostras=32 guarda=1
+v4p3 luz/roda.sh v4p3 2 cena=luz/cena_a.py mov=cenaA.npz quadros=290,319,370 res=1280x720 amostras=32 guarda=1
+v4p4 luz/roda.sh v4p4 2 cena=luz/cena_a.py mov=cenaA.npz quadros=390,450,520,599 res=1280x720 amostras=32 guarda=1
+demo luz/roda.sh demo 3 cena=luz/cena_a.py mov=cenaA.npz cameras=luz/cameras_demo.py corpo=nenhum quadros=601,750,790,820,850,899 res=960x540 amostras=24
+t2 luz/corpo_real.sh t2 2 cena=luz/cena_a.py mov=cenaA.npz quadros=46,192,319,450 res=960x540 amostras=24 guarda=1

@@ -2,7 +2,7 @@
 # uso: fluidez.sh <segundo inicial> <segundos> chave=valor do render.py...     ex.: fluidez.sh 2 2 mov=andar_ciclo_v1.npz res=1920x1080 amostras=64
 # faz: a30 (30, obturador 180), b60 (60, 180), v60 (só os quadros do meio, com a exposição do 30: é o gabarito), i60 (RIFE 4.26) e a conta das pontas
 L=$(cd "$(dirname "$0")" && pwd); A=$1; S=$2; shift 2; D=$SAIDA/fluidez; mkdir -p $D; case " $* " in *cena_a.py*) bash "$L/traz.sh" || exit 3;; esac
-T=$(python3 -c "print(','.join(str(i) for i in range(round($A*60),round(($A+$S)*60)) if i%2))"); Z=$(python3 -c "a=round($A*30);print(f'{a}-{a+round($S*30)}')"); Y=$(python3 -c "a=round($A*60);print(f'{a}-{a+round($S*60)-1}')")
+T=$(python3 -c "print(','.join(str(i+1) for i in range(round($A*60),round(($A+$S)*60)) if i%2))"); Z=$(python3 -c "a=round($A*30)+1;print(f'{a}-{a+round($S*30)}')"); Y=$(python3 -c "a=round($A*60)+1;print(f'{a}-{a+round($S*60)-1}')")
 r() { p=$1; shift; "$BLENDER" -b --python-exit-code 7 -P "$L/render.py" -- nome=$p saida=$D/$p conferir=leve "$@" 2>&1 | grep "MEDIDA\|AVISO\|Error\|error\|PRONTO\|CAMERA\|APOIO\|Traceback\|line "; }
 r a30 "$@" qps=30 desfoque=180 quadros=$Z contas=1; r b60 "$@" qps=60 desfoque=180 quadros=$Y; r v60 "$@" qps=60 desfoque=360 quadros=$T
 pip -q install --break-system-packages torch torchvision --index-url https://download.pytorch.org/whl/cpu > /dev/null 2>&1 || python3 -c "import torch" || exit 4

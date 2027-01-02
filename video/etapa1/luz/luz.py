@@ -76,6 +76,22 @@ def ceu(cena, hdri='autumn_field_puresky', azimute=205.0, pontos=2.5, compensa=0
                 direcao=[round(v, 6) for v in d], horizonte=hor)
 
 
+def rebate(cena, L, objetos, pontos=.7, areia=(.92, 1., 1.08)):
+    """Preenchimento só na casca: levanta o lado escuro do bicho em uns `pontos`, sem clarear a sombra dele no chão. Duas luzes muito largas e sem brilho,
+    ligadas apenas aos `objetos`: a areia ao sol devolvendo luz por baixo (60%) e o céu do lado oposto ao sol (40%). Como o rebatedor de um fotógrafo.
+    Não fazem sombra que se veja: só o próprio bicho tapa a luz. Saem da mesma foto do céu, então são iguais em qualquer máquina."""
+    for o in [o for o in bpy.data.objects if o.name.startswith('REBATE')]: bpy.data.objects.remove(o)
+    objetos = [o for o in objetos if o.type in ('MESH', 'CURVES', 'CURVE', 'POINTCLOUD')]
+    if not objetos or pontos <= 0: return {}
+    c = bpy.data.collections.get('BICHO_LUZ') or bpy.data.collections.new('BICHO_LUZ'); [c.objects.unlink(o) for o in list(c.objects)]; [c.objects.link(o) for o in objetos if o.name not in c.objects]
+    chao = L['luz_do_ceu'] * 2 ** L['pontos']; escuro = .5 * L['luz_do_ceu'] + .06 * chao; soma = (2 ** pontos - 1) * escuro                # luz que o lado escuro já recebe: meio céu e a areia escura
+    s = Vector(L['direcao']); lado = Vector((-s.x, -s.y, 0)).normalized(); cs = np.array(L['cor']); ca = np.array(areia); hor = np.array(L['horizonte']).mean(0); hor = hor / hor.max()
+    for nome, parte, d, ang, cor in (('REBATE_CHAO', .6, (Vector((0, 0, -1)) + lado * .35).normalized(), 150, (cs * .8 + .2) / ca), ('REBATE_CEU', .4, (lado + Vector((0, 0, .9))).normalized(), 110, hor)):
+        cor = cor / cor.max(); l = bpy.data.lights.new(nome, 'SUN'); l.energy = soma * parte / float(cor @ LUMA); l.color = cor; l.angle = math.radians(ang); o = bpy.data.objects.new(nome, l); cena.collection.objects.link(o)
+        o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y'); o.visible_glossy = False; o.light_linking.receiver_collection = c; o.light_linking.blocker_collection = c
+    return dict(pontos=pontos, soma=round(soma, 4), pecas=len(objetos))
+
+
 def tom(cena, visual='AgX - Medium High Contrast'):
     """curva de filme: preto de verdade, branco que não estoura"""
     v = cena.view_settings; cena.display_settings.display_device = 'sRGB'; v.view_transform = 'AgX'; v.look = visual; v.gamma = 1

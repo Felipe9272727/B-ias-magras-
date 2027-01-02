@@ -1,13 +1,13 @@
 # cena_a.py: a Cena A montada com as peças de verdade dos outros blocos (versões travadas em blocos.txt; quem busca é o traz.sh).
 # O que um bloco ainda não publicou entra com peça provisória e aviso no registro. Opções (op):
-#   corpo=cinza | <arquivo ou insumo .blend do bloco CORPO>    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=1 | 0
+#   corpo=cinza | nenhum (praia sem bicho) | <arquivo ou insumo .blend do bloco CORPO>    alivia=1 | 0 (junta os grãos parados: mesma imagem, menos tempo)    concha=.5 (tamanho da concha clara)    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=1 | 0
 #   detalhe=P1:aberta,P2:media,...   quanto detalhe de areia cada plano pede ao bloco CHÃO (aberta, media, macro)
 import glob, json, os, sys, time
 import bpy
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); PH = os.environ.get('PH', '.'); B = f'{PH}/blocos/video/etapa1'; sys.path += [AQUI] + [f'{B}/{b}' for b in ('chao', 'andar', 'corpo')]
 import cena_prova
-TEM = {}; DETALHE = dict(P1='aberta', P2='media', P3='media', P4='media', R='macro')
+TEM = {}; DETALHE = dict(P1='aberta', P2='media', P3='media', P4='media', R='macro', D1='media', D2='aberta'); FIM = 20.       # depois do fim da cena a areia fica como acabou
 
 
 def corpo_cinza(cena):
@@ -31,10 +31,10 @@ def corpo_pronto(arq):
 
 
 def monta(cena, op):
-    TEM.clear(); TEM.update(op=op, chao=None, novos=[]); arq = op.get('corpo', 'cinza'); obj = corpo_cinza(cena) if arq == 'cinza' else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
+    TEM.clear(); TEM.update(op=op, chao=None, novos=[]); arq = op.get('corpo', 'cinza'); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
     import chao; chao.usa('A'); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
-    if 'provisao' in op['_pecas']:
+    if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
         except Exception as e: print('AVISO trouxa do bloco CHÃO falhou, vai a provisória:', repr(e)[:200], flush=True); cena_prova.faz_boneco(['provisao'])
     fundo = op.get('fundo', '1') == '1'
@@ -55,9 +55,12 @@ def plano(cena, nome, quadros, percurso):
     for o in TEM['novos']:
         if o.name in bpy.data.objects: bpy.data.objects.remove(o)
     for c in [c for c in bpy.data.collections if c.users == 0 or c.name.startswith(('graos', 'pedrinhas', 'torroes'))]: [bpy.data.objects.remove(o) for o in list(c.objects)]; bpy.data.collections.remove(c)
-    bpy.ops.outliner.orphans_purge(do_recursive=True); antes = set(bpy.data.objects); t = quadros[0] / cena.render.fps
-    TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); dobra(); TEM['novos'] = [o for o in bpy.data.objects if o not in antes]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
+    bpy.ops.outliner.orphans_purge(do_recursive=True); antes = set(bpy.data.objects); t = min(quadros[0] / cena.render.fps, FIM)
+    TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); dobra(); c = bpy.data.objects.get('concha_quebrada')
+    if c: c.scale = [v * float(op.get('concha', .5)) for v in c.scale]
+    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso)
+    TEM['novos'] = [o for o in bpy.data.objects if o not in antes]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 
 
 def atualiza(cena, t):
-    if TEM.get('chao'): TEM['chao'].atualiza(cena, t)
+    if TEM.get('chao'): TEM['chao'].atualiza(cena, min(t, FIM))

@@ -1,0 +1,20 @@
+# cameras_demo.py: as câmeras da demo de 45 s que não são da Cena A, com a mesma luz da sequência. Mesmo formato do cameras_a.py.
+# Relógio de cada uma (segundos do próprio arquivo de movimento; quadro = 1 + tempo x qps):
+#   D1  0 a 5    = demo 10 a 15   pinça esquerda de perto, espiral inteira, a pinça abre e fecha devagar (meta B3). Lê do movimento onde está a palma e para onde ela olha
+#   D2  20 a 30  = demo 35 a 45   depois da Cena A, SEM o bicho (corpo=nenhum): a mesma câmera do fim do P4 segura o chão liso por 3 s e sobe devagar até a praia vazia.
+#                                 É um plano só, sem corte, para os grãos não trocarem de lugar no meio
+import math
+import cameras_a as A
+LUZ = A.LUZ; PLANOS = [('D1', 0., 5.), ('D2', 20., 30.)]; SEGURA, FIM = 23., 29.6
+
+
+def camera(nome, t, corpo):
+    if nome == 'D1':
+        c, n = corpo.marca(0., 5.); az = math.degrees(math.atan2(n[1], n[0])) % 360; az = min(max(az if az > 90 else az + 360, 285.), 335.); a, e = math.radians(az), math.radians(6.); k = A._vai(t, 0., 5.); d = .345 - .018 * k       # de frente para a marca, com o rosto entrando à esquerda
+        r = (-math.sin(a), math.cos(a)); dr = .020; alvo = (c[0] - r[0] * dr, c[1] - r[1] * dr, c[2] + .004); pos = (alvo[0] + d * math.cos(e) * math.cos(a), alvo[1] + d * math.cos(e) * math.sin(a), alvo[2] + d * math.sin(e))
+        return dict(pos=pos, alvo=alvo, mm=60, foco=c, abertura=16)
+    if nome == 'D2':
+        c = A.camera('P4', A.PLANOS[-1][2], corpo); k = A._vai(t, SEGURA, FIM); p0, a0 = c['pos'], c['alvo']; i0 = math.degrees(math.atan2(p0[2] - a0[2], math.dist(p0[:2], a0[:2]))); g0 = math.degrees(math.atan2(a0[1] - p0[1], a0[0] - p0[0])) - 90
+        pos = (p0[0] - .05 * k, p0[1] - .62 * k, p0[2] + .80 * k ** 1.15); i = i0 + (13.5 - i0) * k + 9. * k * (1 - k); g = g0 + (-6. - g0) * k; f = 10 ** (math.log10(.20) + (math.log10(2.6) - math.log10(.20)) * k); u = A._olha(pos, i, g); foco = tuple(p + (q - p) * f for p, q in zip(pos, u))
+        return dict(pos=pos, alvo=u, mm=24, foco=foco, abertura=11)
+    raise KeyError(nome)

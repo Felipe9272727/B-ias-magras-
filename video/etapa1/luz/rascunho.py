@@ -1,98 +1,128 @@
-# rascunho.py: enquadramento em segundos, sem Blender e leve (celular): desenha bicho, trouxa e chão por pontos, com a mesma conta de lente do render,
-# e confere se olhos, trouxa, pinças e buraco ficam DENTRO do quadro do começo ao fim de cada plano, e quanto da trouxa aparece.
-#   python3 rascunho.py <mov.npz> <krav_esqueleto.json> <pasta do chao.py> <cameras.py> <saida.jpg> [quadros a 30 por segundo, com vírgula] [colunas]
-import importlib.util, json, math, sys
+# rascunho.py: enquadramento em segundos, sem Blender e leve (celular). Desenha bicho (formas cinza do ANDAR), trouxa e chão por pontos, com a mesma
+# conta de lente do render, e mede o que cada plano é obrigado a mostrar: dois olhos com folga, buraco inteiro, trouxa, dedos, rosto, monte de areia.
+#   ANDAR=<pasta do bloco andar> python3 rascunho.py <mov.npz> <krav_esqueleto.json> <pasta do chao.py> <cameras.py> <saida.jpg> [quadros a 30 por segundo] [colunas]
+import importlib.util, json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
-sys.dont_write_bytecode = True
-import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import contas
-mov, esq, pasta, cams, saida = sys.argv[1:6]; pedidos = [int(v) for v in (sys.argv[6] if len(sys.argv) > 6 else '8,60,118,121,195,268,272,361,448,452,530,598').split(',')]; colunas = int(sys.argv[7]) if len(sys.argv) > 7 else 3
-W, H = 640, 360; sys.path.insert(0, pasta); import chao; chao.usa('A')
-s = importlib.util.spec_from_file_location('cams', cams); C = importlib.util.module_from_spec(s); s.loader.exec_module(C)
-z = np.load(mov, allow_pickle=False); d = dict(qps=float(z['qps']), pecas=[str(p) for p in z['pecas']], mundo=z['mundo'].astype(float)); corpo = contas.caminho(d); E = json.load(open(esq))['pecas']; azs = math.radians(C.LUZ['azimute']); SOL = np.array([math.cos(azs) * .874, math.sin(azs) * .874, .485])
+sys.dont_write_bytecode = True; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import contas
+SENSOR_ = contas.SENSOR
 unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+COR = dict(corpo=(70, 52, 44), pata=(132, 122, 108), pinca=(232, 222, 206), olho=(255, 40, 160), haste=(255, 150, 210), trouxa=(150, 160, 40), boca=(60, 200, 220), marca=(250, 120, 30))
 
 
-def tubo(c, r, lados=9, parte=3):
-    c, r = np.asarray(c, float), np.asarray(r, float); u = np.linspace(0, len(c) - 1, (len(c) - 1) * parte + 1); i = np.arange(len(c)); c = np.stack([np.interp(u, i, c[:, k]) for k in range(3)], 1); r = np.interp(u, i, r); t = unit(np.gradient(c, axis=0)); a = unit(np.cross(t, [.31, .77, .55])); b = np.cross(t, a); w = np.linspace(0, 2 * np.pi, lados, False)
-    n = (a[:, None] * np.cos(w)[:, None] + b[:, None] * np.sin(w)[:, None]); return (c[:, None] + n * r[:, None, None]).reshape(-1, 3), n.reshape(-1, 3)
+def semeia(P, F, n):
+    """n pontos espalhados pela malha (faces de 3 ou 4 lados), com a normal"""
+    T = np.array([t for f in F for t in ((f[0], f[1], f[2]), (f[0], f[2], f[3]))[:len(f) - 2]]); a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; w = np.cross(b - a, c - a); ar = np.linalg.norm(w, axis=1); rg = np.random.default_rng(1); i = np.searchsorted(np.cumsum(ar), (np.arange(n) + .5) / n * ar.sum()).clip(0, len(T) - 1); u, v = np.sqrt(rg.random(n))[:, None], rg.random(n)[:, None]
+    return a[i] * (1 - u) + b[i] * u * (1 - v) + c[i] * u * v, unit(w[i])
 
 
-def bola(r, n=900):
-    k = np.arange(n) + .5; f = np.arccos(1 - 2 * k / n); a = np.pi * (1 + 5 ** .5) * k; p = np.stack([np.cos(a) * np.sin(f), np.sin(a) * np.sin(f), np.cos(f)], 1); r = np.asarray(r, float); return p * r, unit(p / r)
+class Cena:
+    def __init__(s, mov, esq, pasta, cams, andar=None):
+        for p in (pasta, andar or os.environ['ANDAR']): sys.path.insert(0, p)
+        import chao, passos; chao.usa('A'); s.chao = chao; k = importlib.util.spec_from_file_location('cams', cams); s.C = importlib.util.module_from_spec(k); k.loader.exec_module(s.C)
+        z = np.load(mov, allow_pickle=False); s.qps, s.nomes, s.mundo = float(z['qps']), [str(p) for p in z['pecas']], z['mundo'].astype(float); s.corpo = contas.caminho(dict(qps=s.qps, pecas=s.nomes, mundo=s.mundo), esq); s.E = json.load(open(esq))['pecas']
+        a = math.radians(s.C.LUZ['azimute']); s.sol = np.array([math.cos(a) * .874, math.sin(a) * .874, .485]); f = open((andar or os.environ['ANDAR']) + '/cinza.py').read(); n = dict(np=np, passos=passos, esq=passos.Esqueleto(esq)); exec(f[f.index('def tubo('):f.index('\nobj = {}')], n); V, N, I, K = [], [], [], []
+        for q, p in s.E.items():
+            if q not in s.nomes: continue
+            piv, i, r = np.array(p['pivo'], float), s.nomes.index(q), n['peca'](q)
+            for (P_, F_), tom in [(r[0], r[1])] + ([(r[2], 'olho')] if len(r) > 2 else []):
+                P_ = np.asarray(P_, float); m0 = P_.mean(0); v, m = semeia(P_, F_, 9000 if q == 'corpo' else 4500 if q.endswith('palma') else 1800 if q.startswith('pinca') else 700 if q.startswith('pata') else 300); m = np.where(((v - m0) * m).sum(1, keepdims=True) < 0, -m, m); cor = np.tile(COR.get(tom, COR['pata']), (len(v), 1))
+                V.append(v - piv); N.append(m); I.append(np.full(len(v), i)); K.append(cor)
+        if 'provisao' in s.nomes: k = np.arange(1800) + .5; f = np.arccos(1 - 2 * k / 1800); a = np.pi * (1 + 5 ** .5) * k; p = np.stack([np.cos(a) * np.sin(f), np.sin(a) * np.sin(f), np.cos(f)], 1); r = np.array((.0135, .0125, .0100)); V.append(p * r); N.append(unit(p / r)); I.append(np.full(1800, s.nomes.index('provisao'))); K.append(np.tile(COR['trouxa'], (1800, 1)))
+        s.V, s.N, s.I, s.K = (np.concatenate(x) for x in (V, N, I, K)); s.gc = {}; s.perto = False
+
+    def m(s, t): return s.mundo[min(int(round(t * s.qps)), len(s.mundo) - 1)]
+    def no_mundo(s, t):
+        if t >= 20 - 1e-6: return s.V * 0 - [0, 0, 50.], s.N                       # depois da Cena A a praia fica vazia
+        M = s.m(t); return np.einsum('kij,kj->ki', M[s.I, :3, :3], s.V) + M[s.I, :3, 3], np.einsum('kij,kj->ki', M[s.I, :3, :3], s.N)
+    def ponto(s, q, chave, t): M = s.m(t)[s.nomes.index(q)]; return M[:3, :3] @ (np.array(s.E[q].get(chave, s.E[q]['pivo']), float) - np.array(s.E[q]['pivo'], float)) + M[:3, 3]
+
+    def solo(s, t):
+        k = round(t * 2) / 2
+        if (k, s.perto) not in s.gc:
+            def malha(x0, x1, y0, y1, p): X, Y = np.meshgrid(np.arange(x0, x1, p), np.arange(y0, y1, p)); return X.ravel(), Y.ravel(), np.full(X.size, p)
+            G = [malha(-.13, .14, -.13, .16, .002)] + ([] if s.perto else [malha(-.5, .6, -.30, 1.0, .006), malha(-4, 4, -.4, 8, .04)]); x, y, p = (np.concatenate(v) for v in zip(*G)); h = lambda a, b: np.asarray(s.chao.altura(a, b, k), float); q = h(x, y); e = .002
+            s.gc = {(k, s.perto): (np.stack([x, y, q], 1), unit(np.stack([(q - h(x + e, y)) / e, (q - h(x, y + e)) / e, np.ones_like(q)], 1)), p)}
+        return s.gc[k, s.perto]
+
+    def ao_sol(s, t, Q, tam, n):
+        """quem recebe sol: mapa de profundidade visto de cima do sol (0,45 mm por ponto), no palco de 60 cm"""
+        o = contas.Olho(dict(pos=tuple(np.array((.03, .03, 0)) + s.sol * 6), alvo=(.03, .03, 0), mm=SENSOR_ * 6 / .6, foco=(0, 0, 0), abertura=16), 1300, 1300); x, y, z = o.tela(Q); xx, yy = np.round(x).astype(int), np.round(y).astype(int); dentro = (xx > 4) & (xx < 1295) & (yy > 4) & (yy < 1295); mapa = np.full((1300, 1300), 1e9); L = np.clip(np.ceil(tam * o.F / 6 * 1.3), 1, 9).astype(int)
+        for l in np.unique(L[dentro]):
+            k = np.nonzero(dentro & (L == l))[0]
+            for a in range(l):
+                for b in range(l): np.minimum.at(mapa, (np.clip(yy[k] + b - l // 2, 0, 1299), np.clip(xx[k] + a - l // 2, 0, 1299)), z[k])
+        sol = (n @ s.sol) > .02; sol[dentro] &= z[dentro] < mapa[yy[dentro], xx[dentro]] + .0035; return sol
+
+    def grupos(s, t, P, g):
+        """índices dos pontos de cada coisa que interessa"""
+        no = lambda f: np.nonzero(np.isin(s.I, [i for i, q in enumerate(s.nomes) if f(q)]))[0]; r = np.hypot(g[:, 0], g[:, 1]); n = len(P); an = np.degrees(np.arctan2(g[:, 1], g[:, 0])) % 360; lugar = lambda p, raio, k: k[np.linalg.norm(P[k] - p, axis=1) < raio]; d = {}
+        for l in 'ED': d['olho ' + l] = no(lambda q: q == 'olho_' + l)
+        d['boca'] = no(lambda q: q.startswith('boca')); c = no(lambda q: q == 'corpo'); d['rosto'] = c[(s.V[c, 1] < -.022) & (np.abs(s.V[c, 0]) < .028)]
+        for l in 'ED': d['dedos ' + l] = np.r_[no(lambda q: q == f'pinca_{l}_dedo'), lugar(s.ponto(f'pinca_{l}_palma', 'ponta' if 'ponta' in s.E[f'pinca_{l}_palma'] else 'fim', t), .022, no(lambda q: q == f'pinca_{l}_palma'))]
+        d['trouxa'] = no(lambda q: q == 'provisao'); d['fundo'] = n + np.nonzero(r < .018)[0]; d['cova'] = n + np.nonzero(r < .036)[0]; d['monte'] = n + np.nonzero((np.abs(an - 168) < 50) & (r > .042) & (r < .066))[0]; d['chão mexido'] = n + np.nonzero(r < .05)[0]; return d
+
+    def pinta(s, c, t, W=640, H=360, mede=True):
+        """devolve (quem aparece em cada ponto da tela, pontos, normais, cores, lente, {coisa: % da área que aparece})"""
+        o = contas.Olho(c, W, H); P, n = s.no_mundo(t); gp, gn, pp = s.solo(t); Q = np.r_[P, gp]; nn = np.r_[n, gn]; tam = np.r_[np.full(len(P), .0015), pp]; frente = (nn * (o.pos - Q)).sum(1) > 0; x, y, prof = o.tela(Q); L = np.clip(np.ceil(tam * o.F / np.maximum(prof, 1e-3) * 1.25), 1, 9).astype(int); ok = (prof > .01) & frente & (x > -9) & (x < W + 9) & (y > -9) & (y < H + 9)
+
+        def borrifa(sel, recorta=True):
+            idx, dep, quem = [], [], []; sel = sel[ok[sel]] if recorta else sel[(prof[sel] > .01) & frente[sel]]; fora = 0
+            for l in np.unique(L[sel]):
+                k = sel[L[sel] == l]; xx, yy = np.round(x[k]).astype(int), np.round(y[k]).astype(int)
+                for a in range(l):
+                    for b in range(l):
+                        u, v = xx + a - l // 2, yy + b - l // 2; g = (u >= 0) & (u < W) & (v >= 0) & (v < H)
+                        if not recorta: g[:] = True; u = u + 20000; v = v + 20000; idx.append(v.astype(np.int64) * 60000 + u); continue
+                        idx.append((v * W + u)[g]); dep.append(prof[k][g]); quem.append(k[g])
+            if not recorta: return len(np.unique(np.concatenate(idx))) if idx else 0
+            buf = np.full(W * H, -1)
+            if idx: idx, dep, quem = (np.concatenate(v) for v in (idx, dep, quem)); z = np.argsort(-dep, kind='stable'); buf[idx[z]] = quem[z]
+            return buf
+        buf = borrifa(np.arange(len(Q))); ve = {}
+        if mede:
+            for nome, k in s.grupos(t, P, gp).items():
+                if len(k): so = borrifa(k, False); ve[nome] = 100. * np.isin(buf, k).sum() / max(so, 1)
+        s.sol_em = s.ao_sol(t, Q, tam, nn); s.claro = {nome: 100. * s.sol_em[buf[np.isin(buf, k)]].mean() for nome, k in (s.grupos(t, P, gp) if mede else {}).items() if len(k) and np.isin(buf, k).any()}
+        return buf, Q, nn, np.r_[s.K, np.tile((104, 99, 96), (len(gp), 1))].astype(float), o, ve
+
+    def desenha(s, c, t, titulo, W=640, H=360):
+        buf, Q, nn, cor, o, ve = s.pinta(c, t, W, H); cor = np.clip(cor * (.24 + 1.01 * np.clip(nn @ s.sol, 0, 1) * s.sol_em)[:, None], 0, 255); hz = o.tela(o.pos + np.array([o.f[0], o.f[1], 0]) * 1e5)[1]; im = np.zeros((W * H, 3)); im[:] = (150, 185, 225); im[np.arange(W * H) // W > hz] = (88, 84, 84); im[buf >= 0] = cor[buf[buf >= 0]]; im = Image.fromarray(im.reshape(H, W, 3).astype(np.uint8)); g = ImageDraw.Draw(im)
+        for a, h in ((69, 7.7), (55, 2.5), (83, 2.5)):
+            q = o.tela(o.pos + 1e5 * np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), math.tan(math.radians(h))]))
+            if q[2] > 0: g.line([(float(q[0]), float(hz)), (float(q[0]), float(q[1]))], fill=(70, 80, 130), width=3)
+        bor = lambda p: 3 * 640 / W * o.borra(o.tela(np.asarray(p, float))[2]); ol = np.mean([s.ponto('olho_' + l, 'fim', t) for l in 'ED'], 0); tr = s.m(t)[s.nomes.index('provisao')][:3, 3] if 'provisao' in s.nomes else np.zeros(3); l1 = '%s  %g mm f/%g  largura no foco %.0f cm  altura %.1f cm  borrão px: olhos %.1f trouxa %.1f buraco %.1f fundo %.0f' % (titulo, c['mm'], c['abertura'], 100 * o.foco * o.W / o.F, 100 * (o.pos[2] - float(s.chao.altura(*o.pos[:2], t))), bor(ol), bor(tr), bor((0, 0, -.01)), bor(o.pos + o.f * 1e4)); l2 = 'à vista: ' + ' '.join('%s %.0f%%' % (q, v) for q, v in ve.items()); g.text((6, 4), l1, fill=(255, 255, 0)); l3 = 'ao sol: ' + ' '.join('%s %.0f%%' % (q, v) for q, v in s.claro.items()); g.text((6, 16), l2, fill=(255, 255, 0)); g.text((6, 28), l3, fill=(255, 255, 0)); print(l1); print('   ', l2); print('   ', l3); return im
 
 
-COR = dict(corpo=(70, 52, 44), pata=(132, 122, 108), pinca=(232, 222, 206), olho=(255, 40, 160), trouxa=(140, 150, 30), boca=(110, 90, 70)); V, N, I, K = [], [], [], []
-for n, p in E.items():
-    if n not in d['pecas']: continue
-    piv, fim = np.array(p['pivo'], float), np.array(p.get('fim', p['pivo']), float); i = d['pecas'].index(n); t = n.split('_')[0]
-    if n == 'corpo': v, m = bola((.040, .031, 1), 5000); q = v[:, 2].copy(); v[:, 2] = np.where(q > 0, q * .0125, q * .0235); v[:, 2] = np.where(q > 0, .0125 * q ** .5 if False else v[:, 2], v[:, 2]); c = COR['corpo']
-    elif p.get('perfil'): q = np.array(p['perfil'], float); v, m = tubo(q[:, :3] - piv, q[:, 3]); c = COR['pata']
-    elif n.endswith('palma'): u = unit(np.array(p.get('pega', fim), float) - piv); w = unit(np.cross(u, [0, .2, 1.])); h = np.cross(u, w); v, m = bola((.021, .009, .014), 1200); B = np.stack([u, w, h]); v = v @ B + u * .019; m = m @ B; v2, m2 = tubo([u * .036, np.array(p.get('pega', fim), float) - piv], [.006, .001]); v, m = np.r_[v, v2], np.r_[m, m2]; c = COR['pinca']
-    else:
-        v, m = tubo([np.zeros(3), fim - piv + 1e-5], [p.get('raio', .004)] * 2, 9, 5); c = COR['pinca'] if t == 'pinca' else COR['pata'] if t == 'pata' else COR['boca']
-        if t == 'olho': b, mb = bola((.0032,) * 3, 200); v, m = np.r_[v, b + fim - piv], np.r_[m, mb]; c = COR['olho']
-    V.append(v); N.append(m); I.append(np.full(len(v), i)); K.append(np.tile(c, (len(v), 1)))
-if 'provisao' in d['pecas']: v, m = bola((.0135, .0125, .0115), 1500); V.append(v); N.append(m); I.append(np.full(len(v), d['pecas'].index('provisao'))); K.append(np.tile(COR['trouxa'], (len(v), 1)))
-V, N, I, K = (np.concatenate(x) for x in (V, N, I, K)); TR = d['pecas'].index('provisao') if 'provisao' in d['pecas'] else -1
+def folgas(s):
+    """do começo ao fim de cada plano: menor folga até a beira do quadro (px de 1920x1080, negativo = fora) e % do tempo dentro"""
+    for nome, a, b in s.C.PLANOS:
+        r = {}
+        for t in np.arange(a, b - 1e-6, .1):
+            o = contas.Olho(s.C.camera(nome, t, s.corpo), 1920, 1080); pts = {'olho ' + l: s.ponto('olho_' + l, 'fim', t) for l in 'ED'} | {'trouxa': s.m(t)[s.nomes.index('provisao')][:3, 3]} | {'dedo ' + l: s.ponto(f'pinca_{l}_dedo', 'ponta', t) for l in 'ED'} | {'ponta ' + n: s.ponto(f'pata_{n}_dactilo', 'ponta', t) for n in ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4')} | {'cova ' + n: np.array(p) for n, p in (('frente', (0, -.034, 0)), ('esquerda', (-.034, 0, 0)), ('direita', (.034, 0, 0)), ('trás', (0, .034, 0)))} | {'monte': np.array((-.066, .012, .010))}
+            for q, p in pts.items(): x, y, pr = o.tela(p); r.setdefault(q, []).append(min(x, 1920 - x, y, 1080 - y) if pr > 0 else -999)
+        print(nome, '| folga mínima em px e % do tempo dentro:', ', '.join('%s %.0f (%.0f%%)' % (q, min(v), 100 * np.mean(np.array(v) > 0)) for q, v in r.items()))
 
 
-def malha(x0, x1, y0, y1, p): X, Y = np.meshgrid(np.arange(x0, x1, p), np.arange(y0, y1, p)); return X.ravel(), Y.ravel(), np.full(X.size, p)
-
-
-G = [malha(-.13, .14, -.13, .16, .002), malha(-.5, .6, -.30, 1.0, .006), malha(-4, 4, -.4, 8, .04)]; G = [np.concatenate(v) for v in zip(*G)]; GC = {}
-
-
-def solo(t):
-    k = round(t * 2) / 2
-    if k not in GC:
-        x, y, p = G; h = lambda a, b: np.asarray(chao.altura(a, b, k), float); q = h(x, y); e = .002; n = unit(np.stack([(q - h(x + e, y)) / e, (q - h(x, y + e)) / e, np.ones_like(q)], 1)); GC.clear(); GC[k] = (np.stack([x, y, q], 1), n, p)
-    return GC[k]
-
-
-def planta(f): t = f / 30; return next((n for n, a, b in C.PLANOS if a <= t + 1e-6 < b), C.PLANOS[-1][0])
-
-
-def quadro(f):
-    t = f / 30; nome = planta(f); c = C.camera(nome, t, corpo); o = contas.Olho(c, W, H); M = d['mundo'][min(int(round(t * d['qps'])), len(d['mundo']) - 1)]; P = np.einsum('kij,kj->ki', M[I, :3, :3], V) + M[I, :3, 3]; n = np.einsum('kij,kj->ki', M[I, :3, :3], N); gp, gn, pp = solo(t)
-    Q = np.r_[P, gp]; nn = np.r_[n, gn]; cor = np.r_[K, np.tile((104, 99, 96), (len(gp), 1))].astype(float); tam = np.r_[np.full(len(P), .0017), pp]; luz_ = np.clip(nn @ SOL, 0, 1); cor = np.clip(cor * (.30 + .95 * luz_)[:, None], 0, 255); frente = (nn * (o.pos - Q)).sum(1) > 0; x, y, prof = o.tela(Q); L = np.clip(np.ceil(tam * o.F / np.maximum(prof, 1e-3) * 1.25), 1, 9).astype(int); ok = (prof > .01) & frente & (x > -9) & (x < W + 9) & (y > -9) & (y < H + 9); idx, dep, quem = [], [], []
-    for l in np.unique(L[ok]):
-        k = np.nonzero(ok & (L == l))[0]; xx, yy = np.round(x[k]).astype(int), np.round(y[k]).astype(int)
-        for a in range(l):
-            for b in range(l): u, v = xx + a - l // 2, yy + b - l // 2; g = (u >= 0) & (u < W) & (v >= 0) & (v < H); idx.append((v * W + u)[g]); dep.append(prof[k][g]); quem.append(k[g])
-    idx, dep, quem = (np.concatenate(v) for v in (idx, dep, quem)); s = np.argsort(-dep, kind='stable'); buf = np.full(W * H, -1); buf[idx[s]] = quem[s]; im = np.zeros((W * H, 3)); hz = o.tela(o.pos + np.array([o.f[0], o.f[1], 0]) * 1e5)[1]; im[:] = (150, 185, 225); im[np.arange(W * H) // W > hz] = (88, 84, 84); im[buf >= 0] = cor[buf[buf >= 0]]; im = Image.fromarray(im.reshape(H, W, 3).astype(np.uint8)); g = ImageDraw.Draw(im)
-    for a, h in ((69, 7.7), (55, 2.5), (83, 2.5)): q = o.tela(o.pos + 1e5 * np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), math.tan(math.radians(h))])); g.line([(float(q[0]), float(hz)), (float(q[0]), float(q[1]))], fill=(70, 80, 130), width=3)
-    vis = ''
-    if TR >= 0:
-        k = np.nonzero((I == TR))[0]; fr = k[frente[k]]; ve = np.unique(buf[buf >= 0]); ve = ve[np.isin(ve, k)]; zb = P[k][:, 2].min()
-        if len(ve): vis = 'trouxa: aparece %.0f%%, até %.1f mm do fundo dela' % (100 * min(1, len(ve) / max(len(fr), 1) * 1.0), 1000 * (P[ve][:, 2].min() - zb))
-        else: vis = 'trouxa escondida'
-    olh = [M[d['pecas'].index(q)][:3, :3] @ (np.array(E[q]['fim']) - np.array(E[q]['pivo'])) + M[d['pecas'].index(q)][:3, 3] for q in ('olho_E', 'olho_D')]; de = o.tela(np.mean(olh, 0))[2]; dt = o.tela(M[TR][:3, 3])[2]
-    g.text((6, 4), '%s quadro %d  %g mm f/%g  largura no foco %.0f cm  altura %.1f cm' % (nome, f, c['mm'], c['abertura'], 100 * o.foco * o.W / o.F, 100 * (o.pos[2] - float(chao.altura(*o.pos[:2], t)))), fill=(255, 255, 0)); g.text((6, 16), 'borrão px em 1080: olhos %.1f trouxa %.1f buraco %.1f horizonte %.1f | %s' % tuple([3 * o.borra(v) for v in (de, dt, o.tela(np.zeros(3))[2], 1e4)] + [vis]), fill=(255, 255, 0)); print('%s %d  olhos %.1f trouxa %.1f buraco %.1f horizonte %.1f px | %s' % ((nome, f) + tuple(3 * o.borra(v) for v in (de, dt, o.tela(np.zeros(3))[2], 1e4)) + (vis,))); return im
-
-
-def confere():
-    pts = {q: (q, np.array(E[q]['fim']) - np.array(E[q]['pivo'])) for q in ('olho_E', 'olho_D')}; pts |= {'trouxa': ('provisao', np.zeros(3))} | {f'dedo_{l}': (f'pinca_{l}_dedo', np.array(E[f'pinca_{l}_dedo']['ponta']) - np.array(E[f'pinca_{l}_dedo']['pivo'])) for l in 'ED'} | {f'ponta_{n}': (f'pata_{n}_dactilo', np.array(E[f'pata_{n}_dactilo']['ponta']) - np.array(E[f'pata_{n}_dactilo']['pivo'])) for n in ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4')} | {f'joelho_{n}': (f'pata_{n}_carpo', np.zeros(3)) for n in ('E1', 'E2', 'E3', 'D1', 'D2', 'D3')}
-    for nome, a, b in C.PLANOS:
-        tt = np.arange(a, b - 1e-6, .1); pior = {}
-        for t in tt:
-            o = contas.Olho(C.camera(nome, t, corpo), 1920, 1080); M = d['mundo'][min(int(round(t * d['qps'])), len(d['mundo']) - 1)]
-            for q, (pc, v) in pts.items():
-                i = d['pecas'].index(pc); x, y, pr = o.tela(M[i, :3, :3] @ v + M[i, :3, 3]); pior.setdefault(q, []).append(min(x, 1920 - x, y, 1080 - y) if pr > 0 else -999)
-            for q, p in (('beira da frente', (0, -.036, 0)), ('beira esquerda', (-.036, 0, 0)), ('beira direita', (.036, 0, 0))): x, y, pr = o.tela(np.array(p)); pior.setdefault(q, []).append(min(x, 1920 - x, y, 1080 - y))
-        print(nome, '| margem mínima em px de 1080 (negativo = fora) e % do tempo dentro:', ', '.join('%s %.0f (%.0f%%)' % (q, min(v), 100 * np.mean(np.array(v) > 0)) for q, v in pior.items()))
-
-
-def confere_camera(q=60):
-    """a câmera tem que andar sem degrau: compara a velocidade de um quadro com a do seguinte (60 por segundo) e quanto o chão corre na tela"""
-    for nome, a, b in C.PLANOS:
-        tt = np.arange(a, b - 1e-6, 1 / q); c = [C.camera(nome, t, corpo) for t in tt]; P = np.array([v['pos'] for v in c]); A = np.array([v['alvo'] for v in c]); F = np.array([contas.Olho(v).foco for v in c]); v = np.diff(P, axis=0) * q; tela = []
+def confere_camera(s, q=60):
+    """a câmera tem que andar sem degrau: compara a velocidade de um quadro com a do seguinte (60 por segundo) e quanto a imagem corre na tela"""
+    for nome, a, b in s.C.PLANOS:
+        c = [s.C.camera(nome, t, s.corpo) for t in np.arange(a, b - 1e-6, 1 / q)]; P = np.array([v['pos'] for v in c]); F = np.array([contas.Olho(v).foco for v in c]); v = np.diff(P, axis=0) * q; tela = []
         for k in range(1, len(c)):
             o0, o1 = contas.Olho(c[k - 1]), contas.Olho(c[k]); alvo = o1.pos + o1.f * o1.foco; x0, y0, _ = o0.tela(alvo); x1, y1, _ = o1.tela(alvo); tela.append((x1 - x0, y1 - y0))
-        tela = np.array(tela); salto = np.linalg.norm(np.diff(tela, axis=0), axis=1).max(); print('%s câmera: velocidade máxima %.1f cm/s; o ponto de foco corre até %.1f px por quadro (60 por segundo) e essa corrida muda no máximo %.2f px de um quadro para o outro; foco de %.1f a %.1f cm' % (nome, 100 * np.linalg.norm(v, axis=1).max(), np.linalg.norm(tela, axis=1).max(), salto, 100 * F.min(), 100 * F.max()))
+        tela = np.array(tela); print('%s câmera: até %.1f cm/s; a imagem corre até %.1f px por quadro (a 60) e isso muda no máximo %.2f px de um quadro para o outro; foco de %.1f a %.1f cm' % (nome, 100 * np.linalg.norm(v, axis=1).max(), np.linalg.norm(tela, axis=1).max(), np.linalg.norm(np.diff(tela, axis=0), axis=1).max(), 100 * F.min(), 100 * F.max()))
 
 
-confere(); confere_camera(); im = [quadro(f) for f in pedidos]; n = -(-len(im) // colunas); F = Image.new('RGB', (colunas * W, n * H))
-for i, q in enumerate(im): F.paste(q, (i % colunas * W, i // colunas * H))
-F.save(saida, quality=88)
+def encaixa(pontos, az, el, mm, foco, abertura, folga=(110, 90, 90, 70), prende=None):
+    """câmera na direção (az, el) graus a partir do assunto que enquadra todos os `pontos` com folga (esquerda, direita, cima, baixo) em px de 1080, o mais perto possível. prende = altura fixa"""
+    pontos = np.asarray(pontos, float); d = np.array([math.cos(math.radians(el)) * math.cos(math.radians(az)), math.cos(math.radians(el)) * math.sin(math.radians(az)), math.sin(math.radians(el))]); centro = pontos.mean(0); dist = .2; E_, D_, C_, B_ = folga
+    for _ in range(60):
+        pos = centro + d * dist; o = contas.Olho(dict(pos=tuple(pos), alvo=tuple(centro), mm=mm, foco=foco, abertura=abertura), 1920, 1080); x, y, pr = o.tela(pontos); lx, ly = (x.max() - x.min()) / (1920 - E_ - D_), (y.max() - y.min()) / (1080 - C_ - B_); cx, cy = (x.max() + x.min()) / 2 - (960 + (E_ - D_) / 2), (y.max() + y.min()) / 2 - (540 + (C_ - B_) / 2); r, u = o.R[:, 0], o.R[:, 1]; centro = centro + (r * cx - u * cy) * dist / o.F * .9; dist *= 1 + .7 * (max(lx, ly) - 1)
+    return dict(pos=tuple(pos.round(4)), alvo=tuple(centro.round(4)), mm=mm, foco=tuple(foco), abertura=abertura), (lx, ly)
+
+
+if __name__ == '__main__':
+    mov, esq, pasta, cams, saida = sys.argv[1:6]; s = Cena(mov, esq, pasta, cams); pedidos = [int(v) for v in (sys.argv[6] if len(sys.argv) > 6 else '8,45,118,125,160,250,262,319,370,385,480,598').split(',')]; colunas = int(sys.argv[7]) if len(sys.argv) > 7 else 3; planta = lambda t: next((n for n, a, b in s.C.PLANOS if a <= t + 1e-6 < b), s.C.PLANOS[-1][0])
+    folgas(s); confere_camera(s); im = [s.desenha(s.C.camera(planta((f - 1) / 30), (f - 1) / 30, s.corpo), (f - 1) / 30, f'{planta((f - 1) / 30)} q{f}') for f in pedidos]; F = Image.new('RGB', (colunas * 640, -(-len(im) // colunas) * 360))
+    for i, q in enumerate(im): F.paste(q, (i % colunas * 640, i // colunas * 360))
+    F.save(saida, quality=88)

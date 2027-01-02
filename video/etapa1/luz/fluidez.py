@@ -4,7 +4,7 @@ import glob, json, os, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 D, modo = sys.argv[1], sys.argv[2]
-def num(p): return int(os.path.basename(p)[1:6])
+def num(p): return int(os.path.basename(p)[1:6]) - 1                       # nos arquivos a conta começa em 1 (contrato); aqui dentro, em 0
 def le(p): return np.asarray(Image.open(p).convert('RGB'))
 def letra(t):
     try: return ImageFont.truetype('DejaVuSans-Bold.ttf', t)
@@ -19,7 +19,7 @@ if modo == 'interpola':                                                    # rod
     q = sorted(A)
     with torch.no_grad():
         for a, b in zip(q, q[1:]):
-            x, h, w_ = t_(A[a]); y, *_ = t_(A[b]); s = net(torch.cat((x, y), 1), .5, [16, 8, 4, 2, 1]); m = s[2][-1] if isinstance(s, (tuple, list)) else s; Image.fromarray((m[0, :, :h, :w_].clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()).save(f'{D}/i60/q{a + 1:05d}.png')
+            x, h, w_ = t_(A[a]); y, *_ = t_(A[b]); s = net(torch.cat((x, y), 1), .5, [16, 8, 4, 2, 1]); m = s[2][-1] if isinstance(s, (tuple, list)) else s; Image.fromarray((m[0, :, :h, :w_].clamp(0, 1) * 255).round().byte().permute(1, 2, 0).cpu().numpy()).save(f'{D}/i60/q{a + 2:05d}.png')
     print('INTERPOLADOS', len(q) - 1)
 
 if modo == 'mede':                                                         # acha cada ponta de pata no quadro interpolado e mede quanto ela saiu do lugar
@@ -30,7 +30,7 @@ if modo == 'mede':                                                         # ach
         if 0 < i < 2 * b and 0 < j < 2 * b: f = lambda a, m, n: 0 if abs(a - 2 * m + n) < 1e-9 else .5 * (a - n) / (a - 2 * m + n); dx, dy = f(c[j, i - 1], c[j, i], c[j, i + 1]), f(c[j - 1, i], c[j, i], c[j + 1, i])
         return float(np.hypot(i + dx - b, j + dy - b)), float(c[j, i])
     cz = lambda p: le(p).astype(float) @ [.299, .587, .114]; L, seg, P = [], [], {}
-    for p in glob.glob(D + '/v60/ficha_*.json') + glob.glob(D + '/b60/ficha_*.json'): d = json.load(open(p)); P.setdefault(d['quadro'], d.get('pontas_px', []))
+    for p in glob.glob(D + '/v60/ficha_*.json') + glob.glob(D + '/b60/ficha_*.json'): d = json.load(open(p)); P.setdefault(d['quadro'] - 1, d.get('pontas_px', []))
     for f in sorted(set(V) & set(I)):
         v, i, a = cz(V[f]), cz(I[f]), cz(A[f - 1])
         for k, (x, y, ve) in enumerate(P.get(f, [])):
@@ -45,7 +45,7 @@ if modo == 'mede':                                                         # ach
 
 if modo == 'video':
     F = sorted(N); W, H = Image.open(N[F[0]]).size; rel = json.load(open(D + '/fluidez.json')) if os.path.exists(D + '/fluidez.json') else {}; P = {}
-    for p in glob.glob(D + '/b60/ficha_*.json'): d = json.load(open(p)); P[d['quadro']] = [q for q in d.get('pontas_px', []) if q[2]]
+    for p in glob.glob(D + '/b60/ficha_*.json'): d = json.load(open(p)); P[d['quadro'] - 1] = [q for q in d.get('pontas_px', []) if q[2]]
     cx = np.array([np.mean([q[0] for q in P.get(f, [])] or [W / 2]) for f in F]); g = np.exp(-.5 * (np.arange(-45, 46) / 18) ** 2); cx = np.convolve(np.pad(cx, 45, mode='edge'), g / g.sum(), 'valid'); pw, ph = min(640, W // 2), H; rot = ['30 com desfoque', '60 de verdade', '60 interpolado']; B = letra(26); os.makedirs(D + '/_v', exist_ok=True); fila = []
     def tres(f):
         a = f - f % 2; return [A.get(a) or N[f], N[f], (A.get(f) if f % 2 == 0 else I.get(f)) or N[f]]
