@@ -1,4 +1,4 @@
-# silhueta.py CLIPE: recorta os bichos no 3D e em cada resultado (SAM 2.1, Apache 2.0) e compara quadro a quadro
+# silhueta.py CLIPE (usa o que estiver em resultado/clipes): recorta os bichos no 3D e em cada resultado (SAM 2.1, Apache 2.0) e compara quadro a quadro
 import json, os, sys, glob
 import cv2, numpy as np, torch
 from transformers import Sam2VideoModel, Sam2VideoProcessor
