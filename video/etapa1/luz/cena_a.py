@@ -46,7 +46,18 @@ def monta_praia(cena, op):
     """a costa do bloco PRAIA com a origem no nosso buraco. As ondas são as mesmas da demo (a força de cada uma é contada com a origem na água) e seguem até o fim do plano vazio"""
     import costa as C, onda, roteiro as R
     R.ONDAS = tuple(w for w in R.ONDAS if w[0] < 24) + ((24.7, .12, 19), (30.9, .24, 20)); C.usa('agua'); ondas = R.ondas(); C.usa('toca'); onda.usa(ondas); import praia
-    return praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+    p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+    for o in p.peca.values(): o.name = 'praia_' + o.name                                            # os dois blocos têm uma 'craca': cada um procura a sua pelo nome
+    return p
+
+
+def foca_praia(quadros):
+    """malha da costa para esta câmera. A areia dela tem ar e molhado por cima da areia do CHÃO; as duas se chamam 'areia', então a do CHÃO sai da frente enquanto a praia procura a dela"""
+    daqui = [m for m in bpy.data.materials if m.name.split('.')[0] == 'areia' and m != TEM.get('areia_praia')]
+    for m in daqui: m.name = 'chao_' + m.name
+    if TEM.get('areia_praia'): TEM['areia_praia'].name = 'areia'
+    TEM['praia'].foca(quadros, s=9.5, l=6.5, fino=.008, cresce=.011, com_graos=None); TEM['areia_praia'] = bpy.data.objects['areia_praia'].data.materials[0]; TEM['areia_praia'].name = 'praia_areia'
+    for m in daqui: m.name = m.name[5:]
 
 
 def relevo_da_costa(x, y):
@@ -75,7 +86,7 @@ def plano(cena, nome, quadros, percurso):
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); dobra(); c = bpy.data.objects.get('concha_quebrada')
     if c: c.scale = [v * float(op.get('concha', .5)) for v in c.scale]
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, relevo_da_costa)
-    if TEM.get('praia'): TEM['praia'].foca(quadros, s=9.5, l=6.5, fino=.008, cresce=.011, com_graos=None)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
+    if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 
 

@@ -16,6 +16,7 @@ def camera(nome, t, corpo):
         return dict(pos=pos, alvo=alvo, mm=60, foco=c, abertura=16)
     if nome == 'D2':
         c = A.camera('P4', A.PLANOS[-1][2], corpo); k = A._vai(t, SEGURA, FIM); p0, a0 = c['pos'], c['alvo']; i0 = math.degrees(math.atan2(p0[2] - a0[2], math.dist(p0[:2], a0[:2]))); g0 = math.degrees(math.atan2(a0[1] - p0[1], a0[0] - p0[0])) - 90
-        pos = (p0[0] - .05 * k, p0[1] - .62 * k, p0[2] + .72 * k ** 1.15); i = i0 + (13.5 - i0) * k + 9. * k * (1 - k); g = g0 + (-6. - g0) * k; f = 10 ** (math.log10(.305) + (math.log10(2.6) - math.log10(.305)) * k); u = A._olha(pos, i, g); foco = tuple(p + (q - p) * f for p, q in zip(pos, u))
-        return dict(pos=pos, alvo=u, mm=35 - 11 * k, foco=foco, abertura=16 - 5 * k)
+        pos = (p0[0] - .06 * k, p0[1] - 1.12 * k, p0[2] + .37 * k); mm = 35 - 11 * k                            # recua mais do que sobe: o lugar enterrado continua embaixo no quadro até o fim
+        i = i0 + (9. - i0) * k; g = g0 + (-4. - g0) * k; f = 10 ** (math.log10(.305) + (math.log10(2.6) - math.log10(.305)) * k); u = A._olha(pos, i, g); foco = tuple(p + (q - p) * f for p, q in zip(pos, u))
+        return dict(pos=pos, alvo=u, mm=mm, foco=foco, abertura=16 - 5 * k)
     raise KeyError(nome)
