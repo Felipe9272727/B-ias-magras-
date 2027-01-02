@@ -75,14 +75,17 @@ def saia(P, p, a, lim, passo=7e-4, fundo=2.6e-4, margem=14., n=None, chao=3, den
         for _ in range(4): g_ = np.pad(ok, ((1, 1), (0, 0)), mode='edge'); ok = np.minimum(ok, (ok * 2 + np.roll(ok, 1, 1) + np.roll(ok, -1, 1) + g_[:-2] + g_[2:]) / 6)
         es = es * ok
     poe = np.array(fu) - es
-    if sai is not None:   # onde o giro faria a pele furar a casca da mae, ela recolhe para dentro da junta em vez de sair em lasca
-        for vez in range(4):
-            k = sai(np.concatenate([gira(Q + D * u_[:, None], p, a, -A * x) for x, u_ in zip(f, poe)])).reshape(len(f), n)
-            if vez > 1: k = k * (r < 4.5e-3)
-            if k.max() <= 0: break
-            for _ in range(3): g_ = np.pad(k, ((1, 1), (0, 0)), mode='edge'); k = np.maximum(k, .7 * np.max([np.roll(k, 1, 1), np.roll(k, -1, 1), g_[:-2], g_[2:]], 0))
-            poe = np.minimum(poe + 1.15 * k, np.where(r < 4.5e-3, 5e-3, 3e-3))
-    for x, u_ in zip(f, poe): V.append(gira(Q + D * u_[:, None], p, a, -A * x)); S.append(arco * x + 1e-5)
+    W = np.stack([gira(Q + D * u_[:, None], p, a, -A * x) for x, u_ in zip(f, poe)]); foge = np.zeros_like(W)
+    if sai is not None:   # onde o giro faria a pele furar a casca da mae, ela recua so o que fura, na direcao da casca (empurrar mais do que isso amassava a membrana e abria furo)
+        for _ in range(3):
+            k = sai((W + foge).reshape(-1, 3)).reshape(W.shape)
+            if not k.any(): break
+            for _ in range(3):
+                viz = [np.roll(k, 1, 1), np.roll(k, -1, 1), np.concatenate([k[:1], k[:-1]]), np.concatenate([k[1:], k[-1:]])]
+                for v_ in viz: maior = np.linalg.norm(v_, axis=2) * .7 > np.linalg.norm(k, axis=2); k = np.where(maior[..., None], v_ * .7, k)
+            foge = foge + k; t_ = np.linalg.norm(foge, axis=2, keepdims=True); foge = foge * np.minimum(1, 3e-3 / np.maximum(t_, 1e-9))
+        foge[0] *= .5
+    for x, w_ in zip(f, W + foge): V.append(w_); S.append(arco * x + 1e-5)
     F = [costura(len(P), n, ta, tb)]; b = len(P); i = np.arange(n); m = (i + 1) % n
     for j in range(len(f) - 1): F.append(np.r_[np.stack([b + m, b + i, b + n + i], 1), np.stack([b + m, b + n + i, b + n + m], 1)]); b += n
     X = np.concatenate(V); S = np.concatenate(S); t = tampa(X[b:b + n]); F.append(t[:, ::-1] + b); u = np.concatenate([ta * L] + [tb * L] * len(f))

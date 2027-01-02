@@ -1,2 +1,2 @@
 # nome script argumentos
-p4 corpo/prova.sh corpo_krav_v5.blend planos=andar_cenaA_v21.npz@P4@13.57@15.4@16.4@17.5@18.6
+ciclo corpo/ciclo.sh corpo_pecas_v1.npz corpo_krav_v6.blend planos=andar_cenaA_v21.npz@P4@15.4@17.5@18.6,espiral,juntas

@@ -121,17 +121,16 @@ FAIXA = json.load(open(AQUI + '/faixa_andar.json'))['faixa']
 
 
 def sai_da_mae(n):
-    """quanto cada ponto da pele fura a casca da mae em algum angulo que a cena usa (0 = nao fura)"""
+    """quanto cada ponto da pele tem de andar, e para onde, para nao furar a casca da mae em nenhum angulo que a cena usa (0 = nao fura)"""
     m = P[pc[n]['pai']]; b = BVHTree.FromPolygons(m['V'].tolist(), m['F'].tolist()); bd = np.concatenate([m['V'][l] for l in rc.voltas_da_borda(m['F'])]); pv, a = np.array(pc[n]['pivo']), np.array(pc[n]['eixos'][0]); lo, hi = FAIXA.get(n, pc[n]['limites'])[0]
 
     def f(X):
-        r = np.zeros(len(X))
-        no_condilo = np.linalg.norm(np.cross(a, X - pv), axis=1) < 4.5e-3   # so perto do eixo a prova e rigorosa: longe dele o rigor amassava a membrana
+        r = np.zeros(len(X)); vai = np.zeros((len(X), 3)); no_condilo = np.linalg.norm(np.cross(a, X - pv), axis=1) < 4.5e-3   # so perto do eixo a prova e rigorosa: longe dele o rigor amassava a membrana
         for ig, g in enumerate(np.linspace(lo, hi, 13)):
             Y = jt.gira(X, pv, a, np.radians(g)); q = [b.find_nearest(y.tolist(), 5e-3) for y in Y]; i = np.array([k for k, v in enumerate(q) if v[0] is not None and (no_condilo[k] or (ig % 2 == 0 and v[3] < 3e-3))], int)
             if not len(i): continue
-            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > np.where(no_condilo[i], 2e-4, 4e-4); r[i] = np.maximum(r[i], np.where((h > -1e-4) & longe, h + 2e-4, 0))
-        return r
+            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > np.where(no_condilo[i], 2e-4, 4e-4); k = np.where((h > -1e-4) & longe, h + 2e-4, 0); s_ = k > r[i]; vai[i[s_]] = jt.gira(Y[i[s_]] - N[s_] * k[s_][:, None], pv, a, -np.radians(g)) - X[i[s_]]; r[i] = np.maximum(r[i], k)
+        return vai
     return f
 
 
