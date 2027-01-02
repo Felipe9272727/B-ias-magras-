@@ -8,10 +8,10 @@ CONCHA = 7.66                                                                 # 
 ANDAR_PRAIA, ANDAR_CENA = 'andar_praia_v5.npz', 'andar_cenaA.npz'
 off = -80.
 
-def entre(a, b, v, ent=.2, sai=.2): return [(a - ent / 2, off), (a - ent / 4, v - 12), (a + ent / 2, v), (b - sai / 2, v), (b + sai / 4, v - 12), (b + sai / 2, off)]      # as duas pontas se cruzam em cima do corte
+def entre(a, b, v, ent=.5, sai=.5): return [(a - ent / 2, v - 45), (a - ent / 4, v - 9), (a, v - 3), (a + ent / 4, v - .7), (a + ent / 2, v), (b - sai / 2, v), (b - sai / 4, v - .7), (b, v - 3), (b + sai / 4, v - 9), (b + sai / 2, v - 45)]      # as duas pontas se cruzam em cima do corte
 def curva(*p):
     "varios trechos numa linha so: (ini, fim, LUFS[, entrada, saida])"
-    L = []; [L.extend(entre(*q)) for q in p]; return sorted(L)
+    L = []; [L.extend([(entre(*q)[0][0] - .001, off)] + entre(*q) + [(entre(*q)[-1][0] + .001, off)]) for q in p]; return sorted(L)
 
 FUNDOS = [
     # 00: vento seco, com rajada. Dentro da toca e o mesmo vento, mais fechado, sem corte
@@ -26,17 +26,17 @@ FUNDOS = [
     dict(f='vento_alto', nota='vento de altura sobre o mundo vazio', pts=[(50.7, off), (51.6, -35), (53.3, -33), (57.84, -34), (57.9, off), (61.2, off), (61.26, -36), (66.0, -37), (66.9, -46), (73.0, -48), (73.5, off), (112.5, off), (113.2, -37), (116.8, -38), (118.2, off)]),
     dict(f='cama_mar_pedrinha', nota='mar perto, olho do caranguejo', pts=curva((57.9, 59.0, -31, .06, .06))),
     dict(f='vento_neve', nota='vento frio, olho do pinguim', pts=curva((59.0, 59.933, -31, .06, .06))),
-    dict(f='agua_fundo', nota='dentro da agua, olho do polvo', pts=curva((59.933, 61.233, -32, .06, .1))),
-    dict(f='cama_mar_perto', nota='costa vista em voo baixo', pts=curva((61.233, 66.6, -34, .04, .5))),
+    dict(f='agua_fundo', calma=.6, nota='dentro da agua, olho do polvo', pts=curva((59.933, 61.233, -32, .06, .4))),
+    dict(f='cama_mar_perto', nota='costa vista em voo baixo', pts=curva((61.233, 66.6, -34, .4, 1.0))),
     dict(f='cama_mar', nota='visto do alto: o mar longe', pts=curva((73.47, 78.75, -36, .3, .25), (93.87, 96.34, -36, .05, .05))),
-    dict(f='cama_mar_perto', nota='o olho fechou: o mundo mais perto e mais nitido', pts=curva((78.72, 80.73, -30, .18, .05), (96.50, 101.0, -31, .12, .08))),
+    dict(f='cama_mar_perto', nota='o olho fechou: o mundo mais perto e mais nitido', pts=curva((78.72, 80.733, -30, .3), (96.50, 101.033, -31, .25))),
     dict(f='junco', nota='campo de junco vazio', agudo=7000, pts=curva((80.733, 85.933, -33))),
     dict(f='floresta', agudo=5500, nota='mata vazia, ar umido', pts=curva((85.933, 93.867, -38))),
     dict(f='floresta_vento', nota='vento que sobe e desce nas copas', pts=curva((85.933, 93.867, -33))),
     dict(f='mar_longe', nota='o mar la embaixo da mata', pts=curva((85.933, 93.867, -38))),
-    dict(f='cama_mar_perto', nota='sol nascendo na praia vazia', pts=curva((101.033, 107.133, -34, .1))),
-    dict(f='agua_grave', nota='o peso da agua em volta', pts=curva((59.933, 61.233, -34, .03, .03), (107.133, 113.0, -40, .05, .6))),
-    dict(f='agua_fundo', nota='recife raso, dentro da agua', pts=curva((107.133, 113.0, -34, .05, .6))),
+    dict(f='cama_mar_perto', nota='sol nascendo na praia vazia', pts=curva((101.033, 107.133, -33))),
+    dict(f='agua_grave', nota='o peso da agua em volta', pts=curva((59.933, 61.233, -34, .06, .4), (107.133, 113.0, -38, .5, .8))),
+    dict(f='agua_fundo', calma=.75, nota='recife raso, dentro da agua', pts=curva((107.133, 113.0, -35, .5, .8))),
     # 02 e 03: a praia do Taru, um lugar so: o fundo nunca some, so respira nas passagens por preto
     dict(f='cama_mar', nota='mar aberto', pts=[(117.0, off), (117.3, -48), (118.2, -35), (129.2, -36), (129.9, -38), (130.6, -38), (150, -37), (156.3, -33)]),
     dict(f='cama_mar_perto', nota='ondas pequenas', pts=[(117.1, off), (117.4, -45), (118.2, -33), (120.7, -34), (121.1, -33), (124.3, -33), (124.8, -36), (129.3, -36), (129.9, -38), (130.8, -37), (149.5, -36), (152, -40), (154, -50), (156.3, -50)]),
@@ -65,7 +65,7 @@ RECEITAS_PATA = {'toque_molhado': [('pata_areia', -3, 0, (-3, -1)), ('pata_molha
 
 T = lambda ev, t, **k: dict(ev=ev, T=t, **k)
 TOQUES = [
-    T('concha_pousa', CONCHA, pan=.05, nota='a concha encosta na pedra'), T('pinca_solta', CONCHA + .42, pan=.15, db=-5, nota='a pinca larga a concha'), T('passo_perto', CONCHA + .75, pan=.25, db=-3), T('passo_perto', CONCHA + .93, pan=.3, db=-4), T('passo_perto', CONCHA + 1.06, pan=.35, db=-5),
+    T('concha_pousa', CONCHA, pan=.05, db=-5, longe=.12, nota='a concha encosta na pedra'), T('pinca_solta', CONCHA + .42, pan=.15, db=-5, nota='a pinca larga a concha'), T('passo_perto', CONCHA + .75, pan=.25, db=-3), T('passo_perto', CONCHA + .93, pan=.3, db=-4), T('passo_perto', CONCHA + 1.06, pan=.35, db=-5),
     *[T('alga_rola', x, pan=p, longe=.25, db=d, nota='alga seca rolando no vento') for x, p, d in ((13.35, -.7, -3), (13.62, -.6, -5), (14.5, -.35, -2), (14.68, -.3, -6), (15.9, .05, -4), (16.15, .12, -3), (16.3, .16, -7), (17.4, .5, -6))],
     T('corpo_mexe', 20.7, pan=.3, db=-3, nota='o doente se mexe na toca'),
     *[T('come', x, pan=p, longe=.3, db=1, nota='bichos parados, casca encostando') for x, p in ((23.6, .3), (24.6, -.5), (25.7, .1), (27.2, .4), (28.3, -.6))],

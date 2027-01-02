@@ -21,19 +21,22 @@ def voz():
     for f in C['falas']:
         x = le(f'{W}/voz/{f["arq"]}', 1); i = int(f['ini'] * SR); x = x[:N - i]; V[i:i + len(x)] += x
     V *= lin(-16 - lufs(np.stack([V, V], 1))); r = np.array([np.sqrt((V[k * 480:k * 480 + 480] ** 2).mean()) if k * 480 < N else 0 for k in range(len(e))]); on = r > lin(-42); u = np.zeros(len(e)); k = 0
-    for k in np.nonzero(on)[0]: u[max(0, k - 18):k + 40] = 1                       # ja esta baixa 0,18 s antes da fala e segura 0,4 s depois
-    h = np.hanning(61); h /= h.sum(); u = np.convolve(np.pad(u, 30, 'edge'), h, 'valid'); return V, np.interp(t, np.arange(len(e)) / 100, u), on
+    for k in np.nonzero(on)[0]: u[max(0, k - 20):k + 45] = 1                       # ja esta baixa 0,2 s antes da fala, segura 0,45 s e volta devagar, em 1,2 s, para ninguem ouvir o fundo subir
+    h = np.hanning(61); h /= h.sum(); 
+    for k in range(1, len(u)): u[k] = max(u[k], u[k - 1] - 1 / 120)
+    u = np.convolve(np.pad(u, 30, 'edge'), h, 'valid'); return V, np.interp(t, np.arange(len(e)) / 100, u), on
 
 V, FALA, ON = voz()
-def fundo(f, grave=None, agudo=None, arq=None):
+def fundo(f, grave=None, agudo=None, arq=None, calma=0):
     a = sorted([x for x in bib.fam[f] if not arq or arq in x]); par = {}
     for x in a: par.setdefault(x.rsplit('_', 1)[0] if x[:-4].endswith(('_E', '_D')) else x, []).append(x)
     L = sorted(par[sorted(par)[0]], reverse=True); Y = np.zeros((N, 2)); o = int(rng.integers(0, len(bib.abre(L[0]))))
     for c in (0, 1): x = bib.abre(L[c % len(L)]); x = filtro(np.concatenate([x[-SR:], x, x[:SR]]), grave, agudo)[SR:-SR] if grave or agudo else x; Y[:, c] = x[(o + (0 if len(L) > 1 else c * int(len(x) * .41)) + np.arange(N)) % len(x)]
+    if calma: P = Y.mean(1)[:N // 2400 * 2400].reshape(-1, 2400); q = np.sqrt((P ** 2).mean(1)) + 1e-7; q = np.maximum(q, np.median(q)); q = np.convolve(np.pad(np.log(q / np.median(q)), 2, 'edge'), np.ones(5) / 5, 'valid'); q = np.maximum(q, np.maximum(np.roll(q, 1), np.roll(q, -1))); Y *= np.exp(-calma * np.interp(np.arange(N) / 2400 - .5, np.arange(len(q)), q))[:, None]
     return Y * lin(-30 - lufs(Y[:60 * SR])), L
 
 for d in E.FUNDOS:
-    Y, L = fundo(d['f'], d.get('grave'), d.get('agudo'), d.get('arq')); p = np.array(d['pts'], float); g = np.interp(t, p[:, 0], p[:, 1]); q = p[p[:, 1] > -75]; B['fundo'] += Y * (lin(g + 30) * (g > -79) * lin(-d.get('abaixa', E.ABAIXA_FUNDO) * FALA))[:, None]
+    Y, L = fundo(d['f'], d.get('grave'), d.get('agudo'), d.get('arq'), d.get('calma', 0)); p = np.array(d['pts'], float); g = np.interp(t, p[:, 0], p[:, 1]); q = p[p[:, 1] > -75]; B['fundo'] += Y * (lin(g + 30) * (g > -79) * lin(-d.get('abaixa', E.ABAIXA_FUNDO) * FALA))[:, None]
     lig = np.flatnonzero(np.diff(np.concatenate([[0], (g > -60).astype(int), [0]]))); [LOG.append(dict(ini=round(a / SR, 2), fim=round(b / SR, 2), pista='fundo', som=d['f'], arquivo=L[0], pico_lufs=round(float(g[a:b].max()), 1), nota=d.get('nota', ''))) for a, b in zip(lig[::2], lig[1::2])]
 
 def poe(pista, x, T, pan=0., db=0., nome='', arq='', nota='', abre=True):

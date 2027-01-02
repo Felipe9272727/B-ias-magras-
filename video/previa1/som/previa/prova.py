@@ -16,13 +16,14 @@ for f in C['falas']:
 fal = [(f['ini'], f['fim']) for f in C['falas']]; ps = [0] + [z for f in fal for z in f] + [N / SR]
 for a, b in zip(ps[::2], ps[1::2]):
     if b - a > 1: print(f'pausa {a:6.1f} a {b:6.1f}: trilha {L(X, a + .2, b - .2):.1f}  fundo {L(P["fundo"], a + .2, b - .2):.1f}  bichos {L(P["bichos"], a + .2, b - .2):.1f}  fixos {L(P["fixos"], a + .2, b - .2):.1f}  musica {L(P["musica"], a + .2, b - .2):.1f}')
-# degraus: o que fica por baixo (ambiente + musica) nao pode mudar de nivel de repente, fora da parada que o roteiro pede
-base = P['fundo'] + P['musica']; q = -.691 + 10 * np.log10(janela(base, .1, .02) + 1e-12); q = np.maximum(q, -58); k = 8; dg = q[k:] - q[:-k]; tt = .05 + (np.arange(len(dg)) + k / 2) * .02; livre = np.array([not any(a - .3 <= u <= b + .6 for a, b in E.SILENCIO) and .4 < u < N / SR - 2 for u in tt]); achou = []
+# degraus: o ambiente nao pode mudar de nivel de repente, fora da parada do roteiro e dos tres olhos (57,9 a 61,2), que o roteiro manda em corte seco. Mediana de 0,4 s antes contra 0,4 s depois: gota e bolha nao contam
+q = np.maximum(-.691 + 10 * np.log10(janela(P['fundo'], .1, .02) + 1e-12), -58); m = lambda a, b: np.array([np.median(q[max(0, i + a):max(1, i + b)]) for i in range(len(q))]); dg = m(5, 25) - m(-25, -5); tt = .05 + np.arange(len(q)) * .02; achou = []
+livre = np.array([not any(a - .6 <= u <= b + .8 for a, b in list(E.SILENCIO) + [(57.5, 61.0)]) and 1 < u < N / SR - 2.2 for u in tt])
 for i in np.argsort(-np.abs(dg)):
-    if livre[i] and abs(dg[i]) >= 3.5 and all(abs(tt[i] - u) > .6 for u, _ in achou): achou.append((float(tt[i]), float(dg[i])))
-for u, g in sorted(achou): cc = min(C['cortes'], key=lambda c: abs(c['ini'] - u)); print(f"mudanca rapida do fundo em {u:6.2f} s: {g:+.1f} dB em 0,16 s" + (f" (corte para {cc['chave']} em {cc['ini']:.2f})" if abs(cc['ini'] - u) < .5 else ' (SEM corte)'))
-fora = [x for x in achou if min(abs(c['ini'] - x[0]) for c in C['cortes']) >= .5]; ok('sem degrau fora dos cortes', not fora, f'{len(fora)} achados'); ok('degrau nos cortes ate 9 dB', all(abs(g) <= 9 for _, g in achou), f'maior {max([abs(g) for _, g in achou] or [0]):.1f} dB')
-j = np.abs(np.diff(X, axis=0)).max(1); m = float(j.max()); ok('sem estalo de emenda', m < .12, f'maior salto entre duas amostras {m:.3f} em {j.argmax() / SR:.2f} s')
+    if livre[i] and abs(dg[i]) >= 3 and all(abs(tt[i] - u) > .8 for u, _ in achou): achou.append((float(tt[i]), float(dg[i])))
+for u, g in sorted(achou): cc = min(C['cortes'], key=lambda c: abs(c['ini'] - u)); print(f"ambiente muda em {u:6.2f} s: {g:+.1f} dB" + (f" (corte para {cc['chave']} em {cc['ini']:.2f})" if abs(cc['ini'] - u) < .6 else ' (SEM corte)'))
+fora = [x for x in achou if min(abs(c['ini'] - x[0]) for c in C['cortes']) >= .6 and abs(x[1]) >= 4]; ok('sem degrau fora dos cortes', not fora, f'{len(fora)} achados de 4 dB ou mais'); ok('troca de lugar nos cortes ate 8 dB', all(abs(g) <= 8 for _, g in achou), f'maior {max([abs(g) for _, g in achou] or [0]):.1f} dB')
+base = P['fundo'] + P['musica']; j = np.abs(np.diff(base, axis=0)).max(1); ok('sem estalo de emenda (ambiente e musica)', j.max() < .05, f'maior salto entre duas amostras {j.max():.3f} em {j.argmax() / SR:.2f} s')
 for a, b in zip(ps[::2], ps[1::2]):
     if b - a > 1 and not any(a < y and x < b for x, y in E.SILENCIO): y = L(P['fundo'], a + .2, b - .2); ok(f'pausa com ambiente de verdade {a:.1f} a {b:.1f}', y > -52, f'{y:.1f} LUFS')
 w, lin_s = 1500, 26.03; n = 6; im = Image.new('RGB', (w, n * 268), (14, 16, 22)); d = ImageDraw.Draw(im)
