@@ -71,7 +71,7 @@ class Praia:
         try: P.renda = np.load(baixa(RENDA)).astype(np.float32) / 65535
         except Exception as e: import espuma_tex; P.fala('sem renda pronta, faco uma', e); P.renda = espuma_tex.renda(1024, LADO_RENDA)
         chao.CHAOS['praia'] = C.minha; chao.usa('praia')
-        c = cena.cycles; c.transparent_max_bounces = 48; c.max_bounces = 7; P.t_renda = imagem('renda', P.renda, False); P.t_ond = imagem('ondinha', np.clip(lad('ondinha').z / 8 + .5, 0, 1)); P.grupo_ar(); P.grupo_molhado(); P.pecas(); P.pedras(); P.longe(); P.mat_agua_(); P.linha_de_mare(); P.plantas(); P.fala('praia pronta, falta o plano')
+        c = cena.cycles; c.transparent_max_bounces = 48; c.max_bounces = 7; P.t_renda = imagem('renda', P.renda, False); P.t_ond = imagem('ondinha', np.clip(lad('ondinha').z / 8 + .5, 0, 1)); P.grupo_ar(); P.grupo_molhado(); P.pecas(); P.pedras(); P.longe(); P.mat_agua_(); P.linha_de_mare(); P.plantas(); C.ONDE == 'toca' and P.cascalho(); P.fala('praia pronta, falta o plano')
     def poe(P, o): P.cena.collection.objects.link(o); return o
 
     # ---------------- ar: o que esta longe toma a cor do horizonte da propria foto do ceu
@@ -125,20 +125,23 @@ class Praia:
         m = Mat('alga'); t = m.attr('tom'); esc, umi = P.molhado(m); g = m.ruido(m.geo(), 420., 3, .6); g2 = m.ruido(m.geo(), 30., 2); c = m.rampa(m.corta(t * .85 + (g2 - .5) * .5 + .04), [(0., (.030, .021, .013)), (.30, (.080, .043, .019)), (.62, (.150, .080, .032)), (1., (.27, .185, .095))]); c = m.vezes(c, (.70 + .60 * g) * (1. - .35 * esc)); n = m.relevo(g, .0004, .6); return m.sai(m.mistura(m.solido(c, m.num(.58, .26, esc), n, Specular_IOR_Level=.45), m.passa_luz(m.vezes(c, 1.5), n), .30))
     def miudeza(P, m, p, dist, esc, c):
         """o que se ve da areia entre 1 e 20 m: torrao, sombra de calombo, cascalho preto e caco claro. Na areia molhada, bem menos"""
-        k = m.passo(1.2, 3., dist) * (1. - m.passo(14., 32., dist)) * (1. - .7 * esc); a, b = m.ruido(p, 55., 3, .62), m.ruido(p, 210., 2, .6); c = m.vezes(c, m.num(1., (.40 + 1.2 * a) * (.55 + .9 * b), k))
+        k = m.passo(1.2, 3., dist) * (1. - m.passo(14., 32., dist)) * (1. - .7 * esc); a, b = m.ruido(p, 55., 3, .62), m.ruido(p, 210., 2, .6); c = m.vezes(c, m.num(1., (.10 + 1.8 * a) * (.30 + 1.4 * b), k))
+        if C.ONDE == 'toca': c = m.vezes(c, .62 + .76 * P.trilha)
         v = m.no('TexVoronoi'); m.poe(v.inputs['Vector'], p); v.inputs['Scale'].default_value = 48.; r, g, _ = m.sep(V(m, v.outputs['Color'])); d = V(m, v.outputs['Distance']); dentro = lambda raio: m.passo(raio, raio * .75, d) * k
         c = m.cor(c, (.030, .028, .031), m.f('GREATER_THAN', r, .84) * dentro(.10 + .22 * g)); return m.cor(c, (.36, .33, .29), m.f('LESS_THAN', r, .035) * dentro(.08 + .14 * g))
     def vento(P, m, p, dist, s, umi, nrm):
         """marca de vento na areia alta e seca, com o passo e a direcao das do bloco CHAO (chao._onda)"""
         x, y, _ = m.sep(p); a = math.radians(28); corta = x * math.sin(a) + y * math.cos(a); fase = corta / .074 + 1.6 * m.ruido(p, 3.8, 2) + .5 * m.ruido(p, 11., 2)
         onda = m.f('SINE', fase * (2 * math.pi)); alto = m.passo(6.2, 8.6, s) * (1. - umi) * m.passo(.36, .58, m.ruido(p, 1.6, 2)) * (1. - m.passo(9., 30., dist))
-        nrm = m.relevo(onda * alto, .0031, 1., nrm); return m.relevo(m.ruido(p, 55., 3, .62) * (1. - umi) * m.passo(1.2, 3., dist) * (1. - m.passo(10., 26., dist)), .006, .8, nrm)
+        nrm = m.relevo(onda * alto, .0062, 1., nrm)
+        if C.ONDE == 'toca': nrm = m.relevo(P.trilha, .0075, 1., nrm)
+        return m.relevo(m.ruido(p, 55., 3, .62) * (1. - umi) * m.passo(1.2, 3., dist) * (1. - m.passo(10., 26., dist)), .006, .8, nrm)
     def mat_areia(P):
         """a areia pintada do bloco CHAO, igual; por cima: molhado que muda com a onda, mancha larga, cor media ao longe e o ar"""
         mat = areia.tinta_areia(); mat.name = 'praia_areia'; m = Mat.de(mat); nt = m.nt; no = lambda tipo: next(n for n in nt.nodes if n.type == tipo); esc, umi = P.molhado(m); dist = m.longe(); p = m.geo(); s, l = P.sl(m)
         for n in [n for n in nt.nodes if n.type == 'ATTRIBUTE' and n.attribute_name == 'umido']:
             for k in [k for o in n.outputs for k in o.links]: alvo = k.to_socket; nt.links.remove(k); nt.links.new(esc.s, alvo)
-        d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); nrm = P.vento(m, p, dist, s, umi, nrm); m.poe(d.inputs['Normal'], nrm); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(7., 20., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
+        d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); x_, y_, _ = m.sep(p); P.trilha = m.sep(m.img(imagem('trilhas', P.trilhas(), False), m.vec(x_ / 14. + .5, (y_ - 8.) / 14. + .5), ext='EXTEND'))[0] if C.ONDE == 'toca' else None; nrm = P.vento(m, p, dist, s, umi, nrm); m.poe(d.inputs['Normal'], nrm); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(7., 20., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
         cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), m.vm('MULTIPLY', cor, m.cor((1, 1, 1), ENCHARCA, esc)), perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(4.6, 7.2, m.vm('LENGTH', p) + 1.6 * (grande - .5)) if C.ONDE == 'toca' else 1.; cor = P.miudeza(m, p, dist, esc, cor); k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
         brilho = m.fresnel(nrm) * esc * .55; saida = m.mistura(saida, m.brilho((1, 1, 1), .30, nrm), brilho); lus = m.usa(P.g_mol)['lus']; saida = m.mistura(saida, m.brilho((1, 1, 1), m.num(.24, .07, lus)), m.fresnel(None) * m.passo(.05, .8, lus)); return m.sai(P.nevoa(m, saida))
 
@@ -294,7 +297,32 @@ class Praia:
                 l = -11 + 30 * g.random() ** 1.3; s = mare(l) - g.exponential(.30) + .06 if g.random() < .55 else 1.6 + 6.5 * g.random(); d = .004 + .020 * g.random() ** 2.8; x, y = (float(v) for v in onde(s, l))
                 if P.livre(x, y, d) and not fora(x, y): P.coisa(n, me, x, y, d / t, g.random() * 6.28, (g.normal(0, .5), g.normal(0, .5)), d * .24)
         for i in range(18): n = f'dry_branches_medium_01_{g.integers(3)}'; l = 1.6 + 26 * g.random() ** 1.2; x, y = (float(v) for v in onde(mare(l) + g.normal(.05, .05), l)); P.livre(x, y, .08) and not fora(x, y) and P.coisa('graveto', P.peca[n].data, x, y, .05 + .09 * g.random() ** 2, C.FI + g.normal(0, .5), (0, 0), .002)
+        if C.ONDE == 'toca':                                                               # a linha velha, da mare mais alta: resto seco e ralo, para o meio do plano do alto nao ficar vazio
+            velha = lambda l: 8.3 + .45 * math.sin(l * .55 + 1.) + .18 * math.sin(l * 1.7); l = -3.
+            while l < 30:
+                s = velha(l) + g.normal(0, .13); q = g.random()
+                if q < .45: alga(s, l, int(g.integers(7)), .22 + .38 * g.random() ** 1.6, eixo + g.normal(0, .6))
+                elif q < .70: x, y = (float(v) for v in onde(s, l)); fora(x, y) or P.coisa('graveto', P.peca[f'dry_branches_medium_01_{g.integers(3)}'].data, x, y, .05 + .10 * g.random() ** 2, C.FI + g.normal(0, .6), (0, 0), .002)
+                else: caco(mi[g.integers(len(mi))], s, l, .5 + .7 * g.random(), 6.28 * g.random(), g.normal(0, .35), g.normal(0, .35), .001)
+                l += .10 + .42 * g.random() ** 1.5
+            for s, l, d in ((9.3, 6.6, .115), (9.55, 6.75, .060), (11.9, 7.9, .085), (8.9, 9.8, .14), (12.6, 6.1, .050)): x, y = (float(v) for v in onde(s, l)); me = P.peca['lava'].data; P.coisa('lavinha', me, x, y, d / .34, 6.28 * g.random(), (g.normal(0, .3), g.normal(0, .3)), d * .2)
         P.fala('linha de mare')
+    def cascalho(P):
+        """pedrisco e caco escuro soltos na areia alta, de 4,5 a 17 m do buraco, em faixas; continua o que o bloco CHAO espalha ate 6 m"""
+        g = np.random.default_rng(23); n = 26000; r = 4.4 + 12.6 * g.random(n) ** .8; a = np.radians(g.uniform(-115, 115, n)); x, y = r * np.sin(a), r * np.cos(a); s, l = C.COSTA.beira(x, y); f = lad('mancha')(x * .8, y * 1.9) + .5 * lad('calombo')(x * 2., y * 2.); k = (s > 5.4) & (g.random(n) < .08 + .92 * sobe(-.1, 1.5, f)) & (g.random(n) < C.some(x, y) + .15); x, y = x[k], y[k]; n = len(x); d = .0035 + .021 * g.random(n) ** 5
+        col = areia.colecao_graos(1); q = dict(pos=np.stack([x, y, C.altura(x, y) + d * .18], 1), rot=np.stack([g.normal(0, .35, n), g.normal(0, .35, n), 6.283 * g.random(n)], 1), esc=d[:, None] * np.stack([g.uniform(.85, 1.25, n), g.uniform(.85, 1.25, n), g.uniform(.55, .95, n)], 1), qual=graos.mineral(g.random(n)) * graos.FORMAS + g.integers(graos.FORMAS, size=n), tom=g.random(n), umido=np.zeros(n)); areia.planta('praia_cascalho', q, areia.arvore_instancias(col)); P.fala(n, 'pedriscos')
+    def trilhas(P):
+        """pegadas velhas do povo na areia alta: duas fileiras de furinhos por caminho, ja meio comidas pelo vento. Imagem de 14 m, 5 mm por ponto"""
+        n = 2800; h = np.zeros((n, n), np.float32); g = np.random.default_rng(31); q = np.arange(-5, 6); X, Y = np.meshgrid(q, q)
+        for _ in range(13):
+            x, y, a = g.uniform(-6, 6), g.uniform(-6, 6), g.uniform(0, 6.28); forca = g.uniform(.35, 1.); passo_ = .021
+            for i in range(int(g.uniform(120, 330))):
+                a += g.normal(0, .035); x += passo_ * math.cos(a); y += passo_ * math.sin(a)
+                for lado in (-1, 1):
+                    if g.random() < .30: continue
+                    b = lado * (.058 + g.normal(0, .016)); u, v = (x - b * math.sin(a) + g.normal(0, .009)) / .005 + n / 2, (y + b * math.cos(a) + g.normal(0, .009)) / .005 + n / 2; i0, j0 = int(u), int(v)
+                    if 6 < i0 < n - 6 and 6 < j0 < n - 6: d = np.hypot(X - u + i0, Y - v + j0); w = forca * g.uniform(.5, 1.); h[j0 - 5:j0 + 6, i0 - 5:i0 + 6] += w * (-np.exp(-(d / 1.5) ** 2) + .35 * np.exp(-((d - 2.8) / .9) ** 2))
+        return np.clip(.5 + .5 * h, 0, 1)
     def plantas(P):
         """planta rasteira so na areia alta e seca, em moitas; arbusto na duna"""
         g = np.random.default_rng(8); R = P.peca['leipoldtia_schultzei_0'].data; B = [P.peca[f'crystalline_iceplant_{i}'].data for i in range(6)]; S = [P.peca[f'searsia_lucida_{i}'].data for i in range(7)]; D = [P.peca[f'grass_medium_02_{i}'].data for i in range(5)]; secos = set()

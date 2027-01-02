@@ -19,6 +19,17 @@ def cartao(cena, x, y, m=.025):
     """prova de exposicao: cartao cinza de 18% deitado ao sol, de 2m de lado, 3 cm acima da areia"""
     import bpy; z = float(C.altura(np.array(x), np.array(y))) + .03; me = bpy.data.meshes.new('cartao'); me.from_pydata([(x + a, y + b, z) for a, b in ((-m, -m), (m, -m), (m, m), (-m, m))], [], [(0, 1, 2, 3)])
     m = bpy.data.materials.new('cartao'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.18, .18, .18, 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m); cena.collection.objects.link(bpy.data.objects.new('cartao', me))
+def tira(qual):
+    """so para achar por que a areia pintada clareia de longe: desliga uma parte do material por vez"""
+    import bpy
+    for m in bpy.data.materials:
+        if not m.use_nodes or not (m.name.startswith('areia') or m.name == 'praia_areia'): continue
+        for n in list(m.node_tree.nodes):
+            if n.type == 'BSDF_DIFFUSE' and qual == 'relevo': [m.node_tree.links.remove(k) for k in list(n.inputs['Normal'].links)]
+            if n.type == 'BSDF_DIFFUSE' and qual == 'rugoso': n.inputs['Roughness'].default_value = 0.
+            if n.type == 'BSDF_DIFFUSE' and qual == 'cor': [m.node_tree.links.remove(k) for k in list(n.inputs['Color'].links)]; n.inputs['Color'].default_value = (.14, .127, .124, 1)
+            if n.type == 'BSDF_GLOSSY' and qual == 'faisca': [m.node_tree.links.remove(k) for k in list(n.inputs['Color'].links)]; n.inputs['Color'].default_value = (0, 0, 0, 1)
+        print('TIRA', qual, m.name, flush=True)
 def plano(cena, nome, quadros, percurso):
     cena.view_settings.look = R.VISUAL
     if T['op'].get('cartao') == '1' and 'cartao' not in T: T['cartao'] = cartao(cena, *((.17, .47) if C.ONDE == 'agua' else (.9, 7.2, .30)))
@@ -28,4 +39,5 @@ def plano(cena, nome, quadros, percurso):
     if k.pop('pisadas', 0): k['marcas'] = R.marcas(np.load(T['op']['_mov'], allow_pickle=False)); print('MARCAS', [tuple(round(float(v), 3) for v in m) for m in k['marcas']], flush=True)
     T['praia'].foca(quadros, **k)
     if C.ONDE == 'toca': chao_do_buraco(cena, quadros, 'aberta')
+    if T['op'].get('tira'): tira(T['op']['tira'])
 def atualiza(cena, t): T['praia'].atualiza(t); print('PREPARA t=%.3f %.1f s' % (t, T['praia'].seg), flush=True)

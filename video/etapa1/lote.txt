@@ -1,4 +1,5 @@
-b1 praia/demo.sh 1/1 226 res=960x540 amostras=24
-b2 praia/demo.sh 1/1 262 res=960x540 amostras=24
-b3 praia/demo.sh 1/1 294 res=960x540 amostras=24
-al praia/demo.sh 1/1 1918 onde=toca res=960x540 amostras=24
+al praia/demo.sh 1/1 1918 onde=toca res=960x540 amostras=32
+c0 praia/demo.sh 1/1 1918 onde=toca cartao=1 linear=1 res=640x360 amostras=16
+c1 praia/demo.sh 1/1 1918 onde=toca cartao=1 linear=1 tira=relevo res=640x360 amostras=16
+c2 praia/demo.sh 1/1 1918 onde=toca cartao=1 linear=1 tira=faisca res=640x360 amostras=16
+c3 praia/demo.sh 1/1 1918 onde=toca cartao=1 linear=1 tira=cor res=640x360 amostras=16
