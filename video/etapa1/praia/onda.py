@@ -114,6 +114,7 @@ class Onda:
         """espessura da agua (m); negativa na frente da ponta"""
         d = o.frente - s; x = np.maximum(o.tp, 0); tau = np.maximum(o.tp - o.tu, 0); a = .0085 + .084 * np.exp(-x / .72); a = a * np.where(tau > 0, np.exp(-tau / 1.9) * .88 + .12, 1); lam = .26 + .12 * x; p = .5 + .5 * sobe(-.5, 1.2, tau)
         dd = np.maximum(d, 0); lente = (.0038 * (1 - sobe(0, .9, tau)) + .0006) * np.sqrt(1 - np.exp(-dd / .006)); return np.where(d > 0, np.maximum(a * (1 - np.exp(-2 * dd / lam)) ** p, lente), np.maximum(d, -.3) * .05).astype(np.float32)
+    def filme0(o, s): return .0002 + .0021 * sobe(.02, .30, o.R - s)                     # o que sobra na areia no instante em que a beirada passa voltando
     def espuma(o, s=None, q=None):
         """cobertura de espuma que se quer (0 a 1) no lugar s, ou no rotulo q. So diminui com o tempo; onde ha mais furo, mais furo abre.
         Chega toda branca da quebra; em um segundo e pouco sobra a beirada grossa (larga aqui, um fio ali) e, atras, manchas soltas"""
@@ -145,7 +146,8 @@ def filme(s, ondas):
     """agua que sobra entre os graos depois que a beirada passou (m acima da areia lisa): comeca cobrindo o grao e vai afundando; em baixo demora mais"""
     f = np.full(np.broadcast(s, ondas[0].l).shape, -.004, np.float32)
     for o in ondas:
-        ts = o.seca(s); idade = o.tp - ts; tau = (3.2 + 11. * np.clip(1 - s / o.R, 0, 1)) * np.clip(1 + .30 * lad('mancha')(s, o.l), .4, 1.7); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), -.0012 + (.0014 + .0021 * sobe(.02, .30, o.R - s)) * np.exp(-np.maximum(idade, 0) / tau), f)
+        ts = o.seca(s); idade = o.tp - ts; tau = (3.2 + 11. * np.clip(1 - s / o.R, 0, 1)) * np.clip(1 + .30 * lad('mancha')(s, o.l), .4, 1.7); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), (o.filme0(s) + .0012) * np.exp(-np.maximum(idade, 0) / tau) - .0012, f)
+    f = np.where(f < .0004, f - 3. * (.0004 - f), f)                                       # abaixo do grao ele some depressa: nao sobra pedacinho de espelho
     return np.where(s < .5, np.maximum(f, .0008 - .0024 * np.maximum(s, 0)), f).astype(np.float32)
 
 

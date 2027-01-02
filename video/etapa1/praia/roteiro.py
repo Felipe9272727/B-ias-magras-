@@ -39,7 +39,7 @@ def _olha(x, y, h, gira, desce, mm, abertura, foco, t=0.):
     """camera a h metros do chao, virada `gira` graus para a direita de +Y, `desce` graus para baixo; foco = metros no eixo"""
     z = (0. if C.ONDE == 'toca' and math.hypot(x, y) < 3 else _chao(x, y)) + h; g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); return dict(pos=(x, y, z), alvo=tuple(a + b for a, b in zip((x, y, z), d)), mm=mm, abertura=abertura, foco=tuple(a + foco * b for a, b in zip((x, y, z), d)), sensor=SENSOR)
 def camera(nome, t):
-    if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .080 + .045 * u, .146 - .010 * u, -2.2 + 2.0 * u, 9.4 - .2 * u, 21, 11, .61 - .035 * u)
+    if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .130 + .045 * u, .176 - .010 * u, -2.2 + 2.0 * u, 11.6 - .2 * u, 21, 11, .57 - .035 * u)
     if nome == 'b': u = (t - 6) / 4.; return _olha(.176 + .020 * u, .405 + .006 * u, .088 - .004 * u, 11. + 2. * u, 19.5, 26, 11, .245)
     if nome == 'rente': u = (t - 13) / 2.; x, y = C.COSTA.lugar(4.47, -9.0 + .05 * u); return _olha(float(x), float(y), .056 + .004 * u, -31. + 1.5 * u, 7.6, 28, 13, .24 + .03 * u)
     if nome == 'mare': l = 4.30 + .06 * (t - 16); x, y = C.COSTA.lugar(float(O.mare(np.array(4.4))) + .45, l); return _olha(float(x), float(y), .068, -40., 7.4, 70, 11, .63)
@@ -68,4 +68,4 @@ def marcas(npz):
 
 
 def andar():
-    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, afunda=.0055, arfa=29., pinca={k: dict(pos=(.026, -.066, .003)) for k in 'ED'}, andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])
+    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, rumo=27., afunda=.0055, arfa=29., pinca={k: dict(pos=(.026, -.066, .003)) for k in 'ED'}, andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])
