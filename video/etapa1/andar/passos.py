@@ -22,16 +22,18 @@ LADO = {'E': 1., 'D': -1.}
 
 # ------------------------------------------------------------------ a marcha, tirada dos vídeos (tabelas 9.1 A, B e C)
 VEL = np.array([.20, .40, .55, 1.20, 2.50, 6.50])      # L por segundo; até 0,4 é o passo calmo do caranguejo de terra (9.9)
-NO_AR = np.array([.30, .30, .30, .185, .120, .080])    # segundos com a pata no ar
+NO_AR = np.array([.28, .27, .26, .200, .135, .090])    # segundos com a pata no ar
 PASSO = np.array([.43, .50, .62, .70, .85, 1.00])      # quanto o corpo anda em um ciclo, em L (encurtado: a pata do Krávi é mais curta que a do fantasma)
 PULSO = np.array([.50, .50, .50, .42, .18, .06])       # quanto a velocidade sobe e desce nos arrancos
-LEVANTA = np.array([.0085, .0085, .009, .0115, .013, .016])   # altura do arco da ponta, m
+LEVANTA = np.array([.0110, .0110, .0115, .0135, .015, .017])   # altura do arco da ponta, m
 # em que ponto do ciclo cada pata encosta: lado de trás do movimento (tabela A) e da frente (Blickhan e Full, fig. 2, que bate com a A)
 ENCOSTA = {'tras': {1: .00, 4: .08, 2: .28, 3: .64}, 'frente': {3: .21, 1: .39, 4: .665, 2: .86}}
 SOLTO = .055                                            # desencontro sorteado a cada passo, em fração do ciclo
 
 # onde a ponta pisa com o bicho em pé, em metros, do centro do casco: (para fora, para trás)
-PISA = {1: (.091, -.014), 2: (.102, .020), 3: (.087, .050), 4: (.043, .060)}
+PISA = {1: (.091, -.014), 2: (.102, .020), 3: (.087, .050), 4: (.041, .058)}
+LONGE = {'E4': .079, 'D4': .086, 'E1': .117, 'D1': .117, 'E2': .126, 'D2': .126, 'E3': .120, 'D3': .120}
+PERTO = {1: .050, 2: .076, 3: .064, 4: .045}                     # até onde o apoio pode ficar do centro do casco sem abrir fresta na anca (medido pelo CORPO)
 PENDE = {1: -12., 2: 9., 3: 16., 4: 20.}                # quanto o joelho pende para a frente do bicho, em graus: a 1 abre espaço para a pinça
 ALTO = .0325                                            # centro do casco acima do chão
 FRENTE = 22.                                            # vivo, a frente fica uns 20 a 25 graus mais alta que no escaneamento
@@ -259,7 +261,7 @@ class Andar:
         s.solo = Solo(s.h, s.base.min(0) - .17, s.base.max(0) + .17)
         s.ap = {p: [[-1e3, 1e3, None]] for p in PATAS}                     # apoios: [encosta, levanta, ponto]
         s.voo = {p: [] for p in PATAS}                                     # voos: [levanta, encosta, altura, curva para o lado]; o voo q liga o apoio q ao q + 1
-        s.rg = acaso(s.sem, 11)
+        s.rg, s.duras = acaso(s.sem, 11), []
         s.parado()
         s.pontos()
         for j in s.jan:
@@ -271,6 +273,12 @@ class Andar:
             s.passadas(j)
             s.arrancos(j)
             s.pontos()
+        for c in plano.get('pes', []):                                     # patas filmadas por cima da marcha calculada
+            import captura
+            captura.pes(s, c)
+        fixas = [p for c in plano.get('pes', []) for p in c['patas']]
+        s.ritmo(fixas)
+        s.segura(fixas)
         s.c = s.carga_bruta()
         s.atitude()
 
@@ -294,7 +302,7 @@ class Andar:
                 J.append(filmado[n])
                 p = filmado[n]['ate']
                 continue
-            ate = np.array(tr['ate'], float)
+            ate = np.array(filmado[n + 1]['de'] if tr['ate'] is None else tr['ate'], float)
             if 'perfil' in tr:
                 no = np.array(tr['perfil'], float)
                 x = np.arange(no[0, 0], no[-1, 0] + DT, DT)
@@ -312,7 +320,7 @@ class Andar:
                 T = D / v + (ta + tb) / 2
                 t0, d = (tr['chega'] - T if 'chega' in tr else tr['t']), (ate - de) / D
                 j = dict(t0=t0, t1=t0 + T, V=v, nos=None, ta=ta, tb=tb, de=de)
-            j.update(d=d, D=D, ate=ate, passo=tr.get('passo', 1.), pulso=tr.get('pulso', 1.), ar=tr.get('ar', 1.), varia=tr.get('varia', .22))
+            j.update(d=d, D=D, ate=ate, passo=tr.get('passo', 1.), pulso=tr.get('pulso', 1.), ar=tr.get('ar', 1.), varia=tr.get('varia', .22), filme=tr.get('filme', 1e6))
             J.append(j)
             p = ate
         return J
@@ -328,7 +336,7 @@ class Andar:
                 captura.trajeto(s, j)
                 s.andou += j['s']
                 continue
-            n = gauss(rg.normal(size=len(t)), .24)
+            n = gauss(rg.normal(size=len(t)), .24) * (1 - suave((t - j['filme'] + .3) / .3))   # dali em diante os trancos são os do vídeo
             if j['nos'] is None:
                 liso = j['V'] * suave((t - j['t0']) / j['ta']) * (1 - suave((t - j['t1'] + j['tb']) / j['tb']))
             else:
@@ -377,6 +385,65 @@ class Andar:
         k = s.pl.get('assimetria', .8)
         s.adiante = {p: k * (E / 2 - min((.375 - enc[p]) % 1, 1 - no_ar) * lam) + s.rg.normal(0, .0015) for p in PATAS}
 
+    def ritmo(s, fixas=()):
+        """acerta cada voo calculado ao que ele tem de cruzar: ninguém levanta nos últimos 0,3 s antes de parar, a ponta não passa de 0,46 m/s de média
+        (o bicho filmado faz 1 largura de casco em 0,16 a 0,4 s) e a pata sai antes de ficar longe demais"""
+        para = s.jan[-1]['t1'] if s.jan else 1e9
+        for p in PATAS:
+            for k, v in enumerate(s.voo[p]):
+                a, b = s.ap[p][k], s.ap[p][k + 1]
+                if p in fixas and a[1] > para - 1.3:
+                    continue
+                folga = lambda: max(0., v[0] - max(a[0], s.t[0]) - .12)
+                if para - .30 < v[0] < para:
+                    m = min(v[0] - para + .33, folga())
+                    v[0], v[1] = v[0] - m, v[1] - m
+                longe = [q for q in np.arange(max(a[0], s.t[0]) + .12, v[0], .02) if np.linalg.norm(a[2] - s.alcanca(p, a[2], q)) > .003]
+                if longe and k:
+                    v[0] = float(longe[0])
+                v[0] -= min(max(0., np.linalg.norm(b[2] - a[2]) / .46 - (v[1] - v[0])), folga())
+                a[1], b[0] = v[0], v[1]
+
+    def segura(s, fixas=()):
+        """nunca menos de duas patas de um lado no chão: quem ia levantar por último espera"""
+        for lado in 'ED':
+            Q = [p for p in PATAS if p[0] == lado]
+            for _ in range(60):
+                g = np.zeros((4, len(s.t)), bool)
+                for n, p in enumerate(Q):
+                    for v in s.voo[p]:
+                        g[n] |= (s.t > v[0]) & (s.t < v[1])
+                ruim = np.flatnonzero((g.sum(0) > 2) & (s.t > s.jan[0]['t0'] if s.jan else False))
+                if not len(ruim):
+                    break
+                t = s.t[ruim[0]]
+                op = []
+                for p in Q:
+                    for k, v in enumerate(s.voo[p]):
+                        if p not in fixas and v[0] < t < v[1]:
+                            livre = min(x[1] for q in Q if q != p for x in s.voo[q] if x[0] < t < x[1]) + .01      # quando a próxima pisar, ela sai
+                            F = next(l for l in s.ap[p] if abs(l[1] - v[0]) < 1e-6)[2]
+                            op.append((np.linalg.norm(F - s.alcanca(p, F, livre)) - .02 * v[0], p, k, livre))      # a que menos estica esperando
+                if not op:
+                    break
+                _, p, k, livre = min(op)
+                v = s.voo[p][k]
+                a = next(l for l in s.ap[p] if abs(l[1] - v[0]) < 1e-6)
+                b = next(l for l in s.ap[p] if abs(l[0] - v[1]) < 1e-6)
+                v[0], dur = livre, v[1] - v[0]
+                v[1] = min(max(v[1], livre + max(.07, .6 * dur, np.linalg.norm(b[2] - a[2]) / .48)), b[1] - .08)
+                a[1], b[0] = v[0], v[1]
+
+    def dura(s, p, t):
+        """fator do tempo no ar: voos curtos e secos misturados com longos, como no filme (0,04 a 0,64 s, metade abaixo de 0,2); nunca dois seguidos iguais"""
+        perto = [f for q, u, f in s.duras if (q == p and u < t) or abs(u - t) < .16][-6:]
+        for _ in range(40):
+            f = s.rg.uniform(.38, .72) if s.rg.random() < .46 else s.rg.uniform(.95, 1.80)
+            if all(abs(np.log(f / g)) > .16 for g in perto):
+                break
+        s.duras.append((p, t, f))
+        return f
+
     def passadas(s, j):
         lam, ar, no_ar, E, frente, enc = s.marcha(j)
         sai = {p: (enc[p] - no_ar) % 1 for p in PATAS}
@@ -391,7 +458,7 @@ class Andar:
             while d < fm[-1] - .06:
                 t_sai = float(np.interp(d, fm, tm))
                 v = float(np.interp(t_sai, tm, vm))
-                t_enc = t_sai + float(np.clip(np.interp(v, VEL, NO_AR) * j['ar'] * s.rg.uniform(.74, 1.34), .06, .5))
+                t_enc = t_sai + float(np.clip(np.interp(v, VEL, NO_AR) * j['ar'] * s.dura(p, t_sai), .066, .46))
                 s.ap[p][-1][1] = t_sai
                 s.voo[p].append([t_sai, t_enc, float(np.interp(v, VEL, LEVANTA)) * s.rg.uniform(.75, 1.35), float(np.clip(s.rg.normal(0, .0028), -.006, .006))])
                 s.ap[p].append([t_enc, 1e3, None])
@@ -404,7 +471,7 @@ class Andar:
                 d = alvo
             v = s.voo[p][-1] if s.voo[p] else None
             if v and v[0] < j['t1'] < v[1]:                                # parou com a pata no ar: ela termina logo
-                v[1] = max(v[0] + .07, min(v[1], j['t1'] + .07))
+                v[1] = max(v[0] + .07, min(v[1], j['t1'] + .02))
                 s.ap[p][-1][0] = v[1]
 
     # ---- 3. o corpo anda aos arrancos, empurrado por quem está no chão
@@ -426,9 +493,9 @@ class Andar:
         peso = np.array([.8 if p[0] == j['frente'] else 1.35 for p in PATAS])        # quem está atrás empurra mais
         n = gauss(s.carga_bruta() @ peso, .026)
         n = n - gauss(n, .25 / max(j['f'], .5))
-        n = np.clip(n / max(n[m].std(), 1e-6), -1.7, 1.9) * .75
+        n = np.clip(n / max(n[m].std(), 1e-6), -1.7, 1.9) * .75 * (1 - suave((s.t - j['filme'] + .3) / .3))
         x = np.cumsum(j['v'] * amp * n * m) * DT
-        u = np.clip((s.t - j['t0']) / (j['t1'] - j['t0']), 0, 1)
+        u = np.clip((s.t - j['t0']) / (min(j['t1'], j['filme']) - j['t0']), 0, 1)
         s.desvio = s.desvio + np.where(m, x - u * x[m][-1], 0)
 
     # ---- 4. onde cada pata pisa
@@ -447,7 +514,17 @@ class Andar:
                     F = .5 * (s.neutro(p, l[0]) + s.neutro(p, min(l[1], s.t[-1])))
                 F = F + np.clip(rg.normal(0, .0022, 2), -.005, .005)
             viz = [m[2] for q in PATAS if q != p for m in s.ap[q] if m[2] is not None and m[0] <= max(l[0], s.t[0]) < m[1]]
+            fim = [j['t1'] for j in s.jan]
+            for _ in range(3 if l[0] > -900 else 0):
+                for q in (min(l[1] if l[1] < 900 else l[0] + .5, max(fim + [s.t[0]]), s.t[-1]), max(l[0], s.t[0])):      # a chegada manda; na saída, ritmo() encurta o apoio
+                    F = s.alcanca(p, F, q)
             l[2] = s.firme(F, viz, l[0])
+
+    def alcanca(s, p, F, t):
+        """o ponto mais perto de F em que a pata p chega, com o casco onde está em t"""
+        c = s.centro(t)[0]
+        r = max(np.linalg.norm(F - c), 1e-6)
+        return c + (F - c) * np.clip(r, PERTO[int(p[1])], LONGE[p]) / r
 
     def firme(s, F, viz, t):
         """procura em volta do ponto pedido um lugar que segure: foge de rampa íngreme, de quina e de pé vizinho"""
@@ -803,8 +880,9 @@ def braco(A, lado, k, F, solo):
     fecha = giro(unit(e.p[f'pinca_{lado}_dedo']['eixos'][0]), dedo_ang(e, lado, 4.))[0]
     pd = np.array(e.p[f'pinca_{lado}_dedo']['pivo'], float)
     Qd = (F[f'Q_pinca_{lado}_dedo'] - pd) @ fecha.T + pd
-    Q = np.vstack([F[f'Q_pinca_{lado}_palma'], Qd, F[f'Q_pinca_{lado}_carpo']]).astype(float)
-    nd = np.r_[np.full(len(Q) - 18, D), np.full(18, corte)]                       # quantas juntas movem cada ponto
+    Q = np.vstack([F[f'Q_pinca_{lado}_palma'], Qd, F[f'Q_pinca_{lado}_carpo'], F[f'Q_pinca_{lado}_mero']]).astype(float)
+    n1, n2, corte1 = len(F[f'Q_pinca_{lado}_carpo']), len(F[f'Q_pinca_{lado}_mero']), cad.corte[nomes[2]]
+    nd = np.r_[np.full(len(Q) - n1 - n2, D), np.full(n1, corte), np.full(n2, corte1)]                       # quantas juntas movem cada ponto
     mexe = (np.arange(D)[None] < nd[:, None]).astype(float)[..., None]
     campo, canto, passo = F['campo'].astype(float) / 1000, F['campo_canto'], float(F['campo_passo'])
     gr = np.stack(np.gradient(campo, passo), -1)
@@ -823,13 +901,15 @@ def braco(A, lado, k, F, solo):
             We[d], Qe[d] = R @ ax[d], R @ pv[d] + X
             G = np.eye(3) + np.sin(th[d]) * Kx[d] + (1 - np.cos(th[d])) * K2[d]
             X, R = X + R @ (pv[d] - G @ pv[d]), R @ G
+            if d == corte1 - 1:
+                R1, X1 = R, X
             if d == corte - 1:
                 Rc_, Xc = R, X
-        return R, X, We, Qe, Rc_, Xc
+        return R, X, We, Qe, Rc_, Xc, R1, X1
 
     def monta(th, ref, n, kr, so_custo=False):
         ef = pg + (beira - pg) * pa[n]
-        R, X, We, Qe, R3, X3 = fk(th)
+        R, X, We, Qe, R3, X3, R1, X1 = fk(th)
         r = alvo[n] - R @ ef - X
         fp, fu, fw = 3e-4 + 2.4e-3 * (1 - rijo[n]) ** 2, .30 + .25 * pa[n], .38 - .08 * pa[n]
         l = np.linalg.norm(r)
@@ -839,6 +919,7 @@ def braco(A, lado, k, F, solo):
         custo += sum(((q - a) @ (q - a)) / f ** 2 for a, q, f in eixos_)
         P = Q @ R.T + X
         P[nd == corte] = Q[nd == corte] @ R3.T + X3
+        P[nd == corte1] = Q[nd == corte1] @ R1.T + X1
         lin, dist = [], []
         for a, b in olhos:                                                   # desvios: cada ponto da mão que passou da folga é empurrado para fora
             ab = b - a
@@ -853,11 +934,11 @@ def braco(A, lado, k, F, solo):
         i = np.round(np.clip((P - canto) / passo, 0, np.array(campo.shape) - 1)).astype(int)
         gg = gr[i[:, 0], i[:, 1], i[:, 2]]
         gg = gg / np.maximum(np.linalg.norm(gg, axis=1), 1e-6)[:, None]
-        lin.append(gg), dist.append(np.where(nd == D, .0022, .0002) - campo[i[:, 0], i[:, 1], i[:, 2]] - np.clip(((P - canto - i * passo) * gg).sum(1), -.004, .004))
+        lin.append(gg), dist.append(np.where(nd == D, .0022, np.where(nd == corte1, -1., .0002)) - campo[i[:, 0], i[:, 1], i[:, 2]] - np.clip(((P - canto - i * passo) * gg).sum(1), -.004, .004))
         M = P @ Rc[n].T + pos[n]
         cima = np.broadcast_to(Rc[n][2], P.shape)
         cara = (P @ frente.T)[:, 1] < -.022
-        lin.append(-cima), dist.append(np.where(cara, M[:, 2] - teto - pos[n][2] + ALTO, -1))
+        lin.append(-cima), dist.append(np.where(cara & (nd > corte1), M[:, 2] - teto - pos[n][2] + ALTO, -1))
         lin.append(cima), dist.append((solo(M) + .0006 - .0075 * pa[n] - M[:, 2]) * (1 - .6 * pa[n]))
         N_, d_ = np.vstack(lin), np.minimum(np.concatenate(dist), .006)
         m = d_ > 0

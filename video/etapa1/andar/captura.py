@@ -2,9 +2,12 @@
 No plano: andar=[dict(capt='arquivo_krav.npz', de=1.2, ate=5.0, t=-.4, lugar=(x, y), rumo=(-1, 0)), ...] e fator=1.3 (um só para a cena inteira).
   de, ate = pedaço do trecho, em segundos do vídeo; t = hora em que entra na cena; lugar = onde o casco TERMINA (None = onde a próxima janela começa).
 Do vídeo vêm: quem apoia e quando, onde pisa, o caminho da ponta no ar, joelho e tornozelo, subida, inclinação e giro do casco.
-Da cena vêm: o chão (altura e afundamento), a trouxa, as pinças. Nunca repete trecho: pedir um pedaço já usado é erro.
+Da cena vêm: o chão (altura e afundamento), a trouxa, as pinças. Quando do trecho só prestam os tempos de algumas patas, usar pes=[...] no plano (função pes): casco, lugar dos pés e demais patas continuam do motor.
+Nunca repete trecho: pedir um pedaço já usado é erro.
     python3 captura.py faz <npz do motor> <esqueleto.json> <saida>     um trecho de mentira, tirado do próprio motor, para provar a porta"""
+import csv
 import json
+import os
 import numpy as np
 import passos
 from passos import DT, PATAS, suave
@@ -129,6 +132,59 @@ def passadas(s, j):
             sai = ap[-1][1]
             s.voo[p].append([sai, max(sai + .08, j['t1'] + .05), .010, 0., (j, i)])
             ap.append([s.voo[p][-1][1], 1e3, None])
+
+
+_AQUI = os.path.dirname(os.path.abspath(__file__))
+
+
+def tabela(nome, trecho):
+    """linhas de um trecho numa das tabelas da captura (trechos/passos.csv e trechos/passos_casco.csv), números já convertidos; vazio = None"""
+    def num(x):
+        try:
+            return float(x)
+        except ValueError:
+            return x or None
+    with open(os.path.join(_AQUI, 'trechos', nome)) as f:
+        return [{k: num(v) for k, v in l.items()} for l in csv.DictReader(f) if l['trecho'] == trecho]
+
+
+def passo_filmado(trecho, pata, sai):
+    """duração do voo que começa em `sai` (segundo do vídeo)"""
+    return next(l['voo_s'] for l in tabela('passos.csv', trecho) if l['pata'] == pata and l['sai'] and abs(l['sai'] - sai) < .03)
+
+
+def freada(c, fator=1.):
+    """nós (hora da cena, m/s) com o desenho da velocidade do casco filmado entre c['casco'], vezes c['manso'] (o Krávi é mais pesado que o bicho do filme)"""
+    a, b = c['casco']
+    return [(c['t'] + (l['t'] - c['u']) * fator, l['vel_L_s'] * .08 * c['manso'] / fator) for l in tabela('passos_casco.csv', c['trecho']) if a - .001 <= l['t'] <= b + .001]
+
+
+def pes(s, c):
+    """só os TEMPOS de algumas patas vêm do vídeo: quando levanta, quando crava, quanto fica plantada, em que ordem. O lugar do pé é do Krávi (a
+    posição 3D filmada erra 15 a 19%): cada apoio fica em volta do lugar neutro da pata, adiantado no rumo do andar pela metade do que o casco anda
+    enquanto ela está plantada. c = dict(trecho, u = segundo do vídeo que cai na hora t da cena, patas={'E1': (de, ate)} pedaço usado de cada uma)"""
+    L, f = tabela('passos.csv', c['trecho']), s.pl.get('fator', 1.)
+    hora = lambda u: c['t'] + (u - c['u']) * f
+    for p, (de, ate) in c['patas'].items():
+        i, ap = PATAS.index(p), s.ap[p]
+        bom = [(l['pisa'] or de - .30, l['sai'] or ate) for l in L if l['pata'] == p]
+        bom = [(a, min(b, ate)) for a, b in bom if b >= de and a < ate - .02]
+        novo = []
+        for a, b in bom:
+            fim = b >= ate - .02
+            k = hora(a) + .5 * ((a + .40 if fim else b) - a) * f         # o último apoio não sabe que o casco vai parar: crava onde cravaria andando
+            F = s.neutro(p, k)
+            for q in (hora(a), hora(b)):
+                F = s.alcanca(p, F, q)
+            novo.append([hora(a), 1e3 if fim else hora(b), F])
+        while len(ap) > 1 and ap[-1][0] > novo[0][0] - .30:                     # o apoio calculado que ficaria curto demais sai
+            ap.pop(), s.voo[p].pop()
+        for n, (ta, tb, F) in enumerate(novo):
+            sai = novo[n - 1][1] if n else min(max(ap[-1][1], ta - .24), ta - .18)
+            ap[-1][1] = sai
+            ap[-1][2] = s.alcanca(p, ap[-1][2], sai)                             # o último apoio calculado estica até aqui: volta para dentro do alcance
+            s.voo[p].append([sai, ta, .0125, 0.])
+            ap.append([ta, tb, s.firme(F, [], ta)])
 
 
 def voo(s, t, v, A, B):

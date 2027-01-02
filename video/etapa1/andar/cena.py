@@ -5,8 +5,8 @@ import passos
 from passos import DT, LADO, PATAS, PISA, Trilha, gauss, giro, mola, suave, unit
 
 TRAB = np.array([.003, .064])                                    # onde o meio do corpo trabalha: meio passo além de onde parou, de frente para o buraco
-AFASTA = dict(E=dict(pos=(.050, -.066, .008), rumo=(-.42, -.90, -.10), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
-              D=dict(pos=(.067, -.084, .011), rumo=(-.20, -.97, -.11), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
+AFASTA = dict(E=dict(pos=(.053, -.069, .0125), rumo=(-.42, -.90, -.10), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
+              D=dict(pos=(.067, -.084, .0145), rumo=(-.20, -.97, -.11), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
 ATRAS = dict(E=.012, D=.007)                                                     # a mão não vai mais para trás do que isto (y do mundo): dali em diante o ombro não deixa
 ENTREGA = ((-.86, -.48, -.10), (-.15, .0, .98))                  # rumo e topo da mão que põe a trouxa (lado E)
 
@@ -51,7 +51,7 @@ class Carga:
 
     def balanca(s, W):
         ac = gauss(np.gradient(np.gradient(gauss(W[:, :2], .02), DT, axis=0), DT, axis=0), .012)
-        return np.clip(mola(np.clip(-ac / 9.8, -.4, .4), 3.9, .22), -.24, .24) * (1 - suave((s.A.t - s.vira[0]) / .5))[:, None]
+        return np.clip(mola(np.clip(-2.4 * ac / 9.8, -.4, .4), 3.9, .20), -.30, .30) * (1 - suave((s.A.t - s.vira[0]) / .5))[:, None]
 
     def altura_livre(s, xy, R):
         """quanto a pega precisa estar alta para o maço não raspar"""
@@ -77,7 +77,7 @@ def g_carrega(A, t, pinca='E', **k):
     return t
 
 
-def passo(A, t, pata, xy, dur=.21, alto=.0095):
+def passo(A, t, pata, xy, dur=.14, alto=.011):
     """muda uma pata de lugar de caso pensado: o corpo tira o peso dela antes"""
     ap = A.ap[pata]
     q = next(q for q in range(len(ap) - 1, -1, -1) if ap[q][0] <= t)
@@ -104,15 +104,22 @@ def g_prepara(A, t, **k):
     """chega mais meio passo: pata da frente do lado do buraco, corpo, pata de trás, a outra da frente; aí baixa a cara para o buraco"""
     a, b = relogio()['prepara']
     c, g, d = A.corpo, A.corpo.em(a), TRAB - A.jan[-1]['ate']
-    passo(A, a + .32, 'D1', casa('D1', mais=(.004, -.002)), .22)
-    c.vai(a + .50, .60, g + [.72 * d[0], .72 * d[1], -.0006, 0, -.8, 1.0])
-    passo(A, a + .64, 'D3', casa('D3'), .23)
-    passo(A, a + .98, 'E1', casa('E1', mais=(.004, -.003)), .20)
-    passo(A, a + 1.24, 'E4', casa('E4'), .20)
-    c.vai(a + 1.10, .46, g + [d[0], d[1] - .0035, -.0016, 0, -4.2, 0])
-    A.rosto.mira['D'].vai(a + .03, .12, (9., 2.))
+    passo(A, a + .26, 'E1', casa('E1', mais=(.006, -.001)), .12, .011)                     # parou; só depois ajeita as patas, uma de cada vez, num golpe
+    passo(A, a + .64, 'E2', casa('E2', mais=(0., .005)), A.pl.get('ajeita_E2', .13), .011)                   # estava esticada para trás: recolhe, com o tempo medido no vídeo
+    c.vai(a + .02, .22, g + [-.0016, .0010, -.0016, -2.4, .6, -.6])                       # cai para o lado que fica com o peso e libera a E1
+    c.vai(a + .50, .22, g + [.10 * d[0], .0016, -.0020, -1.6, 1.0, -1.0])
+    c.vai(a + .84, .34, g + [.72 * d[0] + .0022, .72 * d[1], -.0012, 2.6, -1.0, 1.2])        # agora para o outro, e a D1 sai
+    passo(A, a + .90, 'D1', casa('D1', mais=(.008, .003)), .14, .012)
+    passo(A, a + 1.07, 'D3', casa('D3'), .12, .011)
+    passo(A, a + 1.24, 'D2', casa('D2', mais=(0., .007)), .12, .011)
+    passo(A, a + 1.38, 'E4', casa('E4'), .13, .010)
+    c.vai(a + 1.14, .42, g + [d[0], d[1] - .0035, -.0030, 0, -5.4, 0])                     # senta mais baixo, de cara para a cova
+    A.rosto.mira['E'].vai(a - .48, .07, (10., 2.))                                          # no congelamento o corpo trava; um olho confere
+    A.rosto.mira['D'].vai(a - .33, .08, (9., 3.))
+    A.rosto.mira['E'].vai(a + .80, .10, (15., -3.))                                          # e os dois acham a cova, um depois do outro
+    A.rosto.mira['D'].vai(a + .94, .10, (14., -3.))
     fr = relogio()['comeca_a_frear']
-    A.pin['D'].pose(fr - .05, .95, dict(AFASTA['D'], pos=(.072, -.080, .013)))     # já na freada a mão D abre, para não passar por dentro do monte
+    A.pin['D'].pose(fr - .05, .95, dict(AFASTA['D'], pos=(.072, -.080, .0165)))     # já na freada a mão D abre, para não passar por dentro do monte
     A.pin['D'].pose(a + .34, .62, AFASTA['D'])
     A.ev.append(dict(o='prepara', t=a, fim=b))
 
@@ -147,12 +154,18 @@ def g_poe(A, t, pinca='E', **k):
     P.pose(sa - .1, .1, dict(AFASTA[pinca], abre=None))
     P.guia(a, sa + .22, .05, .62, f_)
     P.abre.vai(abre[0], abre[1] - abre[0], 36., 'larga')
-    P.abre.vai(sa + .25, .5, AFASTA[pinca]['abre'])
-    g = A.corpo.em(a)
-    A.corpo.vai(a + .10, .80, g + [0, -.0045, -.0022, -P.sg * 1.2, -3.0, P.sg * -1.5])     # o corpo vai atrás da mão
-    A.corpo.vai(toca - .25, .55, g + [0, -.0052, -.0030, -P.sg * 1.6, -3.6, P.sg * -1.8])   # e descarrega junto
-    A.corpo.vai(abre[0] + .04, .30, g + [0, -.0046, -.0018, -P.sg * .8, -2.8, P.sg * -1.6])   # largou: o casco sobe um nada
-    A.corpo.vai(sa + .05, .70, g + [0, -.0010, -.0006, 0, -.6, 0])
+    P.abre.vai(sa + .08, .42, AFASTA[pinca]['abre'])
+    g = A.corpo.em(a - .23)
+    sg = P.sg
+    A.corpo.vai(a - .22, .42, g + [-sg * .0078, .0034, .0016, sg * 3.6, 1.2, sg * 2.0])             # antes de a mão descer, o peso vai para o outro lado
+    A.corpo.vai(a + .22, .86, g + [-sg * .0016, -.0092, -.0036, -sg * 2.6, -6.5, -sg * 3.0])        # o corpo vai atrás da mão, de cara para o buraco
+    A.corpo.vai(toca - .10, .40, g + [sg * .0030, -.0112, -.0058, -sg * 5.0, -8.0, -sg * 3.8])       # encostou: descarrega em cima dela
+    A.corpo.vai(abre[0] + .03, .26, g + [-sg * .0026, -.0080, -.0010, -sg * .4, -5.0, -sg * 2.4])     # largou: o casco sobe de alívio
+    A.corpo.vai(sa + .02, .70, g + [-sg * .0010, .0012, -.0004, sg * .6, -.2, 0])                     # recua e olha
+    A.rosto.mira['E'].vai(abre[0] - .12, .09, (21., -6.))                                   # os olhos descem para a cova quando a comida solta, e voltam
+    A.rosto.mira['D'].vai(abre[0] - .03, .09, (22., -5.))
+    A.rosto.mira['D'].vai(sa + .42, .10, (3., 3.))
+    A.rosto.mira['E'].vai(sa + .56, .10, (5., 4.))
     A.ev += [dict(o='encosta', t=toca), dict(o='solta', t=abre[0]), dict(o='mao_sai', t=sa)]
 
 
@@ -160,11 +173,11 @@ def g_postura(A, t, **k):
     """do pôr para o puxar: abre as patas da frente, baixa o casco, põe as mãos fora do meio"""
     a, b = relogio()['muda_de_postura']
     c, g = A.corpo, A.corpo.em(a)
-    passo(A, a + .12, 'D1', casa('D1', mais=(.010, -.002)), .21)
-    c.vai(a + .22, .46, g + [.0015, .0020, -.0022, 1.0, -.6, 0])
-    passo(A, a + .52, 'E1', casa('E1', mais=(.009, -.002)), .20)
-    c.vai(a + .60, .50, g + [-.0010, -.0015, -.0042, 0, -2.2, 0])
-    A.rosto.mira['E'].vai(a + .30, .12, (8., 3.))
+    passo(A, a + .12, 'D1', casa('D1', mais=(.012, .011)), .14, .012)
+    c.vai(a + .16, .46, g + [.0042, .0024, -.0016, 2.2, -.4, 1.2])
+    passo(A, a + .52, 'E1', casa('E1', mais=(.011, .008)), .13, .011)
+    c.vai(a + .58, .50, g + [-.0026, -.0015, -.0040, -1.0, -2.4, -.8])
+    A.rosto.mira['E'].vai(a + .30, .12, (6., 3.))
     A.ev.append(dict(o='postura', t=a, fim=b))
 
 
@@ -175,7 +188,7 @@ def g_cobre(A, t, **k):
     for quem, t0, t1, _, modo in puxa.puxadas():
         l, sg, P = quem[-1], LADO[quem[-1]], A.pin[quem[-1]]
 
-        def f_(t, quem=quem, sg=sg, l_=l):
+        def f_(t, quem=quem, sg=sg, l_=l, modo=modo):
             d = puxa.gesto(quem, t)
             r, i = np.array([*d['rumo'], 0.]), np.radians(d['inclina'])
             fora = sg * (d['ponta'][0] - TRAB[0])
@@ -183,7 +196,13 @@ def g_cobre(A, t, **k):
             p = d['ponta'].copy()
             p[1] = min(p[1], ATRAS[l_])
             p[0] = np.clip(p[0], -.078, .078)
-            return p, np.array([-np.sin(fi) * sg, -np.cos(fi), -.07]), np.array([0, 0, np.cos(i)]) - r * np.sin(i)
+            deita = np.array([0, -.75 * np.interp(fora, [.01, .05], [1., .2]), 0]) if modo == 'alisa' else 0.     # alisando, a palma deita: passa baixa, longe da cara
+            if modo == 'alisa':
+                p[1] -= .009
+            return p, np.array([-np.sin(fi) * sg, -np.cos(fi), -.07]), unit(np.array([0, 0, np.cos(i)]) - r * np.sin(i) + deita)
+        if modo == 'puxa':                                                                   # antes de fazer força, uma pata do outro lado abre e firma
+            o_ = {'D': 'E3', 'E': 'D3'}[l] if t0 < 15.3 else 'E2'
+            passo(A, t0 - .16, o_, casa(o_, mais=(.007, .003) if o_ != 'E2' else (.008, .009)), .13, .010)
         P.pa.vai(t0 - .24, .30, 1.)
         P.pa.vai(t1 - .03, .36, 0.)
         P.abre.vai(t0 - .2, .2, 0.)
@@ -199,10 +218,18 @@ def g_cobre(A, t, **k):
         forca = (.17 if modo == 'puxa' else .08) * suave((T - m0) / (.20 * D)) * (1 - .35 * suave((T - m0 - .3 * D) / (.6 * D))) * (1 - suave((T - m1 + .08) / .10))
         lx, ly = r['ponta'][:2] - TRAB
         A.forca.append((-r['rumo'][0] * forca, -r['rumo'][1] * forca, lx, ly))
-        A.corpo.vai(t0 - .06, m0 - t0 + .04, g + w * np.array([sg * .0065, -.0045, -.0022, -sg * 3.0, -3.0, sg * 4.2]))          # cai para o lado da mão
-        A.corpo.vai(m0 + .10 * D, .95 * D, g + w * np.array([-sg * .0070, .0030, -.0008, sg * 1.4, -.2, -sg * 4.0]), 'puxa')     # e puxa com o casco, não só com o braço
-        A.corpo.vai(m1 + .02, .22, g + w * np.array([-sg * .0036, .0008, .0004, 0, 0, -sg * 1.4]), 'larga')                 # soltou: volta um pouco
+        A.corpo.vai(t0 - .06, m0 - t0 + .04, g + w * np.array([sg * .0092, -.0070, -.0034, -sg * 4.8, -4.6, sg * 6.0]))          # cai para o lado da mão
+        A.corpo.vai(m0 + .10 * D, .95 * D, g + w * np.array([-sg * .0100, .0052, -.0012, sg * 2.6, .8, -sg * 5.6]), 'puxa')     # e puxa com o casco, não só com o braço
+        A.corpo.vai(m1 + .02, .22, g + w * np.array([-sg * .0048, .0012, .0008, .0, .4, -sg * 1.8]), 'larga')                 # soltou: volta um pouco
         A.ev.append(dict(o=modo, quem=quem, t=round(t0, 3), crava=round(float(m0), 3), larga=round(float(m1), 3), fim=round(t1, 3)))
+    m_ = relogio()
+    for n, (_, t0, t1) in enumerate(m_['puxadas']):                                         # a cada puxada um olho confere a cova
+        A.rosto.mira['ED'[n % 2]].vai(t0 + .55, .09, (17., -4.))
+        A.rosto.mira['ED'[n % 2]].vai(t1 + .02, .10, (4., 2.))
+    A.rosto.mira['D'].vai(m_['pata_assenta'][0] - .10, .09, (18., -4.))
+    A.rosto.mira['E'].vai(m_['pata_assenta'][0] - .02, .09, (18., -4.))
+    A.rosto.mira['E'].vai(m_['pata_assenta'][1] + .34, .09, (0., 3.))
+    A.rosto.mira['D'].vai(m_['pata_assenta'][1] + .50, .09, (2., 2.))
     a = relogio()['alisa'][-1][2]
     A.corpo.vai(a + .02, .34, g + [-.0015, -.0060, -.0006, 0, -2.0, 1.5])
 
@@ -217,13 +244,14 @@ def g_assenta(A, t, **k):
     z = float(A.h(*xy, 0.)) if A.pl.get('areia_mexida') else .0006
     A.gp[PATAS.index(pata)].append([(antes, a - .07, np.r_[xy + [sg * .004, -.002], z + .019], .015, None), (a - .07, a, np.r_[xy, z], 0., None), (a, firme, np.r_[xy, z - fundo], 0., None),
                                     (sai, sai + .08, np.r_[xy, z + .017], 0., None), (sai + .08, sai + .27, None, .010, None)])
-    A.alivio[pata].append((antes, sai + .20))
+    A.alivio[pata].append((antes, sai + .02))
     T.vai(antes - .02, .28, A.pl.get('pende_aperto', -40.))
     T.vai(sai + .06, .26, passos.PENDE[int(pata[1])])
     g = A.corpo.em(antes - .01)
     A.corpo.vai(antes - .05, .28, g + [-sg * .0015, -.0030, 0, -sg * .8, -1.0, sg * -2.])
     A.corpo.vai(a - .02, .24, g + [sg * .0010, -.0052, -.0016, -sg * 1.4, -2.6, sg * -2.5])     # o peso cai em cima da pata
     A.corpo.vai(sai - .02, .32, g + [0, -.0015, -.0008, 0, -.5, 0])
+    A.pin['D'].pose(sai + .16, .34, dict(AFASTA['D'], pos=(.066, -.080, .0095)))           # acabou: a mão desce e encosta na areia
     A.ev.append(dict(o='assenta', t=a, firme=round(firme, 3), sai=round(sai, 3), pata=pata, x=float(xy[0]), y=float(xy[1]), fundo=fundo))
 
 

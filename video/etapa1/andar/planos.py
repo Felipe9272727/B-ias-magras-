@@ -17,7 +17,7 @@ def reto(de, ate, y, vel, t=-1.2, **k):
 
 
 ANDA = dict(lado=(0., .030, .335, 0.), cima=(0., .010, .335), frente=(.005, .030, .27))      # em trilho: conta a partir do corpo
-PARA = dict(lado=(.018, .029, .345, .04), cima=(.018, .030, .36), frente=(.036, .029, .30))     # parada, com o bicho na frente do buraco
+PARA = dict(lado=(.018, .029, .345, .04), cima=(.018, .046, .45), frente=(.036, .029, .30))     # parada, com o bicho na frente do buraco
 PLANOS = {
     # três ciclos em cada chão, já andando quando a imagem começa e ainda andando quando acaba
     'plano': dict(chao='plano', dur=2.4, trilho=True, andar=reto(.26, -.30, 0., MEDIO), camera=ANDA),
@@ -35,13 +35,32 @@ PLANOS = {
 }
 
 
+# O MOVIMENTO FILMADO ENTRA AQUI, e só aqui: trocar de versão = trocar o arquivo e estes números (segundos contados do começo do trecho).
+FATOR = 1.                                                                      # um só para a cena inteira
+# a freada do vídeo: o segundo u cai na hora t da cena. casco = pedaço do desenho de velocidade; patas = pedaço de cada uma com confiança alta na tabela
+FILME = dict(trecho='freada1', u=139.28, t=6.37, casco=(138.28, 139.24), manso=.72,
+             patas=dict(E1=(138.24, 139.24), E2=(138.10, 139.24), E3=(138.28, 139.24), E4=(138.00, 139.30), D1=(137.96, 139.24)))
+ONDA = .88                                                                      # escala das arrancadas do andar
+AJEITA_E2 = ('freada1', 'E2', 139.32)                                          # depois de parado: a duração é a deste voo do vídeo
+FREADA = None                                                                   # bicho inteiro filmado (casco também): dict(capt=..., de=.3, ate=1.5, t=5.2, vem=.07)
+
+
 def cena_a():
     """a cena A inteira, no relógio de cena_a/tempo.json. O bicho vem em arrancadas, nunca em velocidade de esteira"""
+    import captura
     import cena
     m = cena.relogio()
-    fr, pa = m['comeca_a_frear'], m['parado']
-    perfil = [(-1.3, .080), (0., .078), (.8, .094), (1.55, .064), (2.3, .096), (3.2, .070), (4.0, .092), (fr - .15, .076), (fr + .45, .046), (pa - .22, .036), (pa - .08, 0.)]
-    return dict(chao='A', dur=20., qps=30, semente=2, carga='E', teto=dict(D=.046), andar=[dict(ate=PARADA, rumo=(-1., -.046), perfil=perfil, ar=.95)], camera=PARA, trilho='segue',
+    pa = m['parado']
+    # ondas do lado1 filmado: sobe em 0,2 s, desce em 0,2 s, um trecho devagar, picos desiguais, nunca para. Em L/s; a média é a do relógio (o do filme vai de 0,9 a 4,9)
+    ondas = [(-1.3, .8), (-.10, .78), (.12, 1.75), (.33, .88), (.78, .70), (1.03, 2.6), (1.29, .98), (1.62, .74), (1.83, 1.5), (2.05, .82), (2.58, .68), (2.83, 2.25), (3.08, .92),
+             (3.50, .72), (3.71, 1.65), (3.94, .86), (4.32, .70), (4.56, 2.35), (4.82, .95), (5.20, .60)]
+    perfil = [(t, ONDA * v * .08) for t, v in ondas] + captura.freada(FILME, FATOR) + [(pa - .02, 0.)]                    # dali em diante ele freia aos trancos, como no vídeo
+    anda = [dict(ate=PARADA, rumo=(-1., -.046), perfil=perfil, varia=0., pulso=.5, filme=FILME['t'] - (FILME['u'] - FILME['casco'][0]) * FATOR)]
+    if FREADA:
+        vem = float(FREADA.get('vem', .07))                                     # velocidade do trecho quando ele entra, m/s
+        antes = [q for q in perfil if q[0] < FREADA['t'] - .3] + [(FREADA['t'], vem)]
+        anda = [dict(anda[0], ate=None, perfil=antes), dict(FREADA, lugar=PARADA, rumo=(-1., -.046), solta=1.6)]
+    return dict(chao='A', dur=20., qps=30, fator=FATOR, pes=[FILME], ajeita_E2=captura.passo_filmado(*AJEITA_E2) * FATOR, semente=2, carga='E', teto=dict(D=.046), andar=anda, camera=PARA, trilho='segue',
                 gestos=[dict(o=o, t=t) for o, t in (('prepara', m['prepara'][0]), ('poe', m['pinca_desce'][0]), ('postura', m['muda_de_postura'][0]), ('cobre', m['puxadas'][0][1]), ('assenta', m['pata_assenta'][0]))])
 
 

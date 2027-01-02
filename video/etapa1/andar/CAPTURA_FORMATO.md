@@ -36,3 +36,8 @@ Lido por `andar/captura.py`. 120 quadros por segundo, metros, Z para cima, chão
 ## Como os trechos se emendam
 Emendo no instante em que as mesmas patas estão no chão, em lugares parecidos em relação ao casco (até 12 mm) e com o casco quase na
 mesma velocidade. As patas apoiadas não saem do lugar na emenda; o resto passa de um trecho ao outro em 0,15 a 0,25 s.
+
+## Quando só os tempos prestam
+Enquanto a posição 3D não fecha, uso só `trechos/passos.csv` (sai, pisa) e `trechos/passos_casco.csv` (velocidade), cópias das tabelas da
+captura 3D. Em `planos.py`, `FILME` diz o trecho, o segundo do vídeo que cai em cada hora da cena e o pedaço usado de cada pata. Trocar de
+versão é copiar as duas tabelas por cima e conferir essas linhas.

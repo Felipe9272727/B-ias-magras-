@@ -1,5 +1,5 @@
 """Prova em cinza do andar, dentro do Blender: bicho de argila, areia quadriculada de 1 cm, câmera parada, 60 quadros por segundo com desfoque de meio quadro.
-    blender -b -P cinza.py -- <andar.npz> <esqueleto.json> <pasta do chao.py> <vista lado|frente|cima> <pasta dos quadros> [t0 t1] [motor CY|WB] [largura] [corpo.blend peso]
+    blender -b -P cinza.py -- <andar.npz> <esqueleto.json> <pasta do chao.py> <vista lado|frente|cima|filme> <pasta dos quadros> [t0 t1] [motor CY|WB] [largura] [corpo.blend peso]
 O corpo sai do esqueleto (linha do meio e raios medidos na malha real); com corpo.blend usa as peças de verdade do bloco CORPO."""
 import json, math, os, sys
 import bpy, mathutils
@@ -33,7 +33,7 @@ def argila(nome, cor, rug=.75):
     return m
 
 
-TOM = dict(pata=argila('pata', (.40, .385, .36)), pinca=argila('pinca', (.60, .575, .54)), corpo=argila('corpo', (.30, .29, .275)), olho=argila('olho', (.012, .012, .012), .15),
+TOM = dict(pata=argila('pata', (.40, .385, .36)), pinca=argila('pinca', (.43, .41, .385)), corpo=argila('corpo', (.36, .345, .325)), olho=argila('olho', (.012, .012, .012), .15),
            boca=argila('boca', (.36, .345, .32)), trouxa=argila('trouxa', (.085, .095, .035), .6), haste=argila('haste', (.52, .47, .40)))
 
 
@@ -203,11 +203,8 @@ else:
             o.data.polygons.foreach_set('material_index', [0] * k + [1] * (len(o.data.polygons) - k))
         obj[n] = o
 for o, e in inf['objetos'].items():
-    B = np.array(e['bolas'])
-    v = np.linspace(0, len(B) - 1, 70)
-    C = np.stack([np.interp(v, np.arange(len(B)), B[:, q]) for q in range(3)], 1)
-    r = e['grosso'] * (1 + .10 * np.sin(v * 2.3)) * (1 - .3 * np.exp(-(np.linalg.norm(C, axis=1) / .003) ** 2))     # cintura onde a pinça segura
-    V, F = tubo(C, r, r, (0, 0, 1.), 20)
+    import trouxa
+    V, F = trouxa.monta()[:2]                                               # a provisão de verdade, feita pelo CHÃO
     obj[o] = malha(o, V, F, TOM['trouxa'])
 
 # ------------------------------------------------------------------ movimento: uma chave por quadro, em linha reta entre elas
@@ -236,10 +233,12 @@ for n, o in obj.items():
 
 # ------------------------------------------------------------------ chão, luz, câmera
 pl = planos.plano(inf['plano'])
-a, b, lg = pl['camera'][vista][:3]
+a, b, lg = pl['camera']['lado' if vista == 'filme' else vista][:3]
 tr = planos.trilho(pl, z['corpo'].astype(float), quadros / qps, max(t0, .3), min(t1, N / qps - .2))
 cx = 0. if vista == 'frente' else a
-xs, ys = np.arange(cx + tr[:, 0].min() - .5, cx + tr[:, 0].max() + .5, .0025), np.arange(-.42, .8001, .0025)
+if vista == 'filme':
+    cx, tr = .10, np.array([[-.45, 0], [.45, 0]])
+xs, ys = np.arange(cx + tr[:, 0].min() - .5, cx + tr[:, 0].max() + .5, .0025), np.arange(-.42, 1.6001 if vista == 'filme' else .8001, .0025)
 X, Y = np.meshgrid(xs, ys)
 Zc = chao.altura(X, Y)
 nx, ny = len(xs), len(ys)
@@ -263,27 +262,13 @@ if inf['chao'] == 'A' and os.path.exists(os.path.join(AQUI, 'mapa_areia.npz')):
     chao.usa_mapa(np.load(os.path.join(AQUI, 'mapa_areia.npz')))
     me.update()
     Vz = np.stack([X, Y, Zc], -1).astype(np.float32).reshape(-1, 3)
-    perto = np.flatnonzero((np.abs(Vz[:, 0]) < .099) & (np.abs(Vz[:, 1]) < .080))
+    x0_, y0_, _, x1_, y1_, _ = chao._mapa['caixa']
+    perto = np.flatnonzero((Vz[:, 0] > x0_) & (Vz[:, 0] < x1_) & (Vz[:, 1] > y0_) & (Vz[:, 1] < y1_))
     px, py = Vz[perto, 0].astype(float), Vz[perto, 1].astype(float)
-    fim_mapa = float(chao._mapa['t0']) + (len(chao._mapa['muda']) - 1) / chao._mapa['qps']
-    Zf = chao.altura(px, py, fim_mapa)
-    liso_ = -.0008 + .0009 * np.sin(px * 160 + 1.) * np.sin(py * 130) - .0012 * np.exp(-(px ** 2 + py ** 2) / .028 ** 2)
-    zona = np.clip((.088 - np.hypot(px * .95, (py - .002) * 1.25)) / .022, 0, 1)
-    zona = zona * zona * (3 - 2 * zona)
-    partes = [(a_, b_, p_['de'], p_['ate'], modo) for q_, a_, b_, p_, modo in puxa.puxadas() if a_ > 15.3]
+    fim_mapa = float(chao._mapa['t0']) + (len(chao._mapa['muda']) - 1) / float(chao._mapa['mapa_qps'] if 'mapa_qps' in chao._mapa else chao._mapa['qps'])
 
     def vivo(t):
-        z_ = chao.altura(px, py, min(t, fim_mapa))
-        if t <= fim_mapa:
-            return z_
-        cheio = np.zeros(len(px))
-        for (a_, b_, de, ate, modo), peso in zip(partes, (.60, .75, 1.)):
-            u = np.clip((t - a_ - .3 * (b_ - a_)) / (.62 * (b_ - a_)), 0, 1)
-            de, ate = np.array(de), np.array(ate)
-            e = ate - de
-            s_ = ((px - de[0]) * e[0] + (py - de[1]) * e[1]) / (e @ e)          # a areia só muda atrás e na frente da mão
-            cheio = cheio + (1 - cheio) * peso * np.clip((u * 1.35 - s_ * .8) / .25, 0, 1) * (u > 0)
-        return z_ + (liso_ - z_) * np.clip(cheio, 0, 1) * zona
+        return chao.altura(px, py, min(t, fim_mapa))
 
 w = bpy.data.worlds.new('m')
 c.world = w
@@ -305,17 +290,39 @@ elif vista == 'frente':
     alvo, olho = (0., a, b), (-d, a - d * .10, b + d * .16)
 else:
     alvo, olho = (a, b, 0.), (a, b - d * .02, d)
-cam.location = olho
-cam.rotation_mode = 'QUATERNION'
-cam.rotation_quaternion = (mathutils.Vector(alvo) - mathutils.Vector(olho)).to_track_quat('-Z', 'Y')
-cam.data.sensor_width, cam.data.lens = 36, 36 * 1.95
-if tr.any():                                                                # trilho reto: a câmera anda em linha reta, o quadriculado fica no mundo
-    for k in (range(N) if pl['trilho'] == 'segue' else (0, N - 1)):
-        cam.location = mathutils.Vector(olho) + mathutils.Vector((tr[k, 0], 0, tr[k, 1] if vista != 'cima' else 0))
-        cam.keyframe_insert('location', frame=k)
-    for fc in cam.animation_data.action.fcurves:
-        for q in fc.keyframe_points:
-            q.interpolation = 'LINEAR'
+if vista == 'filme':                                                         # as câmeras do bloco LUZ, plano por plano, com corte seco
+    sys.path.insert(0, os.path.join(chao_dir, '..', 'luz'))
+    import cameras_a, contas
+    anda = contas.caminho(dict(pecas=nomes, mundo=M, qps=qps))
+    cam.data.sensor_width, cam.rotation_mode, ant = contas.SENSOR, 'QUATERNION', None
+    for k in range(N):
+        nome = next(n for n, a_, b_ in cameras_a.PLANOS if k / qps < b_ or b_ >= cameras_a.PLANOS[-1][2])
+        q = cameras_a.camera(nome, k / qps, anda)
+        cam.location, cam.data.lens = q['pos'], q['mm']
+        g = (mathutils.Vector(q['alvo']) - mathutils.Vector(q['pos'])).to_track_quat('-Z', 'Y')
+        cam.rotation_quaternion = -g if ant is not None and nome == ant[0] and g.dot(ant[1]) < 0 else g
+        for quando in ((k - .5, k) if ant is not None and nome != ant[0] else (k,)):       # no corte a câmera nova já está lá antes do desfoque começar
+            cam.keyframe_insert('location', frame=quando)
+            cam.keyframe_insert('rotation_quaternion', frame=quando)
+            cam.data.keyframe_insert('lens', frame=quando)
+        ant = (nome, cam.rotation_quaternion.copy())
+    cortes = [int(np.ceil(a_ * qps - 1e-6)) for n, a_, b_ in cameras_a.PLANOS]
+    for ac in (cam.animation_data.action, cam.data.animation_data.action):
+        for fc in ac.fcurves:
+            for q in fc.keyframe_points:
+                q.interpolation = 'CONSTANT' if any(abs(q.co[0] - (x - 1)) < .01 for x in cortes) else 'LINEAR'
+else:
+    cam.location = olho
+    cam.rotation_mode = 'QUATERNION'
+    cam.rotation_quaternion = (mathutils.Vector(alvo) - mathutils.Vector(olho)).to_track_quat('-Z', 'Y')
+    cam.data.sensor_width, cam.data.lens = 36, 36 * 1.95
+    if tr.any():                                                                # trilho reto: a câmera anda em linha reta, o quadriculado fica no mundo
+        for k in (range(N) if pl['trilho'] == 'segue' else (0, N - 1)):
+            cam.location = mathutils.Vector(olho) + mathutils.Vector((tr[k, 0], 0, tr[k, 1] if vista != 'cima' else 0))
+            cam.keyframe_insert('location', frame=k)
+        for fc in cam.animation_data.action.fcurves:
+            for q in fc.keyframe_points:
+                q.interpolation = 'LINEAR'
 cam.data.clip_start, cam.data.clip_end = .01, 20
 
 r = c.render

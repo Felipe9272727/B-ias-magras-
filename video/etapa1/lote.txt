@@ -1,10 +1,2 @@
-p0 andar/cena_cinza.sh 0 10
-p1 andar/cena_cinza.sh 1 10
-p2 andar/cena_cinza.sh 2 10
-p3 andar/cena_cinza.sh 3 10
-p4 andar/cena_cinza.sh 4 10
-p5 andar/cena_cinza.sh 5 10
-p6 andar/cena_cinza.sh 6 10
-p7 andar/cena_cinza.sh 7 10
-p8 andar/cena_cinza.sh 8 10
-p9 andar/cena_cinza.sh 9 10
+m andar/motor.sh
+f andar/cena_cinza.sh 4 24
