@@ -10,6 +10,7 @@ from ajusta import lm
 from bicho import PATAS, LADO
 
 QPS, LK, ALTO, FRENTE = 120, .08, .0325, 22.
+PINCA = False                                                 # a profundidade da pinça não firmou na prova (erro de 12% a 180% do casco): vai em repouso, com confiança 0
 r_ = np.radians
 
 
@@ -163,14 +164,17 @@ def leva(a, esq, trecho):
             pk[:, c_, k] = pk[:, c_, 1] + np.linalg.norm(PK[c_][k + 1] - PK[c_][2]) * u(pin_r[:, c_, k] - pin_r[:, c_, 1])
         pk[:, c_, 4] = pk[:, c_, 2] + np.linalg.norm(PK[c_][5] - PK[c_][3]) * u(pin_r[:, c_, 4] - pin_r[:, c_, 2])
     graus = lambda c: np.c_[c[:, :3], np.degrees(c[:, 3:])]
-    mexe = np.linalg.norm(np.gradient(pin_r[:, :, 3], axis=0), axis=-1).max(1) * QPS
+    if not PINCA:
+        pk = np.repeat((PK[:, 1:] @ M)[None], N, 0)
+        conf[:, 8:10] = 0
+    mexe = np.linalg.norm(np.gradient(pin_r[:, :, 3], axis=0), axis=-1).max(1) * QPS * PINCA
     est, v = estado(c, np.degrees(c[:, 5]), ap, t, mexe)
     D = c[-1, :2] - c[0, :2]
     lado = np.array([np.cos(np.median(c[:, 5])), np.sin(np.median(c[:, 5]))])
     fonte = json.loads(str(a['fonte']))
     info = dict(trecho=trecho, fonte=dict(endereco=fonte.get('video'), t0=fonte.get('t0'), t1=fonte.get('t1'), autor=fonte.get('autor'), licenca=fonte.get('licenca')),
                 frente='E' if D @ lado > 0 else 'D', casco_px=float(a['L_px']), passo=s, vel_L_s=float(np.median(v[est == 2])) if (est == 2).any() else float(v.mean()),
-                arfa_real_graus=float(np.degrees(arfa0)), razao_pata=raz.round(3).tolist(), pior_falta_mm=float(1000 * LK * ek.max()))
+                arfa_real_graus=float(np.degrees(arfa0)), razao_pata=raz.round(3).tolist(), pior_falta_mm=float(1000 * LK * ek.max()), pincas='medidas' if PINCA else 'NAO medidas: pose de repouso do corpo, confianca 0')
     comum = dict(qps=QPS, apoio=ap, conf=conf.astype(np.float32), estado=est, olhos=None)
     ck2 = ck.copy()
     ck2[:, 4] += beta
