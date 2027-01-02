@@ -3,7 +3,7 @@ import glob, os, re, sys
 from PIL import Image, ImageDraw, ImageFont
 d, o, v = sys.argv[1], sys.argv[2], (sys.argv[3:] or [''])[0]
 F = {int(os.path.basename(a)[:5]): a for a in glob.glob(d + '/filme/*.jpg')}
-linhas = {m for a in glob.glob(d + '/p*.txt') for m in re.findall(r'^VERSOES (.*)$', open(a, errors='replace').read(), re.M)}
+linhas = {m for a in glob.glob(d + '/[fv][0-9]*.txt') for m in re.findall(r'^VERSOES (.*)$', open(a, errors='replace').read(), re.M)}
 if len(linhas) != 1:
     print('CUIDADO: as partes não saíram todas dos mesmos commits:', linhas or 'nenhuma linha VERSOES')
 pe = f'andar {v}  ' + ' / '.join(sorted(linhas))

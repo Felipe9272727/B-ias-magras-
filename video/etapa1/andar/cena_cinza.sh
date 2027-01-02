@@ -1,20 +1,22 @@
-# cena_cinza.sh <parte> <de quantas> <N do andar_cenaA_v<N>.npz no release> [filme = só as câmeras do filme]: a cena A em cinza, um pedaço por máquina: as câmeras do filme em 1280 e as três vistas de trabalho. Saem dois vídeos e os quadros soltos
+# cena_cinza.sh <parte> <de quantas> <N do andar_cenaA_v<N>.npz no release> [filme | vistas = só uma das duas coisas]: a cena A em cinza, um pedaço por máquina: as câmeras do filme em 1280 e as três vistas de trabalho. Saem dois vídeos e os quadros soltos
 set -e
 A=video/etapa1/andar; I=$1; DE=$2; export PYTHONDONTWRITEBYTECODE=1 PH=${PH:-$HOME/ph}
 . $A/insumos.sh
 gh release download etapa1-insumos -p $boneco -D $PH
 gh release download etapa1-insumos -p andar_cenaA_v${3:?falta o numero da versao}.npz -O $PH/c.npz      # o motor tem de estar pronto antes: aqui ninguem espera
 read T0 T1 <<< $(python3 -c "n=600; a=n*$I//$DE; b=n*($I+1)//$DE-1; print(a/30, b/30)")
-for v in filme ${4:+nada} lado frente cima; do
-  [ $v = nada ] && break
+QUER="filme lado frente cima"; [ "$4" = filme ] && QUER=filme; [ "$4" = vistas ] && QUER="lado frente cima"
+for v in $QUER; do
   LG=480; [ $v = lado ] && LG=960; [ $v = filme ] && LG=1280
   $BLENDER -b --python-exit-code 7 -P $A/cinza.py -- $PH/c.npz $E $C $v $PH/q_$v $T0 $T1 CY $LG $PH/$boneco perto argila | grep -v "^Fra:\|^Saved\|^ Time\|^Time\|^$"
 done
-mkdir -p $SAIDA/filme; cp $PH/q_filme/*.jpg $SAIDA/filme/
-N0=$((10#$(ls $PH/q_filme | head -1 | sed 's/\.jpg//')))
+N0=$((10#$(ls $PH/q_${QUER%% *} | head -1 | sed 's/\.jpg//')))
 V="-c:v libx264 -preset slow -g 30 -pix_fmt yuv420p -movflags +faststart"
-ffmpeg -loglevel error -y -framerate 30 -start_number $N0 -i $PH/q_filme/%05d.jpg -crf 21 $V $SAIDA/filme_$I.mp4
-[ -n "$4" ] && exit 0
+if [ "$4" != vistas ]; then
+  mkdir -p $SAIDA/filme; cp $PH/q_filme/*.jpg $SAIDA/filme/
+  ffmpeg -loglevel error -y -framerate 30 -start_number $N0 -i $PH/q_filme/%05d.jpg -crf 21 $V $SAIDA/filme_$I.mp4
+fi
+[ "$4" = filme ] && exit 0
 ffmpeg -loglevel error -y -framerate 30 -start_number $N0 -i $PH/q_lado/%05d.jpg -framerate 30 -start_number $N0 -i $PH/q_frente/%05d.jpg -framerate 30 -start_number $N0 -i $PH/q_cima/%05d.jpg -filter_complex "[1][2]hstack[b];[0][b]vstack" -crf 24 $V $SAIDA/parte_$I.mp4
 python3 - $PH $SAIDA <<'P'
 import sys, os
