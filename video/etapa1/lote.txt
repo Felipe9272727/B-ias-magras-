@@ -1,6 +1,3 @@
 # nome script argumentos
-k1 luz/ensaio.sh k1 CABEM=3 JANELA=40 SO="P3 P2 b" TAMANHO="res=480x270 amostras=2" CORPO=taru_pronto_v1.blend -- pacote
-k2 luz/ensaio.sh k2 CABEM=2 JANELA=40 SO="P1 D2 a P4" TAMANHO="res=480x270 amostras=2" CORPO=taru_pronto_v1.blend -- pacote
-pa luz/ensaio.sh pa GUARDA_PNG=1 TAMANHO="res=640x360 amostras=8" SO="a:88-89 b:268-270" -- demo
-a6 luz/ensaio.sh a6 LIMITE=15.5 GUARDA_PNG=1 TAMANHO="res=1920x1080 amostras=64" SO="a:88" -- demo
-a3 luz/ensaio.sh a3 LIMITE=15.5 GUARDA_PNG=1 TAMANHO="res=1920x1080 amostras=32" SO="a:88" -- demo
+t3 luz/taru.sh Q=271 taru_pronto_v2.blend fotos=1
+t4 luz/taru.sh Q=271 NIVEL=foto taru_pronto_v2_foto.blend fotos=1
