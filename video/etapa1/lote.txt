@@ -1,3 +1,6 @@
 # nome script argumentos
-altura corpo/alcance.sh corpo_esqueleto_v8.json andar_cenaA_v23.npz
-igual corpo/igual.sh corpo_krav_v8.blend corpo_krav_v9.blend
+mede corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v23c.npz mede
+fotos corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v23c.npz fotos D4@2.13 D4@coxa@1@-31 D4@coxa@1@-48 D2@pior E2@pior
+vD4 corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v23c.npz varre D4
+vD2 corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v23c.npz varre D2
+vE2 corpo/giro.sh corpo_krav_v8.blend corpo_esqueleto_v8.json andar_cenaA_v23c.npz varre E2
