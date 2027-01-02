@@ -67,7 +67,9 @@ def pingos(passos, t):
 class Reacao:
     """areia simulada em volta do buraco (arquivo de buraco.py): onde está cada grão no instante t"""
     def __init__(self, arq):
-        d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps, self.marca = float(d['t0']), float(d['qps']), str(d['marca']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']; self.base, self.passo = np.array(self.caixa[:3]), float(d['passo']); chao.usa_mapa(d)
+        d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps, self.marca = float(d['t0']), float(d['qps']), str(d['marca']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']
+        if os.environ.get('CHAO_MOLHA') != 'antes': x, y = self.inicio[:, 0], self.inicio[:, 1]; self.umido = np.maximum(chao.umido(x, y), self.umido * (.25 + .75 * suave(.080 - np.hypot(x, y), 0, .022))).astype(np.float32)          # longe da cova o fundo revirado fica seco: pegada de dentro da caixa não pode sair mais escura que a de fora
+        self.base, self.passo = np.array(self.caixa[:3]), float(d['passo']); chao.usa_mapa(d)
         self.conta = np.concatenate([[0], np.cumsum(d['conta'])]); self.quem, self.onde = d['quem'], d['onde']; n = len(self.raio); i = np.arange(n); s = lambda q: acaso(i, 0 * i + q, 6000); self.volta()
         c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]); q = graos.mineral(s(1), c); porte = np.clip(.66 * np.exp(.42 * graos._gauss(s(18), s(19))), .34, 1.80); self.fixo = dict(esc=(2 * self.raio * porte)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
         self.giro0 = np.stack([s(7), s(8), s(9)], 1) * 6.283; g = np.flatnonzero(s(10) < .75); self.leva = g; a, z = 6.283 * s(11)[g], .15 + .8 * s(12)[g]; h = np.sqrt(1 - z * z); d1 = np.clip(.00027 * np.exp(.26 * graos._gauss(s(13)[g], s(14)[g])), .00016, .00044)        # pó que viaja em cima do grão
@@ -125,7 +127,7 @@ class Reacao:
         return [dict({k: q[a] for k, q in self.fixo.items()}, pos=P[a], vel=vel[a], rot=giro[a]), dict({k: q[b] for k, q in self.fino.items()}, pos=P[h] + self.carona[b], vel=vel[h], rot=giro[h] + 1.)]
 
 
-    def torroes(self, t, quantos=30):
+    def torroes(self, t, quantos=30 if os.environ.get('CHAO_MOLHA') == 'antes' else 55):
         """pelotas de areia úmida no monte: cada uma vai de carona num grão simulado da superfície e rola com ele"""
         if not hasattr(self, '_guia'):
             P = self.inicio; n = len(P); m = np.flatnonzero((chao.monte(P[:, 0], P[:, 1]) > .0025) & (P[:, 2] + .5 * self.raio > self.piso(P[:, 0], P[:, 1], 0.))); s = lambda q: acaso(m, 0 * m + q, 6100); guia = []

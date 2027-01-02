@@ -32,6 +32,16 @@ def junta(v, n):
 if __name__ == '__main__':
     chao.usa('A'); exec(sys.argv[4] if len(sys.argv) > 4 else ''); v, n = (np.load(f, allow_pickle=False) for f in sys.argv[1:3]); s, z, X, Y = junta(v, n); np.savez_compressed(sys.argv[3], **s)
     hv, hn = (np.cumsum(a['muda'], 0, dtype=np.int32)[-1] * .02 for a in (v, n)); b = z & ~(np.roll(z, 1, 0) & np.roll(z, -1, 0) & np.roll(z, 1, 1) & np.roll(z, -1, 1)); print('COSTURA', len(s['raio']), 'grãos;', int(z.sum()), 'casas da aprovada; degrau na emenda, mm: p95', round(float(np.percentile(abs(hv - hn)[b], 95)), 2), 'pior', round(float(abs(hv - hn)[b].max()), 2))
+    # prova: a aprovada costurada nela mesma tem de sair idêntica; e na costura de verdade, todo grão da zona tem de andar igual
+    e, _, _, _ = junta(v, v); print('ELA NELA MESMA idêntica:', all(np.array_equal(e[k], v[k]) for k in v.files if k != 'marca'))
+    def caminho(a, ids):
+        r = np.full((len(a['conta']) // 30 + 1, len(ids), 3), -1, np.int64); k0 = np.searchsorted(ids, a['quais']); ok = (k0 < len(ids)) & (ids[np.minimum(k0, len(ids) - 1)] == a['quais']); P = np.full((len(ids), 3), -1, np.int64); q = 0
+        for f, (i, p) in enumerate(lances(a)):
+            m = ok[i]; P[k0[i[m]]] = p[m]
+            if f % 30 == 0: r[q] = P; q += 1
+        return r
+    dentro = v['quais'][zona(v['inicio'][:, 0], v['inicio'][:, 1])]; print('GRÃOS DA ZONA', len(dentro), 'com caminho idêntico ao da aprovada:', np.array_equal(caminho(v, dentro), caminho(s, dentro)))
+    d = np.abs(np.cumsum(s['muda'], 0, dtype=np.int32) - np.cumsum(v['muda'], 0, dtype=np.int32)).max(0) * .02; print('MAPA: diferença máxima na zona', round(float(d[z].max()), 2), 'mm; fora: mediana', round(float(np.median(d[~z])), 2), 'p99', round(float(np.percentile(d[~z], 99)), 2), 'pior', round(float(d[~z].max()), 2), 'mm', flush=True)
     if len(sys.argv) > 5:
         for p in chao.pisadas_do_andar(np.load(sys.argv[5], allow_pickle=False)):
             if zona(p[0], p[1]): print('PEGADA NOVA DENTRO DA ZONA APROVADA, não entra:', np.round(p[:3], 3).tolist())

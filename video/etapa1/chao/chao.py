@@ -433,7 +433,7 @@ def umido(x, y, t=0.0):
     if _qual != 'A':
         return np.zeros_like(x)
     r = np.hypot(x, y) * (1 + .22 * ruido(x, y, .022, 51) + .12 * ruido(x, y, .008, 52))
-    dentro = .85 * suave(BOCA * .92 - r, 0, .014)
+    antes = os.environ.get('CHAO_MOLHA') == 'antes'; dentro = .85 * suave(BOCA * (.92 if antes else 1.12) - r, 0, .014 if antes else .008)          # a parede inteira, até a beira
     monte = np.zeros_like(x); perto = np.hypot(x, y) < .16
     if perto.any():
         X, Y = x[perto], y[perto]; h = np.zeros(len(X))
