@@ -38,7 +38,7 @@ class Cena:
             for x in s.feitos: bpy.data.objects.remove(x)
             for n, o in s.P.items():
                 for i, x in enumerate(s.limpa[n]): o.data.materials[i] = x
-            s.feitos = pele.krav_casca(s.P, 0, v[0], v[1], v[2], 1., gota=float(v[3]) if v[3] else None); s.veste = v
+            s.feitos = encaixa.veste(s.ob, 0, v[0], v[1], v[2], 1., gota=float(v[3]) if v[3] else None); s.veste = v
         bpy.context.view_layer.update()
     def bate(s, arq): s.sc.render.filepath = arq; t = time.time(); bpy.ops.render.render(write_still=True); return time.time() - t
 

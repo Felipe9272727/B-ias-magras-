@@ -2,7 +2,7 @@
     import krav, encaixa
     obj, esq = encaixa.bicho('corpo_krav_v4.blend', 'corpo_esqueleto_v4.json', 'rosto_v1.blend', 'rosto_esqueleto.json', peso='perto', veste=True)
     krav.posa(obj, krav.mundo(esq, {**esq['poses']['descanso'], **vida.rosto(t, eventos)}, M_corpo), esq)
-    pele.krav_casca(encaixa.com_foto(obj), ...)     só as peças com foto: a pele trocaria córnea e cerda por couro
+    encaixa.veste(obj, semente, molhado=.3, ...)     chama pele.krav_casca só nas peças com foto: a pele trocaria córnea e cerda por couro
     Com veste=True o preparo da pele (pele.prepara) já foi feito. NÃO chamar pele.prepara depois do corte: a lima dela encolhe a beira aberta uns 2 mm e abre uma fenda no dorso.
 obj = {peça: objeto} do bicho inteiro; esq = um esqueleto só (olhos do corpo saem, entram os do rosto)."""
 import json, os, sys
@@ -17,6 +17,11 @@ def junta_esqueletos(corpo, rosto):
 def com_foto(obj):
     """tudo o que a pele veste: o corpo inteiro e as peças do rosto que têm foto"""
     return {n: o for n, o in obj.items() if not n.startswith(('cornea_', 'cerda_', 'antena_', 'antenula_'))}
+
+def veste(obj, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., **k):
+    """pele.krav_casca no bicho inteiro, com a boca sempre mais úmida que a casca"""
+    import pele
+    P = com_foto(obj); fora = pele.krav_casca(P, semente, clareza, molhado, areia, espiral, **k); pele.muda([o for n, o in P.items() if n.startswith(('boca_', 'palpo_', 'miolo_'))], molhado=min(1., max(.45, molhado + .25))); return fora
 
 def _co(o, v=None):
     me = o.data

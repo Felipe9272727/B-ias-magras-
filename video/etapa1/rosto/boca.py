@@ -21,7 +21,7 @@ def foto_boca(C, rng, isq=()):
     """acabamento da foto das placas: preto de animal guardado vira castanho, mais a faixa do avesso"""
     L = C @ LUM; h, l = L.shape; n = lambda e: (lambda g: g / g.std())(nd.gaussian_filter(rng.standard_normal((h, l + AVESSO)).astype(np.float32), e * PX)); n1, n2, n3 = n(.9), n(.22), n(.07); k = (1 - suave(L, .010, .060))[..., None] * .85; C = C + k * np.array([.046, .0245, .0125]) * np.exp(.3 * n2[:, :l])[..., None]; av = np.array([.215, .128, .066]) * np.exp(.34 * n1 + .16 * n2 + .08 * n3)[:, l:, None]; F = [C, av]
     for q in isq: f = np.zeros((h, q.shape[1], 3)); f[:] = np.median(q.reshape(-1, 3), 0); f[:q.shape[0]] = q; F.append(f)
-    return np.concatenate(F, 1).astype(np.float32)
+    return (.85 * np.concatenate(F, 1)).astype(np.float32)   # 15% mais escura que a foto do animal guardado
 
 def na_foto(M, P2, px=PX):
     return nd.map_coordinates(M, [(P2[:, 1] - XZ0[1]) * px - .5, (P2[:, 0] - XZ0[0]) * px - .5], order=1, mode='nearest')
