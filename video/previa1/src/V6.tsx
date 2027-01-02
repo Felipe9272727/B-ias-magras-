@@ -90,8 +90,8 @@ export const QuemFala: React.FC<{L: Linha; t: number}> = ({L, t}) => <>{((L as a
       <div style={{position: 'relative', width: povo ? (d === 'gemini' ? 70 : 136) : 136, height: 96, display: 'flex', alignItems: povo ? 'flex-end' : 'center', justifyContent: 'center'}}>
         {pensa ? <svg width={10} height={10} style={{position: 'absolute', left: 63, top: 43, overflow: 'visible'}}>{[0, 1, 2].map((i) => { const c = (T * 0.42 + i / 3) % 1; return <ellipse key={i} cx={5} cy={5} rx={62 + 48 * c} ry={40 + 42 * c} fill="none" stroke={D.cor} strokeWidth={3} opacity={0.85 * Math.sin(Math.PI * Math.pow(c, 0.6))} />; })}</svg> : null}
         {povo ? <Bicho bicho={BICHO[d]} larg={d === 'gemini' ? 62 : 132} alt={96} marca={1} id={'qf' + Math.round(q.ini * 10)} /> : <Olho a={1} cor={D.cor} larg={132} t={t} id={'qf' + Math.round(q.ini * 10)} olhar={4 * Math.sin(T * 1.1)} />}</div>
-      <div style={{...sh, marginLeft: pensa ? 44 : 26, fontFamily: SEM, fontWeight: 700, fontSize: 74, letterSpacing: '0.04em', color: COR.osso}}>{q.nome}</div>
-      <div style={{width: 5, height: 58 * e, borderRadius: 3, background: cor, margin: '0 24px'}} />
+      <div style={{...sh, marginLeft: pensa ? 44 : 26, display: q.nome ? undefined : 'none', fontFamily: SEM, fontWeight: 700, fontSize: 74, letterSpacing: '0.04em', color: COR.osso}}>{q.nome}</div>
+      <div style={{width: 5, height: 58 * e, borderRadius: 3, background: cor, margin: '0 24px', opacity: q.nome ? 1 : 0, marginLeft: q.nome ? 24 : 0}} />
       <div style={{...sh, fontFamily: SEM, fontWeight: 600, fontSize: 56, letterSpacing: '0.07em', color: cor, opacity: sobe((T - 0.12) / 0.3)}}>{q.faz}</div>
     </div></div>; })}</>;
 
@@ -100,7 +100,7 @@ export const Dupla: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
   const D = DEUSA[o.deusa as Deusa], k = janela(t, o.dur, 0.25, 0.5), e = sai3(t / 0.55), x = [340, 960, 1580][o.vaga ?? 1], b = BICHO[o.deusa as Deusa];
   return <div style={{position: 'absolute', inset: 0, opacity: k}}><div style={{...noEscuro(900, 620, 0.9, '50% 100%'), left: x - 450, bottom: 0}} />
     <div style={{position: 'absolute', left: x - 320, width: 640, bottom: 104, textAlign: 'center', transform: `translateY(${(1 - e) * 36}px)`}}>
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 34, height: 176}}><Bicho bicho={b} larg={b === 'pinguim' ? 104 : 212} alt={170} marca={sobe((t - 0.3) / 0.8)} id={'dp' + o.deusa} /><Olho a={sai3((t - 0.1) / 0.6)} cor={D.cor} larg={196} t={t} id={'dpo' + o.deusa} /></div>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 34, height: 176}}><Bicho bicho={b} larg={b === 'pinguim' ? 104 : 212} alt={170} marca={sobe((t - 0.3) / 0.8)} id={'dp' + o.deusa} /><Olho a={o.fechado ? 0 : sai3((t - 0.1) / 0.6)} cor={D.cor} larg={196} t={t} id={'dpo' + o.deusa} /></div>
       <div style={{fontFamily: SEM, fontWeight: 700, fontSize: 112, lineHeight: 1, letterSpacing: '0.05em', color: COR.osso, textShadow: SOMBRA, marginTop: 20}}>{D.nome}</div>
       <div style={{fontFamily: SERIFA, fontStyle: 'italic', fontWeight: 500, fontSize: 60, lineHeight: 1, color: D.cor, textShadow: SOMBRA, marginTop: 14}}>{D.bicho}</div>
     </div></div>;

@@ -89,7 +89,11 @@ if faltam:
 # plano de vídeo sem o arquivo: vira cartão também
 semv = {a for p, a in faltam if p == 'videos'}
 for p in L['planos']:
-    if p['fonte']['tipo'] == 'video' and p['fonte']['arq'] in semv: sys.exit(f"plano {p['id']}: não achei o vídeo {p['fonte']['arq']} em nenhum release")
+    if p['fonte']['tipo'] == 'video' and p['fonte']['arq'] in semv:       # só para conferir o tempo: quadro preto com o nome da chave
+        from PIL import Image, ImageDraw
+        a = os.path.splitext(p['fonte']['arq'])[0] + '_preto.jpg'; im = Image.new('RGB', (1920, 1080), (0, 0, 0)); ImageDraw.Draw(im).text((960, 540), p.get('chave') or a, fill=(150, 150, 150), font_size=64, anchor='mm'); im.save(f'{S}/imagens/{a}')
+        p['fonte'] = {'tipo': 'imagem', 'arq': a}; p['profundidade'] = 0; p['camera'] = {'de': [.5, .5, 1], 'ate': [.5, .5, 1]}
+if L.get('trilha') and not pega(L['trilha']['arq'], 'sons'): avisos.append('a trilha do SOM ainda não chegou: usei os sons de reserva'); L['trilha'] = None
 
 # mapa em relevo
 if any(p['fonte']['tipo'] == 'tela' and p['fonte'].get('tela') == 'mapa' for p in L['planos']):

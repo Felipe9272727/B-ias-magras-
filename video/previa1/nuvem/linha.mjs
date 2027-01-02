@@ -102,9 +102,9 @@ export function monta(filme, op = {}) {
       let dur = p.dur; if (!(dur > 0)) { dur = +(fimFala + 0.7).toFixed(3) || 4; }
       const ps = passagem(p.passagem), fonte = {...p.fonte}; if (fonte.tipo === 'tela') fonte.tela = fonte.tela ?? fonte.nome ?? fonte.arq;
       const q0 = Math.round(t * fps), q1 = Math.round((t + dur) * fps);
-      const P = {id: p.id, cap: c.id, ini: q0 / fps, fim: q1 / fps, q0, q1, cauda: 0, estado: p.estado ?? 'rascunho', fonte, camera: p.camera ?? null, curva: p.curva ?? 'suave', profundidade: p.profundidade ?? 1,
+      const P = {id: p.id, cap: c.id, ini: q0 / fps, fim: q1 / fps, q0, q1, cauda: 0, estado: p.estado ?? 'pronto', chave: p.chave ?? null, fonte, camera: p.camera ?? null, curva: p.curva ?? 'suave', profundidade: p.profundidade ?? 1,
         passagem: ps, ar: p.ar ?? null, luz: p.luz ?? null, mao: p.mao ?? 0, acaso: semente(p.id), ano: p.ano ?? null, lado: p.lado ?? null, canto: p.canto ?? null};
-      if (planos.length && ps.seg > 0) { const a = planos[planos.length - 1]; a.cauda = Math.min(ps.seg, Math.max(0.1, dur)); if (ps.seg > dur) avisos.push(`${p.id}: a passagem (${ps.seg} s) é maior que o plano`); }
+      if (planos.length && ps.seg > 0) { const a = planos[planos.length - 1]; a.cauda = Math.min(ps.tipo === 'fusao' || ps.tipo === 'elipse' ? ps.seg : ps.seg / 2, Math.max(0.1, dur)); if (ps.seg > dur) avisos.push(`${p.id}: a passagem (${ps.seg} s) é maior que o plano`); }
       if (!planos.length && ps.tipo !== 'escuro' && ps.tipo !== 'palpebra') P.passagem = {tipo: 'corte', seg: 0};
       if (fonte.tipo === 'imagem') arq.imagens.add(fonte.arq); else if (fonte.tipo === 'video') arq.videos.add(fonte.arq); else if (fonte.tipo === 'tela') { if (fonte.fundo) arq.imagens.add(fonte.fundo); if (fonte.tela === 'escada') arq.imagens.add('L_paredao.jpg'); if (fonte.tela === 'corpo') { const r = CORPOS.pares[`${fonte.de}>${fonte.para}`]; if (!r) throw new Error(`${p.id}: não conheço a mudança de corpo ${fonte.de} > ${fonte.para}`); for (const x of [r.a, r.b]) { arq.imagens.add(CORPOS.fotos[x].arq); arq.corpos.add(CORPOS.fotos[x].arq); } } } else avisos.push(`${p.id}: fonte sem tipo conhecido (${fonte.tipo})`);
       planos.push(P);
@@ -118,7 +118,7 @@ export function monta(filme, op = {}) {
         if (o.tipo === 'olho' || o.tipo === 'ano') { sobre.push({...o, plano: p.id, t: P.ini, rel: o.ini ?? (o.tipo === 'olho' ? 0.5 : 0), fimP: P.fim, iP: planos.length - 1}); continue; }
         if (o.tipo === 'preto') { sobre.push({...o, plano: p.id, cap: c.id, t: P.ini + (o.ini ?? 0), dur: o.seg ?? o.dur ?? 0.5, iP: planos.length - 1}); continue; }
         if (!['frase', 'pensamento', 'recado', 'nome', 'selo', 'numero', 'placar', 'titulo', 'olho_grande', 'seculo', 'tentativa', 'chance', 'dupla', 'ano_volta'].includes(o.tipo)) { avisos.push(`${p.id}: tipo de sobre desconhecido: ${o.tipo}`); continue; }
-        let ini = o.ini ?? 0.6; o.ini = ini; const min = tempoDe(o); let d = Math.max(o.dur ?? 0, min);
+        let ini = o.ini ?? 0.6; o.ini = ini; let min = tempoDe(o); if (o.exato) min = o.dur; let d = Math.max(o.dur ?? 0, min);
         if (o.dur && o.dur < min - 0.05) avisos.push(`${p.id}: ${o.tipo} pedia ${o.dur} s, precisa de ${min.toFixed(1)} s para dar tempo de ler`);
         if (ini + d > dur - 0.15) { const novo = Math.max(0.15, dur - 0.15 - d); if (novo < ini - 0.01 && o.vira == null && !o.preso) { avisos.push(`${p.id}: ${o.tipo} adiantado de ${ini.toFixed(1)} para ${novo.toFixed(1)} s, para não ser cortado`); ini = novo; } if (ini + d > dur + 0.02) avisos.push(`${p.id}: ${o.tipo} passa ${(ini + d - dur).toFixed(1)} s do fim do plano (continua por cima do seguinte)`); }
         sobre.push({...o, plano: p.id, cap: c.id, t: P.ini + ini, dur: d, iP: planos.length - 1});
@@ -177,10 +177,11 @@ export function monta(filme, op = {}) {
   for (let i = 2; i < planos.length; i++) { const k = (p) => (p.fonte.tipo === 'tela' ? 'tela ' + p.fonte.tela : p.fonte.arq); if (k(planos[i]) === k(planos[i - 1]) && k(planos[i]) === k(planos[i - 2])) avisos.push(`três planos seguidos com a mesma tela: ${planos[i - 2].id} a ${planos[i].id} (${k(planos[i])})`); }
   falas.sort((a, b) => a.t - b.t); for (let i = 1; i < falas.length; i++) { const a = falas[i - 1]; if (a.dur && a.t + a.dur > falas[i].t + 0.05) avisos.push(`fala por cima de fala: ${a.arq} e ${falas[i].arq} (${(a.t + a.dur - falas[i].t).toFixed(2)} s)`); }
   if (filme.sons_de_tela !== false) for (const x of sonsDeTela(planos, sobre)) { sons.push(x); arq.sons.add(x.arq); }
+  const trilha = filme.trilha ?? null;   // trilha do SOM: um wav com a duração do filme; quando existe, toma o lugar dos sons e da música da reserva
   const ult_ = falas.filter((f) => f.t + (f.dur ?? 3) > planos[planos.length - 1].fim + 0.02); for (const f of ult_) avisos.push(`a fala ${f.arq} passa do fim do filme`);
   const falado = falas.reduce((s, f) => s + (f.dur ?? 0), 0);
   const total = planos[planos.length - 1].q1, esc = (op.altura ?? filme.altura ?? 1080) / 1080;
-  return {fps, largura: Math.round(1920 * esc / 2) * 2, altura: Math.round(1080 * esc / 2) * 2, total, dur: total / fps, falado: +(falado / (total / fps)).toFixed(3), capitulos: capT, planos, olhos, anos, sobre: sobre.filter((o) => o.tipo !== 'olho' && o.tipo !== 'ano'), fundo, rascunhos, cantos, quem, fim: filme.fim ? passagem(filme.fim).seg || 1.2 : 0, falas, sons, musicas, silencios,
+  return {fps, largura: Math.round(1920 * esc / 2) * 2, altura: Math.round(1080 * esc / 2) * 2, total, dur: total / fps, falado: +(falado / (total / fps)).toFixed(3), capitulos: capT, planos, olhos, anos, sobre: sobre.filter((o) => o.tipo !== 'olho' && o.tipo !== 'ano'), fundo, rascunhos, cantos, quem, fim: filme.fim ? passagem(filme.fim).seg || 1.2 : 0, falas, sons, musicas, silencios, trilha,
     arquivos: Object.fromEntries(Object.entries(arq).map(([k, v]) => [k, [...v]])), avisos};
 }
 

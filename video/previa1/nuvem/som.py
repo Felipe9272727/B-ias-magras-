@@ -110,6 +110,10 @@ for i, m in enumerate(L['musicas']):
     if not len(x): continue
     x = x[int(m['pula'] * SR):]; n = int((min(N / SR, m['ate'] + 1.2) - m['t']) * SR); g = VOZ_LUFS - lufs(x[:SR * 180]) + m['vol_db'] + 6; y = (x[:n].copy() if len(x) >= n else estica(x, n, 0, 5.)) * db(g); soma(mus, pontas(y, 1.6, 2.6), m['t'])
 mus *= (db(-8.5 * duck) * cala_mus).astype(np.float32)[:, None]; amb *= (db(-3.5 * duck) * cala).astype(np.float32)[:, None]
+if L.get('trilha'):                                                      # trilha pronta do SOM: entra inteira e a reserva sai
+    x = le('sons', L['trilha']['arq']); rel['trilha'] = {'dur': round(len(x) / SR, 3), 'filme': round(N / SR, 3)}
+    if abs(len(x) - N) > SR * .05: rel['avisos'].append(f"a trilha tem {len(x) / SR:.3f} s e o filme {N / SR:.3f} s")
+    amb[:] = 0; efx[:] = 0; mus[:] = 0; soma(amb, x * np.float32(db(L['trilha'].get('vol_db', 0))), 0.); amb *= db(-L['trilha'].get('abaixa_db', 0) * duck).astype(np.float32)[:, None]
 tudo = voz + amb + efx + mus
 diz('música:', len(L['musicas']))
 # 4. MASTER: -14 LUFS, pico real abaixo de -1,2 dBTP, por um limitador que olha 5 ms à frente
