@@ -1,1 +1,8 @@
 # nome script argumentos
+ceus praia/vitrine.sh ceus
+rochas praia/vitrine.sh modelos rochas
+rochas_ph praia/vitrine.sh modelos rochas_ph
+algas praia/vitrine.sh modelos algas
+plantas praia/vitrine.sh modelos plantas
+conchas praia/vitrine.sh modelos conchas
+videos praia/videos.sh
