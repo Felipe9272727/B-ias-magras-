@@ -1,2 +1,2 @@
 # nome script argumentos
-k8 luz/ensaio.sh k8 CABEM=2 MONTA=7 DERRUBA=P2 JANELA=20 SO="P1 P2 D2 b a" TAMANHO="res=480x270 amostras=2" -- pacote
+k9 luz/ensaio.sh k9 GUARDA_PNG=1 PLANOS=3 CORPO=taru_pronto_v1.blend TAMANHO="res=640x360 amostras=8" SO="D2*2:850-853 P1:60-63 a:88-89" -- demo
