@@ -1,5 +1,5 @@
 # nome script argumentos
-v6k chao/buraco.sh 19.0 .75 v6k
-k_p1 chao/filme.py caso=cobre lente=P1N lado=15 expo=-.25 tempos=1.0 pincas=0 reacao=v6k espera=3300 nome=p1 res=1920x1080 amostras=24
-k_p2 chao/filme.py caso=cobre lente=P2N lado=80 expo=.4 tempos=6.6 pincas=0 reacao=v6k espera=3300 nome=p2 res=1920x1080 amostras=24
-k_p4 chao/filme.py caso=cobre lente=P4N lado=73 expo=.25 tempos=10.8,13.9,16.8,19.0 pincas=0 reacao=v6k espera=3300 nome=p4 res=1920x1080 amostras=24
+m1 chao/buraco_teste.sh 19.0 .75 m1 andar_maos_v1a.npz "pass" guarda
+m2 chao/buraco_teste.sh 19.0 .75 m2 andar_maos_v1a.npz "chao.TOPO=(.007,1);chao.MONTES=((-.050,-.0105,-.037,-.0080,0.0153,0.0165),(.062,-.019,.038,-.0165,0.0074,0.0080),(.039,-.036,.030,-.025,0.0045,0.0050))" guarda
+m3 chao/buraco_teste.sh 19.0 .75 m3 andar_maos_v1a.npz "chao.TOPO=(.007,1);chao.MONTES=((-.050,-.0105,-.037,-.0080,0.0153,0.0165),(.062,-.019,.038,-.0165,0.0093,0.0100),(.039,-.036,.030,-.025,0.0067,0.0075))" guarda
+m4 chao/buraco_teste.sh 19.0 .75 m4 andar_maos_v1a.npz "chao.TOPO=(.007,0.55);chao.MONTES=((-.050,-.0105,-.037,-.0080,0.0135,0.0145),(.062,-.019,.038,-.0165,0.0084,0.0090),(.039,-.036,.030,-.025,0.0054,0.0060))" guarda

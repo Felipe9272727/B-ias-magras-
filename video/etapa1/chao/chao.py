@@ -107,8 +107,8 @@ ATRAS = .006                            # a parede de trás (+Y, para o lado do 
 FUNDO, BOCA = .0162, .027                # o buraco raso: 1,6 cm de fundo, uns 5,4 cm de boca; três puxadas e três alisadas o enchem
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((-.090, .0045, -.040, .0010, .0139, .0173), (.066, .034, .036, .020, .0144, .0161), (.059, -.0235, .047, -.0185, .0104, .0115))     # areia cavada, em cordões na direção de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta. Têm a largura da pinça: ela leva quase tudo e não sobra crista dos lados
-LEQUE = (.0042, .030)                   # o que ele jogou para fora ao cavar e não virou monte: camada rala e falhada que liga os montes à boca da cova. Altura média e até onde passa da boca, em metros; altura 0 desliga
+MONTES = ((-.0500, -.0105, -.0370, -.0080, .0135, .0145), (.0620, -.0190, .0380, -.0165, .0084, .0090), (.0390, -.0360, .0300, -.0250, .0054, .0060))     # areia cavada: um lábio só, encostado na boca, mais alto embaixo de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta [, curva]. O da esquerda é o mais alto porque a sombra dele cai dentro da cova; os da direita são baixos para a cova ser a única mancha escura, e para a pinça parada não tocar neles
+LEQUE = (.0052, .026)                   # o que ele jogou para fora ao cavar e não virou monte: camada rala e falhada que liga os montes à boca da cova. Altura média e até onde passa da boca, em metros; altura 0 desliga
 CONCHA = (-.170, -.130)                 # a concha quebrada, 3 cm: marca o lugar na subida do fim e fica fora de P1 a P4 (região conferida pelo bloco LUZ, 4b5fc56)
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -323,6 +323,9 @@ def _montinhos(x, y):
     z[m] = s; return z
 
 
+TOPO = (.007, 1.)                      # metade da largura do topo chato do monte, e inclinação do lado de fora: 1 = a do repouso; menos = areia jogada para longe, que desce devagar e faz pouca sombra
+
+
 def _cordao(x, y, k):
     """(distância até o eixo do monte k, altura do eixo no ponto mais próximo)"""
     x0, y0, x1, y1, a0, a1 = MONTES[k][:6]; ex, ey = x1 - x0, y1 - y0
@@ -333,6 +336,11 @@ def _cordao(x, y, k):
     u = np.clip(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(x - x0 - u * ex, y - y0 - u * ey), (a0 + (a1 - a0) * u) * (.55 + .45 * suave(u, 0, .40))          # a ponta de fora morre no chão
 
 
+def _lado_de_fora(x, y, k):
+    """1 do lado do monte que não dá para a cova nem para o sol (+X +Y nos montes da direita), 0 do outro"""
+    x0, y0, x1, y1 = MONTES[k][:4]; mx, my = (x0 + x1) / 2, (y0 + y1) / 2; return suave((x - mx) * .707 + (y - my) * .707, -.004, .012) if mx > 0 else suave(-(x - mx), .006, .020)
+
+
 def monte(x, y):
     """altura da areia cavada em volta do buraco"""
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); z = np.zeros(x.shape); perto = np.hypot(x, y) < .14
@@ -340,7 +348,7 @@ def monte(x, y):
     X, Y = x[perto], y[perto]; h = np.zeros(len(X))
     for k in range(len(MONTES)):
         d, alto = _cordao(X, Y, k); d = d * (1 + .16 * ruido(X, Y, .024, 23 + 30 * k) + .06 * ruido(X, Y, .010, 26 + 30 * k)); alto = alto * (1 + .22 * ruido(X, Y, .020, 24 + 30 * k) + .10 * ruido(X, Y, .009, 27 + 30 * k)) + .0008 * ruido(X, Y, .0065, 25 + 30 * k)
-        h = np.maximum(h, np.maximum(_rampa(alto - np.tan(REPOUSO) * _rampa(d - .0015, .0025), .0010) - .0005, 0))
+        h = np.maximum(h, np.maximum(_rampa(alto - np.tan(REPOUSO) * _rampa(d - TOPO[0], .0025) * (1 if TOPO[1] == 1 else 1 - (1 - TOPO[1]) * _lado_de_fora(X, Y, k)), .0010) - .0005, 0))
     z[perto] = np.maximum(h, _leque(X, Y)); return z
 
 
