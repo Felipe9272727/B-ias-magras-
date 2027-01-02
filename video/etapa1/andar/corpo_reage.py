@@ -30,13 +30,13 @@ def casco(t):
     c.vai(6.96, .50, np.zeros(6))
     for a, b, l, f in PUXA:                                                 # a mão crava, a areia segura: o casco deita para o lado contrário e afunda nas patas de lá; alivia quando a areia anda; solta
         s = LADO[l]
-        c.vai(a - .05, .27, f * np.array([-s * .0055, .0035, -.0038, -s * 6.0, 1.5, 0]))
-        c.vai(a + .24, b - a - .26, f * np.array([-s * .0040, .0025, -.0028, -s * 4.2, 1.0, 0]))
-        c.vai(b + .00, .26, f * np.array([s * .0008, -.0008, .0016, s * 1.0, -.4, 0]), 'larga')
+        c.vai(a - .05, .27, f * np.array([-s * .0030, .0035, -.0042, s * 6.5, 1.5, 0]))
+        c.vai(a + .24, b - a - .26, f * np.array([-s * .0025, .0025, -.0032, s * 4.8, 1.0, 0]))
+        c.vai(b + .00, .26, f * np.array([s * .0008, -.0008, .0016, -s * 1.0, -.4, 0]), 'larga')
         c.vai(b + .26, .22, np.zeros(6))
     for a, b, l, f in ALISA:                                                # aperta para baixo: o peso vai em cima da mão
         s = LADO[l]
-        c.vai(a - .12, .20, f * np.array([s * .0012, -.0020, -.0036, s * 2.0, -2.0, 0]))
+        c.vai(a - .12, .20, f * np.array([s * .0012, -.0020, -.0036, -s * 2.0, -2.0, 0]))
         c.vai(b - .02, .24, np.zeros(6))
     # fim: tira o peso da D4 (ela se ajeita em 17,07), solta o ar e sobe; a E3 se acomoda em 17,5; assenta e para
     c.vai(16.80, .24, [.0015, .0005, .0010, -3.0, .5, 0])

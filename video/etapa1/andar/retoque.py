@@ -48,7 +48,7 @@ def espalha(z, e, pata, a, b, sobe=.22):
     X, ref = pega(z['ponta'][K, i].astype(float), tau), pega(th, tau); C = M[K, N.index('corpo')]; alvo = np.einsum('nji,nj->ni', C[:, :3, :3], X - C[:, :3, 3])
     novo, er = cad.resolve(alvo, ref, firme=.35, th0=ref, voltas=60)
     poe(e, M, N, K, cad, novo, f'pata_{pata}'); W = M[K, N.index(nomes[-1])]
-    z['ponta'][K, i] = W[:, :3, :3] @ (ponta - np.array(e.p[nomes[-1]]['pivo'], float)) + W[:, :3, 3]; ap = z['apoio'][K, i].copy(); z['apoio'][K, i] = ap[np.round(tau).astype(int)]
+    z['ponta'][K, i] = W[:, :3, :3] @ (ponta - np.array(e.p[nomes[-1]]['pivo'], float)) + W[:, :3, 3]; ap = z['apoio'][K, i].copy(); z['apoio'][K, i] = ap[np.floor(tau).astype(int)] & ap[np.ceil(tau).astype(int)]        # já saindo do chão não conta como apoio
     for c in ('carga', 'peso'): z[c][K, i] = z[c][K, i] * z['apoio'][K, i]
     solo = np.flatnonzero(~z['apoio'][K, i].astype(bool)); ar = K[solo[0]] / q, (K[solo[-1]] + 1) / q                # a pegada sai e chega na hora nova
     for l in z['pisadas']:
