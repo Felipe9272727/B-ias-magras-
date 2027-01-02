@@ -56,10 +56,11 @@ def camera(nome, t, corpo):
     if nome == 'P1':                                                    # do lado da cova, a uns 17 graus de altura e 25 fora do frontal: a cova perto e legível no terço esquerdo desde o começo, o vulcão no fundo, e o bicho entra pela direita e cresce vindo para cá
         k = _vai(t, *_plano('P1')); pos = _mistura((-.045, -.290, .130), (.000, -.225, .114), k)
         return dict(pos=pos, alvo=_olha(pos, 11. + 3.6 * k, -30.3 + 5.6 * k), mm=18, foco=_mistura((.20, .02, .02), (.12, .03, .02), k), abertura=16)
+    # 02/01/2027: a aproximação começa mais tarde e acaba em 6,9 s, porque entre 5,2 e 6,0 s as patas que vêm atrás (lado E) saíam pela direita
     if nome in ('P2', 'P2b'):                                           # três quartos pelo lado da pinça que carrega: a pinça livre fica atrás da cova; acompanha no trilho e para um pouco antes do bicho
         a, X = _trilho(corpo); k = min(max((t - a) * 120, 0.), len(X) - 1); i = min(int(k), len(X) - 2); x = X[i] + (X[i + 1] - X[i]) * (k - i); y = corpo(M['parado'] + 1)[1]
-        az, el, d_, mm = (305, 31, .378, 28) if nome == 'P2' else (325, 29, .37, 28); k = _vai(t, *_plano('P2')); z = 1 - _vai(t, 4.9, 6.1); al = (x - X[-1] + corpo(M['parado'] + 1)[0] + .014 * z - .016 - .004 * k, y - .022 + .002 * k, .018)
-        return dict(pos=_de(al, az, el, d_ + .090 * (1 - _vai(t, 4.9, 6.1))), alvo=al, mm=mm, foco=(x + .010, y - .045, .022), abertura=16)
+        az, el, d_, mm = (305, 31, .378, 28) if nome == 'P2' else (325, 29, .37, 28); k = _vai(t, *_plano('P2')); z = 1 - _vai(t, 5.3, 6.9); al = (x - X[-1] + corpo(M['parado'] + 1)[0] + .030 * z - .016 - .004 * k, y - .022 + .002 * k, .018)
+        return dict(pos=_de(al, az, el, d_ + .110 * z), alvo=al, mm=mm, foco=(x + .010, y - .045, .022), abertura=16)
     if nome == 'P3':                                                    # do mesmo lado de P2 e P4, bem alta: a trouxa fica na mesma metade do quadro nos dois cortes, com chão à vista em volta dela durante toda a soltura; a pinça vazia fica ao fundo. 29 graus mais alta que P2 e P4, para o corte não ler como pulo
         k = _vai(t, *_plano('P3')); az, el, d, al = 282, 60, .403, (0.011, 0.0251, 0.013); return dict(pos=_de(al, az, el, d - .014 * k), alvo=al, mm=35, foco=(.003, .006, .006), abertura=16)
     if nome in ('P4', 'P4b'):                                           # fora do eixo e com lente mais longa, para a altura do monte aparecer contra a sombra. Para de andar em 18,7 s: dali em diante ela funde com a D2 (fusao.sh)

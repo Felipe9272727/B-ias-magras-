@@ -10,21 +10,27 @@ if PLANO.endswith('_b'): LUZ['azimute'] = 219                     # a segunda ve
 
 
 def treme(t, k): return sum(math.sin(t * (1.1 + .83 * i) + 2.4 * i + k) / (1 + i) for i in range(3)) / 1.6
-def poe(de, para, mm, foco, abertura=11, t=0., k=0., mao=.0012):
+def poe(de, para, mm, foco, abertura=11, t=0., k=0., mao=.0012, qual='k3'):
     """de, para, foco = (a, b, altura acima da areia naquele ponto do lugar); a mão que segura balança um milímetro"""
-    def em(q, h0=None): x, y = L.mundo(q[0], q[1]); return np.array((x, y, L.ORIG['z'] + q[2]))
+    h0 = L.ORIG['z'] if qual == 'k3' else float(C.altura(*map(np.array, L.mundo(0., 0., 'k0'))))
+    def em(q): x, y = L.mundo(q[0], q[1], qual); return np.array((x, y, h0 + q[2]))
     a, b, f = em(de), em(para), em(foco); a = a + mao * np.array((treme(t, k), treme(t, k + 2.), .6 * treme(t, k + 4.))); return dict(pos=tuple(map(float, a)), alvo=tuple(map(float, b)), mm=mm, foco=tuple(map(float, f)), abertura=abertura, sensor=SENSOR)
 def entre(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b))
 
 
 def camera(nome, t, corpo=None):
     u = t / DUR; c = (*L.CONCHA, L.PEDRA['topo'] + .010)
-    if nome == 'k3_pedra_toca': return poe(entre((.06, -.90, .165), (.045, -.83, .160), u), (.20, .80, .010), 28, (-.20, .0, .05), 13, t, 1.)
-    if nome == 'k3_pedra_toca_b': return poe(entre((.045, -.72, .140), (.03, -.66, .136), u), (.21, .85, .010), 30, (-.20, .0, .05), 13, t, 2.)
+    if nome == 'k3_pedra_toca': return poe(entre((.06, -.90, .165), (.045, -.83, .160), u), (.040, .80, .010), 28, (-.20, .0, .05), 13, t, 1.)
+    if nome == 'k3_pedra_toca_b': return poe(entre((.045, -.72, .140), (.03, -.66, .136), u), (.060, .85, .010), 28, (-.20, .0, .05), 13, t, 2.)
     if nome == 'k3_toca_doente': return poe(entre((-.19, -1.10, .135), (-.165, -1.07, .133), u), (.612, 1.03, .034), 100, (*(L.TOCA - L.M * .05), .03), 9, t, 3., .0006)
     if nome == 'k3_pedra_de_dentro': p = L.TOCA - L.M * .27; return poe(entre((*p, .012), (*(p + L.M * .018), .014), u), (-.20, 0., .030), 27, (-.20, 0., .05), 9, t, 4., .0008)
     if nome == 'k3_concha_perto': return poe(entre((-.318, -.150, .092), (-.300, -.156, .090), u), (c[0] + .004, c[1], c[2] - .001), 62, (c[0], c[1] - .008, c[2]), 13, t, 5., .0005)
     if nome == 'k3_pedra_chegam': return poe(entre((-.085, -.43, .086), (-.100, -.41, .084), u), (-.44, .62, .030), 40, (-.48, .82, .035), 8, t, 6.)
-    if nome == 'k3_pedra_larga': return poe(entre((-.385, -.215, .100), (-.372, -.222, .097), u), (-.212, .070, .050), 42, (-.207, .045, .058), 11, t, 7., .0008)
+    if nome == 'k3_pedra_larga': return poe(entre((.020, -.245, .104), (.006, -.240, .100), u), (-.215, .085, .052), 40, (-.207, .045, .058), 11, t, 7., .0008)
     if nome == 'k3_pedra_costas': return poe(entre((-.095, -.285, .098), (-.110, -.270, .096), u), (-.300, .30, .035), 40, (c[0], c[1], c[2]), 7, t, 8.)
+    if nome == 'k3_ensina_cima': x, y = L.CIMA; return poe(entre((x + .02, y - .36, 1.30), (x - .01, y - .31, 1.14), u), (x, y + .005, .02), 31, (x, y, .03), 16, t, 9., .0020)
+    if nome == 'k0_de_cima': return poe(entre((.02, -.33, 1.20), (-.01, -.30, 1.10), u), (0., .005, .02), 31, (0., 0., .03), 16, t, 10., .0020, 'k0')
+    if nome == 'k0_de_cima_b': return poe(entre((-.03, -.25, .92), (-.02, -.24, .89), u), (-.02, .02, .02), 31, (0., 0., .03), 16, t, 11., .0020, 'k0')
+    if nome == 'k0_do_chao': return poe(entre((.085, -.74, .060), (.065, -.73, .062), u), (.0, .10, .040), 42, (-.02, .0, .035), 11, t, 12., .0010, 'k0')
+    if nome == 'k0_olho': return poe(entre((.055, -.335, .062), (.050, -.325, .066), u), (.0, -.030, .066), 75, (.0, -.040, .062), 13, t, 13., .0006, 'k0')
     raise KeyError(nome)

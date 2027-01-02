@@ -26,6 +26,18 @@ def toca(P_, cena):
     Pt, Q = L.casca(); me = __import__('praia').malha_faces('toca', Pt, Q); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); pr = __import__('praia'); z = np.zeros(len(Pt), np.float32); pr.atributo(me, 'perto', z); import graos; pr.atributo(me, 'claro', graos.claro(Pt[:, 0], Pt[:, 1]).astype(np.float32)); me.update(); o = P_.poe(bpy.data.objects.new('toca', me)); T['toca'] = o; print('TOCA', len(Pt), 'pontos', flush=True); return o
 
 
+def vento(cena, dur, quantos=520., v0=.85):
+    """grão solto que o vento leva rente à areia: três lençóis ralos, cada um na sua velocidade. O objeto inteiro anda, então o desfoque faz o risco sozinho"""
+    import praia; from pincel import Mat; g = np.random.default_rng(77); m = Mat('grao_no_vento'); mat = m.sai(m.difuso((.17, .155, .140))); L0, LA = 1.5, 2.6
+    for i, v in enumerate((v0, v0 * 1.35, v0 * 1.8)):
+        comp = 2 * L0 + v * (dur + .2); n = int(quantos * comp * LA / 3); a = L0 - comp * g.random(n); b = -.7 + LA * g.random(n); rajada = .5 + .5 * np.sin(a * 2.1 + i * 2. + .6 * np.sin(b * 3.)); k = g.random(n) < rajada ** 1.5; a, b = a[k], b[k]; x, y = L.mundo(a, b); x0, y0 = L.mundo(0., 0.); z0 = float(C.altura(np.array(x0), np.array(y0))); ax, ay = (float(C.altura(np.array(x0 + d * 1.), np.array(y0 + e * 1.))) - z0 for d, e in ((1, 0), (0, 1))); alto = .003 + g.exponential(.007 + .004 * i, len(a)); P3 = np.stack([x, y, z0 + .002 + ax * (x - x0) + ay * (y - y0) + alto], 1)
+        me = bpy.data.meshes.new('vento'); me.vertices.add(len(a)); praia.poe_co(me, *P3.T); praia.atributo(me, 'raio', (.00017 * np.exp(g.normal(0, .35, len(a)))).astype(np.float32)); o = bpy.data.objects.new('vento', me); cena.collection.objects.link(o); o.modifiers.new('pontos', 'NODES').node_group = praia.grupo_pontos(mat); q = L.U * v; passo = (float(q[0]), float(q[1]), float(ax * q[0] + ay * q[1]))
+        for f, t in ((1, 0.), (1 + int(30 * dur) + 6, int(30 * dur) / 30. + .2)): o.location = tuple(p * t for p in passo); o.keyframe_insert('location', frame=f)
+        for c in o.animation_data.action.fcurves:
+            for p in c.keyframe_points: p.interpolation = 'LINEAR'
+    print('VENTO em três lençóis', flush=True)
+
+
 def monta(cena, op):
     L.ORIG['k3'] or L.usa(); import praia, cena_a, taru; T['op'] = op; r = dict(nevoa=[]); N = len(P.bichos(PLANO))
     if N:
@@ -43,23 +55,27 @@ def monta(cena, op):
     for o in list(bpy.data.objects):                                # planta, caco e alga no meio do lugar tapariam a história; mais longe ficam
         if o.name.split('.')[0] in ('planta', 'alga', 'graveto', 'caco', 'seixo', 'rock_09_0', 'moon_rock_01_0', 'lavinha') and o.name not in p.peca:
             a, b = L.local(o.matrix_world.translation.x, o.matrix_world.translation.y)
-            if math.hypot(a - .1, b - .3) < 2.3 or (-2.2 < b < 0 and abs(a) < 1.2): bpy.data.objects.remove(o); fora += 1
+            if math.hypot(a - .1, b - .3) < 2.3 or (-2.2 < b < 0 and abs(a) < 1.2) or math.hypot(a - L.CIMA[0], b - L.CIMA[1]) < 1.1 or math.hypot(*L.local(o.matrix_world.translation.x, o.matrix_world.translation.y, 'k0')) < 1.0: bpy.data.objects.remove(o); fora += 1
     print('TIREI', fora, 'coisas do lugar', flush=True)
     if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
         x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .085)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
+    if PLANO.startswith('k0'):                                      # a pedra que esconde a câmera no plano rente ao chão: fica fora do quadro na vista de cima
+        me = p.peca['lava'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('lava', .070)); x, y = L.mundo(.215, -.60, 'k0'); p.coisa('pedra_k0', me, x, y, .52, 2.1, (.15, -.1), .012)
     if PLANO in P.CONCHA_NA_PEDRA or any('concha' in b for b in P.bichos(PLANO)):
         import concha; o = concha.faz(cena, 1. if PLANO in ('k3_concha_perto', 'k3_pedra_toca_b') else .15); PLANO in P.CONCHA_NA_PEDRA and setattr(o, 'matrix_world', praia.Matrix(P.concha_na_pedra(L).tolist()))
+    if PLANO in COM_VENTO: import cameras_ab; vento(cena, cameras_ab.DUR)
     return r
 
 
-FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4), k3_pedra_chegam=dict(em=(-.2, .1), fino=.0022, longe=2.0, pisa=1), k3_pedra_larga=dict(em=(-.25, .15), fino=.0016, longe=1.4, pisa=1), k3_pedra_costas=dict(em=(-.2, .2), fino=.0020, longe=1.8, pisa=1))
+COM_VENTO = ('k3_pedra_chegam', 'k3_pedra_toca', 'k3_pedra_toca_b', 'k3_pedra_costas', 'k3_toca_doente')
+FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4), k3_ensina_cima=dict(em=L.CIMA, fino=.0022, longe=2.0), k0_de_cima=dict(em=(0., 0.), qual='k0', fino=.0022, longe=2.0, bolhas=1), k0_de_cima_b=dict(em=(0., 0.), qual='k0', fino=.0022, longe=2.0, bolhas=1), k0_do_chao=dict(em=(0., -.25), qual='k0', fino=.0022, longe=1.6, bolhas=1), k0_olho=dict(em=(0., -.05), qual='k0', fino=.0018, longe=1.0), k3_pedra_chegam=dict(em=(-.2, .1), fino=.0022, longe=2.0, pisa=1), k3_pedra_larga=dict(em=(-.25, .15), fino=.0016, longe=1.4, pisa=1), k3_pedra_costas=dict(em=(-.2, .2), fino=.0020, longe=1.8, pisa=1))
 def marcas():
     """onde cada pata pisa neste plano: a areia seca guarda uma cova rasa, que aparece na hora em que a pata encosta"""
     import chao; M = []
     for n in range(len(P.bichos(PLANO))): M += [(x, y, a, b, .0042, ux, uy, 99., 0.) for x, y, a, b, _, ux, uy in chao.pisadas_do_andar(dict(np.load(f"{os.environ['PH']}/ab_{n}.npz", allow_pickle=False)))]
     print('MARCAS', len(M), flush=True); return M
 def plano(cena, nome, quadros, percurso):
-    cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em']); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4), marcas=marcas() if k.get('pisa') else None)
+    cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em'], k.get('qual', 'k3')); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4), marcas=marcas() if k.get('pisa') else None, bolhas=(1.9, l - 1.6, l + 3.) if k.get('bolhas') else None)
     if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
         if 'toca' not in T: toca(p, cena)
         T['toca'].data.materials.clear(); T['toca'].data.materials.append(p.m_areia); me = p.chao_.data; import praia; v = praia.co(me).copy(); cx, cy = L.mundo(*(L.TOCA - L.M * .12)); q = .46 - np.maximum(np.abs(v[:, 0] - cx), np.abs(v[:, 1] - cy)); v[:, 2] -= .20 * C.sobe(.012, .040, q); me.vertices.foreach_set('co', v.ravel()); me.update()

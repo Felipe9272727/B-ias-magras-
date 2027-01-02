@@ -4,7 +4,7 @@ import math
 import numpy as np
 import costa as C, onda as O
 U, F = np.array((math.sqrt(.5), math.sqrt(.5))), np.array((-math.sqrt(.5), math.sqrt(.5)))          # eixos a e b no mundo
-K3, K0 = (9.6, 3.0), (5.25, -9.3)                                                                     # (s, l) dos dois lugares: areia seca e alta; areia úmida perto d'água
+K3, K0 = (9.6, 3.0), (4.66, -9.3)                                                                     # (s, l) dos dois lugares: areia seca e alta; areia úmida perto d'água
 PEDRA = dict(em=(-.20, 0.), tam=.100, gira=100., topo=.045, raio=(.092, .072))                        # laje de uns 18 x 14 cm, topo 4,5 cm acima da areia
 CONCHA = (-.205, .034)                                                                                # onde ela fica, em cima da pedra (perto da beira de trás, por onde a pinça chega)
 TOCA = np.array((.62, 1.05)); M = np.array((-.5, -math.sqrt(.75))); W = np.array((-M[1], M[0]))      # meio da boca, para onde ela olha e o lado
@@ -15,6 +15,9 @@ ORIG = dict(k3=None, k0=None); sobe = O.sobe; _liso = C.altura_sl
 def mundo(a, b, qual='k3'): o = ORIG[qual]; return o[0] + a * U[0] + b * F[0], o[1] + a * U[1] + b * F[1]
 def local(x, y, qual='k3'): o = ORIG[qual]; x, y = np.asarray(x, float) - o[0], np.asarray(y, float) - o[1]; return x * U[0] + y * U[1], x * F[0] + y * F[1]
 def giro(a, b): """graus que viram o bicho (de cara para -Y) para olhar para (a, b)"""; v = a * U + b * F; return math.degrees(math.atan2(v[0], -v[1]))
+
+
+CIMA = (-1.50, -.25)                                                                                  # meio da comunidade dos claros, vista de cima
 
 
 def boca(x, y):
