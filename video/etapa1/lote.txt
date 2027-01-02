@@ -1,6 +1,7 @@
 # nome script argumentos
-v1_come video/folhas.sh macho_come tudo/0-5.3/0.1/4x3 come_pedra tudo/0-8.3/0.2/6x3 come_lama geral/0-29/1/3x4 come_lama denso/10-12.4/0.1/4x3 mercado geral/0-9.7/0.8/6x2
-v1_chama video/folhas.sh chama_mare_nps largo_a/95-110/1.25/2x3 largo_b/130-190/5/2x3 ativo_a/95-99.8/0.2/4x3/auto:3:240:180 ativo_b/140-144.8/0.2/4x3/auto:3:240:180
-v1_outros video/folhas.sh chama_femea geral/0-15/1.25/4x3 ativo/5-7.4/0.1/4x3/auto:1:320:240 chama_brevard geral/0-15.2/1.25/4x3 ativo/5-7.4/0.1/4x3/auto:2:240:180 chama_vcr geral/0-79/4/4x5 marisma_nsf geral/0-154/5/5x7
-v1_marisma video/folhas.sh marisma_quadrado geral/0-80/5/4x4 ativo/20-24.8/0.2/4x3/auto:2:640:480 marisma_junta1 geral/0-44/2.8/4x4 marisma_junta2 geral/0-16.7/1.1/4x4
-v1_lista video/folhas.sh fantasma_vcr olho/43.5-47.5/0.133/5x6/0,60,640,360 pincas/61-77/0.667/4x3/0,60,640,360 bodufinolhu borda/5-11/0.5/4x3 guaiamum_everglades braco/3-8.8/0.5/4x3 fundo/5.5-8.8/0.12/6x5/360,40,240,180 gecarcinus passo/21-34/0.55/4x6 denso/26.5-31.3/0.2/3x4
+v2_come video/folhas.sh macho_come zoom/0-5.2/0.067/6x7/210,140,240,180/320 come_pedra zoom/0-8.2/0.1/6x6/190,470,220,170/320 come_lama zoom/0-28.4/0.2/5x6/290,90,350,260/384
+v2_rosto video/folhas.sh fantasma_vcr olho2/44.6-45.7/0.033/6x6/200,60,200,150/320 fantasma_vcr cata/61-71.6/0.133/5x6/90,60,480,360/384 marisma_junta1 boca/29.5-37.5/0.167/5x6/900,240,700,525/384 marisma_junta1 pequena/0-25/0.25/6x8/300,100,1240,930/320 marisma_junta2 ergue/2.5-13.5/0.25/6x8/-/320
+v2_passo video/folhas.sh gecarcinus passo2/24.5-31.6/0.1/4x5/-/480
+v2_chama video/folhas.sh chama_mare_nps meio/24-67/1/5x9/-/384 comer/128-190/0.333/6x16/640,170,280,100/320 chama_femea zoom/0-15/0.2/5x6/180,110,320,240/384
+v2_marisma video/folhas.sh marisma_quadrado come/3-24/0.25/4x7/-/480 marisma_nsf perto/137-144/0.2/5x8/-/384 noite/26-34/0.4/5x4/-/384
+v2_novos video/folhas.sh caranguejinhos geral/0-30/2/4x4 necora geral/0-656/14/6x8/-/320
