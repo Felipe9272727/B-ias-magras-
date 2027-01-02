@@ -1134,22 +1134,35 @@ def braco(A, lado, k, F, solo):
             melhor = (custo, th)
     conforto = melhor[1]
     S, er, fura, torto, quem = np.empty((len(k), D)), np.empty(len(k)), np.empty(len(k)), np.empty((len(k), 2)), np.zeros(len(k), int)
-    idas = []
-    for ordem in (range(len(k)), range(len(k) - 1, -1, -1)):               # da frente para trás e de trás para a frente: o braço preso atrás de uma pata de um jeito costuma estar livre do outro
-        th, V, ruim = conforto if not idas else idas[0][0][-1], np.empty((len(k), D)), np.empty(len(k))
+    def segue(th, ordem):
+        V, ruim = np.zeros((len(k), D)), np.full(len(k), 1e6)
         for n in ordem:
             th, (l_, f_, _), _ = acha(th, th + .03 * (conforto - th), n, 4., 12)
-            V[n], ruim[n] = th, 100 * l_ + 500 * f_
-        idas.append((V, ruim))
-    tranco = lambda a, b: (max(0., np.degrees(np.linalg.norm(a - b)) - 8) / 4) ** 2
-    custo, veio = np.array([idas[0][1][0], idas[1][1][0]]), np.zeros((len(k), 2), int)
-    for n in range(1, len(k)):                                              # fica com o caminho de menos tranco e menos erro entre os dois
-        c = np.array([[custo[a] + tranco(idas[a][0][n - 1], idas[b][0][n]) for a in (0, 1)] for b in (0, 1)])
+            V[n], ruim[n] = th, 100 * l_ + 500 * f_ + firme_cai[n] * (max(0., 5 - np.degrees(np.minimum(th - lo, hi - th).min())) / 5) ** 2
+        return V, ruim
+
+    idas = [segue(conforto, range(len(k)))]                                 # da frente para trás e de trás para a frente: o braço preso atrás de uma pata de um jeito costuma estar livre do outro
+    idas.append(segue(idas[0][0][-1], range(len(k) - 1, -1, -1)))
+    firme, guarda, perto = np.flatnonzero(firme_cai > .6), A.__dict__.setdefault('sementes', {}), int(round(1.3 / (A.t[k[1]] - A.t[k[0]]))) if len(k) > 1 else 0
+    for tr in (np.split(firme, np.flatnonzero(np.diff(firme) > 1) + 1) if len(firme) else []):       # e de dentro de cada gesto na areia: lá se procura de novo o jeito mais folgado de chegar, e dele se segue para os dois lados
+        for n in (tr[len(tr) // 5], tr[-1 - len(tr) // 4]):
+            c = (lado, round(float(A.t[k[n]]), 2)); S_ = []
+            for th in guarda.get(c, [rg.uniform(lo, hi) * .85 for _ in range(26)]):
+                th, (l_, f_, _), custo = acha(th, th, n, .3, 40); S_.append((custo, th))
+            S_.sort(key=lambda x: x[0]); fica = []
+            for custo, th in S_:
+                if len(fica) < 2 and custo < S_[0][0] * 1.6 + 1 and all(np.degrees(np.linalg.norm(th - o)) > 12 for o in fica): fica.append(th)
+            guarda[c] = fica
+            for th in fica:
+                (V, r1), (V2, r2) = segue(th, range(n, min(len(k), n + perto))), segue(th, range(n, max(-1, n - perto), -1)); V[:n], r1[:n] = V2[:n], r2[:n]; idas.append((V, r1))
+    Vs, Rs = np.stack([x[0] for x in idas]), np.stack([x[1] for x in idas]); custo, veio = Rs[:, 0], np.zeros((len(k), len(idas)), int)
+    for n in range(1, len(k)):                                              # fica com o caminho de menos tranco e menos erro entre todos
+        c = custo[None] + (np.maximum(0., np.degrees(np.linalg.norm(Vs[:, None, n] - Vs[None, :, n - 1], axis=2)) - 8) / 4) ** 2
         veio[n] = c.argmin(1)
-        custo = c.min(1) + [idas[0][1][n], idas[1][1][n]]
+        custo = c.min(1) + Rs[:, n]
     b = int(custo.argmin())
     for n in range(len(k) - 1, -1, -1):
-        S[n], b = idas[b][0][n], veio[n, b]
+        S[n], b = Vs[b, n], veio[n, b]
     liso = gauss(S, .055 * DT / (A.t[k[1]] - A.t[k[0]]))
     for n in range(len(k)):
         S[n], (er[n], fura[n], quem[n]), _ = acha(liso[n], liso[n], n, 45., 14)
