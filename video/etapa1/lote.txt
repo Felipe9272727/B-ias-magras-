@@ -1,3 +1,2 @@
 # nome script argumentos
-da chao/filme.py caso=cobre lente=P4N luz=7040dfc72f485be9ec32b2317837aeb7e8094d93 pincas=0 cam=D2 tempos=20.0,24.0,25.0 nome=d res=960x540 amostras=16
-db chao/filme.py caso=cobre lente=P4N luz=7040dfc72f485be9ec32b2317837aeb7e8094d93 pincas=0 cam=D2 tempos=26.0,27.0,29.5 nome=d res=960x540 amostras=16
+rem chao/costura.sh o5 andar_cenaA_v25b.npz o5b "chao.TOPO=(.009,.4244)" andar_cenaA_v24f.npz
