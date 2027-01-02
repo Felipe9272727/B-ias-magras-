@@ -1,10 +1,7 @@
-m01 praia/demo.sh 1/10 a res=720x405 amostras=16
-m02 praia/demo.sh 2/10 a res=720x405 amostras=16
-m03 praia/demo.sh 3/10 a res=720x405 amostras=16
-m04 praia/demo.sh 4/10 a res=720x405 amostras=16
-m05 praia/demo.sh 5/10 a res=720x405 amostras=16
-m06 praia/demo.sh 6/10 a res=720x405 amostras=16
-m07 praia/demo.sh 7/10 a res=720x405 amostras=16
-m08 praia/demo.sh 8/10 a res=720x405 amostras=16
-m09 praia/demo.sh 9/10 a res=720x405 amostras=16
-m10 praia/demo.sh 10/10 a res=720x405 amostras=16
+a2 praia/demo.sh 1/1 100 res=960x540 amostras=24
+a3 praia/demo.sh 1/1 168 res=960x540 amostras=24
+b1 praia/demo.sh 1/2 204,228 res=960x540 amostras=24
+b2 praia/demo.sh 2/2 254,290 res=960x540 amostras=24
+c1 praia/demo.sh 1/2 1150,1345 onde=toca res=960x540 amostras=24
+c2 praia/demo.sh 2/2 1150,1345 onde=toca res=960x540 amostras=24
+e1 praia/demo.sh 1/1 1830 onde=toca res=1280x720 amostras=24
