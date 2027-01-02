@@ -22,7 +22,7 @@ PATAS = ['E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4']
 VOZ = {'1': (1.2, -1.5), '2': (-.6, .8), '3': (-1.0, 1.2), '4': (.8, -1.0)}   # par da pata: semitons, dB (a 2a e a 3a sao as grandes e empurram mais)
 ALVO_CAMA = -30.0      # LUFS
 TETO = -1.0            # dBTP
-GANHO_PATA = -4.0      # dB sobre o nivel da biblioteca, a 30 cm da camera
+GANHO_PATA = -1.5      # dB sobre o nivel da biblioteca, a 30 cm da camera
 REF = .30              # m: distancia em que o som toca no nivel da biblioteca
 PERSP = .65            # 1 = lei fisica (-6 dB cada vez que dobra); menos que 1 = o que o cinema costuma fazer
 ABRE = .55             # quanto o som acompanha a posicao na tela (0 = centro, 1 = caixa inteira)
