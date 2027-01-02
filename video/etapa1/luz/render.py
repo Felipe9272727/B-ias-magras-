@@ -274,7 +274,7 @@ def principal():
         troca.antes = n
         if hasattr(mod, 'atualiza'): mod.atualiza(cena, f / qps)
     troca.antes = None; t1 = time.time()
-    if op.get('perfil') == 'monta': import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, quadros[0]); p = pstats.Stats(c); p.sort_stats('cumulative').print_stats(45); p.sort_stats('tottime').print_stats(25)
+    if op.get('perfil') in ('monta', 'tudo'): import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, quadros[0]); p = pstats.Stats(c); p.sort_stats('cumulative').print_stats(45); p.sort_stats('tottime').print_stats(25)
     else: troca(quadros[0])
     diz('CENA PRONTA: plano montado em %.1f s' % (time.time() - t1))
     if op['conferir'] == '1' or op.get('vista') == '1': confere_ceu(cena, L['direcao']); confere_vista(cena, cams, usados, lambda n, f: cams_mod.camera(n, f / qps, corpo)['foco'], L['direcao']); troca(quadros[0])
@@ -286,7 +286,7 @@ def principal():
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
         t0 = time.time()                                                                                 # o tempo do quadro conta também a areia andando no processador
-        if op.get('perfil') == '1' and tempos: import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, f); pstats.Stats(c).sort_stats('cumulative').print_stats(28)
+        if op.get('perfil') in ('1', 'tudo') and tempos: import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, f); pstats.Stats(c).sort_stats('cumulative').print_stats(28)
         else: troca(f)
         t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t0; tempos.append(s);
         revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f + 1, do_plano(f), '%.2f s' % s, '(areia %.1f)' % (t1 - t0), 'memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), tons or '')
