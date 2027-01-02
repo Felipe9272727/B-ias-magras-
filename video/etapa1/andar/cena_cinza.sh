@@ -1,12 +1,9 @@
-# cena_cinza.sh <parte> <de quantas> [N do andar_cenaA_v<N>.npz; sem ele usa o cena_a.npz da pasta] [filme = só as câmeras do filme]: a cena A em cinza, um pedaço por máquina: as câmeras do filme em 1280 e as três vistas de trabalho. Saem dois vídeos e os quadros soltos
+# cena_cinza.sh <parte> <de quantas> <N do andar_cenaA_v<N>.npz no release> [filme = só as câmeras do filme]: a cena A em cinza, um pedaço por máquina: as câmeras do filme em 1280 e as três vistas de trabalho. Saem dois vídeos e os quadros soltos
 set -e
 A=video/etapa1/andar; I=$1; DE=$2; export PYTHONDONTWRITEBYTECODE=1 PH=${PH:-$HOME/ph}
 . $A/insumos.sh
 gh release download etapa1-insumos -p $boneco -D $PH
-if [ -n "$3" ]; then
-  for k in $(seq 90); do gh release download etapa1-insumos -p andar_cenaA_v$3.npz -O $PH/c.npz --clobber 2>/dev/null && break; sleep 10; done
-  test -s $PH/c.npz
-else cp $A/cena_a.npz $PH/c.npz; fi
+gh release download etapa1-insumos -p andar_cenaA_v${3:?falta o numero da versao}.npz -O $PH/c.npz      # o motor tem de estar pronto antes: aqui ninguem espera
 read T0 T1 <<< $(python3 -c "n=600; a=n*$I//$DE; b=n*($I+1)//$DE-1; print(a/30, b/30)")
 for v in filme ${4:+nada} lado frente cima; do
   [ $v = nada ] && break
