@@ -11,7 +11,7 @@ def print(*a, **k):   # o log da nuvem so guarda o fim: os numeros vao tambem pa
     builtins.print(*a, **k); open(SA + '/numeros_%s.txt' % '_'.join(x.replace('@', '') for x in argumentos()[3:5]), 'a').write(' '.join(map(str, a)) + '\n')
 
 
-arq, ej, mv, oque, *resto = argumentos(); vazio(); esq = krav.le_esqueleto(ej); pc = esq['pecas']; FX = json.load(open(AQUI + ('/faixa_andar_v2.json' if 'v2' in resto else '/faixa_andar.json')))['faixa']
+arq, ej, mv, oque, *resto = argumentos(); vazio(); esq = krav.le_esqueleto(ej); pc = esq['pecas']; FX = json.load(open(AQUI + '/faixa_andar%s.json' % next(('_' + x for x in resto if x in ('v2', 'v3')), '')))['faixa']
 d = dict(np.load(mv, allow_pickle=False)); d['pecas'] = [str(x) for x in d['pecas']]; d['qps'] = q_ = float(d['qps']); W = d['mundo'].astype(float); AP = d['apoio'].astype(float) > .5; ix = {n: i for i, n in enumerate(d['pecas'])}; SEG = ('coxa', 'mero', 'carpo', 'propodo', 'dactilo')
 
 
@@ -34,6 +34,7 @@ def jt_(E, g):
     return R
 
 
+SO = next((x[3:].split(',') for x in resto if x.startswith('so=')), SEG); resto = [x for x in resto if x not in ('v2', 'v3') and not x.startswith('so=')]
 NP = ['pata_%s_%s' % (p, s) for p in krav.PATAS for s in SEG]; G = {}; pior = 0
 for n in NP:
     g = np.array([np.mean(l) for l in FX[n]]); L = []
@@ -112,7 +113,7 @@ def lente(pos, alvo, mm, res, sensor=36.):
 
 
 if oque == 'fotos':   # fotos: D4@2.13 D4@coxa@1@-31 D2@pior E2@pior
-    sys.path.append(os.environ['LUZ_PY']); import contas, cameras_a; corpo_ = contas.caminho(d); print('PLANOS', cameras_a.PLANOS); corte = int(7.4 * q_)
+    sys.path.append(os.environ['LUZ_PY']); import contas, cameras_a; corpo_ = contas.caminho(d); print('PLANOS', cameras_a.PLANOS); corte = len(W)
     for ped in resto:
         x = ped.split('@'); p = x[0]; j = krav.PATAS.index(p); a = AP[:, j]; J = [('pata_%s_%s' % (p, s), k) for s in SEG for k in range(len(pc['pata_%s_%s' % (p, s)]['eixos']))]
         if x[1] == 'pior': n, k = max(J, key=lambda t: np.where(a[:corte], fora(*t)[:corte], -1).max()); f = int(np.where(a[:corte], fora(n, k)[:corte], -1).argmax())
@@ -130,7 +131,7 @@ if oque == 'varre':   # cada junta sozinha, do limite ao limite; as outras na me
     med = {n: np.median(G[n][AP[:, krav.PATAS.index(n.split('_')[1])]], 0) for n in NP}; base = dict(esq['poses']['descanso']); base.update({n: list(v) for n, v in med.items()}); C = np.eye(4); chao(False)
     for p in resto[0].split(','):
         Q0 = da_pose(base, C); print('VARRE', p, 'mediana', {n.split('_')[-1]: np.round(med[n]).tolist() for n in NP if p in n}, 'cruza', batidas(Q0, p))
-        for s in SEG:
+        for s in SO:
             n = 'pata_%s_%s' % (p, s)
             for k, eixo in enumerate(pc[n]['eixos']):
                 lo, hi = pc[n]['limites'][k]; passo = 10 if hi - lo > 60 else 5
