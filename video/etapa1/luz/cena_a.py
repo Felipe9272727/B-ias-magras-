@@ -32,7 +32,7 @@ def corpo_pronto(arq):
 
 def monta(cena, op):
     TEM.clear(); TEM.update(op=op, chao=None, novos=[]); arq = op.get('corpo', 'cinza'); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
-    import chao; chao.usa('A'); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
+    os.environ.setdefault('CHAO_REACAO', 'v2'); import chao; chao.usa('A'); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
@@ -117,7 +117,7 @@ def plano(cena, nome, quadros, percurso):
     import chao; pronta = bool(TEM.get('praia')) and hasattr(chao, 'usa_dobra')                       # CHÃO novo: ele mesmo segue a costa; o velho eu dobro depois
     if pronta: import costa; chao.usa_dobra(costa.dobra)
     import coisas
-    if not hasattr(coisas, 'inteiro'):                                                          # o CHÃO travado envelhece com bege TODO material que existe (bicho, praia e até os grãos): aqui só as conchas que ele acabou de trazer
+    if not hasattr(coisas, 'gasta') and not hasattr(coisas, 'inteiro'):                                                          # o CHÃO travado envelhece com bege TODO material que existe (bicho, praia e até os grãos): aqui só as conchas que ele acabou de trazer
         coisas.inteiro = coisas.escaneados
         def so_as_conchas():
             for m in bpy.data.materials: m['chao'] = 1
@@ -128,7 +128,7 @@ def plano(cena, nome, quadros, percurso):
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     memoria('chão do plano')
     cor_do_bicho('depois do areal')
-    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (float(op.get('grao8', 4)), 14., 30.))
+    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos') == 'inst' else (float(op.get('grao8', 4)), 14., 30.))
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     if TEM.get('praia') and op.get('enxuga', '1') == '1' and len(op['_planos']) == 1: import enxuga; enxuga.enxuga(cena, percurso, {v for v in vars(TEM['praia']).values() if isinstance(v, bpy.types.Mesh)} | {o.data for o in TEM['praia'].doplano}, cena.render.resolution_x, cena.render.resolution_y)

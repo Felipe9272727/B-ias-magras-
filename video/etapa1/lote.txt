@@ -1,5 +1,5 @@
 # nome script argumentos
-m3 luz/memoria.sh m3 185 -- nada grao8=7 enxuga=0
-m4 luz/memoria.sh m4 46 -- nada
-e2 luz/corpo_real.sh e2 1 cena=luz/cena_a.py mov=cenaA.npz quadros=185 res=1920x1080 amostras=24 guarda=1
-e1 luz/corpo_real.sh e1 1 cena=luz/cena_a.py mov=cenaA.npz quadros=46 res=1920x1080 amostras=24 guarda=1
+m5 luz/memoria.sh m5 185 -- graos=inst
+m6 luz/memoria.sh m6 319 -- nada
+m7 luz/memoria.sh m7 450 -- nada
+md1 luz/d1.sh md1 75 res=1920x1080 amostras=8 guarda=1

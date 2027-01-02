@@ -1,6 +1,7 @@
 # placa.py: o pedido único do bloco luz para a placa do Colab (T4). Quem roda é o integrador, DENTRO do Colab:
 #   curl -fsSL https://raw.githubusercontent.com/Felipe9272727/B-ias-magras-/etapa1-luz/video/etapa1/luz/placa.py | python3 - custo
-# tarefas:  custo     quanto custa um quadro de cada plano (1080 linhas, 64 amostras, persistente, desfoque), o que mais pesa, o plano (a) da praia e a conta da Cena A e da demo
+# tarefas:  custo     medida curta: tempo por quadro, memória da máquina e da placa de cada plano (1080 linhas, 64 amostras, persistente, desfoque), do mais leve ao mais pesado, e a conta da Cena A e da demo
+#           detalhe   o que mais pesa no quadro (P3) e o plano (a) da praia
 #           T1 T2 T3  os três testes curtos do tempo.json, 960x540, 30 por segundo, com desfoque: sai um .mp4 e uma folha de cada
 #           igual     4 quadros iguais aos do GitHub, para o confere.py
 #           fluidez   30 com desfoque x 60 nativo x 60 interpolado, 2 s, 1080 linhas
@@ -19,26 +20,40 @@ os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.
 if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
 
 
+LIMITE = float(os.environ.get('LIMITE', 11))
+def vigia(p, nome):
+    """olha a memória 5 vezes por segundo e encerra só este processo antes de a máquina (12,9 GB, sem troca) cair. Devolve o pico em GB"""
+    pico = 0.
+    while p.poll() is None:
+        try: g = int(re.search(r'VmRSS:\s+(\d+)', open(f'/proc/{p.pid}/status').read())[1]) / 2 ** 20
+        except (OSError, TypeError): g = 0.
+        pico = max(pico, g)
+        if g > LIMITE: p.kill(); p.wait(); diz(f'ERRO {nome}: passou de {LIMITE:.0f} GB na máquina e foi encerrado; a sessão continua'); break
+        time.sleep(.2)
+    return pico
+def guarda(): roda(f'cd {SA} && rm -f ../saida_luz.zip && zip -q -0 -r ../saida_luz.zip . -x "cena_a/*" "quadros/*"')
+
+
 def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO'):
-    d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); v = sp.Popen(f'exec nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > {d}/placa.txt', shell=True); p = roda(f'cd {R} && {BL} -b --python-exit-code 7 -P {L}/render.py -- gpu=1 nome={nome} saida={d} {base} {args} > {d}/log.txt 2>&1'); s = open(f'{d}/log.txt').read(); v.terminate(); usada = max([int(x) for x in open(f'{d}/placa.txt').read().split() if x.isdigit()] or [0]); pico = max([float(x) for x in re.findall(r'memória no pico ([\d.]+) GB', s)] or [0]); diz(f'MEMORIA {nome}: máquina {pico:.1f} GB, placa {usada / 1024:.1f} GB')
+    d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); v = sp.Popen(f'exec nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > {d}/placa.txt', shell=True); p = sp.Popen(f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- gpu=1 nome={nome} saida={d} {base} {args} > {d}/log.txt 2>&1', shell=True, executable='/bin/bash'); alto = vigia(p, nome); s = open(f'{d}/log.txt').read(); v.terminate(); v.wait(); usada = max([int(x) for x in open(f'{d}/placa.txt').read().split() if x.isdigit()] or [0]); diz(f'MEMORIA {nome}: máquina {alto:.1f} GB, placa {usada / 1024:.1f} GB')
     for l in s.splitlines():
         if re.search(mostra, l): diz(l[:260])
     if p.returncode: diz('ERRO', nome, p.returncode, s[-900:])
-    diz(nome, 'total', round(time.time() - t), 's'); return d
+    diz(nome, 'total', round(time.time() - t), 's'); guarda(); return d
 
 
 RELOGIO = json.load(open(f'{R}/video/etapa1/cena_a/tempo.json'))
+M = 'QUADRO |MEDIDA|VARIACAO|JUNTOS|CENA PRONTA|CHAO do plano|AVISO|Error'; G = 'res=1920x1080 amostras=64 formato=jpg refaz=1 '
 if 'custo' in tarefas:
-    M = 'QUADRO |MEDIDA|VARIACAO|JUNTOS|CENA PRONTA|CHAO do plano|AVISO|Error'; G = 'res=1920x1080 amostras=64 formato=jpg refaz=1 '
-    novo = ''                                                                                         # um plano por processo: dois planos juntos passam da memória da máquina
-    for p, q, v in (('P1', '45-47', ''), ('P2', '191-193', ''), ('P3', '317-319', 'variacoes=desfoque:0,parados:0,vivos:0,amostras:32,persistente:0 '), ('P4', '449-451', '')): novo += open(render('custo_' + p, f'quadros={q} {v}' + G, M) + '/log.txt').read()
-    render('custo_sem_alivio', 'quadros=317-319 alivia=0 ' + G, M)
-    for n in ('custo_P1', 'custo_P2', 'custo_P3', 'custo_P4', 'custo_sem_alivio'): diz(n, 'por etapa'); print(roda(f'python3 {L}/etapas.py {SA}/{n}/log.txt', capture_output=True).stdout, flush=True)
+    novo = ''                                                                                         # um plano por processo, do mais leve ao mais pesado: se o último cair, os outros já estão no zip
+    for n, q in (('P3', '317-319'), ('P4', '449-451'), ('P1', '45-47'), ('P2_instancias', '191-192 graos=inst'), ('P2_malha', '191-192 graos=malha')): novo += re.sub(r'(QUADRO \d+) P2 ', r'\1 %s ' % n, open(render('custo_' + n, f'quadros={q} {G}', M) + '/log.txt').read())
     seg = {}
-    for p, x in re.findall(r'QUADRO \d+ (P\d) ([\d.]+) s', novo): seg.setdefault(p, []).append(float(x))
-    conta = {p: sum(v[1:]) / len(v[1:]) for p, v in seg.items() if len(v) > 1}; falta = [p for p in RELOGIO['planos'] if p not in conta]
+    for p, x in re.findall(r'QUADRO \d+ (P\w+) ([\d.]+) s', novo): seg.setdefault(p, []).append(float(x))
+    conta = {p: sum(v[1:]) / len(v[1:]) for p, v in seg.items() if len(v) > 1}; dois = {k: conta.pop(k) for k in ('P2_instancias', 'P2_malha') if k in conta}; diz('P2, as duas formas:', dois); dois and conta.update(P2=min(dois.values())); falta = [p for p in RELOGIO['planos'] if p not in conta]
     if falta: diz('SEM CONTA: faltou medir', falta)
     else: tot = sum((b - a) * 30 * conta[p] for p, (a, b) in RELOGIO['planos'].items()); diz('CONTA, s por quadro:', {p: [round(x, 1) for x in v] for p, v in seg.items()}, '(o primeiro de cada plano monta tudo). Cena A, 600 quadros: %.2f h de placa; demo, 1350 quadros pela mesma média: %.2f h' % (tot / 3600, tot * 2.25 / 3600))
+if 'detalhe' in tarefas:
+    for n, a in (('P3', 'quadros=317-319 variacoes=desfoque:0,parados:0,vivos:0,amostras:32,persistente:0 '), ('P3_sem_alivio', 'quadros=317-319 alivia=0 ')): render('detalhe_' + n, a + G, M); diz(n, 'por etapa'); print(roda(f'python3 {L}/etapas.py {SA}/detalhe_{n}/log.txt', capture_output=True).stdout, flush=True)
     t = time.time(); d = f'{SA}/praia_a'; os.makedirs(d, exist_ok=True)                                # o plano (a) da demo, com as versões travadas do bloco PRAIA, em pasta separada
     p = roda(f'cd {R} && git fetch -q --depth 1 origin etapa1-praia && mkdir -p /content/praia && git archive FETCH_HEAD video/etapa1/praia | tar x -C /content/praia && PH=/content/ph_praia SAIDA={d} bash /content/praia/video/etapa1/praia/demo.sh 1/1 90-92 res=1920x1080 amostras=64 > {d}/log.txt 2>&1'); s = open(f'{d}/log.txt').read(); [diz('PRAIA', l[:200]) for l in s.splitlines() if re.search('QUADRO |MEDIDA|Error|ERRO', l)]; p.returncode and diz('ERRO praia', s[-700:]); diz('praia total', round(time.time() - t), 's')
 for k, v in RELOGIO['testes_antes_do_render_final'].items():
@@ -47,4 +62,4 @@ for k, v in RELOGIO['testes_antes_do_render_final'].items():
 if 'igual' in tarefas: render('igual_placa', 'quadros=46,192,319,450 res=960x540 amostras=24 formato=jpg conferir=1 refaz=1')
 if 'fluidez' in tarefas: roda(f'cd {R} && bash {L}/fluidez.sh {os.environ.get("INICIO", "2")} 2 {base} res=1920x1080 amostras=64 2>&1 | tail -40')
 if 'cena' in tarefas: render('cena_a', os.environ.get('QUADROS', 'quadros=1-600') + ' res=1920x1080 amostras=64 formato=png', 'MEDIDA|AVISO|Error|CAMERA|QUADRO .*0 ')
-roda(f'cd {SA} && rm -f ../saida_luz.zip && zip -q -0 -r ../saida_luz.zip . -x "cena_a/*" "quadros/*"'); diz('ACABOU: /content/saida_luz.zip', roda('ls -la /content/saida_luz.zip | cut -d" " -f5-', capture_output=True).stdout.strip())
+guarda(); diz('ACABOU: /content/saida_luz.zip', roda('ls -la /content/saida_luz.zip | cut -d" " -f5-', capture_output=True).stdout.strip())
