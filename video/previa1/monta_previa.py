@@ -76,7 +76,7 @@ for n, x in enumerate(CORTES):
         elif usos[ch] > 1:
             if os.path.exists(f'{CLI}/{ch}_b.mp4'): arq = ch + '_b'
             else: cam = {'de': rec, 'ate': rec} if rec else None; ini = 3.5 if ch == 'k0_de_cima' else 0                                       # segunda vez: outro enquadramento (rec do roteiro), parado
-        p['fonte'] = {'tipo': 'video', 'arq': arq + '.mp4', **({'ini': ini} if ini else {})}
+        p['fonte'] = {'tipo': 'video', 'arq': arq + '.mp4', **({'cor': 'cor_final_06.cube'} if arq.startswith(('3D_', 'k3_', 'k0_')) else {}), **({'ini': ini} if ini else {})}
         if cam: p['camera'] = cam
         if not os.path.exists(f'{CLI}/{arq}.mp4') and arq not in falta: falta.append(arq)
     if cama(x): p['sons'] = [{'arq': cama(x)[0], 'vol_db': cama(x)[1]}]

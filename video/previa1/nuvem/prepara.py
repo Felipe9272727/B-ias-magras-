@@ -95,6 +95,23 @@ for p in L['planos']:
             os.makedirs(f'{S}/videos', exist_ok=True); t = f"drawtext=text='{os.path.splitext(p['fonte']['arq'])[0]}   %{{n}}':fontcolor=0x999999:fontsize=40:x=(w-tw)/2:y=(h-th)/2"
             r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=black:s=1280x720:r=30:d=18', '-vf', t, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', v], capture_output=True, text=True)
             if r.returncode: sys.exit('não fiz o quadro preto: ' + r.stderr[:400])
+# clipes: lê com a matriz de cor em que foram gravados (sem etiqueta = bt601, o padrão do ffmpeg), aplica a tabela de cor do filme e grava em bt709 com etiqueta
+import gzip
+feitos = {}
+for p in L['planos']:
+    f = p['fonte']
+    if f['tipo'] != 'video' or f['arq'] in semv or f['arq'] in feitos: continue
+    v = f"{S}/videos/{f['arq']}"; tem = json.loads(roda(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=color_space,color_range,nb_read_packets', '-of', 'json', v]).stdout)['streams'][0]
+    mat = 'bt709' if tem.get('color_space') == 'bt709' else 'bt601'; faixa = 'pc' if tem.get('color_range') == 'pc' else 'tv'; cor = f.get('cor'); lut = ''
+    if cor:
+        if not os.path.exists(f'{B}/{cor}'): open(f'{B}/{cor}', 'wb').write(gzip.open(f'dados/{cor}.gz').read())
+        lut = f'lut3d=file={B}/{cor}:interp=tetrahedral,'
+    r = roda(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', v, '-an', '-vf', f'scale=in_color_matrix={mat}:in_range={faixa}:flags=lanczos+accurate_rnd+full_chroma_int,format=gbrp16le,{lut}scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-crf', '8', '-g', '15', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', v + '.n.mp4'])
+    if r.returncode: sys.exit(f"não tratei o clipe {f['arq']}: {r.stderr[:400]}")
+    n = json.loads(roda(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'json', v + '.n.mp4']).stdout)['streams'][0]['nb_read_packets']
+    if n != tem['nb_read_packets']: sys.exit(f"o clipe {f['arq']} mudou de {tem['nb_read_packets']} para {n} quadros no tratamento")
+    os.replace(v + '.n.mp4', v); feitos[f['arq']] = (mat, cor, n)
+diz('clipes tratados (matriz, cor, quadros):', feitos)
 if L.get('trilha') and not pega(L['trilha']['arq'], 'sons'): avisos.append('a trilha do SOM ainda não chegou: usei os sons de reserva'); L['trilha'] = None
 
 # mapa em relevo
