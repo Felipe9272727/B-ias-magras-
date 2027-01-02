@@ -11,12 +11,12 @@ F
 cat > olha.py <<'F'
 import glob, os
 print(open('/content/placa.log').read()[-6000:])
-for f in sorted(glob.glob('/content/partes/[!_]*.mp4')) + sorted(glob.glob('/content/luz_medida*.zip') + glob.glob('/content/luz_pacote.zip')): print('PRONTO', f, os.path.getsize(f))
+for f in sorted(glob.glob('/content/partes/[!_]*.mp4')) + sorted(glob.glob('/content/partes/[!_]*_png.zip') + glob.glob('/content/luz_medida*.zip') + glob.glob('/content/luz_pacote.zip')): print('PRONTO', f, os.path.getsize(f))
 F
 para() { for k in 1 2 3; do timeout 60 $K stop -s "$N" && break; sleep 5; done; timeout 60 $K usage | tail -3; }
 trap para EXIT; trap 'exit 130' INT TERM
-baixa() { $PREFIX/bin/grep '^PRONTO ' log.txt | while read -r _ f t; do case "$f" in *.mp4) s=partes/${f##*/};; *) s=zips/${f##*/};; esac; [ "$(stat -c %s "$s" 2>/dev/null)" = "$t" ] || { timeout 200 $K download -s "$N" "$f" "$s.tmp" < /dev/null > /dev/null 2>&1; [ "$(stat -c %s "$s.tmp" 2>/dev/null)" = "$t" ] && mv "$s.tmp" "$s" && echo "BAIXOU $s"; }; done; }
+baixa() { $PREFIX/bin/grep '^PRONTO ' log.txt | while read -r _ f t; do case "$f" in */partes/*) s=partes/${f##*/};; *) s=zips/${f##*/};; esac; [ "$(stat -c %s "$s" 2>/dev/null)" = "$t" ] || { timeout 200 $K download -s "$N" "$f" "$s.tmp" < /dev/null > /dev/null 2>&1; [ "$(stat -c %s "$s.tmp" 2>/dev/null)" = "$t" ] && mv "$s.tmp" "$s" && echo "BAIXOU $s"; }; done; }
 M=; [ "$PLACA" = T4 ] && M=--high-mem; for k in $(seq "${TENTA:-1}"); do timeout 300 $K new -s "$N" --gpu "$PLACA" $M && break; timeout 60 $K stop -s "$N" > /dev/null 2>&1; [ "$k" = "${TENTA:-1}" ] && { echo "SEM PLACA $PLACA"; exit 1; }; sleep 60; done; I=$(date +%s)
 timeout 120 $K exec -s "$N" --timeout 90 -f liga.py || exit 1
 while [ $(( $(date +%s) - I )) -lt $(( MAX * 60 )) ]; do sleep 45; timeout 60 $K exec -s "$N" --timeout 45 -f olha.py > log.tmp 2>&1 && cp log.tmp log.txt; baixa; $PREFIX/bin/grep -q '^SAIU' log.txt 2>/dev/null && break; done
-timeout 60 $K exec -s "$N" --timeout 45 -f olha.py > log.tmp 2>&1 && cp log.tmp log.txt; baixa; echo "durou $(( ($(date +%s) - I) / 60 )) min"
+timeout 60 $K exec -s "$N" --timeout 45 -f olha.py > log.tmp 2>&1 && cp log.tmp log.txt; baixa; timeout 90 $K download -s "$N" /content/placa.log placa_inteiro.log < /dev/null > /dev/null 2>&1; echo "durou $(( ($(date +%s) - I) / 60 )) min"

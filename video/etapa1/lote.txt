@@ -1,6 +1,12 @@
-# nome script argumentos       os mesmos quadros que o pacote guarda da placa, rendidos aqui no processador: a prova de duas máquinas
-g61 luz/ensaio.sh g61 LIMITE=15.5 GUARDA_PNG=1 SO="P1:61" -- demo
-g181 luz/ensaio.sh g181 LIMITE=15.5 GUARDA_PNG=1 SO="P2:181" -- demo
-g851 luz/ensaio.sh g851 LIMITE=15.5 GUARDA_PNG=1 SO="D2:851" -- demo
-g89 luz/ensaio.sh g89 LIMITE=15.5 GUARDA_PNG=1 SO="a:89" -- demo
-g269 luz/ensaio.sh g269 LIMITE=15.5 GUARDA_PNG=1 SO="b:269" -- demo
+# lote 1 do Taru: quadros soltos no tamanho do filme (s_) e os planos da praia e do close em movimento, pequenos (m_)
+s_a luz/ensaio.sh s_a LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="a:40,89,150,190" -- demo
+s_b luz/ensaio.sh s_b LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:190,240,269,310" -- demo
+s_D1 luz/ensaio.sh s_D1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:1,60,110,162" -- demo
+s_P1 luz/ensaio.sh s_P1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P1:15,75,130" -- demo
+m_a_1 luz/ensaio.sh m_a_1 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="a:1-64" -- demo
+m_a_65 luz/ensaio.sh m_a_65 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="a:65-128" -- demo
+m_a_129 luz/ensaio.sh m_a_129 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="a:129-192" -- demo
+m_b_181 luz/ensaio.sh m_b_181 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="b:181-246" -- demo
+m_b_247 luz/ensaio.sh m_b_247 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="b:247-312" -- demo
+m_D1_1 luz/ensaio.sh m_D1_1 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="D1:1-81" -- demo
+m_D1_82 luz/ensaio.sh m_D1_82 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="D1:82-162" -- demo

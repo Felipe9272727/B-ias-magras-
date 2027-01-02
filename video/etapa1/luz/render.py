@@ -164,7 +164,7 @@ def ajusta(cena):
     i = r.image_settings; i.color_mode = 'RGB'
     if op['formato'] == 'jpg': i.file_format = 'JPEG'; i.quality = 93
     elif op['formato'] == 'exr': i.file_format = 'OPEN_EXR'; i.color_depth = '16'; i.exr_codec = 'DWAA'
-    else: i.file_format = 'PNG'; i.color_depth = '8'; i.compression = 30
+    else: i.file_format = 'PNG'; i.color_depth = '8'; i.compression = int(op.get('aperta_png', 30))                     # aperta_png=0: os mesmos pontos, arquivo maior, gravação mais rápida
     return placa
 
 
@@ -257,8 +257,12 @@ def tom_do_plano(cams_mod, n, t):
 
 
 def principal():
+    if op.get('pronto'): import pronto; P = modulo(op['cameras']).PLANOS; q = lista(op['quadros'], P, float(op['qps'])); op['pronto'] = pronto.acha(op, op['plano'] or next((n for n, a, b in P if q and a <= (q[0] + 1e-6) / float(op['qps']) < b), ''), q)
+    if op.get('pronto'): bpy.ops.wm.read_factory_settings(use_empty=True); cena = pronto.abre(op['pronto']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True); diz('PLACA ' + placa if placa else 'processador'); pronto.desenha(cena, op, lista(op['quadros'], modulo(op['cameras']).PLANOS, float(op['qps'])), diz); return
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; qps = float(op['qps']); cams_mod = modulo(op['cameras']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True)
-    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); op['_planos'] = sorted({next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), '') for f in lista(op['quadros'], cams_mod.PLANOS, qps)}); op['_sem_costa'] = list(getattr(cams_mod, 'SEM_COSTA', ())); op['_graos'] = dict(getattr(cams_mod, 'GRAOS', {})); pedido = mod.monta(cena, op) or {}
+    if op.get('congela'): import pronto; op['_blocos'] = blocos(); regras_antes = pronto.regras(cena)
+    if op.get('espia') == '1' and not op.get('pronto'): import pronto; pronto.Espia('RENDER')
+    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); op['_planos'] = sorted({op['plano'] or next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), '') for f in lista(op['quadros'], cams_mod.PLANOS, qps)}); op['_sem_costa'] = list(getattr(cams_mod, 'SEM_COSTA', ())); op['_graos'] = dict(getattr(cams_mod, 'GRAOS', {})); pedido = mod.monta(cena, op) or {}
     if mov and pedido.get('mexe'): mov = pedido['mexe'](mov); op['_pecas'] = mov['pecas']                     # a cena pode juntar peças ao movimento (o rosto, que anda preso ao corpo)
     pl = dict(getattr(cams_mod, 'LUZ', {})); pl.update({k: float(op[k]) for k in ('azimute', 'pontos', 'compensa', 'rebate') if op.get(k)}); pl.update({k: op[k] for k in ('hdri',) if op.get(k)}); pl.update(pedido.get('luz', {})); reb = pl.pop('rebate', 0); L = luz.ceu(cena, **pl); diz('LUZ', {k: v for k, v in L.items() if k != 'horizonte'})
     bicho = [o for o in bpy.data.objects if any(a.name in op['_pecas'] and a.name != 'provisao' for a in [o] + pais(o))]; L['rebate'] = luz.rebate(cena, L, bicho, reb); diz('REBATE só na casca:', L['rebate'])
@@ -277,9 +281,10 @@ def principal():
         troca.antes = n
         if hasattr(mod, 'atualiza'): mod.atualiza(cena, f / qps)
     troca.antes = None; t1 = time.time()
-    if op.get('perfil') == 'monta': import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, quadros[0]); p = pstats.Stats(c); p.sort_stats('cumulative').print_stats(45); p.sort_stats('tottime').print_stats(25)
+    if op.get('perfil') in ('monta', 'tudo'): import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, quadros[0]); p = pstats.Stats(c); p.sort_stats('cumulative').print_stats(45); p.sort_stats('tottime').print_stats(25)
     else: troca(quadros[0])
     diz('CENA PRONTA: plano montado em %.1f s' % (time.time() - t1))
+    if op.get('congela'): pronto.congela(cena, op, quadros, troca, do_plano(quadros[0]), regras_antes, qps, getattr(mod, 'TEM', {})); return
     if op['conferir'] == '1' or op.get('vista') == '1': confere_ceu(cena, L['direcao']); confere_vista(cena, cams, usados, lambda n, f: cams_mod.camera(n, f / qps, corpo)['foco'], L['direcao']); troca(quadros[0])
     if op.get('contas') == '1' and mov: conta_apoio(cena, mov, quadros, qps, cams, do_plano)
     if op.get('so_contas') == '1': return
@@ -291,7 +296,7 @@ def principal():
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
         t0 = time.time()                                                                                 # o tempo do quadro conta também a areia andando no processador
-        if op.get('perfil') == '1' and tempos: import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, f); pstats.Stats(c).sort_stats('cumulative').print_stats(28)
+        if op.get('perfil') in ('1', 'tudo') and tempos: import cProfile, pstats; c = cProfile.Profile(); c.runcall(troca, f); pstats.Stats(c).sort_stats('cumulative').print_stats(28)
         else: troca(f)
         t1 = time.time(); cena.render.filepath = arq
         try: bpy.ops.render.render(write_still=True)

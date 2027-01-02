@@ -190,7 +190,7 @@ def plano(cena, nome, quadros, percurso):
     for n, (dx, dy) in RAMO_MUDA.items():
         o = bpy.data.objects.get(n)
         if o: v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3)[::97]; dz = np.median(chao.altura(v[:, 0] + dx, v[:, 1] + dy) - chao.altura(v[:, 0], v[:, 1])); o.location = (dx, dy, float(dz)); print('RAMO', n, 'andou', (dx, dy, round(float(dz), 4)), flush=True)
-    memoria('chão do plano')
+    memoria('chão do plano'); TEM.update(percurso=percurso, minimo=leve(nome, 'grao4', 0.))
     cor_do_bicho('depois do areal')
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos', op.get('_graos', {}).get(nome)) == 'inst' else (float(op.get('grao8', 4)), 14., 30.), minimo=leve(nome, 'grao4', 0.))
     memoria('areia junta')
