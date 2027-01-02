@@ -24,10 +24,20 @@ def corpo_cinza(cena):
     return obj
 
 
-def corpo_pronto(arq):
-    import krav
-    if not os.path.exists(arq): import subprocess; nome, arq = os.path.basename(arq), f'{PH}/{os.path.basename(arq)}'; os.path.exists(arq) or subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', arq, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True)
-    return krav.carrega(arq, 'perto')
+def traz_insumo(arq):
+    if os.path.exists(arq): return arq
+    import subprocess; nome = os.path.basename(arq); arq = f'{PH}/{nome}'
+    if not os.path.exists(arq): subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', arq, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True)
+    return arq
+
+
+def corpo_pronto(arq): import krav; return krav.carrega(traz_insumo(arq), 'perto')
+
+
+def corpo_taru(arq):
+    """o bicho com pele e rosto: aberto pronto, ou vestido na hora (corpo=monta)"""
+    import taru
+    return taru.veste() if arq == 'monta' else taru.abre(traz_insumo(arq))
 
 
 def cova_travada(chao):
@@ -41,7 +51,7 @@ def cova_travada(chao):
 
 
 def monta(cena, op):
-    TEM.clear(); TEM.update(op=op, chao=None, novos=[]); arq = op.get('corpo', 'cinza'); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
+    arq = op.get('corpo', 'cinza'); TEM.clear(); TEM.update(op=op, chao=None, novos=[], taru=arq == 'monta' or os.path.basename(arq).startswith('taru_')); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_taru(arq) if TEM['taru'] else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
     os.environ.setdefault('CHAO_REACAO', 'v2'); import chao; chao.usa('A'); cova_travada(chao); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
@@ -52,7 +62,9 @@ def monta(cena, op):
     if fundo == 'praia' and op.get('_planos') and set(op['_planos']) <= set(op.get('_sem_costa', ())): fundo = '0'; print('PRAIA fora: estes planos não enxergam além de 1 m', op['_planos'], flush=True)
     TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
     if fundo: cena_prova.longe_e_mar(anel=True)
-    return dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
+    r = dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
+    if TEM['taru']: import taru; r['mexe'] = taru.mexe
+    return r
 
 
 def memoria(onde): print('MEMORIA %s: %.1f GB' % (onde, int(open('/proc/self/statm').read().split()[1]) * 4096 / 2 ** 30), flush=True)
@@ -116,6 +128,7 @@ def dobra():
 
 PEDRA_MUDA = dict(rocha_1=(-.125, .84))       # a pedra furada grande ficava colada atrás do casco em P1 e P2. Aqui ela fica sempre a 85 px ou mais do bicho, e não aparece em P3 nem P4. Muda só a pedra, nos quatro planos: o relevo da areia fica como está, senão o chão sob as patas mudaria até 1,8 mm e o movimento teria de ser refeito
 
+ESCONDE = dict(P2=('planta_rasteira',))        # cortada e fora de foco na borda de baixo de P2; em P4 ela está inteira e em foco, e fica
 RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
 
 
@@ -139,6 +152,9 @@ def plano(cena, nome, quadros, percurso):
     longe = lambda o: min(float(np.linalg.norm(np.array(o.matrix_world.translation) - np.array(c['pos']))) for c in percurso); bpy.context.view_layer.update()      # caco branco do tamanho de um dedo na frente da lente rouba a cena igual à concha: sai só deste plano
     meio = [(c['pos'][0] + (c['alvo'][0] - c['pos'][0]) * k, c['pos'][1] + (c['alvo'][1] - c['pos'][1]) * k) for c in percurso for k in [c['pos'][2] / max(c['pos'][2] - c['alvo'][2], 1e-3)]]; no_meio = lambda o: min(np.hypot(o.matrix_world.translation.x - x, o.matrix_world.translation.y - y) for x, y in meio) < .30      # onde o centro do quadro toca a areia
     gordos = [o for o in cena.objects if o.name.startswith(('caco', 'craca')) and not o.hide_render and (no_meio(o) or max(o.dimensions) * 1920 * percurso[0]['mm'] / 24.89 / max(longe(o), .01) > 40)]; [setattr(o, 'hide_render', True) for o in gordos]; print('CACOS escondidos perto da lente', len(gordos), flush=True)
+    for n in ESCONDE.get(nome, ()):
+        o = bpy.data.objects.get(n); print('ESCONDE em', nome, n, bool(o), flush=True)
+        if o: o.hide_render = True
     for n, (x, y) in PEDRA_MUDA.items():
         o = bpy.data.objects.get(n)
         if o: z = chao.altura(np.array([o.location.x, x]), np.array([o.location.y, y])); o.location = (x, y, o.location.z + float(z[1] - z[0])); print('PEDRA', n, 'mudou para', (x, y), flush=True)
@@ -155,5 +171,6 @@ def plano(cena, nome, quadros, percurso):
 
 
 def atualiza(cena, t):
+    if TEM.get('taru'): import taru; taru.lente(cena)
     if TEM.get('praia') and TEM['praia'].me_lam: TEM['praia'].atualiza(t)
     if TEM.get('chao'): TEM['chao'].atualiza(cena, min(t, FIM))
