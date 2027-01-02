@@ -7,7 +7,7 @@
 #           igual     4 quadros iguais aos do GitHub, para o confere.py
 #           fluidez   30 com desfoque x 60 nativo x 60 interpolado, 2 s, 1080 linhas
 #           medida    bicho vestido em P1 e P2 (CORPO= e CORPO2= os dois modos de pele), D2, e os planos a (64 contra 32 amostras) e b: memória e segundos por quadro. Use TETO=80
-#           pacote    a medida curta (até 25 min, com TETO=25): P1 P2 D2 b a, cada um sozinho e depois juntos: segundos por quadro, quadros por minuto, ocupação e memória da placa. CABEM= processos por vez (padrão: pela memória da placa)
+#           pacote    a medida curta (até 25 min, com TETO=25): P1 P2 D2 b a, cada um sozinho e depois juntos: segundos por quadro, quadros por minuto, ocupação e memória da placa (pacote.py)
 #           juntos    o mesmo plano (SO=P1) com 1, 2 e 3 processos na mesma placa: quadros por minuto
 #           demo      a demo em 1080 linhas, um processo por plano: SO="P1 P2 P3 P4" (padrão), "D2 b", "a", ou com quadros "P2:170-222". A cada 30 quadros sai um vídeo em /content/partes: baixe durante a sessão. Caiu? falta.py diz o SO que falta
 # variáveis: CORPO= MOV= ESQ= trocam as peças travadas; CASA= outra pasta no lugar de /content; GPU=0 é o ensaio sem placa (quadro pequeno)      MOTOR=optix|cuda obriga um (sem ele: OptiX, e CUDA se não houver)      JUNTOS=2 processos por plano na demo      LIMITE= GB (padrão: 80% da máquina)      resultado: /content/luz_<plano>.zip e /content/saida_luz.zip
@@ -143,62 +143,7 @@ if 'demo' in tarefas:                                                           
             if not quer: diz(n, 'está pronto'); break
             fim = threading.Event(); h = threading.Thread(target=pacotes, args=(n, d, fim)); h.start(); parte(n, [tuple(f) for f in faixas], os.environ.get('TAMANHO', 'res=1920x1080 amostras=' + os.environ.get('AMOSTRAS', '64')) + ' formato=png', 'demo_' + n, juntos=min(max(J - vez, 1), len(quer))); fim.set(); h.join()
             if TETO and time.time() - T0 > TETO: break
-if 'pacote' in tarefas:
-    # a medida curta: os planos montam ao mesmo tempo, um processo cada, e ficam esperando. Depois rende um por vez (dois quadros, vale o segundo) e, por fim, os primeiros k juntos por uma janela de tempo.
-    # planos diferentes ao mesmo tempo custam à placa o mesmo que o mesmo plano repetido, e poupam montagem. Placa pequena: divide em grupos que caibam nela
-    vram = float((roda('nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits', capture_output=True).stdout.split() or ['24000'])[0]) / 1024 if GPU == '1' else 99.; cabe = int(os.environ.get('CABEM', max(1, int(vram * .92 / 4.4)))); planos = os.environ.get('SO', 'P1 P2 D2 b a').split(); grupos = [planos[i:i + cabe] for i in range(0, len(planos), cabe)]; RES = os.environ.get('TAMANHO', 'res=1920x1080 amostras=64'); JANELA = float(os.environ.get('JANELA', 130)); LIM = float(os.environ.get('LIMITE', .9 * RAM)); COMECO = dict(P1=60, P2=180, P3=270, P4=449, D2=850, a=88, b=268); tab = {}; G = f'{SA}/pacote'; os.makedirs(G, exist_ok=True)
-    diz(f'PACOTE: placa com {vram:.0f} GB, até {cabe} processos por vez; grupos', grupos); uso = open(f'{G}/placa.txt', 'w'); olho = sp.Popen("nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader,nounits -l 1 | while read -r l; do echo \"$(date +%s) $l\"; done", shell=True, stdout=uso) if GPU == '1' else None
-    def placa_entre(a, b):
-        L = [l.replace(',', ' ').split() for l in open(f'{G}/placa.txt')]; L = [(float(x[1]), float(x[2])) for x in L if len(x) == 3 and a <= float(x[0]) <= b]; return (sum(x[0] for x in L) / len(L), max(x[1] for x in L) / 1024) if L else (0., 0.)
-    for g in grupos:
-        t1 = time.time(); P = {}; feitos = {n: 0 for n in g}
-        for n in g:
-            S = f'{G}/{n}'; [os.remove(f) for f in __import__('glob').glob(S + '_*')]; d = f'{G}/q_{n}'; os.makedirs(d, exist_ok=True); q = f'{COMECO[n]}-{COMECO[n] + 29}'; x = f'gpu={os.environ.get("MOTOR", GPU) if GPU == "1" else GPU} nome={n} saida={d} sinal={S} refaz=1 formato=png {RES} > {G}/{n}.log 2>&1'
-            P[n] = sp.Popen(f'{praia(q)} {x}' if n in 'ab' else f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- {base} plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + x, shell=True, executable='/bin/bash')
-            if n in 'ab' and len([m for m in g if m in 'ab']) > 1:                                    # a e b baixam as mesmas peças: um de cada vez
-                while P[n].poll() is None and not re.search('praia pronta|CENA PRONTA', open(f'{G}/{n}.log', errors='ignore').read()): time.sleep(1)
-        quem = {}
-        def tem(n, x): return os.path.exists(f'{G}/{n}_{x}')
-        def vivo(n): return P[n].poll() is None
-        def cuida():
-            """memória e tempo: encerra o último da fila antes de a máquina cair"""
-            for n in g:
-                if vivo(n) and not quem.get(n): quem[n] = familia(P[n].pid)
-            soma = sum(memoria(quem[n]) for n in g if vivo(n) and quem.get(n)); tarde = TETO and time.time() - T0 > TETO
-            for n in (g if tarde else [m for m in g if vivo(m)][-1:] if soma > LIM else []):
-                if vivo(n): quem.get(n) and sp.run(['kill', '-9', str(quem[n])]); P[n].kill(); P[n].wait(); diz(f'ERRO {n}:', 'acabou o tempo' if tarde else f'a soma passou de {LIM:.0f} GB', '; encerrado')
-            return soma
-        def faz(n):
-            k = feitos[n]; feitos[n] += 1; open(f'{G}/{n}_vai{k}', 'w').close(); return k
-        def tempo(n, k): return os.path.getmtime(f'{G}/{n}_fim{k}') - os.path.getmtime(f'{G}/{n}_vai{k}')
-        while any(vivo(n) and not tem(n, 'pronto') for n in g): cuida(); time.sleep(.5)
-        diz('montados juntos em %.0f s:' % (time.time() - t1), {n: (re.findall(r'plano montado em ([\d.]+) s', open(f'{G}/{n}.log', errors='ignore').read()) or ['caiu'])[0] for n in g}, '| memória somada %.1f GB' % cuida())
-        for n in g:
-            for _ in range(2):
-                if not vivo(n): break
-                k = faz(n); a = time.time()
-                while vivo(n) and not tem(n, f'fim{k}'): cuida(); time.sleep(.1)
-                if tem(n, f'fim{k}'): tab.setdefault(n, {})[1] = tempo(n, k); u, v = placa_entre(a, time.time()); diz(f'SOZINHO {n}: {tempo(n, k):.1f} s no quadro; placa ocupada {u:.0f}% do tempo, {v:.1f} GB no total dos processos; este usa {memoria(quem.get(n, 0)):.1f} GB da máquina')
-        for j in sorted({int(x) for x in os.environ.get('QUANTOS', f'{min(3, len(g))} {len(g)}').split() if 1 < int(x) <= len(g)}):
-            h = [n for n in g if vivo(n)][:j]; a = time.time(); abertos = {n: faz(n) for n in h}; D = {n: [] for n in h}
-            if len(h) < j: diz('só', len(h), 'de', j, 'continuam de pé')
-            while any(vivo(n) and k is not None for n, k in abertos.items()):
-                soma = cuida()
-                for n, k in abertos.items():
-                    if k is not None and tem(n, f'fim{k}'): D[n].append((os.path.getmtime(f'{G}/{n}_fim{k}'), tempo(n, k))); abertos[n] = faz(n) if time.time() - a < JANELA and feitos[n] < 29 else None
-                time.sleep(.1)
-            b = min((max(x[0] for x in D[n]) for n in h if D[n]), default=time.time()); cheio = {n: [x[1] for x in D[n] if x[0] <= b + .5] or [x[1] for x in D[n][:1]] for n in h}; u, v = placa_entre(a, b); tot = sum(60 / (sum(c) / len(c)) for c in cheio.values() if c)
-            for n, c in cheio.items():
-                if c: tab.setdefault(n, {})[len(h)] = sum(c) / len(c)
-            diz(f'JUNTOS {len(h)} ({" ".join(h)}): {tot:.2f} quadros por minuto na placa; placa ocupada {u:.0f}%, {v:.1f} GB; máquina {soma:.1f} GB; segundos por quadro', {n: [round(x, 1) for x in c] for n, c in cheio.items()})
-        for n in g:
-            if vivo(n): quem.get(n) and sp.run(['kill', '-9', str(quem[n])]); P[n].kill(); P[n].wait()
-        for n in g:
-            for x in os.listdir(f'{G}/q_{n}'): x != f'q{COMECO[n] + 1:05d}.png' and os.remove(f'{G}/q_{n}/{x}')          # fica um quadro de cada plano, para comparar com o do GitHub
-            s = open(f'{G}/{n}.log', errors='ignore').read(); m = re.search(r'PRONTO para.*', s); diz(n, m[0][:160] if m else 'NÃO MONTOU: ' + s[-700:]); e = re.findall(r'(?i)[^\n]*(?:out of memory|out of GPU)[^\n]*', s); e and diz('AVISO', n, 'placa sem memória:', e[0][:200])
-    olho and (roda('pkill -P %d' % olho.pid), olho.kill()); K = sorted({k for v in tab.values() for k in v}); diz('TABELA segundos por quadro | plano | ' + ' | '.join(f'{k} processo(s)' for k in K))
-    for n in planos: diz('TABELA', n, '|', ' | '.join('%.1f' % tab.get(n, {})[k] if k in tab.get(n, {}) else '-' for k in K), '| quadros por minuto:', ' | '.join('%.2f' % (60 / tab[n][k]) if k in tab.get(n, {}) else '-' for k in K))
-    roda(f'cd {SA} && rm -f ../luz_pacote.zip && zip -q -r ../luz_pacote.zip pacote')
+if 'pacote' in tarefas: exec(compile(open(f'{L}/pacote.py').read(), 'pacote.py', 'exec'))
 if 'juntos' in tarefas:                                                                              # vale a pena dividir a placa? o mesmo plano com 1, 2 e 3 processos: quadros por minuto depois de montado
     n = os.environ.get('SO', 'P1').split()[0]; a = PARTES[n][0] + 40
     for k in (int(x) for x in os.environ.get('QUANTOS', '1 2 3').split()):
