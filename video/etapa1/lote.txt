@@ -1,3 +1,6 @@
 # nome script argumentos
-buraco chao/buraco.sh 19 .56
+buraco chao/buraco.sh 19 .56 6f4b28b
 grosso chao/buraco_teste.sh 19 .75
+cor chao/prova_cor.py
+trouxa chao/foto.py lente=trouxa nome=trouxa amostras=48 bloco=0 t=12.2 res=1280x720
+pisa chao/filme.py caso=pisa lente=pisa de=136 ate=160 passo=3 coisas=0

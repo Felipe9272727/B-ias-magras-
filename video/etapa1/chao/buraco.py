@@ -1,22 +1,30 @@
-"""Simula a areia em volta do buraco, de 11,4 s a 19 s da cena A, e guarda num arquivo que o render só lê.
-Roda com o python comum (numpy + gcc). Uso: buraco.py <pasta de saída> [tempo final] [grão médio em mm] [arquivo do andar]"""
-import os, sys, time
+"""Simula a areia em volta do buraco na cena A, até 19 s, e guarda num arquivo que o render só lê.
+Roda com o python comum (numpy + gcc). Uso: buraco.py <pasta de saída> [tempo final] [grão médio em mm] [arquivo do andar]
+Com o arquivo do andar, as oito patas de verdade também mexem a areia, desde que a primeira chega perto do buraco."""
+import hashlib, os, sys, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chao, rola, puxa
 from chao import suave
 
 saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = 11.4, 60, .45
-CAIXA = (-.098, -.072, -.034, .088, .078, .032); BORDA = .006
+CAIXA = [-.098, -.072, -.034, .088, .078, .032]; BORDA = .006; andar = np.load(sys.argv[4]) if len(sys.argv) > 4 else None
+if andar is not None:
+    puxa.pernas(andar); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
+    for _ in range(3):                      # a beira da caixa não pode cortar uma pegada ao meio: quem está a menos de 11 mm dela entra
+        for x, y in pousos:
+            if CAIXA[0] - .011 < x < CAIXA[3] + .011 and CAIXA[1] - .011 < y < CAIXA[4] + .011: CAIXA[0], CAIXA[3], CAIXA[1], CAIXA[4] = min(CAIXA[0], x - .011), max(CAIXA[3], x + .011), min(CAIXA[1], y - .011), max(CAIXA[4], y + .011)
+    CAIXA = [round(v * 500) / 500 for v in CAIXA]; perto = ((P[..., 0] > CAIXA[0]) & (P[..., 0] < CAIXA[3]) & (P[..., 1] > CAIXA[1]) & (P[..., 1] < CAIXA[4]) & (P[..., 2] < .010)).any(1); T0 = min(T0, round(max(np.argmax(perto) / float(andar['qps']) - .1, 0) * 15) / 15)
+print('CAIXA', CAIXA, 'T0', round(T0, 3), flush=True)
 
 
-def topo(x, y): return chao.altura(x, y, 0.)
+def topo(x, y): return chao.altura(x, y, 0., parada=True)
 
 
 def fundo(x, y):
     """areia firme: 4,5 mm abaixo da superfície, mais fundo onde a pinça cava e por baixo do monte; sobe na borda da caixa"""
     r = np.hypot(x, y); sem_monte = topo(x, y) - chao.monte(x, y); borda = np.min([x - CAIXA[0], CAIXA[3] - x, y - CAIXA[1], CAIXA[4] - y], axis=0)
-    cava = .0045 + .0030 * suave(.075 - r, 0, .02) * suave(r, .020, .034); return sem_monte - cava * suave(borda, 0, BORDA) - .0012
+    cava = .0045 + .0035 * suave(.078 - r, 0, .02) * suave(r, .020, .034); return sem_monte - cava * suave(borda, 0, BORDA) - .0012
 
 
 t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
@@ -44,8 +52,10 @@ novo = np.cumsum(visto) - 1; quadro, quem, onde = [], [], []
 for q, i, p in ev:
     k = visto[i]; quadro.append(int(k.sum())); quem.append(novo[i[k]].astype(np.int32)); onde.append(p[k])
 quem, onde = np.concatenate(quem), np.concatenate(onde); base = np.array(CAIXA[:3]); passo = 2e-6                      # 2 micrômetros por unidade
-np.savez_compressed(f'{saida}/chao_reacao_v1.npz', caixa=CAIXA, t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo)
-H = np.array(H); np.savez_compressed(f'{saida}/reacao_altura_v1.npz', caixa=np.array(CAIXA), cel=CEL, t0=T0, qps=QPS / 4, h=np.round((H + .05) * 1e6 / 2).astype(np.uint16))
+marca = hashlib.md5(repr((chao.PUXADAS, chao.APERTO, CAIXA, T0, meio, andar is not None)).encode()).hexdigest()[:8]
+np.savez_compressed(f'{saida}/chao_reacao_v2.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo)
+H = np.array(H); D = (H - H[:1])[:, :ny // 2 * 2, :nx // 2 * 2]; D = D.reshape(len(D), ny // 2, 2, nx // 2, 2).mean((2, 4)); D = np.round(np.where(np.abs(D) < 6e-5, 0, D) / 2e-5).astype(np.int16)          # só o que mudou, em casas de 2 mm e degraus de 0,02 mm
+np.savez_compressed(f'{saida}/reacao_altura.npz', marca=marca, caixa=np.array(CAIXA), cel=2 * CEL, t0=T0, qps=QPS / 4, patas=andar is not None, muda=np.diff(D, axis=0, prepend=0 * D[:1]).astype(np.int16))
 print('GUARDOU', int(visto.sum()), 'de', len(P), 'grãos;', len(quem), 'mudanças;', int(mexeu.sum()), 'mexeram;', [f'{f} {os.path.getsize(saida + "/" + f) / 1e6:.1f} MB' for f in sorted(os.listdir(saida)) if f.endswith('npz')], round(time.time() - t, 1), 's', flush=True)
 
 # folha: vista de cima e de perfil, sem Blender

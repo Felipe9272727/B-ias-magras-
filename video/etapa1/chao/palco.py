@@ -11,6 +11,8 @@ LENTES = {      # alvo, distância, lado e altura da câmera em graus, milímetr
     'media': ((.020, .008, .002), .20, -9, 17, 50, 11),
     'macro': ((.030, -.026, .000), .08, 12, 20, 60, 16),
     'cena': ((.004, .020, .012), .30, 0, 13, 35, 11),          # o mesmo quadro das metas C1 a C3
+    'trouxa': ((.002, .000, .007), .13, 14, 36, 60, 13),
+    'pisa': ((.071, .027, .003), .10, 10, 20, 60, 13),         # de perto, onde a pata do filme de prova pousa
 }
 
 

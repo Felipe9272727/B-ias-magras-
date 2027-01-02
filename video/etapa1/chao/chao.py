@@ -8,6 +8,7 @@
 
 O grão (0,2 a 2 mm) não entra em `altura`: ele só existe na imagem e passa no máximo 0,4 mm para cima dela.
 """
+import os
 import numpy as np
 
 REPOUSO = np.radians(33.0)      # ângulo em que a areia seca para de escorrer
@@ -96,15 +97,15 @@ PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .
 VENTO = (-.47, -.88)                    # para onde o vento sopra (atravessa as cristas)
 TRILHAS = (((.47, .084), (.055, .064), .9), ((.50, .255), (-.42, .205), .65), ((-.44, -.055), (-.155, .44), .55), ((.46, -.150), (.155, -.205), .7), ((.30, .60), (.02, .30), .5))    # rastro antigo: de, até, quanto resta
 
-# Como a areia volta para o buraco (proposta para o bloco do andar; a simulação usa a mesma tabela).
-# quem, começa, termina (segundos da cena A), de (x, y), até (x, y), quanto a ponta entra na areia no começo, altura da ponta no fim (metros).
-# Seis puxadas cheias alternando as pinças, depois três passadas rasas que só nivelam.
-PUXADAS = (('pinca_D', 14.75, 15.10, (-.074, .008), (-.014, .003), .008, -.0040), ('pinca_E', 15.02, 15.36, (.062, -.006), (.017, -.002), .005, -.0040),
-           ('pinca_D', 15.32, 15.67, (-.066, -.032), (-.010, -.008), .008, -.0040), ('pinca_E', 15.60, 15.94, (.056, .022), (.012, .007), .005, -.0035),
-           ('pinca_D', 15.90, 16.25, (-.064, .038), (-.009, .012), .008, -.0035), ('pinca_E', 16.18, 16.52, (.050, -.032), (.008, -.011), .0045, -.0030),
-           ('pinca_D', 16.50, 16.88, (-.072, .022), (.006, .003), None, -.0012), ('pinca_E', 16.80, 17.16, (.058, .008), (-.004, -.001), None, -.0012),
-           ('pinca_D', 17.12, 17.44, (-.066, -.014), (.010, -.004), None, -.0010))         # None: a ponta anda sempre na mesma altura
-APERTO = ('D1', 17.58, 17.78, 17.98, (-.008, -.010), .006)          # a pata que assenta a areia: toca, firma, sai, onde, quanto entra
+# Como a areia volta para o buraco (proposta para o bloco do andar, pela meta C2; a simulação usa a mesma tabela).
+# quem, começa, termina (segundos da cena A), de (x, y), até (x, y), quanto a ponta entra na areia no começo, altura da ponta no fim (metros), curva do caminho.
+# Seis puxadas cheias alternando as pinças, depois quatro passadas com a pinça deitada, que só alisam.
+PUXADAS = (('pinca_D', 14.72, 15.06, (-.074, .010), (-.014, .003), .0075, -.0040, .10), ('pinca_E', 14.98, 15.30, (.062, -.008), (.017, -.002), .0050, -.0040, .12),
+           ('pinca_D', 15.26, 15.60, (-.067, -.030), (-.010, -.008), .0075, -.0040, -.12), ('pinca_E', 15.52, 15.84, (.056, .022), (.012, .007), .0050, -.0035, -.10),
+           ('pinca_D', 15.80, 16.14, (-.064, .040), (-.009, .012), .0075, -.0035, .14), ('pinca_E', 16.06, 16.38, (.051, -.034), (.008, -.011), .0045, -.0030, .12),
+           ('pinca_D', 16.36, 16.72, (-.074, .026), (.008, .004), None, -.0012, .16), ('pinca_E', 16.64, 16.98, (.064, .012), (-.006, -.002), None, -.0012, -.14),
+           ('pinca_D', 16.94, 17.28, (-.068, -.018), (.012, -.006), None, -.0010, -.16), ('pinca_E', 17.20, 17.50, (.058, -.026), (-.002, -.006), None, -.0010, .12))      # None: pinça deitada, sempre na mesma altura
+APERTO = ('D1', 17.72, 17.92, 18.12, (-.008, -.010), .006)          # a pata que assenta a areia: toca, firma, sai, onde, quanto entra
 
 
 def _antigas():
@@ -126,7 +127,7 @@ def _antigas():
         v = acaso(g, np.arange(8), 78); a = 6.2832 * (g + .8 * v[0]) / 17; d = a + .9 * (v[1] - .5); n = 3 + int(3 * v[2]); c = .009 + .016 * v[3]; r0 = BOCA * 1.12 + .020 * v[4] ** 1.5 + c; vao = .0032 + .0016 * v[5]
         for m in range(n):
             w = acaso(m, np.arange(4) + 10 * g, 79); f = (m - (n - 1) / 2) * vao; ao = r0 + .010 * (w[0] - .5)
-            riscos.append((ao * np.cos(a) - f * np.sin(d), ao * np.sin(a) + f * np.cos(d), np.cos(d), np.sin(d), c * (.7 + .5 * w[1]), .0009 + .0005 * w[2], .00030 + .00035 * w[3], 14. * (v[6] - .5)))
+            riscos.append((ao * np.cos(a) - f * np.sin(d), ao * np.sin(a) + f * np.cos(d), np.cos(d), np.sin(d), c * (.45 + .75 * w[1]), .0008 + .0006 * w[2], .00014 + .00034 * w[3] ** 1.5, 30. * (v[6] - .5)))
     return np.array(furos), np.array(riscos)
 
 
@@ -153,7 +154,12 @@ def _marcado(x, y):
     """soma das marcas antigas"""
     global _marcas
     if _marcas is None: _marcas = _antigas()
-    z = np.zeros_like(x); perto = _Perto(x, y); F, R = _marcas
+    z = np.zeros_like(x); F, R = _marcas
+    if not len(x): return z
+    a, b, c, d = x.min(), x.max(), y.min(), y.max(); longe = lambda M, r: np.maximum(np.maximum(a - M[:, 0], M[:, 0] - b), np.maximum(c - M[:, 1], M[:, 1] - d)) < r      # só as marcas que alcançam os pontos pedidos
+    F, R = F[longe(F, 2.2 * F[:, 2] * F[:, 6] + .02)], R[longe(R, R[:, 4] + .024)]      # 2 cm a mais: a gaveta inteira, como sempre
+    if not len(F) + len(R): return z
+    perto = _Perto(x, y)
     for cx, cy, r, f, ux, uy, comprido in F:
         m = perto(cx, cy, 2.2 * r * comprido)
         if len(m):
@@ -164,7 +170,7 @@ def _marcado(x, y):
         m = perto(cx, cy, c + .004)
         if len(m):
             dx, dy = x[m] - cx, y[m] - cy; ao = dx * ux + dy * uy; fora = (dy * ux - dx * uy - curva * ao * ao) / l
-            np.add.at(z, m, f * suave(c - np.abs(ao), 0, .6 * c) * (.50 * np.exp(-((np.abs(fora) - 1.8) / .8) ** 2) - np.exp(-fora * fora)))
+            np.add.at(z, m, f * suave(c - np.abs(ao), 0, .6 * c) * np.clip(1 + 1.1 * ruido(x[m], y[m], .0055, 63), .1, 2) * (.50 * np.exp(-((np.abs(fora) - 1.8) / .8) ** 2) - np.exp(-fora * fora)))
     return z
 
 
@@ -189,6 +195,16 @@ def pisadas_do_andar(npz, peso=170.0):
     return sorted(saida, key=lambda v: v[2])
 
 
+def _na_reacao(x, y):
+    """a areia simulada já conta com a pata que pisa aqui?"""
+    r = _reacao(); return bool(r and r['patas'] and r['caixa'][0] < x < r['caixa'][3] and r['caixa'][1] < y < r['caixa'][4])
+
+
+def passos():
+    """as pisadas que esta conta desenha: todas, menos as que a areia simulada já traz prontas"""
+    return [p for p in _passos if not _na_reacao(p[0], p[1])]
+
+
 def _cratera(q, f):
     return -f * (1 - q) * (q < 1) + .26 * f * np.exp(-((q - 1.16) / .26) ** 2)
 
@@ -196,7 +212,7 @@ def _cratera(q, f):
 def _pisado(x, y, t):
     """quanto cada pisada muda a altura no instante t: cone no ângulo de repouso, beirinha em volta, mais alta do lado do empurrão"""
     z = np.zeros_like(x)
-    vivos = [p for p in _passos if p[2] - .03 < t]
+    vivos = [p for p in passos() if p[2] - .03 < t]
     if not vivos: return z
     perto = _Perto(x, y)
     for cx, cy, toca, solta, peso, ux, uy in vivos:
@@ -208,6 +224,28 @@ def _pisado(x, y, t):
             lado = 1 + .8 * (dx * ux + dy * uy) / np.maximum(d, 1e-6) * suave(q, .2, .9)
             np.add.at(z, m, np.where(q < 1, _cratera(q, f), _cratera(q, f) * lado))
     return z
+
+
+_mapa = None
+
+
+def _reacao():
+    """mapa do que a areia simulada mudou (reacao_altura.npz, feito por buraco.py). CHAO_SEM_REACAO=1 deixa de fora"""
+    global _mapa
+    if _mapa is None:
+        arq = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reacao_altura.npz'); _mapa = {}
+        if os.path.exists(arq) and not os.environ.get('CHAO_SEM_REACAO'): d = np.load(arq); _mapa = {k: d[k] for k in d.files}; _mapa['muda'] = np.cumsum(_mapa['muda'], 0, dtype=np.int32) * 2e-5
+    return _mapa
+
+
+def _reagiu(x, y, t):
+    """quanto as puxadas, a trouxa e as patas perto do buraco já mudaram a altura no instante t"""
+    z = np.zeros_like(x); r = _reacao()
+    if not r or t <= float(r['t0']): return z
+    M, c, cel = r['muda'], r['caixa'], float(r['cel']); u, v = (x - c[0]) / cel - .5, (y - c[1]) / cel - .5; m = np.flatnonzero((u > 0) & (v > 0) & (u < M.shape[2] - 1) & (v < M.shape[1] - 1))
+    if not len(m): return z
+    f = min((t - float(r['t0'])) * float(r['qps']), len(M) - 1.); q = min(int(f), len(M) - 2); H = M[q] + (M[q + 1] - M[q]) * (f - q); u, v = u[m], v[m]; i, j = u.astype(int), v.astype(int); a, b = u - i, v - j
+    z[m] = (H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b; return z
 
 
 def _ao_vento(x, y, cx, cy, r):
@@ -267,10 +305,12 @@ def usa(nome):
     _qual = nome
 
 
-def altura(x, y, t=0.0):
+def altura(x, y, t=0.0, parada=False):
+    """altura da areia no instante t; `parada=True` dá só o chão antes de alguém mexer"""
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
-    u, v = x.ravel(), y.ravel()
-    return (CHAOS[_qual](u, v) + _pisado(u, v, t)).reshape(x.shape)
+    u, v = x.ravel(), y.ravel(); z = CHAOS[_qual](u, v)
+    if not parada: z = z + _pisado(u, v, t) + (_reagiu(u, v, t) if _qual == 'A' else 0)
+    return z.reshape(x.shape)
 
 
 def normal(x, y, t=0.0, passo=.0005):

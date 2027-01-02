@@ -61,7 +61,7 @@ def pingos(passos, t):
 class Reacao:
     """areia simulada em volta do buraco (arquivo de buraco.py): onde está cada grão no instante t"""
     def __init__(self, arq):
-        d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps = float(d['t0']), float(d['qps']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']; self.base, self.passo = np.array(self.caixa[:3]), float(d['passo'])
+        d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps, self.marca = float(d['t0']), float(d['qps']), str(d['marca']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']; self.base, self.passo = np.array(self.caixa[:3]), float(d['passo'])
         self.conta = np.concatenate([[0], np.cumsum(d['conta'])]); self.quem, self.onde = d['quem'], d['onde']; n = len(self.raio); i = np.arange(n); s = lambda q: acaso(i, 0 * i + q, 6000); self.volta()
         c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]) * .6; q = graos.mineral(s(1), c); self.fixo = dict(esc=(2 * self.raio)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
         self.giro0 = np.stack([s(7), s(8), s(9)], 1) * 6.283; g = np.flatnonzero(s(10) < .75); self.leva = g; a, z = 6.283 * s(11)[g], .15 + .8 * s(12)[g]; h = np.sqrt(1 - z * z); d1 = np.clip(.00027 * np.exp(.26 * graos._gauss(s(13)[g], s(14)[g])), .00016, .00044)        # pó que viaja em cima do grão
@@ -83,7 +83,7 @@ class Reacao:
         return [dict(self.fixo, pos=P, vel=vel, rot=giro), dict(self.fino, pos=P[g] + self.carona, vel=vel[g], rot=giro[g] + 1.)]
 
 
-INSUMO = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/chao_reacao_v1.npz'
+INSUMO = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/chao_reacao_v2.npz'
 _reacao = None
 
 
@@ -91,10 +91,10 @@ def reacao():
     """carrega a areia simulada, se existir (em $PH ou no release); CHAO_SEM_REACAO=1 deixa de fora"""
     global _reacao
     if _reacao is None and not os.environ.get('CHAO_SEM_REACAO'):
-        arq = os.path.join(os.environ.get('PH', '.'), 'chao_reacao_v1.npz')
+        arq = os.path.join(os.environ.get('PH', '.'), 'chao_reacao_v2.npz')
         if not os.path.exists(arq):
             import urllib.request
             try: urllib.request.urlretrieve(INSUMO, arq + '.parte'); os.replace(arq + '.parte', arq)
             except Exception as e: print('SEM REACAO', e, flush=True); return None
-        _reacao = Reacao(arq); print('REACAO', len(_reacao.raio), 'grãos', flush=True)
+        _reacao = Reacao(arq); mapa = chao._reacao(); print('REACAO', len(_reacao.raio), 'grãos', _reacao.marca, '' if mapa and str(mapa['marca']) == _reacao.marca else 'AVISO: o mapa de altura é de outra simulação', flush=True)
     return _reacao

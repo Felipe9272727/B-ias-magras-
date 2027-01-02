@@ -24,39 +24,41 @@ def _empoeira(n, cor, quanto=.35, escala=900.):
 def tinta_planta():
     m, n = material('planta_rasteira'); geo = n.no('ShaderNodeNewGeometry'); onde = geo.outputs['Position']
     ao, tom, tipo, seco = (_peca(k)(n) for k in ('ao', 'tom', 'tipo', 'seco')); miudo = n.ruido(onde, 1400., 4., .65)
-    folha = n.mistura(tom, (.150, .185, .042), (.285, .290, .085))
+    folha = n.mistura(tom, (.185, .225, .040), (.350, .355, .085))
     folha = n.mistura(n.faixa(ao, .34, 0, 0, .55), folha, (.36, .35, .18)); folha = n.mistura(n.vezes(n.faixa(ao, .66, 1., 0, .75), n.faixa(tom, .2, .9, .35, 1)), folha, (.300, .105, .055))
-    folha = n.mistura(n.faixa(miudo, .40, .70, 0, .30), folha, (.10, .105, .030))
+    folha = n.mistura(n.faixa(miudo, .40, .70, 0, .25), folha, (.11, .125, .030))
     morta = n.mistura(miudo, (.105, .060, .032), (.330, .225, .120)); folha = n.mistura(seco, folha, morta)
-    caule = n.mistura(n.ruido(onde, 420., 5., .7), (.235, .105, .070), (.420, .235, .165)); caule = n.mistura(n.faixa(miudo, .55, .72, 0, .6), caule, (.130, .075, .050))
+    caule = n.mistura(n.faixa(n.ruido(onde, 420., 5., .7), .36, .64), (.180, .072, .045), (.370, .200, .125)); caule = n.mistura(n.faixa(miudo, .48, .66, 0, .75), caule, (.105, .058, .038)); caule = n.mistura(n.faixa(n.ruido(onde, 700., 2.), .62, .70, 0, .5), caule, (.40, .33, .25))
     raiz = n.mistura(tom, (.085, .055, .035), (.190, .130, .085))
-    cor = n.mistura(n.conta('GREATER_THAN', tipo, .5), caule, folha); cor = n.mistura(n.conta('GREATER_THAN', tipo, 1.5), cor, raiz); cor = _empoeira(n, cor, .42)
+    cor = n.mistura(n.conta('GREATER_THAN', tipo, .5), caule, folha); cor = n.mistura(n.conta('GREATER_THAN', tipo, 1.5), cor, raiz); cor = _empoeira(n, cor, .34)
     viva = n.vezes(n.conta('GREATER_THAN', tipo, .5), n.conta('SUBTRACT', 1., seco))
-    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(viva, 0, 1, .82, .46, False), 'Specular IOR Level': .45, 'Subsurface Weight': n.vezes(viva, .22), 'Subsurface Radius': (.7, 1., .3), 'Subsurface Scale': .0010, 'Normal': n.relevo(miudo, .00010, .8)})
+    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(viva, 0, 1, .82, .46, False), 'Specular IOR Level': .45, 'Subsurface Weight': n.vezes(viva, .22), 'Subsurface Radius': (.7, 1., .3), 'Subsurface Scale': .0010, 'Normal': n.relevo(miudo, .00022, .9)})
     fecha(n, p.outputs[0]); return m
 
 
-def tinta_pedra(nome, escura, clara, bolhas=.5):
-    """rocha vulcânica: manchada, furada de bolhas, com crosta clara nas quinas e areia em cima. A peça mede 1 no próprio referencial"""
+def tinta_pedra(nome, escura, clara, relevo, bolhas=.5, po=.16):
+    """rocha vulcânica: manchada, furada de bolhas, com areia presa em cima. A peça mede 1 no próprio referencial; `relevo` em metros"""
     m, n = material(nome); tom = n.conta('FRACT', n.soma(n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='tom'), n('ShaderNodeObjectInfo', de='Random')))
-    onde = n.vetor('ADD', n('ShaderNodeTexCoord', de='Object'), n('ShaderNodeCombineXYZ', n.vezes(tom, 41.), n.vezes(tom, 17.), n.vezes(tom, 29.))); torto = n.vetor('ADD', onde, n.vetor('SCALE', n('ShaderNodeTexNoise', de='Color', entra={'Vector': onde, 'Scale': 9., 'Detail': 3.}))); torto.node.inputs[1].links[0].from_node.inputs['Scale'].default_value = .10
-    grosso, fino = n.ruido(onde, 5., 8., .68), n.ruido(onde, 46., 5., .7); cor = n.mistura(n.faixa(grosso, .34, .68), escura, clara); cor = n.mistura(n.faixa(fino, .58, .72, 0, .55), cor, (.26, .245, .225)); cor = n.mistura(n.faixa(fino, .44, .30, 0, .7), cor, tuple(v * .35 for v in escura))
+    onde = n.vetor('ADD', n('ShaderNodeTexCoord', de='Object'), n('ShaderNodeCombineXYZ', n.vezes(tom, 41.), n.vezes(tom, 17.), n.vezes(tom, 29.)))
+    desvio = n('ShaderNodeVectorMath', n('ShaderNodeTexNoise', de='Color', entra={'Vector': onde, 'Scale': 9., 'Detail': 3.}), entra={'Scale': .10}, operation='SCALE'); torto = n.vetor('ADD', onde, desvio)
+    grosso, fino = n.ruido(onde, 5., 8., .68), n.ruido(onde, 46., 5., .7); cor = n.mistura(n.faixa(grosso, .34, .68), escura, clara)
+    cor = n.mistura(n.faixa(fino, .60, .74, 0, .22), cor, (.20, .19, .18)); cor = n.mistura(n.faixa(fino, .44, .30, 0, .7), cor, tuple(v * .35 for v in escura))
     furo = lambda escala, corte: n.faixa(n('ShaderNodeTexVoronoi', de='Distance', entra={'Vector': torto, 'Scale': escala, 'Randomness': 1.}), corte, corte * .55, 0, 1)
-    f = n.conta('MAXIMUM', n.vezes(furo(13., .26), n.faixa(n.ruido(onde, 3., 2.), .42, .60)), n.vezes(furo(31., .30), n.faixa(n.ruido(onde, 4.3, 2.), .40, .62))); f = n.vezes(f, bolhas * 2 if bolhas < .5 else 1.)
-    cor = n.mistura(n.vezes(f, .80), cor, tuple(v * .22 for v in escura)); cor = n.mistura(n.faixa(tom, 0, 1, 0, .30, False), cor, (.155, .135, .110)); cor = _empoeira(n, cor, .55, 520.)
+    f = n.conta('MAXIMUM', n.vezes(furo(13., .30), n.faixa(n.ruido(onde, 3., 2.), .40, .58)), n.vezes(furo(31., .34), n.faixa(n.ruido(onde, 4.3, 2.), .38, .60))); f = n.vezes(f, bolhas * 2 if bolhas < .5 else 1.)
+    cor = n.mistura(n.vezes(f, .80), cor, tuple(v * .22 for v in escura)); cor = n.mistura(n.faixa(tom, 0, 1, 0, .22, False), cor, (.100, .088, .078)); cor = _empoeira(n, cor, po, 520.)
     alt = n.soma(n.vezes(grosso, .55), n.conta('SUBTRACT', n.vezes(fino, .22), n.vezes(f, .42)))
-    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(fino, .3, .7, .92, .66, False), 'Specular IOR Level': .4, 'Normal': n('ShaderNodeBump', entra={'Height': alt, 'Distance': .10, 'Strength': .75})}); p.inputs['Normal'].links[0].from_node.inputs['Distance'].default_value = .10
-    fecha(n, p.outputs[0]); return m
+    fecha(n, n('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(fino, .3, .7, .88, .52, False), 'Specular IOR Level': .5, 'Normal': n.relevo(alt, relevo, .9)})); return m
 
 
 def tinta_alga(nome='alga_seca', clara=1.):
     """alga parda seca: dourado-oliva no corpo fino, quase preta onde dobra, com sal e deixando passar um pouco de luz"""
     m, n = material(nome); onde = n('ShaderNodeTexCoord', de='Object'); ao, tom, tipo = (_peca(k)(n) for k in ('ao', 'tom', 'tipo'))
     mancha, risco = n.ruido(onde, 420., 5., .65), n.ruido(n('ShaderNodeCombineXYZ', n.vezes(ao, 9.), n.vezes(tom, 91.), 0.), 3.2, 4., .7); k = clara
-    cor = n.mistura(tom, (.120 * k, .078 * k, .022 * k), (.360 * k, .255 * k, .082 * k)); cor = n.mistura(n.faixa(risco, .36, .66, 0, .65), cor, (.235 * k, .190 * k, .060 * k)); cor = n.mistura(n.faixa(mancha, .55, .36, 0, .70), cor, (.050, .032, .014))
-    cor = n.mistura(n.faixa(ao, .84, 1., 0, .55), cor, (.400 * k, .300 * k, .130 * k)); cor = n.mistura(n.faixa(n.ruido(onde, 1900., 2.), .60, .72, 0, .55), cor, (.50, .46, .39)); cor = n.mistura(n.faixa(tipo, 2.5, 3., 0, .5), cor, (.300 * k, .185 * k, .060 * k))
-    rel = n.relevo(n.soma(risco, n.vezes(mancha, .8)), .00016, .9); p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(mancha, .3, .7, .68, .40, False), 'Specular IOR Level': .5, 'Normal': rel})
-    passa = n('ShaderNodeBsdfTranslucent', n.mistura(.35, cor, (.55, .33, .07)), rel); fecha(n, n('ShaderNodeMixShader', n.faixa(tipo, 0, 1, .16, .34, False), p.outputs[0], passa)); return m
+    cor = n.mistura(tom, (.105 * k, .060 * k, .020 * k), (.285 * k, .185 * k, .062 * k)); cor = n.mistura(n.faixa(risco, .36, .66, 0, .55), cor, (.190 * k, .140 * k, .048 * k)); cor = n.mistura(n.faixa(mancha, .52, .34, 0, .55), cor, (.055, .032, .014))
+    cor = n.mistura(n.faixa(ao, .84, 1., 0, .5), cor, (.330 * k, .235 * k, .105 * k)); cor = n.mistura(n.faixa(n.ruido(onde, 1900., 2.), .60, .72, 0, .55), cor, (.50, .46, .39)); cor = n.mistura(n.faixa(tipo, 2.5, 3., 0, .5), cor, (.300 * k, .185 * k, .060 * k))
+    rel = n.relevo(n.soma(risco, n.vezes(mancha, .8)), .00016, .9); cor = n.mistura(n.faixa(n.ruido(onde, 760., 5., .7), .44, .68, 0, .42), cor, (.235, .205, .160))          # pó e sal secos por cima
+    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(mancha, .3, .7, .96, .80, False), 'Specular IOR Level': .22, 'Sheen Weight': .12, 'Sheen Roughness': .6, 'Normal': rel})
+    passa = n('ShaderNodeBsdfTranslucent', n.mistura(.35, cor, (.45, .27, .07)), rel); fecha(n, n('ShaderNodeMixShader', n.faixa(tipo, 0, 1, .07, .20, False), p.outputs[0], passa)); return m
 
 
 def _malha_com(nome, partes, mat, **atr):
@@ -133,10 +135,18 @@ def polvilha(pecas, semente=5, por_cm2=150., teto=60000):
     return graos.junta(P) if P else None
 
 
-def provisao(t=0.):
-    """a trouxa de alga seca (V4), com a origem no ponto de pega"""
+def provisao(t=0., graos_presos=420):
+    """a trouxa de alga seca (V4) numa peça só, com areia grudada, e a origem no ponto de pega"""
     import trouxa
-    V, F, fio, ao, tipo = trouxa.monta(); return objeto('provisao', _malha_com('provisao', (V, F), tinta_alga('alga_provisao', 1.15), ao=ao, tom=acaso(fio.astype(int), 0 * fio.astype(int), 91), tipo=tipo))
+    V, F, fio, ao, tipo = trouxa.monta(); tom = acaso(fio.astype(int), 0 * fio.astype(int), 91); g = np.random.default_rng(17); fs = graos.formas(1); mats = [tinta_alga('alga_provisao', 1.15)]
+    for m in graos.NOMES:
+        if 'grao_' + m not in bpy.data.materials: import areia; areia.tinta_grao(m)
+        mats.append(bpy.data.materials['grao_' + m])
+    T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); N = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); A = np.linalg.norm(N, axis=1); M = V[T].mean(1); longe = np.linalg.norm(M - M.mean(0), axis=1); w = A * (tipo[T[:, 0]] < 2) * suave(longe, .004, .012); i = g.choice(len(T), graos_presos, p=w / w.sum()); Vs, Fs, mat, base = [V], [T], [np.zeros(len(T), np.int32)], len(V)
+    for k, q in zip(i, graos.mineral(g.random(graos_presos))): _, v, f = fs[q * graos.FORMAS + g.integers(graos.FORMAS)]; d = np.clip(.00036 * np.exp(.3 * g.normal()), .0002, .0008); R = np.array(Euler(g.uniform(0, 6.283, 3)).to_matrix()); Vs.append(M[k] + N[k] / A[k] * d * .28 + v @ R.T * d); Fs.append(f + base); mat.append(np.full(len(f), q + 1, np.int32)); base += len(v)
+    n = base - len(V); cheio = lambda a: np.concatenate([a, np.zeros(n)]); me = malha('provisao', np.concatenate(Vs), np.concatenate(Fs), mats); me.polygons.foreach_set('material_index', np.concatenate(mat))
+    for k, v in dict(ao=ao, tom=tom, tipo=tipo).items(): atributo(me, k, cheio(v))
+    return objeto('provisao', me)
 
 
 def monta(t=0.):
@@ -144,15 +154,15 @@ def monta(t=0.):
     import areia
     pl = tinta_planta(); ramo(mat=pl); suja = []
     for k, (pts, tam) in enumerate((((( .46, .47), (.40, .455), (.335, .47), (.29, .50)), 1.25), (((-.40, .46), (-.34, .43), (-.28, .44)), 1.1), (((.62, .78), (.52, .74), (.44, .78)), 1.5))): ramo(f'ramo_{k}', pts, 20 + k, tam, pl)
-    bas, esc, cin = tinta_pedra('basalto_pedra', (.030, .029, .031), (.088, .083, .082)), tinta_pedra('escoria', (.070, .038, .030), (.165, .095, .074), 1.), tinta_pedra('pedra_cinza', (.085, .080, .077), (.205, .192, .180), .2)
-    for k, (x, y, r) in enumerate(chao.PEDRAS): o = objeto(f'rocha_{k}', pedra(f'rocha_{k}', 60 + k, 6, bas, rugoso=.024, covas=26)); _poe(o, x, y, .40, (.2 * k, .3 * (k % 3), 1.7 * k), 2 * r); suja.append((o, .55, .00046))
+    preta, clara = ((.012, .012, .014), (.046, .044, .046)), ((.085, .080, .077), (.205, .192, .180)); rocha = tinta_pedra('rocha_preta', *preta, .009, 1., .20); bas, esc, cin = tinta_pedra('basalto_pedra', *preta, .00045), tinta_pedra('escoria', (.070, .038, .030), (.165, .095, .074), .00045, 1.), tinta_pedra('pedra_cinza', *clara, .00030, .2)
+    for k, (x, y, r) in enumerate(chao.PEDRAS): o = objeto(f'rocha_{k}', pedra(f'rocha_{k}', 60 + k, 6, rocha, quina=18, rugoso=.030, covas=40)); _poe(o, x, y, .40, (.2 * k, .3 * (k % 3), 1.7 * k), 2 * r); suja.append((o, .14, .00046))
     # pedrinhas: instâncias, mais nas cavas
     col = bpy.data.collections.new('pedrinhas')
     for k in range(12): objeto(f'pedrinha_{k:02d}', pedra(f'pedrinha_{k:02d}', 90 + k, 4, (bas, bas, cin, bas, esc, cin)[k % 6], eixos=(1, .80, .58)), col)
     x, y, s = espalha(330, 1, cava=1.3); d = .0021 + .0062 * s[:, 0] ** 4.2; giro = np.stack([(s[:, 1] - .5) * .7, (s[:, 2] - .5) * .7, 6.283 * s[:, 3]], 1)
     g = dict(pos=np.stack([x, y, chao.altura(x, y, t) + d * .17], 1), rot=giro, esc=np.repeat(d[:, None], 3, 1), qual=(s[:, 2] * 977).astype(int) % 12, tom=s[:, 1], umido=0 * d); areia.planta('pedrinhas_soltas', g, areia.arvore_instancias(col))
-    # torrões úmidos do lado de fora do monte e um ou outro rolado
-    col = bpy.data.collections.new('torroes'); [objeto(me.name, me, col) for me in torroes()]; n = 46; k = np.arange(n); s = np.stack([acaso(k, 0 * k + q, 500) for q in range(6)], 1); a = np.radians(chao.MEIA_LUA[0] + 74 * (s[:, 0] - .5) * 2); r = .0655 + .030 * s[:, 1] ** 2.2; x, y = r * np.cos(a), r * np.sin(a); e = .22 + .75 * s[:, 2] ** 2.5
+    # torrões úmidos que rolaram para fora do monte, longe de onde a pinça passa
+    col = bpy.data.collections.new('torroes'); [objeto(me.name, me, col) for me in torroes()]; n = 46; k = np.arange(n); s = np.stack([acaso(k, 0 * k + q, 500) for q in range(6)], 1); a = np.radians(chao.MEIA_LUA[0] + 80 * (s[:, 0] - .5) * 2); r = .0805 + .034 * s[:, 1] ** 2.0; x, y = r * np.cos(a), r * np.sin(a); e = .22 + .75 * s[:, 2] ** 2.5
     g = dict(pos=np.stack([x, y, chao.altura(x, y, t) + .0030 * e * .55], 1), rot=s[:, 3:6] * 6.283, esc=np.repeat(e[:, None], 3, 1), qual=k % 5, tom=s[:, 4], umido=.35 + .5 * s[:, 5]); areia.planta('torroes_soltos', g, areia.arvore_instancias(col))
     # concha, cacos e craca
     E = escaneados(); cena = bpy.context.scene.collection; c = E['concha_quebrada']; cena.objects.link(c); _poe(c, *chao.CONCHA, .30, (.26, -.10, .5)); suja.append((c, .8, .00040)); cacos = sorted(k for k in E if k.startswith('caco')); x, y, s = espalha(58, 2, .55, .9, folga=.004)

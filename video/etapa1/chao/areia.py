@@ -5,8 +5,10 @@ import chao, graos
 from nos import Nos, material, fecha, malha, atributo, objeto
 
 # cor de cada mineral: escura e clara, em luz linear
-COR = {'basalto': ((.024, .023, .025), (.088, .082, .081)), 'cinza': ((.105, .098, .093), (.245, .228, .212)), 'claro': ((.40, .350, .285), (.70, .650, .565)),
-       'ferrugem': ((.105, .058, .042), (.400, .270, .195)), 'oliva': ((.080, .084, .036), (.205, .205, .105)), 'vidro': ((.62, .585, .50), (.86, .835, .775))}
+COR = {'basalto': ((.017, .017, .020), (.066, .063, .067)), 'cinza': ((.092, .089, .090), (.225, .216, .210)), 'claro': ((.42, .380, .325), (.74, .700, .630)),
+       'ferrugem': ((.110, .056, .038), (.440, .270, .180)), 'oliva': ((.070, .078, .036), (.190, .200, .100)), 'vidro': ((.64, .610, .55), (.88, .860, .81))}
+PO = .11                         # quanto de pó claro cobre o alto de cada grão
+FRESTA = .62                     # a malha é pintada mais escura que o grão: desconta a sombra que um grão faz no outro (medido em prova_cor.py)
 TINTA = {'basalto': (.50, .9), 'cinza': (.58, .6), 'claro': (.42, .5), 'ferrugem': (.74, .4), 'oliva': (.22, .7), 'vidro': (.09, .8)}      # aspereza, brilho
 
 
@@ -22,14 +24,14 @@ def tinta_grao(mineral):
     molhado = n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='umido')
     cor = n.mistura(tom, a, b); salpico = n.ruido(onde, 8., 5., .72); fino = n.ruido(onde, 23., 2., .6)
     if mineral in ('basalto', 'cinza'):
-        cor = n.mistura(n.faixa(salpico, .57, .68, 0, .62), cor, (.40, .375, .345))      # cristalzinho claro na pedra escura
-        cor = n.mistura(n.faixa(salpico, .46, .32, 0, .65), cor, (.016, .015, .017))
-        cor = n.mistura(n.faixa(n.ruido(onde, 2.1, 2.), .58, .74, 0, .45), cor, (.150, .128, .082))       # crosta amarelada de sal e óxido
+        cor = n.mistura(n.faixa(salpico, .58, .68, 0, .60), cor, (.38, .365, .350))      # cristalzinho claro na pedra escura
+        cor = n.mistura(n.faixa(salpico, .46, .32, 0, .65), cor, (.012, .012, .014))
+        cor = n.mistura(n.faixa(n.ruido(onde, 2.1, 2.), .62, .76, 0, .30), cor, (.150, .128, .092))       # crosta amarelada de sal e óxido
     elif mineral != 'vidro':
         cor = n.mistura(n.faixa(salpico, .40, .66, 0, .5), cor, tuple(v * .55 for v in a))
     cima = n('ShaderNodeSeparateXYZ', n.no('ShaderNodeNewGeometry').outputs['Normal'], de='Z')
-    po = n.vezes(n.faixa(cima, .25, .95, 0, .24), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
-    if mineral != 'vidro': cor = n.mistura(po, cor, (.235, .218, .197))
+    po = n.vezes(n.faixa(cima, .25, .95, 0, PO), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
+    if mineral != 'vidro': cor = n.mistura(po, cor, (.215, .206, .196))
     cor = n.mistura(molhado, cor, n.mistura(1., cor, (.50, .47, .44), 'MULTIPLY'))
     p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': brilho})
     if mineral != 'vidro': n.liga(n.relevo(n.soma(salpico, n.vezes(fino, .5)), .000045, .9), p.inputs['Normal'])
@@ -61,7 +63,7 @@ def tinta_areia():
     c2, d2, s2, _ = casas(1.3, paleta, .07)
     graudo = n.vezes(n.conta('GREATER_THAN', s2.outputs[1], .93), n.conta('LESS_THAN', d2, .40))
     cor = n.mistura(graudo, c1, c2)
-    cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, .40, .84, False)] * 3), 'MULTIPLY')      # .62 em média: a sombra que um grão faz no outro
+    cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, FRESTA - .22, FRESTA + .22, False)] * 3), 'MULTIPLY')
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.46, .43, .40), 'MULTIPLY'))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     nrm = n.relevo(grao, .00030, .9)
@@ -156,7 +158,7 @@ class Areia:
     """O chão montado na cena: parte parada (feita uma vez) e parte viva (refeita a cada `atualiza`)"""
     def __init__(self, cena, detalhe='media', t=0., quadros=None, coisas=True, provisao=True):
         import vivo
-        t0 = time.time(); self.olho = Olho(cena, quadros); self.detalhe = detalhe; self.reacao = vivo.reacao(); self.passos = list(chao._passos); alvo = self.olho.alvo
+        t0 = time.time(); self.olho = Olho(cena, quadros); self.detalhe = detalhe; self.reacao = vivo.reacao(); self.passos = chao.passos(); alvo = self.olho.alvo
         V, F = relevo_malha((alvo[0], alvo[1]), *MALHA[detalhe], t=0.); self.XY = V[:, :2].astype(float); self.Z0 = V[:, 2].copy(); me = malha('chao', V - np.array([0, 0, .00012]), F, [tinta_areia()]); atributo(me, 'claro', graos.claro(V[:, 0], V[:, 1])); atributo(me, 'umido', chao.umido(V[:, 0], V[:, 1], 0.)); self.chao = objeto('chao', me)
         caixa = self.reacao.caixa if self.reacao else None
         self.na_caixa = (lambda x, y, f=.0012: (x > caixa[0] + f) & (x < caixa[3] - f) & (y > caixa[1] + f) & (y < caixa[4] - f)) if caixa is not None else (lambda x, y, f=0: np.zeros(np.shape(x), bool))

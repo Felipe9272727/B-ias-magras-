@@ -66,14 +66,13 @@ if __name__ == '__main__':
             liso(o)
     else:
         tab = {q: puxa.capsulas(q / QPS) for q in range(de - 2, ate + 3)}
-        for k in range(11):
+        for k in range(puxa.N):
             r = next((K[k] for K in tab.values() if K[k, 6] > 0), None)
             if r is None: continue
             o = haste(f'ferramenta_{k}', r[6], r[7], float(np.linalg.norm(r[3:6] - r[:3])) + r[6], mat)
             for q, K in tab.items():
                 c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
             liso(o)
-        for s in range(int(de) - 2, int(ate) + 3): pass
     cena.frame_set(de); chao.monta(cena, {'cena': 'aberta'}.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
     for q in quadros:
         t0 = time.time(); cena.frame_set(q); chao.atualiza(q / QPS); t1 = time.time(); cena.render.filepath = f"{os.environ['SAIDA']}/{A.get('nome', caso)}_{q:04d}.jpg"; bpy.ops.render.render(write_still=True); print('QUADRO', q, 'atualiza', round(t1 - t0, 1), 's, render', round(time.time() - t1, 1), 's', flush=True)
