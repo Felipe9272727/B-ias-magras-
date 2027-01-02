@@ -11,8 +11,8 @@ PECA = dict(molhado=.3, areia=.2, espiral=1.)           # semente 0 e espiral 1 
 def caminhos():
     """carrega os módulos dos três blocos e tira as pastas do caminho, para nenhum nome deles esconder módulo da cena"""
     if 'encaixa' in sys.modules: return
-    P = [f'{T}/{b}' for b in ('corpo', 'rosto', 'pele')]; sys.modules.pop('krav', None); sys.path[:0] = P
-    import krav, recorte, encaixa, vida, pele, bruto
+    P = [f'{T}/{b}' for b in ('rosto', 'pele', 'corpo')]; sys.modules.pop('krav', None); sys.path[:0] = P
+    import recorte, krav, encaixa, vida, pele, bruto; assert recorte.__file__.startswith(P[0]), recorte.__file__         # o CORPO também tem um recorte.py; vale o do ROSTO
     sys.path[:] = [q for q in sys.path if os.path.abspath(q) not in [os.path.abspath(x) for x in P]]
 def arquivos(): return f'{PH}/corpo_krav_{CORPO}.blend', f'{PH}/corpo_esqueleto_{CORPO}.json', f'{PH}/rosto_{ROSTO}.blend', f'{PH}/rosto_esqueleto_{ROSTO}.json'
 
