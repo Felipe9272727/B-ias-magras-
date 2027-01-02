@@ -69,11 +69,31 @@ def chao(liga=True):
 
 
 VISTAS = [('frente', 0, 5, 1), ('lado', -90, 6, 1), ('tras', 180, 8, 1), ('cima', 0, 88, 1), ('tres quartos', -38, 14, 1), ('rente ao chao', 20, 2, 1), ('baixo', 0, -70, 0), ('tras baixo', 150, -12, 0), ('lado baixo', -75, -25, 0)]
-if oque.startswith('poses'):
+def avesso(rot, n=3):
+    c.view_layers[0].material_override = raio_x(); q = conta_avesso(fotografa('y', n, True)); c.view_layers[0].material_override = None
+    if q: print('AVESSO', rot, q)
+    return q
+
+
+if oque.startswith('poses'):   # poses:nome,nome  (do esqueleto ou de alvos_prova)
     import pose
-    for nome in oque.split(':')[1].split(','):
-        M0 = pose.corpo(esq['corpo_na_pose'][nome]); poe(esq['poses'][nome], M0); ims = []
+    AP = json.load(open(AQUI + '/ajustes.json'))['alvos_prova']; quer = oque.split(':')[1].split(',')
+    for nome in quer:
+        if nome in AP: R, rel = pose.calcula(esq, {nome: AP[nome]}); ang = R[nome]; C0 = AP[nome]['corpo']; [print('POSE', nome, q, json.dumps(rel[nome][q])) for q in rel[nome]]
+        else: ang = esq['poses'][nome]; C0 = esq['corpo_na_pose'][nome]
+        poe(ang, pose.corpo(C0)); ims = []; extra = []; a = AP.get(nome, {})
+        if 'trouxa' in a: bpy.ops.mesh.primitive_uv_sphere_add(radius=.013, location=a['trouxa']); extra.append(bpy.context.object)
+        if 'furo' in a:
+            for z_, r in ((0, .022), (-.03, .016)): bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.0006, location=(*a['furo'], z_)); extra.append(bpy.context.object)
         for v, az, el, com in VISTAS:
-            chao(bool(com)); camera_foto((0, -.005, .022), az, el, .62, 85, (1000, 700)); ims.append(escreve(Image.open(fotografa('x', 40)).convert('RGB'), nome + ' ' + v))
-        folha(ims, 3, 'pose_' + nome, 2000, 90); diz('pose', nome)
+            chao(bool(com) and 'furo' not in a); camera_foto((0, -.005, .022), az, el, .62, 85, (900, 630)); im = Image.open(fotografa('x', 20)).convert('RGB'); chao(False); q = avesso('%s %s' % (nome, v)); ims.append(escreve(im, '%s %s%s' % (nome, v, '  avesso %d' % q if q else '')))
+        folha(ims, 3, 'pose_' + nome, 2000, 88); diz('pose', nome)
+        for o in extra: bpy.data.objects.remove(o)
+if oque == 'alcance':
+    import pose
+    M = pose.corpo(esq['corpo_na_pose']['descanso']); pes = json.load(open(AQUI + '/ajustes.json'))['alvos']['descanso']['patas']
+    for q in krav.PATAS:
+        t = pes[q[1]]; sg = 1. if q[0] == 'E' else -1.; r = []
+        for x in (.045, .055, .06, .07, .08, .09, .1, .11, .12): r.append('%d:%.1f' % (x * 1000, pose.pata(esq, M, q, [sg * x, t[1], 0], t[2], n=8)[1]['erro_mm']))
+        print('ALCANCE', q, 'lado_mm:erro_mm', ' '.join(r))
 diz('fim')
