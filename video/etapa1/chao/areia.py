@@ -6,7 +6,7 @@ from nos import Nos, material, fecha, malha, atributo, objeto
 
 # cor de cada mineral: escura e clara, em luz linear
 COR = {'basalto': ((.024, .023, .025), (.088, .082, .081)), 'cinza': ((.105, .098, .093), (.245, .228, .212)), 'claro': ((.40, .350, .285), (.70, .650, .565)),
-       'ferrugem': ((.100, .054, .037), (.255, .148, .098)), 'oliva': ((.080, .084, .036), (.205, .205, .105)), 'vidro': ((.62, .585, .50), (.86, .835, .775))}
+       'ferrugem': ((.105, .058, .042), (.400, .270, .195)), 'oliva': ((.080, .084, .036), (.205, .205, .105)), 'vidro': ((.62, .585, .50), (.86, .835, .775))}
 TINTA = {'basalto': (.50, .9), 'cinza': (.58, .6), 'claro': (.42, .5), 'ferrugem': (.74, .4), 'oliva': (.22, .7), 'vidro': (.09, .8)}      # aspereza, brilho
 
 
@@ -38,10 +38,10 @@ def tinta_grao(mineral):
     fecha(n, p.outputs[0]); return m
 
 
-def colecao_graos(nivel):
-    c = bpy.data.collections.new('graos')
-    tintas = {m: tinta_grao(m) for m in graos.NOMES}
-    for k, (m, V, F) in enumerate(graos.formas(nivel)): objeto(f'grao_{k:03d}', malha(f'grao_{k:03d}', V, F, [tintas[m]]), c)
+def colecao_graos(nivel, graudo=None):
+    """as formas em dois tamanhos de malha: primeiro a do grão comum, depois a do graúdo"""
+    c = bpy.data.collections.new('graos'); tintas = {m: tinta_grao(m) for m in graos.NOMES}
+    for k, (m, V, F) in enumerate(graos.formas(nivel) + graos.formas(graudo or nivel)): objeto(f'grao_{k:03d}', malha(f'grao_{k:03d}', V, F, [tintas[m]]), c)
     return c
 
 
@@ -89,58 +89,106 @@ def relevo_malha(centro, fino=.0006, fino_ate=(.16, .12), ate=60., cresce=1.035,
     return np.stack([X, Y, Z], -1).reshape(-1, 3), F
 
 
-def arvore_instancias(colecao):
-    """Geometry Nodes: cada ponto vira a peça número `qual` da coleção, com giro `rot` e tamanho `esc`"""
+def arvore_instancias(colecao, anda=False):
+    """Geometry Nodes: cada ponto vira a peça número `qual` da coleção, com giro `rot` e tamanho `esc`.
+    `anda`: o ponto segue com a velocidade `vel` em volta da hora `T`, para o desfoque de movimento sair certo"""
     a = bpy.data.node_groups.new('planta_' + colecao.name, 'GeometryNodeTree'); a.is_modifier = True
     a.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); a.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
-    n = Nos(a); entra, sai = a.nodes.new('NodeGroupInput'), a.nodes.new('NodeGroupOutput')
+    n = Nos(a); entra, sai = a.nodes.new('NodeGroupInput'), a.nodes.new('NodeGroupOutput'); pontos = entra.outputs[0]
     atr = lambda nome, tipo: n('GeometryNodeInputNamedAttribute', data_type=tipo, entra={'Name': nome})
+    if anda:
+        hora = a.nodes.new('ShaderNodeValue'); hora.name = 'T'; passou = n.conta('SUBTRACT', n('GeometryNodeInputSceneTime'), hora.outputs[0])
+        pontos = n('GeometryNodeSetPosition', entra={'Geometry': pontos, 'Offset': n.vetor('SCALE', atr('vel', 'FLOAT_VECTOR'))}); a.nodes[-1].name = 'move'; v = pontos.node.inputs['Offset'].links[0].from_node; n.liga(passou, v.inputs['Scale'])
     col = n('GeometryNodeCollectionInfo', entra={'Collection': colecao, 'Separate Children': True, 'Reset Children': True})
-    ip = n.no('GeometryNodeInstanceOnPoints', entra={'Points': entra.outputs[0], 'Instance': col, 'Pick Instance': True, 'Instance Index': atr('qual', 'INT'), 'Rotation': n('FunctionNodeEulerToRotation', atr('rot', 'FLOAT_VECTOR')), 'Scale': atr('esc', 'FLOAT_VECTOR')})
+    ip = n.no('GeometryNodeInstanceOnPoints', entra={'Points': pontos, 'Instance': col, 'Pick Instance': True, 'Instance Index': atr('qual', 'INT'), 'Rotation': n('FunctionNodeEulerToRotation', atr('rot', 'FLOAT_VECTOR')), 'Scale': atr('esc', 'FLOAT_VECTOR')})
     a.links.new(ip.outputs[0], sai.inputs[0]); return a
 
 
+ATRIBUTOS = (('rot', 'FLOAT_VECTOR'), ('esc', 'FLOAT_VECTOR'), ('qual', 'INT'), ('tom', 'FLOAT'), ('umido', 'FLOAT'), ('vel', 'FLOAT_VECTOR'))
+
+
 def planta(nome, g, arvore):
-    me = bpy.data.meshes.new(nome); me.vertices.add(len(g['pos'])); me.vertices.foreach_set('co', np.asarray(g['pos'], np.float32).ravel())
-    for k, tipo in (('rot', 'FLOAT_VECTOR'), ('esc', 'FLOAT_VECTOR'), ('qual', 'INT'), ('tom', 'FLOAT'), ('umido', 'FLOAT')): atributo(me, k, g[k], tipo)
+    """nuvem de pontos que vira grãos; chamada de novo com o mesmo nome, só troca os valores"""
+    o = bpy.data.objects.get(nome); me = bpy.data.meshes.new(nome); me.vertices.add(len(g['pos'])); me.vertices.foreach_set('co', np.asarray(g['pos'], np.float32).ravel())
+    for k, tipo in ATRIBUTOS:
+        if k in g: atributo(me, k, g[k], tipo)
+    if o: velha = o.data; o.data = me; bpy.data.meshes.remove(velha); return o
     o = objeto(nome, me); o.modifiers.new('instancias', 'NODES').node_group = arvore; return o
 
 
 class Olho:
-    """a câmera vista pelo sorteio: o que aparece e quantos pixels tem cada grão"""
-    def __init__(self, cena):
-        c = cena.camera; m = np.array(c.matrix_world); r = cena.render
-        self.pos, self.R = m[:3, 3], m[:3, :3]
-        self.tx = c.data.sensor_width / 2 / c.data.lens; self.ty = self.tx * r.resolution_y / r.resolution_x
-        self.px = 2 * self.tx / r.resolution_x          # radianos por pixel no meio do quadro
+    """a câmera vista pelo sorteio: o que aparece e quantos pixels tem cada grão. Aceita vários momentos da câmera"""
+    def __init__(self, cena, quadros=None):
+        r = cena.render; antes = cena.frame_current; self.poses = []
+        for q in quadros or [antes]:
+            if quadros: cena.frame_set(q)
+            c = cena.camera; m = np.array(c.matrix_world); tx = c.data.sensor_width / 2 / c.data.lens; self.poses.append((m[:3, 3], m[:3, :3], tx, tx * r.resolution_y / r.resolution_x, 2 * tx / r.resolution_x, c.data.dof.focus_distance or .3))
+        if quadros: cena.frame_set(antes)
+        self.pos = np.mean([p[0] for p in self.poses], 0); self.alvo = np.mean([p[0] - p[1][:, 2] * p[5] for p in self.poses], 0)
 
     def ve(self, x, y, z, folga=.015):
-        """dentro do quadro com `folga` em metros; devolve (aparece, distância no eixo)"""
-        p = np.stack([x, y, z], -1) - self.pos; q = p @ self.R; d = -q[..., 2]
-        return (d > .004) & (np.abs(q[..., 0]) < self.tx * np.maximum(d, 0) + folga) & (np.abs(q[..., 1]) < self.ty * np.maximum(d, 0) + folga), d
+        """(aparece em algum momento, quantos metros tem um pixel ali no momento mais perto)"""
+        P = np.stack([x, y, z], -1); viu = np.zeros(P.shape[:-1], bool); mpp = np.full(P.shape[:-1], 9.)
+        for pos, R, tx, ty, px, _ in self.poses:
+            q = (P - pos) @ R; d = -q[..., 2]; v = (d > .004) & (np.abs(q[..., 0]) < tx * np.maximum(d, 0) + folga) & (np.abs(q[..., 1]) < ty * np.maximum(d, 0) + folga); viu |= v; mpp = np.where(v, np.minimum(mpp, d * px), mpp)
+        return viu, mpp
 
 
-def graos_da_foto(olho, t=0., px=(1.1, 2.0), ladrilho=.04, longe=1.6, camadas=('grosso', 'fino', 'graudo'), teto=900000):
+def graos_da_foto(olho, t=0., px=(1.1, 2.0), ladrilho=.04, longe=1.6, camadas=('grosso', 'fino', 'graudo'), fora_de=None):
     """sorteia só onde a câmera vê e só enquanto o grão tem tamanho na tela; some aos poucos entre px[0] e px[1] pixels"""
     k = np.arange(math.floor((olho.pos[0] - longe) / ladrilho), math.ceil((olho.pos[0] + longe) / ladrilho)); l = np.arange(math.floor((olho.pos[1] - longe) / ladrilho), math.ceil((olho.pos[1] + longe) / ladrilho))
-    K, L = (v.ravel() for v in np.meshgrid(k, l)); cx, cy = (K + .5) * ladrilho, (L + .5) * ladrilho
-    ok, d = olho.ve(cx, cy, chao.altura(cx, cy, t), .75 * ladrilho + .01); partes = []
+    K, L = (v.ravel() for v in np.meshgrid(k, l)); cx, cy = (K + .5) * ladrilho, (L + .5) * ladrilho; ok, mpp = olho.ve(cx, cy, chao.altura(cx, cy, t), .75 * ladrilho + .01); partes = []
     for c in camadas:
-        meio = chao_d = graos.CAMADAS[c][1]; perto = ok & (meio / np.maximum(d, .01) / olho.px > px[0] * .7)
+        meio = graos.CAMADAS[c][1]; perto = ok & (meio / np.maximum(mpp - .75 * ladrilho * olho.poses[0][4], 1e-7) > px[0] * .9)
 
-        def filtro(x, y, dd):
-            v, prof = olho.ve(x, y, chao.altura(x, y, t)); return v * graos.suave(chao_d / np.maximum(prof, .004) / olho.px, *px)
+        def filtro(x, y, z, d):
+            v, m = olho.ve(x, y, z); v = v * graos.suave(meio / m, *px)
+            return v * ~fora_de(x, y) if fora_de else v
         partes += [graos.sorteia(c, (a * ladrilho, (a + 1) * ladrilho, b * ladrilho, (b + 1) * ladrilho), filtro, t) for a, b in zip(K[perto], L[perto])]
-    g = graos.junta(partes); print('GRAOS', len(g['tom']), 'em', int(ok.sum()), 'ladrilhos', flush=True)
-    return g
+    g = graos.junta(partes); print('GRAOS', len(g['tom']), 'em', int(ok.sum()), 'ladrilhos', flush=True); return g
 
 
-def monta(cena, detalhe='media', t=0.):
-    """põe o chão na cena, medido pela câmera que já está nela"""
-    t0 = time.time(); olho = Olho(cena); foco = cena.camera.data.dof.focus_distance or .3
-    alvo = olho.pos - olho.R[:, 2] * foco
-    V, F = relevo_malha((alvo[0], alvo[1]), *{'macro': (.00025, (.045, .05)), 'media': (.0005, (.11, .11)), 'aberta': (.0009, (.26, .24))}[detalhe], t=t)
-    me = malha('chao', V - np.array([0, 0, .00012]), F, [tinta_areia()]); atributo(me, 'claro', graos.claro(V[:, 0], V[:, 1])); atributo(me, 'umido', chao.umido(V[:, 0], V[:, 1], t))
-    objeto('chao', me); print('CHAO', len(V), 'pontos', len(F) * 2, 'triangulos', round(time.time() - t0, 1), 's', flush=True)
-    col = colecao_graos({'macro': 3, 'media': 2, 'aberta': 1}[detalhe]); g = graos_da_foto(olho, t)
-    planta('graos_soltos', g, arvore_instancias(col)); print('MONTADO', round(time.time() - t0, 1), 's', flush=True); return g
+MALHA = {'macro': (.00025, (.045, .05)), 'media': (.0005, (.11, .11)), 'aberta': (.0009, (.26, .24))}       # passo fino e até onde, por lente
+NIVEL = {'macro': (3, 4), 'media': (2, 3), 'aberta': (1, 2)}
+
+
+class Areia:
+    """O chão montado na cena: parte parada (feita uma vez) e parte viva (refeita a cada `atualiza`)"""
+    def __init__(self, cena, detalhe='media', t=0., quadros=None, coisas=True, provisao=True):
+        import vivo
+        t0 = time.time(); self.olho = Olho(cena, quadros); self.detalhe = detalhe; self.reacao = vivo.reacao(); self.passos = list(chao._passos); alvo = self.olho.alvo
+        V, F = relevo_malha((alvo[0], alvo[1]), *MALHA[detalhe], t=0.); self.XY = V[:, :2].astype(float); self.Z0 = V[:, 2].copy(); me = malha('chao', V - np.array([0, 0, .00012]), F, [tinta_areia()]); atributo(me, 'claro', graos.claro(V[:, 0], V[:, 1])); atributo(me, 'umido', chao.umido(V[:, 0], V[:, 1], 0.)); self.chao = objeto('chao', me)
+        caixa = self.reacao.caixa if self.reacao else None
+        self.na_caixa = (lambda x, y, f=.0012: (x > caixa[0] + f) & (x < caixa[3] - f) & (y > caixa[1] + f) & (y < caixa[4] - f)) if caixa is not None else (lambda x, y, f=0: np.zeros(np.shape(x), bool))
+        print('CHAO', len(V), 'pontos', len(F) * 2, 'triangulos', round(time.time() - t0, 1), 's', flush=True)
+        self.col = colecao_graos(*NIVEL[detalhe]); parada, viva = arvore_instancias(self.col), arvore_instancias(self.col, True); self.viva = viva
+        g = graos_da_foto(self.olho, 0., fora_de=self.na_caixa); mexe = vivo.perto_de_pisada(g['pos'], self.passos); self.pisados = {k: v[mexe] for k, v in g.items()}; self.total = len(mexe)
+        planta('graos_parados', {k: v[~mexe] for k, v in g.items()}, parada); self.malha_viva = np.flatnonzero(self.na_caixa(self.XY[:, 0], self.XY[:, 1], 0) | vivo.perto_de_pisada(self.XY, self.passos)); self.provisao = None
+        if coisas or provisao:
+            import coisas as co
+            if coisas:
+                em_cima = co.polvilha(co.monta())
+                if em_cima: planta('graos_em_cima', em_cima, parada)
+            if provisao: self.provisao = co.provisao()
+        print('MONTADO', round(time.time() - t0, 1), 's;', int(mexe.sum()), 'grãos pisáveis', flush=True); self.atualiza(cena, t)
+
+    def atualiza(self, cena, t):
+        import vivo
+        i = self.malha_viva
+        if len(i):
+            x, y = self.XY[i].T; z = chao.altura(x, y, t) + graos.pele(x, y) - .00012; dentro = self.na_caixa(x, y, 0)
+            if self.reacao: z -= .0017 * dentro * graos.suave(np.min([x - self.reacao.caixa[0], self.reacao.caixa[3] - x, y - self.reacao.caixa[1], self.reacao.caixa[4] - y], 0), 0, .004)
+            co = np.empty(len(self.XY) * 3, np.float32); self.chao.data.vertices.foreach_get('co', co); co[i * 3 + 2] = z; self.chao.data.vertices.foreach_set('co', co); self.chao.data.update()
+        P = []
+        if len(self.pisados['tom']): P.append(vivo.pisa(self.pisados, self.passos, t))
+        pingo = vivo.pingos(self.passos, t)
+        if pingo: P.append(pingo)
+        if self.reacao: P += self.reacao.graos(t)
+        if P: planta('graos_vivos', graos.junta([{k: p[k] for k, _ in ATRIBUTOS} | {'pos': p['pos']} for p in P]), self.viva); self.viva.nodes['T'].outputs[0].default_value = cena.frame_current_final / (cena.render.fps / cena.render.fps_base)
+        if self.provisao and not self.provisao.animation_data:
+            import puxa
+            from mathutils import Matrix
+            self.provisao.matrix_world = Matrix(puxa.provisao(t).tolist())
+
+
+def monta(cena, detalhe='media', t=0., **k): return Areia(cena, detalhe, t, **k)

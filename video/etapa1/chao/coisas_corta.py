@@ -103,6 +103,16 @@ def lasca_de(ar, nome, contorno, meio, gira=0., passo=.00016, grossa=(.0006, .00
     me.materials.append(nacar); o = bpy.data.objects.new(nome, me); cena.collection.objects.link(o); print('CACO', nome, len(me.polygons), 'faces', np.round(np.ptp(V, 0) * 1000, 1), 'mm; espessura', np.round([e.min() * 1000, e.max() * 1000], 2), flush=True); return o
 
 
+def lugar(ar, contorno, g, largo, raso=.30, tenta=60):
+    """procura na concha um pedaço inteiro e raso para recortar: devolve (centro, giro)"""
+    melhor = None
+    for _ in range(tenta):
+        a, r, gira = g.uniform(0, 6.28), largo * math.sqrt(g.random()), g.uniform(0, 6.28); c = (r * math.cos(a), r * .7 * math.sin(a)); R = np.array([[math.cos(gira), math.sin(gira)], [-math.sin(gira), math.cos(gira)]]); z = [toca(ar, *(p @ R * f + c), 1) for p in contorno[::9] for f in (.5, 1.)]
+        falta = np.mean([v is None for v in z]); h = [v[0] for v in z if v]; nota = falta * 1.2 + (abs(np.ptp(h) / np.ptp(contorno, 0).max() - raso) if h else 9)
+        if melhor is None or nota < melhor[0]: melhor = (nota, c, gira)
+    print('LUGAR', round(melhor[0], 2), np.round(np.array(melhor[1]) * 1000, 1)); return melhor[1], melhor[2]
+
+
 nacar = bpy.data.materials.new('concha'); nacar.use_nodes = True; nt = nacar.node_tree; b = nt.nodes['Principled BSDF']; at = nt.nodes.new('ShaderNodeVertexColor'); at.layer_name = 'cor'; nt.links.new(at.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
 
 
@@ -116,18 +126,19 @@ def encolhe(o, lado):
 
 g = np.random.default_rng(11); fica = []
 concha = traz('concha', .058); ar = prepara(concha)
-fica.append(lasca_de(ar, 'concha_quebrada', quebrado(g, 7, .0172, .22, .016, 150), (.004, -.006), .4, g=g))
-for k in range(6): a = g.uniform(0, 6.28); fica.append(lasca_de(ar, f'caco_{k}', quebrado(g, 4 + k % 2, g.uniform(.0022, .0062), .32, .03, 60), (.013 * math.cos(a), .010 * math.sin(a)), g.uniform(0, 6), g=g))
+C = quebrado(g, 7, .0172, .22, .016, 150); fica.append(lasca_de(ar, 'concha_quebrada', C, *lugar(ar, C, g, .016, .26), grossa=(.0006, .0016), g=g))
+for k in range(6): C = quebrado(g, 4 + k % 2, g.uniform(.0022, .0062), .32, .03, 60); fica.append(lasca_de(ar, f'caco_{k}', C, *lugar(ar, C, g, .018, .22, 20), grossa=(.0005, .0011), g=g))
 bpy.data.objects.remove(concha)
 for nome, tam, n in (('leque', .060, 5), ('torcida', .060, 3)):
     o = traz(nome, tam); ar = prepara(o)
-    for k in range(n): a = g.uniform(0, 6.28); fica.append(lasca_de(ar, f'caco_{nome}_{k}', quebrado(g, 4 + k % 3, g.uniform(.0025, .0075), .32, .03, 60), (.015 * math.cos(a), .008 * math.sin(a)), g.uniform(0, 6), g=g))
+    for k in range(n): C = quebrado(g, 4 + k % 3, g.uniform(.0025, .0075), .32, .03, 60); fica.append(lasca_de(ar, f'caco_{nome}_{k}', C, *lugar(ar, C, g, .020, .22, 20), grossa=(.0004, .0013), g=g))
     bpy.data.objects.remove(o)
 craca = traz('craca', .014); encolhe(craca, 1024); d = craca.modifiers.new('menos', 'DECIMATE'); d.ratio = .09; dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(craca.evaluated_get(dg)); craca.modifiers.clear(); craca.data = m
 for f in craca.data.polygons: f.use_smooth = True
 fica.append(craca); fica = [f for f in fica if f]
-for i in bpy.data.images:
-    if i.users and i.has_data: i.pack()
+for m in craca.data.materials:
+    for n in m.node_tree.nodes:
+        if n.type == 'TEX_IMAGE' and n.image: n.image.pack()
 # folha de prova: todas as peças em fila, vistas de três quartos
 sys.argv += ['--']; import palco
 palco.ajusta(cena, 1600, 1000, 48); c = bpy.data.cameras.new('cam'); oc = bpy.data.objects.new('cam', c); cena.collection.objects.link(oc); cena.camera = oc; oc.location = (.055, -.16, .19); oc.rotation_euler = (Vector((.055, .018, 0)) - oc.location).to_track_quat('-Z', 'Y').to_euler(); c.lens = 62; c.clip_start = .005; bpy.context.view_layer.update(); palco.luz(cena, 50, 2.0)

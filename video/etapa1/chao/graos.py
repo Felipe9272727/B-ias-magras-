@@ -12,9 +12,9 @@ MINERAIS = {
     'basalto': (.50, 1.00, dict(cortes=13, quina=15, eixos=(1, .84, .68), caroco=.16, rugoso=.036, covas=10)),
     'cinza': (.25, 1.04, dict(cortes=12, quina=16, eixos=(1, .80, .66), caroco=.15, rugoso=.040, covas=5)),
     'claro': (.095, 1.06, dict(cortes=9, quina=20, eixos=(1, .76, .36), caroco=.14, rugoso=.035, covas=2)),
-    'ferrugem': (.055, .96, dict(cortes=13, quina=13, eixos=(1, .84, .72), caroco=.17, rugoso=.058, covas=12)),
+    'ferrugem': (.050, .96, dict(cortes=13, quina=13, eixos=(1, .84, .72), caroco=.17, rugoso=.058, covas=12)),
     'oliva': (.045, .88, dict(cortes=12, quina=18, eixos=(1, .84, .74), caroco=.08, rugoso=.018, covas=1)),
-    'vidro': (.055, .92, dict(cortes=9, quina=30, eixos=(1, .80, .62), caroco=.07, rugoso=.010, covas=0)),
+    'vidro': (.060, .92, dict(cortes=8, quina=40, eixos=(1, .78, .60), caroco=.13, rugoso=.022, covas=2)),
 }
 FORMAS = 6                                      # formas diferentes de cada mineral
 NOMES = list(MINERAIS)
@@ -61,6 +61,13 @@ def formas(nivel=2):
     return [(m, *pedrinha(1000 * k + s, nivel=nivel, **MINERAIS[m][2])) for k, m in enumerate(NOMES) for s in range(FORMAS)]
 
 
+def mineral(u, c=0.):
+    """número do mineral a partir do sorteio u; c = mancha clara (1) ou escura (-1)"""
+    parte = np.array([MINERAIS[m][0] for m in NOMES]); peso = parte * np.array([-.35, -.05, .75, .1, -.2, .5])
+    P = np.cumsum(parte + np.broadcast_to(c, np.shape(u))[..., None] * peso, -1); P /= P[..., -1:]
+    return (u[..., None] > P).sum(-1).clip(0, len(NOMES) - 1)
+
+
 # ---------------------------------------------------------------- superfície onde os grãos pousam
 def pele(x, y):
     """aspereza de 2 a 6 mm que a pata não sente, mas o sol baixo desenha"""
@@ -98,7 +105,7 @@ def casas(janela, passo):
 
 
 def sorteia(camada, janela, filtro=None, t=0.0):
-    """grãos de uma camada dentro da janela: dicionário de matrizes. `filtro(x, y, d)` devolve a chance de cada um ficar"""
+    """grãos de uma camada dentro da janela: dicionário de matrizes. `filtro(x, y, z, d)` devolve a chance de cada um ficar"""
     passo, meio, espalha, menor, maior, sobe = CAMADAS[camada]
     base = 100 * (1 + list(CAMADAS).index(camada))
     i, j = casas(janela, passo)
@@ -106,23 +113,20 @@ def sorteia(camada, janela, filtro=None, t=0.0):
     x = (i + .5 * (j & 1) + .86 * (s(1) - .5)) * passo
     y = (j + .86 * (s(2) - .5)) * passo * .866
     d = np.clip(meio * np.exp(espalha * _gauss(s(3), s(4))), menor, maior)
-    chance = np.full(len(x), .42 if camada == 'graudo' else 1.0)
-    if filtro is not None:
-        chance = chance * filtro(x, y, d)
-    fica = s(5) < chance
+    fica = s(5) < (.42 if camada == 'graudo' else 1.0)
     i, j, x, y, d = i[fica], j[fica], x[fica], y[fica], d[fica]
-    c = claro(x, y)
-    parte = np.array([MINERAIS[m][0] for m in NOMES])
-    peso = parte * np.array([-.35, -.05, .75, .1, -.2, .5])
-    P = np.cumsum(parte + c[:, None] * peso, 1); P /= P[:, -1:]
-    qual = (s(6)[:, None] > P).sum(1).clip(0, len(NOMES) - 1)
+    z = superficie(x, y, t)
+    if filtro is not None:
+        fica = s(5) < (.42 if camada == 'graudo' else 1.0) * filtro(x, y, z, d)
+        i, j, x, y, z, d = i[fica], j[fica], x[fica], y[fica], z[fica], d[fica]
+    qual = mineral(s(6), claro(x, y))
     d = d * np.array([MINERAIS[m][1] for m in NOMES])[qual]
     giro = np.stack([s(7), s(8), s(9)], 1) * 2 * np.pi
     deitado = qual == NOMES.index('claro')      # lasca de concha assenta deitada
     giro[deitado, :2] = (np.stack([s(7), s(8)], 1)[deitado] - .5) * .9
     estica = np.stack([.86 + .28 * s(10), .86 + .28 * s(11), .86 + .28 * s(12)], 1)
-    z = superficie(x, y, t) + d * (sobe + .36 * (s(13) - .5))
-    return dict(pos=np.stack([x, y, z], 1), rot=giro, esc=d[:, None] * estica, qual=qual * FORMAS + (s(14) * FORMAS).astype(int), tom=s(15), umido=chao.umido(x, y, t))
+    alto = d * (sobe + .36 * (s(13) - .5))
+    return dict(pos=np.stack([x, y, z + alto], 1), rot=giro, esc=d[:, None] * estica, qual=qual * FORMAS + (s(14) * FORMAS).astype(int) + (camada == 'graudo') * len(NOMES) * FORMAS, tom=s(15), umido=chao.umido(x, y, t), alto=alto)
 
 
 def junta(partes):

@@ -30,6 +30,11 @@ def ponta(quem, t):
     return None
 
 
+def provisao(t):
+    """matriz 4x4 da trouxa enquanto ninguém a anima: desce da pinça e assenta no buraco"""
+    M = trouxa.deitada(); M[2, 3] += .028 * (1 - _mole((t - CAI[0]) / (CAI[1] - CAI[0]))) + (1. if t < CAI[0] - .5 else 0.); return M
+
+
 def capsulas(t):
     """(26, 8): duas pinças como lâmina de 5 dedos grossos, uma pata, e a trouxa em 15 bolas. Raio 0 = fora de cena"""
     K = np.zeros((26, 8)); k = 0
@@ -41,6 +46,6 @@ def capsulas(t):
         k += 5
     r = ponta(chao.APERTO[0], t)
     if r is not None: p = r[0]; K[k] = [p[0], p[1], p[2] + .0011, p[0] - .006, p[1] + .004, p[2] + .030, .0011, .0026]
-    k += 1; C, raio = trouxa.bolas(); M = trouxa.deitada()
-    if t >= CAI[0]: w = C @ M[:3, :3].T + M[:3, 3] + [0, 0, .028 * (1 - _mole((t - CAI[0]) / (CAI[1] - CAI[0])))]; K[k:k + len(w)] = np.concatenate([w, w, raio[:, None], raio[:, None]], 1)
+    k += 1; C, raio = trouxa.bolas(); M = provisao(t)
+    if t >= CAI[0]: w = C @ M[:3, :3].T + M[:3, 3]; K[k:k + len(w)] = np.concatenate([w, w, raio[:, None], raio[:, None]], 1)
     return K
