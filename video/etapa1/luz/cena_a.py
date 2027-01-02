@@ -123,18 +123,22 @@ def monta_praia(cena, op):
 def no_caminho(x, y): return np.hypot(x, y) < .50 or (-.1 < x < .80 and abs(y) < .24) or (abs(x) < .60 and -1.6 < y < 0)     # a cova, o percurso do bicho e a frente das câmeras
 
 
-def tinge_longe(k, r0, r1):
-    """areia_longe=r,g,b,r0,r1: a areia pintada (malha do CHÃO e da PRAIA) multiplicada por r,g,b de r1 metros do buraco em diante, e sem mudança até r0. Os grãos soltos não mudam: a malha é que desce até o tom deles"""
+def tinge_longe(degraus):
+    """areia_longe=r,g,b,r0,r1[/r,g,b,r2,r3...]: a areia pintada (malha do CHÃO e da PRAIA) multiplicada por r,g,b de r1 metros do buraco em diante, e sem mudança até r0; o degrau seguinte assume entre r2 e r3. Os grãos soltos não mudam: a malha é que desce até o tom deles"""
     feitos = []
     for m in bpy.data.materials:
         if not m.use_nodes or m.name.split('.')[0] not in ('areia', 'praia_areia', 'chao_areia') or 'tinge_longe' in m.node_tree.nodes: continue
         t = m.node_tree; no = t.nodes.new; d = [n for n in t.nodes if n.type == 'BSDF_DIFFUSE' and n.inputs['Color'].links]
         if len(d) != 1: print('AVISO areia_longe: material', m.name, 'com', len(d), 'difusos', flush=True); continue
         de = d[0].inputs['Color'].links[0].from_socket; g = no('ShaderNodeNewGeometry'); l = no('ShaderNodeVectorMath'); l.operation = 'LENGTH'; t.links.new(g.outputs['Position'], l.inputs[0])
-        f = no('ShaderNodeMapRange'); f.interpolation_type = 'SMOOTHSTEP'; f.inputs['From Min'].default_value = r0; f.inputs['From Max'].default_value = r1; t.links.new(l.outputs['Value'], f.inputs['Value'])
-        x = no('ShaderNodeMix'); x.data_type = 'VECTOR'; x.name = 'tinge_longe'; e = [i for i in x.inputs if i.type == 'VECTOR']; e[0].default_value = (1, 1, 1); e[1].default_value = k; t.links.new(f.outputs['Result'], x.inputs[0])
-        v = no('ShaderNodeVectorMath'); v.operation = 'MULTIPLY'; t.links.new(de, v.inputs[0]); t.links.new(next(o for o in x.outputs if o.type == 'VECTOR'), v.inputs[1]); t.links.new(v.outputs[0], d[0].inputs['Color']); feitos.append(m.name)
-    print('AREIA DE LONGE', k, 'de', r0, 'a', r1, 'm em', feitos, flush=True)
+        antes = None
+        for *k, r0, r1 in degraus:
+            f = no('ShaderNodeMapRange'); f.interpolation_type = 'SMOOTHSTEP'; f.inputs['From Min'].default_value = r0; f.inputs['From Max'].default_value = r1; t.links.new(l.outputs['Value'], f.inputs['Value'])
+            x = no('ShaderNodeMix'); x.data_type = 'VECTOR'; x.name = 'tinge_longe'; e = [i for i in x.inputs if i.type == 'VECTOR' and i.enabled]; e[0].default_value = (1, 1, 1); e[1].default_value = k; t.links.new(f.outputs['Result'], next(i for i in x.inputs if i.type == 'VALUE' and i.enabled))
+            if antes: t.links.new(antes, e[0])
+            antes = next(o for o in x.outputs if o.type == 'VECTOR' and o.enabled)
+        v = no('ShaderNodeVectorMath'); v.operation = 'MULTIPLY'; t.links.new(de, v.inputs[0]); t.links.new(antes, v.inputs[1]); t.links.new(v.outputs[0], d[0].inputs['Color']); feitos.append(m.name)
+    print('AREIA DE LONGE', degraus, feitos, flush=True)
 
 
 def foca_praia(quadros):
@@ -229,7 +233,7 @@ def plano(cena, nome, quadros, percurso):
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     if TEM.get('praia') and op.get('enxuga', '1') == '1' and len(op['_planos']) == 1: import enxuga; enxuga.enxuga(cena, percurso, {v for v in vars(TEM['praia']).values() if isinstance(v, bpy.types.Mesh)} | {o.data for o in TEM['praia'].doplano}, cena.render.resolution_x, cena.render.resolution_y)
-    if op.get('areia_longe', '0') != '0': v = [float(x) for x in op['areia_longe'].split(',')]; tinge_longe(v[:3], *v[3:5])
+    if op.get('areia_longe', '0') != '0': tinge_longe([[float(x) for x in d.split(',')] for d in op['areia_longe'].split('/')])
     for o in [bpy.data.objects.get(n) for n in leve(nome, 'esconde', '').split('+')]:
         if o: o.hide_render = True; print('ESCONDE em', nome, o.name, flush=True)
     import enxuga; [enxuga.recorta(n, percurso, cena.render.resolution_x, cena.render.resolution_y) for n in leve(nome, 'recorta', '').split('+') if n]

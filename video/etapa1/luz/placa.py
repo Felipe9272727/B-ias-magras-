@@ -89,7 +89,7 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
 PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 177), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
 PARTES.update({k: (1, int(v) + 12) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'^QUADROS = dict\((.*)\)', open(f'{L}/ab/planos_ab.py').read(), re.M)[1])})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
-AMOSTRAS = dict(a=32)
+AMOSTRAS = dict(a=32); LONGE = os.environ.get('LONGE', '.78,.78,.79,.2,.55/.60,.60,.62,1.3,2.2')          # D2: na subida a malha de longe saía 1,7 vez mais clara que os grãos da cova (medido no quadro 829)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
 def abertura(n, q):
     """um plano da abertura (pasta luz/ab): movimento dos bichos em pasta própria e o mesmo renderizador"""
@@ -101,7 +101,7 @@ def parte(n, quadros, extra, nome, mostra=None, juntos=1):
     """rende um pedaço de um plano da demo. Os planos a e b são do bloco PRAIA, com as versões que ele trava, em pasta separada para não misturar com as daqui"""
     m = mostra or 'MEDIDA|AVISO|CENA PRONTA|Error|QUADRO .*0 '; q = ','.join('%d-%d' % x if x[0] != x[1] else str(x[0]) for x in quadros)
     t = TRAVAS['praia'] if n in 'ab' else TRAVAS['costa'] if n == 'P1' or n[0] in 'Dk' else None; t and t.acquire()          # planos que baixam as mesmas peças: o segundo só monta quando o primeiro já tem tudo no disco
-    try: return render(nome, f'plano={n} ' + extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, extra, m, abertura(n, q), juntos, t) if n[:3] in ('k3_', 'k0_') else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + ('mov=gesto_d1.npz ' if n == 'D1' else '') + extra, m, juntos=juntos, trava=t)
+    try: return render(nome, f'plano={n} ' + extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, extra, m, abertura(n, q), juntos, t) if n[:3] in ('k3_', 'k0_') else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + (f'corpo=nenhum areia_longe={LONGE} ' if n == 'D2' else '') + ('mov=gesto_d1.npz ' if n == 'D1' else '') + extra, m, juntos=juntos, trava=t)
     finally:
         try: t and t.release()                                                                       # só se saiu antes de soltar
         except RuntimeError: pass
