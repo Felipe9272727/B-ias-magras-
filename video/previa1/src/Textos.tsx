@@ -57,13 +57,13 @@ export const Marca: React.FC<{marca: string; k: number; tam: number; apaga?: num
 };
 export const Nome: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
   const k = janela(t, o.dur, 0.3, 0.45), e = sai3((t - 0.35) / 0.6), e2 = sai3((t - 0.6) / 0.6), dir = (o.lado ?? o._livre) === 'direita', mk = o.marca ?? 'espiral', D = o.deusa ? DEUSA[o.deusa as Deusa] : null;
-  return <div style={{position: 'absolute', [dir ? 'right' : 'left']: 0, bottom: 0, width: 1150, height: 380, opacity: k}}>
-    <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse at ${dir ? 100 : 0}% 100%, rgba(0,0,0,.78), rgba(0,0,0,0) 70%)`}} />
+  return <div style={{position: 'absolute', [dir ? 'right' : 'left']: 0, bottom: 0, width: 1300, height: 440, opacity: k}}>
+    <div style={{position: 'absolute', inset: 0, background: `radial-gradient(ellipse at ${dir ? 100 : 0}% 100%, rgba(0,0,0,.86), rgba(0,0,0,0) 70%)`}} />
     <div style={{position: 'absolute', [dir ? 'right' : 'left']: 96, bottom: dir ? 118 : 84, display: 'flex', alignItems: 'center', gap: 34, flexDirection: dir ? 'row-reverse' : 'row'}}>
       {o.bicho ? <div style={{width: o.bicho === 'pinguim' ? 128 : 250, height: 200, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 10}}><Bicho bicho={o.bicho} larg={o.bicho === 'pinguim' ? 128 : 250} alt={200} k={sobe((t - 0.1) / 0.9)} marca={sobe((t - 0.6) / 1.0) * (o.marca === null ? 0 : 1)} id={o.plano + 'nm'} vira={dir} /></div> : o.marca === null ? null : <Marca marca={mk} k={sobe((t - 0.1) / 1.3)} tam={138} apaga={o.acabou ? sobe((t - 1.6) / 1.0) : 0} />}
       <div style={{overflow: 'hidden', padding: '0 8px 8px', textAlign: dir ? 'right' : 'left'}}>
         <div style={{fontFamily: SERIFA, fontWeight: 600, fontSize: 124, lineHeight: '122px', color: COR.osso, textShadow: SOMBRA, transform: `translateY(${(1 - e) * 130}px)`}}>{o.nome}</div>
-        {o.papel || D ? <div style={{...cap, fontSize: 42, letterSpacing: '0.07em', color: COR.ouro, marginTop: 6, opacity: e2, transform: `translateY(${(1 - e2) * 26}px)`}}>{o.papel ?? `povo ${D!.povo}`}</div> : null}
+        {o.papel || D ? <div style={{...cap, fontSize: 66, letterSpacing: '0.05em', color: COR.ouro, marginTop: 8, opacity: e2, transform: `translateY(${(1 - e2) * 26}px)`}}>{o.papel ?? `povo ${D!.povo}`}</div> : null}
       </div>
     </div>
   </div>;

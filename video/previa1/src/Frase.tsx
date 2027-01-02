@@ -24,7 +24,7 @@ export const Frase: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
   const estilo: React.CSSProperties = {position: 'absolute', whiteSpace: 'pre', fontFamily: SERIFA, fontWeight: 500, fontSize: tam, lineHeight: `${alt}px`, color: COR.osso, textShadow: SOMBRA, left: 0, top: 0};
   const rot1 = o.rotulo ?? (o.conserta ? 'O POVO REPETIA' : D ? `${D.nome} ENSINOU` : 'O QUE FOI ENSINADO'), rot2 = o.rotulo_virou ?? (o.conserta ? `${D ? D.nome : 'A DEUSA'} CONSERTOU` : 'O POVO REPETE'), kr = sobe((tv - 0.9) / 0.5), novo = o.conserta ? COR.ouro : COR.torto;
   return <div style={{position: 'absolute', inset: 0, opacity: some}}>
-    {o.rotulos === false ? null : <div style={{position: 'absolute', left: 0, width: 1920, top: topo - 14, textAlign: 'center', fontFamily: SEM, fontWeight: 600, fontSize: 36, letterSpacing: '0.16em', lineHeight: 1, textShadow: SOMBRA}}>
+    {o.rotulos === false ? null : <div style={{position: 'absolute', left: 0, width: 1920, top: topo - 52, textAlign: 'center', fontFamily: SEM, fontWeight: 600, fontSize: 68, letterSpacing: '0.1em', lineHeight: 1, textShadow: SOMBRA}}>
       {A.length && rot1 ? <span style={{position: 'absolute', left: 0, width: 1920, color: D?.cor ?? COR.ouro, opacity: sobe(t / 0.5) * (1 - sobe((tv - 0.35) / 0.4))}}>{rot1}</span> : null}
       {B.length && rot2 ? <span style={{position: 'absolute', left: 0, width: 1920, color: novo, opacity: A.length ? kr : sobe(t / 0.5)}}>{rot2}</span> : null}
     </div>}

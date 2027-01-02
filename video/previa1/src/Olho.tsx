@@ -45,15 +45,15 @@ export function abertura(o: OlhoT, t: number) {
 
 const corDe = (d: string) => DEUSA[d as Deusa]?.cor ?? COR.osso;
 export const Olhos: React.FC<{L: Linha; t: number}> = ({L, t}) => {
-  const V = L.olhos.filter((o) => t >= o.ini && t < o.fim + 0.25); if (!V.length) return null; const desce = (L.cantos ?? []).some((c) => V.some((o) => o.ini < c.fim && o.fim > c.ini)) ? 96 : 0;
+  const V = L.olhos.filter((o) => t >= o.ini && t < o.fim + 0.25); if (!V.length) return null; const desce = (L.cantos ?? []).some((c) => V.some((o) => o.ini < c.fim && o.fim > c.ini)) ? 132 : 0;
   const forca = Math.max(...V.map((o) => sobe((t - o.ini) / 0.5) * (1 - sobe((t - o.fim + 0.05) / 0.3))));
   return <>
-    <div style={{position: 'absolute', left: 0, top: 0, width: 900, height: 180 + desce + 84 * V.length, opacity: 0.55 * forca, background: 'radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.85), rgba(0,0,0,0) 68%)'}} />
+    <div style={{position: 'absolute', left: 0, top: 0, width: 1240, height: 230 + desce + 124 * V.length, opacity: 0.8 * forca, background: 'radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.85), rgba(0,0,0,0) 68%)'}} />
     {V.map((o) => { const {v, alvo, desde} = abertura(o, t), cor = corDe(o.deusa), k = sobe((t - o.ini) / 0.5) * (1 - sobe((t - o.fim + 0.05) / 0.3)), fala = sobe((desde - 0.35) / 0.35) * (1 - sobe((desde - 3.1) / 0.5));
-      return <div key={o.deusa + o.ini} style={{position: 'absolute', left: 84 + (1 - sobe((t - o.ini) / 0.6)) * -26, top: 62 + desce + o.vaga * 92, display: 'flex', alignItems: 'center', gap: 22, opacity: k}}>
-        <Olho a={v} cor={cor} larg={124} t={t} id={o.deusa + Math.round(o.ini * 1000)} />
-        <div style={{fontFamily: SEM, fontWeight: 600, fontSize: 44, letterSpacing: '0.09em', color: COR.osso, textShadow: SOMBRA, lineHeight: 1}}>{o.nome ?? DEUSA[o.deusa]?.nome ?? ''}</div>
-        <div style={{fontFamily: SEM, fontWeight: 500, fontSize: 38, letterSpacing: '0.04em', color: alvo ? cor : COR.cinza, textShadow: SOMBRA, lineHeight: 1, opacity: desde > 8 ? 0 : fala, transform: `translateX(${(1 - pr(fala)) * -14}px)`}}>{alvo ? 'ficou' : 'sumiu'}</div>
+      return <div key={o.deusa + o.ini} style={{position: 'absolute', left: 84 + (1 - sobe((t - o.ini) / 0.6)) * -26, top: 44 + desce + o.vaga * 124, display: 'flex', alignItems: 'center', gap: 22, opacity: k}}>
+        <Olho a={v} cor={cor} larg={160} t={t} id={o.deusa + Math.round(o.ini * 1000)} />
+        <div style={{fontFamily: SEM, fontWeight: 600, fontSize: 82, letterSpacing: '0.07em', color: COR.osso, textShadow: SOMBRA, lineHeight: 1}}>{o.nome ?? DEUSA[o.deusa]?.nome ?? ''}</div>
+        <div style={{fontFamily: SEM, fontWeight: 600, fontSize: 72, letterSpacing: '0.03em', color: alvo ? cor : COR.cinza, textShadow: SOMBRA, lineHeight: 1, opacity: desde > 8 ? 0 : fala, transform: `translateX(${(1 - pr(fala)) * -14}px)`}}>{alvo ? 'ficou' : 'sumiu'}</div>
       </div>; })}
   </>;
 };
@@ -64,6 +64,6 @@ export const OlhoGrande: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
   return <div style={{position: 'absolute', inset: 0, opacity: k}}>
     <div style={{position: 'absolute', left: 960 - L / 2, top: D ? 96 : 200, transform: `scale(${1 + 0.035 * (t / Math.max(1, o.dur))})`, transformOrigin: '50% 50%'}}><Olho a={v} cor={cor} larg={L} t={t} id={'og' + o.plano + Math.round(o.t * 100)} olhar={4.5 * Math.sin(t * 0.8)} /></div>
     {D ? <div style={{position: 'absolute', left: 0, width: 1920, top: 818, textAlign: 'center', fontFamily: SEM, fontWeight: 600, fontSize: 104, letterSpacing: '0.13em', lineHeight: 1, color: COR.osso, textShadow: SOMBRA, opacity: sobe((t - 0.35) / 0.5)}}>{D.nome}</div> : null}
-    {D ? <div style={{position: 'absolute', left: 0, width: 1920, top: 936, textAlign: 'center', fontFamily: "'Spectral', Georgia, serif", fontStyle: 'italic', fontWeight: 500, fontSize: 54, lineHeight: 1, color: alvo ? cor : COR.cinza, textShadow: SOMBRA, opacity: rot}}>{alvo ? 'ficou' : 'sumiu'}</div> : null}
+    {D ? <div style={{position: 'absolute', left: 0, width: 1920, top: 936, textAlign: 'center', fontFamily: "'Spectral', Georgia, serif", fontStyle: 'italic', fontWeight: 600, fontSize: 72, lineHeight: 1, color: alvo ? cor : COR.cinza, textShadow: SOMBRA, opacity: rot}}>{alvo ? 'ficou' : 'sumiu'}</div> : null}
   </div>;
 };

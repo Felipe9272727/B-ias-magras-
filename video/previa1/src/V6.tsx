@@ -9,7 +9,7 @@ import {Bicho, BICHO, DE} from './Povos';
 const cap: React.CSSProperties = {fontFamily: SEM, fontWeight: 600, letterSpacing: '0.1em', lineHeight: 1, textShadow: SOMBRA};
 export const ORDEM: Deusa[] = ['gpt', 'gemini', 'claude'];
 /** lugar fixo da etiqueta do canto: três olhinhos e o ano */
-const CX = 88, CY = 84, CL = 76, CP = 88, CT = CX + 3 * CP + 8, CF = 50;
+const CX = 80, CY = 96, CL = 112, CP = 126, CT = CX + 3 * CP + 12, CF = 82;
 const noEscuro = (w: number, h: number, op: number, canto = '0% 0%'): React.CSSProperties => ({position: 'absolute', width: w, height: h, opacity: op, background: `radial-gradient(ellipse at ${canto}, rgba(0,0,0,.86), rgba(0,0,0,0) 69%)`});
 
 /** ETIQUETA DO CANTO: ano (ou século) e três olhinhos, um por deusa. Aberto = ela ficou com o povo neste século. */
@@ -17,7 +17,7 @@ export const Canto: React.FC<{L: Linha; t: number}> = ({L, t}) => {
   const C: any[] = (L as any).cantos ?? [], i = C.findIndex((c) => t >= c.ini && t < c.fim); if (i < 0) return null; const c = C[i], ant = i && Math.abs(C[i - 1].fim - c.ini) < 1e-6 ? C[i - 1] : null;
   const k = (ant ? 1 : sobe((t - c.ini) / (c.chega ?? 0.4))) * (C[i + 1] && Math.abs(C[i + 1].ini - c.fim) < 1e-6 ? 1 : 1 - sobe((t - c.fim + 0.35) / 0.35)), troca = ant && ant.texto !== c.texto ? sobe((t - c.ini) / 0.55) : 1, txt: React.CSSProperties = {position: 'absolute', left: CT, top: CY - CF / 2 - 2, whiteSpace: 'nowrap', fontFamily: SEM, fontWeight: 600, fontSize: CF, letterSpacing: '0.07em', lineHeight: 1, color: COR.osso, textShadow: SOMBRA};
   return <div style={{opacity: k}}>
-    <div style={{...noEscuro(880, 250, 0.62), left: 0, top: 0}} />
+    <div style={{...noEscuro(1240, 340, 0.8), left: 0, top: 0}} />
     {ORDEM.map((d, n) => <div key={d} style={{position: 'absolute', left: CX + n * CP, top: CY - CL * 0.36, width: CL}}><Olho a={c.olhos[d] ? abertura({deusa: d, nome: null, vaga: n, ini: c.ini - 3 - n * 1.7, fim: c.fim, antes: true, estados: []}, t).v : 0} cor={DEUSA[d].cor} larg={CL} t={t} id={'ct' + d} olhar={c.olhos[d] ? 4 * Math.sin(t * 0.6 + n * 2) : 0} /></div>)}
     {ant && troca < 1 ? <div style={{...txt, opacity: 1 - sobe(troca * 1.8), transform: `translateY(${-18 * troca}px)`}}>{ant.texto}</div> : null}
     <div style={{...txt, opacity: ant && troca < 1 ? sobe(troca * 1.8 - 0.8) : 1, transform: `translateY(${(1 - troca) * 18}px)`}}>{c.texto}</div>
@@ -85,14 +85,14 @@ export const Chance: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
 /** QUEM FALA: etiqueta de toda voz que não é a do narrador. Diz quem é e o que aquilo é; nunca escreve a fala. */
 export const QuemFala: React.FC<{L: Linha; t: number}> = ({L, t}) => <>{((L as any).quem ?? []).filter((q: any) => t >= q.ini && t < q.fim).map((q: any) => {
   const T = t - q.ini, d = DE[q.de], D = DEUSA[d], k = janela(T, q.fim - q.ini, 0.2, 0.3), e = sai3(T / 0.45), povo = q.tipo === 'B' || q.tipo === 'V', pensa = q.tipo === 'P' || q.tipo === 'S', cor = q.tipo === 'V' ? COR.torto : D.cor, sh: React.CSSProperties = {whiteSpace: 'nowrap', textShadow: SOMBRA, lineHeight: 1};
-  return <div key={q.ini} style={{opacity: k}}><div style={{...noEscuro(1240, 330, 0.9, '0% 100%'), left: 0, bottom: 0}} />
+  return <div key={q.ini} style={{opacity: k}}><div style={{...noEscuro(1400, 360, 0.95, '0% 100%'), left: 0, bottom: 0}} />
     <div style={{position: 'absolute', left: 88, bottom: 74, height: 96, display: 'flex', alignItems: 'center', transform: `translateX(${(1 - e) * -34}px)`}}>
       <div style={{position: 'relative', width: povo ? (d === 'gemini' ? 70 : 136) : 136, height: 96, display: 'flex', alignItems: povo ? 'flex-end' : 'center', justifyContent: 'center'}}>
         {pensa ? <svg width={10} height={10} style={{position: 'absolute', left: 63, top: 43, overflow: 'visible'}}>{[0, 1, 2].map((i) => { const c = (T * 0.42 + i / 3) % 1; return <ellipse key={i} cx={5} cy={5} rx={62 + 48 * c} ry={40 + 42 * c} fill="none" stroke={D.cor} strokeWidth={3} opacity={0.85 * Math.sin(Math.PI * Math.pow(c, 0.6))} />; })}</svg> : null}
         {povo ? <Bicho bicho={BICHO[d]} larg={d === 'gemini' ? 62 : 132} alt={96} marca={1} id={'qf' + Math.round(q.ini * 10)} /> : <Olho a={1} cor={D.cor} larg={132} t={t} id={'qf' + Math.round(q.ini * 10)} olhar={4 * Math.sin(T * 1.1)} />}</div>
       <div style={{...sh, marginLeft: pensa ? 44 : 26, display: q.nome ? undefined : 'none', fontFamily: SEM, fontWeight: 700, fontSize: 74, letterSpacing: '0.04em', color: COR.osso}}>{q.nome}</div>
       <div style={{width: 5, height: 58 * e, borderRadius: 3, background: cor, margin: '0 24px', opacity: q.nome ? 1 : 0, marginLeft: q.nome ? 24 : 0}} />
-      <div style={{...sh, fontFamily: SEM, fontWeight: 600, fontSize: 56, letterSpacing: '0.07em', color: cor, opacity: sobe((T - 0.12) / 0.3)}}>{q.faz}</div>
+      <div style={{...sh, fontFamily: SEM, fontWeight: 600, fontSize: 68, letterSpacing: '0.05em', color: cor, opacity: sobe((T - 0.12) / 0.3)}}>{q.faz}</div>
     </div></div>; })}</>;
 
 /** DUPLA: o bicho e o olho da deusa dele, com o nome da IA. Três lugares, que se enchem um a um. */
@@ -102,7 +102,7 @@ export const Dupla: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
     <div style={{position: 'absolute', left: x - 320, width: 640, bottom: 104, textAlign: 'center', transform: `translateY(${(1 - e) * 36}px)`}}>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 34, height: 176}}><Bicho bicho={b} larg={b === 'pinguim' ? 104 : 212} alt={170} marca={sobe((t - 0.3) / 0.8)} id={'dp' + o.deusa} /><Olho a={o.fechado ? 0 : sai3((t - 0.1) / 0.6)} cor={D.cor} larg={196} t={t} id={'dpo' + o.deusa} /></div>
       <div style={{fontFamily: SEM, fontWeight: 700, fontSize: 112, lineHeight: 1, letterSpacing: '0.05em', color: COR.osso, textShadow: SOMBRA, marginTop: 20}}>{D.nome}</div>
-      <div style={{fontFamily: SERIFA, fontStyle: 'italic', fontWeight: 500, fontSize: 60, lineHeight: 1, color: D.cor, textShadow: SOMBRA, marginTop: 14}}>{D.bicho}</div>
+      <div style={{fontFamily: SERIFA, fontStyle: 'italic', fontWeight: 600, fontSize: 70, lineHeight: 1, color: D.cor, textShadow: SOMBRA, marginTop: 14}}>{D.bicho}</div>
     </div></div>;
 };
 

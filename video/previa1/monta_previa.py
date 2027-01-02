@@ -13,6 +13,7 @@ ENTRA = {'k3_pedra_chegam': 'escuro:2.0', 'x1_mundo_cima': 'palpebra:0.8', 'TELA
 DE = {'caranguejo': 'gpt', 'pinguim': 'gemini', 'polvo': 'claude'}; NOME = {'gpt': 'CHATGPT', 'gemini': 'GEMINI', 'claude': 'CLAUDE'}; FAZ = {'F': 'FALA', 'M': 'FALA', 'E': 'ENSINA', 'P': 'PENSA', 'S': 'PENSA'}
 sem = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if unicodedata.category(c) != 'Mn')
 D, VOZ = {}, {}
+_d = json.load(open(f'{ROT}/mapa_seculos.json'))['seculos'][0]['dono']; CASAS = [next(l * 7 + c for l in range(5) for c in range(7) if _d[l][c] == b) for b in ('caranguejo', 'pinguim', 'polvo')]   # onde cada povo começa de verdade (ano 0 da partida)
 def dur(x):
     if not isinstance(x, dict): return float(x)
     p = str(conta.arq(x))
@@ -69,7 +70,7 @@ caps, falta, tabela, usos = {}, [], [], {}
 for n, x in enumerate(CORTES):
     a, b, ch = Q[n], Q[n + 1], x['chave']; usos[ch] = usos.get(ch, 0) + 1; ini, cam = 0, None; arq = ch; rec = x['g'].get('rec')
     p = {'id': f"{x['cap']}_{len(caps.get(x['cap'], [])) + 1:02d}", 'chave': ch, 'dur': (b - a) / FPS, 'estado': 'pronto', 'passagem': ENTRA.pop(ch, 'corte'), 'canto': x['canto']}
-    if ch == 'TELA mapa': p['fonte'] = {'tipo': 'tela', 'tela': 'mapa', 'seculo': 0, 'dono': '.' * 35, 'grade': max(.3, x['conta'] - .15), 'contagem': False, 'regioes': {'valor': 35, 'rotulo': 'REGIÕES', 'ini': x['conta']}, 'inclina_de': .58, 'inclina_ate': .74, 'nuvem': 1.5, 'nuvem_ate': .7}; p['camera'] = {'de': [.49, .5, 1.0], 'ate': [.5, .49, 1.09]}
+    if ch == 'TELA mapa': p['fonte'] = {'tipo': 'tela', 'tela': 'mapa', 'seculo': 0, 'dono': '.' * 35, 'grade': max(.3, x['conta'] - .15), 'contagem': False, 'regioes': {'valor': 35, 'rotulo': 'REGIÕES', 'ini': x['conta']}, 'inclina_de': .64, 'inclina_ate': .50, 'reta': True, 'casas': {'ini': round(x['conta'] + 2.1, 2), 'onde': CASAS}, 'nuvem': 1.5, 'nuvem_ate': .45}; p['camera'] = {'de': [.5, .5, 1.08], 'ate': [.5, .5, .86]}
     else:
         if ch == 'TELA titulo': arq, ini = 'x1_mundo_cima', 2.2                                                                         # o título entra sobre o voo, escurecido
         elif usos[ch] > 1:

@@ -73,7 +73,7 @@ void main(){
 }`;
 
 const MAPA = COMUM + `
-uniform sampler2D uRelA, uRelB, uAltA, uAltB, uReg; uniform float uMist, uZ, uPitch, uNuvem; uniform vec2 uC, uRegTam; uniform float uDe[35], uPara[35], uProg[35], uDest[35], uOx[35], uOy[35], uAlc; uniform vec3 uCor[4]; uniform float uForca;
+uniform sampler2D uRelA, uRelB, uAltA, uAltB, uReg; uniform float uMist, uZ, uPitch, uNuvem; uniform vec2 uC, uRegTam; uniform float uDe[35], uPara[35], uProg[35], uDest[35], uOx[35], uOy[35], uAlc; uniform vec3 uCor[4]; uniform float uForca, uCasa[3], uCasaF;
 float altura(vec2 uv){ float a = textureLod(uAltA, uv, 0.).r; return (uMist > .001 ? mix(a, textureLod(uAltB, uv, 0.).r, uMist) : a)*.45*1.15; }
 float alisada(vec2 uv){ float a = textureLod(uAltA, uv, 4.6).r; return (uMist > .001 ? mix(a, textureLod(uAltB, uv, 4.6).r, uMist) : a)*.45*1.15; }
 int reg(vec2 uv){ uv = clamp(uv, .0005, .9995); return clamp(int(floor(texelFetch(uReg, ivec2(uv*uRegTam), 0).r*255./7.+.5)), 0, 34); }
@@ -104,6 +104,7 @@ void main(){
   col = mix(col, vec3(.96,.93,.86), .20*smoothstep(0., 5., divisa)*(1.-soma.a*.55));
   float li = smoothstep(.5, 4.5, dif); col = mix(col, mix(vec3(.97,.94,.87), tinta*1.25, .62), li*.92*step(.02, soma.a+d0.a));
   col = mix(col, tinta*1.12+.06, .72*fr); float de = uDest[r0]; if (de > .001) { float pu = .5+.5*sin(uT*4.2); col = mix(col, vec3(1.,.95,.84), de*(.10+.16*pu)); col = mix(col, vec3(1.,.90,.66), de*smoothstep(.5,4.,divisa)); }
+  if (uCasaF > .001) for (int k = 0; k < 3; k++) if (abs(uCasa[k]-float(r0)) < .5) { vec3 cc = uCor[k+1]; col = mix(col, cc*(.34+1.05*l), .62*uCasaF); col = mix(col, cc*1.2+.08, uCasaF*smoothstep(.5,4.,divisa)); }
   float h2 = 1.05, tc = (cam.z-h2)/(-dir.z); vec2 pc = (cam+dir*tc).xy, sb = P.xy+vec2(-.42,.34);
   vec2 cm = abs(P.xy-vec2(3.5,2.5))/vec2(3.5,2.5); float beira = max(cm.x, cm.y), fb = smoothstep(.84, .985, beira+.16*(fbm(P.xy*1.7+3.)-.5)); if (fora) fb = 1.;
   float ns = fbm(sb*.62+vec2(uT*.045,0.)+uLuzT); col *= 1.-.30*uNuvem*smoothstep(.56,.76,ns);

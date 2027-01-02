@@ -24,7 +24,7 @@ export const entrada = (p: Plano, t: number) => (p.passagem.seg > 0 ? pr((t - p.
 
 export type VistaMapa = {c: [number, number]; z: number; pitch: number};
 export function vistaMapa(p: Plano, t: number): VistaMapa {
-  const f = p.fonte, [de, ate] = p.camera ? [p.camera.de, p.camera.ate] : [[0.5, 0.5, 1.0], [0.5, 0.49, 1.09]], dur = p.fim - p.ini + p.cauda, u = pr((t - p.ini) / dur), k = 0.3 * u + 0.7 * sobe(u), i0 = f.inclina_de ?? f.inclina ?? 0.62, i1 = f.inclina_ate ?? f.inclina ?? 0.78;
+  const f = p.fonte, [de, ate] = p.camera ? [p.camera.de, p.camera.ate] : [[0.5, 0.5, 1.0], [0.5, 0.49, 1.09]], dur = p.fim - p.ini + p.cauda, u = pr((t - p.ini) / dur), k = f.reta ? u : 0.3 * u + 0.7 * sobe(u), i0 = f.inclina_de ?? f.inclina ?? 0.62, i1 = f.inclina_ate ?? f.inclina ?? 0.78;
   return {c: [de[0] + (ate[0] - de[0]) * k, de[1] + (ate[1] - de[1]) * k], z: de[2] * Math.pow(ate[2] / de[2], k), pitch: i0 + (i1 - i0) * k};
 }
 /** ponto do mapa (em regiões: x 0 a 7, y 0 a 5) para a tela de 1920 x 1080 */
@@ -96,7 +96,7 @@ export const Palco: React.FC<{linha: Linha; f: number; W: number; H: number; pro
       if (p.fonte.tipo === 'tela' && p.fonte.tela === 'mapa') {
         const [ra, rb] = mapaIdx(L, p), v = vistaMapa(p, t), s = estadoMapa(p, t), mi = ra === rb ? 0 : sobe((t - s.t0) / 2.2), g = m.tex.get(ins('mapa', 'regioes.png'))!;
         m.desenha('mapa', {uRelA: ins('mapa', `relevo_${ra}.jpg`), uRelB: ins('mapa', `relevo_${rb}.jpg`), uAltA: ins('mapa', `altura_${ra}.png`), uAltB: ins('mapa', `altura_${rb}.png`), uReg: ins('mapa', 'regioes.png')},
-          {...base, uMist: mi, uZ: v.z, uPitch: v.pitch, uC: v.c, uRegTam: [g.w, g.h], uDe: s.de, uPara: s.para, uProg: s.prog, uDest: s.dest, uOx: s.ox, uOy: s.oy, uAlc: s.alc, uCor: AR_COR, uForca: p.fonte.forca ?? 1, uNuvem: (p.fonte.nuvem ?? 0.8) + ((p.fonte.nuvem_ate ?? p.fonte.nuvem ?? 0.8) - (p.fonte.nuvem ?? 0.8)) * sobe((t - p.ini) / (p.fim - p.ini))}, ent); continue;
+          {...base, uMist: mi, uZ: v.z, uPitch: v.pitch, uC: v.c, uRegTam: [g.w, g.h], uDe: s.de, uPara: s.para, uProg: s.prog, uDest: s.dest, uOx: s.ox, uOy: s.oy, uAlc: s.alc, uCasa: Float32Array.from(p.fonte.casas?.onde ?? [-1, -1, -1]), uCasaF: p.fonte.casas ? sobe((t - p.ini - p.fonte.casas.ini) / 0.9) * (0.62 + 0.38 * Math.sin((t - p.ini - p.fonte.casas.ini) * 2.9 - 1.2)) : 0, uCor: AR_COR, uForca: p.fonte.forca ?? 1, uNuvem: (p.fonte.nuvem ?? 0.8) + ((p.fonte.nuvem_ate ?? p.fonte.nuvem ?? 0.8) - (p.fonte.nuvem ?? 0.8)) * sobe((t - p.ini) / (p.fim - p.ini))}, ent); continue;
       }
       if (p.fonte.tela === 'corpo') {
         const c = corpoEm(p, t), [ua, ub] = [c.r.A.arq, c.r.B.arq].map((x) => ins('imagens', x)), ta = m.tex.get(ua)!, tb = m.tex.get(ub)!, mk = (x: string) => (L.prof?.[x] ? ins('prof', semExt(x) + '.png') : null), bi = p.fonte.bicho;
