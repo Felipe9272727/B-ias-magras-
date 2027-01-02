@@ -29,7 +29,7 @@ def pontas(s, comp=.0105):
     for lado in (1, -1):
         m = np.flatnonzero(R & (q[:, 0] * lado > .3) & (q[:, 2] < -1.1)); y = q[m, 1]; c = [y.min(), y.max()]
         for _ in range(12): g = np.abs(y - c[0]) < np.abs(y - c[1]); c = [y[g].mean(), y[~g].mean()]
-        for g in (g, ~g): i = m[g][q[m[g], 2].argmin()]; r.append((s.p[i], .0055, 'pinca')); print('PONTA da pinça', lado, q[i].round(2))
+        for g in (g, ~g): i = m[g][q[m[g], 2].argmin()]; r.append((s.p[i], .0085, 'pinca')); print('PONTA da pinça', lado, q[i].round(2))
     return r
 
 
