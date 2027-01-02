@@ -76,7 +76,7 @@ def monta(cena, op):
             a, b = L.local(o.matrix_world.translation.x, o.matrix_world.translation.y)
             if math.hypot(a - .1, b - .3) < 2.3 or (-2.2 < b < 0 and abs(a) < 1.2) or math.hypot(a - L.CIMA[0], b - L.CIMA[1]) < 1.1 or math.hypot(*L.local(o.matrix_world.translation.x, o.matrix_world.translation.y, 'k0')) < 1.0: bpy.data.objects.remove(o); fora += 1
     print('TIREI', fora, 'coisas do lugar', flush=True)
-    if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
+    if PLANO.startswith('k3') and 'ensina' not in PLANO:
         x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .085)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); v = assenta(v, cx - x, cy - y); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
     if PLANO.startswith('k0'):                                      # a pedra que esconde a câmera no plano rente ao chão: fica fora do quadro na vista de cima
         me = p.peca['lava'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('lava', .070)); x, y = L.mundo(.215, -.60, 'k0'); p.coisa('pedra_k0', me, x, y, .52, 2.1, (.15, -.1), .012)
@@ -88,7 +88,7 @@ def monta(cena, op):
 
 
 COM_VENTO = ('k3_pedra_chegam', 'k3_pedra_toca', 'k3_pedra_toca_b', 'k3_pedra_costas', 'k3_toca_doente')
-FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4), k3_ensina_cima=dict(em=L.CIMA, fino=.0022, longe=2.0), k0_de_cima=dict(em=(0., 0.), qual='k0', fino=.0022, longe=2.0, bolhas=1), k0_de_cima_b=dict(em=(0., 0.), qual='k0', fino=.0022, longe=2.0, bolhas=1), k0_do_chao=dict(em=(0., -.25), qual='k0', fino=.0022, longe=1.6, bolhas=1), k0_olho=dict(em=(0., -.05), qual='k0', fino=.0018, longe=1.0), k3_pedra_chegam=dict(em=(-.2, .1), fino=.0022, longe=2.0, pisa=1), k3_pedra_larga=dict(em=(-.25, .15), fino=.0016, longe=1.4, pisa=1), k3_pedra_costas=dict(em=(-.2, .2), fino=.0020, longe=1.8, pisa=1))
+FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4), k3_ensina_cima=dict(em=L.CIMA, fino=.0022, longe=2.0), k3_ensina_baixo=dict(em=(L.CIMA[0] + .04, L.CIMA[1] - .15), fino=.0018, longe=1.6), k0_de_cima=dict(em=(0., 0.), qual='k0', fino=.0022, longe=2.0, bolhas=1), k0_de_cima_b=dict(em=(0., 0.), qual='k0', fino=.0022, longe=2.0, bolhas=1), k0_do_chao=dict(em=(0., -.25), qual='k0', fino=.0022, longe=1.6, bolhas=1), k0_olho=dict(em=(0., -.05), qual='k0', fino=.0018, longe=1.0), k3_pedra_chegam=dict(em=(-.2, .1), fino=.0022, longe=2.0, pisa=1), k3_pedra_larga=dict(em=(-.25, .15), fino=.0016, longe=1.4, pisa=1), k3_pedra_costas=dict(em=(-.2, .2), fino=.0020, longe=1.8, pisa=1))
 def marcas():
     """onde cada pata pisa neste plano: a areia seca guarda uma cova rasa, que aparece na hora em que a pata encosta"""
     import chao; M = []
@@ -96,7 +96,7 @@ def marcas():
     print('MARCAS', len(M), flush=True); return M
 def plano(cena, nome, quadros, percurso):
     cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em'], k.get('qual', 'k3')); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4), marcas=marcas() if k.get('pisa') else None, bolhas=(1.9, l - 1.6, l + 3.) if k.get('bolhas') else None)
-    if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
+    if PLANO.startswith('k3') and 'ensina' not in PLANO:
         if 'toca' not in T: toca(p, cena)
         T['toca'].data.materials.clear(); T['toca'].data.materials.append(p.m_areia); me = p.chao_.data; import praia; v = praia.co(me).copy(); cx, cy = L.mundo(*(L.TOCA - L.M * .12)); q = .46 - np.maximum(np.abs(v[:, 0] - cx), np.abs(v[:, 1] - cy)); v[:, 2] -= .20 * C.sobe(.012, .040, q); me.vertices.foreach_set('co', v.ravel()); me.update()
         for o in [o for o in bpy.data.objects if o.name.startswith('praia_graos')]:          # grão que a praia plantou no ar, dentro da boca da toca, desce para longe da vista

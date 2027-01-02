@@ -2,7 +2,7 @@
 import math
 import numpy as np
 import lugar as L
-QUADROS = dict(k3_pedra_chegam=95, k3_toca_doente=108, k3_pedra_larga=68, k3_pedra_costas=103, k3_pedra_toca=178, k3_pedra_toca_b=183, k3_pedra_de_dentro=133, k3_ensina_cima=447, k3_concha_perto=216, k0_olho=33, k0_de_cima=218, k0_de_cima_b=83, k0_do_chao=132)
+QUADROS = dict(k3_pedra_chegam=95, k3_toca_doente=108, k3_pedra_larga=68, k3_pedra_costas=103, k3_pedra_toca=178, k3_pedra_toca_b=183, k3_pedra_de_dentro=133, k3_ensina_cima=212, k3_ensina_baixo=241, k3_concha_perto=216, k0_olho=33, k0_de_cima=218, k0_de_cima_b=83, k0_do_chao=132)
 CONCHA_NA_PEDRA = ('k3_pedra_toca', 'k3_pedra_toca_b', 'k3_pedra_de_dentro', 'k3_concha_perto', 'k3_pedra_costas')          # planos em que ela já está lá
 RECOLHIDA = dict(E=dict(pos=(.006, -.066, .004), rumo=(-.72, -.60, -.34)), D=dict(pos=(.008, -.064, .002), rumo=(-.74, -.58, -.34)))
 
@@ -73,8 +73,9 @@ def bichos(nome):
     if nome == 'k3_pedra_costas':                                       # de costas, indo embora pela esquerda, para o lado do mar
         a = dict(quem='vai na frente', plano=dict(ANDANDO, semente=13, rumo=L.giro(.50, .86), pinca=dict(E=MAO_D, D=MAO_D), andar=anda_de((-.45, 1.00), (-1.02, 1.42), .150, -.6, 4.0, 5)))
         b = dict(quem='vai atrás', plano=dict(ANDANDO, semente=16, rumo=L.giro(.42, .90), pinca=dict(E=MAO_D, D=MAO_D), andar=anda_de((-.14, .74), (-.66, 1.10), .150, -.6, 4.0, 6))); return [a, b]
-    if nome == 'k3_ensina_cima':                                        # a comunidade parada, olhos erguidos para a lente; o doente no meio, com a concha dele ao lado e outro junto
+    if nome in ('k3_ensina_cima', 'k3_ensina_baixo'):                                        # a comunidade parada, olhos erguidos para a lente; o doente no meio, com a concha dele ao lado e outro junto
         roda = ((-.235, .085, 60.), (-.205, -.165, 120.), (.035, .225, -20.), (.215, -.185, 215.), (.345, .035, 275.), (-.425, -.060, 95.), (-.375, .215, 45.), (.005, -.235, 170.), (.235, .200, 320.), (.435, -.205, 235.), (-.470, -.235, 130.)); cx, cy = L.CIMA
+        if nome == 'k3_ensina_baixo': roda = tuple({(.005, -.235): (-.115, .330, 10.), (.215, -.185): (.150, .365, -15.)}.get(q[:2], q) for q in roda)          # rente ao chão: os dois que tapariam o doente passam para trás
         d = doente(); d['chao'] = None; d['concha'] = dict(fixa=(cx - .020, cy - .118)); d['plano'].update(inicio=L.mundo(cx, cy), rumo=L.giro(.15, -1.)); d['plano']['gestos'] += olha_lente('doente', 3)
         junto = de_pe('junto dele', cx + .158, cy + .040, L.giro(-.93, -.36), 21, True); return [d, junto] + [de_pe('comunidade', cx + a, cy + b, vira(g), 30 + i, True) for i, (a, b, g) in enumerate(roda)]
     if nome in ('k0_de_cima', 'k0_de_cima_b'): return [de_pe('castanho', a, b, vira(g), 60 + i, True, 'k0') for i, (a, b, g) in enumerate(GENTE_K0)]
