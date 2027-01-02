@@ -35,11 +35,11 @@ def gira_em(v, a):
 class Carga:
     """a trouxa: firme nos dedos, balança um pouco quando o bicho freia, vira para baixo ao entrar no buraco; encostou, é do CHÃO (puxa.provisao)"""
     def __init__(s, A, pinca='E'):
-        import puxa, trouxa
-        s.A, s.pinca, s.puxa, m = A, pinca, puxa, relogio()
+        import gesto, trouxa
+        s.A, s.pinca, s.puxa, m = A, pinca, gesto, relogio()
         s.bolas, r = trouxa.bolas()
         s.grosso, s.toca, s.abre, s.vira = float(r.max()), m['trouxa_encosta'], m['dedo_abre'][0], m['pinca_desce']
-        s.R1 = puxa.provisao(s.toca)[:3, :3]
+        s.R1 = gesto.provisao(s.toca)[:3, :3]
 
     def rumo(s, t, U):
         """orientação nos instantes t (índices da grade), antes de encostar. U = rumo da mão no mundo"""
@@ -100,28 +100,42 @@ def casa(pata, c=TRAB, mais=(0., 0.)):
     return np.array([c[0] + s * (x + mais[0]), c[1] + y + mais[1]])
 
 
+ASSENTADO = .0060                                                # o casco anda alto e, parado, senta este tanto para trabalhar
+
+
 def g_prepara(A, t, **k):
-    """chega mais meio passo: pata da frente do lado do buraco, corpo, pata de trás, a outra da frente; aí baixa a cara para o buraco"""
-    a, b = relogio()['prepara']
-    c, g, d = A.corpo, A.corpo.em(a), TRAB - A.jan[-1]['ate']
-    passo(A, a + .26, 'E1', casa('E1', mais=(.006, -.001)), .12, .011)                     # parou; só depois ajeita as patas, uma de cada vez, num golpe
-    passo(A, a + .64, 'E2', casa('E2', mais=(0., .005)), A.pl.get('ajeita_E2', .13), .011)                   # estava esticada para trás: recolhe, com o tempo medido no vídeo
-    c.vai(a + .02, .22, g + [-.0016, .0010, -.0016, -2.4, .6, -.6])                       # cai para o lado que fica com o peso e libera a E1
-    c.vai(a + .50, .22, g + [.10 * d[0], .0016, -.0020, -1.6, 1.0, -1.0])
-    c.vai(a + .84, .34, g + [.72 * d[0] + .0022, .72 * d[1], -.0012, 2.6, -1.0, 1.2])        # agora para o outro, e a D1 sai
-    passo(A, a + .90, 'D1', casa('D1', mais=(.008, .003)), .20, .012)                       # devagar e para a frente, no vídeo: D1 e D3 quase juntas, a D2 uns 0,3 s depois
-    passo(A, a + .95, 'D3', casa('D3'), .17, .011)
-    passo(A, a + 1.22, 'D2', casa('D2', mais=(0., .007)), .22, .011)
-    passo(A, a + 1.45, 'E4', casa('E4', mais=(-.006, -.003)), .13, .010)
-    c.vai(a + 1.14, .42, g + [d[0], d[1] - .0035, -.0030, 0, -5.4, 0])                     # senta mais baixo, de cara para a cova
-    A.rosto.mira['E'].vai(a - .48, .07, (10., 2.))                                          # no congelamento o corpo trava; um olho confere
-    A.rosto.mira['D'].vai(a - .33, .08, (9., 3.))
-    A.rosto.mira['E'].vai(a + .80, .10, (15., -3.))                                          # e os dois acham a cova, um depois do outro
-    A.rosto.mira['D'].vai(a + .94, .10, (14., -3.))
-    fr = relogio()['comeca_a_frear']
-    A.pin['D'].pose(fr + .05, 1.10, dict(AFASTA['D'], pos=(.071, -.090, .0150)))     # já na freada a mão D abre, para não passar por dentro do monte
-    A.pin['D'].pose(a + .34, .62, AFASTA['D'])
-    A.ev.append(dict(o='prepara', t=a, fim=b))
+    """parou; a última pata se ajeita, os olhos acham a cova, a mão livre confere a borda, e o bicho chega o meio passo que falta já baixando a cara. Nada espera por nada"""
+    import chao
+    m = relogio()
+    a, u = m['prepara'][0], m['ultima_pata_se_ajeita'][0]
+    c, g, d = A.corpo, A.corpo.em(u - .1), TRAB - A.jan[-1]['ate']
+    passo(A, u + .03, 'E2', casa('E2', mais=(0., .005)) - [d[0], d[1]], A.pl.get('ajeita_E2', .13), .011)                   # estava esticada para trás: recolhe, com o tempo medido no vídeo
+    c.vai(u - .04, .24, g + [-.0018, .0010, -.0014, -2.2, .6, -.6])                       # cai para o lado que fica com o peso
+    c.vai(u + .24, .26, g + [.0006, .0004, -.0022, .4, .2, .2])
+    passo(A, a + .08, 'E1', casa('E1', mais=(.006, -.001)), .12, .011)
+    c.vai(a + .0, .22, g + [.10 * d[0], .0016, -.0030, -1.6, .6, -1.0])
+    c.vai(a + .22, .40, g + [.72 * d[0] - .0006, .72 * d[1], -.0052, 2.0, -1.4, 1.2])        # agora para o outro, e a D1 sai
+    passo(A, a + .42, 'D1', casa('D1', mais=(.008, .003)), .18, .012)                       # no vídeo: D1 e D3 quase juntas, a D2 uns 0,3 s depois
+    passo(A, a + .48, 'D3', casa('D3'), .17, .011)
+    passo(A, a + .76, 'D2', casa('D2', mais=(0., .007)), .21, .011)
+    passo(A, a + 1.02, 'E4', casa('E4', mais=(-.006, -.003)), .13, .010)
+    o0, o1 = m['olhos_baixam_para_a_cova']
+    A.rosto.mira['E'].vai(u + .02, .08, (6., 2.))
+    A.rosto.mira['E'].vai(o0, .10, (15., -3.))                                              # os dois acham a cova, um depois do outro
+    A.rosto.mira['D'].vai(o0 + .14, .10, (14., -3.))
+    P, fr, (b0, b1) = A.pin['D'], m['comeca_a_frear'], m['pinca_livre_toca_a_borda']
+    P.pose(fr + .05, 1.10, dict(AFASTA['D'], pos=(.071, -.092, .0240)))                    # na freada a mão D abre por cima do monte, sem entrar nele
+    xy = np.array([-.0490, -.0235])                                                       # a beira do monte, do lado da mão livre: toca com a ponta e recolhe
+    z = float(chao.altura(*xy, 0., parada=True))
+    bate = lambda t: np.interp(t, [b0, b0 + .20, b0 + .30, b1], [1., 0., 0., 1.])
+
+    def f_(t):
+        w = suave(bate(t))
+        return np.array([xy[0] - .010 * w, xy[1] - .012 * w, z + .0008 + .012 * w]), unit(np.array([.30, .93, -.24])), np.array([.05, .20, .97])
+    P.guia(b0 + .05, b1 - .05, .22, .26, f_)
+    P.pose(b1 - .10, .55, AFASTA['D'])
+    A.ev.append(dict(o='toca_a_borda', t=b0 + .20, x=float(xy[0]), y=float(xy[1])))
+    A.ev.append(dict(o='prepara', t=a, fim=m['prepara'][1]))
 
 
 def g_poe(A, t, pinca='E', **k):
@@ -142,14 +156,14 @@ def g_poe(A, t, pinca='E', **k):
     livre[ts > toca - .06] = 0
     X[:, 2] = gauss(np.maximum(X[:, 2], np.maximum(livre, gauss(livre, .03))), .03)
     X[:, 2] += (W[k0, 2] - X[0, 2]) * (1 - suave((ts - a) / .3)) + (p1[2] - X[-1, 2]) * suave((ts - toca + .25) / .25)
-    solta = abre[0] + .05
+    solta = o.puxa.LARGA
 
     def f_(t):
         if t <= toca:
             n = min(int((t - a) / DT), len(ts) - 1)
             return X[n], Uu[n], Tt[n]
         p = o.puxa.provisao(min(t, solta))[:3, 3].copy()
-        v = suave((t - sa + .12) / .5)                                     # espera a trouxa parar; sai para trás e para cima, na linha dos dedos
+        v = .30 * suave((t - solta - .02) / .34) + .70 * suave((t - sa + .05) / .5)          # solta e já recua um pouco, para a trouxa passar; depois sai para trás e para cima, na linha dos dedos
         return p - u1 * .020 * v + np.array([0, 0, .012]) * v ** 1.4, u1, w1
     P.pose(sa - .1, .1, dict(AFASTA[pinca], abre=None))
     P.guia(a, sa + .22, .05, .62, f_)
@@ -162,17 +176,20 @@ def g_poe(A, t, pinca='E', **k):
         c = relogio()['muda_de_postura'][0]
         A.pin['D'].pose(sa + .1, .5, dict(pos=(.078, -.091, .0110), rumo=(-.08, -.99, -.12), topo=(-.05, -.10, .99)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
         A.pin['D'].pose(c + .72, .45, AFASTA['D'])
-    g = A.corpo.em(a - .23)
+    d = TRAB - A.jan[-1]['ate']
+    g = A.corpo.em(relogio()['parado']) + [d[0], d[1] - .0035, -.0030 - ASSENTADO, 0, -5.4, 0]      # sentado de cara para a cova: daqui saem todos os gestos
     sg = P.sg
-    A.corpo.vai(a - .22, .42, g + [-sg * .0078, .0034, .0016, sg * 3.6, 1.2, sg * 2.0])             # antes de a mão descer, o peso vai para o outro lado
-    A.corpo.vai(a + .22, .86, g + [-sg * .0016, -.0092, -.0036, -sg * 2.6, -6.5, -sg * 3.0])        # o corpo vai atrás da mão, de cara para o buraco
+    A.corpo.vai(a + .36, .34, g + [-sg * .0078, .0034, .0016, sg * 3.6, 1.2, sg * 2.0])             # antes de a mão descer, o peso vai para o outro lado
+    A.corpo.vai(a + .66, .56, g + [-sg * .0016, -.0092, -.0036, -sg * 2.6, -6.5, -sg * 3.0])        # o corpo vai atrás da mão, de cara para o buraco
     A.corpo.vai(toca - .10, .40, g + [sg * .0030, -.0112, -.0058, -sg * 5.0, -8.0, -sg * 3.8])       # encostou: descarrega em cima dela
     A.corpo.vai(abre[0] + .03, .26, g + [-sg * .0026, -.0080, -.0010, -sg * .4, -5.0, -sg * 2.4])     # largou: o casco sobe de alívio
-    A.corpo.vai(sa + .02, .70, g + [-sg * .0010, .0012, -.0004, sg * .6, -.2, 0])                     # recua e olha
+    A.corpo.vai(abre[1] + .06, .34, g + [-sg * .0034, -.0040, -.0024, sg * 1.6, -3.0, -sg * 1.0])       # a trouxa caiu: ele confere, baixando um pouco
+    A.corpo.vai(sa + .18, .60, g + [-sg * .0010, .0012, -.0004, sg * .6, -.2, 0])                     # recua e olha
     A.rosto.mira['E'].vai(abre[0] - .12, .09, (21., -6.))                                   # os olhos descem para a cova quando a comida solta, e voltam
     A.rosto.mira['D'].vai(abre[0] - .03, .09, (22., -5.))
-    A.rosto.mira['D'].vai(sa + .42, .10, (3., 3.))
+    A.rosto.mira['D'].vai(sa + .30, .10, (16., -7.))
     A.rosto.mira['E'].vai(sa + .56, .10, (5., 4.))
+    A.rosto.mira['D'].vai(sa + .78, .10, (3., 3.))
     A.ev += [dict(o='encosta', t=toca), dict(o='solta', t=abre[0]), dict(o='mao_sai', t=sa)]
 
 
@@ -191,80 +208,83 @@ def g_postura(A, t, **k):
 
 
 def g_cobre(A, t, **k):
-    """as mãos levam a areia de volta: vai por cima, crava, arrasta com o corpo inteiro, solta. A areia puxa de volta"""
-    import puxa
-    g, T = A.corpo.em(relogio()['puxadas'][0][1] - .05), A.t
-    for quem, t0, t1, _, modo in puxa.puxadas():
-        l, sg, P = quem[-1], LADO[quem[-1]], A.pin[quem[-1]]
+    """as mãos levam a areia de volta (gesto.py): chega rápido, crava, arrasta devagar com o corpo inteiro, solta leve. A areia puxa de volta"""
+    import gesto as G
+    m_, T = relogio(), A.t
+    g = A.corpo.em(m_['puxadas'][0][1] - .05)
+    L = [dict(quem=q, l=q[-1], t0=a, t1=b, c=c, modo=modo, m0=a + G.VAI * (b - a), m1=a + (G.VAI + G.ARRASTA) * (b - a)) for q, a, b, c, modo in G.puxadas()]
 
-        def f_(t, quem=quem, sg=sg, l_=l, modo=modo):
-            d = puxa.gesto(quem, t)
+    def caminho(quem):
+        l, sg = quem[-1], LADO[quem[-1]]
+
+        def f_(t):
+            d = G.gesto(quem, t)
             r, i = np.array([*d['rumo'], 0.]), np.radians(d['inclina'])
             fora = sg * (d['ponta'][0] - TRAB[0])
             fi = np.radians(np.interp(fora, [0., .02, .045, .075], [68., 58., 32., 12.]))      # longe, a mão aponta para a frente; perto, atravessa: é a dobradiça do braço
             p = d['ponta'].copy()
-            p[1] = min(p[1], ATRAS[l_])
-            p[0] = np.clip(p[0], -.078, .078)
-            deita = np.array([0, -.75 * np.interp(fora, [.01, .05], [1., .2]), 0]) if modo == 'alisa' else 0.     # alisando, a palma deita: passa baixa, longe da cara
-            if modo == 'alisa':
-                p[1] -= .009
+            p[1] = min(p[1], ATRAS[l])
+            deita = np.array([0, -.75 * np.interp(fora, [.01, .05], [1., .4]), 0]) if d['modo'] == 'alisa' else 0.     # alisando, a palma deita: passa baixa, longe da cara
             return p, np.array([-np.sin(fi) * sg, -np.cos(fi), -.07]), unit(np.array([0, 0, np.cos(i)]) - r * np.sin(i) + deita)
-        if modo == 'puxa':                                                                   # antes de fazer força, uma pata do outro lado abre e firma
-            o_ = {'D': 'E3', 'E': 'D3'}[l] if t0 < 15.3 else 'E2'
-            passo(A, t0 - .16, o_, casa(o_, mais=(.007, .003) if o_ != 'E2' else (.008, .009)), .13, .010)
+        return f_
+    fila = []                                                                                 # gestos seguidos da mesma mão são um caminho só: ela não volta para casa no meio
+    for x in L:
+        if fila and fila[-1][-1]['quem'] == x['quem'] and x['t0'] - fila[-1][-1]['t1'] < .25:
+            fila[-1].append(x)
+        else:
+            fila.append([x])
+    for F in fila:
+        P, t0, t1, m0 = A.pin[F[0]['l']], F[0]['t0'], F[-1]['t1'], F[0]['m0']
         P.pa.vai(t0 - .24, .30, 1.)
         P.pa.vai(t1 - .03, .36, 0.)
         P.abre.vai(t0 - .2, .2, 0.)
-        ts = np.arange(t0, t1, DT)
-        fase = np.array([puxa.gesto(quem, float(x))['fase'] for x in ts[::4]])
-        m0, m1 = ts[::4][np.flatnonzero(fase == 'arrasta')[0]], ts[::4][np.flatnonzero(fase == 'arrasta')[-1]]
-        D = m1 - m0
-        P.guia(t0 + .02, t1 - .05, .02, .34, f_)
-        g_ = P.guias[-1]
-        P.guias[-1] = (suave((T - m0 + .31) / .24) * (1 - suave((T - t1 + .05) / .24)), *g_[1:])     # vazia ela vai num golpe e para em cima do lugar; cravou, é do caminho; soltou, volta noutro golpe
-        w = 1. if modo == 'puxa' else .5
-        r = puxa.gesto(quem, float((m0 + m1) / 2))
-        forca = (.17 if modo == 'puxa' else .08) * suave((T - m0) / (.20 * D)) * (1 - .35 * suave((T - m0 - .3 * D) / (.6 * D))) * (1 - suave((T - m1 + .08) / .10))
+        P.guia(t0 + .02, t1 - .02, .02, .34, caminho(F[0]['quem']))
+        P.guias[-1] = (suave((T - m0 + .31) / .24) * (1 - suave((T - t1 + .05) / .24)), *P.guias[-1][1:])     # vazia ela vai num golpe; cravou, é do caminho; soltou, volta noutro golpe
+    firma = [(-.16, 'E3', (.007, .003)), (-.20, 'D3', (.007, .003)), (-.12, 'D2', (.004, .010))]          # antes de fazer força, uma pata do outro lado abre e firma
+    quanto = [1., .92, .60, .26, .24, .28]
+    for n, x in enumerate(L):
+        sg, t0, t1, m0, m1, w, puxa_ = LADO[x['l']], x['t0'], x['t1'], x['m0'], x['m1'], quanto[n], x['modo'] == 'puxa'
+        D, tipo = m1 - m0, x['c']['tipo']
+        if puxa_:
+            dt, o_, mais = firma[n]
+            passo(A, t0 + dt, o_, casa(o_, mais=mais), .13, .010)
+        r, u = G.gesto(x['quem'], .5 * (m0 + m1)), (T - m0) / D
+        resiste = np.gradient(G.curso(tipo, np.clip(u, 0, 1)), u) if D else 0
+        aperta = 1 + .35 * np.clip(1 - resiste, 0, 1)                                         # onde a mão anda menos, é porque a areia segura mais
+        forca = (.20 if puxa_ else .07) * (.7 if tipo == 'curta' else 1.) * suave(u / .20) * aperta * (1 - suave((T - m1 + .08) / .10))
         lx, ly = r['ponta'][:2] - TRAB
         A.forca.append((-r['rumo'][0] * forca, -r['rumo'][1] * forca, lx, ly))
-        A.corpo.vai(t0 - .06, m0 - t0 + .04, g + w * np.array([sg * .0092, -.0070, -.0034, -sg * 4.8, -4.6, sg * 6.0]))          # cai para o lado da mão
-        A.corpo.vai(m0 + .10 * D, .95 * D, g + w * np.array([-sg * .0100, .0052, -.0012, sg * 2.6, .8, -sg * 5.6]), 'puxa')     # e puxa com o casco, não só com o braço
-        A.corpo.vai(m1 + .02, .22, g + w * np.array([-sg * .0048, .0012, .0008, .0, .4, -sg * 1.8]), 'larga')                 # soltou: volta um pouco
-        A.ev.append(dict(o=modo, quem=quem, t=round(t0, 3), crava=round(float(m0), 3), larga=round(float(m1), 3), fim=round(t1, 3)))
-    m_ = relogio()
-    for n, (_, t0, t1) in enumerate(m_['puxadas']):                                         # a cada puxada um olho confere a cova
-        A.rosto.mira['ED'[n % 2]].vai(t0 + .55, .09, (17., -4.))
-        A.rosto.mira['ED'[n % 2]].vai(t1 + .02, .10, (4., 2.))
-    b = m_['alisa'][-1][1] + .30                                                            # a mão D passa rente ao rosto: o olho desse lado deita e volta, uma vez só (0,10 + 0,23 + 0,20 s no vídeo)
-    A.rosto.mira['D'].vai(b, .10, (-4., 46.))
-    A.rosto.mira['D'].vai(b + .33, .20, (4., 2.))
-    A.rosto.mira['D'].vai(m_['pata_assenta'][0] + .04, .09, (18., -4.))
-    A.rosto.mira['E'].vai(m_['pata_assenta'][0] - .02, .09, (18., -4.))
-    A.rosto.mira['E'].vai(m_['pata_assenta'][1] + .34, .09, (0., 3.))
-    A.rosto.mira['D'].vai(m_['pata_assenta'][1] + .50, .09, (2., 2.))
-    a = relogio()['alisa'][-1][2]
-    A.corpo.vai(a + .02, .34, g + [-.0015, -.0060, -.0006, 0, -2.0, 1.5])
+        antes = L[n - 1] if n else None
+        ini = max(t0 - .10, antes['m1'] + .04) if antes else t0 - .10
+        A.corpo.vai(ini, m0 - ini + .02, g + w * np.array([sg * .0095, -.0085, -.0048, -sg * 6.5, -6.0, sg * 7.0]))          # alcança: o casco inclina e vira para o lado da mão
+        A.corpo.vai(m0 + .05 * D, .95 * D, g + w * np.array([-sg * .0085, .0075, .0004, sg * 2.8, 1.4, -sg * 5.8]), lambda v, tipo=tipo: G.curso(tipo, np.clip(v, 0, 1)))     # e recua com a areia, no mesmo ritmo da mão: se ela para, ele para
+        if n == len(L) - 1 or L[n + 1]['t0'] > t1 + .05:
+            A.corpo.vai(m1 + .02, .26, g + w * np.array([-sg * .0040, .0016, .0008, .0, .4, -sg * 1.6]), 'larga')                 # soltou: volta um pouco
+        A.ev.append(dict(o=x['modo'], quem=x['quem'], t=round(t0, 3), crava=round(float(m0), 3), larga=round(float(m1), 3), fim=round(t1, 3)))
+    for n, x in enumerate(L[:3]):                                                           # a cada puxada um olho confere a cova
+        A.rosto.mira['ED'[n % 2]].vai(x['m0'] + .10, .09, (17., -4.))
+        A.rosto.mira['ED'[n % 2]].vai(x['t1'] + .02, .10, (4., 2.))
+    a0, a1 = L[3]['t0'], L[5]['t0']
+    passo(A, a0 - .10, 'E2', casa('E2', mais=(.004, .008)), .13, .009)                         # acabou a força: as patas abertas voltam, uma de cada vez
+    passo(A, a1 - .22, 'D3', casa('D3', mais=(.001, .002)), .13, .009)
+    A.rosto.mira['E'].vai(a0 + .10, .09, (18., -5.))                                         # alisando, os olhos acompanham a mão
+    A.rosto.mira['D'].vai(a0 + .22, .09, (18., -4.))
+    A.corpo.vai(L[-1]['m1'] + .10, .40, g + [-.0010, -.0036, -.0006, .6, -1.6, 1.0])
 
 
-def g_assenta(A, t, **k):
-    """a última pata passa por cima da mão parada, pousa na areia alisada, aperta com peso e volta"""
-    import puxa
-    (a, b), pata = relogio()['pata_assenta'], puxa.APERTO['quem']              # só sai do lugar quando a mão já está indo embora
-    xy, sg, T = np.array(puxa.APERTO['onde'], float), LADO[pata[0]], A.pende[pata]
-    fundo, antes = puxa.APERTO['fundo'], a - .30
-    firme, sai = a + .20, b - .10
-    z = float(A.h(*xy, 0.)) if A.pl.get('areia_mexida') else .0006
-    A.gp[PATAS.index(pata)].append([(antes, a - .07, np.r_[xy + [sg * .004, -.002], z + .019], .015, None), (a - .07, a, np.r_[xy, z], 0., None), (a, firme, np.r_[xy, z - fundo], 0., None),
-                                    (sai, sai + .08, np.r_[xy, z + .017], 0., None), (sai + .08, sai + .27, None, .010, None)])
-    A.alivio[pata].append((antes, sai + .02))
-    T.vai(antes - .02, .28, A.pl.get('pende_aperto', -40.))
-    T.vai(sai + .06, .26, passos.PENDE[int(pata[1])])
-    g = A.corpo.em(antes - .01)
-    A.corpo.vai(antes - .05, .28, g + [-sg * .0015, -.0030, 0, -sg * .8, -1.0, sg * -2.])
-    A.corpo.vai(a - .02, .24, g + [sg * .0010, -.0052, -.0016, -sg * 1.4, -2.6, sg * -2.5])     # o peso cai em cima da pata
-    A.corpo.vai(sai - .02, .32, g + [0, -.0015, -.0008, 0, -.5, 0])
-    A.pin['D'].pose(sai + .16, .34, dict(AFASTA['D'], pos=(.066, -.080, .0095)))           # acabou: a mão desce e encosta na areia
-    A.ev.append(dict(o='assenta', t=a, firme=round(firme, 3), sai=round(sai, 3), pata=pata, x=float(xy[0]), y=float(xy[1]), fundo=fundo))
+def g_fim(A, t, **k):
+    """a areia ficou lisa: as mãos descem, uma pata de trás se ajeita, os olhos saem da cova; um ajuste pequeno, e o bicho fica parado de verdade"""
+    (a, b), c = relogio()['pata_assenta'], A.corpo
+    g = c.em(a - .02)
+    c.vai(a - .20, .26, g + [.0016, .0008, -.0004, 1.4, .3, .4])                             # tira o peso da pata de trás do lado D
+    passo(A, a + .04, 'D4', casa('D4', mais=(.005, -.002)), .17, .010)
+    c.vai(a + .18, .36, g + [-.0004, .0010, -.0022, 1.8, .5, 0])
+    A.pin['E'].pose(a - .22, .50, dict(AFASTA['E'], pos=(.056, -.074, .0110)))
+    A.pin['D'].pose(a - .05, .55, dict(AFASTA['D'], pos=(.066, -.082, .0110)))
+    A.rosto.mira['E'].vai(b + .12, .11, (-3., 3.))                                           # um olho sobe, depois o outro
+    A.rosto.mira['D'].vai(b + .34, .11, (-2., 4.))
+    c.vai(b + .86, .34, g + [-.0010, .0016, -.0034, 1.4, .9, .3])                            # senta mais um milímetro
+    A.ev.append(dict(o='pata_assenta', t=a, fim=b, pata='D4'))
 
 
 GESTOS = {n[2:]: f for n, f in list(globals().items()) if n.startswith('g_')}

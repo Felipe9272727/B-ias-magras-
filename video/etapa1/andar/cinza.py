@@ -16,7 +16,13 @@ sys.path.insert(0, chao_dir)
 import chao
 z = np.load(arq, allow_pickle=False)
 inf = json.loads(str(z['info']))
-chao.usa(inf['chao'] or 'plano')
+if inf['chao'] == 'praia':                                                    # a demo: chão e câmeras do bloco PRAIA
+    sys.path.insert(0, os.environ['PRAIA'])
+    import costa, praia_cam
+    chao_altura = costa.altura
+else:
+    chao.usa(inf['chao'] or 'plano')
+    chao_altura = chao.altura
 esq, nomes, M, qps = passos.Esqueleto(esqj), [str(n) for n in z['pecas']], z['mundo'].astype(float), float(z['qps'])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -232,15 +238,17 @@ for n, o in obj.items():
             fc.update()
 
 # ------------------------------------------------------------------ chão, luz, câmera
-pl = planos.plano(inf['plano'])
+pl = dict(camera=dict(lado=(0., .05, .4, 0.)), trilho='parado') if inf['chao'] == 'praia' else planos.plano(inf['plano'])
 a, b, lg = pl['camera']['lado' if vista == 'filme' else vista][:3]
-tr = planos.trilho(pl, z['corpo'].astype(float), quadros / qps, max(t0, .3), min(t1, N / qps - .2))
+tr = np.zeros((N, 2)) if inf['chao'] == 'praia' else planos.trilho(pl, z['corpo'].astype(float), quadros / qps, max(t0, .3), min(t1, N / qps - .2))
 cx = 0. if vista == 'frente' else a
 if vista == 'filme':
     cx, tr = .10, np.array([[-.45, 0], [.45, 0]])
 xs, ys = np.arange(cx + tr[:, 0].min() - .5, cx + tr[:, 0].max() + .5, .0025), np.arange(-.42, 1.6001 if vista == 'filme' else .8001, .0025)
+if inf['chao'] == 'praia':
+    xs, ys = np.arange(-.9, 1.1, .003), np.arange(.15, 2.2, .003)
 X, Y = np.meshgrid(xs, ys)
-Zc = chao.altura(X, Y)
+Zc = chao_altura(X, Y)
 nx, ny = len(xs), len(ys)
 i, j = np.meshgrid(np.arange(ny - 1), np.arange(nx - 1), indexing='ij')
 k = (i * nx + j).ravel()
@@ -293,8 +301,14 @@ else:
     alvo, olho = (a, b, 0.), (a, b - d * .02, d)
 if vista == 'filme':                                                         # as câmeras do bloco LUZ, plano por plano, com corte seco
     sys.path.insert(0, os.path.join(chao_dir, '..', 'luz'))
-    import cameras_a, contas
-    anda = contas.caminho(dict(pecas=nomes, mundo=M, qps=qps))
+    if inf['chao'] == 'praia':
+        import types
+        cameras_a, contas, anda = praia_cam, types.SimpleNamespace(SENSOR=praia_cam.roteiro.SENSOR), None
+    else:
+        import cameras_a, contas
+        if os.environ.get('CAMERAS') == 'prova':
+            import cam_prova as cameras_a
+        anda = contas.caminho(dict(pecas=nomes, mundo=M, qps=qps))
     cam.data.sensor_width, cam.rotation_mode, ant = contas.SENSOR, 'QUATERNION', None
     for k in range(N):
         nome = next(n for n, a_, b_ in cameras_a.PLANOS if k / qps < b_ or b_ >= cameras_a.PLANOS[-1][2])
@@ -349,6 +363,8 @@ os.makedirs(pasta, exist_ok=True)
 import time
 T = time.time()
 ks = range(int(round(t0 * qps)), min(N - 1, int(round(t1 * qps))) + 1)
+if os.environ.get('HORAS'):
+    ks = [int(round(float(h) * qps)) for h in os.environ['HORAS'].split()]
 for k in ks:
     c.frame_set(k)
     if vivo is not None and k / qps > 9.4:

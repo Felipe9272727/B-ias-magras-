@@ -111,7 +111,7 @@ class Trilha:
         s.v, s.k = np.asarray(v, float), []
 
     def vai(s, t0, dur, v, jeito='suave'):
-        s.k.append((t0, max(dur, DT), np.asarray(v, float), JEITO[jeito]))
+        s.k.append((t0, max(dur, DT), np.asarray(v, float), JEITO.get(jeito, jeito)))
         return t0 + dur
 
     def __call__(s, t):
@@ -247,6 +247,10 @@ class Andar:
         s.t = np.arange(-s.n0, int(round((s.dur + .7) / DT)) + 1) * DT
         s.obj, s.ev = {}, []
         s.alto = Trilha(plano.get('alto', ALTO))
+        s.vao = Trilha(plano.get('vao', .0015))                              # quanto as mãos ficam acima do chão
+        for g in plano.get('vao_muda', []):
+            s.vao.vai(*g)
+        s.longe = {p: v * plano.get('longe', 1.) for p, v in LONGE.items()}
         s.corpo = Trilha(np.zeros(6))                                     # gestos do corpo: x, y, z (m, no rumo do bicho), rola, arfa, gira (graus)
         s.rumo = Trilha(plano.get('rumo', 0.))
         for g in plano.get('vira', []):
@@ -529,10 +533,10 @@ class Andar:
         c, g = s.centro(t)
         v, lado = F - c, LADO[p[0]] * np.array([np.cos(g), np.sin(g)])
         r = max(np.linalg.norm(v), 1e-6)
-        if r > LONGE[p]:                                                    # longe demais: encolhe só para o lado; a distância para a frente ou para trás é da pata
+        if r > s.longe[p]:                                                    # longe demais: encolhe só para o lado; a distância para a frente ou para trás é da pata
             y = v - (v @ lado) * lado
-            y = y * min(1, .8 * LONGE[p] / max(np.linalg.norm(y), 1e-6))
-            v = y + lado * np.sign(v @ lado) * np.sqrt(LONGE[p] ** 2 - y @ y)
+            y = y * min(1, .8 * s.longe[p] / max(np.linalg.norm(y), 1e-6))
+            v = y + lado * np.sign(v @ lado) * np.sqrt(s.longe[p] ** 2 - y @ y)
         elif r < PERTO[int(p[1])]:
             v = v * PERTO[int(p[1])] / r
         if p[1] == '3':                                                     # a pata 3 não entra por baixo do casco: pelo menos 54 mm para fora
@@ -830,9 +834,11 @@ class Pinca:
         W[:, 2] += A.plano[:, 0] + (A.plano[:, 1:] * P[:, :2]).sum(1) + .6 * (C[:, 2] - gauss(A.pos[:, 2], .12))     # acompanha o plano em que o bicho pisa, não cada covinha
         D, T, pa = vira(D), vira(T), s.pa(t)
         sobe = np.zeros(len(t))                                               # a mão passa por cima do que houver embaixo dela, da ponta ao punho
+        vao, larg = A.vao(t), np.cross(D, T)                                   # vao = folga pedida entre a mão e o chão: grande andando, pequena trabalhando
         for u, w in ((0, .005), (.015, .008), (.030, .012), (.045, .016), (.060, .016)):
-            p = W - u * D - w * T
-            sobe = np.maximum(sobe, A.solo(p) + .0015 - p[:, 2])
+            for e in (-.007, 0., .007):
+                p = W - u * D - w * T + e * larg
+                sobe = np.maximum(sobe, A.solo(p) + vao - p[:, 2])
         r = int(.14 / DT)
         sobe = np.max(np.stack([sobe[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)
         W[:, 2] += gauss(sobe, .07)
@@ -912,6 +918,7 @@ def braco(A, lado, k, F, solo):
     Rc, pos = A.Rc[k], A.pos[k]
     alvo, qu, qw = (np.einsum('nji,nj->ni', Rc, v) for v in (W[k] - pos, U[k], T[k]))
     qw = unit(qw - (qw * qu).sum(1)[:, None] * qu)
+    vao = A.vao(A.t[k])
     pa, rijo, teto = pa[k], A.pin[lado].rijo[k], A.pl.get('teto', {}).get(lado, TETO)
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
     pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085 if lado == 'E' else .0074), (1, .0062), (2, .0042))]
@@ -960,7 +967,7 @@ def braco(A, lado, k, F, solo):
         cima = np.broadcast_to(Rc[n][2], P.shape)
         cara = (P @ frente.T)[:, 1] < -.022
         lin.append(-cima), dist.append(np.where(cara & (nd > corte1), M[:, 2] - teto - pos[n][2] + ALTO, -1))
-        lin.append(cima), dist.append((solo(M) + .0006 - .0075 * pa[n] - M[:, 2]) * (1 - .6 * pa[n]))
+        lin.append(cima), dist.append((solo(M) + vao[n] * .8 - (.0069 + vao[n] * .8) * pa[n] - M[:, 2]) * (1 - .6 * pa[n]))
         N_, d_ = np.vstack(lin), np.minimum(np.concatenate(dist), .006)
         m = d_ > 0
         custo += (d_[m] ** 2).sum() / .0009 ** 2

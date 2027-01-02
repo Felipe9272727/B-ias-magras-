@@ -42,10 +42,12 @@ FILME = dict(trecho='freada1', u=139.28, t=6.37, casco=(138.28, 139.24), manso=.
              patas=dict(E1=(138.24, 139.24), E2=(138.10, 139.24), E3=(138.28, 139.24), E4=(138.00, 139.30), D1=(137.96, 139.50)),      # a D1 crava em 5,77, segura o casco 0,6 s e só se ajeita depois que ele parou (6,37 a 6,53): tempos do vídeo
              adiante={('D1', 138.68): .012})      # quanto esse apoio alcança além de uma passada comum: escolha nossa
 ONDA = .88                                                                      # escala das arrancadas do andar
-AJEITA_E2 = ('freada1', 'E2', 139.32)                                          # depois de parado: a duração é a deste voo do vídeo
+AJEITA_E2 = ('freada1', 'E2', 138.52)                                          # depois de parado: a duração é a deste voo do vídeo
 # o peso do casco, mirado na linha dos olhos de lado1 e freada1: a rolagem muda 0,5 grau em 0,1 s (máximo 1,8 e 3,4) numa faixa de 6 a 8; a altura, 1,2 a 1,8% do casco
 PASSA = (6.02, 6.31, 6.70, .0030)                                               # o casco passa uns 3 mm do ponto e volta uma vez. No vídeo a volta é de 1% do casco (0,8 mm): o resto é escolha nossa
 PESA = dict(cede=(.95, .75, 15.), rola=(.75, .75, 340.), sobe=(4.6, .5, .0068), tranco=(.9, .8, 3.))
+ALTO_ANDA = .0385                                                               # 6 mm acima da v22 (36 mm de média medida): 17% mais alto, no limite do alcance das patas
+MAOS = dict(E=dict(pos=(.018, -.077, .0330), rumo=(-.72, -.68, .02)), D=dict(pos=(.016, -.074, .0190), rumo=(-.74, -.66, -.06)))      # andando, as duas mãos recolhidas e fora do chão
 FREADA = None                                                                   # bicho inteiro filmado (casco também): dict(capt=..., de=.3, ate=1.5, t=5.2, vem=.07)
 
 
@@ -66,8 +68,8 @@ def cena_a():
         vem = float(FREADA.get('vem', .07))                                     # velocidade do trecho quando ele entra, m/s
         antes = [q for q in perfil if q[0] < FREADA['t'] - .3] + [(FREADA['t'], vem)]
         anda = [dict(anda[0], ate=None, perfil=antes), dict(FREADA, lugar=PARADA, rumo=(-1., -.046), solta=1.6)]
-    return dict(chao='A', dur=20., qps=30, fator=FATOR, pes=[FILME], ajeita_E2=captura.passo_filmado(*AJEITA_E2) * FATOR, semente=2, carga='E', teto=dict(D=.058), casco_pesa=PESA, andar=anda, camera=PARA, trilho='segue',
-                gestos=[dict(o=o, t=t) for o, t in (('prepara', m['prepara'][0]), ('poe', m['pinca_desce'][0]), ('postura', m['muda_de_postura'][0]), ('cobre', m['puxadas'][0][1]), ('assenta', m['pata_assenta'][0]))])
+    return dict(chao='A', dur=19., alto=ALTO_ANDA, longe=.975, vao=.0080, vao_muda=[(m['parado'] + .1, .5, .0020)], pinca=MAOS, qps=30, fator=FATOR, pes=[FILME], ajeita_E2=captura.passo_filmado(*AJEITA_E2) * FATOR, semente=2, carga='E', teto=dict(D=.058), casco_pesa=PESA, andar=anda, camera=PARA, trilho='segue',
+                gestos=[dict(o=o, t=t) for o, t in (('prepara', m['prepara'][0]), ('poe', m['pinca_desce'][0]), ('postura', m['muda_de_postura'][0]), ('cobre', m['puxadas'][0][1]), ('fim', m['pata_assenta'][0]))])
 
 
 def trilho(p, corpo, t, t0, t1):

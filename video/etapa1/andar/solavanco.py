@@ -7,5 +7,5 @@ for n in N:
     k=np.argsort(-a)[:4]; print(n,'maior giro por quadro',[(round(float(a[i]),1),round(i/q,2)) for i in k])
 c=z['corpo'].astype(float); v=np.diff(c,axis=0)*q; j=np.abs(np.diff(c,2,axis=0))
 print('corpo: maior 2a diferença mm',(1000*j[:,:3].max(0)).round(2),'graus',j[:,3:].max(0).round(2),'em',(j.argmax(0)/q).round(2))
-s=slice(int(7.1*q),int(18.9*q)); print('gestos: curso do casco mm',(1000*np.ptp(c[s,:3],0)).round(1),'graus',np.ptp(c[s,3:],0).round(1))
-s=slice(int(19.3*q),None); print('parado 19,3-20: curso mm',(1000*np.ptp(c[s,:3],0)).round(2),'graus',np.ptp(c[s,3:],0).round(2)); s=slice(int(6.5*q),int(7.1*q)); print('congela 6,5-7,1: curso mm',(1000*np.ptp(c[s,:3],0)).round(2),'graus',np.ptp(c[s,3:],0).round(2))
+s=slice(int(7.1*q),int(17.4*q)); print('gestos: curso do casco mm',(1000*np.ptp(c[s,:3],0)).round(1),'graus',np.ptp(c[s,3:],0).round(1))
+s=slice(int(18.65*q),None); print('parado 18,65-19: curso mm',(1000*np.ptp(c[s,:3],0)).round(2),'graus',np.ptp(c[s,3:],0).round(2)); s=slice(int(6.75*q),int(6.95*q)); print('congela 6,5-7,1: curso mm',(1000*np.ptp(c[s,:3],0)).round(2),'graus',np.ptp(c[s,3:],0).round(2))
