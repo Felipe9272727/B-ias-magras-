@@ -1,0 +1,145 @@
+{
+ "aviso": "Trechos vistos e nao rastreados. Tempos em segundos do video de origem, lidos em folhas de quadros. Conferir de novo antes de marcar.",
+ "trechos": [
+  {
+   "video": "bodufinolhu",
+   "t": [
+    89.72,
+    90.04
+   ],
+   "o_que_mostra": "arrancada e parada seca, de 6 a 7 cascos por segundo",
+   "por_que_nao": "borrado, e o lado da frente sai do quadro",
+   "serve_para": "tempo da parada: 0,04 s, depois 0,64 s ou mais imovel"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    99.0,
+    99.4
+   ],
+   "o_que_mostra": "arranco curto",
+   "por_que_nao": "borrado; entre um quadro nitido e outro ele ja mudou de lugar",
+   "serve_para": "nada medido"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    99.4,
+    105.8
+   ],
+   "o_que_mostra": "parado",
+   "por_que_nao": "nao ha movimento para rastrear, e a camera quase nao anda, entao tambem nao ajuda na profundidade; um quadro entrou em vistas1",
+   "serve_para": "prova de que parado ele fica mesmo imovel por 6 s"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    112.5,
+    113.2
+   ],
+   "o_que_mostra": "arranco para o lado direito dele",
+   "por_que_nao": "borrado e cortado pela borda esquerda do quadro",
+   "serve_para": "nada medido"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    113.8,
+    117.8
+   ],
+   "o_que_mostra": "parado junto das folhas",
+   "por_que_nao": "sem movimento, e a folhagem confunde as patas direitas; um quadro entrou em vistas1",
+   "serve_para": "pose"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    140.6,
+    141.8
+   ],
+   "o_que_mostra": "vira e fica de frente",
+   "por_que_nao": "nitido so a partir de uns 141,1; a pata E3 encosta na borda em 141,5 a 141,7. Nao foi marcado por falta de tempo",
+   "serve_para": "melhor candidato que sobrou, para a virada"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    141.8,
+    143.7
+   ],
+   "o_que_mostra": "ajeita as patas quase sem sair do lugar",
+   "por_que_nao": "nao foi marcado: o lado3 comeca logo depois",
+   "serve_para": "bom candidato para parado ajeitando pata"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    150.6,
+    151.6
+   ],
+   "o_que_mostra": "anda ate a toca com a esquerda dele na frente",
+   "por_que_nao": "as patas da frente ficam fora do quadro",
+   "serve_para": "patas de tras do movimento (D1 a D3)"
+  },
+  {
+   "video": "bodufinolhu",
+   "t": [
+    151.6,
+    152.5
+   ],
+   "o_que_mostra": "entra na toca: a esquerda dele entra primeiro, as patas direitas somem por ultimo",
+   "por_que_nao": "patas somem no buraco; a areia ali nao e plana, entao a homografia nao vale",
+   "serve_para": "tempo e ordem da entrada na toca, no nosso proprio bicho"
+  },
+  {
+   "video": "marisma_junta1",
+   "t": [
+    0,
+    24
+   ],
+   "o_que_mostra": "golpes de pinca de ate 0,25 s com pausas",
+   "por_que_nao": "outra especie; golpe borrado",
+   "serve_para": "ritmo da pinca"
+  },
+  {
+   "video": "fantasma_vcr",
+   "t": [
+    61,
+    71.5
+   ],
+   "o_que_mostra": "pinca da areia ao rosto",
+   "por_que_nao": "outra especie, imagem pequena e licenca com ressalva",
+   "serve_para": "so tempo, ja no relatorio do zoologo"
+  },
+  {
+   "video": "chama_mare_nps",
+   "t": [
+    39.4,
+    61.1
+   ],
+   "o_que_mostra": "puxa e carrega bola de areia com as patas",
+   "por_que_nao": "outra especie e bicho pequeno na imagem; quem puxa sao as patas, nao a pinca",
+   "serve_para": "tempo do gesto de puxar areia"
+  },
+  {
+   "video": "fantasma_come",
+   "t": [
+    0,
+    8.3
+   ],
+   "o_que_mostra": "imovel por 4,8 s e depois anda, bem de perto",
+   "por_que_nao": "corpo nao cabe no quadro; outra especie; pixel nao quadrado",
+   "serve_para": "arranque da caminhada"
+  },
+  {
+   "video": "gecarcinus",
+   "t": [
+    77.04,
+    77.81
+   ],
+   "o_que_mostra": "abre o cesto das pincas",
+   "por_que_nao": "escurece antes de acabar; outra especie",
+   "serve_para": "tempo de abrir: 0,27 s ou mais"
+  }
+ ]
+}
