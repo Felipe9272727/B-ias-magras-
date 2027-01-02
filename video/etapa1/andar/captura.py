@@ -182,7 +182,15 @@ def pes(s, c):
         for n, (ta, tb, F) in enumerate(novo):
             sai = novo[n - 1][1] if n else min(max(ap[-1][1], ta - .24), ta - .18)
             ap[-1][1] = sai
-            ap[-1][2] = s.alcanca(p, ap[-1][2], sai)                             # o último apoio calculado estica até aqui: volta para dentro do alcance
+            a0 = ap[-1][0]
+            meio = lambda x, y: s.firme(s.alcanca(p, s.neutro(p, .5 * (x + y)), x), [], x)
+            if not n and sai - a0 > .75:                                         # o apoio calculado esticou demais para emendar no vídeo: cabe mais um passo no meio
+                m = .5 * (a0 + sai)
+                ap[-1][1:] = [m - .08, meio(a0, m - .08)]
+                s.voo[p].append([m - .08, m + .08, .0125, 0.])
+                ap.append([m + .08, sai, meio(m + .08, sai)])
+            elif not n:
+                ap[-1][2] = meio(a0, sai)
             s.voo[p].append([sai, ta, .0125, 0.])
             ap.append([ta, tb, s.firme(F, [], ta)])
 

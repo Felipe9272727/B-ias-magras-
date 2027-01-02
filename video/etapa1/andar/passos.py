@@ -27,7 +27,7 @@ PASSO = np.array([.43, .50, .62, .70, .85, 1.00])      # quanto o corpo anda em 
 PULSO = np.array([.50, .50, .50, .42, .18, .06])       # quanto a velocidade sobe e desce nos arrancos
 LEVANTA = np.array([.0110, .0110, .0115, .0135, .015, .017])   # altura do arco da ponta, m
 # em que ponto do ciclo cada pata encosta: lado de trás do movimento (tabela A) e da frente (Blickhan e Full, fig. 2, que bate com a A)
-ENCOSTA = {'tras': {1: .00, 4: .08, 2: .28, 3: .64}, 'frente': {3: .21, 1: .39, 4: .665, 2: .86}}
+ENCOSTA = {'tras': {3: .76, 1: .88, 4: .22, 2: .36}, 'frente': {3: .21, 1: .39, 4: .665, 2: .86}}      # 1 e 3 do mesmo lado quase juntas, depois 4 e 2, e o outro lado trocado: é o que o bicho filmado faz
 SOLTO = .055                                            # desencontro sorteado a cada passo, em fração do ciclo
 
 # onde a ponta pisa com o bicho em pé, em metros, do centro do casco: (para fora, para trás)
@@ -433,6 +433,7 @@ class Andar:
                 v[0], dur = livre, v[1] - v[0]
                 v[1] = min(max(v[1], livre + max(.07, .6 * dur, np.linalg.norm(b[2] - a[2]) / .48)), b[1] - .08)
                 a[1], b[0] = v[0], v[1]
+                b[2] = s.alcanca(p, b[2], v[1])
 
     def dura(s, p, t):
         """fator do tempo no ar: voos curtos e secos misturados com longos, como no filme (0,04 a 0,64 s, metade abaixo de 0,2); nunca dois seguidos iguais"""

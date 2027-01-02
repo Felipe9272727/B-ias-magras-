@@ -109,10 +109,10 @@ def g_prepara(A, t, **k):
     c.vai(a + .02, .22, g + [-.0016, .0010, -.0016, -2.4, .6, -.6])                       # cai para o lado que fica com o peso e libera a E1
     c.vai(a + .50, .22, g + [.10 * d[0], .0016, -.0020, -1.6, 1.0, -1.0])
     c.vai(a + .84, .34, g + [.72 * d[0] + .0022, .72 * d[1], -.0012, 2.6, -1.0, 1.2])        # agora para o outro, e a D1 sai
-    passo(A, a + .90, 'D1', casa('D1', mais=(.008, .003)), .14, .012)
-    passo(A, a + 1.07, 'D3', casa('D3'), .12, .011)
-    passo(A, a + 1.24, 'D2', casa('D2', mais=(0., .007)), .12, .011)
-    passo(A, a + 1.38, 'E4', casa('E4'), .13, .010)
+    passo(A, a + .90, 'D1', casa('D1', mais=(.008, .003)), .20, .012)                       # devagar e para a frente, no vídeo: D1 e D3 quase juntas, a D2 uns 0,3 s depois
+    passo(A, a + .95, 'D3', casa('D3'), .17, .011)
+    passo(A, a + 1.22, 'D2', casa('D2', mais=(0., .007)), .22, .011)
+    passo(A, a + 1.45, 'E4', casa('E4'), .13, .010)
     c.vai(a + 1.14, .42, g + [d[0], d[1] - .0035, -.0030, 0, -5.4, 0])                     # senta mais baixo, de cara para a cova
     A.rosto.mira['E'].vai(a - .48, .07, (10., 2.))                                          # no congelamento o corpo trava; um olho confere
     A.rosto.mira['D'].vai(a - .33, .08, (9., 3.))
@@ -173,9 +173,11 @@ def g_postura(A, t, **k):
     """do pôr para o puxar: abre as patas da frente, baixa o casco, põe as mãos fora do meio"""
     a, b = relogio()['muda_de_postura']
     c, g = A.corpo, A.corpo.em(a)
-    passo(A, a + .12, 'D1', casa('D1', mais=(.012, .011)), .14, .012)
+    passo(A, a + .12, 'D1', casa('D1', mais=(.012, .011)), .18, .012)
+    passo(A, a + .16, 'D3', casa('D3', mais=(.004, .003)), .16, .010)
+    passo(A, a + .42, 'D2', casa('D2', mais=(.003, .010)), .22, .011)
     c.vai(a + .16, .46, g + [.0042, .0024, -.0016, 2.2, -.4, 1.2])
-    passo(A, a + .52, 'E1', casa('E1', mais=(.011, .008)), .13, .011)
+    passo(A, a + .68, 'E1', casa('E1', mais=(.011, .008)), .13, .011)
     c.vai(a + .58, .50, g + [-.0026, -.0015, -.0040, -1.0, -2.4, -.8])
     A.rosto.mira['E'].vai(a + .30, .12, (6., 3.))
     A.ev.append(dict(o='postura', t=a, fim=b))
@@ -212,7 +214,7 @@ def g_cobre(A, t, **k):
         D = m1 - m0
         P.guia(t0 + .02, t1 - .05, .02, .34, f_)
         g_ = P.guias[-1]
-        P.guias[-1] = (suave((T - t0 + .30) / (m0 - t0 + .26)) * (1 - suave((T - t1 + .05) / (.34 if modo == 'puxa' else .26))), *g_[1:])     # por cima ela só se aproxima; cravou, é do caminho
+        P.guias[-1] = (suave((T - m0 + .31) / .24) * (1 - suave((T - t1 + .05) / .24)), *g_[1:])     # vazia ela vai num golpe e para em cima do lugar; cravou, é do caminho; soltou, volta noutro golpe
         w = 1. if modo == 'puxa' else .5
         r = puxa.gesto(quem, float((m0 + m1) / 2))
         forca = (.17 if modo == 'puxa' else .08) * suave((T - m0) / (.20 * D)) * (1 - .35 * suave((T - m0 - .3 * D) / (.6 * D))) * (1 - suave((T - m1 + .08) / .10))
@@ -226,7 +228,10 @@ def g_cobre(A, t, **k):
     for n, (_, t0, t1) in enumerate(m_['puxadas']):                                         # a cada puxada um olho confere a cova
         A.rosto.mira['ED'[n % 2]].vai(t0 + .55, .09, (17., -4.))
         A.rosto.mira['ED'[n % 2]].vai(t1 + .02, .10, (4., 2.))
-    A.rosto.mira['D'].vai(m_['pata_assenta'][0] - .10, .09, (18., -4.))
+    b = m_['alisa'][-1][1] + .30                                                            # a mão D passa rente ao rosto: o olho desse lado deita e volta, uma vez só (0,10 + 0,23 + 0,20 s no vídeo)
+    A.rosto.mira['D'].vai(b, .10, (-4., 46.))
+    A.rosto.mira['D'].vai(b + .33, .20, (4., 2.))
+    A.rosto.mira['D'].vai(m_['pata_assenta'][0] + .04, .09, (18., -4.))
     A.rosto.mira['E'].vai(m_['pata_assenta'][0] - .02, .09, (18., -4.))
     A.rosto.mira['E'].vai(m_['pata_assenta'][1] + .34, .09, (0., 3.))
     A.rosto.mira['D'].vai(m_['pata_assenta'][1] + .50, .09, (2., 2.))

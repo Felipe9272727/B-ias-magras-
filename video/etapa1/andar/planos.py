@@ -46,7 +46,9 @@ FREADA = None                                                                   
 
 
 def cena_a():
-    """a cena A inteira, no relógio de cena_a/tempo.json. O bicho vem em arrancadas, nunca em velocidade de esteira"""
+    """a cena A inteira, no relógio de cena_a/tempo.json. O bicho vem em arrancadas, nunca em velocidade de esteira.
+    Medido em vídeo: a freada (E1 a E4 e D1), o desenho das ondas, 1 e 3 do mesmo lado quase juntas e a 2 depois. Escolha nossa, sem medida: a pata 4 sair com a 2,
+    e a saída do parado em 7,1 s, no meio passo de chegada (ninguém filmou arrancada a partir de parado)"""
     import captura
     import cena
     m = cena.relogio()
