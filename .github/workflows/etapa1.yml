@@ -1,0 +1,47 @@
+name: Etapa 1
+on:
+  push:
+    branches: ["etapa1-*"]
+# video/etapa1/lote.txt: <nome> <script.py ou .sh, relativo a video/etapa1> <argumentos...>   uma linha = uma maquina; saida em $SAIDA vira o artefato <nome>
+permissions: {contents: write}
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/etapa1/"}
+      - id: a
+        run: |
+          python3 - <<'E' >> $GITHUB_OUTPUT
+          import json
+          L = [l.split(None, 2) for l in open('video/etapa1/lote.txt') if l.strip() and l[0] != '#']
+          print('m=' + json.dumps([dict(n=l[0], s=l[1], a=l[2].strip() if len(l) > 2 else '') for l in L]))
+          E
+  roda:
+    needs: divide
+    if: needs.divide.outputs.m != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/etapa1/"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 ffmpeg xvfb fonts-dejavu-core python3-pil python3-numpy > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release https://ftp.nluug.nl/pub/graphics/blender/release; do curl -fsSL --retry 3 -o b.txz $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz && tar xJf b.txz -C ~/blender --strip-components=1 && break; done; rm -f b.txz; test -x ~/blender/blender
+      - name: roda
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          mkdir -p ~/ph saida; export PH=$HOME/ph SAIDA=$PWD/saida BLENDER=$HOME/blender/blender; c=0; s="video/etapa1/${{ matrix.x.s }}"
+          case "$s" in *.sh) bash $s ${{ matrix.x.a }} > log.txt 2>&1 || c=$?;; *) $BLENDER -b --python-exit-code 7 -P $s -- ${{ matrix.x.a }} > log.txt 2>&1 || c=$?;; esac
+          grep -v "^Fra:\|^Saved\|^$\|^ Time" log.txt | tail -120 | tee saida/${{ matrix.x.n }}.txt; ls -la saida | head -60; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.x.n }}", path: saida, retention-days: 30}
