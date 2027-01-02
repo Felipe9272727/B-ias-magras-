@@ -103,6 +103,7 @@ def _teste(x, y):
 
 
 # ---------------------------------------------------------------- cena A: areia alta e seca, buraco raso na origem
+ATRAS = 0.                              # (ensaio: .006) a parede de trás (+Y, para o lado do bicho) fica mais perto: a pinça não varre lá
 FUNDO, BOCA = .0165, .029               # o buraco raso: 1,65 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
@@ -313,7 +314,7 @@ def monte(x, y):
 
 
 def _cena_a(x, y):
-    r = np.hypot(x, y) * (1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22))
+    r0 = np.hypot(x, y); r = r0 * (1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22)) + ATRAS * np.maximum(y, 0) / np.maximum(r0, 1e-9) * suave(r0, 0, .010)
     beira = .0010 * np.exp(-((r - BOCA * 1.10) / .006) ** 2)
     z = (_relevo(x, y) + _montinhos(x, y) - _relevo(np.zeros(1), np.zeros(1))[0]) * (1 - suave(np.hypot(x, y), *LIMITE)) + cova(r, FUNDO, BOCA) + monte(x, y) + beira + _marcado(x, y)
     for cx, cy, raio in PEDRAS + ((*CONCHA, .011),):
