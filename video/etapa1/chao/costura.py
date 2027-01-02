@@ -30,7 +30,8 @@ def junta(v, n):
 
 
 if __name__ == '__main__':
-    chao.usa('A'); exec(sys.argv[4] if len(sys.argv) > 4 else ''); v, n = (np.load(f, allow_pickle=False) for f in sys.argv[1:3]); s, z, X, Y = junta(v, n); np.savez_compressed(sys.argv[3], **s)
+    chao.usa('A'); exec(sys.argv[4] if len(sys.argv) > 4 else ''); v, n = (np.load(f, allow_pickle=False) for f in sys.argv[1:3]); s, z, X, Y = junta(v, n); o = np.argsort(v['quais'], kind='stable'); k = np.minimum(np.searchsorted(v['quais'][o], s['quais']), len(o) - 1); ja = v['quais'][o][k] == s['quais']
+    dv = v['sorte'] if 'sorte' in v.files else np.arange(len(o)); s['sorte'] = np.where(ja, dv[o[k]], dv.max() + np.cumsum(~ja)).astype(np.int32); np.savez_compressed(sys.argv[3], **s)          # cada grão leva o mesmo sorteio de tamanho e cor que tinha na aprovada
     hv, hn = (np.cumsum(a['muda'], 0, dtype=np.int32)[-1] * .02 for a in (v, n)); b = z & ~(np.roll(z, 1, 0) & np.roll(z, -1, 0) & np.roll(z, 1, 1) & np.roll(z, -1, 1)); print('COSTURA', len(s['raio']), 'grãos;', int(z.sum()), 'casas da aprovada; degrau na emenda, mm: p95', round(float(np.percentile(abs(hv - hn)[b], 95)), 2), 'pior', round(float(abs(hv - hn)[b].max()), 2))
     # prova: a aprovada costurada nela mesma tem de sair idêntica; e na costura de verdade, todo grão da zona tem de andar igual
     

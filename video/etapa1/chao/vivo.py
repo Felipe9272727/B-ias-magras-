@@ -70,7 +70,7 @@ class Reacao:
         d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps, self.marca = float(d['t0']), float(d['qps']), str(d['marca']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']
         if os.environ.get('CHAO_MOLHA') != 'antes': x, y = self.inicio[:, 0], self.inicio[:, 1]; self.umido = np.maximum(chao.umido(x, y), self.umido * (.25 + .75 * suave(.080 - np.hypot(x, y), 0, .022))).astype(np.float32)          # longe da cova o fundo revirado fica seco: pegada de dentro da caixa não pode sair mais escura que a de fora
         self.base, self.passo = np.array(self.caixa[:3]), float(d['passo']); chao.usa_mapa(d)
-        self.conta = np.concatenate([[0], np.cumsum(d['conta'])]); self.quem, self.onde = d['quem'], d['onde']; n = len(self.raio); i = np.arange(n); s = lambda q: acaso(i, 0 * i + q, 6000); self.volta()
+        self.conta = np.concatenate([[0], np.cumsum(d['conta'])]); self.quem, self.onde = d['quem'], d['onde']; n = len(self.raio); i = self.sorte = d['sorte'].astype(int) if 'sorte' in d.files else np.arange(n); s = lambda q: acaso(i, 0 * i + q, 6000); self.volta()
         c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]); q = graos.mineral(s(1), c); porte = np.clip(.66 * np.exp(.42 * graos._gauss(s(18), s(19))), .34, 1.80); self.fixo = dict(esc=(2 * self.raio * porte)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
         self.giro0 = np.stack([s(7), s(8), s(9)], 1) * 6.283; g = np.flatnonzero(s(10) < .75); self.leva = g; a, z = 6.283 * s(11)[g], .15 + .8 * s(12)[g]; h = np.sqrt(1 - z * z); d1 = np.clip(.00027 * np.exp(.26 * graos._gauss(s(13)[g], s(14)[g])), .00016, .00044)        # pó que viaja em cima do grão
         self.carona = np.stack([h * np.cos(a), h * np.sin(a), z], 1) * (self.raio[g] + .30 * d1)[:, None]; q = graos.mineral(s(15)[g]); self.fino = dict(esc=np.repeat(d1[:, None], 3, 1), qual=q * graos.FORMAS + (s(16)[g] * graos.FORMAS).astype(int), tom=s(17)[g], umido=self.umido[g])
@@ -87,7 +87,7 @@ class Reacao:
 
     def escolhe(self, olho, px):
         """quais grãos simulados aparecem: os mesmos sorteios de tamanho na tela e de beira que valem para o resto da areia"""
-        P = self.inicio; n = len(P); i = np.arange(n); _, mpp = olho.ve(*P.T, folga=.05); vale = self.vale(P[:, 0], P[:, 1]); self.mostra = np.flatnonzero(acaso(i, 0 * i + 20, 6000) < vale * suave(.00042 / mpp, *px)); g = self.leva; self.mostra_po = np.flatnonzero(acaso(g, 0 * g + 21, 6000) < vale[g] * suave(.00024 / mpp[g], *px)); print('SIMULADOS', len(self.mostra), 'de', n, 'e', len(self.mostra_po), 'de pó', flush=True)
+        P = self.inicio; n = len(P); i = self.sorte; _, mpp = olho.ve(*P.T, folga=.05); vale = self.vale(P[:, 0], P[:, 1]); self.mostra = np.flatnonzero(acaso(i, 0 * i + 20, 6000) < vale * suave(.00042 / mpp, *px)); g = self.leva; self.mostra_po = np.flatnonzero(acaso(i[g], 0 * g + 21, 6000) < vale[g] * suave(.00024 / mpp[g], *px)); print('SIMULADOS', len(self.mostra), 'de', n, 'e', len(self.mostra_po), 'de pó', flush=True)
 
     def piso(self, x, y, t):
         """altura da areia fina que enche os vãos entre os grãos simulados no instante t: passa por baixo dos grãos de cima, nunca por cima deles"""
@@ -130,11 +130,11 @@ class Reacao:
     def torroes(self, t, quantos=30 if os.environ.get('CHAO_MOLHA') == 'antes' else 55):
         """pelotas de areia úmida no monte: cada uma vai de carona num grão simulado da superfície e rola com ele"""
         if not hasattr(self, '_guia'):
-            P = self.inicio; n = len(P); m = np.flatnonzero((chao.monte(P[:, 0], P[:, 1]) > .0025) & (P[:, 2] + .5 * self.raio > self.piso(P[:, 0], P[:, 1], 0.))); s = lambda q: acaso(m, 0 * m + q, 6100); guia = []
+            P = self.inicio; n = len(P); m = np.flatnonzero((chao.monte(P[:, 0], P[:, 1]) > .0025) & (P[:, 2] + .5 * self.raio > self.piso(P[:, 0], P[:, 1], 0.))); s = lambda q: acaso(self.sorte[m], 0 * m + q, 6100); guia = []
             for i in m[np.argsort(s(1), kind='stable')]:
                 if all(np.hypot(*(P[i, :2] - P[j, :2])) > .0052 for j in guia): guia.append(i)
                 if len(guia) == quantos: break
-            g = np.array(guia, int); u = lambda q: acaso(g, 0 * g + q, 6200); self._guia = g, .22 + .62 * u(1) ** 2., np.stack([u(2), u(3), u(4)], 1) * 6.283, u(5)
+            g = np.array(guia, int); u = lambda q: acaso(self.sorte[g], 0 * g + q, 6200); self._guia = g, .22 + .62 * u(1) ** 2., np.stack([u(2), u(3), u(4)], 1) * 6.283, u(5)
         g, e, giro, tom = self._guia
         if not len(g): return None
         P, vel, R = self.em(t); raio = .0030 * e; r = R[g] * (self.raio[g] / raio)[:, None] * .8; pos = P[g].copy(); pos[:, 2] += .55 * raio - .5 * self.raio[g]
@@ -142,7 +142,7 @@ class Reacao:
 
 
 INSUMO = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/'
-ENSAIO = 'o5b'               # qual areia simulada vale; CHAO_REACAO=<nome> troca, CHAO_ESPERA=<segundos> aguarda o arquivo aparecer
+ENSAIO = 'o5c'               # qual areia simulada vale; CHAO_REACAO=<nome> troca, CHAO_ESPERA=<segundos> aguarda o arquivo aparecer
 _reacao = None
 
 
