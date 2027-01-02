@@ -206,6 +206,10 @@ class Areia:
         if pingo: P.append(pingo)
         if self.reacao: P += self.reacao.graos(t)
         if P: planta('graos_vivos', graos.junta([{k: p[k] for k, _ in ATRIBUTOS} | {'pos': p['pos'], 'vel': RASTRO * p['vel']} for p in P]), self.viva); self.viva.nodes['T'].outputs[0].default_value = cena.frame_current_final / (cena.render.fps / cena.render.fps_base)
+        col = bpy.data.collections.get('torroes'); pelotas = self.reacao.torroes(t) if self.reacao and col else None
+        if pelotas:
+            if not getattr(self, 'viva_torroes', None): self.viva_torroes = arvore_instancias(col, True)
+            pelotas['vel'] = RASTRO * pelotas['vel']; planta('torroes_vivos', pelotas, self.viva_torroes); self.viva_torroes.nodes['T'].outputs[0].default_value = self.viva.nodes['T'].outputs[0].default_value
         if self.provisao and not self.provisao.animation_data:
             import puxa
             from mathutils import Matrix

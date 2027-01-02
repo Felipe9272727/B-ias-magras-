@@ -18,7 +18,7 @@ MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
 PUXA = [dict(de=(-.0800, .0070), ate=(-.0225, .0022), z=-.0030, curva=.06), dict(de=(.0760, -.0060), ate=(.0220, -.0018), z=-.0042, curva=.10), dict(de=(-.0600, -.0340), ate=(-.0175, -.0100), z=-.0036, curva=-.08)]
-ALISA = [dict(de=(.0720, .0200), ate=(-.0040, .0015), z=-.0014, curva=.14), dict(de=(-.0720, .0370), ate=(.0060, .0030), z=-.0014, curva=.16)]
+ALISA = [dict(de=(.0720, .0200), ate=(-.0040, .0015), z=-.0014, curva=.14), dict(de=(-.0700, .0330), ate=(.0110, -.0060), z=-.0012, curva=-.10)]
 APERTO = dict(quem='D1', onde=(-.006, -.008), fundo=.0045)
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
 # a beira da areia recém-empurrada cede sozinha depois que a pinça já saiu: (qual puxada, atraso depois do fim dela, lado, quanto entra, quanto dura). Toques que ninguém vê
@@ -115,5 +115,5 @@ def capsulas(t):
     if t >= MARCOS['trouxa_encosta'] - .5: C, raio = trouxa.bolas(); M = provisao(t); w = C @ M[:3, :3].T + M[:3, 3]; K[N:N + BOLAS] = np.concatenate([w, w, raio[:, None], raio[:, None]], 1)
     for k, (n, atraso, lado, entra, dura) in enumerate(CEDE):        # encosta por trás da crista, empurra de leve para o buraco e some
         _, _, t1, c, _ = puxadas()[n]; h = t1 + atraso
-        if h <= t <= h + dura: u = (t - h) / dura; b = np.array(c['ate']); r = np.hypot(*b); e = b / r; l = np.array([-e[1], e[0]]); q = e * (r + .0035 - entra * _mole(u)) + l * lado; z = -.0030 + .0035 * np.sin(np.pi * u) ** .5; K[N + BOLAS + k] = [*(q - l * .0035), z, *(q + l * .0035), z, .0021, .0021]
+        if h <= t <= h + dura: u = (t - h) / dura; b = np.array(c['ate']); r = np.hypot(*b); e = b / r; l = np.array([-e[1], e[0]]); q = e * (r + .0035 - entra * _mole(u)) + l * lado; z = -.0030 + .0035 * np.sin(np.pi * u) ** .5; c_r = .0002 + .0019 * _mole(u / .35) * _mole((1 - u) / .15); K[N + BOLAS + k] = [*(q - l * .0035), z, *(q + l * .0035), z, c_r, c_r]
     return K

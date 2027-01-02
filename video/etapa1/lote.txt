@@ -1,6 +1,3 @@
 # nome script argumentos
-faixa chao/foto.py lente=faixa nome=faixa amostras=32 bloco=0
-aberta chao/foto.py lente=aberta nome=aberta amostras=32
-macro chao/foto.py lente=macro nome=macro amostras=32
-trouxa chao/foto.py lente=trouxa nome=trouxa amostras=32 bloco=0 res=1280x720
-cor chao/prova_cor.py
+e chao/buraco_teste.sh 19.2 .75 e "" "chao.MONTES=((168.,62.,.0485,.0170),(-10.,40.,.0485,.0105));chao.BOCA=.030;chao.FUNDO=.0168"
+f chao/buraco_teste.sh 19.2 .75 f "" "chao.MONTES=((168.,64.,.0480,.0178),(-10.,44.,.0480,.0118));chao.BOCA=.029;chao.FUNDO=.0165"

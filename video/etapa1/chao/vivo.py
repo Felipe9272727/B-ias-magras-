@@ -94,6 +94,20 @@ class Reacao:
         return [dict(self.fixo, pos=P, vel=vel, rot=giro), dict(self.fino, pos=P[g] + self.carona, vel=vel[g], rot=giro[g] + 1.)]
 
 
+    def torroes(self, t, quantos=30):
+        """pelotas de areia úmida no monte: cada uma vai de carona num grão simulado da superfície e rola com ele"""
+        if not hasattr(self, '_guia'):
+            P = self.inicio; n = len(P); m = np.flatnonzero((chao.monte(P[:, 0], P[:, 1]) > .0025) & (P[:, 2] + .5 * self.raio > chao.altura(P[:, 0], P[:, 1], 0., parada=True) + self.assento(P[:, 0], P[:, 1]) - .0002)); s = lambda q: acaso(m, 0 * m + q, 6100); guia = []
+            for i in m[np.argsort(s(1), kind='stable')]:
+                if all(np.hypot(*(P[i, :2] - P[j, :2])) > .0052 for j in guia): guia.append(i)
+                if len(guia) == quantos: break
+            g = np.array(guia, int); u = lambda q: acaso(g, 0 * g + q, 6200); self._guia = g, .22 + .62 * u(1) ** 2., np.stack([u(2), u(3), u(4)], 1) * 6.283, u(5)
+        g, e, giro, tom = self._guia
+        if not len(g): return None
+        P, vel, R = self.em(t); raio = .0030 * e; r = R[g] * (self.raio[g] / raio)[:, None] * .8; pos = P[g].copy(); pos[:, 2] += .55 * raio - .5 * self.raio[g]
+        return dict(pos=pos, vel=vel[g], rot=giro + np.stack([r[:, 1], -r[:, 0], 0 * r[:, 0]], 1), esc=np.repeat(e[:, None], 3, 1), qual=np.arange(len(g)) % 5, tom=tom, umido=.35 + .4 * tom)
+
+
 INSUMO = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/'
 ENSAIO = 'v3'               # qual areia simulada vale; CHAO_REACAO=<nome> troca, CHAO_ESPERA=<segundos> aguarda o arquivo aparecer
 _reacao = None
