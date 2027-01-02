@@ -12,9 +12,8 @@ Tudo aqui pode ser usado de graça em vídeo. Os itens "CC BY 4.0" e o relevo do
 | matacão (`matacao`) | 4k photorealistic beach boulder, de Lokaton | CC BY 4.0 | https://sketchfab.com/3d-models/17d7471a920e4931be5cad7c9c5f3233 |
 | ponta de basalto (`afloramento`) | Basalt rock outcrop on beach, de b_nealie | CC BY 4.0 | https://sketchfab.com/3d-models/7cfd1e2118c54a5da3dcb0e324eefec8 |
 | ponta de basalto (`lava2`) | Lava flow 2, de b_nealie | CC BY 4.0 | https://sketchfab.com/3d-models/6a9917c19022477384f6bcca9fe09d57 |
-| ponta de basalto (`campo`) | Lava field from Mauna Ulu, de Tom | CC BY 4.0 | https://sketchfab.com/3d-models/923fcaded6f646b09a7abb935bc82893 |
+| ponta de basalto ao longe (`campo`) | Lava field from Mauna Ulu, de Tom | CC BY 4.0 | https://sketchfab.com/3d-models/923fcaded6f646b09a7abb935bc82893 |
 | seixo (`seixo`) | KATSU "Sea pebble", de katsu_stones | CC BY 4.0 | https://sketchfab.com/3d-models/72a33024835845e38e6d22fe9e03547a |
-| alga da linha de maré (`kelp`) | Scan of Kelp and Seaweed on sand beach, de sterlingcrispin | CC BY 4.0 | https://sketchfab.com/3d-models/c9b5ef07047a4b7a90a4ffd6930ec22c |
 
 ## Domínio público (CC0), crédito opcional
 
@@ -27,12 +26,12 @@ Tudo aqui pode ser usado de graça em vídeo. Os itens "CC BY 4.0" e o relevo do
 | `coral_osso`, `coral_graveto` | Porites compressa clavus e profundorum, Smithsonian NMNH | https://3d-api.si.edu/voyager/3d_package:585af949-7dec-4ff7-9077-87637865b28e e https://3d-api.si.edu/voyager/3d_package:f5420444-4d34-44f2-a465-b413fbe23fa4 |
 | `concha_a`, `concha_b`, `concha_c`, `concha_d` | River Shell, PBRPX (BlenderKit) | https://www.blenderkit.com/asset-gallery-detail/4b4a2e51-5549-47eb-a5e6-7a6864a5e576/ , https://www.blenderkit.com/asset-gallery-detail/dec8c941-c140-4508-88d4-ee95f4d8eef9/ , https://www.blenderkit.com/asset-gallery-detail/30f5f1f7-74f9-4913-8c24-25a232791a13/ , https://www.blenderkit.com/asset-gallery-detail/9e28d809-1031-441b-a931-6d7b030f75d1/ |
 | `torre` | River Shell comprida, PBRPX (BlenderKit, id 6c437b25) | endereço completo em `acervo.json` |
-| `pedra_preta`, `crista_preta` | PX Rock, PBRPX (BlenderKit) | https://www.blenderkit.com/asset-gallery-detail/aa66f708-2f64-40e0-9f03-1120017e32b6/ , https://www.blenderkit.com/asset-gallery-detail/cf47a290-b1ee-4cd6-9efe-660947872f45/ |
+| `pedra_preta` | PX Rock, PBRPX (BlenderKit) | https://www.blenderkit.com/asset-gallery-detail/aa66f708-2f64-40e0-9f03-1120017e32b6/ , https://www.blenderkit.com/asset-gallery-detail/cf47a290-b1ee-4cd6-9efe-660947872f45/ |
 | `seixos` | Beach rock ground, PBRPX (BlenderKit) | https://www.blenderkit.com/asset-gallery-detail/9f2461a8-0475-46c9-ad49-a688ccba4ea4/ |
 | desenho da espuma ao longe | Foam 003, ambientCG (Lennart Demes) | https://ambientcg.com/view?id=Foam003 |
-| céu e sol | syferfontein_18d_clear_puresky, Poly Haven | https://polyhaven.com/a/syferfontein_18d_clear_puresky |
+| céu e sol | autumn_field_puresky, Poly Haven (Jarod Guest, Sergej Majboroda) | https://polyhaven.com/a/autumn_field_puresky |
 | plantas, gravetos e pedras pequenas | leipoldtia_schultzei, crystalline_iceplant, shrub_04, searsia_lucida, grass_medium_02, dry_branches_medium_01, rock_09, moon_rock_01, Poly Haven | https://polyhaven.com/a/ + nome |
 
-Feito em casa, sem material de fora: a onda, a espuma de perto (bolha por bolha), a areia (grão por grão) e o desenho da areia.
+Feito em casa, sem material de fora: a onda, a espuma de perto (bolha por bolha), a areia (grão por grão), o desenho da areia e a alga.
 
 Referência de movimento, só para comparar (não aparece no vídeo): vídeos "Isola Rossa" (CC0) e "Apollo Beach" (CC BY 4.0, Trougnouf), no Wikimedia Commons.

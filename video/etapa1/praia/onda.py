@@ -144,7 +144,7 @@ def filme(s, ondas):
     """agua que sobra entre os graos depois que a beirada passou (m acima da areia lisa): comeca cobrindo o grao e vai afundando; em baixo demora mais"""
     f = np.full(np.broadcast(s, ondas[0].l).shape, -.004, np.float32)
     for o in ondas:
-        ts = o.seca(s); idade = o.tp - ts; tau = (3.2 + 11. * np.clip(1 - s / o.R, 0, 1)) * np.clip(1 + .30 * lad('mancha')(s, o.l), .4, 1.7); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), -.0012 + .0022 * np.exp(-np.maximum(idade, 0) / tau), f)
+        ts = o.seca(s); idade = o.tp - ts; tau = (3.2 + 11. * np.clip(1 - s / o.R, 0, 1)) * np.clip(1 + .30 * lad('mancha')(s, o.l), .4, 1.7); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), -.0012 + (.0014 + .0021 * sobe(.02, .30, o.R - s)) * np.exp(-np.maximum(idade, 0) / tau), f)
     return np.where(s < .5, np.maximum(f, .0008 - .0024 * np.maximum(s, 0)), f).astype(np.float32)
 
 
@@ -170,13 +170,14 @@ def onda_miuda(s, l, t):
     a = lad('ondinha2'); return .006 * (a(s * .33 - .20 * t, l * .33 + .05 * t) + a(s * .21 + .11 * t, l * .24 - .09 * t + 1.7))
 
 
-def escuro(s, l, t):
-    """quanto a areia esta escura de molhada (0 a 1): de uma vez quando a agua chega, secando devagar; a beirada do molhado e um pouco borrada pela agua que sobe entre os graos"""
-    s = np.asarray(s, np.float32); forma = np.broadcast(s, l).shape; e = np.zeros(forma, np.float32); b = s + .010 * lad('lobinho')(l, s) + .006 * lad('calombo')(l, s)
+def escuro(s, l, t, lustro=False):
+    """quanto a areia esta escura de molhada (0 a 1) e, com lustro=True, tambem quanto ela ainda espelha o ceu: de uma vez quando a agua chega, secando devagar; a beirada do molhado e um pouco borrada pela agua que sobe entre os graos"""
+    s = np.asarray(s, np.float32); forma = np.broadcast(s, l).shape; e = np.zeros(forma, np.float32); u = e.copy(); gasta = np.clip(1 + .45 * lad('mancha')(s, l), .35, 1.9); b = s + .010 * lad('lobinho')(l, s) + .006 * lad('calombo')(l, s)
     for i, (T, R, k) in enumerate(ONDAS):
         if T > t or T + 70 < t: continue
         o = Onda(i, l, t); ts = o.seca(b); dentro = (o.frente + .006 > b) & (o.tp > 0); idade = np.maximum(o.tp - ts, 0); e = np.maximum(e, np.where(dentro, 1, np.where(ts > 0, (o.tp > ts) * np.exp(-idade / (26 + 90 * np.clip(1 - s / o.R, 0, 1))), 0)))
-    return e.astype(np.float32)
+        if lustro: u = np.maximum(u, np.where(dentro, 1, np.where(ts > 0, (o.tp > ts) * np.exp(-np.square(idade / (gasta * (3.4 + 9 * np.clip(1 - s / o.R, 0, 1))))), 0)))
+    return (e.astype(np.float32), u.astype(np.float32)) if lustro else e.astype(np.float32)
 
 
 class Bolhas:

@@ -9,7 +9,7 @@ import costa as C, onda as O
 
 SENSOR = 24.89
 LUZ = dict(hdri='autumn_field_puresky', azimute=200, pontos=2.5, compensa=0.0)      # a mesma da cena A: um sol so na sequencia
-PLANOS = [('a', 0, 6), ('b', 6, 10), ('c', 38, 45), ('emenda', 60, 62)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
+PLANOS = [('a', 0, 6), ('b', 6, 10), ('c', 38, 45), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
 AFUNDA = .0026                                 # m que a ponta entra na areia umida
 UMIDA = .385                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao
 # (hora em que chega na linha d'agua, ate onde deve subir na frente do bicho (x em metros, no caminho dele), semente)
@@ -41,7 +41,9 @@ def camera(nome, t):
     if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .080 + .045 * u, .124 - .010 * u, -2.2 + 2.0 * u, 8.0 - .2 * u, 21, 11, .61 - .035 * u)
     if nome == 'b': u = (t - 6) / 4.; return _olha(.545 + .010 * u, .395 + .012 * u, .046 + .004 * u, -38. + 2. * u, 7.5, 35, 11, .33)
     if nome == 'c':                                        # comeca onde a cena A acaba (P4 do bloco LUZ) e se afasta cada vez mais depressa na conta, sempre igual no olho; o lugar do buraco fica no quadro ate o fim
-        u = vai((t - 38.6) / 6.0); d = .226 * (2.15 / .226) ** u; h = .078 * (.98 / .078) ** u; x = -.034 - .16 * u; return _olha(x, -d, h, 6. - 11. * vai(u * 1.05), 11.5 + 1.2 * math.sin(math.pi * u) - 1.0 * u, 24, 8, .24 * (4. / .24) ** u)
+        u = vai((t - 38.6) / 6.0); d = .226 * (2.6 / .226) ** u; h = .078 * (2.1 / .078) ** u; x = -.034 - .75 * u ** 2; return _olha(x, -d, h, 6. - 16. * vai(u * 1.05), 11.5 + 5.0 * math.sin(math.pi * u) - .5 * u, 24 - 3 * u, 8, .24 * (6. / .24) ** u)
+    if nome == 'rente': u = (t - 13) / 2.; x, y = C.COSTA.lugar(4.47, -9.0 + .05 * u); return _olha(float(x), float(y), .056 + .004 * u, -31. + 1.5 * u, 7.6, 28, 13, .24 + .03 * u)
+    if nome == 'mare': l = 4.30 + .06 * (t - 16); x, y = C.COSTA.lugar(float(O.mare(np.array(4.4))) + .45, l); return _olha(float(x), float(y), .068, -40., 7.4, 70, 11, .63)
     if nome == 'emenda': u = (t - 60) / 2.; return _olha(.25 + .05 * u, 4.55, .09, -4., 6.5, 24, 11, 1.35)
     raise KeyError(nome)
 
@@ -52,7 +54,8 @@ def livre(x, y, r):
 # o que praia.foca precisa em cada plano: onde a malha e mais fina, tamanho da malha e dos graos, alcance das bolhas (rotulo maximo, l de, l ate)
 FOCO = dict(a=dict(s=4.05, l=.50, fino=.0022, cresce=.0075, janela=(2.0, 3.4, -.5, 3.4), com_graos=(1, 2), bolhas=(1.9, .10, 3.0)),
             b=dict(pisadas=True, s=4.29, l=.665, fino=.0007, cresce=.012, janela=(3.2, 1.7, .2, 1.7), com_graos=(2, 3), bolhas=(1.2, .30, 2.4), menor_bolha=.0005),
-            c=dict(s=8.5, l=7.5, fino=.008, cresce=.008, janela=(1.2, 4.2, 2., 16.), com_graos=None, atras=12.), emenda=dict(s=10.9, l=6.0, fino=.0025, cresce=.0075, janela=(1.2, 4.2, 2., 16.), com_graos=(1, 2), longe=2.6, atras=6.))
+            c=dict(s=8.5, l=7.5, fino=.008, cresce=.008, janela=(1.2, 4.2, 2., 16.), com_graos=None, atras=12.), emenda=dict(s=10.9, l=6.0, fino=.0025, cresce=.0075, janela=(1.2, 4.2, 2., 16.), com_graos=(1, 2), longe=2.6, atras=6.),
+            rente=dict(s=4.35, l=-8.75, fino=.0016, cresce=.0075, janela=(2.0, 3.4, -9.8, 3.4), com_graos=(1, 2), bolhas=(1.9, -8.9, -6.), atras=4.), mare=dict(s=4.75, l=4.75, fino=.0022, cresce=.0075, janela=(2.0, 3.6, 3.6, 3.4), com_graos=(1, 2), bolhas=None, atras=4.))      # rente, mare e emenda: so provas
 
 
 def marcas(npz):

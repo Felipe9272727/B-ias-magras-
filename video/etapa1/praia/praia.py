@@ -49,7 +49,7 @@ def grupo_pontos(mat):
 class Mapa:
     """imagem de molhado de uma janela da praia: (s0, largura, l0, comprimento); serve a textura e serve aos graos"""
     def __init__(m, j, n): m.j = j; m.s = (j[0] + (np.arange(n[0]) + .5) / n[0] * j[1]).astype(np.float32); m.l = (j[2] + (np.arange(n[1]) + .5) / n[1] * j[3]).astype(np.float32); m.a = None
-    def faz(m, t): L = m.l[:, None]; m.a = O.escuro(m.s[None], L, t); return np.stack([m.a, 1 - sobe(-.55, .30, m.s[None] - O.mare(L) + .10 * lad('mancha')(m.s[None], L)), np.zeros_like(m.a)], -1)
+    def faz(m, t): L = m.l[:, None]; m.a, u = O.escuro(m.s[None], L, t, True); return np.stack([m.a, 1 - sobe(-.55, .30, m.s[None] - O.mare(L) + .10 * lad('mancha')(m.s[None], L)), u], -1)
     def le(m, s, l):
         u = np.clip((s - m.j[0]) / m.j[1] * len(m.s) - .5, 0, len(m.s) - 1.001); v = np.clip((l - m.j[2]) / m.j[3] * len(m.l) - .5, 0, len(m.l) - 1.001); i, k = u.astype(int), v.astype(int); u, v, a = u - i, v - k, m.a; return ((a[k, i] * (1 - u) + a[k, i + 1] * u) * (1 - v) + (a[k + 1, i] * (1 - u) + a[k + 1, i + 1] * u) * v).astype(np.float32)
 
@@ -89,8 +89,8 @@ class Praia:
         """s e l do ponto (conta reta, vale perto da camera)"""
         x, y, z = m.sep(m.geo()); return x * C.CF - y * C.SF + C.S0, x * C.SF + y * C.CF
     def grupo_molhado(P):
-        g = P.g_mol = Grupo('molhado', (), (('esc', 'Float'), ('umi', 'Float'))); s, l = P.sl(g); P.jan = [g.valor(1.) for _ in range(8)]; u = lambda k: (g.vec((s - P.jan[k]) / P.jan[k + 1], (l - P.jan[k + 2]) / P.jan[k + 3])); a, b = (g.no('TexImage', extension='EXTEND', interpolation='Linear') for _ in (0, 1)); g.poe(a.inputs[0], u(0)); g.poe(b.inputs[0], u(4)); P.no_perto, P.no_largo = a, b
-        x, y, _ = g.sep(u(0)); d = g.f('MAXIMUM', g.f('ABSOLUTE', x - .5), g.f('ABSOLUTE', y - .5)); r = g.sep(g.cor(V(g, a.outputs[0]), V(g, b.outputs[0]), g.passo(.46, .495, d))); g.sai(esc=r[0], umi=r[1])
+        g = P.g_mol = Grupo('molhado', (), (('esc', 'Float'), ('umi', 'Float'), ('lus', 'Float'))); s, l = P.sl(g); P.jan = [g.valor(1.) for _ in range(8)]; u = lambda k: (g.vec((s - P.jan[k]) / P.jan[k + 1], (l - P.jan[k + 2]) / P.jan[k + 3])); a, b = (g.no('TexImage', extension='EXTEND', interpolation='Linear') for _ in (0, 1)); g.poe(a.inputs[0], u(0)); g.poe(b.inputs[0], u(4)); P.no_perto, P.no_largo = a, b
+        x, y, _ = g.sep(u(0)); d = g.f('MAXIMUM', g.f('ABSOLUTE', x - .5), g.f('ABSOLUTE', y - .5)); r = g.sep(g.cor(V(g, a.outputs[0]), V(g, b.outputs[0]), g.passo(.46, .495, d))); g.sai(esc=r[0], umi=r[1], lus=r[2])
     def molhado(P, m): k = m.usa(P.g_mol); return k['esc'], k['umi']
     def _umidade(P, t):
         for no, M, nome in ((P.no_perto, P.m_perto, 'perto'), (P.no_largo, P.m_largo, 'largo')):       # imagem nova a cada quadro, para a placa nunca reaproveitar a velha
@@ -127,7 +127,7 @@ class Praia:
             for k in [k for o in n.outputs for k in o.links]: alvo = k.to_socket; nt.links.remove(k); nt.links.new(esc.s, alvo)
         d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(1.6, 7., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
         cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), cor, perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(7., 14., m.vm('LENGTH', p)) if C.ONDE == 'toca' else 1.; k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
-        brilho = m.fresnel(nrm) * esc * .55; saida = m.mistura(saida, m.brilho((1, 1, 1), .30, nrm), brilho); return m.sai(P.nevoa(m, saida))
+        brilho = m.fresnel(nrm) * esc * .55; saida = m.mistura(saida, m.brilho((1, 1, 1), .30, nrm), brilho); lus = m.usa(P.g_mol)['lus']; saida = m.mistura(saida, m.brilho((1, 1, 1), m.num(.24, .07, lus)), m.fresnel(None) * m.passo(.05, .8, lus)); return m.sai(P.nevoa(m, saida))
 
     # ---------------- pedras enterradas de verdade
     def pedras(P):
