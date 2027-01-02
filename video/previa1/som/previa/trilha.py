@@ -56,7 +56,7 @@ for p in E.PASSOS:
     for volta in range(-1, int((b - a) * p.get('ritmo', 1) / TC) + 2):
         for h, pata in CAD:
             T = a + (volta * TC + h - f0 % TC) / p.get('ritmo', 1)
-            if a <= T < b: u = (T - a) / (b - a); ip = lambda q: float(np.interp(u, np.linspace(0, 1, len(q)), q)); toca(p.get('ev', 'passo'), T, ip(p['db']), ip(p['pan']) + .06 * (pata - 3.5) / 3.5, ip(p['longe']), M.VOZ[M.PATAS[int(pata)][1]][0] + p.get('semi', 0), nota=p['nota'])
+            if a <= T < b: u = (T - a) / (b - a); ip = lambda q: float(np.interp(u, np.linspace(0, 1, len(q)), q)); toca(p.get('ev', 'passo'), T + float(rng.normal(0, .006)), ip(p['db']) + float(rng.normal(-1, 2.5)), ip(p['pan']) + .06 * (pata - 3.5) / 3.5, ip(p['longe']), M.VOZ[M.PATAS[int(pata)][1]][0] + p.get('semi', 0), nota=p['nota'])
 
 # planos com movimento gravado: praia (a, b) e Cena A. O mesmo programa da Etapa 1, sem fundo
 def movimento(npz, planos, tempo, dur, ajuste, recorte, ganho):
@@ -64,7 +64,7 @@ def movimento(npz, planos, tempo, dur, ajuste, recorte, ganho):
     for ev, L in E.RECEITAS_PATA.items(): M.EVENTOS[ev] = L
     open(f'{W}/sem_cama.txt', 'w').write('cama 0 nada=0 -90\n'); X, m, rel = M.monta(bibp, npz, f'{W}/sem_cama.txt', planos, dur, E.SEMENTE, True, tempo=tempo); M.EVENTOS.update(G); print(npz, {k: rel[k] for k in ('toques', 'eventos', 'volume', 'pico_real')}, flush=True)
     for de, ate, film in recorte:
-        i, n = int(de * SR), int((ate - de) * SR); fila = int(.12 * SR); y = np.zeros((n + fila, 2)); z = (m.b['patas'] * lin(ganho[0]) + m.b['eventos'] * lin(ganho[1]))[i:i + n + fila]; y[:len(z)] = z; y[n:] *= np.cos(np.linspace(0, np.pi / 2, fila))[:, None] ** 2; y[:240] *= np.linspace(0, 1, 240)[:, None]
+        i, n = int(de * SR), int((ate - de) * SR); fila = int(.12 * SR); y = np.zeros((n + fila, 2)); z = (filtro(m.b['patas'], None, 6000, 1) * lin(ganho[0]) + m.b['eventos'] * lin(ganho[1]))[i:i + n + fila]; y[:len(z)] = z; y[n:] *= np.cos(np.linspace(0, np.pi / 2, fila))[:, None] ** 2; y[:240] *= np.linspace(0, 1, 240)[:, None]
         a = int(round(film * SR)); b = min(N, a + len(y)); B['bichos'][a:b] += y[:b - a]
         for f in m.feito:
             if de <= f['t'] < ate: LOG.append(dict(ini=round(f['t'] - de + film, 3), fim='', pista='bichos', som=f['evento'], arquivo=f['arquivo'], db=round(f['db'] + ganho[f['pista'] == 'eventos'], 1), pan=f['pan'], nota=f['quem']))
