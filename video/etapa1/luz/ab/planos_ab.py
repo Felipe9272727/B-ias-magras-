@@ -15,9 +15,12 @@ def concha_no_chao(L, em):
     import costa as C; x, y = L.mundo(*em); M = concha_na_pedra(L); M[:3, 3] = x, y, float(C.altura(np.array(x), np.array(y))) - .0030; return M
 
 
+def gira(a, b, g=40.):
+    """o plano do olho inteiro virado para o lado do sol (ele vem de a negativo): de frente para a lente, a cara ficava toda na sombra"""
+    c, s = math.cos(math.radians(g)), math.sin(math.radians(g)); return a * c + b * s, b * c - a * s
 def doente():
     """deitado na boca da toca: barriga no chão, patas recolhidas, pinças juntas; só respira e, uma vez, mexe uma pata"""
-    a, b = L.TOCA - L.M * .085; return dict(quem='doente', chao=L.piso, plano=dict(inicio=L.mundo(a, b), rumo=L.giro(*L.M) + 7., alto=.0262, abre=(.70, .74), assimetria=.5, semente=5, pinca=RECOLHIDA, gestos=[dict(o='corpo', t=.9, dur=.7, para=(0, 0, -.0012, 1.5, -2., 0)), dict(o='corpo', t=2.3, dur=.9, para=(0, 0, 0, 0, 0, 0)), dict(o='recolhe_olho', t=1.7, olho='D', dur=.3)]))
+    a, b = L.TOCA - L.M * .020; return dict(quem='doente', chao=L.piso, plano=dict(inicio=L.mundo(a, b), rumo=L.giro(*L.M) + 7., alto=.0262, abre=(.70, .74), assimetria=.5, semente=5, pinca=RECOLHIDA, gestos=[dict(o='corpo', t=.9, dur=.7, para=(0, 0, -.0012, 1.5, -2., 0)), dict(o='corpo', t=2.3, dur=.9, para=(0, 0, 0, 0, 0, 0)), dict(o='recolhe_olho', t=1.7, olho='D', dur=.3)]))
 
 
 ANDANDO = dict(alto=.0385, longe=.975, recua2=.004, ordem=.007, dobra_no_ar=.16, vao=.0080, teto=dict(D=.058, E=.062), casco_pesa=dict(cede=(.95, .75, 15.), rola=(.75, .75, 340.), sobe=(4.6, .5, .0068), tranco=(.9, .8, 3.)))          # o jeito de andar da v23/v24 da cena A
@@ -71,5 +74,5 @@ def bichos(nome):
         junto = de_pe('junto dele', cx + .158, cy + .040, L.giro(-.93, -.36), 21, True); return [d, junto] + [de_pe('comunidade', cx + a, cy + b, vira(g), 30 + i, True) for i, (a, b, g) in enumerate(roda)]
     if nome in ('k0_de_cima', 'k0_de_cima_b'): return [de_pe('castanho', a, b, vira(g), 60 + i, True, 'k0') for i, (a, b, g) in enumerate(GENTE_K0)]
     if nome == 'k0_do_chao': return [vive(a, b, vira(g), 60 + i) for i, (a, b, g) in enumerate(GENTE_K0)]
-    if nome == 'k0_olho': return [dict(quem='o olho', chao=None, plano=dict(alto=.0350, inicio=L.mundo(0., 0., 'k0'), rumo=L.giro(.16, -1.), semente=40, pinca=dict(E=MAO_D, D=MAO_D), gestos=[dict(o='recolhe_olho', t=-.35, olho='E', dur=.45), dict(o='recolhe_olho', t=-.35, olho='D', dur=.56), dict(o='corpo', t=.05, dur=.7, para=(0, -.001, .0022, 0, 3., 0))]))]
+    if nome == 'k0_olho': return [dict(quem='o olho', chao=None, plano=dict(alto=.0350, inicio=L.mundo(0., 0., 'k0'), rumo=L.giro(*gira(.16, -1.)), semente=40, pinca=dict(E=MAO_D, D=MAO_D), gestos=[dict(o='recolhe_olho', t=-.35, olho='E', dur=.45), dict(o='recolhe_olho', t=-.35, olho='D', dur=.56), dict(o='corpo', t=.05, dur=.7, para=(0, -.001, .0022, 0, 3., 0))]))]
     return []

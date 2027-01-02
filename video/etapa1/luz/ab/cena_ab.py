@@ -39,7 +39,8 @@ def vento(cena, dur, quantos=520., v0=.85):
 
 
 def monta(cena, op):
-    L.ORIG['k3'] or L.usa(); import praia, cena_a, taru; T['op'] = op; r = dict(nevoa=[]); N = len(P.bichos(PLANO))
+    L.ORIG['k3'] or L.usa(); import chao, praia, cena_a, taru; chao._Perto.__init__.__defaults__ = (.02, 16.)          # a busca do CHÃO só olhava 1,2 m em volta da cova; estes lugares ficam a 6 e a 13 m dela
+    T['op'] = op; r = dict(nevoa=[]); N = len(P.bichos(PLANO))
     if N:
         arq = op['corpo']; v = re.match(r'taru_pronto_(v\d+)', os.path.basename(arq)); taru.VERSAO = os.environ['TARU'] = v[1]; taru.T = f'{taru.PH}/taru_{v[1]}/video/etapa1'; taru.caminhos(); um = cena_a.corpo_taru(arq); todos = [um] + [copia(um, n) for n in range(1, N)]; [pinta(q, P.POVO.get(PLANO, PLANO[:2]) if hasattr(P, 'POVO') else PLANO[:2], k) for k, q in enumerate(todos)]; print('BICHOS', N, flush=True)
         def mexe(mov):
@@ -79,6 +80,8 @@ def plano(cena, nome, quadros, percurso):
     if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
         if 'toca' not in T: toca(p, cena)
         T['toca'].data.materials.clear(); T['toca'].data.materials.append(p.m_areia); me = p.chao_.data; import praia; v = praia.co(me).copy(); cx, cy = L.mundo(*(L.TOCA - L.M * .12)); q = .46 - np.maximum(np.abs(v[:, 0] - cx), np.abs(v[:, 1] - cy)); v[:, 2] -= .20 * C.sobe(.012, .040, q); me.vertices.foreach_set('co', v.ravel()); me.update()
+        for o in [o for o in bpy.data.objects if o.name.startswith('praia_graos')]:          # grão que a praia plantou no ar, dentro da boca da toca, desce para longe da vista
+            v = praia.co(o.data).copy(); i = np.flatnonzero(np.maximum(np.abs(v[:, 0] - cx), np.abs(v[:, 1] - cy)) < .8); i = i[L.vazio(*v[i].T) > .0025]; v[i, 2] -= 3.; o.data.vertices.foreach_set('co', v.ravel()); o.data.update(); print('GRAOS no ar da toca', len(i), flush=True)
 def atualiza(cena, t):
     if P.bichos(PLANO): import taru; taru.lente(cena)
     T['praia'].atualiza(t); print('PREPARA t=%.2f %.1f s' % (t, T['praia'].seg), flush=True)

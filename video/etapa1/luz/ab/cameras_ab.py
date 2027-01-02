@@ -6,6 +6,7 @@ import lugar as L, planos_ab as P
 import costa as C, roteiro as R
 L.ORIG['k3'] or L.usa()
 PLANO = os.environ.get('PLANO', 'k3_pedra_toca'); DUR = (P.QUADROS[PLANO] + 12) / 30.; PLANOS = [(PLANO, 0., DUR)]; LUZ = dict(R.LUZ); SENSOR = 24.89
+TOM = dict(k0_de_cima=.45, k0_de_cima_b=.45, k0_do_chao=.25, k0_olho=.25)          # casco escuro em areia úmida: um pouco mais de luz
 if PLANO.endswith('_b'): LUZ['azimute'] = 219                     # a segunda vez: o sol andou um pouco (o céu e o sol giram juntos)
 
 
@@ -31,6 +32,6 @@ def camera(nome, t, corpo=None):
     if nome == 'k3_ensina_cima': x, y = L.CIMA; return poe(entre((x + .02, y - .36, 1.30), (x - .01, y - .31, 1.14), u), (x, y + .005, .02), 31, (x, y, .03), 16, t, 9., .0020)
     if nome == 'k0_de_cima': return poe(entre((.02, -.33, 1.20), (-.01, -.30, 1.10), u), (0., .005, .02), 31, (0., 0., .03), 16, t, 10., .0020, 'k0')
     if nome == 'k0_de_cima_b': return poe(entre((-.03, -.25, .92), (-.02, -.24, .89), u), (-.02, .02, .02), 31, (0., 0., .03), 16, t, 11., .0020, 'k0')
-    if nome == 'k0_do_chao': return poe(entre((.085, -.74, .060), (.065, -.73, .062), u), (.0, .10, .040), 42, (-.02, .0, .035), 11, t, 12., .0010, 'k0')
-    if nome == 'k0_olho': return poe(entre((.055, -.335, .062), (.050, -.325, .066), u), (.0, -.030, .066), 75, (.0, -.040, .062), 13, t, 13., .0006, 'k0')
+    if nome == 'k0_do_chao': return poe(entre((.085, -.74, .110), (.065, -.73, .110), u), (.0, .10, .030), 42, (-.02, .0, .035), 11, t, 12., .0010, 'k0')
+    if nome == 'k0_olho': v = lambda q: (*P.gira(q[0], q[1]), q[2]); return poe(v(entre((.055, -.335, .062), (.050, -.325, .066), u)), v((.0, -.030, .066)), 75, v((.0, -.040, .062)), 13, t, 13., .0006, 'k0')
     raise KeyError(nome)

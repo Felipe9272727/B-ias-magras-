@@ -36,7 +36,6 @@ def abre(arq):
 
 # a cor da espiral, em luz (não em tela). beira: pigmento ralo, mel; meio: pigmento cheio, ouro-velho; cobre: quanto ele tapa a casca, em manchas de 1 a 4 mm; casca: quanto a mancha da casca passa por cima; risco: quanto os arranhões arrancam; mica: o brilho, só de raspão
 OURO = dict(beira=(.64, .385, .055), meio=(.415, .222, .026), cobre=(.60, .93), casca=.42, risco=.75, mica=.34, liso=.84)
-if os.environ.get('OURO_MEL'): OURO.update(beira=(.66, .430, .070), meio=(.44, .262, .034), casca=.30)     # só para comparar duas cores lado a lado
 def doura():
     """a espiral do Taru precisa ser lida como dourada (o narrador diz "essa espiral dourada"). A pele pinta a marca multiplicando a casca por um ocre escuro, e sai marrom: aqui o mesmo desenho vira pigmento ouro-velho, mais escuro no meio do traço, falhado na beira e arranhado, com a mancha da casca por baixo e por cima. A sujeira e os grãos da pele continuam vindo depois dele"""
     perto = lambda v, c: len(v) >= 3 and np.allclose(v[:3], c, atol=.002); feitos = 0; vet = lambda e: hasattr(e, 'default_value') and hasattr(e.default_value, '__len__')
