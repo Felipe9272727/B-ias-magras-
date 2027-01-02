@@ -1,7 +1,7 @@
 """Ponte enquanto o corpo não vem em peças: abre o corpo_base_v0 (uma malha só, em metros e no eixo do contrato) e diz por posição o que é pinça, pata, dorso, ponta e palma."""
-import bpy, os, json
+import bpy, os
 import numpy as np
-PH = os.environ.get('PH', '/tmp'); AQUI = os.path.dirname(os.path.abspath(__file__))
+PH = os.environ.get('PH', '/tmp')
 # do arquivo escaneado para o contrato (corpo/base.json)
 T = np.array([[0.02781905362347347, 0.0005982701989194766, 0.0001828758466881555, 0.00013673104012909004], [-0.0004589023749364054, 0.025043474345390143, -0.012120433846771859, 0.017947826086956522], [-0.0004251816276543316, 0.012114354328348663, 0.025047010901555394, -0.01182608695652174], [0, 0, 0, 1]]); ESC = 0.02782608695652174
 leva = lambda q: np.asarray(q, float) @ T[:3, :3].T + T[:3, 3]
@@ -20,25 +20,19 @@ def regiao(s):
 
 
 def pontas(s, comp=.0105):
-    r = []
+    """a ponta de cada pata e dos quatro dedos das pinças"""
+    r = []; R = regiao(s)['pinca'] > .5; q = volta(s.p)
     for n, a in PONTAS.items():
         a = leva(a); d = np.linalg.norm(s.p - a, axis=1); m = np.flatnonzero(d < .0075)
         if not len(m): print('PONTA não achada', n, round(float(d.min() * 1000), 1), 'mm'); continue
-        c = s.p[d < .022].mean(0); i = m[np.argmax(np.linalg.norm(s.p[m] - c, axis=1))]; r.append((s.p[i], comp)); print('PONTA', n, s.p[i].round(4), 'a', round(float(d[i] * 1000), 1), 'mm do palpite')
+        c = s.p[d < .022].mean(0); i = m[np.argmax(np.linalg.norm(s.p[m] - c, axis=1))]; r.append((s.p[i], comp, 'pata'))
+    for lado in (1, -1):
+        m = np.flatnonzero(R & (q[:, 0] * lado > .3) & (q[:, 2] < -1.1)); y = q[m, 1]; c = [y.min(), y.max()]
+        for _ in range(12): g = np.abs(y - c[0]) < np.abs(y - c[1]); c = [y[g].mean(), y[~g].mean()]
+        for g in (g, ~g): i = m[g][q[m[g], 2].argmin()]; r.append((s.p[i], .0055, 'pinca')); print('PONTA da pinça', lado, q[i].round(2))
     return r
 
 
 def carrega():
     with bpy.data.libraries.load(f'{PH}/corpo_base_v0.blend') as (a, b): b.objects = ['krav_base']
-    o = b.objects[0]; bpy.context.scene.collection.objects.link(o); me = o.data; f = np.zeros(len(me.polygons), np.int32); me.attributes['pelo'].data.foreach_get('value', f)
-    if f.any():   # o pelo escaneado é retalho preto: sai, as cerdas entram no lugar
-        import bmesh
-        bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.flatnonzero(f)], context='FACES'); bm.to_mesh(me); bm.free()
-    me.attributes.remove(me.attributes['pelo']); return dict(krav=o)
-
-
-def raizes(o):
-    """onde o escaneamento mostra pelo: posição, direção e comprimento, no referencial do corpo"""
-    a = AQUI + '/cerdas_raiz.json'
-    if not os.path.exists(a): return None
-    J = np.array(json.load(open(a)), float); return {o: (J[:, :3], J[:, 3:6], J[:, 6])} if len(J) else None
+    o = b.objects[0]; bpy.context.scene.collection.objects.link(o); return dict(krav=o)
