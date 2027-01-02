@@ -17,5 +17,6 @@
  "concha_pedra": {"tipo": "toque", "nivel": -24, "teto": -3, "max": 0.16, "grave": 220, "tira": 0.8, "centro": [500, 6000], "cai": [3, 90], "depois": 4, "antes": 10, "de": {"516465": {"auto": 6}}},
  "pedrinha": {"tipo": "toque", "nivel": -24, "teto": -3, "max": 0.12, "grave": 350, "tira": 0.9, "depois": 10, "antes": 10, "de": {"435839": {"auto": 6}}},
  "tambor": {"tipo": "longo", "nivel": -26, "teto": -3, "mede": 400, "grave": 28, "tira": 0.3, "entra": 0.002, "sai": 1.2, "de": {"375262": [[0, 6.0]], "375263": [[0, 5.4]], "375275": [[0, 4.8]]}},
- "baixo": {"tipo": "longo", "nivel": -26, "teto": -6, "mede": 1000, "grave": 30, "tira": 0, "entra": 0.01, "sai": 1.6, "de": {"373132": [[0, 9]]}}
+ "baixo": {"tipo": "longo", "nivel": -26, "teto": -6, "mede": 1000, "grave": 30, "tira": 0.5, "entra": 0.02, "sai": 3.0, "de": {"373134": [[0, 6.4]]}},
+ "baixo_fundo": {"tipo": "longo", "nivel": -28, "teto": -6, "mede": 1000, "grave": 28, "tira": 0.5, "entra": 0.02, "sai": 3.0, "de": {"373106": [[0, 6.4]]}}
 }

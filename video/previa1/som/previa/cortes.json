@@ -539,12 +539,6 @@
  ],
  "telas": [
   {
-   "ini": 22.94,
-   "tipo": "frase",
-   "o_que": "Durante epidemias, protejam os doentes sem compartilhar utensílios nem abandonar seus cuidados.",
-   "vira_em": null
-  },
-  {
    "ini": 36.374,
    "tipo": "olho",
    "o_que": true,
@@ -554,7 +548,7 @@
    "ini": 37.978,
    "tipo": "frase",
    "o_que": "Isolem os doentes e nunca mais os toquem.",
-   "vira_em": 40.538
+   "vira_em": 43.84
   },
   {
    "ini": 47.257,
@@ -606,12 +600,6 @@
   },
   {
    "ini": 124.388,
-   "tipo": "nome",
-   "o_que": "Taru",
-   "vira_em": null
-  },
-  {
-   "ini": 130.35,
    "tipo": "nome",
    "o_que": "Taru",
    "vira_em": null
