@@ -24,7 +24,7 @@ def faz(arq, form, esq, chao_dir, saida, t0=5.63, t1=6.77, folga=.0042):
     def livre(k, X): return X[:, 2] - alto(X[:, 0], X[:, 1])
     L = np.zeros((n - 2, n)); i = np.arange(n - 2); L[i, i], L[i, i + 1], L[i, i + 2] = 1, -2, 1
     perto = np.r_[[1e4] * 3, [1.] * (n - 6), [1e4] * 3]; x = th0.copy(); lo, hi = np.minimum(c.lo + np.radians(.3), th0), np.maximum(c.hi - np.radians(.3), th0); S = L.T @ L * 400.
-    melhor = (-9., x.copy())
+    pt_ = ps.pega(e, 'D') - np.array(e.p['pinca_D_palma']['pivo'], float); T_ = M[K, N.index('pinca_D_palma')]; onde = T_[:, :3, :3] @ pt_ + T_[:, :3, 3]; melhor = (-9., x.copy())
     for volta in range(160):
         V, X = monta(x); _, _, Ax, Qx = c.fk(x); H = np.zeros((n * 6, n * 6)); g = np.zeros(n * 6); pior = 9.
         for j in range(6): ii = np.arange(n) * 6 + j; H[np.ix_(ii, ii)] += S + np.diag(perto); g[ii] -= S @ (x[:, j] - th0[:, j]) + perto * (x[:, j] - th0[:, j])
@@ -36,6 +36,8 @@ def faz(arq, form, esq, chao_dir, saida, t0=5.63, t1=6.77, folga=.0042):
                     pt = X[p][k][a]; h = .0015; gx, gy = [(float(alto(pt[0] + h * u, pt[1] + h * v)) - float(alto(pt[0] - h * u, pt[1] - h * v))) / (2 * h) for u, v in ((1, 0), (0, 1))]
                     loc = W[k, :3, :3].T @ (pt - W[k, :3, 3]); nn = W[k, :3, :3].T @ np.array([-gx, -gy, 1.]); J = np.cross(Ax[k], loc - Qx[k]) @ nn * (np.arange(6) < cor); falta = folga - d[a]
                     if falta > 0: H[s, s] += np.outer(J, J) / .0006 ** 2; g[s] += J * falta / .0006 ** 2
+        for k in range(n):                                                   # a ponta sobe, mas não foge para o lado: sem isto ela passava raspando na trouxa
+            R_ = W[k, :3, :3]; p = V[k, iP, :3, :3] @ pt_ + V[k, iP, :3, 3]; loc = R_.T @ (p - W[k, :3, 3]); J = (R_ @ np.cross(Ax[k], loc - Qx[k]).T)[:2]; fal = onde[k, :2] - p[:2]; s_ = slice(k * 6, k * 6 + 6); H[s_, s_] += J.T @ J / .008 ** 2; g[s_] += J.T @ fal / .008 ** 2
         for k in range(n):
             f = np.maximum(0, x[k] - hi[k]) - np.maximum(0, lo[k] - x[k]); m = f != 0; H[k * 6 + np.flatnonzero(m), k * 6 + np.flatnonzero(m)] += 1e6; g[k * 6:k * 6 + 6] -= 1e6 * f
         d = np.linalg.solve(H, g).reshape(n, 6); 
