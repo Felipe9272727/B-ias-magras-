@@ -1,4 +1,2 @@
-# nome script argumentos
-b2 rapido/base.sh b2 121,170,171,172,222 amostras=8
-b3 rapido/base.sh b3 223,300,301,302,342 amostras=8
-b4 rapido/base.sh b4 343,450,451,452,586 amostras=8
+p4 rapido/prova.sh p4 343,450,451,452,586 amostras=8
+e4 rapido/base.sh e4 343,450,451 amostras=1 espia=1
