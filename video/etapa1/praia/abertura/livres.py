@@ -1,6 +1,6 @@
 """Plantas e arvores livres do Poly Haven (CC0), direto do .blend deles; ficam guardadas em $PH/ph."""
 import json, os, subprocess
-import bpy
+import numpy as np, bpy
 PH = os.environ.get('PH', '.') + '/ph'
 
 
@@ -16,7 +16,7 @@ def traz(nome, maximo=900000, res='1k'):
     for o in O: o.name.find('LOD') >= 0 or print('   sem LOD:', o.name, flush=True); G.setdefault(o.name.split('_LOD')[0], []).append((sum(len(p.vertices) - 2 for p in o.data.polygons), o))
     R = []
     for k in sorted(G):
-        L = sorted(G[k], key=lambda a: a[0]); ok = [a for a in L if a[0] <= maximo] or L[:1]; n, o = ok[-1]; me = o.data; M = o.matrix_basis.to_3x3().to_4x4(); me.transform(M); me.update(); z = [v.co.z for v in me.vertices[:: max(1, len(me.vertices) // 4000)]]; x = [v.co.x for v in me.vertices[:: max(1, len(me.vertices) // 4000)]]; print('LIVRE', k, [a[0] for a in L], 'uso', n, 'z %.2f a %.2f x %.2f a %.2f' % (min(z), max(z), min(x), max(x)), flush=True); me.name = k; R.append((me, max(z)))
+        L = sorted(G[k], key=lambda a: a[0]); ok = [a for a in L if a[0] <= maximo] or L[:1]; n, o = ok[-1]; me = o.data; M = o.matrix_basis.to_3x3().to_4x4(); me.transform(M); me.update(); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); x, _, z = v.reshape(-1, 3).T; o.parent and print('   filho de', o.parent.name, o.parent.type, flush=True); [print('   modificador', q.type, flush=True) for q in o.modifiers]; print('LIVRE', k, [a[0] for a in L], 'uso', n, 'z %.2f a %.2f x %.2f a %.2f' % (z.min(), z.max(), x.min(), x.max()), flush=True); me.name = k; R.append((me, float(z.max())))
     return R
 def na_bruma(me, ar, feitos, clareia=1.):
     """poe o ar do lugar no fim de cada material da planta"""

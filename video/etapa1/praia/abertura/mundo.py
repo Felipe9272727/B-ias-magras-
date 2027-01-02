@@ -25,7 +25,7 @@ def borra(a, r):
 
 class Mundo:
     def __init__(m, arq):
-        d = np.load(arq); m.z = d['z'].astype(np.float32) / 10; m.lon0, m.lat0, (m.du, m.dv) = float(d['lon0']), float(d['lat0']), d['passo']; mar = (m.z < .25).astype(np.float32); m.mar = borra(mar, 1); m.orla = borra(mar, 9); m.orla2 = borra(mar, 40); m.alto = borra(m.z, 6); m.largo = borra(m.z, 45)
+        d = np.load(arq); m.z = d['z'].astype(np.float32) / 10; m.lon0, m.lat0, (m.du, m.dv) = float(d['lon0']), float(d['lat0']), d['passo']; mar = (m.z < .25).astype(np.float32); m.mar = borra(mar, 1); m.orla = borra(mar, 9); m.orla2 = borra(mar, 40); m.alto = borra(m.z, 6); m.meio = borra(m.z, 15); m.largo = borra(m.z, 45)
     def _le(m, a, x, y):
         u = (LON0 + x / ENCOLHE / (111320 * math.cos(math.radians(63.5))) - m.lon0) / m.du - .5; v = (m.lat0 - LAT0 - y / ENCOLHE / 111320) / m.dv - .5; v = np.abs(v); u = np.clip(u, 0, a.shape[1] - 1.01); v = np.clip(v, 0, a.shape[0] - 1.01); i, j = u.astype(int), v.astype(int); p, q = (u - i).astype(np.float32), (v - j).astype(np.float32); return (a[j, i] * (1 - p) + a[j, i + 1] * p) * (1 - q) + (a[j + 1, i] * (1 - p) + a[j + 1, i + 1] * p) * q
     def __call__(m, x, y, r):
@@ -36,10 +36,10 @@ class Mundo:
         dx, dy = (x + 5200.) / 6500., (y - 12800.) / 5200.; deserto = sobe(.25, -.25, dx * dx + dy * dy - 1 + .9 * f + .5 * g) * terra * (1 - praia) * (1 - sobe(110, 230, z))
         frio = z + 150 * f + 90 * g; gelo = sobe(760, 900, frio + 260 * sobe(560, 700, largo)) * (1 - sobe(.55, .95, incl) * .85); mata = sobe(-.18, .12, .55 * f + .8 * g + .55 * sobe(20, 140, z) - .12 + .45 * sobe(-9000, -14000, x)) * terra * (1 - praia) * (1 - deserto) * (1 - sobe(330, 470, frio)) * (1 - sobe(.55, .85, incl)) * (1 - gelo)
         rocha = np.maximum(sobe(.28, .60, incl + .12 * f), sobe(380, 620, frio)) * (1 - gelo) * terra
-        copa = ruido(x / 17., y / 17., 60) * .6 + ruido(x / 9., y / 9., 61) * .4; duna = np.abs(ruido(x / 340. + 1.2 * f, y / 150. + .8 * g, 70)); h = z * (SOBE + 1.5 * sobe(15e3, 34e3, r)) + 9. * f * sobe(.05, .3, incl) + 26 * e * sobe(.2, .6, incl) + mata * (9 + 8. * copa * perto) + deserto * (16 * (1 - duna) ** 2 + 2.) + terra * 1.2 * e; h = h * terra + (1 - terra) * -3.
+        copa = ruido(x / 17., y / 17., 60) * .6 + ruido(x / 9., y / 9., 61) * .4; duna = np.abs(ruido(x / 340. + 1.2 * f, y / 150. + .8 * g, 70)); longe = sobe(18e3, 34e3, r); alto = alto * (1 - longe) + m._le(m.meio, x, y) * longe; h = alto * (SOBE + 1.5 * sobe(15e3, 34e3, r)) + (z - alto) * (1.25 - .55 * sobe(9e3, 20e3, r)) + 9. * f * sobe(.05, .3, incl) + 26 * e * sobe(.2, .6, incl) + mata * (9 + 8. * copa * perto) + deserto * (16 * (1 - duna) ** 2 + 2.) + terra * 1.2 * e; h = (h + 3.) * terra - (1 - terra) * 14.
         c = lambda *v: np.array(v, np.float32); mix = lambda a, b, t: a * (1 - t[..., None]) + b * t[..., None]; u = e * .5 + .5; cor = mix(c(.085, .105, .030), c(.215, .185, .065), np.clip(u + .5 * f, 0, 1)); cor = mix(cor, c(.50, .385, .235) * (.86 + .28 * duna[..., None]), deserto); cor = mix(cor, mix(c(.014, .030, .010), c(.034, .056, .016), np.clip(u + .6 * copa * perto, 0, 1)), mata)
         cor = mix(cor, mix(c(.060, .050, .043), c(.115, .092, .072), np.clip(.5 + .8 * f + .4 * e, 0, 1)), rocha); cor = mix(cor, mix(c(.022, .021, .024), c(.046, .043, .044), u), praia); cor = mix(cor, mix(c(.62, .72, .82), c(.84, .86, .88), np.clip(.6 + f, 0, 1)), gelo)
-        fio = np.abs(ruido(x / 2600. + .5 * f, y / 700. + .9 * f, 90)) ; rio = (1 - sobe(.0, .035, fio)) * terra * (1 - sobe(25, 70, z)) * (1 - deserto); cor = mix(cor, c(.030, .045, .050), rio * .9); return h.astype(np.float32), cor.astype(np.float32), np.stack([1 - terra, orla, rio, gelo], -1).astype(np.float32)
+        fio = np.abs(ruido(x / 2600. + .5 * f, y / 700. + .9 * f, 90)) ; rio = (1 - sobe(.0, .035, fio)) * terra * (1 - sobe(25, 70, z)) * (1 - deserto); cor = mix(cor, c(.030, .045, .050), rio * .9); m.aberto = orla2; return h.astype(np.float32), cor.astype(np.float32), np.stack([1 - terra, orla, rio, gelo], -1).astype(np.float32)
 
 
-def leque(nr, na, a0=-84., a1=4., r0=900., r1=78000.): r = np.geomspace(r0, r1, nr)[:, None]; a = np.radians(np.linspace(a0, a1, na))[None]; return r * np.sin(a), r * np.cos(a), np.broadcast_to(r, (nr, na)), r * r / 2 / RT
+def leque(nr, na, a0=-108., a1=12., r0=900., r1=78000.): r = np.geomspace(r0, r1, nr)[:, None]; a = np.radians(np.linspace(a0, a1, na))[None]; return r * np.sin(a), r * np.cos(a), np.broadcast_to(r, (nr, na)), r * r / 2 / RT

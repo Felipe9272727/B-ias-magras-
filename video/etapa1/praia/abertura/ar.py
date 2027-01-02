@@ -17,7 +17,7 @@ class Ar:
 
 class Agua:
     """a agua entre a lente e as coisas: come o vermelho primeiro e acende de azul. brilho() acerta a forca pela exposicao que o bloco LUZ escolheu"""
-    def __init__(a, k=(.30, .080, .062), fundo=(.012, .105, .165), cima=(.075, .36, .42)):
+    def __init__(a, k=(.20, .062, .050), fundo=(.010, .080, .150), cima=(.050, .285, .40)):
         g = a.g = Grupo('agua_entre', (('cor', 'Shader'),), (('cor', 'Shader'),)); a.u = g.valor(1.); d = g.longe(); z = g.sep(g.geo('Incoming'))[2] * -1.; c = g.cor(fundo, cima, g.passo(-.30, .55, z)); T = [g.f('EXPONENT', d * -q) for q in k]; r, v, b = g.sep(c); preto = g.emite((0, 0, 0), 0.)
         s = g.soma(g.mistura(preto, g.entra('cor'), T[1]), g.emite(g.vec(r * (1. - T[0]), v * (1. - T[1]), b * (1. - T[2])), a.u)); g.sai(cor=s); a.k = k
     def brilho(a, cena): a.u.s.default_value = 2. ** -cena.view_settings.exposure; return a.u.s.default_value
