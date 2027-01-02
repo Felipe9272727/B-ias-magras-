@@ -1027,6 +1027,7 @@ def braco(A, lado, k, F, solo):
     for l_, t0_, t1_, v_ in A.pl.get('teto_solto', []):                    # trechos em que a mão pode subir mais: ela não está entre a câmera e a cara
         if l_ == lado:
             teto = teto + (v_ - teto) * suave((A.t[k] - t0_ + .3) / .3) * (1 - suave((A.t[k] - t1_) / .3))
+    firme_cai = (pa * rijo) if A.pl.get('nivel') else 0. * pa
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
     pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (A.osso[lado + q] for q in '12') for i, r in ((0, .0085 if lado == 'E' else .0074), (1, .0062), (2, .0042))]
 
@@ -1052,6 +1053,8 @@ def braco(A, lado, k, F, solo):
         custo = (r @ r) * w / fp ** 2 + kr * ((th - ref) ** 2).sum()
         eixos_ = [(R @ v0, q, f) for v0, q, f in ((u0, qu[n], fu), (w0, qw[n], fw))]
         custo += sum(((q - a) @ (q - a)) / f ** 2 for a, q, f in eixos_)
+        cai, pc = Rc[n][2] @ (R @ u0) - U[k[n]][2], firme_cai[n] / .03       # na areia, quanto os dedos descem manda quase tanto quanto o lugar: é o que deixa a beira inteira no chão, sem calcanhar nem ponta espetada
+        custo += (pc * cai) ** 2
         P = Q @ R.T + X
         P[nd == corte] = Q[nd == corte] @ R3.T + X3
         P[nd == corte1] = Q[nd == corte1] @ R1.T + X1
@@ -1089,6 +1092,8 @@ def braco(A, lado, k, F, solo):
         for a, q, f in eixos_:
             Kj = np.cross(We, a)
             H, g = H + Kj @ Kj.T / f ** 2, g + Kj @ (q - a) / f ** 2
+        Jc = np.cross(We, R @ u0) @ Rc[n][2]
+        H, g = H + np.outer(Jc, Jc) * pc ** 2, g - Jc * cai * pc ** 2
         if m.any():
             j = np.tile(np.arange(len(P)), len(lin))[m]
             Jn = np.einsum('mda,ma->md', np.cross(We[None], P[j][:, None] - Qe[None]) * mexe[j], N_[m])

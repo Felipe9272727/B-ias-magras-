@@ -42,10 +42,11 @@ def fundo(l, palma, dedo, piv, nivel):
 
 
 def toca(l, palma, dedo, piv, nivel):
-    """(fundo mm, x, y, largura mm) da parte da malha que toca a areia: a fatia de 1,5 mm mais funda, pesada pelo fundo; a largura é a do que está abaixo do nível"""
+    """(fundo mm, x, y, largura mm) da parte da malha que toca a areia: a beira em fatias de 2 mm ao longo da mão, cada uma pesada pelo que tem de fundo (mais 1,5 mm, para haver resposta também rente)"""
     X = np.vstack([(V[f'{l}_{q}'] - piv[q]) @ W[:3, :3].T + W[:3, 3] for q, W in (('palma', palma), ('dedo', dedo))])
-    X = X[X[:, 2] < X[:, 2].min() + .012]; f = np.asarray(nivel(X[:, 0], X[:, 1])) - X[:, 2]; w = np.maximum(0, f - f.max() + .0015); c = (X[:, :2] * w[:, None]).sum(0) / w.sum(); Y = X[f > 0][:, :2]
-    return 1000 * float(f.max()), float(c[0]), float(c[1]), 1000 * float(np.linalg.norm(Y.max(0) - Y.min(0))) if len(Y) > 1 else 0.
+    X = X[X[:, 2] < X[:, 2].min() + .012]; f = np.asarray(nivel(X[:, 0], X[:, 1])) - X[:, 2]; d = np.linalg.svd(X[:, :2] - X[:, :2].mean(0), full_matrices=False)[2][0]
+    b = np.floor((X[:, :2] @ d) / .002).astype(int); b -= b.min(); m = np.full(b.max() + 1, -1.); np.maximum.at(m, b, f); q = np.flatnonzero(f == m[b]); w = np.maximum(0, f[q] - min(0., f.max() - .0015)); c = (X[q, :2] * w[:, None]).sum(0) / w.sum()
+    return 1000 * float(f.max()), float(c[0]), float(c[1]), 2. * float((m > .0005).sum())
 
 
 def pedido(n, t):
@@ -75,7 +76,7 @@ def acerta(A, k, C, esq, ang, erro=None, volta=0):
             ts += [float(t[J[0]]) - .12, float(t[J[-1]]) + .10]; dv += [np.zeros(3)] * 2
         o = np.argsort(ts); ts, dv = np.array(ts)[o], np.array(dv)[o]
         soma = gauss(np.stack([np.interp(A.t, ts, c) for c in dv.T], 1), .012)
-        A.pin[l].acerto = np.clip(A.pin[l].acerto + soma, [-.045, -.045, -.014], [.045, .045, .014])
+        A.pin[l].acerto = np.clip(A.pin[l].acerto + soma, [-.014, -.014, -.014], [.014, .014, .014])
     print('volta %d das mãos: pior fundo fora %.2f mm, pior lugar fora %.1f mm' % (volta, pz, pl), flush=True)
     return pz > .25 or pl > 2.
 

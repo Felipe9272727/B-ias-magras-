@@ -1,6 +1,7 @@
-h0 andar/maos.sh 0 0
-h1 andar/maos.sh 15 0
-h2 andar/maos.sh -15 0
-h3 andar/maos.sh 0 15
-h4 andar/maos.sh 0 -15
-h5 andar/maos.sh 10 30
+h0 andar/maos.sh 0 0 0
+h1 andar/maos.sh 15 0 0
+h2 andar/maos.sh -15 0 0
+h3 andar/maos.sh 0 20 0
+h4 andar/maos.sh 0 -20 0
+h5 andar/maos.sh 0 0 3
+h6 andar/maos.sh 30 0 0

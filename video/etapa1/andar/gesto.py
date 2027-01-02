@@ -60,6 +60,7 @@ def quer(modo, s):
 # Como a mão se apresenta em cada gesto, pela distância do alvo ao meio do casco para o lado da mão (mm): aponta = graus para dentro a partir da frente; deita = graus que o
 # alto da mão cai para trás do rumo (- = cai para a frente). Achado por busca nas juntas do braço: com os 48 graus que o CHÃO pede na entrada, o braço esticado só conseguia
 # pôr a mão em pé e espetar. Assim ela entra deitada, só com os dedos uns 20 graus mais baixos, e empurra com a face
+CAI = 12.5                                                                                              # graus que os dedos descem: a beira de baixo da mão não é reta, e só entre 10 e 15 ela toca pelo meio (menos = calcanhar, mais = ponta)
 MEIO = .003
 JEITO = [((23, 39, 53, 67, 79, 87, 95, 103, 111), (60, 50, 40, 28, 20, 12, 5, -4, -14), (-5, 0, 8, 18, 15, 4, -10, -16, -26)),
          ((-5, 15, 30, 45, 67, 82, 95), (86, 72, 57, 42, 27, 14, 0), (-3, 0, 8, 12, 10, 0, -6)),
@@ -69,13 +70,12 @@ JEITO = [((23, 39, 53, 67, 79, 87, 95, 103, 111), (60, 50, 40, 28, 20, 12, 5, -4
          ((-23, -5, 15, 30), (95, 88, 72, 58), (-10, -10, -5, 0))]
 
 
-_MAIS = [float(x) for x in os.environ.get('JEITO_MAIS', '0 0').split()]                                  # só nas provas: soma graus em aponta e inclina
+_MAIS = [float(x) for x in os.environ.get('JEITO_MAIS', '0 0 0').split()]                                  # só nas provas: soma graus em aponta, inclina e rola
 
 
 def _jeito(n, g):
     sg = 1. if g['quem'][-1] == 'E' else -1.; x = 1000 * sg * (g['ponta'][0] - MEIO); f, a, i = JEITO[n]
-    longe = float(_mole((x - 84) / 14)) if sg < 0 else 0.
-    return dict(g, aponta=float(np.interp(x, f, a)) + _MAIS[0], inclina=float(np.interp(x, f, i)) + _MAIS[1], rola=g['rola'] + 9. * longe)
+    return dict(g, aponta=float(np.interp(x, f, a)) + _MAIS[0], inclina=float(np.interp(x, f, i)) + _MAIS[1], rola=CAI + _MAIS[2])
 
 
 def _um(q, a, b, t):
