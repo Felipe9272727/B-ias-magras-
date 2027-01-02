@@ -5,9 +5,10 @@ import csv, json, math, os
 AQUI = os.path.dirname(os.path.abspath(__file__))
 PAT = [f'pata_{l}{i}' for l in 'ED' for i in '1234']
 # elevação e rolagem da câmera (graus), foco, pontos por largura de casco; erro: quanto a elevação pode estar errada
-CAM = dict(lado1=dict(elev=36.4, rola=1.7, foco=6185., esc=405., nota='escala e câmera do ajuste 3D; o casco visto de frente mede 448 pontos'),
-           freada1=dict(elev=32.7, rola=6.0, foco=7515., esc=453., nota='escala e câmera do ajuste 3D'),
-           lado2=dict(elev=33., rola=4., foco=7000., esc=None, nota='ainda sem ajuste 3D: câmera suposta igual à da freada1; escala pela razão do tamanho aparente dos mesmos ossos'))
+CAM = dict(lado1=dict(elev=38.4, rola=-1.0, foco=8550., esc=414., nota='escala e câmera do ajuste 3D dos três trechos juntos (rodada 53252940843)'),
+           freada1=dict(elev=36.5, rola=.8, foco=11125., esc=458., nota='idem'),
+           lado2=dict(elev=34.0, rola=3.1, foco=11110., esc=400., nota='idem'),
+           lado3=dict(elev=38.4, rola=-1.0, foco=8550., esc=None, nota='ainda sem ajuste 3D: câmera suposta igual à do lado1 (mesma cena, segundos antes); escala pela largura do casco visto de frente, na mesma razão do lado1'))
 med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else sum(sorted(v)[len(v) // 2 - 1:len(v) // 2 + 1]) / 2
 mul = lambda A, v: [sum(a * b for a, b in zip(l, v)) for l in A]
 
@@ -132,39 +133,25 @@ def casco(nome):
     return sai
 
 
-def razao(a, b):
-    """quanto o bicho aparece maior em a do que em b, pelos ossos da esquerda (os dois vistos em três quartos)"""
-    R = []
-    A, B_ = [json.load(open(f'{AQUI}/pontos/{x}.json'))['pontos'] for x in (a, b)]
-    for i in '1234':
-        for x, y in (('joelho', 'tornozelo'), ('tornozelo', 'garra'), ('joelho', 'garra')):
-            z = []
-            for P in (A, B_):
-                v = sorted(math.dist(u[:2], w[:2]) for u, w in zip(P[f'pata_E{i}_{x}'], P[f'pata_E{i}_{y}']) if u[0] is not None and w[0] is not None and min(u[3], w[3]) > .45)
-                z.append(v[int(.9 * len(v))] if len(v) > 8 else None)
-            if all(z):
-                R.append(z[0] / z[1])
-    return med(R), min(R), max(R)
-
-
 if __name__ == '__main__':
-    r = razao('lado2', 'freada1')
-    c = razao('lado1', 'freada1')
-    print('tamanho aparente contra a freada1: lado2 %.2f (%.2f a %.2f); conferência no lado1 %.2f (%.2f a %.2f), certo pelo ajuste %.2f' % (*r, *c, 405 / 453))
-    CAM['lado2']['esc'] = round(453 * r[0])
-    T = [l for x in ('freada1', 'lado1', 'lado2') for l in trecho(x)]
+    TR = [x for x in CAM if os.path.exists(f'{AQUI}/pontos/{x}.json')]
+    larg = lambda x: med([math.dist(a[:2], b[:2]) for P in [json.load(open(f'{AQUI}/pontos/{x}.json'))['pontos']] for a, b in zip(P['casco_fe'], P['casco_fd']) if a[0] is not None and b[0] is not None])
+    if 'lado3' in TR:
+        CAM['lado3']['esc'] = round(414 * larg('lado3') / larg('lado1'))
+        print('lado3: casco com %.0f pontos na imagem, lado1 com %.0f' % (larg('lado3'), larg('lado1')))
+    T = [l for x in TR for l in trecho(x)]
     K = ['trecho', 'versao', 'pata', 'pisa', 'sai', 'plantada_s', 'pisa_depois', 'voo_s', 'voo_duvida_s', 'passo_L', 'passo_min', 'passo_max', 'passo_x', 'passo_y', 'altura_L', 'altura_pontos', 'ponta_anda_L', 'confianca']
     with open(f'{AQUI}/passos.csv', 'w', newline='') as a:
         w = csv.DictWriter(a, K)
         w.writeheader()
         w.writerows(T)
-    Z = [l for x in ('freada1', 'lado1', 'lado2') for l in casco(x)]
+    Z = [l for x in TR for l in casco(x)]
     with open(f'{AQUI}/passos_casco.csv', 'w', newline='') as a:
         w = csv.DictWriter(a, list(Z[0]))
         w.writeheader()
         w.writerows(Z)
     json.dump(dict(camera=CAM, colunas=K, passos=T, casco=Z), open(f'{AQUI}/passos.json', 'w'), ensure_ascii=False, indent=1)
-    for x in ('freada1', 'lado1', 'lado2'):
+    for x in TR:
         print(x, 'velocidade do casco, L/s:', [(l['t'], l['vel_L_s']) for l in Z if l['trecho'] == x][2::4])
     for l in T:
         print(' '.join(str('-' if l.get(k) is None else l[k]).rjust(7) for k in K))
