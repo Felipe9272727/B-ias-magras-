@@ -11,7 +11,7 @@ print(nome, W, H, round(fps, 3))
 for r in sys.argv[2:]:
     c = r.split(':')
     t0, t1, passo = map(float, c[1:4])
-    X, t = C.quadros(nome, t0, t1 + 0.5 / fps)
+    X, t = C.quadros(nome, t0, t1 + 0.5 / fps, int(c[6]) if c[0] == 'folha' else None)
     k = max(1, round(passo * fps))
     if c[0] == 'folha':
         C.folha([(t[i], X[i]) for i in range(0, len(X), k)], int(c[4]), int(c[5]), f'{C.SAIDA}/folha_{t0:06.2f}', int(c[6]))
