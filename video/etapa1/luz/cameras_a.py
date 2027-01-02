@@ -2,7 +2,7 @@
 # Palco: buraco na origem; o bicho entra pela direita (+X) e anda para -X numa linha 6 a 8 cm ATRÁS do buraco, de frente para a câmera (-Y).
 # Assim as pinças trabalham na frente do rosto, como nas metas, e não de lado.
 # Lentes que existem, em sensor Super 35 (24,89 mm): 15 mm macro (P1), 24 mm (P2), 35 mm macro (P3, P4) e 60 mm macro (R).
-# Direção de cada plano (azimute de onde a câmera olha; 270 = de frente): P1 270, P2 240, P3 305 e mais alta, P4 262 a 31 graus. Todo corte muda 30 graus ou mais, ou muda muito de tamanho.
+# Direção de cada plano (azimute de onde a câmera olha; 270 = de frente): P1 270, P2 240, P3 210 a 40 graus de altura, P4 262 a 31 graus. Todo corte muda 30 graus ou mais, ou muda muito de tamanho.
 # Depois de mexer aqui: python3 rascunho.py ... confere em segundos, sem Blender, se olhos, trouxa e pinças ficam dentro do quadro.
 import json, math, os
 
@@ -48,9 +48,9 @@ def camera(nome, t, corpo):
     if nome == 'P2':                                                    # três quartos baixo; acompanha no trilho e para um pouco antes do bicho; a beira do buraco entra pela esquerda
         a, X = _trilho(corpo); k = min(max((t - a) * 120, 0.), len(X) - 1); i = min(int(k), len(X) - 2); x = X[i] + (X[i + 1] - X[i]) * (k - i); y = corpo(M['parado'] + 1)[1]; ang, d = math.radians(240), .262; pos = (x - .030 + d * math.cos(ang), y + d * math.sin(ang), .060)
         return dict(pos=pos, alvo=_olha(pos, 8.5, 240 - 270), mm=24, foco=(x - .025, y - .035, .025), abertura=14)
-    if nome == 'P3':                                                    # mais alta e na diagonal, do lado da pinça que trabalha: dois olhos e o buraco inteiro
-        k = _vai(t, *_plano('P3')); f = (.0076, .009, .0272); pos = _mistura((.1452, -.1876, .1772), (.1385, -.1780, .1699), k)
-        return dict(pos=pos, alvo=f, mm=35, foco=(.003, .006, .006), abertura=16)
+    if nome == 'P3':                                                    # do lado da pinça parada, alta: a trouxa inteira no fundo da cova, a pinça que a solta e os dois olhos. Deste lado a areia ao sol casa com a de P2 e P4
+        k = _vai(t, *_plano('P3')); a = (-.005, .024, .010); d = .388 - .022 * k; e, g = math.radians(40), math.radians(210)
+        return dict(pos=(a[0] + d * math.cos(e) * math.cos(g), a[1] + d * math.cos(e) * math.sin(g), a[2] + d * math.sin(e)), alvo=a, mm=35, foco=(.003, .006, .006), abertura=16)
     if nome == 'P4':                                                    # quase de frente, a 31 graus: a beira da frente da cova não tapa a trouxa; olhos em cima, o monte de onde a areia sai à esquerda; quase parada
         k = _vai(t, *_plano('P4')); pos = _mistura((-.0418, -.2570, .1842), (-.0404, -.2470, .1782), k)
         return dict(pos=pos, alvo=(-.0039, .0120, .0210), mm=35, foco=(-.003, .012, .003), abertura=16)

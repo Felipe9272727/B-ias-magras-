@@ -22,8 +22,10 @@ class Cena:
         import chao, passos; chao.usa('A'); s.chao = chao; k = importlib.util.spec_from_file_location('cams', cams); s.C = importlib.util.module_from_spec(k); k.loader.exec_module(s.C)
         z = np.load(mov, allow_pickle=False); s.qps, s.nomes, s.mundo = float(z['qps']), [str(p) for p in z['pecas']], z['mundo'].astype(float); s.corpo = contas.caminho(dict(qps=s.qps, pecas=s.nomes, mundo=s.mundo), esq); s.E = json.load(open(esq))['pecas']
         a = math.radians(s.C.LUZ['azimute']); s.sol = np.array([math.cos(a) * .874, math.sin(a) * .874, .485]); f = open((andar or os.environ['ANDAR']) + '/cinza.py').read(); n = dict(np=np, passos=passos, esq=passos.Esqueleto(esq)); exec(f[f.index('def tubo('):f.index('\nobj = {}')], n); V, N, I, K = [], [], [], []
+        real = (andar or os.environ['ANDAR']) + '/formas.npz'; real = np.load(real) if os.path.exists(real) else {}                     # pontos da casca do corpo de verdade, quando o ANDAR os publica
         for q, p in s.E.items():
             if q not in s.nomes: continue
+            if 'P_' + q in real: v = real['P_' + q].astype(float); V.append(v - np.array(p['pivo'], float)); N.append(unit(real['N_' + q].astype(float))); I.append(np.full(len(v), s.nomes.index(q))); K.append(np.tile(COR['olho' if q.startswith('olho') else 'corpo' if q == 'corpo' else 'pinca' if q.endswith(('palma', 'dedo')) else 'pata'], (len(v), 1))); continue
             piv, i, r = np.array(p['pivo'], float), s.nomes.index(q), n['peca'](q)
             for (P_, F_), tom in [(r[0], r[1])] + ([(r[2], 'olho')] if len(r) > 2 else []):
                 P_ = np.asarray(P_, float); m0 = P_.mean(0); v, m = semeia(P_, F_, 9000 if q == 'corpo' else 4500 if q.endswith('palma') else 1800 if q.startswith('pinca') else 700 if q.startswith('pata') else 300); m = np.where(((v - m0) * m).sum(1, keepdims=True) < 0, -m, m); cor = np.tile(COR.get(tom, COR['pata']), (len(v), 1))
