@@ -63,18 +63,17 @@ class Reacao:
     def __init__(self, arq):
         d = np.load(arq); self.caixa = d['caixa']; self.t0, self.qps, self.marca = float(d['t0']), float(d['qps']), str(d['marca']); self.raio, self.inicio = d['raio'], d['inicio'].astype(float); self.umido = d['umido']; self.base, self.passo = np.array(self.caixa[:3]), float(d['passo']); chao.usa_mapa(d)
         self.conta = np.concatenate([[0], np.cumsum(d['conta'])]); self.quem, self.onde = d['quem'], d['onde']; n = len(self.raio); i = np.arange(n); s = lambda q: acaso(i, 0 * i + q, 6000); self.volta()
-        c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]) * .6; q = graos.mineral(s(1), c); self.fixo = dict(esc=(2 * self.raio)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
+        c = graos.claro(self.inicio[:, 0], self.inicio[:, 1]) * .6; q = graos.mineral(s(1), c); porte = np.clip(.86 * np.exp(.30 * graos._gauss(s(18), s(19))), .50, 1.75); self.fixo = dict(esc=(2 * self.raio * porte)[:, None] * np.stack([.92 + .24 * s(2), .92 + .24 * s(3), .92 + .24 * s(4)], 1), qual=q * graos.FORMAS + (s(5) * graos.FORMAS).astype(int), tom=s(6), umido=self.umido)
         self.giro0 = np.stack([s(7), s(8), s(9)], 1) * 6.283; g = np.flatnonzero(s(10) < .75); self.leva = g; a, z = 6.283 * s(11)[g], .15 + .8 * s(12)[g]; h = np.sqrt(1 - z * z); d1 = np.clip(.00027 * np.exp(.26 * graos._gauss(s(13)[g], s(14)[g])), .00016, .00044)        # pó que viaja em cima do grão
         self.carona = np.stack([h * np.cos(a), h * np.sin(a), z], 1) * (self.raio[g] + .30 * d1)[:, None]; q = graos.mineral(s(15)[g]); self.fino = dict(esc=np.repeat(d1[:, None], 3, 1), qual=q * graos.FORMAS + (s(16)[g] * graos.FORMAS).astype(int), tom=s(17)[g], umido=self.umido[g])
 
-    def assento(self, x, y):
-        """quanto a areia simulada assentou abaixo do chão desenhado (sempre <= 0). Sem isto a malha de baixo fura os grãos no monte"""
-        if not hasattr(self, '_ass'):
-            cel, c = .002, self.caixa; nx, ny = int((c[3] - c[0]) / cel), int((c[4] - c[1]) / cel); i = np.clip(((self.inicio[:, 0] - c[0]) / cel).astype(int), 0, nx - 1); j = np.clip(((self.inicio[:, 1] - c[1]) / cel).astype(int), 0, ny - 1)
-            H = np.full((ny, nx), -1.); np.maximum.at(H, (j, i), self.inicio[:, 2] + .5 * self.raio); X, Y = np.meshgrid(c[0] + (np.arange(nx) + .5) * cel, c[1] + (np.arange(ny) + .5) * cel); D = np.where(H < -.5, 0, H - chao.altura(X, Y, 0., parada=True) - .0004)
-            viz = lambda A: np.stack([np.pad(A, 1, 'edge')[1 + a:1 + a + ny, 1 + b:1 + b + nx] for a in (-1, 0, 1) for b in (-1, 0, 1)]); D = viz(viz(np.minimum(D, 0)).min(0)).mean(0); self._ass = (D, cel)
-        D, cel = self._ass; u = np.clip((x - self.caixa[0]) / cel - .5, 0, D.shape[1] - 1.001); w = np.clip((y - self.caixa[1]) / cel - .5, 0, D.shape[0] - 1.001); i, j = u.astype(int), w.astype(int); a, b = u - i, w - j
-        return (D[j, i] * (1 - a) + D[j, i + 1] * a) * (1 - b) + (D[j + 1, i] * (1 - a) + D[j + 1, i + 1] * a) * b
+    def piso(self, x, y, t):
+        """altura da areia fina que enche os vãos entre os grãos simulados no instante t: passa por baixo dos grãos de cima, nunca por cima deles"""
+        cel, c = .001, self.caixa; P = self.em(t)[0]; nx, ny = int(round((c[3] - c[0]) / cel)), int(round((c[4] - c[1]) / cel)); i = np.clip(((P[:, 0] - c[0]) / cel).astype(int), 0, nx - 1); j = np.clip(((P[:, 1] - c[1]) / cel).astype(int), 0, ny - 1)
+        H = np.full((ny, nx), -1.); np.maximum.at(H, (j, i), P[:, 2] + .5 * self.raio); viz = lambda A: np.stack([np.pad(A, 1, 'edge')[1 + a:1 + a + ny, 1 + b:1 + b + nx] for a in (-1, 0, 1) for b in (-1, 0, 1)])
+        for _ in range(4): H = np.where(H < -.5, viz(H).max(0), H)          # casa sem grão
+        H = viz(viz(H).min(0)).mean(0); u = np.clip((x - c[0]) / cel - .5, 0, nx - 1.001); w = np.clip((y - c[1]) / cel - .5, 0, ny - 1.001); i, j = u.astype(int), w.astype(int); a, b = u - i, w - j
+        return (H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b
 
     def volta(self): self.q, self.P, self.rola = 0, self.inicio.copy(), np.zeros((len(self.inicio), 2))
 
@@ -97,7 +96,7 @@ class Reacao:
     def torroes(self, t, quantos=30):
         """pelotas de areia úmida no monte: cada uma vai de carona num grão simulado da superfície e rola com ele"""
         if not hasattr(self, '_guia'):
-            P = self.inicio; n = len(P); m = np.flatnonzero((chao.monte(P[:, 0], P[:, 1]) > .0025) & (P[:, 2] + .5 * self.raio > chao.altura(P[:, 0], P[:, 1], 0., parada=True) + self.assento(P[:, 0], P[:, 1]) - .0002)); s = lambda q: acaso(m, 0 * m + q, 6100); guia = []
+            P = self.inicio; n = len(P); m = np.flatnonzero((chao.monte(P[:, 0], P[:, 1]) > .0025) & (P[:, 2] + .5 * self.raio > self.piso(P[:, 0], P[:, 1], 0.))); s = lambda q: acaso(m, 0 * m + q, 6100); guia = []
             for i in m[np.argsort(s(1), kind='stable')]:
                 if all(np.hypot(*(P[i, :2] - P[j, :2])) > .0052 for j in guia): guia.append(i)
                 if len(guia) == quantos: break

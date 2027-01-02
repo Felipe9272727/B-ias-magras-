@@ -236,7 +236,7 @@ def monta(t=0.):
     pl = tinta_planta(); ramo(mat=pl); suja = []
     for k, (pts, tam) in enumerate((((( .46, .47), (.40, .455), (.335, .47), (.29, .50)), 1.25), (((-.40, .46), (-.34, .43), (-.28, .44)), 1.1), (((.62, .78), (.52, .74), (.44, .78)), 1.5))): ramo(f'ramo_{k}', pts, 20 + k, tam, pl)
     cena = bpy.context.scene.collection; P = pecas(); lava = tinta_lava(P['lava_0']); esc, cin = tinta_pedra('escoria', (.050, .030, .025), (.120, .072, .056), .00045, 1.), tinta_pedra('pedra_cinza', (.060, .057, .055), (.150, .142, .134), .00030, .2)
-    for k, (x, y, r) in enumerate(chao.PEDRAS): o = P[f'lava_{k % 4}'].copy(); o.data = o.data.copy(); o.name = o.data.name = f'rocha_{k}'; o.data.materials.clear(); o.data.materials.append(lava); cena.objects.link(o); _poe(o, x, y, .30, (.16 * (k % 3) - .1, .12 * (k % 2), 1.7 * k + .6), 2 * r); _pe(o)
+    for k, (x, y, r) in enumerate(chao.PEDRAS): o = P[f'lava_{(3, 1, 2)[k % 3]}'].copy(); o.data = o.data.copy(); o.name = o.data.name = f'rocha_{k}'; o.data.materials.clear(); o.data.materials.append(lava); cena.objects.link(o); _poe(o, x, y, .30, (.16 * (k % 3) - .1, .12 * (k % 2), 1.7 * k + .6), 2 * r); _pe(o)
     longe(P, lava, cena)
     # pedrinhas: instâncias, mais nas cavas; três de cada quatro são a mesma lava
     col = bpy.data.collections.new('pedrinhas'); nomes = []

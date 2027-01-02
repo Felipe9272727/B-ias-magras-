@@ -148,6 +148,7 @@ class Olho:
         return viu, mpp
 
 
+VAO = -.00006                    # quanto a areia fina fica abaixo do mapa dos grãos simulados; negativo enterra mais
 GRAO_PX = (.8, 2.3)              # o grão de verdade entra aos poucos entre estes tamanhos na tela, em pixels
 
 
@@ -184,7 +185,7 @@ class Areia:
         self.chao, _ = monta_malha('chao', F[~Fv]); self.viva_malha = None
         if Fv.any():
             self.viva_malha, P = monta_malha('chao_vivo', F[Fv]); self.XY = P[:, :2]; x, y = self.XY.T; self.Z0 = P[:, 2] - .00012
-            if self.reacao: c = self.reacao.caixa; self.Z0 += (self.reacao.assento(x, y) - .0017) * self.na_caixa(x, y, 0) * graos.suave(np.min([x - c[0], c[3] - x, y - c[1], c[4] - y], 0), 0, .004)
+            if self.reacao: c = self.reacao.caixa; self.dentro = graos.suave(np.min([x - c[0], c[3] - x, y - c[1], c[4] - y], 0), .0005, .004)
         print('CHAO', len(V), 'pontos', len(F) * 2, 'triangulos', round(time.time() - t0, 1), 's', flush=True)
         self.col = colecao_graos(*NIVEL[detalhe]); parada, viva = arvore_instancias(self.col), arvore_instancias(self.col, True); self.viva = viva
         g = graos_da_foto(self.olho, 0., fora_de=self.na_caixa); mexe = vivo.perto_de_pisada(g['pos'], self.passos); self.pisados = {k: v[mexe] for k, v in g.items()}; self.total = len(mexe)
@@ -199,7 +200,10 @@ class Areia:
 
     def atualiza(self, cena, t):
         import vivo
-        if self.viva_malha: me = self.viva_malha.data; me.vertices.foreach_set('co', np.column_stack([self.XY, self.Z0 + chao.mexida(*self.XY.T, t)]).astype(np.float32).ravel()); me.update()
+        if self.viva_malha:
+            x, y = self.XY.T; z = self.Z0 + chao.mexida(x, y, t)
+            if self.reacao: m = np.flatnonzero(self.dentro > 0); z[m] += (self.reacao.piso(x[m], y[m], t) - VAO - z[m]) * self.dentro[m]
+            me = self.viva_malha.data; me.vertices.foreach_set('co', np.column_stack([x, y, z]).astype(np.float32).ravel()); me.update()
         P = []
         if len(self.pisados['tom']): P.append(vivo.pisa(self.pisados, self.passos, t))
         pingo = vivo.pingos(self.passos, t)
