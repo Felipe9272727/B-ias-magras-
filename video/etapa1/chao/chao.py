@@ -296,11 +296,20 @@ def _ja_feito(x, y):
     de = .20 * np.clip(.5 + .55 * ruido(x, y, .17, 2201) + .25 * ruido(x, y, .06, 2202), 0, 1); return 1 - suave(d, de, de + .20)
 
 
+def altura_da_onda(x, y):
+    """altura da marca de vento em metros, fora do chão já pisado: 3,4 mm até 1,5 m da cova e 7,8 mm de 3,6 m em diante. O relevo é altura_da_onda * onda * mancha, com os dois últimos de `_onda`; a praia usa a mesma conta"""
+    return .0034 + .0044 * suave(np.hypot(np.asarray(x, float) - .05, np.asarray(y, float) - .05), 1.5, 3.6)
+
+
+def marca_de_vento(x, y):
+    """o relevo da marca de vento, em metros, já com a parte antiga que vale onde o bicho pisa"""
+    onda, mancha = _onda(x, y); p = _ja_feito(x, y); alta = altura_da_onda(x, y); perto = alta - .0024 * (1 - suave(np.hypot(x - .05, y - .05), .35, 1.3))          # quase liso em volta da cova
+    return (onda * alta * (1 - p) + _onda_perto(x, y) * perto * p) * mancha
+
+
 def _relevo(x, y):
     """ondulação de dezenas de centímetros, marca de vento de poucos centímetros e aspereza miúda"""
-    onda, mancha = _onda(x, y); p = _ja_feito(x, y); r = np.hypot(x - .05, y - .05); alem = .0044 * suave(r, 1.5, 3.6)          # quase liso em volta da cova
-    onda = onda * (.0034 + alem) * (1 - p) + _onda_perto(x, y) * (.0010 + .0024 * suave(r, .35, 1.3) + alem) * p
-    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
+    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + marca_de_vento(x, y) + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
 
 
 def _montinhos(x, y):
