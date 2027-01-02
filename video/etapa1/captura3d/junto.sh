@@ -2,7 +2,7 @@
 set -e
 A=video/etapa1/captura3d; export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=$A OPENBLAS_NUM_THREADS=1
 pip install --quiet --break-system-packages numpy scipy 2>&1 | tail -1
-git fetch -q --depth 1 origin etapa1-andar && git archive FETCH_HEAD video/etapa1/andar | tar x -C $PH
+git fetch -q --depth 1 origin 4894122829ec35e0e00f4bc51dbeceee22e94222 && git archive FETCH_HEAD video/etapa1/andar | tar x -C $PH
 V="visto do corpo\|ESCORREG\|^CORPO\|^CÂM"; C="anda freia vira rapido ajeita"; T=
 for c in $C; do
   python3 $A/inventa.py $c $PH/video/etapa1/andar $SAIDA/$c $1 > /dev/null

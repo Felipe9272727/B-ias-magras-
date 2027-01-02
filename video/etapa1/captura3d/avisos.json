@@ -26,5 +26,21 @@
   "freada1": {
    "te_e_canto": true
   }
- }
+ },
+ "freada1 v2": [
+  {
+   "de": 139.12,
+   "ate": 139.92,
+   "patas": [
+    "pata_D1"
+   ],
+   "juntas": [
+    "joelho",
+    "tornozelo",
+    "garra",
+    "ponta"
+   ],
+   "porque": "o rastreador pulou 127 pontos num quadro: pode ter passado para outra pata"
+  }
+ ]
 }
