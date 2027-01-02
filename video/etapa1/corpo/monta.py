@@ -126,10 +126,11 @@ def sai_da_mae(n):
 
     def f(X):
         r = np.zeros(len(X))
-        for g in np.linspace(lo, hi, 13):
-            Y = jt.gira(X, pv, a, np.radians(g)); q = [b.find_nearest(y.tolist(), 5e-3) for y in Y]; i = np.array([k for k, v in enumerate(q) if v[0] is not None], int)
+        no_condilo = np.linalg.norm(np.cross(a, X - pv), axis=1) < 4.5e-3   # so perto do eixo a prova e rigorosa: longe dele o rigor amassava a membrana
+        for ig, g in enumerate(np.linspace(lo, hi, 13)):
+            Y = jt.gira(X, pv, a, np.radians(g)); q = [b.find_nearest(y.tolist(), 5e-3) for y in Y]; i = np.array([k for k, v in enumerate(q) if v[0] is not None and (no_condilo[k] or (ig % 2 == 0 and v[3] < 3e-3))], int)
             if not len(i): continue
-            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > 2e-4; r[i] = np.maximum(r[i], np.where((h > -1e-4) & longe, h + 2e-4, 0))
+            Q = np.array([q[k][0] for k in i]); N = np.array([q[k][1] for k in i]); h = ((Y[i] - Q) * N).sum(1); longe = np.array([np.min(np.linalg.norm(bd - x, axis=1)) for x in Q]) > np.where(no_condilo[i], 2e-4, 4e-4); r[i] = np.maximum(r[i], np.where((h > -1e-4) & longe, h + 2e-4, 0))
         return r
     return f
 
@@ -142,7 +143,7 @@ for n in P:
 
 def labio(f, X, N):
     """quanto a beira X da mae tem de crescer para chegar na pele da filha f"""
-    ate = 4.5e-3 if f.startswith('pinca') else 1.1e-3; r = np.zeros_like(X)
+    ate = 2.6e-3 if f.startswith('pinca') else 1.1e-3; r = np.zeros_like(X)
     for i, x in enumerate(X):
         q = PELE[f].find_nearest(x.tolist(), ate + 1e-3)
         if q[0] is not None and q[3] > 1.2e-4: d = np.array(q[0]) - x; d -= N[i] * max(d @ N[i], 0); r[i] = d * (1 - 1.2e-4 / q[3]) * min(1, ate / q[3])

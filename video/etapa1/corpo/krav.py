@@ -239,6 +239,21 @@ def tira_rosto(obj, apaga, labio=.002):
     b = bmesh.new(); b.from_mesh(m); b.faces.ensure_lookup_table(); N = {v: v.normal.copy() for v in b.verts}
     for e in b.edges: e.tag = len(e.link_faces) < 2
     bmesh.ops.delete(b, geom=[b.faces[i] for i in np.flatnonzero(sai)], context='FACES'); sobe = lambda v: N[v].z > .1
+    solta = {e for e in b.edges if len(e.link_faces) == 1 and not e.tag}; uv_ = list(b.loops.layers.uv.values()); tapou = 0
+    while solta:   # furo pequeno que o recorte abriu na parede (via-se o chao por ele): fecha; a boca grande, que e do ROSTO, fica
+        laco = [solta.pop()]; pilha = list(laco[0].verts)
+        while pilha:
+            for e in pilha.pop().link_edges:
+                if e in solta: solta.discard(e); laco.append(e); pilha += e.verts
+        if sum(e.calc_length() for e in laco) < .016 and len(laco) > 2:
+            r_ = bmesh.ops.triangle_fill(b, use_beauty=True, edges=laco); nv = [f_ for f_ in r_['geom'] if isinstance(f_, bmesh.types.BMFace)]; tapou += bool(nv)
+            for f_ in nv:
+                f_.smooth = True
+                for y in f_.loops:
+                    z_ = next((w for w in y.vert.link_loops if w.face not in nv), None)
+                    if z_:
+                        for u in uv_: y[u].uv = z_[u].uv
+    print('krav: furos pequenos fechados no recorte', tapou)
     beira = [e for e in b.edges if len(e.link_faces) == 1 and not e.tag and sobe(e.verts[0]) and sobe(e.verts[1])] if labio else []; pos = b.verts.layers.float_vector.get('pos_corpo'); uvs = list(b.loops.layers.uv.values()); fora = {}; novo = {}
     for e in beira:   # para onde a casca seguiria se nao tivesse sido cortada
         meio = e.link_faces[0].calc_center_median()

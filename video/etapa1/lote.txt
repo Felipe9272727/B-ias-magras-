@@ -1,4 +1,2 @@
 # nome script argumentos
-ciclo corpo/ciclo.sh corpo_pecas_v1.npz corpo_krav_t6.blend espiral,juntas,planos
-rosto corpo/prova.sh corpo_krav_t5.blend rosto
-planos corpo/prova.sh corpo_krav_t5.blend planos
+ciclo corpo/ciclo.sh corpo_pecas_v1.npz corpo_krav_v5.blend espiral,juntas,planos,dedo,rosto
