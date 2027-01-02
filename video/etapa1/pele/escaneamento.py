@@ -4,7 +4,7 @@ import numpy as np
 
 URL = 'https://huggingface.co/datasets/YiboZhang2001/TexVerse/resolve/main/glbs/glbs_4k/000-023/18274b2d31cb4c58aba07c5f9c6fa950_4096.glb'
 PH = os.environ.get('PH', '/tmp')
-ESCALA = float(os.environ.get('ESCALA_BICHO', '0.0281'))     # metros por unidade do arquivo (carapaça = 80 mm)
+ESCALA = float(os.environ.get('ESCALA_BICHO', '0.02807'))     # metros por unidade do arquivo (carapaça = 80 mm)
 
 
 def baixa():
