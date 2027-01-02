@@ -117,11 +117,11 @@ PEDRAS_E_TUFOS = INSUMO.replace('chao_coisas_v1', 'chao_pedras_v1')
 
 
 def pecas():
-    """lava em quatro formas (lava_0..3) e leves (lavinha_0..3, feitas aqui), capim, alga de ressaca e galho; peças de pedras_corta.py"""
+    """lava em quatro formas (lava_0..3) e leves (lavinha_0..3, feitas aqui), capim e galho; peças de pedras_corta.py"""
     arq = f"{os.environ.get('PH', '.')}/chao_pedras_v1.blend"
     if not os.path.exists(arq): urllib.request.urlretrieve(PEDRAS_E_TUFOS, arq)
-    with bpy.data.libraries.load(arq) as (de, para): nomes = [n for n in de.objects if n.startswith(('lava_', 'grass', 'kelp', 'dry'))]; para.objects = list(nomes)
-    P = {pede: o for pede, o in zip(nomes, para.objects) if o}; confere(P.values()); gasta(materiais(o for n, o in P.items() if n.startswith(('kelp', 'dry'))))
+    with bpy.data.libraries.load(arq) as (de, para): nomes = [n for n in de.objects if n.startswith(('lava_', 'grass', 'dry'))]; para.objects = list(nomes)
+    P = {pede: o for pede, o in zip(nomes, para.objects) if o}; confere(P.values()); gasta(materiais(o for n, o in P.items() if n.startswith('dry')))
     for k in range(4): P[f'lavinha_{k}'] = _leve(P[f'lava_{k}'], f'lavinha_{k}', 2400)
     return P
 
@@ -166,7 +166,15 @@ def palha(o):
     for m in o.data.materials:
         if m.get('palha'): continue
         m['palha'] = 1; n = Nos(m.node_tree); e = principled(m).inputs['Base Color']; cor = e.links[0].from_socket if e.links else tuple(e.default_value)[:3]; cinza = n('ShaderNodeRGBToBW', cor); v = n('ShaderNodeObjectInfo', de='Random')
-        n.a.links.new(n.mistura(.22, n.mistura(n.faixa(cinza, .01, .16, 0, 1, False), n.mistura(v, (.10, .070, .036), (.15, .105, .050)), n.mistura(v, (.46, .36, .20), (.56, .47, .29))), cor), e)
+        n.a.links.new(n.mistura(.10, n.mistura(n.faixa(cinza, .01, .16, 0, 1, False), n.mistura(v, (.080, .064, .044), (.115, .095, .066)), n.mistura(v, (.300, .262, .195), (.375, .335, .255))), cor), e)
+
+
+def ressaca(px, py, comp, gira, semente):
+    """um monte de alga velha que a ressaca largou: baixo, comprido, feito de fita e fiapo soltos que seguem o chão"""
+    g = np.random.default_rng(semente); S = int(26 + 210 * comp); u = np.linspace(0, 1, 34)[None]; fino = g.random((S, 1)) < .45; meio = np.stack([g.normal(0, .27 * comp, S), g.normal(0, .085 * comp, S)], -1); a = g.normal(0, .55, (S, 1)) + np.pi * (g.random((S, 1)) < .5); L = comp * g.uniform(.16, .62, (S, 1))
+    C = np.stack([meio[:, :1] + L * (u - .5) * np.cos(a), meio[:, 1:] + L * (u - .5) * np.sin(a), 0 * u + 0 * a], -1) + treme(u + 0 * a, semente + 1, S, .9, .020 * comp); c, s = np.cos(gira), np.sin(gira); d2 = (C[..., 0] / (.42 * comp)) ** 2 + (C[..., 1] / (.13 * comp)) ** 2; sobe = np.abs(C[..., 2]) * .25 + .075 * comp * np.exp(-d2) * g.random((S, 1)) + .0008
+    C = np.stack([px + C[..., 0] * c - C[..., 1] * s, py + C[..., 0] * s + C[..., 1] * c, sobe], -1); C[..., 2] += chao.altura(C[..., 0], C[..., 1]); larg = np.where(fino, g.uniform(.0004, .0009, (S, 1)), g.uniform(.0016, .0046, (S, 1))) * np.sin(np.pi * np.clip(u * .94 + .03, 0, 1)) ** .5 * (1 + .18 * np.sin(u * 47 + g.uniform(0, 6.28, (S, 1))))
+    V, F, fio, ao = fios(C, larg, np.minimum(larg, .00035), 6, g.uniform(-.5, .5, S) + np.pi / 2, g.uniform(-.5, .5, S), .35); return V, F, ao, acaso(fio.astype(int), 0 * fio.astype(int) + semente, 92), 0 * ao + 1
 
 
 def longe(P, lava, cena):
@@ -177,10 +185,8 @@ def longe(P, lava, cena):
     for i in ordem:
         f = int(s(4)[i] * 4); d = .014 + .105 * s(5)[i] ** 3.2; o = P[f'lava_{f}' if d > .06 and r[i] < 3.5 else f'lavinha_{f}'].copy(); o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(lava); cena.objects.link(o); _poe(o, x[i], y[i], .26 + .22 * s(6)[i], (.4 * (s(7)[i] - .5), .4 * (s(8)[i] - .5), 6.283 * s(9)[i]), d); _pe(o)
     linha = lambda x: 2.35 + .32 * np.sin(x * .9 + .4) + .10 * np.sin(x * 3.3)
-    for j, tam in enumerate((.20, .12, .31, .09, .16, .24, .11, .18, .08, .14)):
-        u = acaso(np.array([j]), np.array([0]), 1310)[0]; px = -2.7 + .58 * j + .3 * u; nome = sorted(q for q in P if q.startswith('kelp'))
-        if nome: solta(P[nome[j % len(nome)]], px, float(linha(px)) + .10 * (u - .5), tam, 6.28 * u, .12)
-    for m in {m for q in nome for m in P[q].data.materials}: e = principled(m).inputs['Base Color']; n = Nos(m.node_tree); m.node_tree.links.new(n.mistura(1., e.links[0].from_socket if e.links else tuple(e.default_value)[:3], (.74, .70, .66), 'MULTIPLY'), e)          # alga velha: seca e sem o laranja de alga fresca
+    rolos = [ressaca(-2.7 + .58 * j + .3 * u, float(linha(-2.7 + .58 * j + .3 * u)) + .10 * (u - .5), tam, .9 * (u - .5) + .25, 1310 + j) for j, (tam, u) in enumerate(zip((.26, .14, .40, .11, .20, .30, .13, .24, .10, .17), acaso(np.arange(10), 0 * np.arange(10), 1310)))]
+    V, F, ao, tom, tipo = junta_malhas(rolos); objeto('alga_ressaca', _malha_com('alga_ressaca', (V, F), tinta_alga('alga_ressaca', .34), ao=ao, tom=tom, tipo=tipo))
     galhos = sorted(q for q in P if q.startswith('dry'))
     for j, (px, dy, tam) in enumerate(((-1.25, -.20, .26), (.62, .14, .19), (1.9, -.12, .34), (-2.3, .2, .22))):
         if galhos: solta(P[galhos[j % len(galhos)]], px, float(linha(px)) + dy, tam, 1.3 * j + .4, .18)
