@@ -49,6 +49,26 @@ def colecao_graos(nivel, graudo=None):
     return c
 
 
+# quanto a areia de grãos de verdade brilha em relação à malha pintada, pelo cosseno do ângulo entre quem olha e o sol (1 = sol atrás da câmera).
+# Os grãos fazem sombra uns nos outros; a malha não. Medido em prova_angulo.py. Vem desligado: `liga_fase(cena)` liga em toda tinta de areia da cena
+FASE = [(-1., 1.), (1., 1.)]
+
+
+def _fase(n, geo, perto):
+    c = n('ShaderNodeVectorMath', geo.outputs['Incoming'], de='Value', operation='DOT_PRODUCT'); c.node.name = 'fase_sol'; c.node.inputs[1].default_value = (0, 0, 1)
+    f = n.rampa(n.faixa(c, -1, 1, 0, 1, False), [((x + 1) / 2, (min(y, 1.),) * 3) for x, y in FASE]); liga = n('ShaderNodeValue'); liga.node.name = 'fase_liga'; liga.node.outputs[0].default_value = 0.
+    f = n.soma(1., n.vezes(n.vezes(liga, n.conta('SUBTRACT', 1., perto)), n.conta('SUBTRACT', f, 1.))); return f
+
+
+def liga_fase(cena=None, sol=None, quanto=1.):
+    """liga (ou desliga, com quanto=0) o fator de ângulo em todas as tintas feitas com `tinta_areia`, a do CHÃO e a da PRAIA. `sol` = direção de onde vem a luz; sem ela, usa o sol mais forte da cena. Chamar depois de pôr o sol"""
+    if sol is None: s = max((o for o in (cena or bpy.context.scene).objects if o.type == 'LIGHT' and o.data.type == 'SUN'), key=lambda o: o.data.energy); bpy.context.view_layer.update(); sol = s.matrix_world.to_3x3().col[2]
+    v = np.array(sol, float); v /= np.linalg.norm(v); ligadas = []
+    for m in bpy.data.materials:
+        if m.node_tree and 'fase_liga' in m.node_tree.nodes: m.node_tree.nodes['fase_liga'].outputs[0].default_value = quanto; m.node_tree.nodes['fase_sol'].inputs[1].default_value = v; ligadas.append(m.name)
+    print('FASE', quanto, np.round(v, 3), ligadas, flush=True); return ligadas
+
+
 def tinta_areia():
     """a mesma mistura de minerais pintada na malha, para longe e para as frestas entre os grãos"""
     m, n = material('areia'); geo = n.no('ShaderNodeNewGeometry'); pos = geo.outputs['Position']
@@ -70,6 +90,7 @@ def tinta_areia():
     # entre os grãos de verdade a malha é só o pó fino e escuro que enche os vãos
     perto = atr('perto'); c0, d0, s0, _ = casas(.17, [(0, meio['basalto']), (.62, meio['cinza']), (.90, meio['ferrugem']), (.94, tuple(.5 * v for v in meio['claro']))], .05); cor = n.mistura(perto, cor, n.mistura(1., c0, (.74, .75, .78), 'MULTIPLY'))
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.76, .745, .73), 'MULTIPLY'))
+    cor = n.vetor('SCALE', cor); cor.node.inputs['Scale'].default_value = 1.; n.liga(_fase(n, geo, perto), cor.node.inputs['Scale'])
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     nrm = n.relevo(n.mistura(perto, n.vezes(grao, .00030), n.vezes(n.conta('SUBTRACT', 1., d0), .00010)), 1., .9)
     difuso = n('ShaderNodeBsdfDiffuse', cor, 1., nrm)
