@@ -3,6 +3,7 @@ import bpy, bmesh, math, os, shutil, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 crus, saida = sys.argv[sys.argv.index('--') + 1:]
 bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene
@@ -42,35 +43,67 @@ def quebrado(g, cantos, raio, torto=.30, lasca=.020, passos=90):
     return P + n * (dente * lasca * raio + g.normal(0, lasca * .35 * raio, passos))[:, None]
 
 
-borda = bpy.data.materials.new('quebra'); borda.use_nodes = True; b = borda.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.66, .60, .50, 1); b.inputs['Roughness'].default_value = .85
+def cor_de(o):
+    """imagem de cor da peça, como matriz linear"""
+    for m in o.data.materials:
+        if not (m and m.use_nodes): continue
+        ims = [n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]; p = m.node_tree.nodes.get('Principled BSDF'); l = p.inputs['Base Color'].links if p else []; fila, visto = [k.from_node for k in l], set()
+        while fila:
+            n = fila.pop(0)
+            if n in visto: continue
+            visto.add(n)
+            if n.type == 'TEX_IMAGE' and n.image: ims = [n.image] + ims; break
+            fila += [k.from_node for i in n.inputs for k in i.links]
+        if ims: im = ims[0]; W, H = im.size; x = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(x); x = x.reshape(H, W, 4)[..., :3]; print('COR', im.name, W, H, 'media', np.round(x.mean((0, 1)), 3)); return np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4) if im.colorspace_settings.name == 'sRGB' else x
+    return np.full((2, 2, 3), .5, np.float32)
 
 
-def corta(o, nome, contorno, meio, gira=0., faces=None):
-    """pedaço de `o` dentro do contorno, com a espessura da concha aparecendo na quebra"""
-    bm = bmesh.new(); z = .2; c, s = math.cos(gira), math.sin(gira); P = [(meio[0] + c * x - s * y, meio[1] + s * x + c * y) for x, y in contorno]
-    cima = [bm.verts.new((x, y, z)) for x, y in P]; baixo = [bm.verts.new((x, y, -z)) for x, y in P]; n = len(P)
-    bm.faces.new(cima); bm.faces.new(baixo[::-1])
-    for i in range(n): bm.faces.new((baixo[i], baixo[(i + 1) % n], cima[(i + 1) % n], cima[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new('faca'); bm.to_mesh(me); bm.free(); me.materials.append(borda); faca = bpy.data.objects.new('faca', me); cena.collection.objects.link(faca)
-    p = o.copy(); p.data = o.data.copy(); p.name = p.data.name = nome; cena.collection.objects.link(p); p.data.materials.append(borda)
-    m = p.modifiers.new('corte', 'BOOLEAN'); m.operation = 'INTERSECT'; m.solver = 'EXACT'; m.object = faca; m.use_self = True; m.material_mode = 'TRANSFER'
-    dg = bpy.context.evaluated_depsgraph_get(); novo = bpy.data.meshes.new_from_object(p.evaluated_get(dg)); p.modifiers.clear(); p.data = novo; bpy.data.objects.remove(faca)
-    bm = bmesh.new(); bm.from_mesh(p.data); vistos, ilhas = set(), []           # só a maior ilha: sem farelo solto do corte
-    for f in bm.faces:
-        if f in vistos: continue
-        pilha, ilha = [f], []; vistos.add(f)
-        while pilha:
-            q = pilha.pop(); ilha.append(q)
-            for e in q.edges:
-                for v in e.link_faces:
-                    if v not in vistos: vistos.add(v); pilha.append(v)
-        ilhas.append(ilha)
-    if not ilhas: bm.free(); bpy.data.objects.remove(p); print('VAZIO', nome); return None
-    ilhas.sort(key=len); bmesh.ops.delete(bm, geom=[f for i in ilhas[:-1] for f in i], context='FACES'); bm.to_mesh(p.data); bm.free()
-    V = np.array([v.co for v in p.data.vertices]); p.data.transform(Matrix.Translation(Vector(-(V.max(0) + V.min(0)) / 2)))
-    if faces and len(p.data.polygons) > faces: d = p.modifiers.new('menos', 'DECIMATE'); d.ratio = faces / len(p.data.polygons); dg = bpy.context.evaluated_depsgraph_get(); novo = bpy.data.meshes.new_from_object(p.evaluated_get(dg)); p.modifiers.clear(); p.data = novo
-    for f in p.data.polygons: f.use_smooth = True
-    print('CORTE', nome, len(p.data.polygons), 'faces', np.round(np.ptp(np.array([v.co for v in p.data.vertices]), 0) * 1000, 1), 'mm', flush=True); return p
+def prepara(o):
+    """árvore de raios, mais o que é preciso para ler a cor no ponto atingido"""
+    me = o.data; me.calc_loop_triangles(); T = np.array([t.vertices for t in me.loop_triangles]); L = np.array([t.loops for t in me.loop_triangles]); V = np.array([v.co for v in me.vertices]); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', uv)
+    return BVHTree.FromPolygons(V.tolist(), T.tolist()), V[T], uv.reshape(-1, 2)[L], cor_de(o)
+
+
+def toca(ar, x, y, de):
+    """raio na vertical: altura e cor de onde bate (None se passa reto)"""
+    arv, T, U, im = ar; p, _, i, _ = arv.ray_cast(Vector((x, y, .3 * de)), Vector((0, 0, -de)))
+    if p is None: return None
+    a, b, c = T[i]; n = np.cross(b - a, c - a); q = np.array(p); k = n @ n + 1e-30; v, w = np.cross(q - a, c - a) @ n / k, np.cross(b - a, q - a) @ n / k; t = U[i, 0] * (1 - v - w) + U[i, 1] * v + U[i, 2] * w; H, W = im.shape[:2]
+    return p.z, im[int(t[1] % 1 * H) % H, int(t[0] % 1 * W) % W]
+
+
+def lasca_de(ar, nome, contorno, meio, gira=0., passo=.00016, grossa=(.0006, .0019), g=None):
+    """caco: as duas faces verdadeiras da concha dentro do contorno, e a quebra em volta com a espessura dela"""
+    g = g or np.random.default_rng(1); c, s = math.cos(gira), math.sin(gira); C = contorno @ np.array([[c, s], [-s, c]]) + np.array(meio); O = np.array(meio); k = len(C); lim = []
+    for p in C:                                 # se o contorno passa da beirada, para na beirada natural da concha
+        lo, hi = 0., 1.
+        if toca(ar, *p, 1) is None:
+            for _ in range(9): m = (lo + hi) / 2; lo, hi = (m, hi) if toca(ar, *(O + (p - O) * m), 1) else (lo, m)
+            hi = lo * .995
+        lim.append(hi)
+    C = O + (C - O) * np.array(lim)[:, None]; R = np.linalg.norm(C - O, axis=1); na = max(int(2 * math.pi * R.mean() / passo), 40); nr = max(int(R.mean() / passo), 10); u = np.arange(na) / na * k; i = u.astype(int); f = (u - i)[:, None]; D = C[i] * (1 - f) + C[(i + 1) % k] * f - O
+    topo, baixo, cima_c, baixo_c = [], [], [], []; ult = None
+    for r in np.linspace(0, 1, nr + 1)[1:]:
+        for d in D:
+            p = O + d * r; a, b = toca(ar, *p, 1), toca(ar, *p, -1); a = a or ult or (0., np.array([.6, .55, .48])); ult = a; e = np.clip(a[0] - b[0], *grossa) if b else grossa[0]; topo.append((*p, a[0])); baixo.append((*p, a[0] - e)); cima_c.append(a[1]); baixo_c.append(b[1] if b else a[1])
+    topo, baixo = np.array(topo), np.array(baixo); z = topo[:, 2].reshape(nr, na); z = np.where(np.abs(z - np.median(z, 1, keepdims=True)) > .012, np.median(z, 1, keepdims=True), z)       # raio perdido não vira agulha
+    for _ in range(2): z = (np.roll(z, 1, 1) + np.roll(z, -1, 1) + 2 * z) / 4
+    e = (topo[:, 2] - baixo[:, 2]).reshape(nr, na)
+    for _ in range(6): e = (np.roll(e, 1, 1) + np.roll(e, -1, 1) + 2 * e) / 4; e[1:-1] = (e[:-2] + e[2:] + 2 * e[1:-1]) / 4
+    topo[:, 2] = z.ravel(); baixo[:, 2] = (z - e).ravel(); m0 = np.array([[*O, z[0].mean()]]); m1 = np.array([[*O, (z - e)[0].mean()]]); fim = (nr - 1) * na
+    nq = 4; quebra = []                         # a quebra: camadas ásperas entre uma face e a outra
+    for q in range(1, nq): w = q / nq; p = topo[fim:] * (1 - w) + baixo[fim:] * w; fora = np.append(D, np.zeros((na, 1)), 1); fora /= np.linalg.norm(fora, axis=1, keepdims=True); quebra.append(p + fora * (g.normal(0, .00006, na) - .00010 * math.sin(math.pi * w) + .00005 * (q % 2))[:, None])
+    V = np.concatenate([topo, baixo, *quebra, m0, m1]); N = nr * na; g0 = np.arange(nr * na).reshape(nr, na); viz = np.roll(g0, -1, 1); F = [np.stack([g0[:-1], g0[1:], viz[1:], viz[:-1]], -1).reshape(-1, 4), np.stack([g0[:-1], viz[:-1], viz[1:], g0[1:]], -1).reshape(-1, 4) + N]
+    tiras = [np.arange(na) + fim] + [2 * N + na * q + np.arange(na) for q in range(nq - 1)] + [np.arange(na) + N + fim]
+    for a, b in zip(tiras[:-1], tiras[1:]): F.append(np.stack([a, b, np.roll(b, -1), np.roll(a, -1)], -1))
+    c0, c1 = 2 * N + na * (nq - 1), 2 * N + na * (nq - 1) + 1; F.append(np.stack([np.full(na, c0), g0[0], viz[0], viz[0]], -1)); F.append(np.stack([np.full(na, c1), viz[0] + N, g0[0] + N, g0[0] + N], -1))
+    giz = np.array([.62, .565, .48]); K = np.concatenate([cima_c, baixo_c, giz * g.uniform(.72, 1.1, (na * (nq - 1), 1)), [cima_c[0], baixo_c[0]]]); meio3 = (V.max(0) + V.min(0)) / 2; V = V - meio3; lados = [tuple(dict.fromkeys(f)) for f in np.concatenate(F).tolist()]
+    me = bpy.data.meshes.new(nome); me.from_pydata(V.tolist(), [], lados); me.validate(); a = me.color_attributes.new('cor', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.append(K, np.ones((len(K), 1)), 1).astype(np.float32).ravel())
+    for f in me.polygons: f.use_smooth = True
+    me.materials.append(nacar); o = bpy.data.objects.new(nome, me); cena.collection.objects.link(o); print('CACO', nome, len(me.polygons), 'faces', np.round(np.ptp(V, 0) * 1000, 1), 'mm; espessura', np.round([e.min() * 1000, e.max() * 1000], 2), flush=True); return o
+
+
+nacar = bpy.data.materials.new('concha'); nacar.use_nodes = True; nt = nacar.node_tree; b = nt.nodes['Principled BSDF']; at = nt.nodes.new('ShaderNodeVertexColor'); at.layer_name = 'cor'; nt.links.new(at.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
 
 
 def encolhe(o, lado):
@@ -82,23 +115,23 @@ def encolhe(o, lado):
 
 
 g = np.random.default_rng(11); fica = []
-concha = traz('concha', .054); encolhe(concha, 2048)
-fica.append(corta(concha, 'concha_quebrada', quebrado(g, 7, .0178, .20), (.007, -.003), .4))
-for k in range(5): a = g.uniform(0, 6.28); fica.append(corta(concha, f'caco_{k}', quebrado(g, 4 + k % 2, g.uniform(.0022, .0055), .32, .03, 60), (.014 * math.cos(a), .011 * math.sin(a)), g.uniform(0, 6)))
+concha = traz('concha', .058); ar = prepara(concha)
+fica.append(lasca_de(ar, 'concha_quebrada', quebrado(g, 7, .0172, .22, .016, 150), (.004, -.006), .4, g=g))
+for k in range(6): a = g.uniform(0, 6.28); fica.append(lasca_de(ar, f'caco_{k}', quebrado(g, 4 + k % 2, g.uniform(.0022, .0062), .32, .03, 60), (.013 * math.cos(a), .010 * math.sin(a)), g.uniform(0, 6), g=g))
+bpy.data.objects.remove(concha)
 for nome, tam, n in (('leque', .060, 5), ('torcida', .060, 3)):
-    o = traz(nome, tam); encolhe(o, 2048)
-    d = o.modifiers.new('menos', 'DECIMATE'); d.ratio = .25; dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = m
-    for k in range(n): a = g.uniform(0, 6.28); fica.append(corta(o, f'caco_{nome}_{k}', quebrado(g, 4 + k % 3, g.uniform(.0025, .0068), .32, .03, 60), (.015 * math.cos(a), .009 * math.sin(a)), g.uniform(0, 6)))
+    o = traz(nome, tam); ar = prepara(o)
+    for k in range(n): a = g.uniform(0, 6.28); fica.append(lasca_de(ar, f'caco_{nome}_{k}', quebrado(g, 4 + k % 3, g.uniform(.0025, .0075), .32, .03, 60), (.015 * math.cos(a), .008 * math.sin(a)), g.uniform(0, 6), g=g))
     bpy.data.objects.remove(o)
 craca = traz('craca', .014); encolhe(craca, 1024); d = craca.modifiers.new('menos', 'DECIMATE'); d.ratio = .09; dg = bpy.context.evaluated_depsgraph_get(); m = bpy.data.meshes.new_from_object(craca.evaluated_get(dg)); craca.modifiers.clear(); craca.data = m
 for f in craca.data.polygons: f.use_smooth = True
-fica.append(craca); bpy.data.objects.remove(concha); fica = [f for f in fica if f]
+fica.append(craca); fica = [f for f in fica if f]
 for i in bpy.data.images:
     if i.users and i.has_data: i.pack()
 # folha de prova: todas as peças em fila, vistas de três quartos
 sys.argv += ['--']; import palco
 palco.ajusta(cena, 1600, 1000, 48); c = bpy.data.cameras.new('cam'); oc = bpy.data.objects.new('cam', c); cena.collection.objects.link(oc); cena.camera = oc; oc.location = (.055, -.16, .19); oc.rotation_euler = (Vector((.055, .018, 0)) - oc.location).to_track_quat('-Z', 'Y').to_euler(); c.lens = 62; c.clip_start = .005; bpy.context.view_layer.update(); palco.luz(cena, 50, 2.0)
-for k, p in enumerate(fica): p.location = (.0, .016, .004) if k == 0 else (.034 + .018 * ((k - 1) % 5), .046 - .020 * ((k - 1) // 5), .003)
+for k, p in enumerate(fica): p.location = (.010, .018, .004) if k == 0 else (.044 + .017 * ((k - 1) % 5), .048 - .020 * ((k - 1) // 5), .003)
 m = bpy.data.materials.new('mesa'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.12, .11, .10, 1); bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, -.004)); mesa = bpy.context.object; mesa.data.materials.append(m)
 cena.render.filepath = saida + '/coisas.jpg'; bpy.ops.render.render(write_still=True)
 for o in list(bpy.data.objects):
