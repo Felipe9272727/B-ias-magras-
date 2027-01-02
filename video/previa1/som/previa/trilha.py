@@ -64,7 +64,7 @@ def movimento(npz, planos, tempo, dur, ajuste, recorte, ganho):
     for ev, L in E.RECEITAS_PATA.items(): M.EVENTOS[ev] = L
     open(f'{W}/sem_cama.txt', 'w').write('cama 0 nada=0 -90\n'); X, m, rel = M.monta(bibp, npz, f'{W}/sem_cama.txt', planos, dur, E.SEMENTE, True, tempo=tempo); M.EVENTOS.update(G); print(npz, {k: rel[k] for k in ('toques', 'eventos', 'volume', 'pico_real')}, flush=True)
     for de, ate, film in recorte:
-        i, n = int(de * SR), int((ate - de) * SR); fila = int(.12 * SR); y = np.zeros((n + fila, 2)); z = (filtro(m.b['patas'], None, 6000, 1) * lin(ganho[0]) + m.b['eventos'] * lin(ganho[1]))[i:i + n + fila]; y[:len(z)] = z; y[n:] *= np.cos(np.linspace(0, np.pi / 2, fila))[:, None] ** 2; y[:240] *= np.linspace(0, 1, 240)[:, None]
+        i, n = int(de * SR), int((ate - de) * SR); fila = int(.12 * SR); y = np.zeros((n + fila, 2)); z = (filtro(m.b['patas'], None, 3800, 1) * lin(ganho[0]) + filtro(m.b['eventos'], None, 5500, 1) * lin(ganho[1]))[i:i + n + fila]; y[:len(z)] = z; y[n:] *= np.cos(np.linspace(0, np.pi / 2, fila))[:, None] ** 2; y[:240] *= np.linspace(0, 1, 240)[:, None]
         a = int(round(film * SR)); b = min(N, a + len(y)); B['bichos'][a:b] += y[:b - a]
         for f in m.feito:
             if de <= f['t'] < ate: LOG.append(dict(ini=round(f['t'] - de + film, 3), fim='', pista='bichos', som=f['evento'], arquivo=f['arquivo'], db=round(f['db'] + ganho[f['pista'] == 'eventos'], 1), pan=f['pan'], nota=f['quem']))
@@ -77,7 +77,7 @@ for d in E.MUSICA:
     u = np.interp(tt, t, FALA); ab = np.interp(tt, *np.array(d.get('abaixa', [(0, E.ABAIXA_MUSICA)]), float).T); B['musica'][a:a + len(x)] += x * lin(-ab * u)[:, None]; LOG.append(dict(ini=d['ini'], fim=d['fim'], pista='musica', som=d['titulo'], arquivo=d['arq'], nota=f"do segundo {d['de']} da faixa"))
 
 porta = np.ones(N)
-for a, b in E.SILENCIO: porta *= 1 - np.clip(np.minimum((t - a) / .05, (b - t) / .01), 0, 1)
+for a, b in E.SILENCIO: u = np.clip(np.minimum((t - a) / E.PARA, (b - t) / .01), 0, 1); porta *= np.where(u >= 1, 0, np.cos(u * np.pi / 2) ** 1.5)
 for k in B: B[k] *= porta[:, None]
 B['bichos'] *= lin(-E.ABAIXA_BICHOS * FALA)[:, None]; B['fixos'] *= lin(-E.ABAIXA_BICHOS * FALA)[:, None]
 n = int(E.FIM_ESCURO * SR); r = np.cos(np.linspace(0, np.pi / 2, n)) ** 1.2; X = sum(B.values()); X[-n:] *= r[:, None]; pk = pico_real(X); X *= lin(min(0, -3 - pk)); assert len(X) == N
