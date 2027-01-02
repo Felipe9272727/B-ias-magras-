@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q opencv-python-headless pillow numpy scipy transformers==5.27.1 huggingface_hub==2.9.0 hf_xet==1.8.2 safetensors==0.8.0 timm
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q opencv-python-headless pillow numpy scipy transformers==5.27.1 huggingface_hub==2.9.0 hf_xet==1.8.2 safetensors==0.8.0 timm ftfy
       - name: plano B
         working-directory: video/previa1/movimento
         run: nproc; free -g | head -2; python3 -u ambiente.py lista_b.json --saida saida_b --parte ${{ matrix.parte }}/4

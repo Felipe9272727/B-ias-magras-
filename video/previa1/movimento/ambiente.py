@@ -7,7 +7,7 @@
 #   "vento":1 (direita) ou -1, e forcas de 0 a 2: "agua","onda","junco","neve","areia","nevoa","luz","submerso","respira","cabeca","paralaxe",
 #   "clipe": mp4 de um modelo (modo misto: o ambiente vem do clipe e o bicho volta da foto), "recortes":[[x,y],...]}]
 #
-# Como funciona: acha o bicho (Grounding DINO + SAM 2.1), a agua/ceu/mato (UperNet ConvNeXt, ADE20K) e a profundidade (Depth Anything V2 Small),
+# Como funciona: acha o bicho (Grounding DINO + SAM 2.1), a agua/ceu/neve/mato (OneFormer COCO) e a profundidade (Depth Anything V2 Small),
 # separa o bicho do fundo em duas camadas e desloca cada parte com campos suaves. Onde nada se mexe, o pixel e o da foto.
 # Licencas dos quatro modelos: Apache 2.0, Apache 2.0, MIT, Apache 2.0.
 import argparse, glob, json, math, os, sys, time, traceback, zipfile
@@ -50,27 +50,27 @@ def vagar(t, sem, freq=(.11, .19, .31)):  # balanco lento que nunca se repete ig
 # ---------------------------------------------------------------- ver a foto
 class Olhos:
     P = {"dino": ("IDEA-Research/grounding-dino-tiny", "a2bb814dd30d776dcf7e30523b00659f4f141c71"),
-         "sam": ("facebook/sam2.1-hiera-small", "ee5bba1d82bb8749febdf90f45e84b687142ba03"),
-         "cena": ("openmmlab/upernet-convnext-small", "550b68d291f9a7e4874065c6eec0676b2ba821e6"),
+         "sam": ("facebook/sam2.1-hiera-large", "665f8e2ad61cf5f53d65644ff27c8ee525124610"),
+         "cena": ("shi-labs/oneformer_coco_swin_large", "3a263017ca5c75adbea145f25f81b118243d4394"),
          "prof": ("depth-anything/Depth-Anything-V2-Small-hf", "5426e4f0f36572d16453bbda7a8389317b1bef99")}
-    GRUPOS = {"agua": ["sea", "water", "river", "lake", "swimming", "waterfall"], "ceu": ["sky"], "mato": ["grass", "plant", "field", "tree", "palm", "flower"],
-              "pedra": ["rock", "mountain", "hill"], "chao": ["earth", "sand", "land", "path", "dirt", "road", "floor", "runway"]}
+    GRUPOS = {"agua": ["sea", "water-other", "river"], "ceu": ["sky-other-merged"], "mato": ["grass-merged", "tree-merged", "flower", "potted plant"],
+              "pedra": ["rock-merged", "mountain-merged", "wall-stone"], "neve": ["snow"], "chao": ["sand", "dirt-merged", "gravel", "pavement-merged", "road", "floor-other-merged"]}
 
     def __init__(s):
         import transformers as tr, torch
         torch.set_grad_enabled(False); s.torch = torch; c = lambda q: dict(pretrained_model_name_or_path=s.P[q][0], revision=s.P[q][1])
         s.dp, s.dm = tr.AutoProcessor.from_pretrained(**c("dino")), tr.AutoModelForZeroShotObjectDetection.from_pretrained(**c("dino")).eval()
         s.sp, s.sm = tr.Sam2Processor.from_pretrained(**c("sam")), tr.Sam2Model.from_pretrained(**c("sam")).eval()
-        s.cp, s.cm = tr.AutoImageProcessor.from_pretrained(**c("cena")), tr.UperNetForSemanticSegmentation.from_pretrained(**c("cena")).eval()
+        s.cp, s.cm = tr.OneFormerProcessor.from_pretrained(**c("cena")), tr.OneFormerForUniversalSegmentation.from_pretrained(**c("cena")).eval()
         s.pp, s.pm = tr.AutoImageProcessor.from_pretrained(**c("prof")), tr.AutoModelForDepthEstimation.from_pretrained(**c("prof")).eval()
 
-    def caixas(s, im, texto, corte=.3):
+    def caixas(s, im, texto, corte=.3, menor=900):
         e = s.dp(images=im, text=texto, return_tensors="pt"); o = s.dm(**e)
         r = s.dp.post_process_grounded_object_detection(o, e["input_ids"], threshold=corte, text_threshold=.2, target_sizes=[(H, W)])[0]
         b, n = r["boxes"].numpy(), r["scores"].numpy(); fica = []
         for i in np.argsort(-n):  # tira caixa repetida ou que engole as outras
             x0, y0, x1, y1 = b[i]; a = (x1 - x0) * (y1 - y0)
-            if a < 900 or a > .9 * W * H: continue
+            if a < menor or a > .9 * W * H: continue
             if any(max(0, min(x1, c[2]) - max(x0, c[0])) * max(0, min(y1, c[3]) - max(y0, c[1])) > .6 * min(a, (c[2] - c[0]) * (c[3] - c[1])) for c, _ in fica): continue
             fica.append((b[i], float(n[i])))
         return fica
@@ -82,11 +82,11 @@ class Olhos:
         return [1 / (1 + np.exp(-np.clip(x[0].numpy().astype(np.float32), -20, 20))) for x in m]
 
     def cena(s, im, cinza):
-        e = s.cp(images=im, return_tensors="pt"); o = s.cm(**e).logits
-        o = s.torch.nn.functional.interpolate(o, size=(h2, w2), mode="bilinear", align_corners=False).softmax(1)[0].numpy(); nomes = s.cm.config.id2label
-        g = {k: sum(o[int(i)] for i, n in nomes.items() if any(q in n.lower().replace(",", " ").split() for q in v)) for k, v in s.GRUPOS.items()}
-        topo = sorted(((float(o[i].mean()), nomes[i]) for i in range(len(o))), reverse=True)[:7]
-        return {k: np.clip(guiado(cinza, v.astype(np.float32), 8, 4e-4), 0, 1) for k, v in g.items()}, [(n, round(p, 2)) for p, n in topo]
+        o = s.cm(**s.cp(images=im, task_inputs=["semantic"], return_tensors="pt")); nomes = s.cm.config.id2label
+        m = s.torch.nn.functional.interpolate(o.masks_queries_logits, size=(h2, w2), mode="bilinear", align_corners=False).sigmoid()[0]; c = o.class_queries_logits.softmax(-1)[0, :, :-1]
+        o = s.torch.einsum("qc,qhw->chw", c, m).numpy(); o = o / (o.sum(0) + .05)
+        g = {k: sum(o[int(i)] for i, n in nomes.items() if n in v) for k, v in s.GRUPOS.items()}; topo = sorted(((float(o[i].mean()), nomes[i]) for i in range(len(o))), reverse=True)[:7]
+        return {k: np.clip(guiado(cinza, v.astype(np.float32), 6, 3e-4), 0, 1) for k, v in g.items()}, [(n, round(p, 2)) for p, n in topo]
 
     def fundo(s, im, cinza):  # 0 = longe, 1 = perto
         o = s.pm(**s.pp(images=im, return_tensors="pt")).predicted_depth[0].numpy().astype(np.float32)
@@ -95,19 +95,47 @@ class Olhos:
 
 
 # ---------------------------------------------------------------- pecas do ambiente
-class Ondas:  # ondulacao de verdade: soma de ondas no plano da agua, vistas em perspectiva
-    def __init__(s, M, yh, alt, sem, forca, rumo=0.0):
+class Ondas:  # ondulacao: soma de ondas no plano da agua, vistas em perspectiva, sempre com pouca deformacao
+    def __init__(s, yh, alt, sem, forca, rumo=0.0, lento=1.0):
         r = np.random.default_rng(sem); d = np.maximum(gy / H - yh, 1e-3); Z = 1 / d; X = (gx / W - .5) * W / H * Z; n = 18; s.w = []; L = []
         for i in range(n):
-            lam = .12 * (14 / .12) ** ((i + r.uniform(0, .8)) / n) / alt; k = 2 * math.pi / lam; a = rumo + r.normal() * .42; dx, dz = math.sin(a), -math.cos(a)
+            lam = .15 * (18 / .15) ** ((i + r.uniform(0, .8)) / n) / alt; k = 2 * math.pi / lam; a = rumo + r.normal() * .36; dx, dz = math.sin(a), -math.cos(a)
             py, px = lam * d * d * H / abs(dz), lam * d * H / max(abs(dx), 1e-3); lp = 1 / np.sqrt(1 / py ** 2 + 1 / px ** 2)
-            f = suave(5, 13, lp) * (1 - suave(420, 800, lp)); am = np.minimum(.03 * lam * d * H, .036 * lp) * f * M * forca
-            th = k * (dx * X + dz * Z) + r.uniform(0, 2 * math.pi); c, q = np.cos(th), np.sin(th); s.w.append(min(math.sqrt(9.8 / alt * k), 2 * math.pi * 1.6))
-            h = .5 * dx / max(abs(dx), .3); L += [np.stack([-h * am * q, am * c, f * M * c]), np.stack([h * am * c, am * q, f * M * q])]
-        s.L = np.stack(L).astype(np.float32).reshape(2 * n, -1); s.w = np.array(s.w); s.luz = .035 * forca
+            f = suave(6, 16, lp) * (1 - suave(300, 620, lp)); am = np.minimum(.02 * lam * d * H, .017 * lp) * f * forca
+            th = k * (dx * X + dz * Z) + r.uniform(0, 2 * math.pi); c, q = np.cos(th), np.sin(th); s.w.append(min(math.sqrt(9.8 / alt * k), 2 * math.pi * .9) * lento)
+            h = .5 * dx / max(abs(dx), .3); L += [np.stack([-h * am * q, am * c, f * c]), np.stack([h * am * c, am * q, f * q])]
+        s.L = np.stack(L).astype(np.float32).reshape(2 * n, -1); s.w = np.array(s.w); s.luz = .022 * forca
 
     def __call__(s, t):
         c = np.empty(len(s.L), np.float32); c[0::2], c[1::2] = np.cos(s.w * t), np.sin(s.w * t); o = (c @ s.L).reshape(3, h2, w2); return o[0], o[1], o[2] * s.luz
+
+
+class Agua:  # camada propria: a agua continua por baixo da pedra e da areia, entao nada do chao e arrastado junto
+    T = 2.8
+    def __init__(s, fundo, M, yh, L, sem, ceu, chao):
+        ys, xs = np.nonzero(M > .03); s.q2 = np.s_[max(0, ys.min() - 20):ys.max() + 21, max(0, xs.min() - 20):xs.max() + 21]; y0, x0 = s.q2[0].start, s.q2[1].start; y1, x1 = min(h2, s.q2[0].stop), min(w2, s.q2[1].stop)
+        s.q2 = np.s_[y0:y1, x0:x1]; s.q = np.s_[2 * y0:2 * y1, 2 * x0:2 * x1]; s.tam = (2 * (x1 - x0), 2 * (y1 - y0)); dentro = (M > .8).astype(np.uint8); el = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+        anel = cv2.dilate(dentro, el(61)) - dentro; f2 = (np.clip(meio(fundo), 0, 1) * 255).astype(np.uint8); p = cv2.inpaint(f2, anel, 3, cv2.INPAINT_TELEA).astype(np.float32) / 255
+        W_ = (dentro | anel).astype(np.float32); md = borra(p * W_[..., None], 11) / (borra(W_, 11)[..., None] + 1e-3); Mf = cheio(M); k = suave(.75, .97, Mf)[..., None]
+        s.placa = (fundo * k + cheio(p) * (1 - k))[s.q].astype(np.float32); s.media = cheio(md)[s.q]; s.M = Mf[s.q]; s.x, s.y = GX[s.q] - 2 * x0, GY[s.q] - 2 * y0
+        g = borra(np.clip(chao, 0, 1), 45); ix, iy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=5); z = np.hypot(ix, iy); z = z.max() * .08 + z; ix, iy = ix / z, np.maximum(iy / z, 0) + .12
+        z = np.hypot(ix, iy) + 1e-6; ix, iy = borra(ix / z, 12), borra(iy / z, 12); vel = 24 * L["onda"] * np.clip((gy / H - yh) / .13, 0, 2); s.vx, s.vy = (ix * vel)[s.q2], (iy * vel)[s.q2]
+        s.fase = .30 * olha(nuvem(512, 1, 5, sem + 11), gx * .30, gy * .9)[s.q2]; am = 9 * L["onda"] * np.clip((gy / H - yh) / .18, 0, 1.3); s.ax, s.ay = (ix * am)[s.q2], (iy * am)[s.q2]; s.onda = L["onda"] > 0
+        luma = cv2.cvtColor(s.placa, cv2.COLOR_RGB2GRAY); s.cl = np.clip((luma - borra(luma, 10)) / .14, 0, 1); s.b1, s.b2 = nuvem(512, 6, 60, sem + 2), nuvem(512, 6, 60, sem + 3); s.gx, s.gy = GX[s.q], GY[s.q]; s.forca = L["agua"]
+
+    def up(s, x): return cv2.resize(x.astype(np.float32), s.tam, interpolation=cv2.INTER_LINEAR)
+    def tira(s, dx, dy): return cv2.remap(s.placa, s.x - s.up(dx), s.y - s.up(dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
+
+    def __call__(s, t, rx, ry, lz):
+        rx, ry = rx[s.q2], ry[s.q2]; M = s.M
+        if s.onda:  # duas copias defasadas; o peso soma a energia, entao o contraste nao pulsa
+            F, e = 0, 0
+            for i in (0, .5):
+                tau = (np.mod(t / s.T + s.fase + i, 1) - .5) * s.T; w = np.cos(math.pi * tau / s.T) ** 2; wf = s.up(w)[..., None]; F = F + (s.tira(s.vx * tau + rx, s.vy * tau + ry) - s.media) * wf; e = e + wf * wf
+            F = s.media + F / np.sqrt(e); a = .5 - .5 * math.cos(2 * math.pi * t / 5.4 + .5)
+            M = np.maximum(M, .8 * cv2.remap(s.M, s.x - s.up(s.ax * a), s.y - s.up(s.ay * a), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))  # a beirada avanca e volta
+        else: F = s.tira(rx, ry)
+        br = np.clip(olha(s.b1, s.gx * .8 + 13 * t, s.gy * 1.7) * olha(s.b2, s.gx * .8 - 11 * t, s.gy * 1.7 + 5 * t), -1, 1.5); return F * (1 + s.up(lz[s.q2]) + .40 * s.forca * s.cl * br)[..., None], M[..., None]
 
 
 class Mato:  # junco e capim: o pe fica, a ponta balanca; rajadas de vento atravessam o campo
@@ -186,7 +214,8 @@ class Bicho:  # camada do bicho: pe preso no chao, corpo assenta, parte grossa r
         s.c = (float(s.x[miolo > 0].mean()), float(s.y[miolo > 0].mean())); longe = cv2.distanceTransform(1 - miolo, cv2.DIST_L2, 5)
         s.peito = np.exp(-(longe / (.62 * s.r)) ** 2) * suave(.10, .30, h); s.peso = suave(.06, .80, h) * (1 if tipo != "octopus" else .5)
         s.cab = []; s.L = L
-        for (cx0, cy0, cx1, cy1) in cabecas:  # cabeca: gira em torno da base do pescoco
+        for (cx0, cy0, cx1, cy1) in cabecas:
+            if tipo == "crab": bx, by = (cx0 + cx1) / 2, cy1; s.cab.append((bx, by, suave(0, .8, (by - s.y) / (cy1 - cy0)) * suave(1.1, .75, np.abs(s.x - bx) / (.6 * (cx1 - cx0) + 6)))); continue  # haste do olho
             hx, hy, t = (cx0 + cx1) / 2, (cy0 + cy1) / 2, max(cx1 - cx0, cy1 - cy0); vx, vy = s.c[0] - hx, s.c[1] - hy; n = math.hypot(vx, vy) + 1e-6
             bx, by = hx + vx / n * min(n, .95 * t), hy + vy / n * min(n, .95 * t); eixo = ((s.x - bx) * (hx - bx) + (s.y - by) * (hy - by)) / (math.hypot(hx - bx, hy - by) ** 2 + 1e-6)
             s.cab.append((bx, by, suave(.05, .95, eixo)))
@@ -204,14 +233,14 @@ class Bicho:  # camada do bicho: pe preso no chao, corpo assenta, parte grossa r
         dx, dy = (s.x - s.c[0]) * am * ax * s.peito, (s.y - s.c[1]) * am * ay * s.peito
         j = .0055 * s.alt * L["respira"]; dx = dx + s.peso * j * vagar(t, s.sem + 5); dy = dy + s.peso * j * .55 * (vagar(t, s.sem + 9) - .6 * b)
         for k, (bx, by, p) in enumerate(s.cab):
-            a = math.radians({"penguin": 1.7, "crab": 1.0}.get(s.tipo, .6) * L["cabeca"] * s.olhar(t, k)); c, q = math.cos(a) - 1, math.sin(a); u, v = s.x - bx, s.y - by
+            a = math.radians({"penguin": 1.7, "crab": 6.0}.get(s.tipo, .6) * L["cabeca"] * s.olhar(t, k)); c, q = math.cos(a) - 1, math.sin(a); u, v = s.x - bx, s.y - by
             dx, dy = dx + p * (c * u - q * v), dy + p * (q * u + c * v)
         mx, my = (s.x - s.x0 - dx).astype(np.float32), (s.y - s.y0 - dy).astype(np.float32)
         return cv2.remap(s.foto, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), np.clip(cv2.remap(s.alfa, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), 0, 1)
 
 
 # ---------------------------------------------------------------- um plano
-PADRAO = dict(segundos=5, semente=7, bicho="", altura_m=.35, vento=1, agua=1, onda=1, junco=1, neve=0, areia=0, nevoa=0, luz=.6, submerso=0, respira=1, cabeca=1, paralaxe=0, horizonte=None)
+PADRAO = dict(segundos=5, semente=7, bicho="", altura_m=1.6, vento=1, agua=1, onda=1, junco=1, neve=0, areia=0, nevoa=0, luz=.6, submerso=0, respira=1, cabeca=1, paralaxe=0, horizonte=None)
 
 
 def ver(l, olhos, pasta):  # mascaras e profundidade, com cache em disco e uma folha para conferir
@@ -220,11 +249,11 @@ def ver(l, olhos, pasta):  # mascaras e profundidade, com cache em disco e uma f
     if os.path.exists(arq): z = np.load(arq); return foto, {k: z[k].astype(np.float32) / 255 for k in z.files if k not in ("cab", "nb")} | {"cab": z["cab"], "nb": int(z["nb"])}
     cinza = meio(cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY)); m, topo = olhos.cena(im, cinza); m["perto"] = olhos.fundo(im, cinza) / 1.2; cx = olhos.caixas(im, l["bicho"] + ".") if l["bicho"] else []
     cg = cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY); bs = [suave(.25, .75, guiado(cg, a, 5, 2e-4)) for a in olhos.recorta(im, [c for c, _ in cx])]; b = [(c, n, a) for (c, n), a in zip(cx, bs) if (a > .5).sum() > 1500]
-    cab = [list(map(float, c)) for c, _ in olhos.caixas(im, "head.", .25)] if l["bicho"] == "penguin" else []
+    parte = {"penguin": "head.", "crab": "eye."}.get(l["bicho"]); cab = [list(map(float, c)) for c, _ in olhos.caixas(im, parte, .22, 250)] if parte else []
     for i, (_, _, a) in enumerate(b): m[f"b{i}"] = a
     diz(l["nome"], "cena:", topo, "| bichos:", [(round(n, 2), [int(v) for v in c]) for c, n, _ in b], "| cabecas:", [[int(v) for v in c] for c in cab])
     os.makedirs(os.path.dirname(arq), exist_ok=True); np.savez_compressed(arq, cab=np.array(cab, np.float32).reshape(-1, 4), nb=len(b), **{k: np.clip(v * 255, 0, 255).astype(np.uint8) for k, v in m.items()})
-    q = [meio(foto)]; cores = {"agua": (0, .4, 1), "ceu": (0, 1, 1), "mato": (0, 1, 0), "pedra": (1, 0, 1), "chao": (1, .7, 0)}; c = q[0] * .45
+    q = [meio(foto)]; cores = {"agua": (0, .4, 1), "ceu": (0, 1, 1), "mato": (0, 1, 0), "pedra": (1, 0, 1), "chao": (1, .7, 0), "neve": (1, 1, 1)}; c = q[0] * .45
     for k, v in cores.items(): c = c + m[k][..., None] * .5 * np.array(v, np.float32)
     a = q[0] * .35
     for i in range(len(b)): a = a + meio(m[f"b{i}"])[..., None] * np.array([(.65, .3, .1), (.1, .6, .2), (.2, .2, .7), (.5, .5, 0)][i % 4], np.float32)
@@ -248,16 +277,11 @@ def faz(l, olhos, pasta):
     yh = L["horizonte"] if L["horizonte"] is not None else (linhas[0] / h2 - .004 if len(linhas) and linhas[0] / h2 < .6 else .22); chao = np.clip(1 - agua - ceu, 0, 1)
     diz(l["nome"], f"horizonte {yh:.3f} | agua {agua.mean():.2f} mato {mato.mean():.2f} ceu {ceu.mean():.2f} | {nb} bichos")
     P = {}; cinza = cv2.cvtColor(foto, cv2.COLOR_RGB2GRAY)
-    if L["submerso"]:
-        P["ondas"] = Ondas(np.clip(1.15 - p2, 0, 1) * suave(.45, 0, p2), -.05, .6, sem, .8 * L["submerso"]); P["mar"] = Mar_fundo(yh, sem, L["submerso"]); agua = agua * 0
+    if L["submerso"]:  # longe a agua treme um pouco; a superficie, vista de baixo, corre
+        P["refrata"] = (Ondas(-.25, 1.2, sem, .55 * L["submerso"], lento=.55), suave(.55, .05, p2)); P["mar"] = Mar_fundo(yh, sem, L["submerso"]); agua = agua * 0
         P["flocos"] = Flocos(150, sem, .010 * v, .004, 1.7, turb=.012)
-    if L["agua"] and agua.max() > .5:
-        P["ondas"] = Ondas(agua, yh, L["altura_m"], sem, L["agua"], .25 * v); ya = cheio(agua); cl = np.clip((cinza - borra(cinza, 10)) / .14, 0, 1) * ya; P["brilho"] = (cl, nuvem(512, 6, 60, sem + 2), nuvem(512, 6, 60, sem + 3))
-        if L["onda"]:  # a onda anda para a praia: sem repetir, sem fantasma; perto das bordas o passo diminui
-            seco = np.clip(chao, 0, 1); g = borra(seco, 45); ix, iy = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=5); z = np.hypot(ix, iy) + 1e-6; ix, iy = ix / z, np.maximum(iy / z, 0)
-            dist = cv2.distanceTransform((agua > .5).astype(np.uint8), cv2.DIST_L2, 5) * 2; lim = borra(np.minimum(.30 * dist, 46), 7) * agua; vel = 7.5 * L["onda"] * np.clip((gy / H - yh) / .12, 0, 2.2)
-            borda = cv2.distanceTransform(1 - (agua > .5).astype(np.uint8), cv2.DIST_L2, 5) * 2 + dist; rasa = np.exp(-(borda / 26) ** 2) * np.clip((gy / H - yh) / .25, 0, 1) * (1 - suave(.2, .6, ceu)) * suave(.25, .6, borra(chao, 20) * 2)
-            P["onda"] = (borra(ix, 9), borra(iy, 9), lim + 1e-3, vel, 9 * L["onda"] * borra(rasa, 5))
+    if L["agua"] and (agua > .5).mean() > .002:
+        P["ondas"] = Ondas(yh, L["altura_m"], sem, L["agua"], .2 * v); P["agua"] = Agua(fundo, agua, yh, L, sem, ceu, chao)
     if L["junco"] and mato.max() > .5: P["mato"] = Mato(mato, p2, sem, L["junco"], v)
     if L["neve"]: P["veu"] = Veu(chao * (1 - .8 * mato), yh, sem, .50 * L["neve"], v); P["flocos"] = Flocos(int(420 * L["neve"]), sem, .30 * v, .055, 2.6)
     if L["areia"]: P["veu"] = Veu(chao * (1 - .8 * mato), yh, sem, .20 * L["areia"], v)
@@ -277,16 +301,14 @@ def faz(l, olhos, pasta):
     S = np.empty((n, H, W, 3), np.uint8); t1 = time.time()
     for i in range(n):
         t = i / FPS; Dx, Dy, Lz = np.zeros((h2, w2), np.float32), np.zeros((h2, w2), np.float32), np.zeros((h2, w2), np.float32)
-        if "ondas" in P: a, b, c = P["ondas"](t); Dx += a; Dy += b; Lz += c
-        if "onda" in P:
-            ix, iy, lim, vel, ra = P["onda"]; q = lim * (1 - np.exp(-vel * t / lim)) + ra * (.5 - .5 * math.cos(2 * math.pi * t / 5.2 + .6)); Dx += ix * q; Dy += iy * q
+        if "refrata" in P: a, b, c = P["refrata"][0](t); q = P["refrata"][1]; Dx += a * q; Dy += b * q; Lz += c * q
         if "mato" in P: a, b = P["mato"](t); Dx += a; Dy += b
         par = L["paralaxe"] * (t / max(t, L["segundos"]) - .5) * 2; Dx += par * (p2 - .5) * 18
         F = cv2.remap(fundo, GX - cheio(Dx), GY - cheio(Dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101) if clipe is None else clipe[i].astype(np.float32) / 255
+        if "agua" in P and clipe is None: a, m_ = P["agua"](t, *P["ondas"](t)); q = P["agua"].q; F[q] = F[q] * (1 - m_) + a * m_
         if clipe is not None and nb: F = F * (1 - pena[..., None]) + foto * pena[..., None]
         so = 1 + .07 * L["luz"] * (olha(sombra, gx * .07 - v * 3.5 * t, gy * .12) * (1 - ceu)) if clipe is None else np.ones_like(Dx); G = cheio(so * (1 + Lz))[..., None]; sb = cheio(so.astype(np.float32))
         if clipe is None:
-            if "brilho" in P: cl, a, b = P["brilho"]; G = G * (1 + .55 * L["agua"] * cl * np.clip(olha(a, GX * .8 + 17 * t, GY * 1.7) * olha(b, GX * .8 - 15 * t, GY * 1.7 + 6 * t), -1, 1.6))[..., None]
             if "mar" in P: ca = P["mar"](t); F = F * (1 + cheio((ca * suave(.10, .45, p2) * .085).astype(np.float32))[..., None] * L["submerso"])
             F = F * G
             if "nevoa" in P: a = cheio(P["nevoa"](t))[..., None]; F = F * (1 - a) + nev * a
