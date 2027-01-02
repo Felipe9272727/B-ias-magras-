@@ -1,6 +1,8 @@
 # nome script argumentos
-u1 luz/ensaio.sh u1 JUNTOS=1 GUARDA_PNG=1 DUAS=1 TAMANHO="res=640x360 amostras=8" SO="P3:300-305 b:268-270" -- demo
-u2 luz/ensaio.sh u2 JUNTOS=2 GUARDA_PNG=1 TAMANHO="res=640x360 amostras=8" SO="P3:300-305 b:268-270" -- demo
-u3 luz/ensaio.sh u3 JUNTOS=3 LIMITE=7 GUARDA_PNG=1 TAMANHO="res=640x360 amostras=8" SO="P3:300-305" -- demo
-pf1 luz/roda.sh pf1 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend quadros=60 res=480x270 amostras=1 perfil=monta
-pf2 luz/roda.sh pf2 1 cena=luz/cena_a.py cameras=luz/cameras_demo.py mov=cenaA.npz corpo=nenhum quadros=850 res=480x270 amostras=1 perfil=monta
+f1 luz/roda.sh f1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=60,118
+f2 luz/roda.sh f2 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=180
+f3 luz/roda.sh f3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=271
+f4 luz/roda.sh f4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=361,421,457
+g1 luz/roda.sh g1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=118
+g3 luz/roda.sh g3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=271
+g4 luz/roda.sh g4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=457
