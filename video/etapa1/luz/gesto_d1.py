@@ -16,6 +16,9 @@ gira = lambda g: np.eye(3) + np.sin(np.radians(g)) * K + (1 - np.cos(np.radians(
 ponta = np.array(E['pinca_E_dedo']['ponta']) - E['pinca_E_dedo']['pivo']; fixa = np.array(E['pinca_E_palma']['ponta_fixa']) - E['pinca_E_dedo']['pivo']; vao = lambda g: np.linalg.norm(gira(g) @ ponta - fixa); sinal = 1 if vao(20) > vao(0) else -1
 s = lambda a, b: (lambda u: u ** 3 * (10 - 15 * u + 6 * u * u))(np.clip((t - a) / (b - a), 0, 1)); ang = sinal * (22 * (s(.7, 2.0) - s(2.8, 4.1)) + 6 * s(4.5, 5.8)); piv = np.array(E['pinca_E_dedo']['pivo']) - E['pinca_E_palma']['pivo']
 for j in range(T): W[j, ded, :3, :3] = W[j, pal, :3, :3] @ gira(ang[j]); W[j, ded, :3, 3] = W[j, pal, :3, :3] @ piv + W[j, pal, :3, 3]
+# a pose no mundo: girado 42 graus para o sol bater na espiral, num canto plano a 9 cm da cova. Conta de 02/01/2027 sobre o chão do commit d91bc5f: os oito pés ficam 3,6 mm dentro da areia, com erro de até 0,3 mm
+POSE = np.array([[0.74312, 0.66915, -0.0032, 0.04211], [-0.669, 0.74305, 0.01785, 0.07667], [0.01432, -0.01113, 0.99984, 0.00129]] + [[0, 0, 0, 1.]])
+W = POSE @ W; r_ponta = lento(d['ponta']) @ POSE[:3, :3].T + POSE[:3, 3]
 if 'provisao' in N: W[:, N.index('provisao'), 2, 3] = -1.
-r = {a: (lento(v) if v.ndim and len(v) == len(M) else v) for a, v in d.items()}; r['mundo'] = W.astype(d['mundo'].dtype); r['pisadas'] = d['pisadas'][:0]; np.savez_compressed(sai, **r)
+r = {a: (lento(v) if v.ndim and len(v) == len(M) else v) for a, v in d.items()}; r['mundo'] = W.astype(d['mundo'].dtype); r['ponta'] = r_ponta.astype(d['ponta'].dtype); r['pisadas'] = d['pisadas'][:0]; np.savez_compressed(sai, **r)
 print('GESTO D1: cena de %.2f a %.2f s, %.2f da velocidade; espiral olhando para %.0f a %.0f graus, inclinada %.0f a %.0f; anda no máximo %.2f mm por quadro; dedo abre %.1f mm' % (k / q, u[-1] / q, LENTO, az[k:k + J].min(), az[k:k + J].max(), el[k:k + J].min(), el[k:k + J].max(), 1000 * np.linalg.norm(np.diff(W[:, pal, :3, 3], axis=0), axis=1).max(), 1000 * (vao(sinal * 22) - vao(0))))

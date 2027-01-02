@@ -36,7 +36,7 @@ TOM = dict(D1=.3, D2=lambda t: A.TOM['P4'] * (1. - _calma((t - SEGURA) / (FIM - 
 
 def camera(nome, t, corpo):
     if nome == 'D1':
-        c, n = corpo.marca(0., 5.); az = math.degrees(math.atan2(n[1], n[0])) % 360; az = min(max(az if az > 90 else az + 360, 285.), 335.); a, e = math.radians(az), math.radians(6.); k = t / 5.; d = .385 - .025 * k       # de frente para a marca, com o rosto entrando à esquerda
+        c, n = corpo.marca(0., 5.); az = math.degrees(math.atan2(n[1], n[0])) % 360; az = min(max(az if az > 90 else az + 360, 240.), 335.); a, e = math.radians(az), math.radians(6.); k = t / 5.; d = .385 - .025 * k       # de frente para a marca, com o rosto entrando à esquerda
         r = (-math.sin(a), math.cos(a)); dr = .020; alvo = (c[0] - r[0] * dr, c[1] - r[1] * dr, c[2] - .013); pos = (alvo[0] + d * math.cos(e) * math.cos(a), alvo[1] + d * math.cos(e) * math.sin(a), alvo[2] + d * math.sin(e))
         return dict(pos=pos, alvo=alvo, mm=60, foco=c, abertura=16)
     if nome == 'D2':

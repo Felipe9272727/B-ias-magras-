@@ -30,7 +30,34 @@ def abre(arq):
     with bpy.data.libraries.load(arq, link=False) as (de, pa): pa.objects = list(de.objects)
     for o in pa.objects: bpy.context.scene.collection.objects.link(o)
     r = {o['peca']: o for o in pa.objects if 'peca' in o}; errado = [n for n, o in r.items() if o.name != n]; assert r and not errado, f'nome trocado ao abrir: {errado[:5]}'
-    print('TARU aberto pronto:', len(r), 'peças,', len(pa.objects) - len(r), 'avulsos', flush=True); return r
+    print('TARU aberto pronto:', len(r), 'peças,', len(pa.objects) - len(r), 'avulsos', flush=True)
+    doura(); return r
+
+
+OURO = dict(claro=(.50, .235, .028), fundo=(.70, .385, .048), cobre=.86, mica=.16, liso=.80)          # cores em luz (não em tela). claro: onde o pigmento é ralo (a borda, mais queimada); fundo: onde é cheio (o miolo do traço); cobre: quanto ele tapa a casca por baixo; mica: o brilho; liso: quanto a aspereza cai
+def doura():
+    """a espiral do Taru precisa ser lida como dourada (o narrador diz "essa espiral dourada"). A pele pinta a marca multiplicando a casca por um ocre escuro, e sai marrom: aqui o mesmo pigmento, com o mesmo desenho, as mesmas falhas e a mesma borda, passa a cobrir a casca com ocre-ouro"""
+    import numpy as np
+    perto = lambda v, c: len(v) >= 3 and np.allclose(v[:3], c, atol=.002); feitos = 0
+    for m in bpy.data.materials:
+        if not m.use_nodes: continue
+        T = m.node_tree; cor = [n for n in T.nodes if any(hasattr(e, 'default_value') and hasattr(e.default_value, '__len__') and perto(e.default_value, (.43, .255, .030)) for e in n.inputs)]
+        if not cor: continue
+        if len(cor) != 1: print('AVISO DOURA: não achei a cor da marca em', m.name, len(cor), flush=True); continue
+        for e in cor[0].inputs:
+            if hasattr(e, 'default_value') and hasattr(e.default_value, '__len__'):
+                if perto(e.default_value, (.43, .255, .030)): e.default_value = (*OURO['claro'], *list(e.default_value)[3:])
+                elif perto(e.default_value, (.215, .122, .012)): e.default_value = (*OURO['fundo'], *list(e.default_value)[3:])
+        sai = lambda n: [k for o in n.outputs for k in o.links]; vezes = sai(cor[0])[0].to_node; vezes.blend_type = 'MIX'; fat = lambda n: next(e for e in n.inputs if e.enabled and e.name in ('Fac', 'Factor') and e.type == 'VALUE'); fat(vezes).default_value = OURO['cobre']
+        fora = sai(vezes)[0].to_node; pg = fat(fora).links[0].from_socket                                                       # quanto pigmento há em cada ponto: o mesmo fator que a pele usa
+        for b in [n for n in T.nodes if n.type == 'BSDF_PRINCIPLED']:
+            x = T.nodes.new('ShaderNodeMath'); x.operation = 'MULTIPLY'; x.inputs[1].default_value = OURO['mica']; T.links.new(pg, x.inputs[0]); not b.inputs['Metallic'].links and T.links.new(x.outputs[0], b.inputs['Metallic'])
+            e = b.inputs['Roughness']; y = T.nodes.new('ShaderNodeMath'); y.operation = 'MULTIPLY_ADD'; T.links.new(pg, y.inputs[0]); y.inputs[1].default_value = OURO['liso'] - 1; y.inputs[2].default_value = 1.; z = T.nodes.new('ShaderNodeMath'); z.operation = 'MULTIPLY'; T.links.new(y.outputs[0], z.inputs[0])
+            if e.links: T.links.new(e.links[0].from_socket, z.inputs[1])
+            else: z.inputs[1].default_value = e.default_value
+            T.links.new(z.outputs[0], e)
+        feitos += 1
+    print('ESPIRAL dourada em', feitos, 'material(is)' if feitos else 'AVISO: nenhum material; a marca sai marrom', flush=True)
 
 
 def mexe(mov):
