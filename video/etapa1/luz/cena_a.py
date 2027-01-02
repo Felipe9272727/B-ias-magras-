@@ -146,6 +146,7 @@ def plano(cena, nome, quadros, percurso):
     chao.usa('A')
     if pronta: import costa as C; chao.usa_dobra(lambda x, y: C.dobra(x, y) - chao.CHAOS['A'](x, y) * C.sobe(4.4, 5.6, np.hypot(x, y)))          # a mesma conta da prova de emenda da PRAIA: o relevo do CHÃO some antes de a areia dela começar
     import viva; viva.liga()
+    if TEM.get('chao') and TEM['chao'].reacao is not None: TEM['chao'].reacao.__dict__.pop('graos', None)      # a areia simulada é a mesma nos quatro planos, mas quem anda é escolhido por plano: sem isto a escolha do plano anterior derruba o seguinte
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
     k = float(op.get('concha', 1 if chao.CONCHA[0] > .1 else 0))             # a concha que marca o lugar: aparece em todos os planos a partir da cova nova do CHÃO (0,118; -0,106); na posição velha ficava na frente da lente
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
