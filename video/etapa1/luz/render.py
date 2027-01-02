@@ -229,7 +229,7 @@ def pais(o):
 
 def principal():
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; qps = float(op['qps']); cams_mod = modulo(op['cameras']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True)
-    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); pedido = mod.monta(cena, op) or {}
+    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); op['_planos'] = sorted({next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), '') for f in lista(op['quadros'], cams_mod.PLANOS, qps)}); op['_sem_costa'] = list(getattr(cams_mod, 'SEM_COSTA', ())); pedido = mod.monta(cena, op) or {}
     pl = dict(getattr(cams_mod, 'LUZ', {})); pl.update({k: float(op[k]) for k in ('azimute', 'pontos', 'compensa', 'rebate') if op.get(k)}); pl.update({k: op[k] for k in ('hdri',) if op.get(k)}); pl.update(pedido.get('luz', {})); reb = pl.pop('rebate', 0); L = luz.ceu(cena, **pl); diz('LUZ', {k: v for k, v in L.items() if k != 'horizonte'})
     bicho = [o for o in bpy.data.objects if any(a.name in op['_pecas'] and a.name != 'provisao' for a in [o] + pais(o))]; L['rebate'] = luz.rebate(cena, L, bicho, reb); diz('REBATE só na casca:', L['rebate'])
     if pedido.get('nevoa'): diz('NEVOA', luz.nevoa([bpy.data.objects[n] for n in pedido['nevoa'] if n in bpy.data.objects], L, float(op.get('alcance', 120e3))))

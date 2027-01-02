@@ -37,17 +37,20 @@ def monta(cena, op):
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
         except Exception as e: print('AVISO trouxa do bloco CHÃO falhou, vai a provisória:', repr(e)[:200], flush=True); cena_prova.faz_boneco(['provisao'])
-    fundo = op.get('fundo', 'praia'); TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
+    memoria('bicho'); fundo = op.get('fundo', 'praia')
+    if fundo == 'praia' and op.get('_planos') and set(op['_planos']) <= set(op.get('_sem_costa', ())): fundo = '0'; print('PRAIA fora: estes planos não enxergam além de 1 m', op['_planos'], flush=True)
+    TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
     if fundo: cena_prova.longe_e_mar(anel=True)
     return dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
 
 
+def memoria(onde): print('MEMORIA %s: %.1f GB' % (onde, int(open('/proc/self/statm').read().split()[1]) * 4096 / 2 ** 30), flush=True)
 def monta_praia(cena, op):
     """a costa do bloco PRAIA com a origem no nosso buraco. As ondas são as mesmas da demo (a força de cada uma é contada com a origem na água) e seguem até o fim do plano vazio"""
     import costa as C, onda, roteiro as R
     R.ONDAS = tuple(w for w in R.ONDAS if w[0] < 24) + ((24.7, .12, 19), (30.9, .24, 20)); C.usa('agua'); ondas = R.ondas(); C.usa('toca'); onda.usa(ondas); import praia
-    p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
-    tira = [o for o in cena.objects if o.type == 'MESH' and max(o.dimensions) < 1.2 and o.name.split('.')[0] not in ('areia_praia', 'lamina', 'mar') and no_caminho(*o.matrix_world.translation[:2])]
+    havia = set(bpy.data.objects); p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+    bpy.context.view_layer.update(); tira = [o for o in cena.objects if o not in havia and o.type == 'MESH' and max(o.dimensions) < 1.2 and o.name.split('.')[0] not in ('areia_praia', 'lamina', 'mar') and no_caminho(*o.matrix_world.translation[:2])]
     for o in tira: o.hide_render = True
     print('PRAIA tirou do caminho', [(o.name, [round(v, 2) for v in o.matrix_world.translation[:2]]) for o in tira][:12], flush=True)
     p.nomes_proprios = any(o.name.startswith('praia_') for o in p.peca.values())                  # versão nova da PRAIA: já cuida dos nomes dela
@@ -96,9 +99,11 @@ def plano(cena, nome, quadros, percurso):
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
     k = float(op.get('concha', 0))
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
+    memoria('chão do plano')
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa)
+    memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
-    TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
+    memoria('costa do plano'); TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 
 
 def atualiza(cena, t):

@@ -1,6 +1,6 @@
 # nome script argumentos
-v9a luz/corpo_real.sh v9a 2 cena=luz/cena_a.py mov=cenaA.npz quadros=100 res=1280x720 amostras=32 guarda=1
-v9b luz/corpo_real.sh v9b 2 cena=luz/cena_a.py mov=cenaA.npz quadros=185 res=1280x720 amostras=32 guarda=1
-v9c luz/corpo_real.sh v9c 2 cena=luz/cena_a.py mov=cenaA.npz quadros=319 res=1280x720 amostras=32 guarda=1
-v9d luz/corpo_real.sh v9d 2 cena=luz/cena_a.py mov=cenaA.npz quadros=500 res=1280x720 amostras=32 guarda=1
-v9m luz/corpo_real.sh v9m 2 cena=luz/cena_a.py mov=cenaA.npz quadros=191 res=1920x1080 amostras=8 guarda=1
+v10a luz/corpo_real.sh v10a 1 cena=luz/cena_a.py mov=cenaA.npz quadros=100 res=1280x720 amostras=32 guarda=1
+v10b luz/corpo_real.sh v10b 1 cena=luz/cena_a.py mov=cenaA.npz quadros=185 res=1280x720 amostras=32 guarda=1
+v10c luz/corpo_real.sh v10c 2 cena=luz/cena_a.py mov=cenaA.npz quadros=319 res=1280x720 amostras=32 guarda=1
+v10d luz/corpo_real.sh v10d 2 cena=luz/cena_a.py mov=cenaA.npz quadros=500 res=1280x720 amostras=32 guarda=1
+d1 luz/d1.sh d1 75 res=1280x720 amostras=32 guarda=1
