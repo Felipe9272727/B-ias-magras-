@@ -1,6 +1,6 @@
 # sessao.sh <pasta> <commit de 40 letras> <minutos no máximo> "VAR=valor VAR='a b'" <tarefas do placa.py>      quem roda é o integrador, no celular, com a placa do Colab
 # PLACA=L4|G4|T4 (padrão T4; a T4 vai com --high-mem, 8 processadores e 51 GB), TENTA=20 insiste a cada minuto quando não há vaga. Liga a placa, roda o placa.py no commit, baixa para <pasta>/partes cada vídeo de 30 quadros assim que fica pronto, e desliga a placa no fim, na queda e no tempo máximo.   exemplo da cena: SO='P1 P2' ... demo
-PLACA=${PLACA:-T4}; D=$1; C=$2; MAX=$3; V=$4; T=$5; K="bash $HOME/colab/colab.sh"; N=luz$(date +%H%M); I=$(date +%s); mkdir -p "$D/partes" "$D/zips"; cd "$D" || exit 1
+PLACA=${PLACA:-T4}; D=$1; C=$2; MAX=$3; V=$4; T=$5; K=${COLAB:-bash $HOME/colab/colab.sh}; N=luz$(date +%H%M); I=$(date +%s); mkdir -p "$D/partes" "$D/zips"; cd "$D" || exit 1
 [[ $C =~ ^[0-9a-f]{40}$ ]] && [ -n "$T" ] || { echo "uso: sessao.sh <pasta> <commit> <minutos> \"VAR=valor\" <tarefas>"; exit 1; }
 cat > liga.py <<F
 import subprocess

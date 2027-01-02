@@ -245,7 +245,7 @@ def marcas(op, conhecidas=None):
     """a impressão digital de tudo o que fez a cena: cada arquivo da LUZ que entrou no processo, a lista de blocos com commit, movimento e bicho, e o código do bicho vestido. Ao tocar, só confere os mesmos arquivos"""
     aqui = os.path.dirname(os.path.abspath(__file__)); N = conhecidas
     if N is None:
-        N = {os.path.basename(p) for p in [getattr(m, '__file__', None) or '' for m in list(sys.modules.values())] if os.path.dirname(os.path.abspath(p)) == aqui} - {'render.py', 'pronto.py'} | {'blocos.txt', '../cena_a/tempo.json'}
+        N = {os.path.basename(p) for p in [getattr(m, '__file__', None) or '' for m in list(sys.modules.values())] if os.path.dirname(os.path.abspath(p)) == aqui} - {'render.py', 'pronto.py'} | {'../cena_a/tempo.json'}
         N |= {x for x in os.listdir(aqui) if re.fullmatch(r'taru_v\d+\.txt', x) and x[5:-4] in re.split(r'[_.]', op.get('corpo', ''))}
     def le(n):
         if not os.path.exists(f'{aqui}/{n}'): return 'falta'
@@ -258,7 +258,11 @@ def marcas(op, conhecidas=None):
 def nao_serve(fi, op, n, quadros):
     """cena pronta vale para UM movimento, UM bicho, UMA areia e UM tamanho: o que nesta pasta não casa com a máquina ou com o pedido"""
     dito = {a.split('=', 1)[0] for a in sys.argv}
-    T = [f'{n}: feita com {v}, aqui {a}' for (n, v), a in zip(sorted(fi.get('marcas', {}).items()), marcas(op, set(fi.get('marcas', {}))).values()) if a != v]
+    M = {k: v for k, v in fi.get('marcas', {}).items() if k != 'blocos.txt'}; T = [f'{k}: feita com {M[k]}, aqui {a}' for k, a in marcas(op, set(M)).items() if a != M[k]]
+    L = f'{os.path.dirname(os.path.abspath(__file__))}/blocos.txt'; par = lambda X: {l.split()[0]: l.split()[1] for l in X if len(l.split()) > 1 and l[0] != '#'}; feita, aqui = par(fi['blocos']), par(open(L)) if os.path.exists(L) else {}
+    for k in ['praia'] if fi['plano'] in ('a', 'b') else sorted((set(feita) | set(aqui)) - {'boneco', 'taru'}):                  # o bicho é conferido pelo corpo= do pedido; os planos a e b só dependem do bloco PRAIA, que trava os outros por conta própria
+        if feita.get(k) != aqui.get(k): T.append(f'{k}: feita com {feita.get(k)}, aqui {aqui.get(k)}')
+    if 'corpo' not in dito and fi['plano'] not in ('a', 'b', 'D2') and fi['pedido'].get('corpo') != aqui.get('taru', aqui.get('boneco')): T.append(f"corpo: feita com {fi['pedido'].get('corpo')}, o de blocos.txt é {aqui.get('taru', aqui.get('boneco'))}")
     for k in ('mov', 'corpo', 'cena', 'cameras', 'res', 'qps', 'desfoque'):
         if k in dito and os.path.basename(str(op.get(k))) != os.path.basename(str(fi['pedido'].get(k, ''))): T.append(f"{k}: feita com {fi['pedido'].get(k)}, pedido {op.get(k)}")
     fora = sorted(f + 1 for f in set(quadros) - {f - 1 for f in fi['quadros']})
