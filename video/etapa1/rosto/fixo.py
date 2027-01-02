@@ -36,8 +36,9 @@ class Ajuste:
     def __call__(s, q): return s.base(q) @ s.x + s.extra
     def preso(s, q):
         """igual, mas fora da área medida segue a altura da beira mais próxima, sem disparar"""
-        from scipy.spatial import cKDTree
-        q = np.asarray(q, float); d, i = cKDTree(s.q).query(q, 40); w = 1 / (d ** 2 + .05); z = (s(s.q)[i] * w).sum(1) / w.sum(1); k = suave(d[:, 0], .2, 1.2); return np.where(k < 1, s(np.where((k < 1)[:, None], q, s.q[0])), 0) * (1 - k) + z * k
+        q = np.asarray(q, float); base = s.q[:: max(1, len(s.q) // 420)]; alt = s(base); z = np.zeros(len(q)); d0 = np.zeros(len(q))
+        for a in range(0, len(q), 4000): d = np.sqrt(((q[a:a + 4000, None] - base[None]) ** 2).sum(-1)); m = d.min(1); w = np.exp(-((d - m[:, None]) / 2.6) ** 2); z[a:a + 4000] = (w * alt).sum(1) / w.sum(1); d0[a:a + 4000] = m
+        k = suave(d0, .5, 2.2); return np.where(k < 1, s(np.where((k < 1)[:, None], q, base[0])), 0) * (1 - k) + z * k
 
 def distancia(c, xs, zs):
     """distância com sinal (mm) até o contorno c, na grade xs por zs: negativo dentro"""

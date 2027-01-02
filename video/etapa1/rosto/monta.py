@@ -74,7 +74,7 @@ def main():
         for p in porta + palpo:
             if p['mat'] != 2: p['uv'] = boca.uv_foto(p, tam, col[l]); p['mat'] = 0
         for p in lobs:
-            if p['mat'] != 2: p['uv'] = boca.uv_foto(dict(P2=p['P2'] + np.array([.6, 1.5]), verso=np.ones(len(p['V']))), tam); p['mat'] = 0
+            if p['mat'] != 2: p['uv'] = boca.uv_foto(p, tam, col[l]); p['mat'] = 0
         liso = lambda L: [p for p in L if p['mat'] != 2]; fio = lambda L: [dict(p, mat=0) for p in L if p['mat'] == 2]
         peca('boca_' + l, 'corpo', m['pivo'], m['eixos'], m['limites'], liso(porta), [mb]); peca('cerda_boca_' + l, 'boca_' + l, m['pivo'], [], [], fio(porta), [cerda], True)
         peca('palpo_' + l, 'boca_' + l, pp['pivo'], pp['eixos'], pp['limites'], liso(palpo), [mb]); peca('cerda_palpo_' + l, 'palpo_' + l, pp['pivo'], [], [], fio(palpo), [cerda], True)

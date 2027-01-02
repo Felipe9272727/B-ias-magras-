@@ -1,2 +1,7 @@
-enc1 rosto/tudo.sh v1 - frente:vista=frente,am=32,az=-50,res=1440x810 emendaT:vista=emendaT,am=32,res=1440x810 emendaB:vista=emendaB,am=32,az=-50,res=1440x810
-enc2 rosto/tudo.sh v1 - emendaE:vista=emendaE,am=32,res=1440x810 emendaD:vista=emendaD,am=32,az=-140,res=1440x810 meio:vista=meio,larg=180,lente=50,am=32,corpo=descanso,res=1440x810
+ve1 rosto/tudo.sh v1 boca_barro+frente_cor+aberta_cor+aberta_quarto
+p1 rosto/tudo.sh v1 - frente:vista=frente,am=40,az=-55,molhado=.3
+p2 rosto/tudo.sh v1 - quartoE:vista=quartoE,am=40,az=-40,molhado=.3
+p3 rosto/tudo.sh v1 - quartoD:vista=quartoD,am=40,az=-130,molhado=.3 boca:vista=boca,am=32,az=-60,molhado=.3
+t1 rosto/tudo.sh v1 - tira_boca:tira=abre,quadros=12,cols=4,ate=1.0,vista=boca,larg=44,am=20,az=-55,molhado=.3,res=800x600
+t2 rosto/tudo.sh v1 - tira_olho:tira=olho,quadros=12,cols=4,ate=.66,vista=olhos,larg=74,am=20,az=-55,molhado=.3,res=800x450
+ext rosto/tudo.sh v1 - fechado:vista=frente,am=24,az=-55,res=960x540,molhado=.3 aberto:vista=frente,pose=boca_abre,am=24,az=-55,res=960x540,molhado=.3 mastiga:vista=frente,pose=mastiga,am=24,az=-55,res=960x540,molhado=.3 recolhido:vista=frente,pose=olho_recolhe,am=24,az=-55,res=960x540,molhado=.3
