@@ -298,6 +298,8 @@ class Andar:
         s.segura(fixas)
         s.acomoda(fixas)
         s.ordem(plano.get('ordem', 0.), fixas)
+        for p, d in plano.get('primeira', {}).items():                     # a pisada que já estava no chão quando o filme abre (ninguém a viu pousar) pode ir para outro lugar: d em metros
+            l = next(l for l in s.ap[p] if l[0] <= 0 < l[1]); l[2] = l[2] + np.array(d, float)
         s.c = s.carga_bruta()
         s.atitude()
 
