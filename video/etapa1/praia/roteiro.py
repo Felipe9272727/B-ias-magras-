@@ -11,7 +11,7 @@ SENSOR = 24.89
 LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=.3, rebate=.25)      # a mesma da cena A (luz/cameras_a.py): um sol so na demo inteira
 TOM = dict(a=-.45, b=-.25)       # pontos por plano: aqui o sol bate de frente na pinca branca; sem isto ela estoura e o casco lava
 PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62), ('alto', 62, 64)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
-AFUNDA = .0048                                 # m que a ponta entra na areia umida
+AFUNDA = .0080                                 # m que a ponta entra na areia umida
 UMIDA = .245                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao
 # (hora em que chega na linha d'agua, ate onde deve subir na frente do bicho (x em metros, no caminho dele), semente)
 CAMINHO = ((-.215, .715), (.455, .640))        # de, ate (x, y) do centro do casco, em 10 s
@@ -40,11 +40,11 @@ def _olha(x, y, h, gira, desce, mm, abertura, foco, t=0.):
     z = (0. if C.ONDE == 'toca' and math.hypot(x, y) < 3 else _chao(x, y)) + h; g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); return dict(pos=(x, y, z), alvo=tuple(a + b for a, b in zip((x, y, z), d)), mm=mm, abertura=abertura, foco=tuple(a + foco * b for a, b in zip((x, y, z), d)), sensor=SENSOR)
 def camera(nome, t):
     if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .080 + .045 * u, .146 - .010 * u, -2.2 + 2.0 * u, 9.4 - .2 * u, 21, 11, .61 - .035 * u)
-    if nome == 'b': u = (t - 6) / 4.; return _olha(.176 + .020 * u, .425 + .006 * u, .062 - .003 * u, 11. + 2. * u, 14.0, 26, 11, .205)
+    if nome == 'b': u = (t - 6) / 4.; return _olha(.176 + .020 * u, .405 + .006 * u, .088 - .004 * u, 11. + 2. * u, 19.5, 26, 11, .245)
     if nome == 'rente': u = (t - 13) / 2.; x, y = C.COSTA.lugar(4.47, -9.0 + .05 * u); return _olha(float(x), float(y), .056 + .004 * u, -31. + 1.5 * u, 7.6, 28, 13, .24 + .03 * u)
     if nome == 'mare': l = 4.30 + .06 * (t - 16); x, y = C.COSTA.lugar(float(O.mare(np.array(4.4))) + .45, l); return _olha(float(x), float(y), .068, -40., 7.4, 70, 11, .63)
     if nome == 'emenda': u = (t - 60) / 2.; return _olha(.25 + .05 * u, 4.55, .09, -4., 6.5, 24, 11, 1.35)
-    if nome == 'alto': return _olha(-.1, -1.2, 1.8, -8., 13., 24, 11, 5.)
+    if nome == 'alto': u = (t - 62) / 2.; return _olha(-.1, -1.2, .12 + 1.7 * u, -8., 13., 24, 11, .5 + 4.5 * u)      # sobe do chao: o sorteio de graos precisa de um comeco perto
     raise KeyError(nome)
 
 
@@ -68,4 +68,4 @@ def marcas(npz):
 
 
 def andar():
-    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, arfa=29., pinca={k: dict(pos=(.019, -.066, .003)) for k in 'ED'}, andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])
+    (x0, y0), (x1, y1) = CAMINHO; c = math.hypot(x1 - x0, y1 - y0); return dict(nome='praia', chao='praia', dur=10.2, qps=120, semente=21, afunda=.0055, arfa=29., pinca={k: dict(pos=(.026, -.066, .003)) for k in 'ED'}, andar=[dict(de=(x0, y0), ate=(x1 + .03 * (x1 - x0), y1 + .03 * (y1 - y0)), t=-.3, vel=c / 10.)], gestos=[])
