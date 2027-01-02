@@ -25,11 +25,11 @@ def pata(esq, M, q, alvo, pende, inicio=None, n=14):
     return melhor(f, n, len(L), L[:, 0], L[:, 1])
 
 
-def pinca(esq, M, lado, alvo, rumo, abre, n=30, ponto=None, **op):
+def pinca(esq, M, lado, alvo, rumo, abre, n=30, ponto=None, cotovelo=None, **op):
     nomes = ['pinca_%s_%s' % (lado, s) for s in krav.SEG_PINCA[:-1]]; L = np.array([l for m in nomes for l in esq['pecas'][m]['limites']], float); mg = 6.
     def f(ini):
-        a, e = krav.ik_pinca(esq, lado, M, alvo, rumo, abre, ponto, np.zeros(len(L)) if ini is None else ini, {}, **op); g = krav.junta_graus(esq, nomes, a); W = krav.mundo(esq, a, M); pal = esq['pecas'][nomes[-1]]; u = W[nomes[-1]][:3, :3] @ np.subtract(pal['pega'], pal['pivo']); u /= np.linalg.norm(u); r = np.array(rumo, float); r /= np.linalg.norm(r); des = float(np.degrees(np.arccos(np.clip(u @ r, -1, 1)))); cot = krav.leva_ponto(W[nomes[1]], esq['pecas'][nomes[2]]['pivo'])
-        nota = max(0, e - 2e-4) * 3e4 + des * .12 + (np.maximum(0, g - L[:, 1] + mg) + np.maximum(0, L[:, 0] + mg - g)).sum() / mg * 1.5 + 2e-4 * (g ** 2).sum(); return a, dict(erro_mm=round(e * 1000, 2), desvio_graus=round(des, 1), cotovelo_mm=(cot * 1000).round(1).tolist()), nota
+        a, e = krav.ik_pinca(esq, lado, M, alvo, rumo, abre, ponto, np.zeros(len(L)) if ini is None else ini, {}, cotovelo, **op); g = krav.junta_graus(esq, nomes, a); W = krav.mundo(esq, a, M); pal = esq['pecas'][nomes[-1]]; u = W[nomes[-1]][:3, :3] @ np.subtract(pal['pega'], pal['pivo']); u /= np.linalg.norm(u); r = np.array(rumo, float); r /= np.linalg.norm(r); des = float(np.degrees(np.arccos(np.clip(u @ r, -1, 1)))); cot = krav.leva_ponto(W[nomes[1]], esq['pecas'][nomes[2]]['pivo'])
+        nota = max(0, e - 2e-4) * 3e4 + des * .12 + (0 if cotovelo is None else np.linalg.norm(cot - cotovelo) * 350) + (np.maximum(0, g - L[:, 1] + mg) + np.maximum(0, L[:, 0] + mg - g)).sum() / mg * 1.5 + 2e-4 * (g ** 2).sum(); return a, dict(erro_mm=round(e * 1000, 2), desvio_graus=round(des, 1), cotovelo_mm=(cot * 1000).round(1).tolist()), nota
     return melhor(f, n, len(L), L[:, 0], L[:, 1])
 
 
@@ -45,7 +45,7 @@ def calcula(esq, alvos):
             if 'pinca_%s_base' % l not in esq['pecas']: continue
             t = (p.get('pincas') or {}).get(l) or (p.get('pincas') or {}).get('*')
             if not t: continue
-            sg = 1. if l == 'E' else -1.; x = pinca(esq, M, l, np.array(t['pos']) * [sg, 1, 1], np.array(t['rumo']) * [sg, 1, 1], t['abre']); a.update(x[0]); r['pinca_' + l] = dict(x[1], graus={k.split('_')[-1]: [round(v, 1) for v in g] for k, g in x[0].items()})
+            sg = 1. if l == 'E' else -1.; x = pinca(esq, M, l, np.array(t['pos']) * [sg, 1, 1], np.array(t['rumo']) * [sg, 1, 1], t['abre'], cotovelo=None if 'cotovelo' not in t else np.array(t['cotovelo']) * [sg, 1, 1]); a.update(x[0]); r['pinca_' + l] = dict(x[1], graus={k.split('_')[-1]: [round(v, 1) for v in g] for k, g in x[0].items()})
         for n, g in (p.get('outros') or {}).items():
             if n in esq['pecas']: a[n] = g
         R[nome] = {k: [round(float(v), 2) for v in g] for k, g in a.items()}; rel[nome] = r

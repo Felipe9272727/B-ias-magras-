@@ -47,18 +47,19 @@ def fecha_miudo(n, p, maximo=7e-3):
 for n, p in P.items(): fecha_miudo(n, p)
 
 
-def remenda(n, l, aresta, empurra, raio, escuro):
+def remenda(n, l, aresta, empurra, raio, escuro, tiro=None):
     """fecha o laco l da peca n com superficie lisa e foto espelhada"""
     p = P[n]; L = p['V'][l]; X, F = rm.enche(L[::-1], aresta); X = rm.empurra(X, F, L, empurra, raio); k = len(l); nV = len(p['V']); m = np.r_[l[::-1], np.arange(nV, nV + len(X) - k)]; real = p['R'] == 0
-    uv = foto.veste(X, F, L, p['V'], p['F'][real], p['U'][real], p['M'][real], escuro); poe(p, np.r_[p['V'], X[k:]], m[F], uv, 2, 1); diz('   remendo em', n, 'laco', k, 'faces', len(F), 'area mm2', round(float(np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1).sum() / 2e-6), 1))
+    uv = foto.veste(X, F, L, p['V'], p['F'][real], p['U'][real], p['M'][real], escuro, tiro); poe(p, np.r_[p['V'], X[k:]], m[F], uv, 2, 1); diz('   remendo em', n, 'laco', k, 'faces', len(F), 'area mm2', round(float(np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1).sum() / 2e-6), 1))
 
 
 extra = {}
 for m in [q for q in quais if q.startswith('pinca')]:
     w = m + '_mero'; ls = [l for l in rc.voltas_da_borda(P[w]['F']) if sp.comprimento(P[w]['V'], l) > .01]; g = P[w]['g']; R = [l for l in ls if np.mean(['corpo' in dono.get(int(g[q]) if q < len(g) else -1, ()) for q in l]) > .5]; assert len(R) == 1, [len(l) for l in ls]; R = R[0]
     alvo = set(g[R].tolist()); gc = P['corpo']['g']; lc = [l for l in rc.voltas_da_borda(P['corpo']['F']) if len(alvo & set(gc[l[l < len(gc)]].tolist())) > .6 * len(l)]; diz('   buraco do braco no corpo', [len(l) for l in lc]); assert len(lc) >= 1, [(len(l), round(len(alvo & set(gc[l[l < len(gc)]].tolist())) / len(l), 2)) for l in rc.voltas_da_borda(P['corpo']['F'])[:16]]
-    remenda(w, R, 6e-4, 5e-4, 3e-3, .9)
-    for l in lc: remenda('corpo', l, 9e-4, -2.4e-3 if sp.comprimento(P['corpo']['V'], l) > .05 else -4e-4, 2.2e-3, .8)
+    x = -1 if m.endswith('D') else 1; tiro = [x * 49, 60, 1., 0, -1, 0, 9.]
+    remenda(w, R, 6e-4, 1.1e-3, 4e-3, .92, tiro)
+    for l in lc: remenda('corpo', l, 9e-4, -2.4e-3 if sp.comprimento(P['corpo']['V'], l) > .05 else -4e-4, 2.2e-3, .8, [x * 20, 21, -90, 0, 0, 1, 6.])
     p = P[w]; b = sp.Bicho(p['V'], p['F'], p['U'], p['M'], diz); R0 = p['R']; sp.ischio(b, m, R0); p0 = p
     for nome in ('mero', 'base'):
         f = b.nome == b.nomes.index('corpo' if nome == 'base' else nome); u, inv = np.unique(b.F[f], return_inverse=True); P['%s_%s' % (m, nome)] = dict(V=b.V[u], F=inv.reshape(-1, 3), U=b.U[f], M=b.M[f], R=(b.M[f] == 2).astype(int), g=-np.ones(len(u), int))
@@ -66,8 +67,8 @@ for m in [q for q in quais if q.startswith('pinca')]:
 if 'abdome' in quais:
     l = max([l for l in rc.voltas_da_borda(P['abdome']['F'])], key=len); g = P['abdome']['g']; alvo = set(g[l].tolist()); gc = P['corpo']['g']; lc = [x for x in rc.voltas_da_borda(P['corpo']['F']) if len(alvo & set(gc[x[x < len(gc)]].tolist())) > .6 * len(x)]
     extra['L_abdome'] = P['abdome']['V'][l].astype(np.float32)
-    remenda('abdome', l, 1.0e-3, 1.0e-3, 1.6e-3, .85)
-    for x in lc: remenda('corpo', x, 1.0e-3, -1.5e-3, 1.6e-3, .7)
+    remenda('abdome', l, 1.0e-3, 1.0e-3, 1.6e-3, .85, [0, 17, -90, 0, 0, 1, 8.])
+    for x in lc: remenda('corpo', x, 1.0e-3, -1.5e-3, 1.6e-3, .7, [20, 21, -90, 0, 0, 1, 6.])
 
 # confere e guarda
 d = {}; rel = {}

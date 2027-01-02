@@ -95,7 +95,7 @@ def resolve(esq, nomes, M_corpo, ponto, alvo, direcao=None, dir_alvo=None, inici
     P = esq['pecas']; ks = [(n, i) for n in nomes for i in range(len(P[n]['eixos']))]; m = len(ks); corte = {}
     for k, (n, _) in enumerate(ks): corte.setdefault(n, k)
     Lim = np.radians(np.array([P[n]['limites'][i] for n, i in ks], float))
-    pref = np.zeros(m) if preferida is None else np.radians(np.asarray(preferida, float))
+    pref = np.zeros(m) if preferida is None else np.radians(np.asarray(preferida, float)); wp = np.array([peso_pref * (40. if n.endswith('propodo') else 1.) for n, _ in ks]) ** .5   # o propodo so sai do meio quando precisa
     q = np.clip(pref if inicio is None else np.radians(np.asarray(inicio, float)), Lim[:, 0], Lim[:, 1])
     alvo = np.asarray(alvo, float); esc = .03   # metro -> radiano: 3 cm de alavanca
     if dir_alvo is not None: dir_alvo = np.asarray(dir_alvo, float) / np.linalg.norm(dir_alvo); direcao = np.asarray(direcao, float) / np.linalg.norm(direcao)
@@ -114,14 +114,14 @@ def resolve(esq, nomes, M_corpo, ponto, alvo, direcao=None, dir_alvo=None, inici
         r = [(alvo - leva_ponto(M, ponto)) / esc]
         if dir_alvo is not None: r.append(peso_dir * (dir_alvo - M[:3, :3] @ direcao))
         for n, X, w in meio: r.append(w * (np.asarray(X, float) - pv[corte[n]]) / esc)
-        r.append(peso_pref ** .5 * (pref - q)); return np.concatenate(r)
+        r.append(wp * (pref - q)); return np.concatenate(r)
     r = erro(M, q, pv); custo = r @ r
     for _ in range(voltas):
         t = leva_ponto(M, ponto); J = [np.cross(ax, t - pv).T / esc]
         if dir_alvo is not None: J.append(peso_dir * np.cross(ax, M[:3, :3] @ direcao).T)
         for n, X, w in meio:
             k = corte[n]; K = np.zeros((3, m)); K[:, :k] = np.cross(ax[:k], pv[k] - pv[:k]).T; J.append(w * K / esc)
-        J.append(peso_pref ** .5 * np.eye(m)); J = np.concatenate(J)
+        J.append(np.diag(wp)); J = np.concatenate(J)
         g = J.T @ r; solto = ~(((q <= Lim[:, 0] + 1e-9) & (g < 0)) | ((q >= Lim[:, 1] - 1e-9) & (g > 0)))
         if not solto.any(): break
         H = J[:, solto].T @ J[:, solto]; andou = False
@@ -133,6 +133,11 @@ def resolve(esq, nomes, M_corpo, ponto, alvo, direcao=None, dir_alvo=None, inici
         if not andou: break
         passo = np.abs(q2 - q).max(); q, M, ax, pv, r, custo = q2, M2, ax2, pv2, r2, c2; lam = max(lam / 4, 1e-7)
         if passo < 1e-6: break
+    for _ in range(15):   # acerto final: leva a ponta exatamente ao alvo, mexendo o minimo nas juntas
+        t = leva_ponto(M, ponto); e = alvo - t
+        if np.linalg.norm(e) < tol: break
+        J = np.cross(ax, t - pv).T; solto = ((q > Lim[:, 0] + 1e-6) | (J.T @ e > 0)) & ((q < Lim[:, 1] - 1e-6) | (J.T @ e < 0)); J = J * (solto / (1 + 30 * wp ** 2)); d = J.T @ np.linalg.solve(J @ J.T + 1e-9 * np.eye(3), e)
+        q = np.clip(q + np.clip(d, -.12, .12), Lim[:, 0], Lim[:, 1]); M, ax, pv = frente(q)
     return np.degrees(q), float(np.linalg.norm(alvo - leva_ponto(M, ponto)))
 
 
@@ -178,10 +183,11 @@ def ik_pata(esq, pata, M_corpo, alvo, dedo_dir=None, inicio=None, preferida='des
     return parte(esq, nomes, g), e
 
 
-def ik_pinca(esq, lado, M_corpo, alvo, palma_dir=None, abre=None, ponto=None, inicio=None, preferida='descanso', **op):
+def ik_pinca(esq, lado, M_corpo, alvo, palma_dir=None, abre=None, ponto=None, inicio=None, preferida='descanso', cotovelo=None, **op):
     """poe a boca da pinca (meio entre as duas pontas, ou 'ponto' na pose zero) no alvo. palma_dir = para onde a pinca aponta.
-    abre = graus do dedo. devolve ({peca: [graus]}, erro em metros)"""
+    abre = graus do dedo; cotovelo = por onde passa a junta mero-carpo (mundo). devolve ({peca: [graus]}, erro em metros)"""
     nomes = ['pinca_%s_%s' % (lado, s) for s in SEG_PINCA[:-1]]; pal = esq['pecas'][nomes[-1]]
+    if cotovelo is not None: op['meio'] = [(nomes[2], cotovelo, .5)]
     pref = esq['poses'].get(preferida, {}) if isinstance(preferida, str) else (preferida or {})
     pr = junta_graus(esq, nomes, pref); ini = pr if inicio is None else junta_graus(esq, nomes, inicio) if isinstance(inicio, dict) else inicio
     pt = pal['pega'] if ponto is None else ponto

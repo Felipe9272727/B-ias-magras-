@@ -50,34 +50,48 @@ def empurra(X, F, P, quanto, raio=2.5e-3, sentido=None):
 
 
 class Foto:
-    """folha nova de textura para os remendos"""
-    def __init__(s, imagens, lado=1024, dens=7000.):
-        s.im = imagens; s.lado = lado; s.dens = dens; s.T = np.full((lado, lado, 3), .05, np.float32); s.x = s.y = s.alt = 2
+    """folha nova de textura para os remendos: a cor vem da beira e se espalha lisa para dentro; o grao fino vem de um quadrado de casca de verdade (o doador)"""
+    def __init__(s, imagens, lado=2048, dens=14000.):
+        s.im = imagens; s.lado = lado; s.dens = dens; s.T = np.full((lado, lado, 3), .05, np.float32); s.x = s.y = 2; s.alt = 0
 
-    def cor(s, V, F, U, M, bvh, Q):
-        C = np.zeros((len(Q), 3), np.float32)
+    def cor(s, V, F, U, M, bvh, Q, D=None):
+        C = np.zeros((len(Q), 3), np.float32); ok = np.zeros(len(Q), bool)
         for i, q in enumerate(Q):
-            p, _, f, _ = bvh.find_nearest(q)
+            p, _, f, _ = bvh.find_nearest(q) if D is None else bvh.ray_cast(q, D)
+            if f is None: continue
             a, b, c = V[F[f]]; v0, v1, v2 = b - a, c - a, np.array(p) - a; d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1; z = max(d00 * d11 - d01 * d01, 1e-20); w1 = min(max((d11 * d20 - d01 * d21) / z, 0), 1); w2 = min(max((d00 * d21 - d01 * d20) / z, 0), 1 - w1)
-            u = U[f][0] * (1 - w1 - w2) + U[f][1] * w1 + U[f][2] * w2; I = s.im[M[f]]; h, w = I.shape[:2]; C[i] = I[int(np.clip(u[1] * h, 0, h - 1)), int(np.clip(u[0] * w, 0, w - 1))]
-        return C
+            u = U[f][0] * (1 - w1 - w2) + U[f][1] * w1 + U[f][2] * w2; I = s.im[M[f]]; h, w = I.shape[:2]; C[i] = I[int(np.clip(u[1] * h, 0, h - 1)), int(np.clip(u[0] * w, 0, w - 1))]; ok[i] = True
+        return C, ok
 
-    def veste(s, X, F, P, V, Fr, Ur, Mr, escuro=1., longe=.016):
-        """foto das faces F (pontos X) copiando a casca de verdade (V, Fr, Ur, Mr): anda na casca, a partir da beira P, a mesma distancia que o ponto esta para dentro. devolve uv por canto"""
+    def grao(s, V, Fr, Ur, Mr, tiro):
+        """quadrado de casca fotografado de frente, sem a cor de fundo: so o grao (1 = igual a media em volta). tiro = [x, y, z (mm), direcao, lado (mm)]"""
+        from scipy.ndimage import gaussian_filter
+        o = np.array(tiro[:3], float) / 1000; d = np.array(tiro[3:6], float); d /= np.linalg.norm(d); u = np.cross(d, [0, 0, 1.]) if abs(d[2]) < .9 else np.cross(d, [0, 1., 0]); u /= np.linalg.norm(u); v = np.cross(d, u); n = int(tiro[6] / 1000 * s.dens); g = (np.arange(n) - n / 2) / s.dens; Q = o + g[:, None, None] * v + g[None, :, None] * u
+        C, ok = s.cor(V, Fr, Ur, Mr, BVHTree.FromPolygons(V.tolist(), Fr.tolist()), Q.reshape(-1, 3), d); C[~ok] = np.median(C[ok], 0) if ok.any() else .5; C = C.reshape(n, n, 3); q = 1.1e-3 * s.dens; fundo = np.stack([gaussian_filter(C[..., k], q, mode='reflect') for k in range(3)], -1); R = np.clip((C + .02) / (fundo + .02), .55, 1.7)
+        print('   grao do doador', tiro, 'acertou', round(float(ok.mean()), 2), 'desvio', R.std((0, 1)).round(3).tolist()); return R / R.mean((0, 1))
+
+    def veste(s, X, F, P, V, Fr, Ur, Mr, escuro=1., tiro=None):
+        """foto das faces F (pontos X; os primeiros sao o laco P). devolve uv por canto"""
         from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
-        from scipy.sparse.csgraph import dijkstra
-        from malha import grafo
+        from scipy.sparse.linalg import spsolve
+        from scipy.ndimage import gaussian_filter1d
+        from malha import cor_por_ponto
         c = X.mean(0); w = np.linalg.svd(X - c, full_matrices=False)[2]; S = (X - c) @ w[:2].T; mi = S.min(0); tam = np.ceil((S.max(0) - mi) * s.dens).astype(int) + 7
         if s.x + tam[0] > s.lado - 2: s.x = 2; s.y += s.alt; s.alt = 0
-        assert s.y + tam[1] <= s.lado - 2, 'folha de remendo cheia'
-        g = np.stack(np.meshgrid(np.arange(tam[0]), np.arange(tam[1])), -1).reshape(-1, 2); p = (g - 3) / s.dens + mi; Q = LinearNDInterpolator(S, X)(p); ruim = np.isnan(Q[:, 0]); Q[ruim] = NearestNDInterpolator(S, X)(p[ruim])
-        arco = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; L = arco[-1] + np.linalg.norm(P[0] - P[-1]); di, i = cKDTree(P).query(Q)
-        na = cKDTree(V).query(P)[1]; D, _, fo = dijkstra(grafo(V, Fr), directed=False, indices=na, min_only=True, return_predecessors=True, limit=longe); ok = np.isfinite(D) & (fo >= 0); qual = {}
-        for k, v in enumerate(na.tolist()): qual.setdefault(v, k)
-        a = arco[[qual[int(f)] for f in fo[ok]]]; d = D[ok]; W = V[ok]; volta = np.r_[a, a[a < 4e-3] + L, a[a > L - 4e-3] - L]; dd = np.r_[d, d[a < 4e-3], d[a > L - 4e-3]]; WW = np.r_[W, W[a < 4e-3], W[a > L - 4e-3]]
-        T = np.stack([volta, dd], 1) + np.random.default_rng(3).normal(0, 1e-7, (len(dd), 2)); q = np.stack([arco[i], np.minimum(di, longe * .97)], 1); E = LinearNDInterpolator(T, WW)(q); r = np.isnan(E[:, 0]); E[r] = NearestNDInterpolator(T, WW)(q[r])
-        C = s.cor(V, Fr, Ur, Mr, BVHTree.FromPolygons(V.tolist(), Fr.tolist()), E) * (1 - (1 - escuro) * (1 - np.exp(-di / 3e-3)))[:, None]
-        s.T[s.y:s.y + tam[1], s.x:s.x + tam[0]] = C.reshape(tam[1], tam[0], 3); uv = ((S - mi) * s.dens + 3 + .5 + [s.x, s.y]) / s.lado; s.x += int(tam[0]) + 2; s.alt = max(s.alt, int(tam[1]) + 2); return uv[F]
+        assert s.x + tam[0] <= s.lado - 2 and s.y + tam[1] <= s.lado - 2, 'folha de remendo cheia'
+        # cor da beira: media da casca entre 0,25 e 1,6 mm para fora, alisada ao longo do laco
+        Cv = cor_por_ponto(len(V), Fr, Ur, Mr, s.im); uso = np.zeros(len(V), bool); uso[Fr] = True; iv = np.flatnonzero(uso); tv = cKDTree(V[iv]); db = cKDTree(P).query(V[iv])[0]; m = len(P); Cb = np.zeros((m, 3))
+        for i, viz in enumerate(tv.query_ball_point(P, 1.6e-3)):
+            viz = np.array(viz, int); k = viz[db[viz] > 2.5e-4]; k = k if len(k) else viz; Cb[i] = Cv[iv[k]].mean(0) if len(k) else np.nan
+        bom = ~np.isnan(Cb[:, 0]); Cb[~bom] = np.median(Cb[bom], 0); Cb = gaussian_filter1d(Cb, 9, axis=0, mode='wrap')
+        # espalha lisa para dentro (calor em equilibrio)
+        n = len(X); e = np.unique(np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), axis=0); q = 1 / np.maximum(np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1), 1e-5); A = coo_matrix((np.r_[q, q], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); L = (diags(np.asarray(A.sum(1)).ravel() + 1e-9) - A).tocsr(); C = np.zeros((n, 3)); C[:m] = Cb; lu = L[m:, m:].tocsc(); C[m:] = spsolve(lu, -L[m:, :m] @ Cb)
+        g = np.stack(np.meshgrid(np.arange(tam[0]), np.arange(tam[1])), -1).reshape(-1, 2); p = (g - 3) / s.dens + mi; W = np.c_[C, cKDTree(P).query(X)[0]]; Z = LinearNDInterpolator(S, W)(p); ruim = np.isnan(Z[:, 0]); Z[ruim] = NearestNDInterpolator(S, W)(p[ruim]); K = Z[:, :3]
+        if tiro is not None:
+            R = s.grao(V, Fr, Ur, Mr, tiro); t = len(R); idx = g % (2 * t); idx = np.where(idx < t, idx, 2 * t - 1 - idx); K = K * R[idx[:, 1], idx[:, 0]]
+        rg = np.random.default_rng(len(X)); from scipy.ndimage import gaussian_filter
+        mancha = sum(gaussian_filter(rg.normal(size=(tam[1], tam[0])), z * s.dens) * z * s.dens * 3.5 * f for z, f in ((3e-3, .07), (1.1e-3, .05), (4e-4, .03))); K = K * (1 + mancha.ravel()[:, None]) * (1 - (1 - escuro) * (1 - np.exp(-Z[:, 3] / 3e-3)))[:, None]
+        s.T[s.y:s.y + tam[1], s.x:s.x + tam[0]] = np.clip(K, 0, 1).reshape(tam[1], tam[0], 3); uv = ((S - mi) * s.dens + 3 + .5 + [s.x, s.y]) / s.lado; s.x += int(tam[0]) + 2; s.alt = max(s.alt, int(tam[1]) + 2); return uv[F]
 
     def imagem(s, nome='krav_cor_2'):
         im = bpy.data.images.new(nome, s.lado, s.lado, alpha=False); px = np.ones((s.lado, s.lado, 4), np.float32); px[..., :3] = s.T; im.pixels.foreach_set(px.ravel()); im.update(); im.pack(); return im

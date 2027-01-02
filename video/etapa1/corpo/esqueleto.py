@@ -62,15 +62,18 @@ def monta(P, J):
     for m in sorted({n.rsplit('_', 1)[0] for n in P if n.startswith('pata')}):
         n = {s: '%s_%s' % (m, s) for s in SEGM}; d = juntas(m, SEGM); pt = np.array(V0[m]); p = lambda s: d[s]['p']; pts = np.array([p('mero'), p('carpo'), p('propodo'), p('dactilo'), pt]); cen = pts.mean(0); nf = jt.uni(sum(np.cross(a - cen, b - cen) for a, b in zip(pts, pts[1:])))
         dm = jt.uni(p('carpo') - p('mero')); nf = nf if np.cross(nf, dm) @ CIMA > 0 else -nf; fora = {}
-        for s in ('carpo', 'dactilo'):   # a dobradica de verdade fica no par de condilos; longe demais da normal da pata = condilo mal achado, vale a normal
-            a = d[s]['a'] * np.sign(d[s]['a'] @ nf); fora[s] = angulo(a, nf); d[s]['a'] = a if fora[s] < 25 or d[s]['mao'] else jt.uni(a * .3 + nf * .7)
-            if fora[s] >= 25: avisos.append('%s %s: condilos a %.0f graus da normal da pata' % (m, s, fora[s]))
-        a = d['propodo']['a']; eixo_p = jt.uni(p('dactilo') - p('propodo')); ideal = jt.uni(np.cross(nf, eixo_p)); a = a * np.sign(a @ ideal); fora['propodo'] = angulo(a, ideal); a = jt.uni(a - (a @ eixo_p) * eixo_p * .8); d['propodo']['a'] = sinal(a if angulo(a, ideal) < 45 else jt.uni(a * .3 + ideal * .7), p('propodo'), pt, np.array([0, -1., 0]))
+        def no_osso(a, s, antes):   # o eixo visto de dentro da pata (ao longo do osso, na normal, atravessado), com a direita espelhada: da para comparar mesmo com as patas em poses diferentes
+            e = np.array([1. if m[5] == 'E' else -1., 1, 1]); q = pts * e; cq = q.mean(0); nn = jt.uni(sum(np.cross(x - cq, y - cq) for x, y in zip(q, q[1:]))); o = jt.uni((p(s) - p(antes)) * e); nn = jt.uni(nn - (nn @ o) * o); v = np.array([a * e @ o, a * e @ nn, a * e @ np.cross(nn, o)]); return v * np.sign(v[np.argmax(np.abs(v))])
+        local = {}
+        for s, antes in (('carpo', 'mero'), ('dactilo', 'propodo')):   # a dobradica de verdade fica no par de condilos; sem condilo claro, ou longe demais da normal da pata, vale a normal
+            a = d[s]['a'] * np.sign(d[s]['a'] @ nf); fora[s] = angulo(a, nf); local[s] = no_osso(a, s, antes); k = 1. if d[s]['mao'] else float(np.clip((36 - fora[s]) / 8, 0, 1) * np.clip((d[s]['forca'] - 2e-4) / 2e-4, 0, 1)); d[s]['a'] = jt.uni(a * k + nf * (1 - k)); fora[s + '_usado'] = angulo(d[s]['a'], nf)
+            if k < 1: avisos.append('%s %s: condilos a %.0f graus da normal (relevo %.2f mm), uso %.0f%% deles' % (m, s, fora[s], d[s]['forca'] * 1000, k * 100))
+        a = d['propodo']['a']; eixo_p = jt.uni(p('dactilo') - p('propodo')); ideal = jt.uni(np.cross(nf, eixo_p)); fora['propodo'] = angulo(a * np.sign(a @ ideal), ideal); local['propodo'] = no_osso(a, 'propodo', 'carpo'); d['propodo']['a'] = sinal(ideal, p('propodo'), pt, np.array([0, -1., 0]))
         el = 90 - angulo(dm, CIMA); dobra = {'carpo': -giro_de(d['carpo']['a'], dm, p('propodo') - p('carpo')), 'dactilo': -giro_de(d['dactilo']['a'], p('dactilo') - p('propodo'), pt - p('dactilo'))}; f = FAIXA
         poe(n['coxa'], 'corpo', p('coxa'), [CIMA], [f['coxa']]); poe(n['mero'], n['coxa'], p('mero'), [np.cross(dm, CIMA), dm], [[x - el for x in f['elevacao']], f['torcao']])
         poe(n['carpo'], n['mero'], p('carpo'), [d['carpo']['a']], [[dobra['carpo'] - f['joelho'][1], dobra['carpo'] - f['joelho'][0]]]); poe(n['propodo'], n['carpo'], p('propodo'), [d['propodo']['a']], [f['propodo']])
         poe(n['dactilo'], n['propodo'], p('dactilo'), [d['dactilo']['a']], [[dobra['dactilo'] - f['unha'][1], dobra['dactilo'] - f['unha'][0]]], ponta=pt.round(6).tolist())
-        T[m] = {s: dict(pivo=(d[s]['p'] * 1000).round(2).tolist(), eixo=np.array(S[n[s]]['eixos'][0]).round(4).tolist(), beira=d[s]['harm'].round(4).tolist(), volta=round(d[s]['L'] * 1000, 1), raio=[round(x * 1000, 1) for x in d[s]['raio']], forca=round(d[s]['forca'] * 1000, 2), da_normal=round(fora.get(s, 0), 1)) for s in SEGM}
+        T[m] = {s: dict(pivo=(d[s]['p'] * 1000).round(2).tolist(), eixo=np.array(S[n[s]]['eixos'][0]).round(4).tolist(), beira=d[s]['harm'].round(4).tolist(), volta=round(d[s]['L'] * 1000, 1), raio=[round(x * 1000, 1) for x in d[s]['raio']], forca=round(d[s]['forca'] * 1000, 2), da_normal=round(fora.get(s, 0), 1), no_osso=local[s].round(2).tolist() if s in local else None) for s in SEGM}
         T[m]['geral'] = dict(comprimentos=[round(float(np.linalg.norm(x - y)) * 1000, 2) for x, y in zip([p('coxa'), *pts[:4]], pts)], elevacao=round(el, 1), tomba=round(90 - angulo(nf, CIMA), 1), joelho=round(dobra['carpo'], 1), unha=round(dobra['dactilo'], 1), pulso=round(angulo(p('propodo') - p('carpo'), eixo_p), 1))
     for m in sorted({n.rsplit('_', 1)[0] for n in P if n.startswith('pinca')}):
         lado = -1. if m[-1] == 'D' else 1.; n = {s: '%s_%s' % (m, s) for s in SEGP}; fora = np.array([lado, 0, 0]); frente = np.array([0, -1., 0]); tip, fixo = np.array(V0[m]), np.array(V0[m + '_fixo'])
@@ -83,7 +86,7 @@ def monta(P, J):
         d['mero']['a'] = sinal(d['mero']['a'], p('mero'), p('carpo'), fora); d['carpo']['a'] = sinal(d['carpo']['a'], p('carpo'), pega, p('carpo') - p('mero')); d['palma']['a'] = sinal(d['palma']['a'], p('palma'), pega, frente); d['dedo']['a'] = sinal(d['dedo']['a'], p('dedo'), tip, tip - fixo)
         raiz = np.array(J[m]['raiz']) / 1000; d['base'] = dict(p=raiz, L=0, forca=0, raio=(0, 0)); a1 = sinal(CIMA, raiz, p('mero'), frente); a2 = sinal(frente, raiz, p('mero'), CIMA)
         poe(n['base'], 'corpo', raiz, [a1, a2], [[-15, 75], [-20, 45]]); poe(n['mero'], n['base'], p('mero'), [d['mero']['a'], p('carpo') - p('mero')], [[-10, 80], [-40, 40]]); poe(n['carpo'], n['mero'], p('carpo'), [d['carpo']['a']], [[-60, 60]])
-        poe(n['palma'], n['carpo'], p('palma'), [d['palma']['a']], [[-40, 40]], pega=pega.round(6).tolist(), ponta_fixa=fixo.round(6).tolist()); poe(n['dedo'], n['palma'], p('dedo'), [d['dedo']['a']], [[-26, 25]], ponta=tip.round(6).tolist())
+        poe(n['palma'], n['carpo'], p('palma'), [d['palma']['a']], [[-40, 40]], pega=pega.round(6).tolist(), ponta_fixa=fixo.round(6).tolist()); poe(n['dedo'], n['palma'], p('dedo'), [d['dedo']['a']], [[1 - angulo(tip - p('dedo'), fixo - p('dedo')), 28]], ponta=tip.round(6).tolist())
         T[m] = {s: dict(pivo=(d[s]['p'] * 1000).round(2).tolist(), eixo=np.round(d[s].get('a', a1), 4).tolist(), beira=np.round(d[s].get('harm', a1), 4).tolist(), volta=round(d[s]['L'] * 1000, 1), raio=[round(x * 1000, 1) for x in d[s]['raio']], forca=round(d[s]['forca'] * 1000, 2)) for s in SEGP}
         T[m]['geral'] = dict(comprimentos=[round(float(np.linalg.norm(x - y)) * 1000, 2) for x, y in zip([d[s]['p'] for s in SEGP], [p('mero'), p('carpo'), p('palma'), p('dedo'), tip])], boca_mm=round(float(np.linalg.norm(tip - fixo)) * 1000, 2), abertura_graus=round(angulo(tip - p('dedo'), fixo - p('dedo')), 1))
     if 'abdome' in P:   # dobradica de lado a lado, na linha de cima da parte que levanta
@@ -100,7 +103,8 @@ def compara(T):
         if b % 'D' not in T or b % 'E' not in T: continue
         D, E = T[b % 'D'], T[b % 'E']
         for s in [k for k in D if k != 'geral']:
-            g = angulo(esp(D[s]['eixo']), E[s]['eixo']); g = min(g, 180 - g); h = angulo(esp(D[s]['beira']), E[s]['beira']); h = min(h, 180 - h); r.append('%-9s %-8s eixo E x D %5.1f graus (cru da beira %5.1f) | pivo E x D %5.1f mm | volta D %5.1f E %5.1f | raio D %s E %s | forca %.2f %.2f | da normal D %s E %s' % (b % '*', s, g, h, np.linalg.norm(esp(D[s]['pivo']) - E[s]['pivo']), D[s]['volta'], E[s]['volta'], D[s]['raio'], E[s]['raio'], D[s]['forca'], E[s]['forca'], D[s].get('da_normal'), E[s].get('da_normal')))
+            g = angulo(esp(D[s]['eixo']), E[s]['eixo']); g = min(g, 180 - g); h = angulo(esp(D[s]['beira']), E[s]['beira']); h = min(h, 180 - h); lo = D[s].get('no_osso'), E[s].get('no_osso'); w = angulo(*map(np.array, lo)) if lo[0] else -1
+            r.append('%-9s %-8s eixo E x D %5.1f | cru da beira %5.1f, visto do osso %5.1f %s %s | pivo E x D %5.1f mm | volta D %5.1f E %5.1f | raio D %s E %s | relevo %.2f %.2f | da normal D %s E %s' % (b % '*', s, g, h, min(w, 180 - w), lo[0], lo[1], np.linalg.norm(esp(D[s]['pivo']) - E[s]['pivo']), D[s]['volta'], E[s]['volta'], D[s]['raio'], E[s]['raio'], D[s]['forca'], E[s]['forca'], D[s].get('da_normal'), E[s].get('da_normal')))
         r.append('%-9s D %s\n          E %s' % (b % '*', json.dumps(D['geral']), json.dumps(E['geral'])))
     return r
 

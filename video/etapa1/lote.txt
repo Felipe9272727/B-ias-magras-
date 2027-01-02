@@ -1,3 +1,2 @@
 # nome script argumentos
-eixos corpo/mede_eixos.sh corpo_pecas_v1.npz
-monta corpo/monta.sh corpo_pecas_v1.npz corpo_krav_t1.blend tudo provas.py poses:descanso,alerta
+monta corpo/monta.sh corpo_pecas_v1.npz corpo_krav_t2.blend tudo sobe corpo_pecas_v1_cru.npz
