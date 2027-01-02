@@ -73,7 +73,7 @@ for n, x in enumerate(CORTES):
     p = {'id': f"{x['cap']}_{len(caps.get(x['cap'], [])) + 1:02d}", 'chave': ch, 'dur': (b - a) / FPS, 'estado': 'pronto', 'passagem': ENTRA.pop(ch, 'corte'), 'canto': {**x['canto'], 'sombra': .42} if x['canto'] and ch == '3D_a_praia' else x['canto']}
     if ch == 'TELA mapa': p['fonte'] = {'tipo': 'tela', 'tela': 'mapa', 'seculo': 0, 'dono': '.' * 35, 'grade': max(.3, x['conta'] - .15), 'contagem': False, 'regioes': {'valor': 35, 'rotulo': 'REGIÕES', 'ini': x['conta']}, 'inclina_de': .64, 'inclina_ate': .50, 'reta': True, 'casas': {'ini': round(x['conta'] + 2.1, 2), 'onde': CASAS}, 'nuvem': 1.5, 'nuvem_ate': .45}; p['camera'] = {'de': [.5, .5, 1.08], 'ate': [.5, .5, .86]}
     else:
-        if ch == 'TELA titulo': arq, ini = 'x1_mundo_cima', 2.2                                                                         # o título entra sobre o voo, escurecido
+        if ch == 'TELA titulo': arq, ini = ('x1_mundo_cima_b', 0) if os.path.exists(f'{CLI}/x1_mundo_cima_b.mp4') else ('x1_mundo_cima', 2.2)                                                                         # o título entra sobre o voo, escurecido
         elif usos[ch] > 1:
             if os.path.exists(f'{CLI}/{ch}_b.mp4'): arq = ch + '_b'
             else: cam = {'de': rec, 'ate': rec} if rec else None; ini = 3.5 if ch == 'k0_de_cima' else 0                                       # segunda vez: outro enquadramento (rec do roteiro), parado
