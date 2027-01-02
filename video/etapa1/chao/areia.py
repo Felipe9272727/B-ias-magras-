@@ -113,15 +113,29 @@ def _faces(n, m): i = np.arange(n * m).reshape(n, m); return np.stack([i[:-1, :-
 PERTO = .80                      # meio lado do quadrado de malha fina; dali em diante vale o leque
 
 
+PASSO_ONDA = .010                # a marca de vento tem 4 a 8 cm de crista a crista: com casa maior que 1 cm ela vira dobra mole e perde a encosta na sombra
+
+
+def _linhas(a, b, passo, ate=60., cresce=1.03):
+    """passo igual entre a e b; para fora dali, cada casa 3% maior que a anterior, até `ate` metros"""
+    fora = [b]; d = passo
+    while fora[-1] - b < ate: d *= cresce; fora.append(fora[-1] + d)
+    m = np.linspace(a, b, int((b - a) / passo) + 1); q = np.array(fora[1:]); return np.concatenate([(a + b) - q[::-1], m, q])
+
+
 def relevo_malha(olho, fino, fino_ate):
-    """(pontos, faces): grade fina em volta de onde a câmera olha e, além dela, um leque que parte da câmera, com casa do tamanho de poucos pixels até 60 m"""
+    """(pontos, faces): grade fina em volta de onde a câmera olha de perto e, além dela, até 60 m: um leque que parte da câmera, se ela quase não anda; uma grade de 1 cm em tudo o que aparece até 6,5 m da cova, se ela viaja"""
     c = olho.alvo; lx, ly = (passos(PERTO, fino, f, 1.035) for f in fino_ate); xs, ys = c[0] + np.concatenate([-lx[:0:-1], lx]), c[1] + np.concatenate([-ly[:0:-1], ly]); X, Y = np.meshgrid(xs, ys); Z = chao.altura(X, Y, 0., parada=True) + graos.pele(X, Y); V = np.stack([X, Y, Z], -1).reshape(-1, 3); F = _faces(len(ys), len(xs))
-    A = []
-    for pos, R, tx, ty, *_ in olho.poses:
-        for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): d = R @ np.array([a * tx, b * ty, -1.]); A.append(math.atan2(d[1], d[0]) - math.pi / 2)
-    A = (np.array(A) + math.pi) % (2 * math.pi) - math.pi; a0, a1 = A.min() - .06, A.max() + .06; dentro = np.linspace(a0, a1, int((a1 - a0) / math.radians(.085))); az = math.pi / 2 + np.concatenate([dentro, np.linspace(a1, a0 + 2 * math.pi, 90)[1:]]); r = [.35]
-    while r[-1] < 60.: r.append(r[-1] * 1.0068)
-    Q, Az = np.meshgrid(np.array(r), az, indexing='ij'); X, Y = olho.pos[0] + Q * np.cos(Az), olho.pos[1] + Q * np.sin(Az); sob = (np.abs(X - c[0]) < PERTO - .03) & (np.abs(Y - c[1]) < PERTO - .03); Z = chao.altura(X, Y, 0., parada=True) - .0010 * sob; G = _faces(*X.shape); G = G[~sob.ravel()[G].all(1)]
+    if olho.viaja:
+        x, y = (v.ravel() for v in np.meshgrid(np.arange(-6.5, 6.51, .1), np.arange(-6.5, 6.51, .1))); v = olho.ve(x, y, chao.altura(x, y, 0., parada=True), .05)[0] & (np.hypot(x, y) < 6.5); x, y = np.append(x[v], c[:1]), np.append(y[v], c[1:2]); X, Y = np.meshgrid(_linhas(x.min() - .1, x.max() + .1, PASSO_ONDA), _linhas(y.min() - .1, y.max() + .1, PASSO_ONDA))
+    else:
+        A = []
+        for pos, R, tx, ty, *_ in olho.poses:
+            for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): d = R @ np.array([a * tx, b * ty, -1.]); A.append(math.atan2(d[1], d[0]) - math.pi / 2)
+        A = (np.array(A) + math.pi) % (2 * math.pi) - math.pi; a0, a1 = A.min() - .06, A.max() + .06; dentro = np.linspace(a0, a1, int((a1 - a0) / math.radians(.085))); az = math.pi / 2 + np.concatenate([dentro, np.linspace(a1, a0 + 2 * math.pi, 90)[1:]]); r = [.35]; d = 0.
+        while r[-1] < 60.: d = min(r[-1] * .0068, PASSO_ONDA if r[-1] < 7. else d * 1.03); r.append(r[-1] + d)
+        Q, Az = np.meshgrid(np.array(r), az, indexing='ij'); X, Y = olho.pos[0] + Q * np.cos(Az), olho.pos[1] + Q * np.sin(Az)
+    sob = (np.abs(X - c[0]) < PERTO - .03) & (np.abs(Y - c[1]) < PERTO - .03); Z = chao.altura(X, Y, 0., parada=True) - .0010 * sob; G = _faces(*X.shape); G = G[~sob.ravel()[G].all(1)]
     F = np.concatenate([F, G + len(V)]); V = np.concatenate([V, np.stack([X, Y, Z], -1).reshape(-1, 3)]); usa = np.zeros(len(V), bool); usa[F] = True; n = np.cumsum(usa) - 1; return V[usa], n[F]
 
 
@@ -160,7 +174,15 @@ class Olho:
             if quadros: cena.frame_set(q)
             c = cena.camera; m = np.array(c.matrix_world); tx = c.data.sensor_width / 2 / c.data.lens; self.poses.append((m[:3, 3], m[:3, :3], tx, tx * r.resolution_y / r.resolution_x, 2 * tx / r.resolution_x, c.data.dof.focus_distance or .3))
         if quadros: cena.frame_set(antes)
-        self.pos = np.mean([p[0] for p in self.poses], 0); self.alvo = np.mean([p[0] - p[1][:, 2] * p[5] for p in self.poses], 0)
+        L = np.array([p[0] for p in self.poses]); self.viaja = bool(np.linalg.norm(L - L[0], axis=1).max() > .5); juntas = [min(self.poses, key=lambda p: p[5])] if self.viaja else self.poses          # câmera que viaja: o grão mora onde ela olhou mais de perto
+        self.pos = np.mean([p[0] for p in juntas], 0); self.alvo = np.mean([p[0] - p[1][:, 2] * p[5] for p in juntas], 0)
+
+    def chance(self, x, y, z, meio, faixa, larga=.20):
+        """para câmera que viaja: a chance de haver grão de verdade, pelo tamanho dele na tela no melhor momento. Em volta de cada quadro a chance cai até 0 em até `larga` metros, com contorno torto: o que a câmera vê depois, de longe, não mostra a linha do quadro antigo"""
+        P = np.stack([x, y, z], -1); torto = larga * np.clip(.5 + .35 * chao.ruido(x, y, .11, 2101) + .25 * chao.ruido(x, y, .035, 2102), .1, 1.); tem = np.zeros(P.shape[:-1])
+        for pos, R, tx, ty, px, _ in self.poses:
+            q = (P - pos) @ R; d = np.maximum(-q[..., 2], .004); fora = np.maximum(np.maximum(np.abs(q[..., 0]) - tx * d, np.abs(q[..., 1]) - ty * d), 0); tem = np.maximum(tem, (q[..., 2] < -.004) * graos.suave(fora, torto, 0.) * graos.suave(meio / (d * px), *faixa))
+        return tem
 
     def ve(self, x, y, z, folga=.015):
         """(aparece em algum momento, quantos metros tem um pixel ali no momento mais perto)"""
@@ -177,12 +199,13 @@ GRAO_PX = (.8, 2.3)              # o grão de verdade entra aos poucos entre est
 def graos_da_foto(olho, t=0., px=GRAO_PX, ladrilho=.04, longe=1.6, camadas=('grosso', 'fino', 'graudo'), fora_de=None):
     """sorteia só onde a câmera vê e só enquanto o grão tem tamanho na tela; some aos poucos entre px[0] e px[1] pixels"""
     k = np.arange(math.floor((olho.pos[0] - longe) / ladrilho), math.ceil((olho.pos[0] + longe) / ladrilho)); l = np.arange(math.floor((olho.pos[1] - longe) / ladrilho), math.ceil((olho.pos[1] + longe) / ladrilho))
-    K, L = (v.ravel() for v in np.meshgrid(k, l)); cx, cy = (K + .5) * ladrilho, (L + .5) * ladrilho; ok, mpp = olho.ve(cx, cy, chao.altura(cx, cy, t), .75 * ladrilho + .01); partes = []
+    K, L = (v.ravel() for v in np.meshgrid(k, l)); cx, cy = (K + .5) * ladrilho, (L + .5) * ladrilho; cz = chao.altura(cx, cy, t); ok, mpp = olho.ve(cx, cy, cz, .75 * ladrilho + .01 + .20 * olho.viaja); partes = []
     for c in camadas:
         meio = graos.CAMADAS[c][1]; perto = ok & (meio / np.maximum(mpp - .75 * ladrilho * olho.poses[0][4], 1e-7) > px[0] * .9)
 
         def filtro(x, y, z, d):
-            v, m = olho.ve(x, y, z); v = v * graos.suave(meio / m, *px)
+            if olho.viaja: v = olho.chance(x, y, z, meio, px)
+            else: v, m = olho.ve(x, y, z); v = v * graos.suave(meio / m, *px)
             return v * ~fora_de(x, y) if fora_de else v
         partes += [graos.sorteia(c, (a * ladrilho, (a + 1) * ladrilho, b * ladrilho, (b + 1) * ladrilho), filtro, t) for a, b in zip(K[perto], L[perto])]
     g = graos.junta(partes or [graos.sorteia('grosso', (0, ladrilho, 0, ladrilho), lambda x, y, z, d: 0 * x, t)]); print('GRAOS', len(g['tom']), 'em', int(ok.sum()), 'ladrilhos', flush=True); return g

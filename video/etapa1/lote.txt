@@ -1,5 +1,3 @@
 # nome script argumentos
-p4_coberta chao/filme.py caso=cobre lente=P4L lado=37 de=19.5 ate=19.5 nome=p4_coberta res=1920x1080 amostras=24
-p4_aberta chao/filme.py caso=cobre lente=P4L lado=37 de=12.5 ate=12.5 nome=p4_aberta res=1920x1080 amostras=24
-p3_aberta chao/filme.py caso=cobre lente=P3L lado=-15 de=12.5 ate=12.5 nome=p3_aberta res=1920x1080 amostras=24
-ang chao/prova_angulo.py alto=25 lados=0,53,90,135 fase=1 foto=1
+d2m chao/prova_d2.py fase=0,1 mancha=1 quadros=892
+d2q chao/prova_d2.py fase=1 mancha=0 quadros=736,811,892 coisas=1
