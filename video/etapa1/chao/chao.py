@@ -216,18 +216,21 @@ def _ao_vento(x, y, cx, cy, r):
     return (cauda - fosso) * suave(6 * r - np.hypot(dx, dy), 0, 2 * r)
 
 
-def _relevo(x, y):
-    """ondulação de dezenas de centímetros e marca de vento de poucos centímetros, mais fraca onde o bicho pisoteou"""
-    grande = .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12)
+def _onda(x, y):
+    """marca de vento: -1 na cava, 1 na crista; e quanto dela sobrou (0 onde o bicho pisoteou)"""
     a = np.radians(28)                  # crista atravessada, para o sol de lado desenhar
     corta, longo = x * np.sin(a) + y * np.cos(a), x * np.cos(a) - y * np.sin(a)
     fase = corta / .074 + .50 * ruido(x, y, .26, 13) + .16 * ruido(x, y, .09, 14)
     s = np.sin(2 * np.pi * fase)
     onda = (s + .32 * np.sin(4 * np.pi * fase + .9)) * (1 + .40 * ruido(longo, corta, .16, 15))
     livre = suave(np.maximum(np.abs(x - .05) / 1.9, np.abs(y - .035)), .075, .190)          # fora do corredor pisoteado
-    mancha = suave(ruido(x, y, .38, 16), -.75, .05) * livre
-    miudo = .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
-    return grande + .0031 * onda * mancha + miudo
+    return onda, suave(ruido(x, y, .38, 16), -.75, .05) * livre
+
+
+def _relevo(x, y):
+    """ondulação de dezenas de centímetros, marca de vento de poucos centímetros e aspereza miúda"""
+    onda, mancha = _onda(x, y)
+    return .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12) + .0031 * onda * mancha + .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
 
 
 def _cena_a(x, y):

@@ -10,13 +10,14 @@ LENTES = {      # alvo, distância, lado e altura da câmera em graus, milímetr
     'aberta': ((.050, .010, .012), .40, -4, 11, 35, 11),
     'media': ((.020, .008, .002), .20, -9, 17, 50, 11),
     'macro': ((.030, -.026, .000), .08, 12, 20, 60, 16),
+    'cena': ((.004, .020, .012), .30, 0, 13, 35, 11),          # o mesmo quadro das metas C1 a C3
 }
 
 
 def baixa(nome, tam='2k'):
     arq = f"{os.environ.get('PH', '.')}/{nome}_{tam}.hdr"
     if not os.path.exists(arq):
-        p = urllib.request.Request(f'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/{tam}/{nome}_{tam}.hdr', headers={'User-Agent': 'Mozilla/5.0'})
+        p = urllib.request.Request(f'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/{tam}/{nome}_{tam}.hdr', headers={"User-Agent": "chao-etapa1/1.0"})
         open(arq, 'wb').write(urllib.request.urlopen(p, timeout=120).read())
     return arq
 
