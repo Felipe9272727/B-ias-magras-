@@ -1,0 +1,24 @@
+# completa.sh <plano> [prova=a,b,c,d] [quadros=i-j] [sobe=0] chave=valor...: no GitHub, de graça, a cena pronta de um plano do começo ao fim:
+#   1. desenha os quadros da prova como hoje   2. monta, grava a fita do plano inteiro   3. tira os blocos da máquina e desenha os mesmos quadros pela cena pronta, em DOIS processos ao mesmo tempo (um quadro sim, outro não: cada um começa do meio da fita)
+#   4. compara ponto a ponto   5. se tudo bateu, sobe a pasta no release em pedaços de 1900 MB: pronto_<plano>_<marca>.tar.NN. A marca muda com qualquer bloco, arquivo da LUZ ou chave, então versão velha nunca entra no lugar da nova
+# depois ponha a linha '<plano> <marca>' em luz/prontos.txt e peça pronto=auto na placa (ex.: TAMANHO='res=1920x1080 amostras=64 pronto=auto' no placa.py)
+P=$(cd "$(dirname "$0")" && pwd); L=$P/../luz; bash "$L/traz.sh" || exit 3; N=$1; shift; Q=; PROVA=; SOBE=1; AM=4; R=(); C=$(awk '$1=="boneco"{print $2}' "$L/blocos.txt"); MODOS=; lscpu | grep 'Model name'; nproc; free -g | sed -n 2p
+declare -A F=([P1]=1-120 [P2]=121-222 [P3]=223-342 [P4]=343-586 [D2]=593-900 [D1]=1-150) V=([P1]=1,45,60,110 [P2]=121,150,172,222 [P3]=223,260,301,342 [P4]=343,400,452,586 [D2]=593,690,760,900 [D1]=1,50,75,150); Q=${F[$N]}; PROVA=${V[$N]}; case $N in D*) R+=(cameras=luz/cameras_demo.py);; esac; [ $N = D2 ] && C=nenhum
+for a in "$@"; do case "$a" in quadros=*) Q=${a#quadros=};; prova=*) PROVA=${a#prova=};; sobe=*) SOBE=${a#sobe=};; modos=*) MODOS=${a#modos=};; amostras=*) AM=${a#amostras=};; corpo=*) C=${a#corpo=};; *) R+=("$a");; esac; done
+case "$C" in taru_*) bash "$L/traz_taru.sh" "$C" || exit 3;; esac
+D=$PH/pronto_$N; W=$PH/_w; rm -rf "$D" "$W"; mkdir -p "$D" "$W/antes" "$W/depois"
+MARCA=$(cat "$L/blocos.txt" "$L"/*.py "$L"/taru_v*.txt 2>/dev/null <(echo "$N $Q $C ${R[*]}") | sha256sum | cut -c1-10)
+roda() { "$BLENDER" -b --python-exit-code 7 -P "$L/render.py" -- nome=$N plano=$N cena=luz/cena_a.py mov=cenaA.npz ${C:+corpo=$C} res=1920x1080 formato=png refaz=1 "${R[@]}" "$@"; }
+limpa() { grep -v "^Fra:\|^Saved\|^ Time\|^$\|^Info" "$1" > "$SAIDA/$2"; }; falha() { tail -40 "$1"; limpa "$1" erro.txt; exit $2; }; cada() { grep "QUADRO\|MEDIDA\|CENA PRONTA\|PRONTO\|MARCAS\|ESPIA" "$1" | cut -c1-500; }
+roda quadros=$PROVA amostras=$AM saida="$W/antes" > "$W/antes.txt" 2>&1 || falha "$W/antes.txt" 5; echo "=== COMO HOJE"; cada "$W/antes.txt"; python3 "$L/etapas.py" "$W/antes.txt"
+roda quadros=$Q saida=$W congela=$D > "$W/congela.txt" 2>&1 || falha "$W/congela.txt" 6; echo "=== GRAVA A FITA"; limpa "$W/congela.txt" congela.txt; grep "CENA PRONTA\|CONGELA\|DESCANSO\|FOTOS\|AVISO\|MOTORISTA" "$W/congela.txt" | cut -c1-700; cp "$D/ficha.json" "$SAIDA/"; du -sm "$D" "$D"/* | sed 's/^/PASTA MB /'
+mv "$PH/blocos" "$PH/blocos.fora"; T=$(ls -d "$PH"/taru_v* 2>/dev/null); [ "$T" ] && mv $T "$PH/blocos.fora/"                          # sem os blocos: se faltar alguma coisa na cena pronta, aparece
+J=$(awk -v m="$(grep -o 'pico [0-9.]*' "$W/antes.txt" | tail -1 | cut -d' ' -f2)" '/MemTotal/{print (2 * m < $2 / 1048576 - .7) ? 1 : 0}' /proc/meminfo); [ "$J" = 1 ] && echo "dois processos ao mesmo tempo" || echo "a memória desta máquina não leva dois ao mesmo tempo: um depois do outro"
+for i in 1 2; do roda quadros=$PROVA passo=$i/2 amostras=$AM saida="$W/depois" pronto=$D espia=1 aperta_png=$((30 * (2 - i))) > "$W/depois$i.txt" 2>&1 & X[$i]=$!; [ "$J" = 1 ] || wait ${X[$i]}; done; for i in 1 2; do wait ${X[$i]} || falha "$W/depois$i.txt" 8; done
+echo "=== CENA PRONTA, dois processos na mesma pasta"; for i in 1 2; do cada "$W/depois$i.txt"; python3 "$L/etapas.py" "$W/depois$i.txt"; python3 "$P/refeitos.py" "$W/depois$i.txt" | cut -c1-600; limpa "$W/depois$i.txt" depois$i.txt; done
+for m in antes depois; do mkdir -p "$SAIDA/$m"; cp "$W/$m"/q*.png "$SAIDA/$m/"; done
+for k in ${MODOS//,/ }; do mkdir -p "$SAIDA/j$k"; Y=(); case $k in *s*) Y+=(some=mar+mar_longe+lamina);; esac; case $k in *p*) Y+=(pares=1);; esac; case $k in *f*) Y+=(fino=2,14,30);; esac; case $k in *F*) Y+=(fino=0,4,30);; esac; roda quadros=$PROVA amostras=$AM saida="$SAIDA/j$k" pronto=$D junta=${k//[a-zA-Z]/} espia=1 "${Y[@]}" > "$W/j$k.txt" 2>&1 || tail -30 "$W/j$k.txt"; echo "=== MODO $k"; cada "$W/j$k.txt"; python3 "$L/etapas.py" "$W/j$k.txt"; python3 "$P/refeitos.py" "$W/j$k.txt" | cut -c1-600; done
+for k in ${MODOS//,/ }; do python3 "$P/iguais.py" "$SAIDA/antes" "$SAIDA/j$k"; done; python3 "$P/iguais.py" "$SAIDA/antes" "$SAIDA/depois" || exit 9
+cd "$PH" && echo "MARCA $N $MARCA" | tee "$SAIDA/marca.txt"; [ "$SOBE" = 1 ] || exit 0
+tar cf - "pronto_$N" | split -b 1900m -d -a 2 - "pronto_${N}_$MARCA.tar." && ls -la pronto_${N}_$MARCA.tar.*
+for f in pronto_${N}_$MARCA.tar.*; do k=0; for i in 1 2 3; do gh release upload etapa1-insumos "$f" --clobber -R Felipe9272727/B-ias-magras- && { k=1; break; }; sleep 10; done; [ $k = 1 ] || exit 4; done; echo "NO RELEASE: $(ls pronto_${N}_$MARCA.tar.* | wc -l) arquivos"

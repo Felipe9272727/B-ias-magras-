@@ -1,3 +1,2 @@
-p2 rapido/prova.sh p2 121,171,172 fita=121-222 modos=0,5 amostras=8
-p3 rapido/prova.sh p3 223,301,302 fita=223-342 modos=0,5 amostras=8
-p4 rapido/prova.sh p4 343,450,451,452,586 modos=5,5s amostras=8
+P1 rapido/completa.sh P1 corpo=taru_pronto_v2.blend modos=5f
+D2 rapido/completa.sh D2 modos=5f

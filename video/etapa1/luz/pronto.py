@@ -1,9 +1,11 @@
 """pronto.py: a cena de um plano montada UMA vez e tocada depois, sem montar nada.
   congela=<pasta>   (num processador qualquer, de graça) monta como sempre, passa por todos os quadros pedidos e grava cena.blend, fotos/ e, em mov/, só o que muda de um quadro para o outro
   pronto=<pasta>    (na placa) abre o arquivo em segundos e, por quadro, só troca os números que mudam: nenhum bloco roda, nenhuma conta de areia é refeita
+  pronto=auto       o mesmo, mas acha a marca do plano em luz/prontos.txt e baixa do release; se não houver ou estiver velha, monta como sempre
+  rapido/completa.sh <plano> faz tudo no GitHub: grava, prova que a imagem é igual e sobe no release
 Uma pasta vale para UM plano e UM tamanho de imagem (o sorteio dos grãos depende dos dois). Os quadros são os mesmos números que os blocos calcularam, bit a bit.
 Quem quiser conferir o que o Blender refaz a cada quadro liga espia=1."""
-import hashlib, json, os, queue, shutil, threading, time
+import fcntl, hashlib, json, os, queue, re, resource, shutil, subprocess, sys, threading, time
 import bpy
 import numpy as np
 
@@ -151,6 +153,7 @@ def prepara_descanso(cena, quem, TEM, graos, alivia):
     g = col.copy(); g.name = 'planta_graos_leves'; g.use_fake_user = True; next(n for n in g.nodes if n.type == 'COLLECTION_INFO').inputs['Collection'].default_value = nova
     tintas = [alivia.tinta_junta(next(x for x in bpy.data.materials if x.name == 'grao_' + m or x.name.startswith('grao_' + m + '.') and not x.name.endswith(('_junto', '_leve')))) for m in graos.NOMES]
     me = bpy.data.meshes.new('graos_descanso'); [me.materials.append(t) for t in tintas]; o = bpy.data.objects.new('graos_descanso', me); cena.collection.objects.link(o); o.hide_render = True; o.cycles.use_motion_blur = False; o.cycles.use_deform_motion = False
+    for k, (m, V, T) in enumerate(graos.formas(2)): dados[f'V5_{k}'], dados[f'F5_{k}'] = np.asarray(V, np.float32), np.asarray(T, np.int32)
     return dict(dados, tons=tons, N=np.int32(N), T=np.int32(len(tintas)))
 
 
@@ -176,9 +179,18 @@ def poe_junta(me, x):
 
 
 # ---------- gravar ----------
+def aperta(v):
+    """números de uma superfície lisa (o mar): cada um vira a diferença para o vizinho, e os bytes vão separados por casa. Cabe em muito menos e volta idêntico, bit a bit"""
+    u = v.view(f'u{v.itemsize}').copy(); u[1:] -= v.view(f'u{v.itemsize}')[:-1]; return u.T.copy().reshape(-1).view(np.uint8).reshape(-1, v.itemsize).T.copy()
+
+
+def solta(b, forma, tipo):
+    n = b.shape[0]; u = b.T.copy().reshape(-1).view(f'u{n}').reshape(forma[1], forma[0]).T; return np.cumsum(u, axis=0, dtype=f'u{n}').view(tipo)
+
+
 class Fita:
     """guarda, quadro a quadro, a diferença para o quadro anterior"""
-    def __init__(s, pasta): s.pasta = pasta; s.caixa, s.lista, s.emendas = {}, [], []
+    def __init__(s, pasta): s.pasta = pasta; s.caixa, s.lista, s.emendas, s.peso = {}, [], [], {}
     def poe(s, v): k = f'a{len(s.caixa)}'; s.caixa[k] = v; return k
     def fecha(s, f): np.savez_compressed(f'{s.pasta}/mov/q{f:05d}.npz', lista=np.frombuffer(json.dumps(s.lista).encode(), np.uint8), **s.caixa); n = os.path.getsize(f'{s.pasta}/mov/q{f:05d}.npz'); s.caixa, s.lista = {}, []; return n
 
@@ -199,7 +211,10 @@ def grava_malha(fita, nome, a, b):
     for k in b:
         if igual(a[k], b[k]): continue
         x = a[k] if b[k].dtype == bool else a[k].view(f'u{a[k].itemsize}'); y = b[k] if b[k].dtype == bool else b[k].view(f'u{b[k].itemsize}'); m = np.flatnonzero((x != y).any(1)); n = max(n, len(m))
-        fita.lista.append(dict(que='tudo', ob=nome, at=k, v=fita.poe(b[k])) if len(m) > .6 * len(b[k]) else dict(que='parte', ob=nome, at=k, i=fita.poe(m.astype(np.int32)), v=fita.poe(b[k][m])))
+        if len(m) > .6 * len(b[k]):
+            c = np.flatnonzero((x != y).any(0)).tolist(); v = np.ascontiguousarray(b[k][:, c]); fita.peso.setdefault((nome, k), []).append((len(v), len(c), b[k].shape[1]))      # só as colunas que mudam (o mar sobe e desce: x e y ficam)
+            fita.lista.append(dict(que='tudo', ob=nome, at=k, c=c, **(dict(v=fita.poe(aperta(v)), f=v.shape, t=v.dtype.str) if v.itemsize == 4 else dict(v=fita.poe(v)))))
+        else: fita.lista.append(dict(que='parte', ob=nome, at=k, i=fita.poe(m.astype(np.int32)), v=fita.poe(b[k][m])))
     return n
 
 
@@ -211,15 +226,62 @@ class Vivos:
         v = (b['POINT|FLOAT_VECTOR|vel'] != 0).any(1); s.vel.append(v)
         if a is None: s.muda.append(None); return
         n0, n1 = len(a['co']), len(b['co']); i, j = (n1, 0) if n0 == n1 else emenda(a, b); s.i = min(s.i, i) if n0 != n1 else s.i; s.j = min(s.j, j) if n0 != n1 else s.j
-        dif = lambda x, y: (x['co'] != y['co']).any(1) | (x['POINT|FLOAT_VECTOR|rot'] != y['POINT|FLOAT_VECTOR|rot']).any(1); corta = lambda x, c: {k: v[c] for k, v in x.items()}; m = np.ones(n1, bool); m[:i] = dif(corta(a, slice(0, i)), corta(b, slice(0, i)))
+        dif = lambda x, y: np.any([(x[c] != y[c]).any(1) for c in x if c[-4:] != '|vel'], 0); corta = lambda x, c: {k: v[c] for k, v in x.items()}; m = np.ones(n1, bool); m[:i] = dif(corta(a, slice(0, i)), corta(b, slice(0, i)))
         if j: m[n1 - j:] = dif(corta(a, slice(n0 - j, n0)), corta(b, slice(n1 - j, n1)))
         s.muda.append(m)
     def grava(s, cena, pasta, g, TEM):
         import alivia, graos
         n = len(g['co']); i, j = (n, 0) if s.i >> 30 else (s.i, s.j); fixos = np.r_[0:i, n - j:n]; pega = lambda m: np.zeros(i + j, bool) if m is None else np.concatenate([m[:i], m[len(m) - j:] if j else m[:0]]); A = [pega(m) for m in [None] + s.muda]; V = [pega(v) for v in s.vel]
         px = alivia.na_tela(g['co'][fixos], g['POINT|FLOAT_VECTOR|esc'][fixos], TEM['percurso'], cena.render.resolution_x); nivel = np.select([px < TEM['minimo'], px < 4, px < 14, px < 30], [3, 0, 1, 2], 4).astype(np.uint8); D = prepara_descanso(cena, bpy.data.objects['graos_vivos'], TEM, graos, alivia)
-        np.savez_compressed(f'{pasta}/descanso.npz', i=i, j=j, nivel=nivel, muda=np.packbits(np.array(A), axis=1), vel=np.packbits(np.array(V), axis=1), **D); print('DESCANSO começo', i, 'fim', j, 'no meio', n - i - j, '; faces por grão (8, 20, 80, 4, inteiro):', np.bincount(nivel, minlength=5).tolist(), '; andam por quadro: média', int(np.mean([v.sum() for v in V])), 'máximo', int(max(v.sum() for v in V)), flush=True)
+        np.savez_compressed(f'{pasta}/descanso.npz', i=i, j=j, nivel=nivel, px=px.astype(np.float32), muda=np.packbits(np.array(A), axis=1), vel=np.packbits(np.array(V), axis=1), **D); print('DESCANSO tamanho em pixels', np.percentile(px, (1, 5, 25, 50, 75, 95, 99)).round(2).tolist(), '; começo', i, 'fim', j, 'no meio', n - i - j, '; faces por grão (8, 20, 80, 4, inteiro):', np.bincount(nivel, minlength=5).tolist(), '; andam por quadro: média', int(np.mean([v.sum() for v in V])), 'máximo', int(max(v.sum() for v in V)), flush=True)
+        print('DESCANSO parados no plano inteiro:', int((~(np.any(A, 0) | np.any(V, 0)) & (nivel != 4)).sum()), 'de', len(nivel), flush=True)
         for K in (1, 3, 5, 10, 15, 30): q = [int((np.any(V[b:b + K], 0) | np.any([0 * V[0]] + A[b + 1:b + K], 0)).sum()) for b in range(0, len(V), K)]; print('DESCANSO bloco de', K, 'quadros: soltos em média', int(np.mean(q)), 'no pior', max(q), flush=True)
+
+
+def marcas(op, conhecidas=None):
+    """a impressão digital de tudo o que fez a cena: cada arquivo da LUZ que entrou no processo, a lista de blocos com commit, movimento e bicho, e o código do bicho vestido. Ao tocar, só confere os mesmos arquivos"""
+    aqui = os.path.dirname(os.path.abspath(__file__)); N = conhecidas
+    if N is None:
+        N = {os.path.basename(p) for p in [getattr(m, '__file__', None) or '' for m in list(sys.modules.values())] if os.path.dirname(os.path.abspath(p)) == aqui} - {'render.py', 'pronto.py'} | {'blocos.txt', '../cena_a/tempo.json'}
+        N |= {x for x in os.listdir(aqui) if re.fullmatch(r'taru_v\d+\.txt', x) and x[5:-4] in re.split(r'[_.]', op.get('corpo', ''))}
+    def le(n):
+        if not os.path.exists(f'{aqui}/{n}'): return 'falta'
+        b = open(f'{aqui}/{n}', 'rb').read()
+        if n.endswith('.txt'): b = b'\n'.join(l.strip() for l in b.splitlines() if l.strip() and l[:1] != b'#')
+        return hashlib.sha256(b).hexdigest()[:12]
+    return {n: le(n) for n in sorted(N)}
+
+
+def nao_serve(fi, op):
+    """cena pronta vale para UM movimento, UM bicho, UMA areia e UM tamanho: o que nesta pasta não casa com a máquina ou com o pedido"""
+    dito = {a.split('=', 1)[0] for a in sys.argv}
+    T = [f'{n}: feita com {v}, aqui {a}' for (n, v), a in zip(sorted(fi.get('marcas', {}).items()), marcas(op, set(fi.get('marcas', {}))).values()) if a != v]
+    for k in ('mov', 'corpo', 'cena', 'cameras', 'res', 'qps', 'desfoque'):
+        if k in dito and str(op.get(k)) != str(fi['pedido'].get(k, '')): T.append(f"{k}: feita com {fi['pedido'].get(k)}, pedido {op.get(k)}")
+    if op.get('plano') and op['plano'] != fi['plano']: T.append(f"plano: feita para {fi['plano']}, pedido {op['plano']}")
+    return T
+
+
+def acha(op):
+    """pronto=<pasta>: usa a pasta, e para se ela não servir. pronto=auto: procura o plano em luz/prontos.txt (<plano> <marca>), baixa do release uma vez só, mesmo com vários processos, e confere; sem cena pronta que sirva, avisa e devolve vazio:
+    o render monta como sempre, e nenhuma sessão de placa se perde por isso"""
+    auto = op['pronto'] == 'auto'; pasta = op['pronto']
+    if auto:
+        L = f'{os.path.dirname(os.path.abspath(__file__))}/prontos.txt'; T = dict(l.split()[:2] for l in open(L) if l.strip() and l[0] != '#') if os.path.exists(L) else {}; n = op.get('plano', '')
+        if n not in T: print('AVISO sem cena pronta para', n or '(plano não dito)', ': montando como sempre', flush=True); return ''
+        nome = f'pronto_{n}_{T[n]}'; PH = os.environ.get('PH', '.'); pasta = f'{PH}/{nome}'
+        with open(f'{PH}/.{nome}.trava', 'w') as tr:
+            fcntl.flock(tr, fcntl.LOCK_EX)
+            if not os.path.exists(f'{pasta}/inteira'):
+                t = time.time(); shutil.rmtree(pasta, ignore_errors=True); os.makedirs(pasta)
+                r = subprocess.run(['bash', '-c', 'set -o pipefail; i=0; while f="$1.tar.$(printf %02d $i)"; curl -fsIL -o /dev/null "$2/$f"; do curl -fsSL --retry 4 "$2/$f" || exit 1; i=$((i + 1)); done | tar xf - -C "$3" --strip-components=1', '-', nome, 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos', pasta])
+                if r.returncode or not os.path.exists(f'{pasta}/ficha.json'): print('AVISO não consegui baixar', nome, ': montando como sempre', flush=True); return ''
+                open(f'{pasta}/inteira', 'w').close(); print('PRONTO baixado em %.0f s:' % (time.time() - t), nome, flush=True)
+    fi = json.load(open(f'{pasta}/ficha.json')); T = nao_serve(fi, op)
+    if T and op.get('forca') != '1':
+        if auto: print('AVISO cena pronta velha, montando como sempre:', '; '.join(T), flush=True); return ''
+        raise SystemExit('CENA PRONTA VELHA, não serve para este pedido:\n  ' + '\n  '.join(T))
+    print('MARCAS conferem:' if not T else 'MARCAS NÃO conferem (forca=1):', '; '.join([f"corpo {fi['pedido'].get('corpo')}"] + fi['blocos'] + T), flush=True); return pasta
 
 
 def congela(cena, op, quadros, troca, plano, antes, qps, TEM):
@@ -252,15 +314,16 @@ def congela(cena, op, quadros, troca, plano, antes, qps, TEM):
             if ce != a: fita.lista.append(dict(que='cena', v=ce))
         tam.append(fita.fecha(f))
         if q < 4 or q % 30 == 0: print('CONGELA quadro', f + 1, '%.2f MB' % (tam[-1] / 2 ** 20), round(time.time() - t0, 1), 's', flush=True)
+    print('CONGELA escritos por inteiro:', {' '.join(k): (len(v), 'quadros', v[-1][0], 'pontos', v[-1][1], 'de', v[-1][2], 'colunas') for k, v in fita.peso.items()}, flush=True)
     espia.para(); print('CONGELA o que mudou de número:', {n: (len(v), 'quadros, até', max(v), 'de', len(M[n]['co'])) for n, v in pesa.items()}, '; outros marcados:', {k: sorted(v)[:12] for k, v in espia.outros.items()}, flush=True)
     for n, d in base.items(): poe_malha(bpy.data.objects[n].data, d, list(d))                                  # volta tudo ao primeiro quadro, e só então salva
     poe_nos([[*k, v] for k, v in primeiro[0].items() if num.get(k) != v]); poe_objetos({n: v for n, v in primeiro[1].items() if obj[n] != v}); poe_cena(cena, primeiro[2])
     for k, (x, v) in volta.items(): arvore(k[0]).nodes[k[1]].image = nova_foto(x, v)
-    if 'graos_vivos' in base and TEM.get('percurso'): vivos.grava(cena, pasta, base['graos_vivos'], TEM)
+    if 'graos_vivos' in M and TEM.get('percurso'): base.setdefault('graos_vivos', M['graos_vivos']); vivos.grava(cena, pasta, base['graos_vivos'], TEM)
     for o in bpy.data.objects: o.hide_viewport = True                                                          # a cópia da cena que serve à tela não precisa ser calculada: só a do render
     guarda_fotos(pasta); mudou = {k: v for k, v in regras(cena).items() if antes.get(k) != v}; cena.frame_current = quadros[0]
-    json.dump(dict(plano=plano, res=op['res'], qps=qps, quadros=[f + 1 for f in quadros], malhas=sorted(base), regras=mudou, blocos=op.get('_blocos', []), pedido={k: v for k, v in op.items() if k[0] != '_'}), open(f'{pasta}/ficha.json', 'w'), indent=1)
-    t = time.time(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{pasta}/cena.blend'), compress=op.get('aperta', '1') == '1', relative_remap=False); print('CONGELADO em', round(time.time() - t0), 's (salvar: %.1f s); cena %d MB, movimento %d MB, fotos %d MB; ajustes que a montagem mudou: %s' % (time.time() - t, os.path.getsize(f'{pasta}/cena.blend') / 2 ** 20, sum(tam) / 2 ** 20, sum(os.path.getsize(f'{pasta}/fotos/{x}') for x in os.listdir(f'{pasta}/fotos')) / 2 ** 20, mudou), flush=True)
+    json.dump(dict(plano=plano, res=op['res'], qps=qps, quadros=[f + 1 for f in quadros], malhas=sorted(base), regras=mudou, blocos=op.get('_blocos', []), marcas=marcas(op), mov=os.path.basename(os.path.realpath(op['_mov'])) if op.get('_mov') else '', pedido={k: v for k, v in op.items() if k[0] != '_'}), open(f'{pasta}/ficha.json', 'w'), indent=1)
+    t = time.time(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{pasta}/cena.blend'), compress=op.get('aperta', '1') == '1', relative_remap=False); print('CONGELADO em', round(time.time() - t0), 's, memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), '(salvar: %.1f s); cena %d MB, movimento %d MB, fotos %d MB; ajustes que a montagem mudou: %s' % (time.time() - t, os.path.getsize(f'{pasta}/cena.blend') / 2 ** 20, sum(tam) / 2 ** 20, sum(os.path.getsize(f'{pasta}/fotos/{x}') for x in os.listdir(f'{pasta}/fotos')) / 2 ** 20, mudou), flush=True)
     for d in [d for x in (bpy.data.objects, bpy.data.materials, bpy.data.node_groups, bpy.data.meshes) for d in x if d.animation_data and d.animation_data.drivers]: print('MOTORISTA', d.name, [v.driver.expression for v in d.animation_data.drivers][:4], flush=True)
 
 
@@ -299,30 +362,49 @@ def poe_cena(c, d):
 
 # ---------- tocar ----------
 class Descanso:
-    """junta=K: a cada K quadros, os grãos perto das pegadas que não se mexem nesses K quadros viram uma malha só (a regra da malha única); soltos ficam só os que andam"""
-    def __init__(s, pasta, K, n):
-        D = dict(np.load(f'{pasta}/descanso.npz')); s.D, s.K, s.b, s.i, s.j = D, K, -1, int(D['i']), int(D['j']); N = s.i + s.j; s.muda, s.vel = (np.unpackbits(D[k], axis=1)[:, :N].astype(bool) for k in ('muda', 'vel')); s.nivel = D['nivel']; o = bpy.data.objects['graos_vivos']; m = o.modifiers['instancias']; s.velha, s.nova = m.node_group.name, 'planta_graos_leves'; m.node_group = bpy.data.node_groups[s.nova]; d = bpy.data.objects['graos_descanso']; d.hide_render = False; s.me, s.vivos = d.data, o.data
+    """junta=K: os grãos perto das pegadas que não se mexem no plano inteiro viram uma malha só, enviada uma vez; os que só descansam por K quadros, outra, pequena, refeita a cada K quadros (a regra da malha única); soltos ficam só os que andam"""
+    def __init__(s, pasta, K, n, fino=''):
+        D = dict(np.load(f'{pasta}/descanso.npz')); s.fino = bool(fino); s.D, s.K, s.b, s.i, s.j = D, K, -1, int(D['i']), int(D['j']); N = s.i + s.j; s.muda, s.vel = (np.unpackbits(D[k], axis=1)[:, :N].astype(bool) for k in ('muda', 'vel')); s.nivel = D['nivel']
+        if fino: a, b, c = (float(v) for v in fino.split(',')); s.nivel = np.select([D['px'] < a, D['px'] < b, D['px'] < c], [1, 2, 5], 4).astype(np.uint8)       # fino=2,14,30: na malha, 20 faces até 2 pixels, 80 até 14, 320 até 30; solto fica igual a hoje
+        o = bpy.data.objects['graos_vivos']; m = o.modifiers['instancias']; s.velha, s.nova = m.node_group.name, 'planta_graos_leves'; m.node_group = bpy.data.node_groups[s.nova]; d = bpy.data.objects['graos_descanso']; d.hide_render = False; s.vivos = o.data; s.nunca = ~(s.muda.any(0) | s.vel.any(0) | (s.nivel == 4)); d2 = d.copy(); d2.data = d.data.copy(); d2.name = d2.data.name = 'graos_descanso_bloco'; bpy.context.scene.collection.objects.link(d2); s.me, s.me2, s.antes = d.data, d2.data, None
+        print('DESCANSO junta', K, ': parados no plano inteiro', int(s.nunca.sum()), 'de', N, flush=True)
         n = 4 * int(D['N']) + len(D['tons']); z = np.zeros((2 * n, 3), np.float32); s.reserva = dict(co=z + np.float32([0, 0, -3]), rot=z, esc=z + np.float32(.0004), qual=np.tile(np.arange(n, dtype=np.int32), 2)[:, None], tom=z[:, :1], umido=z[:, :1], vel=z)      # duas pedrinhas de cada forma, 3 m debaixo da areia: se uma forma some da cena ou fica com um dono só, o Cycles refaz as malhas que vêm depois dela
-    def poe(s, g, k):
-        """g: a nuvem inteira no quadro de número k da fita"""
-        n = len(g['co']); g = {c.split('|')[-1]: v for c, v in g.items()}; fixos = np.r_[0:s.i, n - s.j:n]; N = int(s.D['N']); g['tom'] = np.mod(g['tom'] + s.D['tons'][g['qual']], np.float32(1)).astype(np.float32); b = k // s.K
-        if b != s.b: a, z = b * s.K, min((b + 1) * s.K, len(s.vel)); s.b = b; s.anda = s.vel[a:z].any(0) | s.muda[a + 1:z].any(0) | (s.nivel == 4); p = fixos[~s.anda]; poe_junta(s.me, junta({c: v[p] for c, v in g.items()}, s.nivel[~s.anda], s.D) if len(p) else None)
-        l = np.r_[fixos[s.anda], np.arange(s.i, n - s.j)]; nv = np.r_[s.nivel[s.anda], np.full(n - s.i - s.j, 4)]; g = {c: v[l] for c, v in g.items()}; q = g['qual'][:, 0]; g['qual'] = np.where(nv < 4, nv * N + q % N, 4 * N + q).astype(np.int32)[:, None]; g = {c: np.concatenate([v, s.reserva[c]]) for c, v in g.items()}
+    def poe(s, g, k, mudou=True):
+        """g: a nuvem inteira no quadro de número k da fita; mudou: algum número dela mudou desde o último quadro desenhado"""
+        b = k // s.K; novo = b != s.b
+        if not (mudou or novo): return
+        n = len(g['co']); g = {c.split('|')[-1]: v for c, v in g.items()}; fixos = np.r_[0:s.i, n - s.j:n]; N = int(s.D['N']); g['tom'] = np.mod(g['tom'] + s.D['tons'][g['qual']], np.float32(1)).astype(np.float32); so = lambda p: {c: v[p] for c, v in g.items() if c != 'vel'}
+        if s.b < 0 and s.nunca.any(): poe_junta(s.me, junta(so(fixos[s.nunca]), s.nivel[s.nunca], s.D))
+        if novo:
+            a, z = b * s.K, min((b + 1) * s.K, len(s.vel)); s.b = b; s.anda = s.vel[a:z].any(0) | s.muda[a + 1:z].any(0) | (s.nivel == 4); m = ~s.anda & ~s.nunca; x = so(fixos[m])
+            if s.antes is None or not np.array_equal(m, s.antes[0]) or any(not igual(x[c], s.antes[1][c]) for c in x): poe_junta(s.me2, junta(x, s.nivel[m], s.D) if m.any() else None); s.antes = m, x
+        l = np.r_[fixos[s.anda], np.arange(s.i, n - s.j)]; nv = np.r_[s.nivel[s.anda] if not s.fino else np.full(int(s.anda.sum()), 4), np.full(n - s.i - s.j, 4)]; g = {c: v[l] for c, v in g.items()}; q = g['qual'][:, 0]; g['qual'] = np.where(nv < 4, nv * N + q % N, 4 * N + q).astype(np.int32)[:, None]; g = {c: np.concatenate([v, s.reserva[c]]) for c, v in g.items()}
         me = s.vivos; me.clear_geometry(); me.vertices.add(len(g['co'])); me.vertices.foreach_set('co', g.pop('co').ravel()); [me.attributes.new(c, {3: 'FLOAT_VECTOR', 1: 'INT' if v.dtype == np.int32 else 'FLOAT'}[v.shape[1]], 'POINT').data.foreach_set('vector' if v.shape[1] == 3 else 'value', v.ravel()) for c, v in g.items()]; me.update_tag()
 
 
 class Toca:
     """anda pela fita. O quadro seguinte é lido do disco enquanto a placa desenha o atual"""
-    def __init__(s, pasta, K=0):
-        s.pasta = pasta; s.ficha = json.load(open(f'{pasta}/ficha.json')); s.todos = [f - 1 for f in s.ficha['quadros']]; s.cena = bpy.context.scene; s.M = {n: le_malha(bpy.data.objects[n].data) for n in s.ficha['malhas']}; s.onde = 0; s.des = Descanso(pasta, K, len(s.todos)) if K and os.path.exists(f'{pasta}/descanso.npz') else None; s.roda = {}; s.fila, s.pede = {}, queue.Queue(); s.tem = threading.Condition(); threading.Thread(target=s.le, daemon=True).start()
+    def __init__(s, pasta, K=0, fino=''):
+        s.pasta = pasta; s.ficha = json.load(open(f'{pasta}/ficha.json')); s.todos = [f - 1 for f in s.ficha['quadros']]; s.cena = bpy.context.scene; s.M = {n: le_malha(bpy.data.objects[n].data) for n in s.ficha['malhas']}; s.onde = 0; s.des = Descanso(pasta, K, len(s.todos), fino) if K and os.path.exists(f'{pasta}/descanso.npz') else None; s.roda = {}; s.fila, s.pede = {}, queue.Queue(); s.tem = threading.Condition(); threading.Thread(target=s.le, daemon=True).start()
     def le(s):
+        """lê de uma vez os quadros da fita entre um quadro desenhado e o próximo. O que um quadro mais adiante escreve por inteiro não é lido antes: começar do meio do plano custa pouco"""
         while True:
-            f = s.pede.get(); z = np.load(f'{s.pasta}/mov/q{f:05d}.npz'); d = {k: z[k] for k in z.files}; d['lista'] = json.loads(bytes(d['lista']))
-            with s.tem: s.fila[f] = d; s.tem.notify_all()
+            L = s.pede.get(); Z = [np.load(f'{s.pasta}/mov/q{f:05d}.npz') for f in L]; D = [dict(lista=json.loads(bytes(z['lista']))) for z in Z]; fim = {}
+            nome = lambda x, j: (x['ob'], x['at'], j) if 'at' in x else ('foto', *x['no'])
+            for i, d in enumerate(D):
+                for x in d['lista']:
+                    if x['que'] in ('tudo', 'foto'): fim.update({nome(x, j): i for j in x.get('c', [0])})
+            for i, (f, z, d) in enumerate(zip(L, Z, D)):
+                d['lista'] = [x for x in d['lista'] if x['que'] not in ('tudo', 'foto') or any(fim[nome(x, j)] == i for j in x.get('c', [0]))]
+                for x in d['lista']:
+                    if x['que'] in ('tudo', 'parte', 'foto'): d.update({x[k]: z[x[k]] for k in ('i', 'v') if k in x})
+                    elif x['que'] == 'emenda': d.update({v: z[v] for v in x['v'].values()})
+                    if x['que'] == 'tudo' and 'f' in x: d[x['v']] = solta(d[x['v']], x['f'], x['t'])
+                with s.tem: s.fila[f] = d; s.tem.notify_all()
     def adianta(s, ate):
         """pede ao leitor tudo o que falta até o quadro `ate`"""
-        for f in s.todos[s.onde + 1:s.todos.index(ate) + 1]:
-            if f not in s.fila: s.fila[f] = None; s.pede.put(f)
+        L = [f for f in s.todos[s.onde + 1:s.todos.index(ate) + 1] if f not in s.fila]
+        if L: s.fila.update({f: None for f in L}); s.pede.put(L)
     def vai(s, f):
         k = s.todos.index(f); assert k >= s.onde, 'a fita só anda para a frente'; s.adianta(f); mexeu = {}; nos, objs, ce, fotos = {}, {}, None, {}
         for g in s.todos[s.onde + 1:k + 1]:
@@ -330,7 +412,7 @@ class Toca:
             for x in d['lista']:
                 q = x['que']
                 if q == 'emenda': a = s.M[x['ob']]; n = len(a['co']); s.M[x['ob']] = {c: np.concatenate([a[c][:x['i']], d[v], a[c][n - x['j']:]]) if c in a else d[v] for c, v in x['v'].items()}; mexeu.setdefault(x['ob'], set()).update(x['v'])
-                elif q == 'tudo': s.M[x['ob']][x['at']] = d[x['v']]; mexeu.setdefault(x['ob'], set()).add(x['at'])
+                elif q == 'tudo': s.M[x['ob']][x['at']][:, x['c']] = d[x['v']]; mexeu.setdefault(x['ob'], set()).add(x['at'])
                 elif q == 'parte': s.M[x['ob']][x['at']][d[x['i']]] = d[x['v']]; mexeu.setdefault(x['ob'], set()).add(x['at'])
                 elif q == 'nos': nos.update({tuple(v[:4]): v[4] for v in x['v']})
                 elif q == 'foto': fotos[tuple(x['no'])] = (x, d[x['v']])
@@ -339,11 +421,25 @@ class Toca:
         s.onde = k
         for n, c in mexeu.items():
             if not (s.des and n == 'graos_vivos'): poe_malha(bpy.data.objects[n].data, s.M[n], c)
-        if s.des: s.des.poe(s.M['graos_vivos'], k); nos.update({('G|' + s.des.nova, *c[1:]): v for c, v in nos.items() if c[0] == 'G|' + s.des.velha and c[1] == 'T'})
+        if s.des: s.des.poe(s.M['graos_vivos'], k, 'graos_vivos' in mexeu); nos.update({('G|' + s.des.nova, *c[1:]): v for c, v in nos.items() if c[0] == 'G|' + s.des.velha and c[1] == 'T'})
         poe_nos([[*c, v] for c, v in nos.items()]); poe_objetos(objs); ce and poe_cena(s.cena, ce)
         for c, (x, v) in fotos.items():                                                                   # cinco fotos por nó, em roda: a que volta a ser escrita já saiu da memória do Cycles há quadros
             no = arvore(c[0]).nodes[c[1]]; r = s.roda.setdefault(c, []); usa = r.pop(0) if len(r) >= 5 else None; im = nova_foto(x, v, usa); r.append(im); no.image = im
         if s.cena.frame_current != f: s.cena.frame_current = f
+
+
+def pares(cena, mudam):
+    """o Cycles cola a posição do objeto na malha quando ela tem um dono só, e aí reenvia a malha inteira cada vez que o objeto ou a tinta dele é tocada (toda a costa, a cada quadro, por causa do relógio das ondas). Com um segundo dono
+    (um cisco, 3 m debaixo da areia) e a tinta presa no objeto em vez de na malha, a malha vai uma vez e fica"""
+    n = 0
+    for o in list(cena.objects):
+        if o.type != 'MESH' or o.name in mudam or len(o.modifiers) or o.data.users != 1 or o.hide_render or not len(o.data.polygons): continue
+        L = [s.material for s in o.material_slots]; g = bpy.data.objects.new(o.name + '_par', o.data)
+        for x in (o, g):
+            for s, m in zip(x.material_slots, L): s.link = 'OBJECT'; s.material = m
+        for i in range(len(o.data.materials)): o.data.materials[i] = None
+        g.location = (0, 0, -3); g.scale = (1e-5,) * 3; g.cycles.use_motion_blur = False; g.hide_viewport = True; cena.collection.objects.link(g); n += 1
+    print('PARES', n, 'malhas de um dono só ganharam um segundo dono', flush=True)
 
 
 def abre(pasta):
@@ -352,16 +448,21 @@ def abre(pasta):
 
 def desenha(cena, op, quadros, diz):
     """o laço de render da cena pronta: troca os números, desenha, grava"""
-    t0 = time.time(); fita = Toca(op['pronto'], int(op.get('junta', 0))); fi = fita.ficha; assert fi['res'] == op['res'] or op.get('forca') == '1', f"esta cena foi sorteada para {fi['res']}"; faltam = [f + 1 for f in quadros if f not in fita.todos]; assert not faltam, f'quadros que não estão na fita: {faltam[:9]}'
+    t0 = time.time(); fita = Toca(op['pronto'], int(op.get('junta', 0)), op.get('fino', '')); fi = fita.ficha; assert fi['res'] == op['res'] or op.get('forca') == '1', f"esta cena foi sorteada para {fi['res']}"; faltam = [f + 1 for f in quadros if f not in fita.todos]; assert not faltam, f'quadros que não estão na fita: {faltam[:9]}'
     for o in bpy.data.objects:
         if op.get('some') and o.name in op['some'].split('+'): o.hide_render = True; print('SOME', o.name, flush=True)
+    op.get('pares') == '1' and pares(cena, set(fi['malhas']) | {'graos_descanso'})
     for k, v in fi['regras'].items():
         x, p = k.split('.'); x = getattr(cena, x)
         if getattr(x, p) != v: setattr(x, p, v)
     espia = Espia('RENDER') if op.get('espia') == '1' else None; tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png'); fila = [f for f in quadros if op['refaz'] == '1' or not os.path.exists(f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}')]
-    diz('CENA PRONTA: aberta pronta, fita de %d quadros' % len(fita.todos))
+    diz('CENA PRONTA: aberta pronta, fita de %d quadros' % len(fita.todos)); diz('PRONTO para', len(fila), 'quadros; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); S = op.get('sinal', ''); avisa = lambda x: S and open(f'{S}_{x}', 'w').close(); avisa('pronto')
     for i, f in enumerate(fila):
-        arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'; t1 = time.time(); fita.vai(f); t2 = time.time(); i + 1 < len(fila) and fita.adianta(fila[i + 1]); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s)
-        diz('QUADRO', f + 1, fi['plano'], '%.2f s' % s, '(areia %.2f)' % (t2 - t1))
+        while S and not os.path.exists(f'{S}_vai{i}'): time.sleep(.05)
+        arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'; t1 = time.time(); fita.vai(f); t2 = time.time(); i + 1 < len(fila) and fita.adianta(fila[i + 1]); cena.render.filepath = arq
+        try: bpy.ops.render.render(write_still=True)
+        except RuntimeError: os.path.exists(arq) and os.remove(arq); raise                                 # placa sem memória: o quadro estragado não fica no disco
+        s = time.time() - t1; tempos.append(s); avisa(f'fim{i}')
+        diz('QUADRO', f + 1, fi['plano'], '%.2f s' % s, '(areia %.2f)' % (t2 - t1), 'memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20))
     if len(tempos) > 1: diz('MEDIDA %s %s amostras %s: %.2f s por quadro (sem contar o primeiro, que levou %.1f); pior %.2f' % (op.get('nome', ''), op['res'], op['amostras'], np.mean(tempos[1:]), tempos[0], max(tempos[1:])))
     espia and espia.para()
