@@ -1,6 +1,7 @@
 # nome script argumentos
-jt luz/roda.sh jt 2 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 concha=0 guarda=1 quadros=118,199,271,421
-j1 luz/roda.sh j1 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 concha=0 guarda=1 quadros=118
-j2 luz/roda.sh j2 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 concha=0 guarda=1 quadros=199
-j3 luz/roda.sh j3 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 concha=0 guarda=1 quadros=271
-j4 luz/roda.sh j4 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 concha=0 guarda=1 quadros=421
+k1 luz/roda.sh k1 3 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 guarda=1 quadros=1,60,120
+k2 luz/roda.sh k2 3 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 guarda=1 quadros=121,180,222
+k3 luz/roda.sh k3 2 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 guarda=1 quadros=223,342
+k4 luz/roda.sh k4 2 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend res=960x540 amostras=24 guarda=1 quadros=343,570
+kd luz/roda.sh kd 2 cena=luz/cena_a.py cameras=luz/cameras_demo.py mov=cenaA.npz corpo=nenhum res=960x540 amostras=24 guarda=1 quadros=601,770,850,899
+km luz/custo.sh km 60,61 amostras=1
