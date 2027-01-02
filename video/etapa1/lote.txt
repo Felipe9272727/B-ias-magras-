@@ -1,5 +1,9 @@
-m0 andar/conforto.sh D 11.4 11.6 11.9 12.2
-m1 andar/conforto.sh E 12.75 13.0 13.25 13.48
-m2 andar/conforto.sh E 14.05 14.2 14.35 14.47
-m3 andar/conforto.sh D 15.0 15.25 15.68 15.9
-m4 andar/conforto.sh E 16.3 16.45 16.6
+s0 andar/busca.sh 0 9
+s1 andar/busca.sh 1 9
+s2 andar/busca.sh 2 9
+s3 andar/busca.sh 3 9
+s4 andar/busca.sh 4 9
+s5 andar/busca.sh 5 9
+s6 andar/busca.sh 6 9
+s7 andar/busca.sh 7 9
+s8 andar/busca.sh 8 9

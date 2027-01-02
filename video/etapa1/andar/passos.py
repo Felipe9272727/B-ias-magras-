@@ -1030,6 +1030,7 @@ def braco(A, lado, k, F, solo):
     firme_cai = (pa * rijo) if A.pl.get('nivel') else 0. * pa
     frente = giro((1, 0, 0), -np.radians(FRENTE))[0]
     salto = max(1, int(round(.05 / (A.t[k[1]] - A.t[k[0]])))) if len(k) > 1 else 0          # a pata que passa depressa: o braço já desvia de onde ela estará em 0,05 s, e só volta quando ela saiu
+    vezes = 3 if salto else 1
     pernas = [((o[:, i], o[:, i + 1] - o[:, i]), r) for o in (np.roll(np.pad(A.osso[lado + q], ((salto, salto), (0, 0), (0, 0)), 'edge'), v, 0)[salto:salto + len(k)] for q in '12' for v in ((0, -salto, salto) if salto else (0,))) for i, r in ((0, .0085 if lado == 'E' else .0100), (1, .0062), (2, .0042))]
 
     def fk(th):
@@ -1085,7 +1086,10 @@ def braco(A, lado, k, F, solo):
         mg, km = np.radians(4 + 4 * firme_cai[n]), 300. + 2700. * firme_cai[n]       # fazendo força a junta fica longe do batente
         sobra, falta = np.maximum(0, th - hi + mg), np.maximum(0, lo + mg - th)
         custo += km * ((sobra + falta) ** 2).sum()
-        sai = (float(l), float(max(0, d_.max())), int(d_.argmax()) // len(P) if d_.max() > 0 else -1)
+        q_ = int(d_.argmax()) // len(P) if d_.max() > 0 else -1              # 0 e 1 olhos, 2 a 7 patas 1 e 2 do lado (em qualquer das três horas olhadas), 8 casco, 9 teto, 10 chão
+        if q_ >= 2:
+            q_ = 2 + (q_ - 2) // (3 * vezes) * 3 + (q_ - 2) % 3 if q_ < 2 + 6 * vezes else q_ - 6 * vezes + 6
+        sai = (float(l), float(max(0, d_.max())), q_)
         if so_custo:
             return custo, sai
         J = np.cross(We, R @ ef + X - Qe)
