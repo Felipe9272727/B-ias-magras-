@@ -1,4 +1,5 @@
-o0_olho-001 praia/abertura.sh o0_olho 1/1 1-26 amostras=16
-o0_olho-027 praia/abertura.sh o0_olho 1/1 27-51 amostras=16
-costa praia/abertura.sh m_costa 1/1 90,112,135 desfoque=70 amostras=16
-ping3 praia/abertura.sh n0_olho 1/1 2,17 amostras=16
+m_recife-001 praia/abertura.sh m_recife 1/1 1-37 amostras=16
+m_recife-038 praia/abertura.sh m_recife 1/1 38-74 amostras=16
+m_recife-075 praia/abertura.sh m_recife 1/1 75-112 amostras=16
+m_recife-113 praia/abertura.sh m_recife 1/1 113-149 amostras=16
+m_recife-150 praia/abertura.sh m_recife 1/1 150-186 amostras=16
