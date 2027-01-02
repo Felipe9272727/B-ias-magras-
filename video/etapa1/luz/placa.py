@@ -89,7 +89,7 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
 PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 177), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
 PARTES.update({k: (1, int(v) + 12) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'^QUADROS = dict\((.*)\)', open(f'{L}/ab/planos_ab.py').read(), re.M)[1])})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
-AMOSTRAS = dict(a=32); LONGE = os.environ.get('LONGE', '.78,.78,.79,.2,.55/.60,.60,.62,1.3,2.2')          # D2: na subida a malha de longe saía 1,7 vez mais clara que os grãos da cova (medido no quadro 829)
+AMOSTRAS = dict(a=32); LONGE = os.environ.get('LONGE', '.76,.785,.795,.35,2.0/.66,.70,.71,9,30')          # D2: na subida a malha de longe saía 1,7 vez mais clara que os grãos da cova (medido no quadro 829)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
 def abertura(n, q):
     """um plano da abertura (pasta luz/ab): movimento dos bichos em pasta própria e o mesmo renderizador"""
