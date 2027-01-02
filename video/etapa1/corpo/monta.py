@@ -149,6 +149,13 @@ def labio(f, X, N):
     return jt.alisa_laco(r, 5)
 
 
+CLARO = {}   # parede de dentro de cada peca: usa o pedaco da foto da propria peca mais parecido com a membrana. Herdando o pixel da beira, que as vezes e preto, a junta dobrada parecia ter furo
+for n in P:
+    if n.startswith(('pata', 'pinca')):
+        q = cor_por_ponto(len(P[n]['V']), P[n]['F'], P[n]['U'], P[n]['M'], im_np)[P[n]['F']]; alvo_ = np.array(AJ['cor_dobra'].get(n.split('_')[0], AJ['cor_dobra']['*']), float) * .85; i = int(np.argmin(np.abs(q - alvo_).sum(2).max(1))); CLARO[n] = (P[n]['U'][i].mean(0), P[n]['M'][i])
+        if n.startswith('pinca'): diz('parede de dentro', n, 'cor', q[i].mean(0).round(2).tolist())
+
+
 MATP = {k: [bpy.data.materials.new('krav_foto_' + k)] for k in PESOS if k != 'perto'}
 conta = {}
 for peso, alvo in PESOS.items():
@@ -169,7 +176,7 @@ for peso, alvo in PESOS.items():
             g = l[fv[l] >= 0]
             if f: X, G, I = jt.copo(V[l], N[l], passo=passo, labio=labio(f[0], V[l], N[l]) if f[0] in PELE and peso != 'multidao' else None, **(dict(aneis=((1.3e-4, 0.), (2.2e-4, 5e-4)), fecha=False) if n.endswith('_coxa') else {})); X, G = X[len(l):], np.where(G < len(l), l[np.minimum(G, len(l) - 1)], G - len(l) + nV); I = l[I]; novo = I[len(l):]
             else: X = np.zeros((0, 3)); G = l[jt.tampa(V[l])][:, ::-1]; I = l; novo = l[:0]
-            quem = np.r_[np.arange(nV), novo] if len(novo) else np.arange(nV); pr = quem[G[:, 0]] if len(novo) else G[:, 0]; Vs.append(X); Fs.append(G); u = U[fv[pr], cv[pr]]; Us.append(np.repeat(u[:, None], 3, 1)); Ms.append(M[fv[pr]]); D.append(np.ones(len(X))); nV += len(X); viva.append(np.stack([l, np.roll(l, -1)], 1))
+            quem = np.r_[np.arange(nV), novo] if len(novo) else np.arange(nV); pr = quem[G[:, 0]] if len(novo) else G[:, 0]; Vs.append(X); Fs.append(G); u = U[fv[pr], cv[pr]]; cl = CLARO.get(n) if f else None; Us.append(np.repeat(u[:, None], 3, 1) if cl is None else np.broadcast_to(cl[0], (len(pr), 3, 2)).astype(U.dtype)); Ms.append(M[fv[pr]] if cl is None else np.full(len(pr), cl[1], M.dtype)); D.append(np.ones(len(X))); nV += len(X); viva.append(np.stack([l, np.roll(l, -1)], 1))
             V = np.concatenate(Vs); fv = np.r_[fv, np.full(len(X), -1)]; cv = np.r_[cv, np.zeros(len(X), int)]; N = np.r_[N, np.zeros((len(X), 3))]
         F2, U2, M2 = np.concatenate(Fs), np.concatenate(Us), np.concatenate(Ms); M2 = M2 if peso == 'perto' else M2 * 0; me = objeto(n, peso, V, F2, U2, M2, MAT if peso == 'perto' else MATP[peso], {'dentro': ('FLOAT', 'POINT', np.concatenate(D).astype(np.float32)), **({'linha_das_costas': ('FLOAT', 'POINT', acaba.costas(V))} if n == 'corpo' else {})}, np.concatenate(viva) if viva else ()); conta[peso][n] = len(F2)
         # pele da junta, presa na filha
