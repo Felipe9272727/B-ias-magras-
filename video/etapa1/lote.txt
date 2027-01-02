@@ -1,7 +1,6 @@
 # nome script argumentos
-monta4 corpo/monta.sh corpo_pecas_v1.npz corpo_krav_t4.blend tudo sobe
 toc1 corpo/prova.sh corpo_krav_v1.blend tocos
-x1 corpo/prova.sh corpo_krav_v1.blend extremos:pata_D1,pata_E1,pata_D2
-x2 corpo/prova.sh corpo_krav_v1.blend extremos:pata_E2,pata_D3,pata_E3
-x3 corpo/prova.sh corpo_krav_v1.blend extremos:pata_D4,pata_E4
-x4 corpo/prova.sh corpo_krav_v1.blend extremos:pinca_D,pinca_E
+toc4 corpo/prova.sh corpo_krav_t4.blend tocos
+pose4 corpo/prova.sh corpo_krav_t4.blend poses:descanso,alerta
+mod4 corpo/prova.sh corpo_krav_t4.blend modulo
+rosto4 corpo/prova.sh corpo_krav_t4.blend rosto

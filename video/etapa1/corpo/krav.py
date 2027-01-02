@@ -228,7 +228,7 @@ def tira_rosto(obj, apaga):
     import bpy
     for n in [n for n in obj if n.startswith(('olho_', 'dobra_olho_'))]: bpy.data.objects.remove(obj.pop(n))
     m = obj['corpo'].data; k = len(m.vertices); X = np.empty(k * 3, np.float32); m.attributes['pos_corpo'].data.foreach_get('vector', X); X = X.reshape(-1, 3)
-    f = np.empty(len(m.polygons) * 3, int); m.loops.foreach_get('vertex_index', f); d = np.zeros(k); m.attributes['dentro'].data.foreach_get('value', d); f = f.reshape(-1, 3); sai = np.asarray(apaga(X[f].mean(1)), bool)
+    f = np.empty(len(m.polygons) * 3, int); m.loops.foreach_get('vertex_index', f); d = np.zeros(k); m.attributes['dentro'].data.foreach_get('value', d); f = f.reshape(-1, 3); sai = np.asarray(apaga(X[f].mean(1)), bool) & (d[f].min(1) < .5)   # parede de dentro dos encaixes fica
     import bmesh
     b = bmesh.new(); b.from_mesh(m); b.faces.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.faces[i] for i in np.flatnonzero(sai)], context='FACES'); b.to_mesh(m); b.free(); return int(sai.sum())
 

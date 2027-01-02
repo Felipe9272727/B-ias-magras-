@@ -5,7 +5,7 @@ from comum import *
 import krav, junta as jt
 from PIL import Image, ImageDraw
 arq, ej, oque = argumentos()[:3]; peso = argumentos()[3] if len(argumentos()) > 3 else 'perto'
-vazio(); esq = krav.le_esqueleto(ej); obj = krav.carrega(arq, peso); pc = esq['pecas']; luzes(); c = bpy.context.scene; c.render.use_persistent_data = True; diz('carregado', len(obj))
+vazio(); esq = krav.le_esqueleto(ej); obj = krav.carrega(arq, peso); pc = esq['pecas']; luzes(); c = bpy.context.scene; [print('IMAGEM', i.name, i.colorspace_settings.name, tuple(i.size), i.depth) for i in bpy.data.images if i.name.startswith('krav')]; c.render.use_persistent_data = True; diz('carregado', len(obj))
 FILHO = {'coxa': 'mero', 'mero': 'carpo', 'carpo': 'propodo', 'propodo': 'dactilo', 'base': 'mero', 'palma': 'dedo'}
 
 
@@ -57,12 +57,6 @@ if oque.startswith('extremos'):   # extremos:<pecas> na faixa que o ANDAR usa; e
     for g, ims in grupos.items(): folha(ims, 4, 'extremos_' + g, 2000, 86)
     pior = sorted(rel, key=lambda k: -rel[k])[:16]; folha([escreve(raio[k].copy(), '%s: %d' % (k, rel[k])) for k in pior], 4, 'raio_x', 2000, 86)
     print('AVESSO total', total, json.dumps({k: rel[k] for k in sorted(rel, key=lambda k: -rel[k]) if rel[k]}))
-if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
-    import pose
-    M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]
-    for n, az, el in (('pata_E4_propodo', 140, 12), ('pata_D4_propodo', -140, 12), ('pata_E3_propodo', 120, 12), ('pata_D3_propodo', -120, 12), ('pinca_E_palma', 100, 12), ('pinca_D_palma', -100, 12), ('pinca_E_dedo', 30, 15), ('pinca_D_dedo', -30, 15), ('pinca_E_palma', 40, 25), ('pinca_D_palma', -40, 25), ('pinca_E_mero', 60, 35), ('pinca_D_mero', -60, 35)):
-        camera_foto(onde(n), az, el, .3, 150, (800, 700)); ims.append(escreve(Image.open(fotografa('x', 24)).convert('RGB'), '%s  azimute %d' % (n, az)))
-    folha(ims, 4, 'tocos', 2000, 90)
 if oque == 'zero':
     poe({}); P = np.array([[0, 0, 0]]); ims = []
     for nome, o, cima in (('frente', (0, -1, 0), (0, 0, 1)), ('direita', (-1, 0, 0), (0, 0, 1)), ('cima', (0, 0, 1), (0, 1, 0)), ('baixo', (0, 0, -1), (0, -1, 0)), ('tras', (0, 1, 0), (0, 0, 1)), ('tres quartos', (.7, -1, .6), (0, 0, 1))):
@@ -104,6 +98,17 @@ if oque.startswith('poses'):   # poses:nome,nome  (do esqueleto ou de alvos_prov
             chao(bool(com) and 'furo' not in a); camera_foto((0, -.005, .022), az, el, .62, 85, (900, 630)); im = Image.open(fotografa('x', 20)).convert('RGB'); chao(False); q = avesso('%s %s' % (nome, v)); ims.append(escreve(im, '%s %s%s' % (nome, v, '  avesso %d' % q if q else '')))
         folha(ims, 3, 'pose_' + nome, 2000, 88); diz('pose', nome)
         for o in extra: bpy.data.objects.remove(o)
+if oque == 'rosto':   # o lugar que o bloco ROSTO ocupa, aberto com a funcao dele
+    import pose, importlib.util
+    sp = importlib.util.spec_from_file_location('recorte_rosto', PH + '/rosto_recorte.py'); rr = importlib.util.module_from_spec(sp); sp.loader.exec_module(rr); antes = len(obj['corpo'].data.polygons); k = krav.tira_rosto(obj, rr.apaga); print('ROSTO tirou', k, 'de', antes, 'faces; sobram pecas', sorted(n for n in obj if 'pata' not in n)); M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []
+    for az, el, d_ in ((0, 5, .45), (-38, 14, .45), (38, 14, .45), (0, 45, .45), (-80, 8, .45), (0, -40, .45)): chao(el > 0); camera_foto((0, -.02, .03), az, el, d_, 85, (900, 700)); ims.append(escreve(Image.open(fotografa('x', 20)).convert('RGB'), 'azimute %d sobe %d' % (az, el)))
+    folha(ims, 3, 'rosto', 2000, 88)
+if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
+    import pose
+    M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]
+    for n, az, el in (('pata_E4_propodo', 140, 12), ('pata_D4_propodo', -140, 12), ('pata_E3_propodo', 120, 12), ('pata_D3_propodo', -120, 12), ('pinca_E_palma', 100, 12), ('pinca_D_palma', -100, 12), ('pinca_E_dedo', 30, 15), ('pinca_D_dedo', -30, 15), ('pinca_E_palma', 40, 25), ('pinca_D_palma', -40, 25), ('pinca_E_mero', 60, 35), ('pinca_D_mero', -60, 35)):
+        camera_foto(onde(n), az, el, .3, 150, (800, 700)); ims.append(escreve(Image.open(fotografa('x', 24)).convert('RGB'), '%s  azimute %d' % (n, az)))
+    folha(ims, 4, 'tocos', 2000, 90)
 if oque == 'alcance':
     import pose
     M = pose.corpo(esq['corpo_na_pose']['descanso']); pes = json.load(open(AQUI + '/ajustes.json'))['alvos']['descanso']['patas']
