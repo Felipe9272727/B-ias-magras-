@@ -1,5 +1,5 @@
-# a espiral dourada e a D1 ao sol
-ouro_D1 luz/ensaio.sh ouro_D1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:60" -- demo
-ouro_D1c luz/ensaio.sh ouro_D1c LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=48' SO="D1:1,120" -- demo
-ouro_P2 luz/ensaio.sh ouro_P2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P2:140" -- demo
-ouro_P4 luz/ensaio.sh ouro_P4 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P4:470" -- demo
+# abertura: primeiros quadros do lugar dos claros
+ab_toca luz/ab/ab.sh k3_pedra_toca 30
+ab_doente luz/ab/ab.sh k3_toca_doente 30
+ab_dentro luz/ab/ab.sh k3_pedra_de_dentro 30
+ab_concha luz/ab/ab.sh k3_concha_perto 30

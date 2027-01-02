@@ -1,0 +1,63 @@
+"""Cena dos planos da abertura com caranguejo, para o render.py: a praia da PRAIA, com a pedra, a concha e a toca de lugar.py, e quantos bichos o plano pedir. Os claros (K3) e os castanho-violeta (K0) são o mesmo bicho do filme, com a mesma pele: só muda a cor, e a espiral sai"""
+import math, os, re, sys
+import numpy as np, bpy
+AQUI = os.path.dirname(os.path.abspath(__file__)); B = os.environ.get('PH', '.') + '/blocos/video/etapa1'; sys.path += [p for p in (AQUI, B + '/praia', os.path.dirname(AQUI), B + '/chao', B + '/andar', B + '/corpo') if p not in sys.path]; os.environ['CHAO_SEM_REACAO'] = '1'
+import lugar as L, planos_ab as P, costa as C, roteiro as R
+PLANO = os.environ['PLANO']; T = {}
+COR = dict(k3=dict(clareza=1., molhado=.06, areia=.22, espiral=0.), k0=dict(clareza=0., molhado=.55, areia=.10, espiral=0.)); TOM = dict(k3=(0., 0., 0.), k0=(-.05, -.28, .45))
+
+
+def junta_pedacos(o): return [o] + list(o.children_recursive)
+def copia(pecas, n):
+    """outro bicho com as mesmas malhas: peças e o que anda preso nelas (cerda, grão, craca)"""
+    R_ = {}
+    for nome, o in pecas.items():
+        q = o.copy(); q.parent = None; q.name = f'b{n}_{nome}'; bpy.context.scene.collection.objects.link(q); R_[nome] = q
+        for f in o.children_recursive: g = f.copy(); g.parent = q; g.matrix_parent_inverse = f.matrix_parent_inverse; bpy.context.scene.collection.objects.link(g)
+    return R_
+def pinta(pecas, povo, k):
+    """a cor do povo mais a diferença de um bicho para outro, sempre a mesma para o mesmo número"""
+    import pele; s = pele.sorteio(k + 1); g = np.random.default_rng(500 + k); c = dict(COR[povo]); c['clareza'] = float(np.clip(c['clareza'] - .12 * g.random(), 0, 1)); tom = tuple(float(a + .35 * b) for a, b in zip(TOM[povo], s['tom'])) if povo == 'k3' else tuple(float(a + .25 * b) for a, b in zip(TOM[povo], s['tom'])); pin = tuple(.5 * x for x in s['pin']) if povo == 'k3' else tuple(float(x) for x in (-.10, -.30, .20)); todos = [x for o in pecas.values() for x in junta_pedacos(o)]
+    pele.muda([x for x in todos if any(q.startswith('kr_') for q in x.keys())], tom=tom, pin=pin, viva=tuple(.6 * x for x in s['viva']), mancha=s['mancha'], gasto=s['gasto'], mist=s['mist'], **c)
+
+
+def toca(P_, cena):
+    """a malha do monte com o túnel; a areia da praia mergulha embaixo dela"""
+    Pt, Q = L.casca(); me = __import__('praia').malha_faces('toca', Pt, Q); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); pr = __import__('praia'); z = np.zeros(len(Pt), np.float32); pr.atributo(me, 'perto', z); import graos; pr.atributo(me, 'claro', graos.claro(Pt[:, 0], Pt[:, 1]).astype(np.float32)); me.update(); o = P_.poe(bpy.data.objects.new('toca', me)); T['toca'] = o; print('TOCA', len(Pt), 'pontos', flush=True); return o
+
+
+def monta(cena, op):
+    L.ORIG['k3'] or L.usa(); import praia, cena_a, taru; T['op'] = op; r = dict(nevoa=[]); N = len(P.bichos(PLANO))
+    if N:
+        arq = op['corpo']; v = re.match(r'taru_pronto_(v\d+)', os.path.basename(arq)); taru.VERSAO = os.environ['TARU'] = v[1]; taru.T = f'{taru.PH}/taru_{v[1]}/video/etapa1'; taru.caminhos(); um = cena_a.corpo_taru(arq); todos = [um] + [copia(um, n) for n in range(1, N)]; [pinta(q, P.POVO.get(PLANO, PLANO[:2]) if hasattr(P, 'POVO') else PLANO[:2], k) for k, q in enumerate(todos)]; print('BICHOS', N, flush=True)
+        def mexe(mov):
+            J = []
+            for n in range(N):
+                m = mov if not n else {k: x for k, x in np.load(f"{os.environ['PH']}/ab_{n}.npz", allow_pickle=False).items()}
+                if n: m['pecas'] = [str(x) for x in m['pecas']]; m['qps'] = float(m['qps'])
+                J.append(taru.mexe(m))
+            return dict(J[0], pecas=J[0]['pecas'] + [f'b{n}_{x}' for n in range(1, N) for x in J[n]['pecas']], mundo=np.concatenate([np.asarray(j['mundo'], float)[:len(J[0]['mundo'])] for j in J], 1))
+        r['mexe'] = mexe
+    livre = lambda x, y, raio: min(np.hypot(*(np.array(L.local(x, y, k)))) for k in ('k3', 'k0')) > 3.2 + raio or abs(L.local(x, y)[1]) > 99
+    p = T['praia'] = praia.Praia(cena, float(op.get('detalhe', 1)), livre); fora = 0
+    for o in list(bpy.data.objects):                                # planta, caco e alga no meio do lugar tapariam a história; mais longe ficam
+        if o.name.split('.')[0] in ('planta', 'alga', 'graveto', 'caco', 'seixo', 'rock_09_0', 'moon_rock_01_0', 'lavinha') and o.name not in p.peca:
+            a, b = L.local(o.matrix_world.translation.x, o.matrix_world.translation.y)
+            if math.hypot(a - .1, b - .3) < 2.3 or (-2.2 < b < 0 and abs(a) < 1.2): bpy.data.objects.remove(o); fora += 1
+    print('TIREI', fora, 'coisas do lugar', flush=True)
+    if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
+        x, y = L.mundo(*L.PEDRA['em']); me = p.peca['laje'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('laje', .085)); v = praia.co(me) * L.PEDRA['tam']; v -= (v.min(0) + v.max(0)) / 2; g = math.radians(L.PEDRA['gira']); v = v @ np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1.]]).T; cx, cy = L.mundo(*L.CONCHA); perto = np.hypot(v[:, 0] + x - cx, v[:, 1] + y - cy) < .024; alto = float(np.percentile(v[perto, 2], 96)) if perto.any() else float(v[:, 2].max()); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.update(); o = p.poe(bpy.data.objects.new('pedra_chata', me)); o.location = (x, y, L.nivel_pedra() - alto); print('PEDRA', np.round(np.ptp(v, 0) * 100, 1), 'cm; onde a concha pousa a pedra varia', round(float(np.ptp(v[perto, 2])) * 1000, 1) if perto.any() else '?', 'mm', flush=True)
+    if PLANO in P.CONCHA_NA_PEDRA or any('concha' in b for b in P.bichos(PLANO)):
+        import concha; o = concha.faz(cena, 1. if PLANO in ('k3_concha_perto', 'k3_pedra_toca_b') else .15); PLANO in P.CONCHA_NA_PEDRA and setattr(o, 'matrix_world', praia.Matrix(P.concha_na_pedra(L).tolist()))
+    return r
+
+
+FOCO = dict(k3_pedra_toca=dict(em=(0., -.25), fino=.0022, longe=2.2), k3_pedra_toca_b=dict(em=(0., -.15), fino=.0022, longe=2.2), k3_toca_doente=dict(em=(.45, .7), fino=.0022, longe=2.6), k3_pedra_de_dentro=dict(em=(.3, .5), fino=.0022, longe=1.8), k3_concha_perto=dict(em=(-.20, .10), fino=.0018, longe=1.4))
+def plano(cena, nome, quadros, percurso):
+    cena.view_settings.look = R.VISUAL; k = FOCO[nome]; p = T['praia']; x, y = L.mundo(*k['em']); s, l = (float(v) for v in C.COSTA.beira(x, y)); p.foca(quadros, s=s, l=l, fino=k['fino'], cresce=.0075, com_graos=k.get('graos', (1, 2)), longe=k['longe'], atras=k.get('atras', 3.5), janela=(s - 1.7, 3.4, l - 1.7, 3.4))
+    if PLANO.startswith('k3') and PLANO != 'k3_ensina_cima':
+        if 'toca' not in T: toca(p, cena)
+        T['toca'].data.materials.clear(); T['toca'].data.materials.append(p.m_areia); me = p.chao_.data; import praia; v = praia.co(me).copy(); cx, cy = L.mundo(*(L.TOCA - L.M * .12)); q = .46 - np.maximum(np.abs(v[:, 0] - cx), np.abs(v[:, 1] - cy)); v[:, 2] -= .20 * C.sobe(.012, .040, q); me.vertices.foreach_set('co', v.ravel()); me.update()
+def atualiza(cena, t):
+    if P.bichos(PLANO): import taru; taru.lente(cena)
+    T['praia'].atualiza(t); print('PREPARA t=%.2f %.1f s' % (t, T['praia'].seg), flush=True)
