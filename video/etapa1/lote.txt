@@ -1,2 +1,5 @@
-polvo2 praia/abertura.sh o0_olho 1/1 2,26 amostras=16
-ping2 praia/abertura.sh n0_olho 1/1 2,17 amostras=16
+x1_mundo_cima-001 praia/abertura.sh x1_mundo_cima 1/1 1-44 amostras=16
+x1_mundo_cima-045 praia/abertura.sh x1_mundo_cima 1/1 45-87 amostras=16
+x1_mundo_cima-088 praia/abertura.sh x1_mundo_cima 1/1 88-131 amostras=16
+x1_mundo_cima-132 praia/abertura.sh x1_mundo_cima 1/1 132-174 amostras=16
+x1_mundo_cima-175 praia/abertura.sh x1_mundo_cima 1/1 175-218 amostras=16
