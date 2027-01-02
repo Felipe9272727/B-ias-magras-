@@ -1,5 +1,9 @@
-# nome script argumentos      (ramo etapa1-rapido-pixels, pista de 1 maquina; a pista rapido-pixels-2 tem 2: nunca mais de 3 ao mesmo tempo)
-p2n rapido_pixels/rende.sh n28 corpo=taru_pronto_v1.blend quadros=135-139 janela=1044,408,768,432 amostras=28 outras=n16:1080:16,p810:810:64,sB:1080:64:s7@135
-cmp rapido_pixels/prova.sh cmp p2 53290874375:p2b,aqui:p2n,53297712132:am amplia810+acumula+compara PASTAS=sB,n28,n16,ac_n16,ac_n28,p810_lanczos,p810_span,p720_lanczos,p720_span,p720_esrgan,p540_lanczos,p540_span QLUPA=136,138 RAIO=3
-p4b rapido_pixels/rende.sh p4 corpo=taru_pronto_v1.blend quadros=416-427 janela=636,444,576,324 guia=1
-fu2 rapido_pixels/prova.sh fu2 p4 53297712132:cont,53297712132:p4a,aqui:p4b fundo+interpola+limiar CADA=6_12_24 QLUPA=406,414,424 LUPA=300,90,260,220 LINHA=190 FAIXA=40,560
+# nome script argumentos      (ramo etapa1-rapido-pixels, pista de 2 maquinas; a pista rapido-pixels tem 1: nunca mais de 3 ao mesmo tempo)
+d2a rapido_pixels/rende_praia.sh d2 d2 861-873 janela=384,204,768,432 guia=1 outras=p720:720:64
+pa1 rapido_pixels/rende_praia.sh pa demo 81-93 janela=708,672,576,324 guia=1
+d2b rapido_pixels/rende_praia.sh d3 d2 745-757 janela=384,204,768,432 guia=1 outras=p720:720:64
+fd2 rapido_pixels/prova.sh fd2 d2 aqui:d2a amplia+fundo+interpola TAM=p720 CADA=4_12 QLUPA=862,866,870
+fd3 rapido_pixels/prova.sh fd3 d3 aqui:d2b amplia+fundo+interpola TAM=p720 CADA=4_12 QLUPA=746,750,754
+pa2 rapido_pixels/rende_praia.sh pa demo 94-105 janela=708,672,576,324 guia=1
+fpa rapido_pixels/prova.sh fpa pa aqui:pa1,aqui:pa2 interpola QLUPA=82,90,98 LUPA=150,60,280,230 LINHA=190 FAIXA=40,560
+pes rapido_pixels/prova.sh pes p2 53290874375:p2b pesadas

@@ -4,7 +4,7 @@ on:
     branches: ["etapa1-*"]
 # video/etapa1/lote.txt: <nome> <script.py ou .sh, relativo a video/etapa1> <argumentos...>   uma linha = uma maquina; saida em $SAIDA vira o artefato <nome>
 permissions: {contents: read, actions: read}
-concurrency: {group: rapido-pixels, cancel-in-progress: false}      # duas pistas: esta com 1 maquina, a outra (rapido-pixels-2) com 2; nunca passam de 3 somadas
+concurrency: {group: rapido-pixels-2, cancel-in-progress: false}      # duas pistas: esta com 2 maquinas, a outra (rapido-pixels) com 1; nunca passam de 3 somadas
 jobs:
   divide:
     runs-on: ubuntu-24.04
@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 200
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
     steps:
       - uses: actions/checkout@v4
