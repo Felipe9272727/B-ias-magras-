@@ -1,8 +1,4 @@
-# nome script argumentos
-f1 luz/roda.sh f1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=60,118
-f2 luz/roda.sh f2 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=180
-f3 luz/roda.sh f3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=271
-f4 luz/roda.sh f4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=361,421,457
-g1 luz/roda.sh g1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=118
-g3 luz/roda.sh g3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=271
-g4 luz/roda.sh g4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=457
+# nome script argumentos      (ramo etapa1-rapido-pixels: no maximo 3 maquinas ao mesmo tempo)
+p2a rapido_pixels/rende.sh p2 corpo=taru_pronto_v1.blend quadros=121-134 janela=1044,408,768,432 outras=p720:720:64,p540:540:64 guia=1
+p2b rapido_pixels/rende.sh p2 corpo=taru_pronto_v1.blend quadros=135-148 janela=1044,408,768,432 outras=p720:720:64,p540:540:64 guia=1
+p2c rapido_pixels/rende.sh p2 corpo=taru_pronto_v1.blend quadros=149-161 janela=1044,408,768,432 outras=p720:720:64,p540:540:64 guia=1

@@ -3,7 +3,8 @@ on:
   push:
     branches: ["etapa1-*"]
 # video/etapa1/lote.txt: <nome> <script.py ou .sh, relativo a video/etapa1> <argumentos...>   uma linha = uma maquina; saida em $SAIDA vira o artefato <nome>
-permissions: {contents: write}
+permissions: {contents: read, actions: read}
+concurrency: {group: rapido-pixels, cancel-in-progress: false}
 jobs:
   divide:
     runs-on: ubuntu-24.04
@@ -22,15 +23,15 @@ jobs:
     needs: divide
     if: needs.divide.outputs.m != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 200
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 3
       matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/etapa1/"}
-      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 ffmpeg xvfb fonts-dejavu-core python3-pil python3-numpy > /dev/null
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 ffmpeg xvfb fonts-dejavu-core python3-pil python3-numpy python3-venv > /dev/null
       - id: b
         uses: actions/cache@v4
         with: {path: ~/blender, key: blender-4.2.3}
