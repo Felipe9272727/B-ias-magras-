@@ -103,21 +103,53 @@ def pincas(B, quais):
         dd = anda(B.G, J['ponta'], .06); sem['dedo'] = dd < .030
         x = np.abs(B.V[:, 0]); esterno = (x < J.get('esterno_x', .0135)) | (B.V[:, 1] > .030) | (B.V[:, 2] > .012) & (x < .036)
         for q, lim in (('1', .100), ('2', .108), ('3', .102), ('4', .078)): esterno |= anda(B.G, B.J['pata_%s%s' % (m[-1], q)]['ponta'], .115) < lim   # pata que ainda nao foi cortada
-        for i, seg in enumerate(SEGP):
+        for i, seg in enumerate(SEGP[:4]):   # mero sai junto com a base: o lado de dentro dos dois esta colado no corpo
             alem = np.zeros(len(B.V), bool)
             for t in SEGP[i + 1:]: alem[:len(sem[t])] |= sem[t]
             dentro = np.zeros(len(B.V), bool); dentro[:len(sem[seg])] = sem[seg]; corpo = B.nome == 0
             te = np.zeros(len(B.V), bool); te[:len(esterno)] = esterno
+            if seg == 'mero': dentro |= alem; alem[:] = False
             if i == 0: alem[:len(dd)] |= (dd > .052) & np.isfinite(dd) | (fx < .036)
-            # a linha da junta anterior tambem e semente do lado de la
-            ante = np.zeros(len(B.V), bool)
+            ante = np.zeros(len(B.V), bool)   # a linha da junta anterior tambem e semente do lado de la
             if i: ante[np.unique(B.F[B.nome == B.nomes.index('%s_%s' % (m, SEGP[i - 1]))])] = True
             fonte = corpo & (dentro | ante)[B.F].all(1); ralo = corpo & ~fonte & (alem | te)[B.F].all(1)
-            idx = np.flatnonzero(corpo); sub = Bsub(B, idx); n0 = len(B.V)
+            idx = np.flatnonzero(corpo); sub = Bsub(B, idx)
             lado, f, c = sub.junta(fonte[idx], ralo[idx], seg)
             ja = np.isin(B.nome, [B.nomes.index(n) for n in B.nomes if n.startswith(m + '_')]); f[np.unique(B.F[ja])] = 1.
-            B.aplica(f, '%s_%s' % (m, seg), dono='corpo')
-            ls = B.linha('%s_%s' % (m, seg), 'corpo'); B.diz('  ', seg, 'custo', round(c * 1000, 2), 'lacos', [len(l) for l in ls], 'comprimento mm', [round(comprimento(B.V, l) * 1000, 1) for l in ls], 'centro mm', [(B.V[l].mean(0) * 1000).round(1).tolist() for l in ls])
+            B.aplica(f, '%s_%s' % (m, seg), dono='corpo'); conta_lacos(B, '%s_%s' % (m, seg), seg, c)
+
+
+def conta_lacos(B, nome, seg, c):
+    ls = B.linha(nome, 'corpo'); B.diz('  ', seg, 'custo', round(c * 1000, 2), 'lacos', [len(l) for l in ls], 'comprimento mm', [round(comprimento(B.V, l) * 1000, 1) for l in ls], 'centro mm', [(B.V[l].mean(0) * 1000).round(1).tolist() for l in ls])
+
+
+def manchas(B, pontos, raio, so=None):
+    """pontos da malha em volta de tiros dados no referencial do contrato: cada tiro = [x, y, z (mm), direcao x, y, z]. so = faces que o tiro enxerga"""
+    from mathutils.bvhtree import BVHTree
+    import mathutils
+    idx = np.flatnonzero(so) if so is not None else np.arange(len(B.F)); bvh = BVHTree.FromPolygons(B.V.tolist(), B.F[idx].tolist()); fs = []
+    for t in pontos:
+        h = bvh.ray_cast(mathutils.Vector([q / 1000 for q in t[:3]]), mathutils.Vector(t[3:]))
+        if h[2] is not None: fs.append(idx[h[2]])
+    return anda(B.G, np.unique(B.F[fs]), raio) < raio
+
+
+def olhos(B, quais):
+    """haste do olho, cortada no sulco da raiz"""
+    for m in quais:
+        J = B.J[m]; lo, hi = np.array(J['janela']) / 1000; d = anda(B.G, J['ponta'], hi + .03); df = np.where(np.isfinite(d), d, 9)[B.F]; corpo = B.nome == 0; fonte = corpo & (df.max(1) < lo); ralo = corpo & ~fonte & (df.min(1) > hi); idx = np.flatnonzero(corpo)
+        lado, f, c = Bsub(B, idx).junta(fonte[idx], ralo[idx], m); B.aplica(f, m, dono='corpo'); conta_lacos(B, m, m, c)
+
+
+def abdome(B):
+    J = B.J['abdome']; corpo = B.nome == 0; dentro = manchas(B, J['dentro'], .0016, corpo); fora = manchas(B, J['fora'], .0016, corpo); fora |= (np.abs(B.V[:, 0]) > .021) | (B.V[:, 1] < -.006) | (B.V[:, 2] > .003)
+    fonte = corpo & dentro[B.F].all(1); ralo = corpo & ~fonte & fora[B.F].all(1); idx = np.flatnonzero(corpo); lado, f, c = Bsub(B, idx).junta(fonte[idx], ralo[idx], 'abdome'); B.aplica(f, 'abdome', dono='corpo'); conta_lacos(B, 'abdome', 'abdome', c)
+
+
+def ischio(b, m, remendo):
+    """corta o braco ja fechado na junta entre o isquio e o mero (o condilo branco); b e um Bicho so com o braco"""
+    J = b.J[m]; sobe = manchas(b, J['mero_mm'], .004, remendo == 0); desce = manchas(b, J['base_mm'], .0035, remendo == 0)
+    z_ = b.V[:, 2]; sobe |= z_ > J.get('mero_z', 0) / 1000; fonte = sobe[b.F].all(1); ralo = desce[b.F].all(1) & ~fonte; lado, f, c = b.junta(fonte, ralo, 'mero'); b.aplica(f, 'mero', dono='corpo'); conta_lacos(b, 'mero', 'isquio-mero', c)
 
 
 class Bsub(Bicho):
