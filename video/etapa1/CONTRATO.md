@@ -36,7 +36,7 @@ Aleatório só com `numpy.random.default_rng(semente)`. Resultado de um quadro n
 Módulo `chao/chao.py` com:
 - `altura(x, y, t)`: vetorizada em numpy, em metros, a mesma que gera a malha e que a pata usa. `t` inclui pegada, buraco cavado e areia que cobre.
 - `normal(x, y, t)`; `monta(cena, detalhe)`; `atualiza(t)`.
-Cena A: buraco na origem (0, 0). Bicho entra da direita da imagem (+X) e anda para −X, de lado, **olhando para a câmera** (−Y). Câmera no lado −Y.
+Cena A: buraco na origem (0, 0). Bicho entra da direita da imagem (+X) e anda para −X, de lado, **olhando para a câmera** (−Y), numa linha 8 cm atrás do buraco (y = +0,08). Câmera no lado −Y.
 
 ## 6. Luz, lente e render
 - Um sol só por sequência, tirado da própria foto do céu (mesmo lado e altura). Sombra do sol no chão: 2 a 3 pontos.
@@ -59,5 +59,13 @@ Cena A (20 s): «Taru fundou bandos nos campos e guardou provisões em buracos d
 - Material de fora: só licença livre (CC0, CC BY com crédito, domínio público), anotado em `<bloco>/creditos.md` com link, autor e licença.
 - Toda entrega vem com prova em imagem: folha de quadros em movimento, não só foto parada, e a lista do que ficou ruim.
 
-## 9. Juiz
+## 9. Relógio da Cena A (versão 2, vale no lugar dos tempos antigos)
+Arquivo `cena_a/tempo.json`, no ramo `etapa1`. Ninguém escreve tempo da cena à mão: lê de lá. Motivo da mudança: o primeiro parecer deu 4 para o gesto e 4,5 para os planos; sobrava tempo no transporte e faltava em soltar e cobrir.
+- **Quem puxa a areia são as PINÇAS** (três puxadas lentas, alternadas, e duas passadas de alisar); no fim UMA pata da frente assenta. As patas de andar só ajudam no equilíbrio.
+- **Quem manda no caminho:** o bloco CHÃO propõe o caminho da ferramenta (`chao/puxa.py`); o ANDAR faz o corpo segui-lo, com peso; o CHÃO simula de novo com o `.npz` final do ANDAR. O arquivo do ANDAR é a palavra final.
+- **Antes do render final, três testes curtos com o corpo de verdade**: T1 andar com carga, T2 soltar a trouxa, T3 uma puxada só. Sem passar nos três, não tem render de 20 segundos.
+- Andar: o casco reage ao peso que troca de pata; passadas seguidas nunca iguais (5 a 10% em tempo e tamanho, por causa do terreno e do peso, nunca tremor sorteado); a ponta afunda e desloca grão. Freada: dá para ver qual pata recebe a carga. Parado: parado mesmo.
+- Trouxa: alga seca fosca, com tiras, vazios e fiapos; ponta solta atrasa um pouco quando a pinça freia.
+
+## 10. Juiz
 Nada é "pronto" porque rodou. Cada entrega é olhada em movimento pelo Claude, pelo Astra e pelo Neon, comparada com foto ou vídeo real, e pode ser reprovada.
