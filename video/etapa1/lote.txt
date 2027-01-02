@@ -1,7 +1,9 @@
-h0 andar/maos.sh 0 0 0
-h1 andar/maos.sh 15 0 0
-h2 andar/maos.sh -15 0 0
-h3 andar/maos.sh 0 20 0
-h4 andar/maos.sh 0 -20 0
-h5 andar/maos.sh 0 0 3
-h6 andar/maos.sh 30 0 0
+h0 andar/maos.sh "0 0 0" "2 80 5 10 6 -.04;3 62 -40 16 -10 .06" 12.2 14.7 4 E
+h1 andar/maos.sh "0 0 0" "2 78 -5 8 5 0;3 50 -45 12 -12 .06" 12.2 14.7 4 E
+h2 andar/maos.sh "0 0 0" "2 72 12 8 8 -.04" 12.2 14.7 4 E
+h3 andar/maos.sh "0 0 0" "2 80 15 10 8 -.04;3 62 -40 16 -10 0" 12.2 14.7 4 E
+h4 andar/maos.sh "0 0 0" "2 75 20 15 8 -.04;3 56 -42 14 -10 .1" 12.2 14.7 4 E
+h5 andar/maos.sh "0 0 0" "2 72 34 12 8 -.04;3 50 -45 12 -12 0" 12.2 14.7 4 E
+d0 andar/maos.sh "0 0 0" "" 10.8 16.2 5 D
+d1 andar/maos.sh "0 0 0" "1 -96 4 -20 0 .05" 10.8 16.2 5 D
+d2 andar/maos.sh "0 0 0" "1 -96 -10 -20 0 0" 10.8 16.2 5 D

@@ -1155,12 +1155,12 @@ def braco(A, lado, k, F, solo):
     for n in range(len(k)):
         _, (er[n], fura[n], quem[n]) = monta(S[n], S[n], n, 1., True)
     return cad, S, dict(pior_mm=float(1000 * er.max()), hora_pior=float(A.t[k][int(er.argmax())]), fura_mm=float(1000 * fura.max()), hora_fura=float(A.t[k][int(fura.argmax())]),
-                        torto_graus=torto.max(0).round(0).tolist(), serie=np.c_[1000 * er, 1000 * fura, quem, torto], ref=np.degrees(conforto).round(0).tolist())
+                        folga_junta=np.degrees(np.minimum(S - lo, hi - S)), torto_graus=torto.max(0).round(0).tolist(), serie=np.c_[1000 * er, 1000 * fura, quem, torto], ref=np.degrees(conforto).round(0).tolist())
 
 
 def pincas_ang(A, k):
     ang, erro, F, solo = {}, {}, formas(), A.solo
-    for lado in 'ED':
+    for lado in A.pl.get('so_maos', 'ED'):
         cad, th, erro[lado] = braco(A, lado, k, F, solo)
         ang.update(cad.solta(th))
         ang[f'pinca_{lado}_dedo'] = dedo_ang(A.e, lado, A.pin[lado].abre(A.t)[k])[:, None]
@@ -1372,6 +1372,8 @@ def anda(plano, esq, altura, afunda=None):
         ponta.append(W[:, :3, :3] @ (np.array(esq.p[n]['ponta'], float) - np.array(esq.p[n]['pivo'], float)) + W[:, :3, 3])
     pis = [(i, max(l[0], -9.), min(l[1], 99.), *l[2], float(A.h(l[2][0], l[2][1], max(l[0], 0.)))) for i, p in enumerate(PATAS) for l in A.ap[p] if l[1] > 0 and l[0] < A.dur + .5]
     jan = [{q: (v.tolist() if isinstance(v, np.ndarray) else v) for q, v in j.items() if q not in ('v', 's', 'nos', 'fase', 'capt', 'leva', 'xy', 'att', 'w')} for j in A.jan]
+    for l in 'ED':
+        erro_p[l].pop('folga_junta')
     serie = np.stack([erro_p[l].pop('serie') for l in 'ED'], 1)                # por quadro e lado: erro mm, entrou mm, em quê (0 e 1 olhos, 2 casco, 3 teto, 4 chão), giro fora do pedido
     info = dict(pata=erro, pinca=erro_p, janelas=jan, eventos=sorted(A.ev, key=lambda e: e['t']), plano=plano.get('nome', ''), chao=plano.get('chao', ''),
                 objetos={o: dict(pinca=d.pinca, bolas=np.round(d.bolas, 5).tolist(), grosso=d.grosso, solta=d.abre) for o, d in A.obj.items()})

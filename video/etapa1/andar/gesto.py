@@ -21,6 +21,9 @@ class _Guarda:
 
 
 puxa.chao = _Guarda()
+for _p in os.environ.get('PASSADAS', '').split(';'):                                                 # só nas provas: 'n x0 y0 x1 y1 curva' em mm põe outro caminho na puxada n
+    if _p.strip():
+        _n, *_v = map(float, _p.split()); puxa.PUXA[int(_n) - 1].update(de=(_v[0] / 1000, _v[1] / 1000), ate=(_v[2] / 1000, _v[3] / 1000), curva=_v[4])
 MARCOS, VAI, ARRASTA, puxadas = puxa.MARCOS, puxa.VAI, puxa.ARRASTA, puxa.puxadas
 CRAVOU = .22                                                                                            # fração do caminho em que a mão já tem de estar no fundo
 SAIU = .30                                                                                              # fração da soltura em que a mão que vai repetir deixa de recuar e parte para o próximo

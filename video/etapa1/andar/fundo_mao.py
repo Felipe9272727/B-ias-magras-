@@ -60,7 +60,7 @@ def acerta(A, k, C, esq, ang, erro=None, volta=0):
     import gesto as G
     from passos import gauss
     M, N, t, pz, pl, n0 = esq.mundo(C, ang), list(esq.nomes), A.t[k], 0., 0., grade(A.pl['nivel'])
-    for l in 'ED':
+    for l in A.pl.get('so_maos', 'ED'):
         piv = {q: np.array(esq.p[f'pinca_{l}_{q}']['pivo'], float) for q in ('palma', 'dedo')}; ts, dv = [], []; e = None if erro is None else erro[l]['serie'][:, 0]
         mede = lambda j: toca(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, n0)
         for modo, a, b, n in janelas(l):
@@ -81,15 +81,16 @@ def acerta(A, k, C, esq, ang, erro=None, volta=0):
     return pz > .25 or pl > 2.
 
 
-def confere(M, N, e, q, t0, nivel):
+def confere(M, N, e, q, t0, nivel, lados='DE'):
     """trava: fundo e lugar da parte que toca, quadro a quadro. M = quadros x peças; o quadro 0 é o instante t0"""
     import gesto as G
     ruim = 0
-    for l in 'DE':
+    for l in lados:
         piv = {p: np.array(e[f'pinca_{l}_{p}']['pivo'], float) for p in ('palma', 'dedo')}; h = grade(nivel)
         for modo, a, b, n in janelas(l):
             _, g0, g1, _, _ = G.puxadas()[n]; m0 = g0 + G.VAI * (g1 - g0)
             K = np.arange(int(np.ceil((g0 - t0) * q)), int((g1 - t0) * q) + 1); K = K[(K >= 0) & (K < len(M))]; T = t0 + K / q
+            if not ((T >= a) & (T <= b)).any(): continue
             R = np.array([toca(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, h) for j in K]); d = R[:, 0]; L = 1000 * np.array([np.linalg.norm(pedido(n, t) - r[1:3]) for t, r in zip(T, R)])
             lo, hi = FAIXA[modo]; no = (T >= a) & (T <= b); arr = (T >= m0) & (T <= b); f1 = no & ((d < lo) | (d > hi)) | ~no & (d > hi); f2 = arr & (L > 5) & (modo == 'puxa'); ruim += (f1 | f2).sum()
             print(f'gesto {n + 1}, mão {l}, {modo}, arrasta {m0:.2f} a {b:.2f} s: fundo %.1f a %.1f mm (pede {lo:.0f} a {hi:.0f}); lugar fora até %.1f mm em %.2f s; largura que corta %.0f a %.0f mm' % (d[no].min(), d[no].max(), L[arr].max(), T[arr][L[arr].argmax()], R[no, 3].min(), R[no, 3].max()),
