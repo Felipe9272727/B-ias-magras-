@@ -1,12 +1,5 @@
-m_costa-050 praia/abertura.sh m_costa 1/1 50-55 desfoque=70
-m_costa-056 praia/abertura.sh m_costa 1/1 56-61 desfoque=70
-m_costa-062 praia/abertura.sh m_costa 1/1 62-67 desfoque=70
-m_costa-068 praia/abertura.sh m_costa 1/1 68-73 desfoque=70
-m_costa-074 praia/abertura.sh m_costa 1/1 74-79 desfoque=70
-x1_mundo_cima-080 praia/abertura.sh x1_mundo_cima 1/1 80-94
-x1_mundo_cima-095 praia/abertura.sh x1_mundo_cima 1/1 95-109
-m_recife-060 praia/abertura.sh m_recife 1/1 60-65
-m_recife-066 praia/abertura.sh m_recife 1/1 66-71
-m_recife-072 praia/abertura.sh m_recife 1/1 72-77
-m_recife-078 praia/abertura.sh m_recife 1/1 78-83
-m_recife-084 praia/abertura.sh m_recife 1/1 84-89
+x1b praia/abertura.sh x1_mundo_cima_b 1/1 2,75,148
+sol praia/abertura.sh m_sol_nasce 1/1 2,110
+mata praia/abertura.sh m_floresta 1/1 2,130
+ping praia/abertura.sh n0_olho 1/1 2,12,17
+polvo praia/abertura.sh o0_olho 1/1 2,26

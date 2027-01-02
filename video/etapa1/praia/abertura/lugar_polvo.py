@@ -13,7 +13,7 @@ def celulas(x, y, k):
     for di in (-1, 0, 1):
         for dj in (-1, 0, 1): p, q = i + di, j + dj; d = np.hypot(p + .1 + .8 * h(p, q, 1) - x, q + .1 + .8 * h(p, q, 2) - y).astype(np.float32); m = d < a; b = np.where(m, a, np.minimum(b, d)); c = np.where(m, h(p, q, 3), c).astype(np.float32); a = np.where(m, d, a)
     return a, b, c
-def almofada(a, b): x = np.clip((b - a) / .75, 0, 1); return (1 - (1 - x * x * (3 - 2 * x)) ** 1.7) * (.72 + .28 * np.clip(1 - a * a * 1.6, 0, 1))      # gomo arredondado, com vinco estreito entre um e outro
+def almofada(a, b): x = np.clip((b - a) / .75, 0, 1); return (1 - .6 * (1 - x) ** 2.4 - .4 * (1 - x * x * (3 - 2 * x)) ** 1.7) * (.72 + .28 * np.clip(1 - a * a * 1.6, 0, 1))      # gomo arredondado, com vinco estreito entre um e outro
 PAPILAS = [(15.5, 7.5, 3.0, 6.0), (12.5, -9.5, 2.7, 5.2), (-2.5, -14., 3.3, 6.0), (-17., 8.5, 3.4, 5.5), (-9.5, 13.5, 2.8, 6.2), (4.5, 13.2, 2.4, 4.6), (-18., -7.5, 3.3, 5.0), (19.5, -1.5, 2.3, 4.2), (-26., 1., 3.4, 5.5), (-27., 14., 3.6, 6.), (-24., -15., 3.4, 6.), (9., -18., 2.8, 5.)]
 def pele(u, v):
     """altura fixa, altura que cresce quando a pele se arrepia, e cor; tudo em milimetros"""
@@ -21,7 +21,7 @@ def pele(u, v):
     w = w + 1.5 * np.exp(-np.square((e - 1.13) / .15)) + .16 * np.sin(e * 46 + 2.5 * ruido(u / 2.5, v / 2.5, 7)) * np.exp(-np.square((e - 1.16) / .20)); f1, f2, c = celulas(a / 4.1, b / 3.3, 1); q = almofada(f1, f2); g1, g2, d = celulas(a / 1.25 + 7, b / 1.15, 2); s = almofada(g1, g2); w = w + longe * (1.9 * q * (.50 + .8 * c) + .38 * s * (.6 + .6 * d) * (.35 + .65 * q)) + (1 - longe) * .22 * s + .06 * ruido(u / .5, v / .5, 8); w = w - 11. * (1 - sobe(.84, 1.03, e))
     sobem = np.zeros_like(u)
     for x, y, r, h in PAPILAS: k = np.hypot(u - x + .8 * ruido(u / 3, v / 3, 9), v - y + .8 * ruido(u / 3, v / 3, 10)) / r; sobem = np.maximum(sobem, h * np.power(np.clip(1 - k * k * .55, 0, 1), 1.6) * (1 - sobe(.9, 1.34, k)))
-    vale = np.clip(1 - .75 * q - .25 * s, 0, 1)[..., None] * longe[..., None]; c = np.clip(.5 + .9 * (c - .5) + .7 * fbm(u / 13, v / 13, 12, 3), 0, 1)[..., None]; cor = np.array([.155, .058, .022]) * (1 - c) + np.array([.42, .235, .125]) * c; claro = (sobe(.10, .75, fbm(u / 7, v / 7, 15, 4) + .8 * (c[..., 0] - .5)) * q * longe)[..., None]; cor = cor + (np.array([.62, .50, .38]) - cor) * claro * .55; cor = cor + (np.array([.030, .012, .022]) - cor) * np.clip(vale * 1.25, 0, 1); p = (sobem / 6)[..., None]; cor = cor + (np.array([.50, .30, .17]) - cor) * np.clip(p, 0, 1) * .6; borda = np.exp(-np.square((e - 1.0) / .10))[..., None]; cor = cor + (np.array([.070, .022, .020]) - cor) * borda * .85; return w, sobem, cor
+    vale = np.clip(1 - .75 * q - .25 * s, 0, 1)[..., None] * longe[..., None]; c = np.clip(.5 + .9 * (c - .5) + .7 * fbm(u / 13, v / 13, 12, 3), 0, 1)[..., None]; cor = np.array([.155, .058, .022]) * (1 - c) + np.array([.42, .235, .125]) * c; claro = (sobe(.10, .75, fbm(u / 7, v / 7, 15, 4) + .8 * (c[..., 0] - .5)) * q * longe)[..., None]; cor = cor + (np.array([.62, .50, .38]) - cor) * claro * .55; cor = cor + (np.array([.030, .012, .022]) - cor) * np.clip(vale * 1.1, 0, 1); p = (sobem / 6)[..., None]; cor = cor + (np.array([.50, .30, .17]) - cor) * np.clip(p, 0, 1) * .6; borda = np.exp(-np.square((e - 1.0) / .10))[..., None]; cor = cor + (np.array([.070, .022, .020]) - cor) * borda * .85; return w, sobem, cor
 
 
 def monta(cena, op, plano):
