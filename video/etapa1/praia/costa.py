@@ -72,7 +72,7 @@ def onda_do_chao(s, l):
     import chao
     s, l = np.broadcast_arrays(np.asarray(s, float), np.asarray(l, float)); r = np.hypot(s - S0, l); z = np.zeros(s.shape); m = (r > 4.4) & (r < 9.5)
     if not m.any(): return z
-    x, y = COSTA.lugar(s[m], l[m]); onda, mancha = chao._onda(x, y); z[m] = .0078 * onda * mancha * sobe(4.4, 5.6, r[m]) * (1 - sobe(7.5, 9.5, r[m])) * sobe(1.0, 2.6, s[m] - O.mare(l[m])); return z
+    x, y = COSTA.lugar(s[m], l[m]); onda, mancha = chao._onda(x, y); altura_ = chao.altura_da_onda(np.hypot(x - .05, y - .05)) if hasattr(chao, 'altura_da_onda') else .0078; z[m] = altura_ * onda * mancha * sobe(4.4, 5.6, r[m]) * (1 - sobe(7.5, 9.5, r[m])) * sobe(1.0, 2.6, s[m] - O.mare(l[m])); return z
 def some(x, y):
     """0 perto do buraco, 1 longe; a passagem tem borda torta para ninguem achar a emenda"""
     return sobe(EMENDA[0], EMENDA[1], np.hypot(x, y) + .45 * lad('mancha')(x, y) + .22 * lad('calombo')(x, y) + .14 * lad('calombo')(x * 4.3 + 7., y * 4.3))
