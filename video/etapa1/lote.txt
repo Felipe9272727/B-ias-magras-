@@ -1,2 +1,7 @@
 # nome script argumentos
-cinza chao/filme.py caso=cobre lente=P4N lado=73 expo=.25 tempos=10.8,11.8 corpo=andar_maos_v1a.npz reacao=v6k nome=cinza res=960x540 amostras=12 "troca=chao.TOPO=(.0015,1.);chao.LEQUE=(.0042,.030);chao.MONTES=((-.090,.0045,-.040,.0010,.0139,.0173),(.066,.034,.036,.020,.0144,.0161),(.059,-.0235,.047,-.0185,.0104,.0115))"
+b1 chao/busca_montes.sh andar_maos_v1d.npz semente=1 minutos=14 fundo=.0162 teto=16 sombra=.15 nome=b1
+b2 chao/busca_montes.sh andar_maos_v1d.npz semente=2 minutos=14 fundo=.0162 teto=19 sombra=.05 nome=b2
+b3 chao/busca_montes.sh andar_maos_v1d.npz semente=3 minutos=14 fundo=.0150 teto=16 sombra=.15 nome=b3
+b4 chao/busca_montes.sh andar_maos_v1d.npz semente=4 minutos=14 fundo=.0140 teto=16 sombra=.15 nome=b4
+b5 chao/busca_montes.sh andar_maos_v1d.npz semente=5 minutos=14 fundo=.0150 teto=14 sombra=.30 nome=b5
+b6 chao/busca_montes.sh andar_maos_v1d.npz semente=6 minutos=14 fundo=livre teto=14 sombra=.30 nome=b6

@@ -21,8 +21,8 @@ MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
 # 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
-PUXA = [dict(de=(-.0560, -.0110), ate=(-.0090, .0100), z=-.0030, curva=-.1), dict(de=(.0730, -.0180), ate=(.0060, .0080), z=-.0030, curva=.15, trava=(.46, .15)), dict(de=(.0450, -.0440), ate=(.0140, -.0070), z=-.0030, curva=0.)]          # passadas do bloco ANDAR (andar_maos_v1a): é onde o braço chega com folga. Entram pela frente e empurram para o corpo
-ALISA = [dict(de=(-.0300, -.0160), ate=(.0020, .0160), z=-.0004, curva=-.1), dict(de=(-.0200, -.0240), ate=(.0000, .0120), z=-.0004, curva=0.), dict(de=(.0280, -.0180), ate=(.0020, .0180), z=-.0004, curva=.1)]
+PUXA = [dict(de=(-.0560, -.0110), ate=(-.0090, .0100), z=-.0030, curva=-.1), dict(de=(.0730, -.0180), ate=(.0060, .0080), z=-.0030, curva=.15, trava=(.46, .15)), dict(de=(.0420, -.0440), ate=(.0130, -.0060), z=-.0030, curva=0.)]          # passadas do bloco ANDAR (andar_maos_v1d): é onde o braço chega com folga. Entram pela frente e empurram para o corpo
+ALISA = [dict(de=(-.0320, -.0100), ate=(.0040, .0120), z=-.0004, curva=-.15), dict(de=(-.0180, -.0250), ate=(-.0020, .0140), z=-.0004, curva=0.), dict(de=(.0300, -.0120), ate=(.0000, .0180), z=-.0004, curva=.15)]
 ROLA = (8., -5.)  # graus: como entra e como sai do arrasto
 GIRA_PA = 16.       # graus que a pinça vira em volta da vertical durante o arrasto
 FUNDO_NA_ENTRADA = .50          # a parte do fundo que já vale logo que ela crava
