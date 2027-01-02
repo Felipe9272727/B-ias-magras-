@@ -4,7 +4,7 @@ A=video/etapa1/andar; I=$1; DE=$2; export PYTHONDONTWRITEBYTECODE=1 PH=${PH:-$HO
 . $A/insumos.sh
 gh release download etapa1-insumos -p $boneco -D $PH
 gh release download etapa1-insumos -p andar_cenaA_v${3:?falta o numero da versao}.npz -O $PH/c.npz      # o motor tem de estar pronto antes: aqui ninguem espera
-read T0 T1 <<< $(python3 -c "n=600; a=n*$I//$DE; b=n*($I+1)//$DE-1; print(a/30, b/30)")
+read T0 T1 <<< $(python3 -c "n=570; a=n*$I//$DE; b=n*($I+1)//$DE-1; print(a/30, b/30)")
 QUER="filme lado frente cima"; [ "$4" = filme ] && QUER=filme; [ "$4" = vistas ] && QUER="lado frente cima"
 for v in $QUER; do
   LG=480; [ $v = lado ] && LG=960; [ $v = filme ] && LG=1280
