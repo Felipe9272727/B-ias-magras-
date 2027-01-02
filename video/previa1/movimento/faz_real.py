@@ -35,7 +35,7 @@ for c in ("taru_cava", "taru_chega"): poe(c, "light", real=False); poe(c, "stron
 # quantos quadros cabem de uma vez (8 s e 15 s) e a emenda de trechos
 for m_, q_ in (("longo8", 241), ("longo15", 449)): poe("taru_cava", "strong-v2", marca=m_, quadros_=q_, vaivem=121)
 poe("taru_cava", "strong-v2", marca="emenda9", trecho=65, sobra=9); poe("taru_cava", "strong-v2", marca="emenda1", trecho=65, sobra=1)
-poe("taru_cava", "strong-v2", "1080r")                                  # a ampliacao tambem olhando o 3D
+poe("taru_cava", "light"); poe("taru_cava", "strong-v2", "1080r")                                  # a ampliacao tambem olhando o 3D
 poe("taru_cava", "strong-v2", marca="anc", agendador="ancestral")
 poe("pinguim_perto", "strong-v2", "1080")
 poe("taru_cava", "light", modelo="23"); poe("taru_cava", "strong-v2", modelo="23"); poe("polvo_anda", "strong-v2", modelo="23")
