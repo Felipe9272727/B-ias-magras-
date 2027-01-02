@@ -43,6 +43,6 @@ def trechos(x, dmin=.06, dmax=3., junta=.05, acima=12, fc=150):
             if not len(z): break
             j += 1 + int(z[-1])
         d = (j + 1 - i) * .005
-        if dmin <= d <= dmax: w = h[i * 240:(j + 1) * 240]; P = np.abs(np.fft.rfft(w, max(4096, len(w)))) ** 2; f = np.fft.rfftfreq(max(4096, len(w)), 1 / SR); R.append([round(i * .005, 3), round((j + 1) * .005, 3), round(float(E[i:j + 1].max()), 1), round(float(E[i:j + 1].max() - chao)), int((P * f).sum() / P.sum()), int(E[i:j + 1].argmax() * 5)])
+        if dmin <= d <= dmax and (i + 1) * 240 < len(h): w = h[i * 240:(j + 1) * 240]; P = np.abs(np.fft.rfft(w, max(4096, len(w)))) ** 2; f = np.fft.rfftfreq(max(4096, len(w)), 1 / SR); R.append([round(i * .005, 3), round((j + 1) * .005, 3), round(float(E[i:j + 1].max()), 1), round(float(E[i:j + 1].max() - chao)), int((P * f).sum() / P.sum()), int(E[i:j + 1].argmax() * 5)])
         i = j + 1
     return R, round(float(chao), 1)
