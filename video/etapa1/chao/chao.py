@@ -103,8 +103,8 @@ def _teste(x, y):
 
 
 # ---------------------------------------------------------------- cena A: areia alta e seca, buraco raso na origem
-ATRAS = 0.                              # (ensaio: .006) a parede de trás (+Y, para o lado do bicho) fica mais perto: a pinça não varre lá
-FUNDO, BOCA = .0165, .029               # o buraco raso: 1,65 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
+ATRAS = .006                            # a parede de trás (+Y, para o lado do bicho) fica mais perto: a pinça não varre lá
+FUNDO, BOCA = .0178, .029               # o buraco raso: 1,8 cm de fundo, uns 5,8 cm de boca; três puxadas e duas alisadas o enchem (20 cm3)
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
 MONTES = ((184., 54., .0490, .0174), (-10., 42., .0480, .0108))     # areia cavada, um monte grande à esquerda e um baixo à direita: ângulo do meio, meia abertura, raio, altura

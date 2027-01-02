@@ -77,7 +77,7 @@ def monta(semente=7, grossos=30, finos=26, tiras=7, fiapos=58, n=110):
     return junta_malhas(P)
 
 
-def deitada(x=.002, y=-.001, z=None, gira=-1.95, tomba=.12, afunda=.0022):
+def deitada(x=.002, y=-.003, z=None, gira=-1.95, tomba=.12, afunda=.0022):
     """matriz 4x4 da trouxa pousada no buraco da cena A: o meio do maço fica em (x, y); `z` = altura do meio (padrão: assentada `afunda` metros dentro da areia fofa)"""
     c, s, a, b = np.cos(gira), np.sin(gira), np.cos(tomba), np.sin(tomba); R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, a, -b], [0, b, a]]); C, r = bolas(); W = C @ R.T; W = W - W.mean(0) + [x, y, 0]
     if z is None: import chao; z = float(np.max(chao.altura(W[:, 0], W[:, 1], 0., parada=True) - W[:, 2] + r)) - afunda
