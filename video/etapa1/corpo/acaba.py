@@ -5,8 +5,21 @@ from mathutils.bvhtree import BVHTree
 from malha import media_vizinho, relevo
 
 
+def tocos(V, F, A, limiar, fixo, largo=1.8e-3):
+    """pontos de toco: altura acima da casca alisada em mancha PEQUENA. Quina e serrilha de verdade formam mancha comprida e ficam; so o que passa de 4x o limiar sai de qualquer jeito"""
+    from scipy.sparse.csgraph import connected_components
+    r, _ = relevo(V, F, A, 30); r = np.abs(r); m = np.zeros(len(V), bool)
+    for k in (1., 1.5, 2.2, 3., 4.):
+        i = np.flatnonzero((r > limiar * k) & ~fixo)
+        if not len(i): break
+        if k == 4.: m[i] = True; break
+        g, c = connected_components(A[i][:, i], directed=False); hi = np.full((g, 3), -np.inf); lo = -hi
+        np.maximum.at(hi, c, V[i]); np.minimum.at(lo, c, V[i]); m[i[(np.linalg.norm(hi - lo, axis=1) < largo)[c]]] = True
+    return m
+
+
 def lima(V, F, limiar, longe_de=(), raio=3e-3, rodadas=3):
-    """espinho = ponto muito acima da casca alisada. O espinho e a volta dele viram superficie lisa; beira e pontas ficam como estao. devolve V, quantos pontos mexeu"""
+    """o toco e a volta dele viram superficie lisa; beira e pontas ficam como estao. devolve V, quantos pontos mexeu"""
     from recorte import voltas_da_borda
     n = len(V); A = media_vizinho(n, F); fixo = np.zeros(n, bool)
     for l in voltas_da_borda(F): fixo[l] = True
@@ -14,9 +27,9 @@ def lima(V, F, limiar, longe_de=(), raio=3e-3, rodadas=3):
     for _ in range(3): fixo = (A @ fixo.astype(float)) > 0
     V = V.astype(float).copy(); tudo = np.zeros(n, bool)
     for _ in range(rodadas):
-        r, _ = relevo(V, F, A, 30); m = (np.abs(r) > limiar) & ~fixo
+        m = tocos(V, F, A, limiar, fixo)
         if not m.any(): break
-        for _ in range(4): m = (A @ m.astype(float)) > 0
+        for _ in range(3): m = (A @ m.astype(float)) > 0
         m &= ~fixo; X = V.copy()
         for _ in range(250): X[m] = (A @ X)[m]
         V = X; tudo |= m

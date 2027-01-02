@@ -23,10 +23,10 @@ def escreve(im, t, cor=(255, 255, 255)):
 
 
 def raio_x():
-    """frente cinza, avesso rosa-choque: avesso a vista quer dizer fresta"""
+    """frente cinza, avesso rosa-choque: avesso a vista quer dizer fresta. Peca com pass_index 1 (o corpo, com os vizinhos escondidos) sai verde e nao conta: sao os encaixes vazios dos outros membros"""
     m = bpy.data.materials.get('raio_x')
     if not m:
-        m = bpy.data.materials.new('raio_x'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); g = t.nodes.new('ShaderNodeNewGeometry'); a = t.nodes.new('ShaderNodeEmission'); a.inputs[0].default_value = (.2, .2, .2, 1); b = t.nodes.new('ShaderNodeEmission'); b.inputs[0].default_value = (1, 0, 1, 1); x = t.nodes.new('ShaderNodeMixShader'); s = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(g.outputs['Backfacing'], x.inputs[0]); t.links.new(a.outputs[0], x.inputs[1]); t.links.new(b.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], s.inputs[0])
+        m = bpy.data.materials.new('raio_x'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); g = t.nodes.new('ShaderNodeNewGeometry'); a = t.nodes.new('ShaderNodeEmission'); a.inputs[0].default_value = (.2, .2, .2, 1); b = t.nodes.new('ShaderNodeEmission'); b.inputs[0].default_value = (1, 0, 1, 1); d = t.nodes.new('ShaderNodeEmission'); d.inputs[0].default_value = (0, 1, 0, 1); oi = t.nodes.new('ShaderNodeObjectInfo'); y = t.nodes.new('ShaderNodeMixShader'); t.links.new(oi.outputs['Object Index'], y.inputs[0]); t.links.new(b.outputs[0], y.inputs[1]); t.links.new(d.outputs[0], y.inputs[2]); x = t.nodes.new('ShaderNodeMixShader'); s = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(g.outputs['Backfacing'], x.inputs[0]); t.links.new(a.outputs[0], x.inputs[1]); t.links.new(y.outputs[0], x.inputs[2]); t.links.new(x.outputs[0], s.inputs[0])
     return m
 
 
@@ -40,21 +40,29 @@ def eixo_da(n):
 
 
 TAM = {'coxa': .034, 'mero': .03, 'carpo': .022, 'propodo': .02, 'dactilo': .017, 'base': .05, 'palma': .042, 'dedo': .034}
-if oque.startswith('extremos'):
-    so = oque.split(':')[1].split(',') if ':' in oque else None; lista = [n for n in pc if pc[n].get('eixos') and (so is None or any(n.startswith(s) for s in so))]; total = 0; rel = {}; grupos = {}
+if oque.startswith('extremos'):   # extremos:<pecas> na faixa que o ANDAR usa; extremos_limite:<pecas> no limite do esqueleto
+    so = oque.split(':')[1].split(',') if ':' in oque else None; FX = json.load(open(AQUI + '/faixa_andar.json'))['faixa']; no_limite = oque.startswith('extremos_limite')
+    lista = [n for n in pc if n in FX and (so is None or any(n.startswith(s) for s in so))]; total = 0; rel = {}; grupos = {}; raio = {}; meio = {n: [(a + b) / 2 for a, b in FX[n]] for n in FX}
     for n in lista:
-        fam = n.rsplit('_', 1)[0] if n.count('_') > 1 else n
-        for m, o in obj.items(): o.hide_render = not (fam in m or m == 'corpo') if n.split('_')[-1] not in ('coxa', 'base') else fam[:5] == 'pinca' and False
+        fam = n.rsplit('_', 1)[0]; seg = n.split('_')[-1]; raiz = seg in ('coxa', 'base')
+        for m, o in obj.items(): o.hide_render = not raiz and not (fam in m or (m == 'corpo' and seg == 'mero')); o.pass_index = int(not raiz and fam not in m)
         for k, a in enumerate(pc[n]['eixos']):
-            a = jt.uni(a); e = eixo_da(n); lo, hi = pc[n]['limites'][k]; seg = n.split('_')[-1]; tam = TAM.get(seg, .03) * (1.6 if n.startswith('pinca') and seg in ('carpo', 'mero') else 1); ims = []
-            for g, lado in ((lo, -1), (0, -1), (0, 1), (hi, 1)):
-                ang = [0.] * len(pc[n]['eixos']); ang[k] = g; M = poe({n: ang}); o = np.cross(e, a) * lado; o = jt.uni(o + .35 * a + .25 * e); camera_orto(pc[n]['pivo'], o, e, tam, (480, 480), 1.)
-                ims.append(escreve(Image.open(fotografa('x', 12)).convert('RGB'), '%s eixo %d  %+d' % (n, k + 1, g))); c.view_layers[0].material_override = raio_x(); q = conta_avesso(fotografa('y', 4, True)); c.view_layers[0].material_override = None; total += q; rel['%s %d %+d' % (n, k, g)] = q
+            lo, hi = (pc[n]['limites'] if no_limite else FX[n])[k]; tam = TAM.get(seg, .03) * (1.6 if n.startswith('pinca') and seg in ('carpo', 'mero') else 1); ims = []
+            for g, lado in ((lo, -1), (lo, 1), (hi, -1), (hi, 1)):
+                ang = {m: list(v) for m, v in meio.items()}; ang[n][k] = g; M = poe(ang); R_ = M[pc[n]['pai']][:3, :3]; e = R_ @ eixo_da(n); a_ = R_ @ jt.uni(a); pv = (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]; o = jt.uni(jt.uni(np.cross(e, a_)) * lado + .35 * a_ + .25 * e); camera_orto(pv, o, e, tam, (480, 480), 1.)
+                ims.append(escreve(Image.open(fotografa('x', 12)).convert('RGB'), '%s eixo %d  %+d' % (n, k + 1, g))); c.view_layers[0].material_override = raio_x(); f = fotografa('y', 4, True); q = conta_avesso(f); rx = Image.open(f).convert('RGB'); c.view_layers[0].material_override = None; total += q; r_ = '%s %d %+d %s' % (n, k, g, 'AB'[lado > 0]); rel[r_] = q; raio[r_] = rx
                 if q: escreve(ims[-1], '\n\navesso %d' % q, (255, 80, 255))
-            grupos.setdefault(n.rsplit('_', 1)[0] if n.count('_') > 1 else n, []).extend(ims)
+            grupos.setdefault(fam, []).extend(ims)
         diz(n)
     for g, ims in grupos.items(): folha(ims, 4, 'extremos_' + g, 2000, 86)
-    print('AVESSO total', total, json.dumps({k: v for k, v in rel.items() if v}))
+    pior = sorted(rel, key=lambda k: -rel[k])[:16]; folha([escreve(raio[k].copy(), '%s: %d' % (k, rel[k])) for k in pior], 4, 'raio_x', 2000, 86)
+    print('AVESSO total', total, json.dumps({k: rel[k] for k in sorted(rel, key=lambda k: -rel[k]) if rel[k]}))
+if oque == 'tocos':   # close nas patas de tras e na base das pincas, no descanso
+    import pose
+    M = poe(esq['poses']['descanso'], pose.corpo(esq['corpo_na_pose']['descanso'])); chao(); ims = []; onde = lambda n: (M[n] @ np.r_[pc[n]['pivo'], 1])[:3]
+    for n, az, el in (('pata_E4_propodo', 140, 12), ('pata_D4_propodo', -140, 12), ('pata_E3_propodo', 120, 12), ('pata_D3_propodo', -120, 12), ('pinca_E_palma', 100, 12), ('pinca_D_palma', -100, 12), ('pinca_E_dedo', 30, 15), ('pinca_D_dedo', -30, 15), ('pinca_E_palma', 40, 25), ('pinca_D_palma', -40, 25), ('pinca_E_mero', 60, 35), ('pinca_D_mero', -60, 35)):
+        camera_foto(onde(n), az, el, .3, 150, (800, 700)); ims.append(escreve(Image.open(fotografa('x', 24)).convert('RGB'), '%s  azimute %d' % (n, az)))
+    folha(ims, 4, 'tocos', 2000, 90)
 if oque == 'zero':
     poe({}); P = np.array([[0, 0, 0]]); ims = []
     for nome, o, cima in (('frente', (0, -1, 0), (0, 0, 1)), ('direita', (-1, 0, 0), (0, 0, 1)), ('cima', (0, 0, 1), (0, 1, 0)), ('baixo', (0, 0, -1), (0, -1, 0)), ('tras', (0, 1, 0), (0, 0, 1)), ('tres quartos', (.7, -1, .6), (0, 0, 1))):

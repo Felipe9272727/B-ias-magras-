@@ -1,7 +1,7 @@
 # nome script argumentos
-mod corpo/prova.sh corpo_krav_v1.blend modulo
-pose1 corpo/prova.sh corpo_krav_v1.blend poses:descanso,buraco
-e1 corpo/prova.sh corpo_krav_v1.blend extremos:pata_D1,pata_E1
-e3 corpo/prova.sh corpo_krav_v1.blend extremos:pata_E2,pata_E3
-pin corpo/prova.sh corpo_krav_v1.blend extremos:pinca_E
-monta2 corpo/monta.sh corpo_pecas_v1.npz corpo_krav_t3.blend tudo sobe
+monta4 corpo/monta.sh corpo_pecas_v1.npz corpo_krav_t4.blend tudo sobe
+toc1 corpo/prova.sh corpo_krav_v1.blend tocos
+x1 corpo/prova.sh corpo_krav_v1.blend extremos:pata_D1,pata_E1,pata_D2
+x2 corpo/prova.sh corpo_krav_v1.blend extremos:pata_E2,pata_D3,pata_E3
+x3 corpo/prova.sh corpo_krav_v1.blend extremos:pata_D4,pata_E4
+x4 corpo/prova.sh corpo_krav_v1.blend extremos:pinca_D,pinca_E

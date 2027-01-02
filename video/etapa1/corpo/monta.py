@@ -35,7 +35,7 @@ IM = [bpy.data.images['krav_cor_%d' % i] for i in range(3)]; MAT = [mistura('kra
 
 def material_dobra():
     """couro fosco, escuro no fundo, com ruga paralela a beira"""
-    m = bpy.data.materials.new('krav_dobra'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'dobra_cor'; t.links.new(a.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .62
+    m = bpy.data.materials.new('krav_dobra'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'dobra_cor'; t.links.new(a.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8; b.inputs['Specular IOR Level'].default_value = .25
     uv = t.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'; mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.35, 1.5, 1); w = t.nodes.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 1.; w.inputs['Detail'].default_value = 3.; w.inputs['Distortion'].default_value = .6; bp = t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.; bp.inputs['Distance'].default_value = .00022
     t.links.new(uv.outputs[0], mp.inputs['Vector']); t.links.new(mp.outputs[0], w.inputs['Vector']); t.links.new(w.outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal']); return m
 
@@ -67,7 +67,6 @@ for n in pc:   # tocos de cerda rasgada viram casca lisa (a pele poe cerda de ve
 BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
 for n in pc:
     if pc[n].get('pai') and not n.endswith('_base') and n != 'abdome': BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))
-CHAO = np.array(AJ['cor_dobra'], float)
 
 
 def secao(n, p0, e):
@@ -119,6 +118,7 @@ for peso, alvo in PESOS.items():
             V = np.concatenate(Vs); fv = np.r_[fv, np.full(len(X), -1)]; cv = np.r_[cv, np.zeros(len(X), int)]; N = np.r_[N, np.zeros((len(X), 3))]
         F2, U2, M2 = np.concatenate(Fs), np.concatenate(Us), np.concatenate(Ms); M2 = M2 if peso == 'perto' else M2 * 0; me = objeto(n, peso, V, F2, U2, M2, MAT if peso == 'perto' else MATP[peso], {'dentro': ('FLOAT', 'POINT', np.concatenate(D).astype(np.float32)), **({'linha_das_costas': ('FLOAT', 'POINT', acaba.costas(V))} if n == 'corpo' else {})}, np.concatenate(viva) if viva else ()); conta[peso][n] = len(F2)
         # pele da junta, presa na filha
+        CHAO = np.array(AJ['cor_dobra'].get(n.split('_')[0], AJ['cor_dobra']['*']), float)
         if not pc[n].get('pai'): continue
         ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
         if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro)
@@ -128,7 +128,7 @@ for peso, alvo in PESOS.items():
         else:
             if n != 'abdome': diz('SEM PELE', n, peso)
             continue
-        cb = c0[l] if l is not None else np.tile(CHAO * 2, (len(L), 1)); nb = len(cb); K = np.zeros((len(X), 3)); K[:nb] = cb; seg = UV[:, 0] / max(UV[:, 0].max(), 1e-9); K[nb:] = cb[np.minimum((seg[nb:] * nb).astype(int), nb - 1)]; q = np.clip(S / .0009, 0, 1)[:, None]; rg = np.random.default_rng(len(X)); K = K * .75 * (1 - q) + CHAO * q; K = np.where(K <= .04045, K / 12.92, ((np.maximum(K, .04045) + .055) / 1.055) ** 2.4)   # a cor do ponto e lida em luz linear
+        cb = c0[l] if l is not None else np.tile(CHAO, (len(L), 1)); nb = len(cb); K = np.zeros((len(X), 3)); K[:nb] = cb; seg = UV[:, 0] / max(UV[:, 0].max(), 1e-9); K[nb:] = cb[np.minimum((seg[nb:] * nb).astype(int), nb - 1)]; q = np.clip(S / .0009, 0, 1)[:, None]; rg = np.random.default_rng(len(X)); K = K * .75 * (1 - q) + CHAO * q; K = np.where(K <= .04045, K / 12.92, ((np.maximum(K, .04045) + .055) / 1.055) ** 2.4)   # a cor do ponto e lida em luz linear
         u = UV[G] / 1000 * 1000; per = UV[:, 0].max(); larga = np.ptp(u[..., 0], axis=1) > per / 2; u[larga, :, 0] = np.where(u[larga, :, 0] < per / 2, u[larga, :, 0] + per, u[larga, :, 0])
         objeto('dobra_' + n, peso, X, G, u, np.zeros(len(G), int), [DOB], {'dobra_cor': ('FLOAT_COLOR', 'POINT', np.c_[K, np.ones(len(K))].astype(np.float32))}); conta[peso]['dobra_' + n] = len(G)
     if peso != 'perto':   # textura propria: a foto original nao aguenta a malha rala

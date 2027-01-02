@@ -2,7 +2,7 @@
  "o_que_e": "numeros escolhidos a mao. 'limites' so entra quando a prova de fresta pede um limite mais estreito que o do contrato (por tipo de peca, vale para os dois lados)",
  "pesos": {
   "perto": {
-   "casca": 172000
+   "casca": 169000
   },
   "medio": {
    "casca": 20000
@@ -14,18 +14,25 @@
  "fundo": 0.00026,
  "margem": 14,
  "raiz_pinca": 0.0025,
- "cor_dobra": [
-  0.21,
-  0.165,
-  0.125
- ],
+ "cor_dobra": {
+  "pinca": [
+   0.66,
+   0.585,
+   0.485
+  ],
+  "*": [
+   0.4,
+   0.335,
+   0.26
+  ]
+ },
  "limites": {},
  "poses": {},
  "alvos": {
   "descanso": {
    "corpo": {
-    "alto": 0.0325,
-    "arfa": 22
+    "alto": 0.0335,
+    "arfa": 25
    },
    "patas": {
     "1": [
@@ -92,7 +99,7 @@
   "alerta": {
    "corpo": {
     "alto": 0.041,
-    "arfa": 25
+    "arfa": 28
    },
    "patas": {
     "1": [
@@ -195,8 +202,8 @@
   },
   "boca": {
    "corpo": {
-    "alto": 0.0325,
-    "arfa": 22
+    "alto": 0.0335,
+    "arfa": 25
    },
    "patas": {
     "1": [
@@ -321,8 +328,8 @@
   },
   "arrasta": {
    "corpo": {
-    "alto": 0.0325,
-    "arfa": 22
+    "alto": 0.0335,
+    "arfa": 25
    },
    "patas": {
     "1": [
@@ -369,8 +376,8 @@
   },
   "bate": {
    "corpo": {
-    "alto": 0.0325,
-    "arfa": 22
+    "alto": 0.0335,
+    "arfa": 25
    },
    "patas": {
     "1": [
@@ -424,6 +431,7 @@
  },
  "lima_mm": {
   "pata": 0.3,
-  "corpo": 0.9
+  "corpo": 0.9,
+  "pinca": 0.55
  }
 }
