@@ -199,7 +199,7 @@ def longe(P, lava, cena):
 
 def _livre(x, y, folga=0.):
     """1 onde pode ficar coisa solta; 0 no buraco, no monte, no caminho do bicho, na concha e no ramo"""
-    (x0, y0), c = chao.PARADA, chao.CORREDOR; ok = np.hypot(x, y) > .088 + folga; ok &= ~((y > c[0] - folga) & (y < c[1] + folga) & (x > -.10) & (x < .62)); ok &= np.hypot(x - chao.CONCHA[0], y - chao.CONCHA[1]) > .031 + folga
+    (x0, y0), c = chao.PARADA, chao.CORREDOR; ok = np.hypot(x, y) > .088 + folga; ok &= ~((y > c[0] - folga) & (y < c[1] + folga) & (x > -.10) & (x < .62)); ok &= np.hypot(x - .118, y + .106) > .031 + folga          # lugar antigo da concha: continua vazio, para nenhuma outra coisa trocar de lugar
     C, _ = planta.curva(chao.PLANTA, .004); d = np.min(np.hypot(np.ravel(x)[:, None] - C[:, 0], np.ravel(y)[:, None] - C[:, 1]), 1).reshape(np.shape(x)); return ok & (d > .007 + folga)
 
 
@@ -279,7 +279,7 @@ def monta(t=0.):
     col = bpy.data.collections.new('torroes'); [objeto(me.name, me, col) for me in torroes()]; n = 46; k = np.arange(n); s = np.stack([acaso(k, 0 * k + q, 500) for q in range(6)], 1); a = np.radians(184. + 80 * (s[:, 0] - .5) * 2); r = .0805 + .034 * s[:, 1] ** 2.0; x, y = r * np.cos(a), r * np.sin(a); e = .22 + .75 * s[:, 2] ** 2.5
     g = dict(pos=np.stack([x, y, chao.altura(x, y, t) + .0030 * e * .55], 1), rot=s[:, 3:6] * 6.283, esc=np.repeat(e[:, None], 3, 1), qual=k % 5, tom=s[:, 4], umido=.35 + .5 * s[:, 5]); areia.planta('torroes_soltos', g, areia.arvore_instancias(col))
     # concha, cacos e craca
-    E = escaneados(); c = E['concha_quebrada']; cena.objects.link(c); _poe(c, *chao.CONCHA, .30, (.26, -.10, .5), 1.2); suja.append((c, .8, .00040)); cacos = sorted(k for k in E if k.startswith('caco')); x, y, s = espalha(58, 2, .55, .9, folga=.004)
+    E = escaneados(); c = E['concha_quebrada']; cena.objects.link(c); _poe(c, *chao.CONCHA, .30, (.26, -.10, .5), .87); suja.append((c, .8, .00040)); cacos = sorted(k for k in E if k.startswith('caco')); x, y, s = espalha(58, 2, .55, .9, folga=.004)
     w = np.arange(70); u = lambda q: acaso(w, 0 * w + q, 1450); r = .8 + 4.2 * u(1); a = np.radians(90 + 170 * (u(2) - .5))
     for k in range(70): o = E[cacos[k * 7 % len(cacos)]].copy(); cena.objects.link(o); _poe(o, r[k] * np.cos(a[k]), r[k] * np.sin(a[k]), .30 + .4 * u(3)[k], ((u(4)[k] - .5) * .9, (u(5)[k] - .5) * .9, 6.283 * u(6)[k]), .6 + 1.3 * u(7)[k] ** 2)
     for k in range(len(x)): o = E[cacos[k % len(cacos)]].copy(); cena.objects.link(o); _poe(o, x[k], y[k], .30 + .4 * s[k, 0], ((s[k, 1] - .5) * .9, (s[k, 2] - .5) * .9, 6.283 * s[k, 3]), .55 + .7 * s[k, 1])
@@ -293,4 +293,7 @@ def monta(t=0.):
     x, y, s = espalha(16, 4, .95, .3, folga=.006); u = np.linspace(0, 1, 46)[None]
     for k in range(16):
         nf = 2 + int(3 * s[k, 0]); comp = .010 + .024 * s[k, 1]; C = np.array([x[k], y[k], 0]) + treme(u + np.zeros((nf, 1)), 90 + k, nf, 1.15, comp * .34); C[..., 2] = chao.altura(C[..., 0], C[..., 1]) + .0004 + np.abs(C[..., 2]) * .32; V, F, fio, ao = fios(C, (.0006 + .0016 * s[k, 2]) * np.sin(np.pi * np.clip(u * .95 + .03, 0, 1)) ** .5 * np.ones((nf, 1)), .00012, 7, s[k, 3] * 6, .8 * (s[k, 1] - .3), .35); alg.append((V, F, ao, acaso(fio.astype(int), 0 * fio.astype(int) + k, 92), 0 * ao + 1))
-    V, F, ao, tom, tipo = junta_malhas(alg); objeto('alga_velha', _malha_com('alga_velha', (V, F), tinta_alga('alga_velha', .55), ao=ao, tom=tom, tipo=tipo)); return suja
+    V, F, ao, tom, tipo = junta_malhas(alg); objeto('alga_velha', _malha_com('alga_velha', (V, F), tinta_alga('alga_velha', .55), ao=ao, tom=tom, tipo=tipo))
+    for o in cena.objects:                      # nada solto debaixo da concha
+        if o.type == 'MESH' and o.name != 'concha_quebrada' and 0 < math.hypot(o.location.x - chao.CONCHA[0], o.location.y - chao.CONCHA[1]) < .026: print('TIROU de baixo da concha', o.name, flush=True); o.hide_render = True
+    return suja
