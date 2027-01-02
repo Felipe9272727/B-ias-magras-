@@ -5,7 +5,7 @@ import bicho as B
 D, a = B.le(sys.argv[1]), np.load(sys.argv[2])
 L, g, X = float(a['L_px']), a['g'], a['X']
 e = 100 * np.linalg.norm(a['uv'] - D['uv'], axis=-1) / L
-v = D['w'] > .3
+v = D["w"] > .12
 f = lambda m: 'meio %.1f, 90%% abaixo de %.1f' % (np.median(e[m]), np.percentile(e[m], 90)) if m.any() else 'nada à vista'
 print('ERRO NA IMAGEM, % da largura do casco, só ponto marcado como visto')
 for n, s in [('casco', slice(0, 5)), ('olhos', slice(5, 9))] + [(p, slice(10 + 5 * l, 14 + 5 * l)) for l, p in enumerate(B.PATAS)] + [('pinça E', slice(49, 54)), ('pinça D', slice(54, 59))]:
@@ -16,6 +16,13 @@ c = X[:, :4].mean(1)
 d = np.linalg.norm(np.diff(c[:, :2], axis=0), axis=1)
 print('CORPO: andou %.2f L em %.2f s (%.2f L/s no meio); altura %.2f L; câmera elev %.1f graus, foco %.0f' % (d.sum(), len(d) / D['fps'], np.median(d) * D['fps'], c[:, 2].mean(), np.degrees(g[0]), np.exp(g[2])))
 print('OSSOS achados (L):', {p: np.exp(g[24 + 4 * l:28 + 4 * l]).round(2).tolist() for l, p in enumerate(B.PATAS)})
+print('SERVE? por pata, quadro a quadro: + quase toda à vista e batendo na imagem, o = metade à vista, . = quase tudo é estimativa')
+for l, p in enumerate(B.PATAS):
+    m = v[:, 10 + 5 * l:14 + 5 * l]
+    ruim = (e[:, 10 + 5 * l:14 + 5 * l] * m).max(1) > 4
+    print('  %s %s' % (p, ''.join('+' if k >= 3 and not r_ else 'o' if k >= 2 else '.' for k, r_ in zip(m.sum(1), ruim))))
+print('CASCO por quadro: altura (L)', c[::4, 2].round(2).tolist(), '| frente erguida', np.degrees(a['q'][::4, 10]).round(0).tolist(), '| rola', np.degrees(a['q'][::4, 9]).round(0).tolist(), '| gira', np.degrees(a['q'][::4, 11]).round(0).tolist())
+print('FORMA do casco', g[4:8].round(2).tolist(), 'ancas', g[12:24].reshape(4, 3).round(2).tolist())
 r = []
 for l, i, j in a['trechos']:
     if j - i >= 5:

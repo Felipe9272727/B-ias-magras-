@@ -231,7 +231,7 @@ class Junto:
             s.hi[PAT(l)] += NEUTRO[l % 4, 0]
         s.sg = np.zeros(NG)
         s.sg[:12] = [r_(14), r_(6), .45, 2., .06, .06, .08, .06, .06, .06, .06, .3]
-        s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = .08, float(D['cru'].get('folga_ossos', .30)), .07, .35
+        s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = D['cru'].get('folga_ancas', .08), D['cru'].get('folga_ossos', .30), .07, .35
         if D['cru'].get('folga_forma'):
             s.sg[4:8] = D['cru']['folga_forma']
         s.fase = dict(px=4., corte=10., pe=.05, igual=.03, corte_pe=6.)
@@ -488,7 +488,8 @@ def quente(ar):
     t, q, g = time.time(), v['q'].copy(), v['g'].copy()
     g0 = B.g_inicial(40., 2600., tamanho(D))
     g0[24:56], g0[4:8] = mede_ossos(D), D['cru'].get('forma', g0[4:8])
-    g[24:56], g[4:8] = g0[24:56], g0[4:8]
+    g0[12:24] = D['cru'].get('ancas', g0[12:24])
+    g[24:56], g[4:8], g[12:24] = g0[24:56], g0[4:8], g0[12:24]
     g[0] += r_((0., 5., -5., 0.)[k])
     XY = v['XYt']
     if k:
@@ -515,6 +516,8 @@ def um(ar):
         g[24:56] = mede_ossos(D)
     if D['cru'].get('forma'):                                     # casco: meio comprimento, meia largura atrás, meio da frente (y, z)
         g[4:8] = D['cru']['forma']
+    if D['cru'].get('ancas'):
+        g[12:24] = D['cru']['ancas']
     g0 = g.copy()
     c, XY = segue_camera(D, g)
     corpo, _ = acha_corpo(D, g, c)
@@ -548,7 +551,8 @@ def tamanho(D):
     """largura do casco na imagem, em pontos"""
     a = np.linalg.norm(D['uv'][:, 0] - D['uv'][:, 1], axis=1)[(D['w'][:, 0] > .3) & (D['w'][:, 1] > .3)]
     b = np.linalg.norm(D['uv'][:, 2] - D['uv'][:, 3], axis=1)[(D['w'][:, 2] > .3) & (D['w'][:, 3] > .3)] / .68
-    return float(max([np.percentile(x, 85) for x in (a, b) if len(x)] + [60.]))
+    t = [np.percentile(x, 85) for x in (a, b) if len(x) >= 1]
+    return float(max(t + [60.])) if t else float(D['cru'].get('largura_casco_px') or 400.)
 
 
 def confianca(D, J_uv):

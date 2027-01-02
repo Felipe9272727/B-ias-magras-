@@ -1,5 +1,2 @@
 # nome script argumentos
-r_lado1 captura3d/real.sh lado1
-p_anda captura3d/prova.sh anda
-p_freia captura3d/prova.sh freia
-f_10 captura3d/fotos.sh 10
+conj_a captura3d/conjunto.sh lado1:20,32,44 freada1:28,40,52

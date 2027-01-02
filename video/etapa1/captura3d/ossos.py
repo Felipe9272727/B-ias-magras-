@@ -7,8 +7,8 @@ import numpy as np
 import bicho as B
 import ajusta as A
 
-E = np.r_[4:8, 24:56]
-FOLGA0 = np.r_[np.full(4, .06), np.full(32, .30)]
+E = np.r_[4:8, 12:24, 24:56]                                   # casco, saída das patas, ossos
+FOLGA0 = np.r_[np.full(4, .06), np.full(12, .08), np.full(32, .30)]
 
 
 def informa(nome):
@@ -42,7 +42,7 @@ if __name__ == '__main__':
     nomes = sys.argv[1:]
     cru = [json.load(open(n + '.json')) for n in nomes]
     for c in cru:                                                   # a medida de fora fica guardada: numa segunda volta ela não pode contar duas vezes
-        c.setdefault('medida0', {k: c[k] for k in ('ossos', 'forma', 'folga_ossos', 'folga_forma') if k in c})
+        c.setdefault('medida0', {k: c[k] for k in ('ossos', 'forma', 'ancas', 'folga_ossos', 'folga_forma', 'folga_ancas') if k in c})
     g0, c = B.g_inicial(40., 2600., 420.), cru[0]['medida0']
     if c.get('ossos'):
         o = np.log(np.array(c['ossos'], float))
@@ -51,18 +51,18 @@ if __name__ == '__main__':
     if c.get('folga_forma'):
         f[:4] = c['folga_forma']
     if c.get('folga_ossos'):
-        f[4:] = c['folga_ossos']
+        f[16:] = c['folga_ossos']
     L0 = np.diag(1 / f ** 2)
     partes = [informa(n) for n in nomes]
     for n, (S, b) in zip(nomes, partes):
-        print('%-28s certeza sozinho, %% por osso:' % n.split('/')[-1], (100 * np.sqrt(np.diag(np.linalg.inv(S + L0)))[4:]).reshape(8, 4).round(1).tolist())
+        print('%-28s certeza sozinho, %% por osso:' % n.split('/')[-1], (100 * np.sqrt(np.diag(np.linalg.inv(S + L0)))[16:]).reshape(8, 4).round(1).tolist())
     # o erro de verdade não é só o sorteio dos pontos (modelo torto, marca com vício): o peso de cada trecho cai a um quarto
     S, b = L0 + .25 * sum(p[0] for p in partes), L0 @ g0[E] + .25 * sum(p[1] for p in partes)
     x, s = np.linalg.solve(S, b), np.sqrt(np.diag(np.linalg.inv(S)))
-    print('JUNTO: folga por osso, %:', (100 * s[4:]).reshape(8, 4).round(1).tolist())
-    print('JUNTO: ossos', np.exp(x[4:]).reshape(8, 4).round(3).tolist(), 'forma', x[:4].round(4).tolist())
+    print('JUNTO: folga por osso, %:', (100 * s[16:]).reshape(8, 4).round(1).tolist())
+    print('JUNTO: ossos', np.exp(x[16:]).reshape(8, 4).round(3).tolist(), 'forma', x[:4].round(3).tolist(), 'ancas', x[4:16].reshape(4, 3).round(2).tolist())
     for n, c in zip(nomes, cru):
-        c.update(ossos=np.exp(x[4:]).reshape(8, 4).tolist(), forma=x[:4].tolist(), folga_ossos=float(max(.015, np.median(s[4:]))), folga_forma=np.maximum(.005, s[:4]).tolist())
+        c.update(ossos=np.exp(x[16:]).reshape(8, 4).tolist(), forma=x[:4].tolist(), ancas=x[4:16].tolist(), folga_ossos=np.maximum(.012, s[16:]).tolist(), folga_ancas=np.maximum(.01, s[4:16]).tolist(), folga_forma=np.maximum(.005, s[:4]).tolist())
         json.dump(c, open(n + '.json', 'w'))
     try:
         v = [np.load(n + '_verdade.npz') for n in nomes]
@@ -71,4 +71,4 @@ if __name__ == '__main__':
     if v:
         V = np.linalg.norm(np.diff(v[0]['X'][0, 9:49].reshape(8, 5, 3), axis=1), axis=-1) / float(v[0]['L'])
         e = lambda y: 'meio %.1f%%, pior %.1f%%' % (lambda d: (np.median(d), d.max()))(100 * np.abs(np.exp(y - np.log(V).ravel()) - 1))
-        print('ERRO DOS OSSOS contra a verdade: medida dada', e(g0[24:56]), '| cada trecho sozinho', [e(np.load(n + '.npz')['g'][24:56]) for n in nomes], '| junto', e(x[4:]))
+        print('ERRO DOS OSSOS contra a verdade: medida dada', e(g0[24:56]), '| cada trecho sozinho', [e(np.load(n + '.npz')['g'][24:56]) for n in nomes], '| junto', e(x[16:]))

@@ -19,21 +19,36 @@ for a in av.get('%s v%s' % (d.get('trecho'), d.get('versao')), []):
         if s:
             d['apoio'][p] = s[:i] + '?' * (j - i) + s[j:]
     print('aviso aplicado:', a)
+mao = {(q_, k) for q_, V in P.items() for k, p in enumerate(V) if p[0] is not None and p[3] in (.7, .35)} if d.get('trecho') == 'freada1' else set()     # marcado à mão
+regra = av.get('regras', {}).get(d.get('trecho'), {})
+print('ENTROU:', d.get('trecho'), 'versão', d.get('versao'), '| apoio decidido em %.0f%%' % (100 * sum(c in '#.' for s in d['apoio'].values() for c in s) / (8 * n)))
+pouso = []                                                       # a ponta pode ter ficado presa no lugar onde o pé ainda ia pisar
+if d.get('versao') in regra.get('pouso_suspeito', []):
+    for p, s in d['apoio'].items():
+        s, c = list(s), s
+        for k in range(1, n):
+            if c[k] == '#' and c[k - 1] != '#':
+                pouso += [(p, j) for j in range(max(0, k - 4), min(n, k + 3))]
+                for j in range(max(0, k - 2), min(n, k + 3)):
+                    s[j] = '?'
+        d['apoio'][p] = ''.join(s)
 # ---- peso
 for nome, V in P.items():
-    fora = nome.startswith('pinca') or (nome.startswith('olho') and nome.endswith('ponta')) or nome in ('casco_te', 'casco_td')     # te e td são o ombro do contorno: andam na casca
+    fora = nome.startswith('pinca') or (nome.startswith('olho') and nome.endswith('ponta')) or nome == 'casco_td' or nome == 'casco_te' and not regra.get('te_e_canto')     # te e td são o ombro do contorno: andam na casca
     for p in V:
         if fora or p[0] is None:
             p[:] = [None, None, 0, 0]
         else:                                                     # de 0,30 a 0,45 pode estar errado: pesa pouco
             p[3] = round(max(.04, min(1., (p[3] - .28) / .32)) * p[3] ** .5, 3)
+for p, k in pouso:
+    P[f'{p}_ponta'][k][3] = round(.25 * P[f'{p}_ponta'][k][3], 3)
 # ---- salto e troca: posição em relação ao meio da frente do casco, em larguras de casco
 L = [math.dist(a[:2], b[:2]) for a, b in zip(P['casco_fe'], P['casco_fd']) if a[0] is not None and b[0] is not None]
-L = sorted(L)[len(L) // 2]
+L = sorted(L)[len(L) // 2] if L else float(d['largura_casco_px'])             # sem o canto direito à vista só há a escala aproximada
 
 
 def rel(nome, k):
-    a, b, p = P['casco_fe'][k], P['casco_fd'][k], P[nome][k]
+    a, p = P['casco_fe'][k], P[nome][k]
     if a[0] is None or p[0] is None:
         return None
     return (p[0] - a[0]) / L, (p[1] - a[1]) / L
@@ -77,6 +92,8 @@ print('TROCA provável de patas vizinhas (tempo, desvio se fica, desvio se troca
 print('MESMO LUGAR, duas patas vizinhas na mesma marca:', [(p, r, T(k)) for p, r, k in junto])
 for p, x, k, _ in salto:                                          # um salto: o quadro e o vizinho pesam pouco; o ajuste decide
     for j in (k - 1, k):
+        if (f'{p}_{x}', j) in mao:                                # a mão viu a pata ali: o golpe é dela mesmo
+            continue
         P[f'{p}_{x}'][j][3] = round(.25 * P[f'{p}_{x}'][j][3], 3)
 for p, r, k in [x[:3] for x in troca] + junto:
     for y in (p, r):
