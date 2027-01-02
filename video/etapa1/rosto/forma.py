@@ -19,7 +19,8 @@ def para_contrato(P): return np.asarray(P, float) @ R.T / 1000 + t0       # mm n
 def dir_contrato(d): return np.asarray(d, float) @ R.T
 
 def base(arq='corpo_base_v0.npz'):
-    z = np.load(f'{PH}/{arq}'); return para_mm(z['V']), z['F'].astype(np.int64), z['U'].astype(float), z['M'].astype(int), z['pelo'].astype(bool)
+    z = np.load(f'{PH}/{arq}'); uv = z['U'].astype(float); uv -= np.floor(uv.mean(1, keepdims=True))   # a segunda foto vem com u de 1 a 2
+    return para_mm(z['V']), z['F'].astype(np.int64), uv, z['M'].astype(int), z['pelo'].astype(bool)
 
 # ------------------------------------------------------------------ volume
 def voxeliza(P, F, lo, h, n):
