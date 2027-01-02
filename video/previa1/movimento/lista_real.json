@@ -11,19 +11,30 @@
   "semente": 7
  },
  {
-  "nome": "taru_cava__strong-v2_areiaA",
+  "nome": "taru_cava__strong-v2_texto",
   "clipe": "taru_cava",
   "lora": "strong-v2",
   "modo": "720",
   "real": true,
   "modelo": "25",
-  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, thick wet grains roll, tumble and drop in small crumbly clumps with sharp visible grains. No dust, no smoke, no haze. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
+  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. Coarse black volcanic sand. The crab physically pushes loose, individually visible sand grains into small granular piles. Sand crumbles, rolls and settles under gravity. Preserve the original claw geometry and ground displacement. No smoke, no liquid, no mud, no dust clouds. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
   "quadros": 121,
-  "semente": 7,
-  "espera": 8
+  "semente": 7
  },
  {
-  "nome": "taru_cava__strong-v2_areiaB",
+  "nome": "taru_cava__strong-v2_texto_forca07",
+  "clipe": "taru_cava",
+  "lora": "strong-v2",
+  "modo": "720",
+  "real": true,
+  "modelo": "25",
+  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. Coarse black volcanic sand. The crab physically pushes loose, individually visible sand grains into small granular piles. Sand crumbles, rolls and settles under gravity. Preserve the original claw geometry and ground displacement. No smoke, no liquid, no mud, no dust clouds. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
+  "quadros": 121,
+  "semente": 7,
+  "forca": 0.7
+ },
+ {
+  "nome": "taru_cava__strong-v2_textoB",
   "clipe": "taru_cava",
   "lora": "strong-v2",
   "modo": "720",
@@ -31,33 +42,30 @@
   "modelo": "25",
   "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, a small crumbling heap of thick wet gravel like grains builds up in front of the claw tip, and single sharp grains roll down its slope and come to rest. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
   "quadros": 121,
-  "semente": 7,
-  "espera": 8
+  "semente": 7
  },
  {
-  "nome": "taru_cava__strong-v2_forca07",
+  "nome": "taru_cava__strong-v2_texto_espera",
   "clipe": "taru_cava",
   "lora": "strong-v2",
   "modo": "720",
   "real": true,
   "modelo": "25",
-  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, thick wet grains roll, tumble and drop in small crumbly clumps with sharp visible grains. No dust, no smoke, no haze. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
+  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. Coarse black volcanic sand. The crab physically pushes loose, individually visible sand grains into small granular piles. Sand crumbles, rolls and settles under gravity. Preserve the original claw geometry and ground displacement. No smoke, no liquid, no mud, no dust clouds. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
   "quadros": 121,
   "semente": 7,
-  "espera": 8,
-  "forca": 0.7
+  "espera": 8
  },
  {
-  "nome": "taru_cava__light_areiaA",
+  "nome": "taru_cava__light_texto",
   "clipe": "taru_cava",
   "lora": "light",
   "modo": "720",
   "real": true,
   "modelo": "25",
-  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, thick wet grains roll, tumble and drop in small crumbly clumps with sharp visible grains. No dust, no smoke, no haze. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
+  "pedido": "3DREAL. Make it photorealistic. A real ghost crab with a dark brown shell, a rust orange rim, two black eyes on stalks, two big ivory claws and eight ivory jointed walking legs digs in the sand. The two claws scoop and push sand over a small bundle of twisted green seaweed lying in a shallow pit until the bundle is buried. Close shot, the camera drifts very slowly. Coarse black volcanic sand. The crab physically pushes loose, individually visible sand grains into small granular piles. Sand crumbles, rolls and settles under gravity. Preserve the original claw geometry and ground displacement. No smoke, no liquid, no mud, no dust clouds. Real wildlife documentary footage shot on a cinema camera, natural light, sharp fine detail, natural motion blur. Exactly the same animals, limbs, pose, timing and camera movement as the input. Quiet natural ambient sound, no music, no speech.",
   "quadros": 121,
-  "semente": 7,
-  "espera": 8
+  "semente": 7
  },
  {
   "nome": "polvo_anda__strong-v2",

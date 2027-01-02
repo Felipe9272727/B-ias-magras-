@@ -14,20 +14,20 @@ P = {
 }
 # o que a areia empurrada faz: A diz tambem o que nao pode (sem poeira, sem fumaca); B so afirma
 CORPO = P["taru_cava"][0].split(" The ground is real")[0]
-AR_A = " The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, thick wet grains roll, tumble and drop in small crumbly clumps with sharp visible grains. No dust, no smoke, no haze."
+AR_A = " Coarse black volcanic sand. The crab physically pushes loose, individually visible sand grains into small granular piles. Sand crumbles, rolls and settles under gravity. Preserve the original claw geometry and ground displacement. No smoke, no liquid, no mud, no dust clouds."
 AR_B = " The ground is damp, coarse, heavy black volcanic sand with a few pale shell crumbs, solid and fixed in place. Where a claw pushes, a small crumbling heap of thick wet gravel like grains builds up in front of the claw tip, and single sharp grains roll down its slope and come to rest."
-P["areia_a"], P["areia_b"] = (CORPO + AR_A, 121), (CORPO + AR_B, 121); P["taru_p4"] = (CORPO + AR_A, 177)
+P["areia_a"], P["areia_b"] = (CORPO + AR_A, 121), (CORPO + AR_B, 121); P["taru_p4"] = (P["taru_cava"][0], 177)
 import os
 L = []
 def poe(clipe, lora, modo="720", real=True, modelo="25", quadros_=None, **k):
     n = f"{clipe}__{lora}{'' if real else '_sem'}{'' if modo == '720' else '_' + modo}{'' if modelo == '25' else '_ltx23'}{'_' + k['marca'] if 'marca' in k else ''}"
     L.append(dict(nome=n, clipe=clipe, lora=lora, modo=modo, real=real, modelo=modelo, pedido=T + P[k.pop("texto", clipe)][0] + FIM, quadros=quadros_ or P[clipe][1], semente=7, **{a: b for a, b in k.items() if a != "marca"}))
-if os.path.exists("entrada_real/taru_p4.mp4"):  # base nova, com areia de graos
-    for l in ("strong-v2", "light"): poe("taru_p4", l, texto="areia_a", marca="grao", espera=8)
-    poe("taru_p4", "strong-v2", texto="areia_b", marca="graoB", espera=8); poe("taru_p4", "strong-v2", texto="areia_a", marca="grao07", espera=8, forca=0.7)
+if os.path.exists("entrada_real/taru_p4.mp4"):  # base nova, com areia de graos; muda uma coisa por vez
+    poe("taru_p4", "strong-v2"); poe("taru_p4", "strong-v2", texto="areia_a", marca="texto"); poe("taru_p4", "strong-v2", texto="areia_a", marca="texto_forca07", forca=0.7)
+    poe("taru_p4", "light", texto="areia_a", marca="texto"); poe("taru_p4", "strong-v2", texto="areia_a", marca="texto_espera", espera=8)
 poe("taru_cava", "strong-v2")                                            # igual ao da T4, so que em 1280x704: o tamanho resolve?
-poe("taru_cava", "strong-v2", texto="areia_a", marca="areiaA", espera=8); poe("taru_cava", "strong-v2", texto="areia_b", marca="areiaB", espera=8)
-poe("taru_cava", "strong-v2", texto="areia_a", marca="forca07", espera=8, forca=0.7); poe("taru_cava", "light", texto="areia_a", marca="areiaA", espera=8)
+poe("taru_cava", "strong-v2", texto="areia_a", marca="texto"); poe("taru_cava", "strong-v2", texto="areia_a", marca="texto_forca07", forca=0.7)
+poe("taru_cava", "strong-v2", texto="areia_b", marca="textoB"); poe("taru_cava", "strong-v2", texto="areia_a", marca="texto_espera", espera=8); poe("taru_cava", "light", texto="areia_a", marca="texto")
 for c in ("polvo_anda", "pinguim_perto"): poe(c, "strong-v2"); poe(c, "light")
 poe("taru_cava", "strong-v2", "1080"); poe("polvo_anda", "strong-v2", "1080")
 for c in ("taru_chega", "polvo_perto", "pinguim_aberto", "caranguejo_perto"): poe(c, "light"); poe(c, "strong-v2")
