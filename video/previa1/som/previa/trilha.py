@@ -21,10 +21,10 @@ def voz():
     for f in C['falas']:
         x = le(f'{W}/voz/{f["arq"]}', 1); i = int(f['ini'] * SR); x = x[:N - i]; V[i:i + len(x)] += x
     V *= lin(-16 - lufs(np.stack([V, V], 1))); r = np.array([np.sqrt((V[k * 480:k * 480 + 480] ** 2).mean()) if k * 480 < N else 0 for k in range(len(e))]); on = r > lin(-42); u = np.zeros(len(e)); k = 0
-    for k in np.nonzero(on)[0]: u[max(0, k - 20):k + 45] = 1                       # ja esta baixa 0,2 s antes da fala, segura 0,45 s e volta devagar, em 1,2 s, para ninguem ouvir o fundo subir
-    h = np.hanning(61); h /= h.sum(); 
+    for k in np.nonzero(on)[0]: u[max(0, k - 35):k + 45] = 1                       # comeca a baixar 0,8 s antes da fala, segura 0,45 s e volta devagar, em 1,2 s, para ninguem ouvir o fundo subir
+    h = np.hanning(91); h /= h.sum(); 
     for k in range(1, len(u)): u[k] = max(u[k], u[k - 1] - 1 / 120)
-    u = np.convolve(np.pad(u, 30, 'edge'), h, 'valid'); return V, np.interp(t, np.arange(len(e)) / 100, u), on
+    u = np.convolve(np.pad(u, 45, 'edge'), h, 'valid'); return V, np.interp(t, np.arange(len(e)) / 100, u), on
 
 V, FALA, ON = voz()
 def fundo(f, grave=None, agudo=None, arq=None, calma=0):
