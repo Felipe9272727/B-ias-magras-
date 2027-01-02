@@ -160,7 +160,7 @@ def g_poe(A, t, pinca='E', **k):
         P.pose(sa - .1, .1, dict(pos=(.052, -.094, .0125), rumo=(-.41, -.91, -.03), topo=(-.04, -.02, 1.)))
         P.pose(b, .5, dict(AFASTA['E'], abre=None))
         c = relogio()['muda_de_postura'][0]
-        A.pin['D'].pose(sa + .1, .5, dict(pos=(.057, -.084, .0165), rumo=(-.36, -.93, .02), topo=(.05, .0, 1.)))      # e a D desvia da D1, que vai pisar
+        A.pin['D'].pose(sa + .1, .5, dict(pos=(.071, -.095, .0140), rumo=(-.18, -.98, -.06), topo=(-.03, -.06, 1.)))      # e a D vai mais para a frente, longe da D1, que vai pisar, sem entrar na frente da trouxa (P3 olha desse lado)
         A.pin['D'].pose(c + .32, .5, AFASTA['D'])
     g = A.corpo.em(a - .23)
     sg = P.sg
