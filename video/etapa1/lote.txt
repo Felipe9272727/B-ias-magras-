@@ -1,7 +1,2 @@
 # nome script argumentos
-na chao/buraco_teste.sh 17.6 .75 na "" "pass"
-nb chao/buraco_teste.sh 17.6 .75 nb "" "chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES)"
-nc chao/buraco_teste.sh 17.6 .75 nc "" "puxa.PUXA=[dict(p,z=-.0038) for p in puxa.PUXA]"
-nd chao/buraco_teste.sh 17.6 .75 nd "" "chao.MONTES=((-.0900,.0045,-.0400,.0010,.0120,.0150),)+chao.MONTES[1:];puxa.PUXA[0].update(de=(-.1080,.0055))"
-ne chao/buraco_teste.sh 17.6 .75 ne "" "import trouxa;trouxa.deitada.__defaults__=(.002,-.003,None,-1.95,.12,.0022);chao.FUNDO,chao.BOCA=.0178,.029;chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES);puxa.PUXA=[dict(p,z=-.0038) for p in puxa.PUXA]"
-nf chao/buraco_teste.sh 17.6 .75 nf "" "puxa.SOLTO=.85"
+lin chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af
