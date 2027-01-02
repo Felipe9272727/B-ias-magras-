@@ -49,3 +49,16 @@ for i in range(8):
         if max(r) > 0: print('plano b: %s pisa de %.2f a %.2f em (%.3f, %.3f), dáctilo à vista no começo, meio e fim:' % (p, x / q, y / q, *P[int((x + y) / 2), i, :2]), r)
 k = [int(t * q) for t in np.arange(0, 10, .25)]
 print('água (mm) embaixo do casco a cada 0,25 s:', [round(1000 * float(costa.agua(np.array(M[j, N.index('corpo'), 0, 3]), np.array(M[j, N.index('corpo'), 1, 3]), j / q))) for j in k])
+# os dois olhos no quadro: quanto de cada olho (a parte virada para a câmera) ela vê; marcado o instante em que o bicho passa mais perto
+for nome, a, b in (('a', 0., 6.), ('b', 6., 10.)):
+    L = []
+    for t in np.arange(a, b, .25):
+        k = int(round(t * q)); C = cam.camera(nome, k / q); c = np.array(C['pos'], float); f = np.array(C['alvo'], float) - c; f = f / np.linalg.norm(f); d = np.cross(f, [0, 0, 1]); d /= np.linalg.norm(d); u = np.cross(d, f); v = []
+        for l in 'ED':
+            X = mundo('olho_' + l, k); n = nor['olho_' + l] @ M[k, N.index('olho_' + l), :3, :3].T; X = X[((c - X) * n).sum(1) > 0]; X = X[::max(1, len(X) // 40)]; T = np.vstack([mundo(m, k)[::2] for m in pts if m != 'olho_' + l]) - c; ve = 0
+            z_ = (X - c) @ f; sx, sy = ((X - c) @ d) / z_ * C['mm'] / H, ((X - c) @ u) / z_ * C['mm'] / H
+            for w, g in zip(X, (abs(sx) < .5) & (abs(sy) < .5 * 9 / 16)):
+                r0 = np.linalg.norm(w - c); e_ = (w - c) / r0; s = T @ e_; ve += bool(g and not ((s > .02) & (s < r0 - .004) & (np.linalg.norm(T - s[:, None] * e_, axis=1) < .0016)).any())
+            v.append(round(100 * ve / max(1, len(X))))
+        L.append((float(np.linalg.norm(M[k, N.index('corpo'), :3, 3] - c)), t, v))
+    p = min(L); print('olhos no plano %s (E/D, %% à vista):' % nome, ' '.join('%.2f:%d/%d' % (t, *v) for _, t, v in L), '| mais perto da câmera em %.2f s (%.0f mm): olho E %d%%, olho D %d%%' % (p[1], 1000 * p[0], *p[2]))

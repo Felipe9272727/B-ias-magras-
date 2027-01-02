@@ -744,6 +744,8 @@ class Andar:
                 C = s.base[k[m]] + s.desvio[k[m], None] * s.dir[k[m]]
                 v = X[m, :2] - C; r = np.linalg.norm(v, axis=1)
                 X[m, :2] = C + v * np.minimum(1, s.longe[p] * (1 - s.pl.get('dobra_no_ar', 0.) * suave(h / .010)) / np.maximum(r, 1e-6))[:, None]
+                if p[1] == '4' and s.pl.get('ordem'):                       # e a 4 não passa por baixo do meio do casco, onde ela não chega
+                    g_ = np.radians(s.yaw[k[m]]); l_ = LADO[p[0]] * np.stack([np.cos(g_), np.sin(g_)], 1); v = X[m, :2] - C; v = v + l_ * np.maximum(0, .015 - (v * l_).sum(1))[:, None]; r = np.linalg.norm(v, axis=1); X[m, :2] = C + v * np.maximum(1, (PERTO[4] + .006 * np.sin(np.pi * np.clip((t[m] - a) / (b - a), 0, 1))) / np.maximum(r, 1e-6))[:, None]
         for ge in s.gp[i]:                                                 # gesto de pata: movimentos em fila, cada um com hora
             q = next(q for q in range(len(ap) - 1, -1, -1) if ap[q][0] <= ge[0][0])
             P0 = np.r_[ap[q][2], alt[q] - fundo[q]]
