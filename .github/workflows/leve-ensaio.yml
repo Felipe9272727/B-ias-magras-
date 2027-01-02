@@ -1,0 +1,48 @@
+name: leve-ensaio
+on:
+  push:
+    branches: [previa1-movimento]
+    paths: ['video/previa1/movimento/leve.py', 'video/previa1/movimento/mede_leve.py', '.github/workflows/leve-ensaio.yml']
+concurrency: {group: leve-ensaio, cancel-in-progress: true}
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q opencv-python-headless pillow numpy tqdm imageio safetensors huggingface_hub
+      - name: FlashVSR de verdade em recorte
+        working-directory: video/previa1/movimento
+        run: |
+          free -g | head -2
+          timeout 2400 python3 -u leve.py flash --clipes p4 --caixa 480,240,256,256 --quadros 45 --saida s_rec --minutos 60 || echo "ERRO flash p4 $?"
+          timeout 1200 python3 -u leve.py flash --clipes chao --caixa 384,256,256,256 --quadros 45 --saida s_rec --minutos 60 --sem-instalar || echo "ERRO flash chao $?"
+          python3 -u mede_leve.py s_rec/leve s_rec/medidas || echo "ERRO mede rec"
+      - name: duas faixas com emenda (sem o modelo)
+        working-directory: video/previa1/movimento
+        run: |
+          python3 - <<'P'
+          import numpy as np, cv2, leve
+          f = leve.Flash.__new__(leve.Flash); f.faixa = lambda a: np.stack([cv2.resize(q, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC).astype(np.float32) / 255 for q in a])
+          v = leve.le("entrada_leve/p4.mp4", 2); e = np.stack([cv2.resize(q, (960, 540), interpolation=cv2.INTER_AREA) for q in v]); o = f.faz(e); r = np.stack([cv2.resize(q, (1920, 1080), interpolation=cv2.INTER_CUBIC) for q in e]); d = np.abs(o.astype(int) - r)[:, 8:-8, 8:-8]; print("PASSOU faixas" if o.shape == r.shape and d.max() <= 3 else "FALHOU faixas", o.shape, d.max())
+          P
+      - name: candidatos simples e quadro do meio, completos
+        working-directory: video/previa1/movimento
+        run: |
+          timeout 3000 python3 -u leve.py span,compacta,rife,rifec --saida s_cpu --minutos 50 --sem-instalar || echo "ERRO simples $?"
+          python3 -u mede_leve.py s_cpu/leve s_cpu/medidas || echo "ERRO mede cpu"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leve
+          path: |
+            video/previa1/movimento/s_rec/leve
+            video/previa1/movimento/s_rec/medidas
+            video/previa1/movimento/s_rec/registro.jsonl
+            video/previa1/movimento/s_cpu/leve
+            video/previa1/movimento/s_cpu/medidas
+            video/previa1/movimento/s_cpu/registro.jsonl
+          if-no-files-found: ignore
