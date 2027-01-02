@@ -24,7 +24,7 @@ if not os.path.exists(R): roda(f'git clone -q --depth 1 --filter=blob:none --spa
 roda(f'cd {R} && git fetch -q --depth 1 --filter=blob:none origin {COMMIT} && git checkout -q -f {COMMIT}', check=True); diz('commit', COMMIT[:7], '|', ' | '.join(l.strip() for l in open(f'{R}/video/etapa1/luz/blocos.txt') if l[0] != '#'))
 os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); os.environ.setdefault('CORPO', (re.search(r'^taru (\S+)', open(f'{L}/blocos.txt').read(), re.M) or re.search(r'^boneco (\S+)', open(f'{L}/blocos.txt').read(), re.M))[1]); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
 if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
-roda(f'python3 {L}/gesto_d1.py {PH}/cenaA.npz {PH}/krav_esqueleto.json {PH}/gesto_d1.npz') if os.path.exists(f'{PH}/cenaA.npz') else None                # o movimento do close da pinça
+roda(f'curl -fsSL --retry 4 -o {PH}/gesto_d1.npz https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/luz_gesto_d1_v2.npz', check=True)                # o close da pinça: gesto_d1.py (7 s) com os 21 quadros de começo do ANDAR (andar/comeco_d1.py)
 for c in sorted({os.environ['CORPO'], os.environ.get('CORPO2', '')}):
     if c.endswith('.blend') and not os.path.exists(f'{PH}/{c}'): roda(f'curl -fsSL --retry 4 -o {PH}/_{c} https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{c} && mv {PH}/_{c} {PH}/{c}', check=True); diz('BICHO', c, os.path.getsize(f'{PH}/{c}') >> 20, 'MB')
     if c.startswith('taru_'): r = roda(f'bash {L}/traz_taru.sh {c} 2>&1 | tail -4', capture_output=True); diz(c, r.stdout.strip().replace('\n', ' | '))
@@ -87,7 +87,7 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 
 
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
-PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 177), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
+PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 210), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
 PARTES.update({k: (1, int(v) + 12) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'^QUADROS = dict\((.*)\)', open(f'{L}/ab/planos_ab.py').read(), re.M)[1])})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
 AMOSTRAS = dict(a=32); LONGE = os.environ.get('LONGE', '.76,.785,.795,.35,2.0/.66,.70,.71,9,30')          # D2: na subida a malha de longe saía 1,7 vez mais clara que os grãos da cova (medido no quadro 829)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)

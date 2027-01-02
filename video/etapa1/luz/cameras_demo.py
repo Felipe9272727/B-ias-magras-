@@ -6,7 +6,7 @@
 #                                 Na subida a lente abre de 50 para 18 mm (zoom) e a câmera termina a 1,8 m, 10 graus para o mar: praia inteira, vazia, com o lugar da cova ainda no quadro
 import math
 import cameras_a as A
-LUZ = A.LUZ; PLANOS = [('D1', 0., 7.), ('D2', 20., 30.)]; SEGURA, FIM = 21.7, 27.1
+LUZ = A.LUZ; PLANOS = [('D1', 0., 7.7), ('D2', 20., 30.)]; SEGURA, FIM = 21.7, 27.1
 
 COMECO = A.camera('P4', A._plano('P4')[1], None)                                         # a D2 sai exatamente de onde o P4 termina: mesmo lugar, mira, lente, foco e exposição
 FINAL = (.4196, -2.8670, 1.7982)                                                          # onde a câmera termina, a 1,8 m (o mesmo lugar de antes do P4 novo)
@@ -36,7 +36,7 @@ TOM = dict(D1=.3, D2=lambda t: A.TOM['P4'] * (1. - _calma((t - SEGURA) / (FIM - 
 
 def camera(nome, t, corpo):
     if nome == 'D1':
-        c, n = corpo.marca(0., 5.); az = math.degrees(math.atan2(n[1], n[0])) % 360; az = min(max(az if az > 90 else az + 360, 240.), 335.); a, e = math.radians(az), math.radians(6.); k = t / 5.; d = .385 - .025 * k       # de frente para a marca, com o rosto entrando à esquerda
+        c, n = corpo.marca(.7, 5.7); az = math.degrees(math.atan2(n[1], n[0])) % 360; az = min(max(az if az > 90 else az + 360, 240.), 335.); a, e = math.radians(az), math.radians(6.); k = (t - .7) / 5.; d = .385 - .025 * k       # de frente para a marca, com o rosto entrando à esquerda
         r = (-math.sin(a), math.cos(a)); dr = .020; alvo = (c[0] - r[0] * dr, c[1] - r[1] * dr, c[2] - .013); pos = (alvo[0] + d * math.cos(e) * math.cos(a), alvo[1] + d * math.cos(e) * math.sin(a), alvo[2] + d * math.sin(e))
         return dict(pos=pos, alvo=alvo, mm=60, foco=c, abertura=16)
     if nome == 'D2':
