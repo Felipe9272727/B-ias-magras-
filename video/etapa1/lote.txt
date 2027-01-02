@@ -1,7 +1,5 @@
 # nome script argumentos
-v3_necora video/folhas.sh necora frente/0-40/1/5x7/0.16,0.02,0.72,0.9/384 boca/40-104/0.5/6x8/0.40,0.10,0.42,0.56/320 mastiga1/42-46.2/0.1/6x7/0.40,0.10,0.42,0.56/320 mastiga2/56-60.2/0.1/6x7/0.40,0.10,0.42,0.56/320 mastiga3/84-88.2/0.1/6x7/0.40,0.10,0.42,0.56/320 mastiga4/96-100.2/0.1/6x7/0.40,0.10,0.42,0.56/320 pincas/122-158/0.75/6x6/0.28,0.05,0.5,0.8/320
-v3_areia video/folhas.sh chama_mare_nps cava1/38.6-46/0.1/5x8/-/384 cava2/51.6-59.6/0.1/5x8/-/384 entra/62.4-64.2/0.033/6x9/-/320 colher/128-142/0.1/6x14/640,170,280,100/320 aceno/168-172.8/0.067/6x12/640,140,300,140/320
-v3_quadrado video/folhas.sh marisma_quadrado boca/20-22.6/0.042/5x6/640,204,640,480/384
-v3_boca video/folhas.sh marisma_junta1 palpo/31.8-32.8/0.042/5x5/1000,190,480,360/384 antes/24-29.5/0.25/5x5/700,200,1100,825/384 fim/37.3-44/0.25/5x6/-/384
-v3_femea video/folhas.sh chama_femea colher/11-15/0.1/6x7/230,160,220,165/320
-v3_pixel video/folhas.sh fantasma_come pixel/0-2/1/2x2 corpo/4.8-8.3/0.167/4x6/-/480 fantasma_entra pixel/0-2/1/2x2 fantasma_toca pixel/0-2/1/2x2
+v4_placas video/folhas.sh necora placa1/44.6-46.5/0.04/6x8/400,140,260,195/320 placa2/46.7-48.3/0.04/6x8/400,140,260,195/320 frente1/142.3-148.3/0.08/6x8/350,140,220,165/320 frente2/148.3-158/0.16/6x8/350,140,220,165/320 dentro/57-58.6/0.04/6x8/450,180,170,128/320
+v4_quadrado video/folhas.sh marisma_quadrado come/3-20/0.25/4x7/-/480
+v4_mare video/folhas.sh chama_mare_nps leva/10.5-23/0.25/5x9/-/384 junta/59.4-62.5/0.1/5x8/-/384 aceno2/174.6-176.8/0.067/6x8/640,110,300,170/320
+v4_olho video/folhas.sh fantasma_vcr parado/0-36/0.25/6x8/-/320 fantasma_toca olhos/0-18.6/0.25/6x8/-/320

@@ -24,7 +24,7 @@ QUADRADO = 'scale=trunc(iw*sar/2)*2:ih,setsar=1'  # desfaz pixel que nao e quadr
 def baixa(nome):
     p = f'{PH}/{nome}'
     if not os.path.exists(p):
-        subprocess.run(['curl', '-fsSL', '--retry', '4', '--retry-delay', '8', '-A', 'folhas-de-quadros/1.0 (video study)', '-o', p, FONTES[nome]], check=True)
+        subprocess.run(['curl', '-fsSL', '--retry', '4', '--retry-delay', '8', '--retry-all-errors', '--connect-timeout', '20', '--speed-limit', '20000', '--speed-time', '45', '-A', 'folhas-de-quadros/1.0 (video study)', '-o', p, FONTES[nome]], check=True)
     return p
 
 
