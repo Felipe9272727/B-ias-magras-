@@ -107,7 +107,7 @@ ATRAS = .006                            # a parede de trás (+Y, para o lado do 
 FUNDO, BOCA = .0162, .027                # o buraco raso: 1,6 cm de fundo, uns 5,4 cm de boca; três puxadas e três alisadas o enchem
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((-.0500, -.0105, -.0370, -.0080, .0135, .0145), (.0620, -.0190, .0380, -.0165, .0084, .0090), (.0390, -.0360, .0300, -.0250, .0054, .0060))     # areia cavada: um lábio só, encostado na boca, mais alto embaixo de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta [, curva]. O da esquerda é o mais alto porque a sombra dele cai dentro da cova; os da direita são baixos para a cova ser a única mancha escura, e para a pinça parada não tocar neles
+MONTES = ((-.0537, -.0008, -.0374, -.0052, .0060, .0149), (.0644, -.0123, .0334, -.0011, .0076, .0100), (.0501, -.0400, .0302, -.0212, .0055, .0110))     # areia cavada: um lábio só, encostado na boca, mais alto embaixo de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta [, curva]. O da esquerda é o mais alto porque a sombra dele cai dentro da cova; os da direita são baixos para a cova ser a única mancha escura, e para a pinça parada não tocar neles
 LEQUE = (.0052, .026)                   # o que ele jogou para fora ao cavar e não virou monte: camada rala e falhada que liga os montes à boca da cova. Altura média e até onde passa da boca, em metros; altura 0 desliga
 CONCHA = (-.170, -.130)                 # a concha quebrada, 3 cm: marca o lugar na subida do fim e fica fora de P1 a P4 (região conferida pelo bloco LUZ, 4b5fc56)
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
@@ -323,7 +323,7 @@ def _montinhos(x, y):
     z[m] = s; return z
 
 
-TOPO = (.007, 1.)                      # metade da largura do topo chato do monte, e inclinação do lado de fora: 1 = a do repouso; menos = areia jogada para longe, que desce devagar e faz pouca sombra
+TOPO = (.009, .4244)                      # metade da largura do topo chato do monte, e inclinação do lado de fora: 1 = a do repouso; menos = areia jogada para longe, que desce devagar e faz pouca sombra
 
 
 def _cordao(x, y, k):

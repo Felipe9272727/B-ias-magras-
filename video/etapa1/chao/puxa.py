@@ -86,7 +86,7 @@ def rastro(x, y, tudo=False):
 
 # ---------------------------------------------------------------- a trouxa
 AFUNDA = .0016                          # quanto a trouxa afunda na areia fofa enquanto tomba, já solta: não muda a hora nem a altura de soltar
-ASSENTA = (12.8, 14.4, .0)               # e quanto ela ainda assenta debaixo do peso da areia, nas puxadas 2 e 3: de quando a quando, metros. Antes disso fica alta e à vista
+ASSENTA = (12.8, 14.4, .004)               # e quanto ela ainda assenta debaixo do peso da areia, nas puxadas 2 e 3: de quando a quando, metros. Antes disso fica alta e à vista
 GIRA = 1.1                              # como ela pende da pinça, em volta da vertical
 
 

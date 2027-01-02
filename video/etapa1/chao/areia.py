@@ -27,7 +27,7 @@ MOLHA = os.environ.get('CHAO_MOLHA', 'forte')          # 'antes' volta à umidad
 ESCURECE = dict(forte=((.36, .345, .33), (.40, .385, .37), .06), antes=((.70, .68, .66), (.76, .745, .73), .15))[MOLHA]          # quanto da cor fica na areia cavada, ainda úmida: nos grãos, no pó entre eles; e quanto da umidade resta vista de longe (ela seca na subida da câmera)
 
 
-BARRO = float(os.environ.get('CHAO_BARRO', .55)) * (MOLHA != 'antes'), (.020, .0175, .0150)          # pó fino molhado colado no grão: apaga o salpico claro e o brilho, e a areia cavada lê junta
+BARRO = float(os.environ.get('CHAO_BARRO', .75)) * (MOLHA != 'antes'), (.020, .0175, .0150)          # pó fino molhado colado no grão: apaga o salpico claro e o brilho, e a areia cavada lê junta
 
 
 def _encharca(n, u):
