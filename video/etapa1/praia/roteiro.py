@@ -10,7 +10,7 @@ import costa as C, onda as O
 SENSOR = 24.89
 LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.); VISUAL = 'AgX - High Contrast'      # fixado para a demo inteira: cartao de 18% ao sol = 118 em 255
 PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62), ('alto', 62, 64)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
-AFUNDA = .0125                                 # m que a ponta entra na areia umida
+AFUNDA = .0095                                 # m que a ponta entra na areia umida
 UMIDA = .245                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao
 # (hora em que chega na linha d'agua, ate onde deve subir na frente do bicho (x em metros, no caminho dele), semente)
 CAMINHO = ((-.215, .715), (.455, .640))        # de, ate (x, y) do centro do casco, em 10 s

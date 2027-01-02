@@ -41,7 +41,7 @@ def plano(cena, nome, quadros, percurso):
     if T['op'].get('linear') == '1': cena.view_settings.look = 'None'; cena.view_settings.view_transform = 'Standard'             # so para medir cor contra o cartao
     k = dict(R.FOCO[nome])
     if T['op'].get('umida'): R.UMIDA = float(T['op']['umida'])
-    if k.pop('pisadas', 0): k['marcas'] = R.marcas(np.load(T['op']['_mov'], allow_pickle=False)); print('MARCAS', [tuple(round(float(v), 3) for v in m) for m in k['marcas']], flush=True)
+    if k.pop('pisadas', 0): T['praia'].andar = dict(np.load(T['op']['_mov'], allow_pickle=False)); k['marcas'] = R.marcas(T['praia'].andar); print('MARCAS', [tuple(round(float(v), 3) for v in m) for m in k['marcas']], flush=True)
     T['praia'].foca(quadros, **k)
     if C.ONDE == 'toca': chao_do_buraco(cena, quadros, 'aberta')
     if T['op'].get('tira'): tira(T['op']['tira'])
