@@ -1,3 +1,3 @@
 # nome script argumentos
-vistas captura2d/roda.sh leve marcar.py bodufinolhu folha:0.5:131:0.9:6:6:320
-falta1 captura2d/roda.sh leve marcar.py bodufinolhu regua:138.52:138.68:0.08:-:1 regua:139.00:139.08:0.08:-:1 regua:139.40:139.72:0.08:-:1 regua:103:103.02:0.04:-:1 regua:115:115.02:0.04:-:1 regua:143.24:143.26:0.04:-:1
+ossos1 captura2d/roda.sh leve confere.py freada1.json
+lado1 captura2d/roda.sh torch rastreio.py lado1

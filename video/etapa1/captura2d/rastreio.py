@@ -250,7 +250,11 @@ def um(trecho, MOD):
          'fundo': [[[nn(x, 1), nn(y, 1)] if np.isfinite(x) else None for x, y in f] for f in F],
          'homografia': [[[float(f'{v:.9g}') for v in l] for l in m] for m in M],
          'apoio': ap}
-    json.dump(J, open(f'{C.SAIDA}/{trecho}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    for fim in ('_cru.json', '.json'):
+        json.dump(J, open(f'{C.SAIDA}/{trecho}{fim}', 'w'), separators=(',', ':'), ensure_ascii=False)
+    import depois
+    depois.um(trecho, f'{C.SAIDA}/{trecho}.json')        # marcas da mao, pontos impossiveis, apoio
+    J = json.load(open(f'{C.SAIDA}/{trecho}.json'))        # o video mostra o json final, o mesmo que vai para o 3D
     np.savez_compressed(f'{C.SAIDA}/{trecho}_bruto.npz', T=T, **bruto)
     with open(f'{C.SAIDA}/{trecho}_conf.csv', 'w') as a:
         a.write('ponto,conf_media,conf_minima,quadros_sem_ponto\n')
