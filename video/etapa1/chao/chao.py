@@ -25,7 +25,9 @@ def acaso(i, j, semente=0):
 
 def ruido(x, y, tamanho, semente=0):
     """ondulação lisa entre -1 e 1; `tamanho` é a distância média entre um morro e o vizinho, em metros"""
+    a = 2.399963 * (semente + 1)        # cada camada gira a sua grade, para as casas não se alinharem
     x, y = np.asarray(x, float) / tamanho, np.asarray(y, float) / tamanho
+    x, y = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a)
     i, j = np.floor(x), np.floor(y)
     fx, fy = x - i, y - j
     i, j = i.astype(np.int64), j.astype(np.int64)
@@ -132,6 +134,18 @@ def normal(x, y, t=0.0, passo=.0005):
     gy = (altura(x, y + passo, t) - altura(x, y - passo, t)) / (2 * passo)
     n = np.stack([-gx, -gy, np.ones_like(gx)], -1)
     return n / np.linalg.norm(n, axis=-1, keepdims=True)
+
+
+def umido(x, y, t=0.0):
+    """0 seca, 1 recém-cavada: a areia de baixo é úmida e escura, e aparece na parede do buraco e no monte"""
+    x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+    if _qual != 'A':
+        return np.zeros_like(x)
+    r = np.hypot(x, y) * (1 + .22 * ruido(x, y, .022, 51) + .12 * ruido(x, y, .008, 52))
+    dentro = .85 * suave(BOCA * .92 - r, 0, .014)
+    dx, dy = x - MONTE[0], y - MONTE[1]
+    monte = .75 * suave(.030 - np.hypot(dx, dy) * (1 + .25 * ruido(x, y, .018, 53)), 0, .016) * (.75 + .5 * ruido(x, y, .010, 54))
+    return np.clip(np.maximum(dentro, monte), 0, 1)
 
 
 def afunda(peso=30.0):

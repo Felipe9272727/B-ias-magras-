@@ -1,2 +1,4 @@
 # nome script argumentos
-faixa chao/prova_faixa.py
+aberta chao/foto.py lente=aberta amostras=32 mede=1
+media chao/foto.py lente=media amostras=32 mede=1
+macro chao/foto.py lente=macro amostras=32 mede=1
