@@ -112,7 +112,13 @@ def plano(cena, nome, quadros, percurso):
     antes = set(bpy.data.objects); t = min(quadros[0] / cena.render.fps, FIM)
     import chao; pronta = bool(TEM.get('praia')) and hasattr(chao, 'usa_dobra')                       # CHÃO novo: ele mesmo segue a costa; o velho eu dobro depois
     if pronta: import costa; chao.usa_dobra(costa.dobra)
-    for m in bpy.data.materials: m['chao'] = 1                                                       # o CHÃO envelhece com bege TODO material sem esta marca (coisas.escaneados): bicho, pedra e planta da praia ficam de fora
+    import coisas
+    if not hasattr(coisas, 'inteiro'):                                                          # o CHÃO travado envelhece com bege TODO material que existe (bicho, praia e até os grãos): aqui só as conchas que ele acabou de trazer
+        coisas.inteiro = coisas.escaneados
+        def so_as_conchas():
+            for m in bpy.data.materials: m['chao'] = 1
+            return coisas.inteiro()
+        coisas.escaneados = so_as_conchas
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); pronta or dobra(); c = bpy.data.objects.get('concha_quebrada')
     k = float(op.get('concha', 0))
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
