@@ -9,8 +9,13 @@ quais = argumentos()[0]; saida = argumentos()[1]
 TODOS = ['pata_%s%d' % (l, i) for l in 'DE' for i in (1, 2, 3, 4)] + ['pinca_D', 'pinca_E', 'olho_D', 'olho_E', 'abdome']; quais = TODOS if quais == 'tudo' else quais.split(',')
 z = np.load(PH + '/corpo_base_v0.npz'); k = ~z['pelo'].astype(bool)
 B = sp.Bicho(z['V'].astype(float), z['F'].astype(int)[k], z['U'].astype(float)[k], z['M'].astype(int)[k], diz); diz('pronto para cortar', len(B.V), len(B.F))
-sp.patas(B, [q for q in quais if q.startswith('pata')]); sp.pincas(B, [q for q in quais if q.startswith('pinca')]); sp.olhos(B, [q for q in quais if q.startswith('olho')])
-if 'abdome' in quais: sp.abdome(B)
+cru = argumentos()[2] if len(argumentos()) > 2 and argumentos()[2].endswith('.npz') else None
+if cru:   # recorte ja feito: so refaz os remendos
+    z = np.load(PH + '/' + cru, allow_pickle=False); B.V, B.F, B.U, B.M, B.nome, B.nomes = z['V'], z['F'], z['U'], z['M'], z['nome'], [str(n) for n in z['nomes']]
+else:
+    sp.patas(B, [q for q in quais if q.startswith('pata')]); sp.pincas(B, [q for q in quais if q.startswith('pinca')]); sp.olhos(B, [q for q in quais if q.startswith('olho')])
+    if 'abdome' in quais: sp.abdome(B)
+    sp.arruma_ilhas(B); np.savez_compressed('%s/%s_cru.npz' % (PH, saida), V=B.V, F=B.F, U=B.U, M=B.M, nome=B.nome, nomes=np.array(B.nomes)); diz('recorte cru guardado')
 imgs = [rm.le_imagem('krav_cor_%d' % i) for i in range(2)]; foto = rm.Foto(imgs); diz('fotos lidas')
 
 # cada peca com os seus proprios pontos
@@ -51,7 +56,7 @@ def remenda(n, l, aresta, empurra, raio, escuro):
 juntas = {}
 for m in [q for q in quais if q.startswith('pinca')]:
     w = m + '_mero'; ls = [l for l in rc.voltas_da_borda(P[w]['F']) if sp.comprimento(P[w]['V'], l) > .01]; g = P[w]['g']; R = [l for l in ls if np.mean(['corpo' in dono.get(int(g[q]) if q < len(g) else -1, ()) for q in l]) > .5]; assert len(R) == 1, [len(l) for l in ls]; R = R[0]
-    alvo = set(g[R].tolist()); gc = P['corpo']['g']; lc = [l for l in rc.voltas_da_borda(P['corpo']['F']) if len(alvo & set(gc[l[l < len(gc)]].tolist())) > .6 * len(l)]; assert len(lc) >= 1
+    alvo = set(g[R].tolist()); gc = P['corpo']['g']; lc = [l for l in rc.voltas_da_borda(P['corpo']['F']) if len(alvo & set(gc[l[l < len(gc)]].tolist())) > .6 * len(l)]; diz('   buraco do braco no corpo', [len(l) for l in lc]); assert len(lc) >= 1, [(len(l), round(len(alvo & set(gc[l[l < len(gc)]].tolist())) / len(l), 2)) for l in rc.voltas_da_borda(P['corpo']['F'])[:16]]
     remenda(w, R, 6e-4, 5e-4, 3e-3, .9)
     for l in lc: remenda('corpo', l, 9e-4, -2.4e-3 if sp.comprimento(P['corpo']['V'], l) > .05 else -4e-4, 2.2e-3, .8)
     p = P[w]; b = sp.Bicho(p['V'], p['F'], p['U'], p['M'], diz); R0 = p['R']; sp.ischio(b, m, R0); p0 = p

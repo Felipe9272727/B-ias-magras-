@@ -1,0 +1,14 @@
+{
+ "o_que_e": "numeros escolhidos a mao. limites em graus, por tipo de peca (vale para os dois lados); + = frente, cima, estica ou abre",
+ "pesos": {"perto": {"casca": 196000}, "medio": {"casca": 31000}, "multidao": {"casca": 5600}},
+ "fundo": 2.6e-4, "margem": 14, "raiz_pinca": 2.5e-3, "cor_dobra": [0.21, 0.165, 0.125],
+ "limites": {
+  "pata_1_coxa": [[-20, 70]], "pata_2_coxa": [[-25, 60]], "pata_3_coxa": [[-30, 50]], "pata_4_coxa": [[-35, 40]],
+  "pata_1_mero": [[-15, 100]], "pata_2_mero": [[-20, 85]], "pata_3_mero": [[-25, 75]], "pata_4_mero": [[-30, 60]],
+  "pata_1_carpo": [[-50, 55]], "pata_2_carpo": [[-50, 55]], "pata_3_carpo": [[-50, 55]], "pata_4_carpo": [[-50, 55]],
+  "pata_1_propodo": [[-25, 25]], "pata_2_propodo": [[-25, 25]], "pata_3_propodo": [[-25, 25]], "pata_4_propodo": [[-25, 25]],
+  "pata_1_dactilo": [[-35, 40]], "pata_2_dactilo": [[-35, 40]], "pata_3_dactilo": [[-35, 40]], "pata_4_dactilo": [[-35, 40]],
+  "pinca_base": [[-15, 75], [-20, 45]], "pinca_mero": [[-10, 80]], "pinca_carpo": [[-60, 60]], "pinca_palma": [[-40, 40]], "pinca_dedo": [[-26, 25]]
+ },
+ "poses": {}
+}

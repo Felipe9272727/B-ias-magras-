@@ -1,6 +1,7 @@
 # separa.py: corta cada membro nas juntas, da ponta para a raiz. Devolve, por face, o nome da peca, e as linhas de corte
 import json, os
 import numpy as np
+from scipy.spatial import cKDTree
 from malha import grafo, anda, media_vizinho, relevo, pedacos, pares
 import recorte as rc
 
@@ -34,9 +35,10 @@ class Bicho:
         """corta entre fonte e ralo (faces), parte os triangulos na linha e da 'nome' ao lado da fonte que ainda tinha o nome do ralo"""
         lado, c = rc.corte_minimo(s.V, s.F, fonte, ralo, s.custo)
         # fica so o pedaco ligado as sementes, e devolve ilhas perdidas ao lado certo
+        lt = pedacos(len(s.V), s.F)[1]; perto_f = np.isin(lt[s.F[:, 0]], np.unique(lt[s.F[fonte][:, 0]]))   # ilha solta, longe do membro, nao vira membro
         for alvo, sem in ((True, fonte), (False, ralo)):
             k, lb = pedacos(len(s.V), s.F[lado == alvo]); boas = np.unique(lb[s.F[sem][:, 0]])
-            p = lb[s.F[:, 0]]; fora = (lado == alvo) & ~np.isin(p, boas); lado[fora] = not alvo
+            p = lb[s.F[:, 0]]; fora = (lado == alvo) & ~np.isin(p, boas) & (perto_f | alvo); lado[fora] = not alvo
         perto = np.zeros(len(s.V), bool); a, b, f1, f2, _, _ = pares(s.F); q = lado[f1] != lado[f2]; perto[a[q]] = perto[b[q]] = True
         for _ in range(alisa + 2): perto = (s.A @ perto.astype(float)) > 0
         f = rc.alisa_lado(s.V, s.F, s.A, lado, alisa, perto)
@@ -56,6 +58,13 @@ class Bicho:
         return r
 
 
+def faixa(B, m, larga=6e-4):
+    """faces do corpo coladas na linha de outro membro ja cortado. Ficam no corpo: sem essa tira, dois vizinhos dividem a mesma linha e os dois buracos viram um so"""
+    corpo = B.nome == 0; meu = [0] + [i for i, n in enumerate(B.nomes) if n.startswith(m)]; outro = ~np.isin(B.nome, meu); pc, po = np.zeros(len(B.V), bool), np.zeros(len(B.V), bool); pc[B.F[corpo]] = True; po[B.F[outro]] = True; b = np.flatnonzero(pc & po)
+    if not len(b): return np.zeros(len(B.F), bool)
+    return corpo & np.isfinite(cKDTree(B.V[b]).query(B.V, distance_upper_bound=larga)[0])[B.F].any(1)
+
+
 def patas(B, quais):
     for m in quais:
         J = B.J[m]; fonte0 = None; B.diz(m); pr = None
@@ -71,6 +80,7 @@ def patas(B, quais):
             d = anda(G, src, hi + .03); df = np.where(np.isfinite(d), d, 9)[B.F]
             fonte = corpo & (df.max(1) < lo) if i else (df.max(1) < lo); ralo = ~fonte & ((df.min(1) > hi) | ~corpo)
             if i: ralo = ralo & corpo   # o que ja virou peca fica fora da conta
+            if i: fx = faixa(B, m); fonte &= ~fx; ralo |= fx
             dentro = corpo.copy(); idx = np.flatnonzero(dentro); sub = Bsub(B, idx)
             lado, f, c = sub.junta(fonte[idx], ralo[idx], seg)
             ja = np.isin(B.nome, [B.nomes.index(n) for n in B.nomes if n.startswith(m + '_')]); f[np.unique(B.F[ja])] = 1.   # o que ja foi cortado fica do lado de la inteiro
@@ -113,6 +123,7 @@ def pincas(B, quais):
             ante = np.zeros(len(B.V), bool)   # a linha da junta anterior tambem e semente do lado de la
             if i: ante[np.unique(B.F[B.nome == B.nomes.index('%s_%s' % (m, SEGP[i - 1]))])] = True
             fonte = corpo & (dentro | ante)[B.F].all(1); ralo = corpo & ~fonte & (alem | te)[B.F].all(1)
+            tira = faixa(B, m); fonte &= ~tira; ralo |= tira
             idx = np.flatnonzero(corpo); sub = Bsub(B, idx)
             lado, f, c = sub.junta(fonte[idx], ralo[idx], seg)
             ja = np.isin(B.nome, [B.nomes.index(n) for n in B.nomes if n.startswith(m + '_')]); f[np.unique(B.F[ja])] = 1.
@@ -143,7 +154,7 @@ def olhos(B, quais):
 
 def abdome(B):
     J = B.J['abdome']; corpo = B.nome == 0; dentro = manchas(B, J['dentro'], .0016, corpo); fora = manchas(B, J['fora'], .0016, corpo); fora |= (np.abs(B.V[:, 0]) > .021) | (B.V[:, 1] < -.006) | (B.V[:, 2] > .003)
-    fonte = corpo & dentro[B.F].all(1); ralo = corpo & ~fonte & fora[B.F].all(1); idx = np.flatnonzero(corpo); lado, f, c = Bsub(B, idx).junta(fonte[idx], ralo[idx], 'abdome'); B.aplica(f, 'abdome', dono='corpo'); conta_lacos(B, 'abdome', 'abdome', c)
+    fx = faixa(B, 'abdome'); fonte = corpo & dentro[B.F].all(1) & ~fx; ralo = corpo & ~fonte & (fora[B.F].all(1) | fx); idx = np.flatnonzero(corpo); lado, f, c = Bsub(B, idx).junta(fonte[idx], ralo[idx], 'abdome'); B.aplica(f, 'abdome', dono='corpo'); conta_lacos(B, 'abdome', 'abdome', c)
 
 
 def ischio(b, m, remendo):
@@ -160,3 +171,18 @@ class Bsub(Bicho):
 
 def comprimento(V, l):
     p = V[l]; return float(np.linalg.norm(p - np.roll(p, -1, 0), axis=1).sum())
+
+
+def arruma_ilhas(B, menor=1.5e-6):
+    """pedacinhos soltos que sobraram entre dois cortes: passam para a peca que mais encosta neles; se nada encosta, saem"""
+    ar = np.linalg.norm(np.cross(B.V[B.F[:, 1]] - B.V[B.F[:, 0]], B.V[B.F[:, 2]] - B.V[B.F[:, 0]]), axis=1) / 2; a, b, f1, f2, _, _ = pares(B.F); sai = np.zeros(len(B.F), bool)
+    for i, n in enumerate(B.nomes):
+        m = B.nome == i; lb = pedacos(len(B.V), B.F[m])[1][B.F[:, 0]]; lb = np.where(m, lb, -1); ids = np.unique(lb[m]); tam = {k: ar[lb == k].sum() for k in ids.tolist()}; maior = max(tam, key=tam.get)
+        for k in ids.tolist():
+            if k == maior: continue
+            q = lb == k; viz = np.r_[B.nome[f2[q[f1] & ~q[f2]]], B.nome[f1[q[f2] & ~q[f1]]]]
+            if tam[k] > menor: B.diz('   ilha grande fica em', n, 'faces', int(q.sum()), 'mm2', round(tam[k] * 1e6, 2), 'em mm', (B.V[B.F[q]].mean((0, 1)) * 1000).round(1).tolist()); continue
+            if len(viz): B.nome[q] = np.bincount(viz).argmax()
+            else: sai |= q
+            B.diz('   ilhazinha de', n, 'faces', int(q.sum()), 'vai para', B.nomes[np.bincount(viz).argmax()] if len(viz) else 'fora', 'em mm', (B.V[B.F[q]].mean((0, 1)) * 1000).round(1).tolist())
+    k = ~sai; B.F, B.U, B.M, B.nome = B.F[k], B.U[k], B.M[k], B.nome[k]

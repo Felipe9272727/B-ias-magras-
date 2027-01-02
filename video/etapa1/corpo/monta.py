@@ -1,0 +1,120 @@
+# monta.py <pecas.npz> <saida.blend> [pecas so de: pata_D1,pinca_E,... | tudo]: junta as pecas rigidas com copo, pele de junta e tres pesos de malha
+import sys, os, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from comum import *
+import junta as jt, recorte as rc, esqueleto as eq, krav
+from malha import cor_por_ponto
+arq, saida = argumentos()[:2]; quais = argumentos()[2] if len(argumentos()) > 2 else 'tudo'
+PESOS = json.load(open(AQUI + '/ajustes.json'))['pesos']; AJ = json.load(open(AQUI + '/ajustes.json'))
+P = eq.le(PH + '/' + arq); z = np.load(PH + '/' + arq); cor2 = z['cor2'].astype(np.float32) / 255
+J = json.load(open(AQUI + '/juntas.json')); b0 = np.load(PH + '/corpo_base_v0.npz')['V']; J['_pontas'] = {m: b0[J[m]['ponta']].astype(float) for m in J if isinstance(J[m], dict) and 'ponta' in J[m]}; J['_pontas'].update({m + '_fixo': b0[J[m]['fixo']].astype(float) for m in J if isinstance(J[m], dict) and 'fixo' in J[m]})
+esq, tab = eq.monta(P, J); pc = esq['pecas']
+
+
+def limites(n):
+    """limite escrito a mao por tipo de peca: 'pata_1_mero' vale para os dois lados"""
+    k = re.sub(r'_[ED](\d?)', lambda m: '_' + m.group(1) if m.group(1) else '', n); return AJ['limites'].get(n) or AJ['limites'].get(k)
+
+
+for n in pc:
+    if pc[n]['eixos']: pc[n]['limites'] = limites(n) or pc[n]['limites']
+if quais != 'tudo':
+    q = quais.split(','); pc = esq['pecas'] = {n: p for n, p in pc.items() if n == 'corpo' or any(n.startswith(x) for x in q)}
+esq['poses'] = AJ.get('poses', {}); esq = krav.le_esqueleto(esq); diz('esqueleto', len(pc), 'pecas')
+
+# imagens e materiais
+def mistura(nome, img):
+    m = bpy.data.materials.get(nome) or material(nome, img, rug=.55); return m
+
+
+if 'krav_cor_2' not in bpy.data.images:
+    im = bpy.data.images.new('krav_cor_2', cor2.shape[1], cor2.shape[0], alpha=False); px = np.ones((*cor2.shape[:2], 4), np.float32); px[..., :3] = cor2; im.pixels.foreach_set(px.ravel()); im.update(); im.pack()
+IM = [bpy.data.images['krav_cor_%d' % i] for i in range(3)]; MAT = [mistura('krav_foto_%d' % i, IM[i]) for i in range(3)]
+
+
+def material_dobra():
+    """couro fosco, escuro no fundo, com ruga paralela a beira"""
+    m = bpy.data.materials.new('krav_dobra'); m.use_nodes = True; t = m.node_tree; b = t.nodes['Principled BSDF']; a = t.nodes.new('ShaderNodeAttribute'); a.attribute_name = 'dobra_cor'; t.links.new(a.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .62
+    uv = t.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'; mp = t.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (.35, 1.5, 1); w = t.nodes.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 1.; w.inputs['Detail'].default_value = 3.; w.inputs['Distortion'].default_value = .6; bp = t.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1.; bp.inputs['Distance'].default_value = .00022
+    t.links.new(uv.outputs[0], mp.inputs['Vector']); t.links.new(mp.outputs[0], w.inputs['Vector']); t.links.new(w.outputs[0], bp.inputs['Height']); t.links.new(bp.outputs[0], b.inputs['Normal']); return m
+
+
+DOB = material_dobra(); im_np = [np.array(0)] * 3
+for i in range(3): w, h = IM[i].size; px = np.empty(w * h * 4, np.float32); IM[i].pixels.foreach_get(px); im_np[i] = px.reshape(h, w, 4)[..., :3]
+base = bpy.data.objects.get('krav_base')
+if base: bpy.data.objects.remove(base)
+diz('imagens')
+
+
+def magra(n, alvo):
+    """a casca da peca com 'alvo' triangulos, com a foto no lugar"""
+    p = P[n]; o = faz_malha('_' + n, p['V'], p['F'], p['U'], p['M'], MAT)
+    if alvo < len(p['F']):
+        m = o.modifiers.new('d', 'DECIMATE'); m.ratio = alvo / len(p['F']); m.use_collapse_triangulate = True
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); velho = o.data; o.data = me; bpy.data.meshes.remove(velho); o.modifiers.clear()
+    o.matrix_world.identity(); r = le_malha(o); me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me); return r
+
+
+def parentes(n): return [f for f in pc if pc[f].get('pai') == n]
+
+
+BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
+for n in pc:
+    if pc[n].get('pai') and not n.endswith('_base'): BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))
+CHAO = np.array(AJ['cor_dobra'], float)
+
+
+def secao(n, p0, e):
+    """corte plano da peca fechada: laco no sentido das faces do lado de la"""
+    V, F = P[n]['V'].astype(float), P[n]['F']; V2, F2, _, _, lado, _ = rc.parte_triangulos(V, F, {}, (V - p0) @ e); ls = rc.voltas_da_borda(F2[lado]); return min([V2[l] for l in ls if len(l) > 20], key=lambda q: np.linalg.norm(q.mean(0) - p0))
+
+
+def objeto(n, peso, V, F, U, M, mats, atr, viva=()):
+    """guarda a malha com a origem no pivo"""
+    pv = np.array(pc[n]['pivo'] if n in pc else pc[n[6:]]['pivo']); nome = '%s@%s' % (n, peso); o = faz_malha(nome, V - pv, F, U, M, mats, True, {'pos_corpo': ('FLOAT_VECTOR', 'POINT', V.astype(np.float32)), **atr}); me = o.data; me.use_fake_user = True; bpy.data.objects.remove(o)
+    if len(viva):
+        k = set(map(tuple, np.sort(viva, 1).tolist())); e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', e); s = np.fromiter(((min(a, b), max(a, b)) in k for a, b in e.reshape(-1, 2).tolist()), bool, len(me.edges)); me.attributes.new('sharp_edge', 'BOOLEAN', 'EDGE').data.foreach_set('value', s)
+    return me
+
+
+conta = {}
+for peso, alvo in PESOS.items():
+    ar = {n: np.linalg.norm(np.cross(P[n]['V'][P[n]['F'][:, 1]] - P[n]['V'][P[n]['F'][:, 0]], P[n]['V'][P[n]['F'][:, 2]] - P[n]['V'][P[n]['F'][:, 0]]), axis=1).sum() / 2 for n in P}; tot = sum(len(P[n]['F']) for n in P); passo = {'perto': 7e-4, 'medio': 1.6e-3, 'multidao': 3.2e-3}[peso]; conta[peso] = {}
+    for n in pc:
+        if n not in P: continue
+        V, F, U, M = magra(n, max(60, int(alvo['casca'] * len(P[n]['F']) / tot))); ls = rc.voltas_da_borda(F); Vs, Fs, Us, Ms, D, viva = [V], [F], [U], [M], [np.zeros(len(V))], []; nV = len(V); N = jt.ordena_normais(V, F); C = None
+        cen = [V[l].mean(0) for l in ls]; de = {}
+        fv = np.full(len(V), -1); cv = np.zeros(len(V), int); fv[F.ravel()] = np.repeat(np.arange(len(F)), 3); cv[F.ravel()] = np.tile([0, 1, 2], len(F))
+        for i, l in enumerate(ls):
+            f = min([x for x in parentes(n) if x in BEIRA] + ([n] if n in BEIRA else []), key=lambda x: np.linalg.norm(BEIRA[x][0] - cen[i]), default=None)
+            if f is not None and np.linalg.norm(BEIRA[f][0] - cen[i]) < 4e-3 and len(l) > 5 and (f not in de or len(ls[de[f]]) < len(l)): de[f] = i
+        # copo atras de cada beira onde entra uma filha
+        for i, l in enumerate(ls):
+            f = [x for x, k in de.items() if k == i]
+            if f and f[0] == n: continue
+            if len(l) < 3: continue
+            g = l[fv[l] >= 0]
+            if f: X, G, I = jt.copo(V[l], N[l], passo=passo); X, G = X[len(l):], np.where(G < len(l), l[np.minimum(G, len(l) - 1)], G - len(l) + nV); I = l[I]; novo = I[len(l):]
+            else: X = np.zeros((0, 3)); G = l[jt.tampa(V[l])][:, ::-1]; I = l; novo = l[:0]
+            quem = np.r_[np.arange(nV), novo] if len(novo) else np.arange(nV); pr = quem[G[:, 0]] if len(novo) else G[:, 0]; Vs.append(X); Fs.append(G); u = U[fv[pr], cv[pr]]; Us.append(np.repeat(u[:, None], 3, 1)); Ms.append(M[fv[pr]]); D.append(np.ones(len(X))); nV += len(X); viva.append(np.stack([l, np.roll(l, -1)], 1))
+            V = np.concatenate(Vs); fv = np.r_[fv, np.full(len(X), -1)]; cv = np.r_[cv, np.zeros(len(X), int)]; N = np.r_[N, np.zeros((len(X), 3))]
+        F2, U2, M2 = np.concatenate(Fs), np.concatenate(Us), np.concatenate(Ms); me = objeto(n, peso, V, F2, U2, M2, MAT, {'dentro': ('FLOAT', 'POINT', np.concatenate(D).astype(np.float32))}, np.concatenate(viva) if viva else ()); conta[peso][n] = len(F2)
+        # pele da junta, presa na filha
+        if not pc[n].get('pai'): continue
+        ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
+        if n in de: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'])
+        elif n.endswith('_base'):
+            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.bola(L, pv, e, passo=passo); l = None
+        else: diz('SEM PELE', n, peso); continue
+        cb = c0[l] if l is not None else np.tile(CHAO * 2, (len(L), 1)); nb = len(cb); K = np.zeros((len(X), 3)); K[:nb] = cb; seg = UV[:, 0] / max(UV[:, 0].max(), 1e-9); K[nb:] = cb[np.minimum((seg[nb:] * nb).astype(int), nb - 1)]; q = np.clip(S / .0009, 0, 1)[:, None]; rg = np.random.default_rng(len(X)); K = K * .75 * (1 - q) + CHAO * q; K = np.where(K <= .04045, K / 12.92, ((np.maximum(K, .04045) + .055) / 1.055) ** 2.4)   # a cor do ponto e lida em luz linear
+        u = UV[G] / 1000 * 1000; per = UV[:, 0].max(); larga = np.ptp(u[..., 0], axis=1) > per / 2; u[larga, :, 0] = np.where(u[larga, :, 0] < per / 2, u[larga, :, 0] + per, u[larga, :, 0])
+        objeto('dobra_' + n, peso, X, G, u, np.zeros(len(G), int), [DOB], {'dobra_cor': ('FLOAT_COLOR', 'POINT', np.c_[K, np.ones(len(K))].astype(np.float32))}); conta[peso]['dobra_' + n] = len(G)
+    diz('PESO', peso, 'triangulos', sum(conta[peso].values()), 'casca', sum(v for k, v in conta[peso].items() if not k.startswith('dobra')), 'dobras', sum(v for k, v in conta[peso].items() if k.startswith('dobra')))
+
+# objetos: um por peca, com a origem na junta
+for n in list(conta['perto']):
+    o = bpy.data.objects.new('krav:' + n, bpy.data.meshes[n + '@perto']); o['peca'] = n; bpy.context.scene.collection.objects.link(o); o.location = pc[n if n in pc else n[6:]]['pivo']
+for n in [k for k in conta['perto'] if k.startswith('dobra_')]: pc[n] = dict(pai=n[6:], pivo=pc[n[6:]]['pivo'], eixos=[], limites=[])
+esq.pop('ordem', None); json.dump(esq, open(SA + '/krav_esqueleto.json', 'w'), indent=1); tx = bpy.data.texts.new('krav_esqueleto.json'); tx.write(json.dumps(esq)); json.dump(conta, open(SA + '/triangulos.json', 'w'), indent=0); json.dump(tab, open(SA + '/medidas.json', 'w'), indent=0)
+with open(SA + '/medidas.txt', 'w') as f: f.write('\n'.join(eq.compara(tab)))
+bpy.context.scene.unit_settings.system = 'METRIC'; bpy.ops.wm.save_as_mainfile(filepath='%s/%s' % (PH, saida), compress=True); diz('fim', os.path.getsize('%s/%s' % (PH, saida)))
