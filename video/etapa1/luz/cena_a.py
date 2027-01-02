@@ -51,7 +51,7 @@ def cova_travada(chao):
 
 
 def monta(cena, op):
-    arq = op.get('corpo', 'cinza'); TEM.clear(); TEM.update(op=op, chao=None, novos=[], taru=arq == 'monta' or os.path.basename(arq).startswith('taru_')); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_taru(arq) if TEM['taru'] else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
+    arq = op.get('corpo', 'cinza'); TEM.clear(); TEM.update(op=op, chao=None, novos=[], taru=arq == 'monta' or os.path.basename(arq).startswith('taru_')); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_taru(arq) if TEM['taru'] else corpo_pronto(arq); TEM['bicho'] = set(obj.values()) if isinstance(obj, dict) else set(); print('CORPO', arq, len(obj), 'peças', flush=True)
     import chao; chao.usa('A'); cova_travada(chao); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
@@ -132,6 +132,31 @@ ESCONDE = dict(P1=('planta_rasteira', 'ramo_0'), P2=('planta_rasteira',))       
 RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
 
 
+PELE_FOTO = {}        # quanto encolher o lado das fotos da pele em cada plano
+
+
+def fotos_do_bicho():
+    """as fotos usadas pelas tintas do bicho, e só por ele"""
+    def de(nt, L, visto):
+        for n in nt.nodes:
+            if n.type == 'TEX_IMAGE' and n.image: L.add(n.image)
+            if n.type == 'GROUP' and n.node_tree and n.node_tree not in visto: visto.add(n.node_tree); de(n.node_tree, L, visto)
+        return L
+    dele = {o for o in bpy.data.objects if o.type == 'MESH' and (o in TEM['bicho'] or o.parent in TEM['bicho'])}; A, B = set(), set()
+    for o in bpy.data.objects:
+        if o.type == 'MESH': [de(m.node_tree, A if o in dele else B, set()) for m in o.data.materials if m and m.use_nodes]
+    return A - B
+
+
+def pele_no_tamanho(f):
+    """de longe, a foto inteira da pele só ocupa memória: encolhe o lado de cada uma por f. Só em processo de um plano só, porque não volta"""
+    L = sorted(fotos_do_bicho(), key=lambda i: i.name); peso = lambda: sum(i.size[0] * i.size[1] * (16 if i.is_float else 4) for i in L) / 2 ** 30; a = peso()
+    print('FOTOS do bicho', [(i.name[:28], *i.size, 'flutuante' if i.is_float else i.depth) for i in L], flush=True)
+    for i in L:
+        if f < 1 and max(i.size) >= 1024: i.scale(max(int(i.size[0] * f), 1), max(int(i.size[1] * f), 1))
+    print('PELE fotos a %.2f do lado: %.2f GB -> %.2f GB' % (f, a, peso()), flush=True)
+
+
 def plano(cena, nome, quadros, percurso):
     """câmera nova: a areia é sorteada de novo para o plano INTEIRO (todos os `quadros`), nunca para o pedaço desta máquina"""
     import areia
@@ -168,6 +193,8 @@ def plano(cena, nome, quadros, percurso):
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     if TEM.get('praia') and op.get('enxuga', '1') == '1' and len(op['_planos']) == 1: import enxuga; enxuga.enxuga(cena, percurso, {v for v in vars(TEM['praia']).values() if isinstance(v, bpy.types.Mesh)} | {o.data for o in TEM['praia'].doplano}, cena.render.resolution_x, cena.render.resolution_y)
+    pele_no_tamanho(float(op.get('pele_foto', PELE_FOTO.get(nome, 1.))) if len(op['_planos']) == 1 else 1.)
+    for o in [o for o in bpy.data.objects if op.get('some') and o.name.startswith(tuple(op['some'].split('+')))]: o.hide_render = True                                      # só para medir quanto cada coisa pesa
     memoria('costa do plano'); TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 
 

@@ -154,7 +154,7 @@ def liga_placa(c):
 def ajusta(cena):
     r, c = cena.render, cena.cycles; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = (int(v) for v in op['res'].split('x')); r.resolution_percentage = 100; r.fps = int(round(float(op['qps']))); placa = liga_placa(c)
     c.samples = int(op['amostras']); c.use_adaptive_sampling = True; c.adaptive_threshold = float(op['limiar']); c.adaptive_min_samples = min(16, c.samples); c.seed = int(op.get('semente', 0)); c.use_animated_seed = True                       # ruído novo a cada quadro, igual em toda máquina
-    c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH'; c.denoising_use_gpu = bool(placa) and op['limpeza'] != 'cpu'
+    c.use_denoising = op['limpeza'] != 'nao'; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH'; c.denoising_use_gpu = bool(placa) and op['limpeza'] != 'cpu'
     c.sample_clamp_indirect = 3; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.use_auto_tile = False
     g = float(op['desfoque']); r.use_motion_blur = g > 0; r.motion_blur_shutter = max(g, 1) / 360; r.motion_blur_position = 'CENTER'; r.use_persistent_data = op['persistente'] == '1'; r.use_compositing = r.use_sequencer = False; r.dither_intensity = 1; luz.tom(cena)
     i = r.image_settings; i.color_mode = 'RGB'
