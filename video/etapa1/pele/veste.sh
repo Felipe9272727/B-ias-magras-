@@ -1,6 +1,6 @@
 # veste.sh <corpo.blend> <esqueleto.json> <saida.blend> <sobe|nao|pronto> [fotos...]: veste o corpo em peças e fotografa (pronto = usa a saída que já está no release)
 set -e
-git fetch -q --depth 1 origin etapa1-corpo; git show FETCH_HEAD:video/etapa1/corpo/krav.py > $PH/krav.py
+git fetch -q --depth 1 origin etapa1-corpo; for a in krav.py pose.py ajustes.json; do git show FETCH_HEAD:video/etapa1/corpo/$a > $PH/$a; done
 E=$1; J=$2; O=$3; SOBE=$4; shift 4
 if [ "$SOBE" = pronto ]; then gh release download etapa1-insumos -p "$O" -p "$J" -D $PH --clobber; else
 gh release download etapa1-insumos -p "$E" -p "$J" -D $PH --clobber

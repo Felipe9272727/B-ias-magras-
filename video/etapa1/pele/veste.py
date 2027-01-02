@@ -5,9 +5,9 @@ import numpy as np
 from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pele, bruto as B
-ent, jes, sai = sys.argv[sys.argv.index('--') + 1:][:3]; esq = json.load(open(jes)); PH = os.environ['PH']
+ent, jes, sai = sys.argv[sys.argv.index('--') + 1:][:3]; PESO = os.environ.get('PESOS', 'perto').split(','); esq = json.load(open(jes)); PH = os.environ['PH']
 bpy.ops.wm.read_factory_settings(use_empty=True)
-with bpy.data.libraries.load(ent) as (de, pa): pa.objects = [o for o in de.objects if o.startswith('krav:')]; pa.meshes = list(de.meshes)
+with bpy.data.libraries.load(ent) as (de, pa): pa.objects = [o for o in de.objects if o.startswith('krav:')]; pa.meshes = [m for m in de.meshes if m.split('@')[-1] in PESO]
 OB = {pele.nome_de(o): o for o in pa.objects if o}; pesos = sorted({m.name.split('@')[1] for m in pa.meshes if m and '@' in m.name}); print('PEÇAS', len(OB), 'pesos', pesos)
 for o in OB.values(): bpy.context.scene.collection.objects.link(o); o.parent = None; p = esq['pecas'].get(pele.nome_de(o)) or {}; o.matrix_world = Matrix.Translation(p.get('pivo') or esq['pecas'].get(nome_pai := pele.nome_de(o).replace('dobra_', ''), {}).get('pivo', (0, 0, 0)))
 for w in pesos:

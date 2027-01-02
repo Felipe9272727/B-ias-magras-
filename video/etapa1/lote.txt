@@ -1,8 +1,6 @@
 # nome script argumentos
-v1 pele/veste.sh corpo_krav_t2.blend corpo_esqueleto_t2.json pele_krav_t2.blend sobe quarto:vista=quarto,res=1280x720 marca:vista=marca lado:vista=lado,res=1280x720 alto:vista=alto,res=1280x720
-f1 pele/foto.sh marca:vista=marca,az=-60 m25:vista=marca,az=-60,larg=180,lente=50,f=11,res=1280x720
-f2 pele/foto.sh marca_clara:vista=marca,az=-60,clareza=1 m25_clara:vista=marca,az=-60,clareza=1,larg=180,lente=50,f=11,res=1280x720
-f3 pele/sulco.sh
-f4 pele/custo.sh marca,casco
-f5 pele/fila.sh 1920 1080 40 baixo -50
-f6 pele/foto.sh lado:vista=lado,az=-60
+p1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend sobe descanso:vista=quarto,res=1280x720 carrega:vista=quarto,pose=carrega,res=1280x720 arrasta:vista=quarto,pose=arrasta,res=1280x720 costas:vista=costas,az=60,res=1280x720
+p2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao carrega_lado:vista=lado,pose=carrega,res=1280x720 arrasta_lado:vista=lado,pose=arrasta,res=1280x720 alto:vista=alto,res=1280x720 marca:vista=marca
+p3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao E2mero:vista=j.pata_E2_mero E2carpo:vista=j.pata_E2_carpo E2propodo:vista=j.pata_E2_propodo E2dactilo:vista=j.pata_E2_dactilo E1dactilo:vista=j.pata_E1_dactilo
+p4 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao pEcarpo:vista=j.pinca_E_carpo,larg=46,pose=carrega pEpalma:vista=j.pinca_E_palma,larg=46,pose=carrega pEdedo:vista=j.pinca_E_dedo,larg=46,pose=arrasta pDcarpo:vista=j.pinca_D_carpo,larg=46,pose=arrasta D3carpo:vista=j.pata_D3_carpo,az=-130
+ve pele/antiga.sh 7a7e99897f8f6a285cea79b220414d15f93459d9 marca:vista=marca,az=-60 m25:vista=marca,az=-60,larg=180,lente=50,f=11,res=1280x720
