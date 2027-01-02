@@ -59,9 +59,9 @@ def poupa(tr):  # a T4 nao faz bf16 de verdade: a conta vai em fp16; se estourar
         if PREC["meio"]:
             with torch.autocast(dv, dtype=torch.float16 if dv == "cuda" else torch.bfloat16): return velho(*a, **k)
         return velho(*a, **k)
-    def atencao(q, k, v, attn_mask=None, **r):
-        if q.dtype != torch.bfloat16: return sdpa(q, k, v, attn_mask=attn_mask, **r)
-        m = attn_mask.float() if attn_mask is not None and attn_mask.is_floating_point() else attn_mask; return sdpa(q.float(), k.float(), v.float(), attn_mask=m, **r).to(q.dtype)
+    def atencao(query, key, value, attn_mask=None, **r):
+        if query.dtype != torch.bfloat16: return sdpa(query, key, value, attn_mask=attn_mask, **r)
+        m = attn_mask.float() if attn_mask is not None and attn_mask.is_floating_point() else attn_mask; return sdpa(query.float(), key.float(), value.float(), attn_mask=m, **r).to(query.dtype)
     tr.forward = novo; F.scaled_dot_product_attention = atencao; torch.nn.functional.scaled_dot_product_attention = atencao
 
 
