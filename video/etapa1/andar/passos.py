@@ -1248,7 +1248,8 @@ def anda(plano, esq, altura, afunda=None):
     serie = np.stack([erro_p[l].pop('serie') for l in 'ED'], 1)                # por quadro e lado: erro mm, entrou mm, em quê (0 e 1 olhos, 2 casco, 3 teto, 4 chão), giro fora do pedido
     info = dict(pata=erro, pinca=erro_p, janelas=jan, eventos=sorted(A.ev, key=lambda e: e['t']), plano=plano.get('nome', ''), chao=plano.get('chao', ''),
                 objetos={o: dict(pinca=d.pinca, bolas=np.round(d.bolas, 5).tolist(), grosso=d.grosso, solta=d.abre) for o, d in A.obj.items()})
-    return dict(serie_pinca=serie.astype(np.float32), qps=qps, pecas=np.array(nomes), mundo=M.astype(np.float32), ponta=np.stack(ponta, 1).astype(np.float32), apoio=ap,
+    rosto = {'recolhe': np.stack([np.clip(A.rosto.recolhe[l](A.t[k]), 0, 1) for l in 'ED'], 1).astype(np.float32), 'mira': np.stack([A.rosto.mira[l](A.t[k]) for l in 'ED'], 1).astype(np.float32)}     # por quadro e olho (E, D): 0 em pé a 1 no encaixe; e graus da haste (para a frente, para fora)
+    return dict(**rosto, serie_pinca=serie.astype(np.float32), qps=qps, pecas=np.array(nomes), mundo=M.astype(np.float32), ponta=np.stack(ponta, 1).astype(np.float32), apoio=ap,
                 carga=(A.c[k] * ap).astype(np.float32), peso=(A.peso[k] * ap).astype(np.float32), corpo=np.c_[A.pos[k], A.rola[k], A.arfa[k], A.gira[k]].astype(np.float32),
                 pisadas=np.array(pis, np.float32), info=np.array(json.dumps(info, default=float)),
                 faixa=np.array(json.dumps({n: [[round(float(a)), round(float(b))] for a, b in zip(np.degrees(v.min(0)), np.degrees(v.max(0)))] for n, v in ang.items()})),

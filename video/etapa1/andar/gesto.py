@@ -7,7 +7,7 @@ import chao, puxa, trouxa
 MARCOS, _d = chao.relogio()['marcos'], chao.relogio()['dentro_de_cada_puxada']
 VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']
 # A trouxa fica deitada de x = -13 a +17 mm. A 1 (D) cobre a metade do lado D; a 2 (E) cobre o lado E pelo fundo da cova e deixa de fora a ponta da frente; a 3 (E) busca a borda da frente, só nessa ponta
-PUXA = [dict(de=(-.0780, .0110), ate=(-.0100, .0070), z=-.0034, curva=.05, tipo='longa'), dict(de=(.0740, .0040), ate=(.0100, .0045), z=-.0038, curva=.07, tipo='para'),
+PUXA = [dict(de=(-.0780, .0110), ate=(-.0100, .0070), z=-.0034, curva=.05, tipo='longa'), dict(de=(.0670, -.0020), ate=(.0100, .0030), z=-.0038, curva=.07, tipo='para'),
         dict(de=(.0480, -.0230), ate=(.0135, -.0080), z=-.0028, curva=.06, tipo='curta')]
 # pinça deitada, 3 a 4 cm, sem levantar o braço
 ALISA = [dict(de=(-.0440, .0010), ate=(-.0080, .0030), z=-.0014, curva=.06, tipo='alisa'), dict(de=(-.0390, -.0170), ate=(-.0070, -.0130), z=-.0012, curva=-.05, tipo='alisa'),
@@ -45,7 +45,7 @@ def _um(c, modo, f):
     chega = float(chao.altura(*c['de'], 0., parada=True)) + .0006
     corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else .0006 * _mole((s - .6) / .4))
     i0, i1 = (48., 18.) if modo == 'puxa' else (54., 44.)
-    sobe, atras = (.030, .016) if modo == 'puxa' else (.011, .008)
+    sobe, atras = (.018, .014) if modo == 'puxa' else (.011, .008)
     if f < VAI:
         u = f / VAI; w = .45 * _mole(u) + .55 * u ** 1.5; p, d = _lugar(c, 0.)                         # chega com velocidade: crava, não pousa
         return np.array([*(p - d * atras * (1 - w)), chega + sobe * (1 - w) ** 1.3]), d, i0, 'vai'
@@ -53,7 +53,7 @@ def _um(c, modo, f):
         u = (f - VAI) / ARRASTA; s = float(curso(c['tipo'], u)); p, d = _lugar(c, s)
         return np.array([*p, chega + (corta(s) - chega) * _mole(u / .16)]), d, i0 + (i1 - i0) * _mole(s / .35), 'arrasta'
     u = (f - VAI - ARRASTA) / (1 - VAI - ARRASTA); p, d = _lugar(c, 1.)
-    return np.array([*(p + d * (.0030 * _mole(u / .35) - atras * _mole((u - .30) / .70))), corta(1.) + .0035 * _mole(u / .35) + .8 * sobe * _mole((u - .25) / .75)]), d, i1 + (i0 + 2 - i1) * _mole(u / .6), 'solta'
+    return np.array([*(p + d * (.0030 * _mole(u / .35) - atras * _mole((u - .30) / .70))), corta(1.) + .0035 * _mole(u / .35) + .85 * sobe * _mole((u - .25) / .75)]), d, i1 + (i0 + 2 - i1) * _mole(u / .6), 'solta'
 
 
 def gesto(quem, t):
@@ -66,7 +66,7 @@ def gesto(quem, t):
         p, d, inc, fase = _um(c, modo, (t - t0) / (t1 - t0) if t >= t0 else 0.)
         if antes and t < m0:
             p0, d0, i0, _ = _um(antes[3], antes[4], 1.); p1, d1, i1, _ = _um(c, modo, VAI - 1e-9); u = (t - ini) / (m0 - ini); w = .6 * _mole(u) + .4 * u ** 1.5
-            p = p0 + (p1 - p0) * w; alto = .010 if modo == 'puxa' else .004
+            p = p0 + (p1 - p0) * w; alto = .005 if modo == 'puxa' else .003
             p[2] = p0[2] + (p1[2] - p0[2]) * u ** 1.6 + alto * 4 * w * (1 - w); d = d0 + (d1 - d0) * _mole(u); d = d / np.linalg.norm(d); inc = i0 + (i1 - i0) * u; fase = 'vai'
         return dict(ponta=p, rumo=d, inclina=float(inc), fase=fase, modo=modo)
     return None
