@@ -61,7 +61,7 @@ ff = F[dentro[F].all(1)]; kk, ll = ilhas(len(Q), ff); usados = np.unique(ff)
 meio = usados[np.argmin(np.abs(Q[usados, 0]) + np.abs(Q[usados, 1] + .3))]; cas = usados[ll[usados] == ll[meio]]
 AJ['largura_casco'] = round(float(np.ptp(Q[cas, 0])), 4); print('LARGURA do casco no arquivo', AJ['largura_casco'], 'de', Q[cas, 0].min().round(4), 'a', Q[cas, 0].max().round(4), 'em y', Q[cas[np.argmin(Q[cas, 0])], 1].round(3), Q[cas[np.argmax(Q[cas, 0])], 1].round(3))
 assert 2.78 < AJ['largura_casco'] < 2.95, 'largura estranha: a fatia pegou a pinca'
- Rx = np.array([[1, 0, 0], [0, math.cos(g), -math.sin(g)], [0, math.sin(g), math.cos(g)]])
+Rx = np.array([[1, 0, 0], [0, math.cos(g), -math.sin(g)], [0, math.sin(g), math.cos(g)]])
 R = Rx @ Rs
 S = V @ R.T; S[:, 0] -= dd
 e = .08 / AJ['largura_casco']; o3 = np.array([0., AJ['centro_y'], AJ['centro_z']])
