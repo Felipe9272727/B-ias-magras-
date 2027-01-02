@@ -1,7 +1,7 @@
 # eventos.py: tudo o que se ouve na previa, no tempo do filme (segundos). Mudou um corte? Mexa aqui e empurre; a trilha sai de novo.
 # pts = (segundo, LUFS do fundo antes de abaixar debaixo da fala); -80 = desligado. Voz em -16 LUFS.
 import json
-SEMENTE = 11; ABAIXA_FUNDO, ABAIXA_MUSICA, ABAIXA_BICHOS = 4., 8., 3.; FIM_ESCURO = 1.7
+SEMENTE = 11; ABAIXA_FUNDO, ABAIXA_MUSICA, ABAIXA_BICHOS = 3., 8., 3.; FIM_ESCURO = 1.7
 SILENCIO = [(43.72, 45.64)]; PARA = .6                                                   # a frase nova se fecha e o vento para: cai em 0,6 s, como vento que morre, e nada ate a voz voltar
 GRAVE = 48.12                                                                 # a nota grave so, depois de "ChatGPT"
 CONCHA = 7.66                                                                 # a concha encosta na pedra (k3_pedra_larga, 0,9 s depois do corte): trocar quando o clipe chegar
@@ -20,28 +20,28 @@ FUNDOS = [
     dict(f='junco', grave=900, nota='alga seca do alto da praia mexendo na rajada', pts=[(0, off), (1.0, -58), (1.9, -46), (4.2, -56), (11.6, -54), (13.4, -41), (15.0, -52), (16.6, -42), (18.1, -54), (18.8, off), (22.9, off), (24, -58), (26, -46), (28.4, -57), (31.6, -46), (33.2, -56), (35.2, -45), (37.3, -54), (39.2, -44), (41, -53), (43, -42), (43.9, -41), (43.95, off)]),
     dict(f='cama_vento', nota='areia fina correndo rente ao chao', grave=900, pts=curva((.9, 3.16, -43, .9), (6.78, 18.38, -41, .6, .6), (29.8, 37.7, -39, .3, .3), (37.75, 43.95, -41, .3, .05))),
     dict(f='vento_seco', nota='o vento la fora, ouvido de dentro da toca', grave=160, agudo=1500, pts=curva((18.42, 22.83, -33, .6, .6))),
-    dict(f='mar_longe', nota='o mar, bem longe', pts=[(0, off), (.1, -60), (2.5, -42), (18.2, -43), (18.6, -50), (22.6, -50), (23.2, -43), (43.9, -43), (43.95, off)]),
+    dict(f='mar_longe', grave=70, nota='o mar, bem longe', pts=[(0, off), (.1, -60), (2.5, -42), (18.2, -43), (18.6, -50), (22.6, -50), (23.2, -43), (43.9, -43), (43.95, off)]),
     dict(f='vento_alto', nota='ar quase parado debaixo de "Essa deusa e o ChatGPT"', abaixa=0, pts=[(45.6, off), (45.64, -66), (46.1, -45), (50.2, -42), (51.6, -46), (53.0, -60), (53.1, off)]),
     # 01: altura, costa, lugares vazios
-    dict(f='vento_alto', nota='vento de altura sobre o mundo vazio', pts=[(48.9, off), (49.0, -66), (50.4, -47), (51.2, -40), (52.4, -35), (54.0, -33), (57.84, -34), (57.9, off), (61.2, off), (61.26, -36), (66.0, -37), (67.6, -42), (73.0, -42), (73.5, -43), (74.3, -60), (74.4, off), (112.2, off), (112.3, -55), (113.2, -38), (117.2, -38), (118.6, -44), (119.6, -62), (119.7, off)]),
-    dict(f='cama_mar_pedrinha', nota='mar perto, olho do caranguejo', pts=curva((57.9, 59.0, -31, .06, .06))),
+    dict(f='vento_alto', nota='vento de altura sobre o mundo vazio', pts=[(48.9, off), (49.0, -66), (50.4, -47), (51.2, -40), (52.4, -35), (54.0, -33), (57.84, -34), (57.9, off), (61.2, off), (61.26, -36), (66.0, -37), (67.0, -40), (73.0, -41), (73.5, -43), (74.3, -60), (74.4, off), (112.2, off), (112.3, -55), (113.2, -38), (117.2, -38), (118.6, -44), (119.6, -62), (119.7, off)]),
+    dict(f='cama_mar_pedrinha', grave=110, nota='mar perto, olho do caranguejo', pts=curva((57.9, 59.0, -31, .06, .06))),
     dict(f='vento_neve', nota='vento frio, olho do pinguim', pts=curva((59.0, 59.933, -31, .06, .06))),
     dict(f='agua_fundo', calma=.6, nota='dentro da agua, olho do polvo', pts=curva((59.933, 61.233, -32, .06, .4))),
-    dict(f='cama_mar_perto', nota='costa vista em voo baixo', pts=curva((61.233, 66.8, -34, .4, 1.6))),
-    dict(f='cama_mar', nota='visto do alto: o mar longe', pts=curva((73.5, 78.75, -37, 1.0, .5), (93.87, 96.34, -36, .05, .05))),
-    dict(f='cama_mar_perto', calma=.6, nota='o olho fechou: o mundo mais perto e mais nitido', pts=curva((78.72, 80.733, -30, .3), (96.50, 101.033, -32, .3, 1.0))),
+    dict(f='cama_mar_perto', grave=110, nota='costa vista em voo baixo', pts=curva((61.233, 66.8, -34, .4, 1.6))),
+    dict(f='cama_mar', grave=110, nota='visto do alto: o mar longe', pts=curva((73.5, 78.75, -37, 1.0, .5), (93.87, 96.34, -36, .05, .05))),
+    dict(f='cama_mar_perto', grave=110, calma=.6, nota='o olho fechou: o mundo mais perto e mais nitido', pts=curva((78.72, 80.733, -32, .5), (96.50, 101.033, -32, .5, 1.0))),
     dict(f='junco', nota='campo de junco vazio', agudo=7000, pts=curva((80.733, 85.933, -33))),
-    dict(f='floresta', agudo=5500, nota='mata vazia, ar umido', pts=curva((85.933, 93.867, -38))),
-    dict(f='floresta_vento', nota='vento que sobe e desce nas copas', pts=curva((85.933, 93.867, -33))),
-    dict(f='mar_longe', nota='o mar la embaixo da mata', pts=curva((85.933, 93.867, -38))),
-    dict(f='cama_mar_perto', calma=.6, nota='sol nascendo na praia vazia', pts=curva((101.033, 107.133, -32, 1.0, .6))),
+    dict(f='floresta', grave=120, agudo=5500, nota='mata vazia, ar umido', pts=curva((85.933, 93.867, -38))),
+    dict(f='floresta_vento', grave=120, nota='vento que sobe e desce nas copas', pts=curva((85.933, 93.867, -33))),
+    dict(f='mar_longe', grave=70, nota='o mar la embaixo da mata', pts=curva((85.933, 93.867, -38))),
+    dict(f='cama_mar_perto', grave=110, calma=.6, nota='sol nascendo na praia vazia', pts=curva((101.033, 107.133, -32, 1.0, .6))),
     dict(f='agua_grave', nota='o peso da agua em volta', pts=curva((59.933, 61.233, -34, .06, .4), (107.133, 113.0, -38, .5, .8))),
-    dict(f='agua_fundo', calma=.75, nota='recife raso, dentro da agua', pts=curva((107.133, 113.0, -35, .5, .8))),
+    dict(f='agua_fundo', calma=.75, nota='recife raso, dentro da agua', pts=curva((107.133, 112.0, -35, .5, .6))),
     # 02 e 03: a praia do Taru, um lugar so: o fundo nunca some, so respira nas passagens por preto
-    dict(f='cama_mar', nota='mar aberto', pts=[(115.9, off), (116.0, -60), (117.3, -42), (118.6, -35), (129.2, -36), (129.9, -38), (130.6, -38), (150, -37), (156.3, -33)]),
-    dict(f='cama_mar_perto', nota='ondas pequenas', pts=[(115.9, off), (116.0, -60), (117.3, -41), (118.8, -33), (120.7, -34), (121.1, -33), (124.3, -33), (124.8, -36), (129.3, -36), (129.9, -38), (130.8, -37), (149.5, -36), (152, -40), (154, -50), (156.3, -50)]),
+    dict(f='cama_mar', grave=110, nota='mar aberto', pts=[(115.9, off), (116.0, -60), (117.3, -42), (118.6, -35), (129.2, -36), (129.9, -38), (130.6, -38), (150, -37), (156.3, -33)]),
+    dict(f='cama_mar_perto', grave=110, nota='ondas pequenas', pts=[(115.9, off), (116.0, -60), (117.3, -41), (118.8, -33), (120.7, -34), (121.1, -33), (124.3, -33), (124.8, -36), (129.3, -36), (129.9, -38), (130.8, -37), (149.5, -36), (152, -40), (154, -50), (156.3, -50)]),
     dict(f='cama_vento', nota='vento fraco na areia', pts=[(116.4, off), (116.5, -60), (118.6, -41), (129.3, -41), (129.9, -43), (130.8, -38), (149, -38), (152, -44), (156.3, -50)]),
-    dict(f='mar_longe', nota='a camera sobe: a praia inteira', pts=[(149.8, off), (150.4, -48), (153.6, -36), (156.2, -34)]),
+    dict(f='mar_longe', grave=70, nota='a camera sobe: a praia inteira', pts=[(149.8, off), (150.4, -48), (153.6, -36), (156.2, -34)]),
     dict(f='vento_alto', nota='a camera sobe: o ar do alto', pts=[(150.6, off), (151.2, -50), (154.4, -41), (156.2, -39)]),
 ]
 
