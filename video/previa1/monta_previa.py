@@ -89,7 +89,7 @@ for n, x in enumerate(CORTES):
         if a / FPS <= t < b / FPS: p['silencio'] = {'ini': round(t - a / FPS, 3), 'dur': round(f - t, 3), 'so': so}
     caps.setdefault(x['cap'], []).append(p); tabela.append({'n': n + 1, 'cap': x['cap'], 'seq': x['seq'], 'chave': ch, 'arquivo': arq + '.mp4' if p['fonte']['tipo'] == 'video' else None, 'usa_de_s': ini, 'ini': round(a / FPS, 3), 'dur': round((b - a) / FPS, 3), 'quadro_ini': a, 'quadros': b - a, 'quadros_minimos_do_clipe': round(ini * FPS) + b - a + SOBRA if p['fonte']['tipo'] == 'video' else None, 'entra': p['passagem']})
 assert sum(len(p.get('falas', [])) for P in caps.values() for p in P) == len(FALAS) and sum(len(p.get('sobre', [])) for P in caps.values() for p in P) == len(SOBRE) and not ENTRA, ENTRA
-filme = {'fps': FPS, 'largura': 1920, 'altura': 1080, 'fim': 'escuro:1.6', 'trilha': {'arq': 'trilha_som.wav', 'vol_db': 0, 'abaixa_db': 0}, 'capitulos': []}
+filme = {'fps': FPS, 'largura': 1920, 'altura': 1080, 'fim': 'escuro:1.6', 'trilha': {'arq': 'trilha_som_v9.wav', 'vol_db': 0, 'abaixa_db': 0}, 'capitulos': []}
 for cid, P in caps.items():
     c = next(c for c in base.CAPS if c['id'] == cid); k0 = next(x['ini'] for x in CORTES if x['cap'] == cid); C = {'id': cid, 'titulo': c['titulo'], 'ano_de': c['ano_de'], 'ano_ate': c['ano_ate'], 'planos': P}
     if cid == '01': C['musica'] = [{'arq': m['arq'], 'vol_db': m['vol_db'], 'ini': round(m['_t'] - k0, 2), 'fim': round(m['_f'] - k0, 2)} for m in MUSICA]
