@@ -5,7 +5,7 @@ foto() { N=$1; shift; mkdir -p "$SAIDA/$N"; "$BLENDER" -b --python-exit-code 7 -
 bash "$L/traz_taru.sh" || exit 3
 for f in corpo_krav_$TCORPO.blend rosto_$ROSTO.blend; do [ -f "$PH/$f" ] || curl -fsSL --retry 4 -o "$PH/$f" "$R/$f" || { echo "ERRO ao baixar $f"; exit 3; }; done
 "$BLENDER" -b --python-exit-code 7 -P "$L/taru.py" -- "$PH/$1" 2>&1 | grep -v "^$\|^Info"; [ "${PIPESTATUS[0]}" = 0 ] || exit 7
-gh release upload etapa1-insumos "$PH/$1" --clobber && echo "NO RELEASE $1"
+gh release upload etapa1-insumos "$PH/$1" && echo "NO RELEASE $1" || { echo "ERRO: $1 já existe no release; use nome novo"; exit 6; }
 [ "$2" = fotos=1 ] || exit 0
 foto pronto corpo=$1; foto nahora corpo=monta
 python3 - "$SAIDA" ${Q:-192} <<'P'
