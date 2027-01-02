@@ -2,7 +2,7 @@
 import math, os
 import numpy as np
 SOL = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.)
-LUZES = dict(m_costa=SOL, x1_mundo_cima=dict(SOL, hdri='syferfontein_6d_clear_puresky', azimute=45, pontos=2.0), m_sol_nasce=dict(SOL, hdri='qwantani_sunrise_puresky', azimute=90 + 64, pontos=.6, compensa=-.25), m_junco=dict(SOL, hdri='kloofendal_38d_partly_cloudy_puresky', azimute=200, pontos=2.1), m_floresta=dict(SOL, hdri='syferfontein_18d_clear_puresky', azimute=48, pontos=1.7), n0_olho=dict(SOL, hdri='kloofendal_overcast_puresky', azimute=-60, pontos=1.9), o0_olho=dict(SOL, hdri='kloofendal_48d_partly_cloudy_puresky', azimute=-75, pontos=1.9), m_recife=dict(SOL, hdri='kloofendal_48d_partly_cloudy_puresky', azimute=65, pontos=1.9, compensa=.55))
+LUZES = dict(m_costa=SOL, x1_mundo_cima=dict(SOL, hdri='syferfontein_6d_clear_puresky', azimute=45, pontos=2.0), m_sol_nasce=dict(SOL, hdri='qwantani_sunrise_puresky', azimute=90 + 64, pontos=.6, compensa=-.25), m_junco=dict(SOL, hdri='syferfontein_18d_clear_puresky', azimute=212, pontos=1.9), m_floresta=dict(SOL, hdri='syferfontein_18d_clear_puresky', azimute=48, pontos=1.7), n0_olho=dict(SOL, hdri='kloofendal_overcast_puresky', azimute=-60, pontos=1.9), o0_olho=dict(SOL, hdri='kloofendal_48d_partly_cloudy_puresky', azimute=-75, pontos=1.9), m_recife=dict(SOL, hdri='kloofendal_48d_partly_cloudy_puresky', azimute=65, pontos=1.9, compensa=.55))
 QUADROS = dict(m_costa=153, x1_mundo_cima=207, m_recife=174, m_junco=156, m_floresta=238, m_sol_nasce=184, n0_olho=29, o0_olho=39)
 PLANO = os.environ.get('PLANO', 'm_costa'); LUZ = LUZES.get(PLANO, SOL); PLANOS = [(PLANO, 0., (QUADROS[PLANO] + 12) / 30.)]; SENSOR = 24.89
 

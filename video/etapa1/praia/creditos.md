@@ -35,3 +35,15 @@ Tudo aqui pode ser usado de graça em vídeo. Os itens "CC BY 4.0" e o relevo do
 Feito em casa, sem material de fora: a onda, a espuma de perto (bolha por bolha), a areia (grão por grão), o desenho da areia e a alga.
 
 Referência de movimento, só para comparar (não aparece no vídeo): vídeos "Isola Rossa" (CC0) e "Apollo Beach" (CC BY 4.0, Trougnouf), no Wikimedia Commons.
+
+## Abertura (planos sem bicho e os dois olhos)
+
+| Onde aparece | Nome e autor | Licença | Link |
+|---|---|---|---|
+| relevo do mundo visto do alto e do campo de junco | Copernicus DEM GLO-30 (sul da Islândia), © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido pela União Europeia e pela ESA | uso livre com crédito | https://registry.opendata.aws/copernicus-dem/ |
+| céus | syferfontein_6d_clear_puresky, syferfontein_18d_clear_puresky, qwantani_sunrise_puresky, kloofendal_48d_partly_cloudy_puresky, kloofendal_overcast_puresky, Poly Haven | CC0 | https://polyhaven.com/hdris |
+| árvores, samambaia e folhagem da mata | jacaranda_tree, tree_small_02, island_tree_01, pachira_aquatica_01, fern_02, shrub_02, anthurium_botany_01, Poly Haven | CC0 | https://polyhaven.com/models |
+
+Feito em casa: recife, mar, junco, olho, bico, penas e pele. O crânio do pinguim vem do modelo antigo do projeto (`especies/modelos/pinguim.glb`).
+
+Foto real só para comparar (não aparece no vídeo): "Portrait of an African penguin on beach" (CC0) e "Dettaglio dell'occhio di un polpo" (CC BY-SA 4.0), no Wikimedia Commons.

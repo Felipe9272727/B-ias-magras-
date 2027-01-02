@@ -7,4 +7,6 @@ while read -r b v _; do
   cp -r "$D/video/etapa1/$b" "$B/video/etapa1/"; touch "$B/.$b-$v"; echo "BLOCO $b $v"
 done < "$P/blocos.txt"
 if case "$PLANO" in x1_mundo_cima|m_junco) true;; *) false;; esac && [ ! -f "$PH/mundo.npz" ]; then mkdir -p "$PH/islandia"; for w in 020 019 018; do n=Copernicus_DSM_COG_10_N63_00_W${w}_00_DEM; curl -fsSL --retry 4 -A estudo-3d/1.0 -o "$PH/islandia/$w.tif" "https://copernicus-dem-30m.s3.amazonaws.com/$n/$n.tif" || exit 3; done; python3 "$P/abertura/mundo_dados.py" "$PH/islandia" "$PH/mundo.npz" || exit 3; fi
-"$BLENDER" -b --python-exit-code 7 -P "$B/video/etapa1/luz/render.py" -- cena="$P/abertura/cena.py" cameras="$P/abertura/cameras.py" mov= quadros="$Q" pedaco="$K" saida="$SAIDA" formato=jpg res=1280x720 amostras=32 "$@"
+F=jpg; [ "$Q" = "$PLANO" ] && F=png      # o plano inteiro sai em png e vira video no fim
+"$BLENDER" -b --python-exit-code 7 -P "$B/video/etapa1/luz/render.py" -- cena="$P/abertura/cena.py" cameras="$P/abertura/cameras.py" mov= quadros="$Q" pedaco="$K" saida="$SAIDA" formato=$F res=1280x720 amostras=32 "$@" || exit 7
+if [ "$Q" = "$PLANO" ] && [ "$K" = 1/1 ]; then p=$(ls "$SAIDA"/q*.png | head -1); n=$(basename "$p" .png); cp "$p" "$SAIDA/$PLANO.png" && ffmpeg -v error -y -framerate 30 -start_number $((10#${n#q})) -i "$SAIDA/q%05d.png" -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart "$SAIDA/$PLANO.mp4" && echo "VIDEO $SAIDA/$PLANO.mp4"; fi

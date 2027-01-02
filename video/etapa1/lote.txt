@@ -1,6 +1,2 @@
-mundo praia/abertura.sh x1_mundo_cima 1/1 2,110,218
-costa praia/abertura.sh m_costa 1/1 2,60,164 desfoque=70
-recife praia/abertura.sh m_recife 1/1 2,120
-mata praia/abertura.sh m_floresta 1/1 2,130
-ping praia/abertura.sh n0_olho 1/1 2,17,40
-polvo praia/abertura.sh o0_olho 1/1 2,26
+junco praia/abertura.sh m_junco 1/1 2,90
+ping praia/abertura.sh n0_olho 1/1 2,17
