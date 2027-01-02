@@ -1,21 +1,11 @@
-m andar/motor.sh 25de24f 5.77 6.15 6.6 11.3 11.6 12.3 12.95 13.9 14.6 15.1 17.0 17.45
-f0 andar/cena_cinza.sh 0 13 25 filme 90
-f1 andar/cena_cinza.sh 1 13 25 filme 90
-f2 andar/cena_cinza.sh 2 13 25 filme 90
-f3 andar/cena_cinza.sh 3 13 25 filme 90
-f4 andar/cena_cinza.sh 4 13 25 filme 90
-f5 andar/cena_cinza.sh 5 13 25 filme 90
-f6 andar/cena_cinza.sh 6 13 25 filme 90
-f7 andar/cena_cinza.sh 7 13 25 filme 90
-f8 andar/cena_cinza.sh 8 13 25 filme 90
-f9 andar/cena_cinza.sh 9 13 25 filme 90
-f10 andar/cena_cinza.sh 10 13 25 filme 90
-f11 andar/cena_cinza.sh 11 13 25 filme 90
-f12 andar/cena_cinza.sh 12 13 25 filme 90
-v0 andar/cena_cinza.sh 0 7 25 vistas 90
-v1 andar/cena_cinza.sh 1 7 25 vistas 90
-v2 andar/cena_cinza.sh 2 7 25 vistas 90
-v3 andar/cena_cinza.sh 3 7 25 vistas 90
-v4 andar/cena_cinza.sh 4 7 25 vistas 90
-v5 andar/cena_cinza.sh 5 7 25 vistas 90
-v6 andar/cena_cinza.sh 6 7 25 vistas 90
+m andar/motor.sh 25bde24f 2.9 6.6 17.9
+f1 andar/cena_cinza.sh 1 13 25b filme 90
+f2 andar/cena_cinza.sh 2 13 25b filme 90
+f3 andar/cena_cinza.sh 3 13 25b filme 90
+f4 andar/cena_cinza.sh 4 13 25b filme 90
+f11 andar/cena_cinza.sh 11 13 25b filme 90
+f12 andar/cena_cinza.sh 12 13 25b filme 90
+v0 andar/cena_cinza.sh 0 7 25b vistas 90
+v1 andar/cena_cinza.sh 1 7 25b vistas 90
+v2 andar/cena_cinza.sh 2 7 25b vistas 90
+v6 andar/cena_cinza.sh 6 7 25b vistas 90

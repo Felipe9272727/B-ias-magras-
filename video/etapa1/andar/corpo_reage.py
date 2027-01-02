@@ -50,7 +50,7 @@ def olhar(t, z):
     m = {l: Trilha((3., 0.)) for l in 'ED'}; r = {l: Trilha(0.) for l in 'ED'}
 
     def olha(h, frente, lado, antes='E', junto=.07, dur=.10):
-        for l in 'ED': m[l].vai(h + (0 if l == antes else junto), dur, (frente + (0 if l == antes else -2.), lado * LADO[l]))
+        for l in 'ED': m[l].vai(h + (0 if l == antes else junto), dur, (max(-3., frente + (0 if l == antes else -2.)), lado * LADO[l]))
     # andando: a cova, a trouxa, a cova; cada olhada é um salto e uma espera
     olha(.55, 10., -9., 'D'); olha(1.35, 0., 4., 'E'); olha(2.20, 14., 9., 'E'); olha(2.85, 2., -10., 'D'); olha(3.75, 10., -8., 'E'); olha(4.60, -2., 0., 'D')
     # chegou: levanta os olhos na freada, acha o buraco, confere a borda com a mão D, e desce com a trouxa
@@ -180,6 +180,7 @@ def faz(arq, chao_dir, esq, saida, qual=None):
         g = np.exp(-.5 * (np.arange(-12, 13) / (s * q)) ** 2); g /= g.sum(); S = sum(x * R[np.clip(K + d, 0, n - 1)] for d, x in zip(range(-12, 13), g)); U, _, V = np.linalg.svd(S); return U @ V
     Rm = macio(M0[:, o, :3, :3], .10); R_ = giro_entre(M0[:, o, :3, :3], Rm, w); peg = np.einsum('nji,nj->ni', M0[:, h, :3, :3], M0[:, o, :3, 3] - M0[:, h, :3, 3])
     M[:, o, :3, :3] = R_; M[:, o, :3, 3] = np.where((t < 7.2)[:, None], np.einsum('nij,nj->ni', M[:, h, :3, :3], peg) + M[:, h, :3, 3], M0[:, o, :3, 3])
+    ergue_trouxa(M[:, o], t, q, chao)
     for x in GIRA: rt.espalha(z, e, *x)
     z['contato'] = np.stack([(lambda W, o: W[:, :3, :3] @ (ps.mao(e, l)[4] - o) + W[:, :3, 3])(M[:, N.index(f'pinca_{l}_palma')], np.array(e.p[f'pinca_{l}_palma']['pivo'], float)) for l in 'ED'], 1).astype(np.float32)
     I = json.loads(str(z['info'])); I['eventos'] = sorted([v for v in I['eventos']] + [dict(o='passo', pata=p, t=a, encosta=round(a + d, 3)) for p, a, d, _, _ in PASSOS], key=lambda v: v['t']); z['info'] = np.array(json.dumps(I))
@@ -189,6 +190,19 @@ def faz(arq, chao_dir, esq, saida, qual=None):
         v = F['P_' + x].astype(float)[::20] - np.array(e.p[x]['pivo']) if x != 'provisao' else np.array(I['objetos']['provisao']['bolas'])[:, :3]; k0 = round((7.2 if x != 'provisao' else 8.2) * q); f = lambda M: np.einsum('nij,kj->nki', M[k0:, N.index(x), :3, :3], v) + M[k0:, N.index(x), None, :3, 3]
         dif[x] = round(float(1000 * np.linalg.norm(f(M) - f(M0), axis=2).max()), 3)
     print('caminho no mundo contra a v24f, mm (pincas desde 7,2 s; trouxa desde 8,2 s):', dif); rt.grava(saida, z)
+
+
+def ergue_trouxa(T, t, q, chao, folga=.0020):
+    """sem o balanço ela passava rente à areia em alguns instantes: onde faltar folga andando, a ponta solta sobe um nada"""
+    import cena, trouxa
+    V = trouxa.monta()[0][::7]; n, K, F = len(t), np.arange(len(t)), int(6.6 * q); ergueu = np.zeros(n)
+    for volta in range(5):
+        livre = np.ones(n); d_ = np.einsum('nij,j->ni', T[:, :3, :3], V.mean(0))
+        for k in range(F): X = V @ T[k, :3, :3].T + T[k, :3, 3]; livre[k] = (X[:, 2] - chao.altura(X[:, 0], X[:, 1], 0., parada=True)).min()
+        if livre.min() > folga * .8: break
+        pede = np.maximum(0, folga - livre) / .030; pede = gauss(np.max(np.stack([pede[np.clip(K + d, 0, n - 1)] for d in range(-4, 5)]), 0), .05 * ps.DT * q); ergueu += pede
+        T[:, :3, :3] = cena.gira_em(unit(np.cross(d_, [0, 0, 1.])), pede) @ T[:, :3, :3]
+    print('trouxa acima da areia, andando: minimo %.1f mm em %.2f s; ergueu ate %.1f graus' % (1000 * livre.min(), t[livre.argmin()], np.degrees(ergueu).max()))
 
 
 def giro_entre(A, B, w):
