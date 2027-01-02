@@ -57,6 +57,10 @@ ok("a LoRA muda o resultado", df("taru_cava__light", "sem_lora") > .3 and df("ta
 ok("o guia muda o resultado", df("outro_guia", "taru_cava__light_sem") > .05, f"{df('outro_guia', 'taru_cava__light_sem'):.2f}"); ok("o primeiro quadro muda o resultado", df("taru_cava__light", "taru_cava__light_sem") > .05, f"{df('taru_cava__light', 'taru_cava__light_sem'):.2f}")
 n0 = len(open("saida_mini/registro.jsonl").readlines()); anima.T0 = __import__("time").time(); R3.main(); ok("retomada nao refaz", len(open("saida_mini/registro.jsonl").readlines()) == n0); print(os.listdir("saida_mini/lotes"))
 ok("tamanho certo e emendas", r["outro_guia"]["quadros"] == 20 and all(r[x]["quadros"] == 41 for x in emd) and r[emd[0]]["emendas"] == [8, 16, 24] and r[emd[1]]["emendas"] == [16, 32], str([(x, r[x]["quadros"], r[x]["emendas"]) for x in emd]))
+# 2b. caminho da T4, com uma copia do modelo que pode ser apagada
+import shutil; shutil.copytree("mini_ltx", "mini_t4"); anima.baixa = lambda repo, rev, arqs: os.path.abspath("mini_lora" if "3DREAL" in repo else "mini_t4"); R3.TAM["544"] = (64, 32)
+json.dump([dict(i, quadros=17) for i in json.load(open("lista_t4.json"))], open("lista_mini4.json", "w")); sys.argv = ["real.py", "lista_mini4.json", "--saida", "saida_t4", "--sem-instalar", "--minutos", "9", "--poupa"]; anima.T0 = __import__("time").time(); R3.main()
+r4 = [json.loads(l) for l in open("saida_t4/registro.jsonl")]; ok("caminho da T4", len(r4) == 2 and not [f for f in os.listdir("mini_t4/text_encoder") if f.endswith(".safetensors")], str([x["nome"] for x in r4])); R3.POUPA = False
 # 3. a conferencia: o proprio video com outra cor tem que dar movimento igual; o video ao contrario tem que dar diferente
 v = R3.le_video("entrada_real/polvo_anda.mp4", 33); m1 = R3.confere(v, 255 - v, "prova_igual"); m2 = R3.confere(v, v[::-1], "prova_torto"); ok("medida do movimento", m1["fluxo_correlacao"] > .8 and m2["fluxo_correlacao"] < .5, f"{m1} {m2}")
 for c in ("taru_cava", "caranguejo_perto"):

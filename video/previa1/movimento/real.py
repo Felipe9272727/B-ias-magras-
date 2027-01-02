@@ -10,8 +10,9 @@ from anima import diz, limpa, mem_gb, cobre, Pronto
 LORA = ("fal/LTX-2.3-3DREAL-LoRA", "ec65f04eb6cb0bac1bb66fe69a0b94aa8b30d979")
 BASES = {"25": A.LTX, "23": ("diffusers/LTX-2.3-Distilled-Diffusers", "432e0d3c2d1769aaa4d295f9243f7062bf6b47ee",
          ["model_index.json", "scheduler/*", "tokenizer/*", "text_encoder/*", "connectors/*", "transformer/*", "vae/*", "audio_vae/*"])}
-TAM = {"720": (1280, 704), "1080": (1920, 1088), "1080r": (1920, 1088)}
+TAM = {"544": (960, 544), "720": (1280, 704), "1080": (1920, 1088), "1080r": (1920, 1088)}
 FPS = 30
+POUPA = False  # placa pequena e antiga (T4): baixa em duas partes, divide o modelo de texto e faz a conta em fp16
 A.VERSOES += ["peft==0.22.0"]
 
 
@@ -46,16 +47,46 @@ def ancestral():  # passo ancestral (eta 1) que deixa quieto o que e guia ou pri
     return Anc
 
 
+PREC = {"meio": True}
+class Estourou(Exception): pass
+
+
+def poupa(tr):  # a T4 nao faz bf16 de verdade: a conta vai em fp16; se estourar, atencao em fp32 e o resto em bf16 emulado
+    import torch
+    import torch.nn.functional as F
+    velho, sdpa = tr.forward, F.scaled_dot_product_attention; dv = A.D
+    def novo(*a, **k):
+        if PREC["meio"]:
+            with torch.autocast(dv, dtype=torch.float16 if dv == "cuda" else torch.bfloat16): return velho(*a, **k)
+        return velho(*a, **k)
+    def atencao(q, k, v, attn_mask=None, **r):
+        if q.dtype != torch.bfloat16: return sdpa(q, k, v, attn_mask=attn_mask, **r)
+        m = attn_mask.float() if attn_mask is not None and attn_mask.is_floating_point() else attn_mask; return sdpa(q.float(), k.float(), v.float(), attn_mask=m, **r).to(q.dtype)
+    tr.forward = novo; F.scaled_dot_product_attention = atencao; torch.nn.functional.scaled_dot_product_attention = atencao
+
+
+def inteiro(p, k, t, d):
+    x = d["latents"]; diz(f"passo {k + 1}, maior valor {float(x.abs().max()):.1f}")
+    if not bool(x.isfinite().all()): raise Estourou(f"passo {k}")
+    return d
+
+
 class Real:
     def __init__(s, qual): s.q = qual; s.textos = {}
-    def baixa(s): s.d = A.baixa(*BASES[s.q])
+    def baixa(s, parte=None):
+        repo, rev, arq = BASES[s.q]; txt = ("text_encoder/*", "connectors/*", "tokenizer/*"); s.d = A.baixa(repo, rev, [x for x in arq if parte is None or x == "model_index.json" or (x in txt) == (parte == "texto")])
+    def joga_texto(s):  # o modelo de texto ja fez o que tinha de fazer: libera o disco
+        for sub in ("text_encoder", "connectors"):
+            for f in os.listdir(os.path.join(s.d, sub)):
+                x = os.path.join(s.d, sub, f)
+                if f.endswith(".safetensors"): y = os.path.realpath(x); os.remove(x); os.path.exists(y) and os.remove(y)
     def codifica(s, itens):
         import torch
         from diffusers import LTX2InContextPipeline
         sem = dict.fromkeys(["transformer", "vae", "audio_vae", "vocoder", "processor", "prompt_enhancer"])
         if A.D == "cuda" and torch.cuda.get_device_properties(0).total_memory < 35e9:  # L4: o modelo de texto nao cabe inteiro; parte dele fica na memoria da maquina
             from transformers import Gemma3ForConditionalGeneration, Gemma4UnifiedForConditionalGeneration
-            te = (Gemma4UnifiedForConditionalGeneration if s.q == "25" else Gemma3ForConditionalGeneration).from_pretrained(s.d, subfolder="text_encoder", torch_dtype=torch.bfloat16, device_map="auto", max_memory={0: "11GiB", "cpu": "40GiB"})
+            te = (Gemma4UnifiedForConditionalGeneration if s.q == "25" else Gemma3ForConditionalGeneration).from_pretrained(s.d, subfolder="text_encoder", torch_dtype=torch.bfloat16, device_map="auto", max_memory={0: "5GiB" if POUPA else "11GiB", "cpu": "40GiB"})
             p = LTX2InContextPipeline.from_pretrained(s.d, torch_dtype=torch.bfloat16, text_encoder=te, **sem); p.connectors.to(A.D)
         else: p = LTX2InContextPipeline.from_pretrained(s.d, torch_dtype=torch.bfloat16, **sem).to(A.D)
         with torch.no_grad():
@@ -73,10 +104,12 @@ class Real:
         for n, w in p.transformer.named_parameters():
             if "lora_" in n: w.data = w.data.to(torch.bfloat16); w.requires_grad_(False); nl += 1
         diz("LoRA no modelo:", nl, "pesos,", list(p.transformer.peft_config)); assert nl, "a LoRA nao entrou"
+        if POUPA: p.vae.to(torch.float32)
         if bloco:
             p.transformer.enable_group_offload(onload_device=torch.device(A.D), offload_device=torch.device("cpu"), offload_type="block_level", num_blocks_per_group=1, use_stream=True, low_cpu_mem_usage=True)
             p.vae.to(A.D); p.audio_vae.to(A.D); s.ladrilho = (512, 512, None, 448, 448)
         else: p.to(A.D); s.ladrilho = (960, 960, None, 768, 768)
+        if POUPA: poupa(p.transformer); s.ladrilho = (384, 384, None, 320, 320)
         p.connectors = Pronto.novo(A.D, torch.bfloat16); p.set_progress_bar_config(disable=True); s.p = p; s.euler = p.scheduler; s.anc = ancestral().from_config(p.scheduler.config); s.sobe = None
         if os.path.isdir(os.path.join(s.d, "latent_upsampler")):
             s.sobe = LTX2LatentUpsamplePipeline(vae=p.vae, latent_upsampler=LTX2LatentUpsamplerModel.from_pretrained(s.d, subfolder="latent_upsampler", torch_dtype=torch.bfloat16).to(A.D)); s.sobe.set_progress_bar_config(disable=True)
@@ -100,7 +133,7 @@ class Real:
         from diffusers.pipelines.ltx2.pipeline_ltx2_condition import LTX2VideoCondition
         from diffusers.pipelines.ltx2.pipeline_ltx2_ic_lora import LTX2ReferenceCondition
         from diffusers.pipelines.ltx2.utils import DISTILLED_SIGMA_VALUES as S1, STAGE_2_DISTILLED_SIGMA_VALUES as S2
-        p = s.p; W, H = TAM[i["modo"]]; dois = i["modo"] != "720"; w, h = (W // 2, H // 2) if dois else (W, H)
+        p = s.p; W, H = TAM[i["modo"]]; dois = i["modo"].startswith("1080"); w, h = (W // 2, H // 2) if dois else (W, H)
         n = len(fr); p.vae.use_tiling = False; p.scheduler = s.anc if i.get("agendador") == "ancestral" else s.euler
         p.connectors.atual = s.textos[i["pedido"]]; g = torch.Generator(A.D).manual_seed(i["semente"] + parte); torch.manual_seed(i["semente"] + 10000 + parte)
         guia = lambda a, b: [LTX2ReferenceCondition(frames=[cobre(Image.fromarray(f), a, b) for f in fr], strength=1.0)]
@@ -109,7 +142,7 @@ class Real:
         c = dict(prompt_embeds=torch.zeros(1, 1, 8, dtype=torch.bfloat16, device=A.D), prompt_attention_mask=torch.ones(1, 1, dtype=torch.long, device=A.D), num_frames=n, frame_rate=float(FPS), guidance_scale=1.0,
                  audio_guidance_scale=1.0, stg_scale=0.0, audio_stg_scale=0.0, modality_scale=1.0, audio_modality_scale=1.0, generator=g, output_type="latent", return_dict=False)
         t = time.time(); tr = p.transformer; tr.set_adapters([i["lora"].replace("-", "_")], [float(i.get("forca", 1.0))]); tr.enable_adapters(); R = guia(w, h); q = {"preparo": time.time() - t}; t = time.time()
-        lat, som = p(height=h, width=w, sigmas=list(S1), reference_conditions=R, conditions=foto(w, h), **c); q["etapa1"] = s._marca(t); t = time.time()
+        lat, som = p(height=h, width=w, sigmas=list(S1), reference_conditions=R, conditions=foto(w, h), **c, **(dict(callback_on_step_end=inteiro) if POUPA else {})); q["etapa1"] = s._marca(t); t = time.time()
         if dois:
             alto = s.sobe(latents=lat, output_type="latent", return_dict=False)[0]; p.vae.use_tiling = False
             if i["modo"] == "1080": tr.disable_adapters()
@@ -160,13 +193,14 @@ def chave(i): return hashlib.sha1(json.dumps([i["nome"], i["pedido"], i["quadros
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("lista"); ap.add_argument("--saida", default="saida"); ap.add_argument("--minutos", type=float, default=60); ap.add_argument("--lote", type=int, default=2)
-    ap.add_argument("--pular", default=""); ap.add_argument("--entrada", default="entrada_real"); ap.add_argument("--so", default=""); ap.add_argument("--sem-instalar", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--pular", default=""); ap.add_argument("--entrada", default="entrada_real"); ap.add_argument("--so", default=""); ap.add_argument("--poupa", action="store_true"); ap.add_argument("--sem-instalar", action="store_true"); a = ap.parse_args()
     A.AQUI = os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1"); os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     if not a.sem_instalar: A.instala()
     import torch
     from PIL import Image
     A.D = "cuda" if torch.cuda.is_available() else "cpu"; gb = torch.cuda.get_device_properties(0).total_memory / 1e9 if A.D == "cuda" else 0; bloco = A.D == "cuda" and gb < 70
     placa = torch.cuda.get_device_name(0) if A.D == "cuda" else "sem placa"; ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9; torch.backends.cuda.matmul.allow_tf32 = True
+    global POUPA; POUPA = a.poupa or 0 < gb < 20
     diz(f"PLACA {placa} {gb:.0f} GB | RAM {ram:.0f} GB | torch {torch.__version__} | disco livre {shutil.disk_usage('.').free / 1e9:.0f} GB")
     S = a.saida; [os.makedirs(f"{S}/{p}", exist_ok=True) for p in ("clipes", "folhas", "lotes")]; ent = os.path.join(os.path.dirname(os.path.abspath(a.lista)), a.entrada)
     itens = [i for i in json.load(open(a.lista)) if not a.so or i["nome"] in a.so.split(",")]; vid = {}
@@ -183,7 +217,7 @@ def main():
     fila = [i for i in itens if chave(i) not in feito]; quais = [q for q in BASES if any(i["modelo"] == q for i in fila)]
     rede = cf.ThreadPoolExecutor(1); disco = cf.ThreadPoolExecutor(4); trava = threading.Lock(); vaga = threading.Semaphore(6); mods = {q: Real(q) for q in quais}
     dl = A.baixa(*LORA, [f"3DREAL-{n}.safetensors" for n in sorted({i["lora"] for i in fila})]); loras = {n: f"{dl}/3DREAL-{n}.safetensors" for n in sorted({i["lora"] for i in fila})}
-    desce = {q: rede.submit(mods[q].baixa) for q in quais}; mon = A.Placa(); mon.start(); prontos = []; est = {"lote": 0}; fim = A.T0 + a.minutos * 60; tempos = {}
+    desce = {q: rede.submit(mods[q].baixa, "texto" if POUPA else None) for q in quais}; mon = A.Placa(); mon.start(); prontos = []; est = {"lote": 0}; fim = A.T0 + a.minutos * 60; tempos = {}
     def guarda(i, fr, q, dt, mem):
         try:
             id_ = i["nome"]; base = f"{S}/folhas/{id_}"; h, w = fr.shape[1:3]; import numpy as np
@@ -207,7 +241,9 @@ def main():
         m = mods[q]; f = [i for i in fila if i["modelo"] == q]
         if fim - time.time() < 240: diz("PAROU POR TEMPO antes do modelo", q); break
         try:
-            desce[q].result(); t = time.time(); m.codifica(f); limpa(); diz(q, f"{len(m.textos)} pedidos codificados em {time.time() - t:.0f} s"); t = time.time(); m.carrega(bloco, loras); limpa()
+            desce[q].result(); t = time.time(); m.codifica(f); limpa(); diz(q, f"{len(m.textos)} pedidos codificados em {time.time() - t:.0f} s"); t = time.time()
+            if POUPA: m.joga_texto(); m.baixa("resto")
+            m.carrega(bloco, loras); limpa()
             diz(q, f"carregado em {time.time() - t:.0f} s, {'por blocos' if bloco else 'tudo na placa'}, {mem_gb():.0f} GB na placa")
         except Exception: diz("ERRO ao preparar", q); traceback.print_exc(); continue
         ini = time.time()
@@ -220,6 +256,7 @@ def main():
                     if A.D == "cuda": torch.cuda.reset_peak_memory_stats()
                     t = time.time(); r = m.gera(i); break
                 except torch.cuda.OutOfMemoryError as e: diz("SEM MEMORIA em", i["nome"], len(i["entrada"]), "quadros", str(e)[:160]); m.ladrilho = (512, 512, None, 448, 448); i.pop("emendas", None); limpa()
+                except Estourou as e: diz("ESTOUROU em fp16", e, "-> bf16"); PREC["meio"] = False
                 except Exception: diz("ERRO", i["nome"]); traceback.print_exc(); break
             if r is None: vaga.release(); limpa(); continue
             dt = time.time() - t; mem = round(torch.cuda.max_memory_allocated() / 1e9, 1) if A.D == "cuda" else 0; tempos.setdefault((i["modo"], q), []).append((dt, tam))
