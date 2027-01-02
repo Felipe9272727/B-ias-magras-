@@ -22,7 +22,7 @@ LADO = {'E': 1., 'D': -1.}
 
 # ------------------------------------------------------------------ a marcha, tirada dos vídeos (tabelas 9.1 A, B e C)
 VEL = np.array([.30, .50, 1.20, 2.50, 6.50])           # L por segundo
-NO_AR = np.array([.38, .34, .185, .125, .080])         # segundos com a pata no ar
+NO_AR = np.array([.38, .32, .175, .120, .080])         # segundos com a pata no ar
 PASSO = np.array([.74, .80, .80, .95, 1.05])           # quanto o corpo anda em um ciclo, em L
 PULSO = np.array([.55, .55, .40, .18, .06])            # quanto a velocidade sobe e desce nos arrancos
 LEVANTA = np.array([.0085, .009, .0105, .013, .016])   # altura do arco da ponta, m
@@ -31,7 +31,7 @@ ENCOSTA = {'tras': {1: .00, 4: .06, 2: .26, 3: .66}, 'frente': {3: .23, 1: .36, 
 SOLTO = .04                                             # desencontro sorteado a cada passo, em fração do ciclo
 
 # onde a ponta pisa com o bicho em pé, em metros, do centro do casco: (para fora, para trás)
-PISA = {1: (.085, -.034), 2: (.110, .008), 3: (.092, .050), 4: (.055, .070)}
+PISA = {1: (.084, -.036), 2: (.111, .006), 3: (.097, .050), 4: (.053, .074)}
 ALTO = .0325                                            # centro do casco acima do chão
 FRENTE = 22.                                            # vivo, a frente fica uns 20 a 25 graus mais alta que no escaneamento
 BARRIGA = .0235                                         # do centro até o ponto mais baixo do casco, já com a frente erguida
@@ -226,7 +226,7 @@ class Andar:
         s.pisa = {p: np.array([LADO[p[0]] * PISA[int(p[1])][0], PISA[int(p[1])][1]]) * ab for p in PATAS}
         s.trajeto()
         s.ap = {p: [[-1e3, 1e3, None]] for p in PATAS}                     # apoios: [encosta, levanta, ponto]
-        s.voo = {p: [] for p in PATAS}                                     # voos: [levanta, encosta, altura]; o voo q liga o apoio q ao q + 1
+        s.voo = {p: [] for p in PATAS}                                     # voos: [levanta, encosta, altura, curva para o lado]; o voo q liga o apoio q ao q + 1
         s.rg = acaso(s.sem, 11)
         s.parado()
         s.pontos()
@@ -319,7 +319,7 @@ class Andar:
                 t_sai = float(np.interp(d, sm, tm))
                 t_enc = t_sai + float(np.clip(ar * s.rg.uniform(.80, 1.28), .06, .5))
                 s.ap[p][-1][1] = t_sai
-                s.voo[p].append([t_sai, t_enc, arco * s.rg.uniform(.85, 1.2)])
+                s.voo[p].append([t_sai, t_enc, arco * s.rg.uniform(.85, 1.2), float(np.clip(s.rg.normal(0, .0022), -.005, .005))])
                 s.ap[p].append([t_enc, 1e3, None])
                 d_enc = float(np.interp(t_enc, tm, sm))
                 while True:                                                # próxima saída pelo relógio da marcha, com desencontro
@@ -411,8 +411,9 @@ class Andar:
         cy = ((rel[..., 1] * ca - rel[..., 0] * sa) * C).sum(1) / tot
         anda, frente = np.zeros(len(t)), np.zeros(len(t))
         for j in s.jan:
-            u = suave((t - j['t0']) / .30) * (1 - suave((t - j['t1'] + .03) / .05))
-            anda, frente = np.maximum(anda, u), frente + u * LADO[j['frente']]
+            sobe = suave((t - j['t0']) / .30)
+            anda = np.maximum(anda, sobe * (1 - suave((t - j['t1'] + .03) / .05)))
+            frente = frente + (LADO[j['frente']] - frente) * sobe              # parou, a inclinação fica como estava: nada volta sozinho ao meio
         ciclo = 1 / max([j['f'] for j in s.jan] + [1.5])
 
         def vaivem(x):
@@ -448,10 +449,10 @@ class Andar:
             firme |= m
             d = fundo[q] * (1 - np.exp(-np.maximum(t[m] - a, 0) / .022)) if a > -900 else fundo[q]
             X[m, 0], X[m, 1], X[m, 2] = F[0], F[1], alt[q] - d
-        for q, (a, b, arco) in enumerate(s.voo[p]):
+        for q, (a, b, arco, curva) in enumerate(s.voo[p]):
             m = (t > a) & (t < b)
             if m.any():
-                X[m] = s.arco((t[m] - a) / (b - a), np.r_[ap[q][2], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]], arco)
+                X[m] = s.arco((t[m] - a) / (b - a), np.r_[ap[q][2], alt[q] - fundo[q]], np.r_[ap[q + 1][2], alt[q + 1]], arco, curva=curva)
         for ge in s.gp[i]:                                                 # gesto de pata: movimentos em fila, cada um com hora
             q = next(q for q in range(len(ap) - 1, -1, -1) if ap[q][0] <= ge[0][0])
             P0 = np.r_[ap[q][2], alt[q] - fundo[q]]
@@ -474,7 +475,7 @@ class Andar:
                 X[m], firme[m] = P0, n == len(ge) - 1
         return X, firme
 
-    def arco(s, u, A, B, alto, folga=.0045):
+    def arco(s, u, A, B, alto, folga=.0045, curva=0.):
         """a ponta raspa a areia ao sair, sobe, passa por cima do que houver e espeta de cima para baixo"""
         calombo = lambda u: np.clip(u, 0, 1) ** 1.25 * (1 - np.clip(u, 0, 1)) ** .95 / (.5682 ** 1.25 * .4318 ** .95)
         v = np.linspace(0, 1, 41)
@@ -483,8 +484,8 @@ class Andar:
         sobe = s.h(cx[:, 0], cx[:, 1], 0.) + folga * np.minimum(1, 2 * bv) - (A[2] + (B[2] - A[2]) * hv)
         m = (v > .14) & (v < .93)
         alto = max(alto, float((sobe[m] / np.maximum(bv[m], .12)).max()))
-        hu = suave(u / .93)[:, None]
-        return np.c_[A[:2] + (B[:2] - A[:2]) * hu, A[2] + (B[2] - A[2]) * hu[:, 0] + alto * calombo(u)]
+        hu, lado = suave(u / .93)[:, None], unit(np.array([A[1] - B[1], B[0] - A[0]]) + 1e-9)
+        return np.c_[A[:2] + (B[:2] - A[:2]) * hu + lado * curva * np.sin(np.pi * hu) ** 2, A[2] + (B[2] - A[2]) * hu[:, 0] + alto * calombo(u)]
 
 
 # ------------------------------------------------------------------ juntas: dos pés para os ângulos
@@ -508,7 +509,7 @@ def pose_neutra(cad, alvo, rumo, quer, cima, semente):
     alto, deitada = (Q[:, k] - Q[:, 0]) @ cima, np.abs(W[:, k] @ cima)
     mg = np.radians(6)
     limite = (np.maximum(0, th - cad.hi + mg) + np.maximum(0, cad.lo + mg - th)).sum(1) / mg
-    custo = np.maximum(0, er - .0003) * 3e4 + (1 - ((R @ rumo) * quer).sum(1)) * 3 - alto / .010 + deitada * 4 + limite * 1.5
+    custo = np.maximum(0, er - .0003) * 3e4 + (1 - ((R @ rumo) * quer).sum(1)) * 3 - alto / .010 + deitada * 9 + limite * 1.5
     q = int(np.argmin(custo))
     # assenta num meio-termo: o joelho não precisa ser o mais alto possível
     return th[q], dict(erro=float(er[q]), joelho_mm=float(1000 * alto[q]), deitada=float(deitada[q]), graus=np.degrees(th[q]).round(0).tolist())
@@ -518,7 +519,7 @@ def patas_ang(A, k):
     """ângulos das oito patas nos instantes k"""
     e, ang, erro = A.e, {}, {}
     pos, Rc, cima = A.pos[k], A.Rc[k], A.Rc[k][:, 2]
-    pts, ap = np.zeros((len(k), 8, 3)), np.zeros((len(k), 8), bool)
+    pts, ap, todos = np.zeros((len(k), 8, 3)), np.zeros((len(k), 8), bool), np.arange(len(A.t))
     b = np.radians(FRENTE)
     cima0 = np.array([0., -np.sin(b), np.cos(b)])                          # o mundo visto do corpo na pose em pé
     Rn = giro((1, 0, 0), -b)[0]
@@ -527,13 +528,18 @@ def patas_ang(A, k):
         dac = e.p[nomes[-1]]
         cad = Cadeia(e, nomes, dac['ponta'])
         rumo = unit(np.array(dac['ponta'], float) - np.array(dac['pivo'], float))
-        pts[:, i], ap[:, i] = A.ponta(i, k)
+        X, firme_ = A.ponta(i, todos)
+        vel = np.gradient(gauss(np.einsum('nji,nj->ni', A.Rc, X - A.pos), .010), DT, axis=0)[k]     # velocidade da ponta vista do corpo
+        pts[:, i], ap[:, i] = X[k], firme_[k]
         alvo = np.einsum('nji,nj->ni', Rc, pts[:, i] - pos)
         juntas = [np.array(e.p[n]['pivo'], float) for n in nomes[1:]] + [np.array(dac['ponta'], float)]
         anca, comp = juntas[0], sum(np.linalg.norm(b - a) for a, b in zip(juntas, juntas[1:]))
         n0 = Rn.T @ np.array([*(PISA[int(p[1])] * np.array([LADO[p[0]], 1.])), -ALTO])
         ref, inf = pose_neutra(cad, n0, rumo, dedo_quer(n0[None], anca, comp, cima0[None])[0], cima0, A.sem)
         quer = dedo_quer(alvo, anca, comp, cima)
+        vel = vel - (vel * cima).sum(1)[:, None] * cima
+        vel = vel * np.minimum(1, .8 / np.maximum(np.linalg.norm(vel, axis=1), 1e-9))[:, None]
+        quer = unit(quer - .45 * vel)                                        # no ar o dáctilo fica para trás do movimento e só no fim estica para pisar
         firm, visto = [], set()
         for n, *_ in cad.dof:
             q = n.split('_')[-1]
@@ -837,7 +843,7 @@ def g_pata(A, t, pata='E4', para=(.008, .0), dur=.22, **k):
     novo = [t + dur, ap[q][1], A.firme(ap[q][2] + np.array(para), [], t)]
     ap[q][1] = t
     ap.insert(q + 1, novo)
-    A.voo[pata].insert(q, [t, t + dur, .007])
+    A.voo[pata].insert(q, [t, t + dur, .007, 0.])
     return t + dur
 
 

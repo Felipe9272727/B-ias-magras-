@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 import passos
 from passos import PATAS, PARTES
 
-RAIO = dict(coxa=.0045, mero=.0042, carpo=.0038, propodo=.0034, dactilo=.0012, base=.006, palma=.0085, dedo=.0030)     # quando o esqueleto não diz
+RAIO = dict(coxa=.0040, mero=.0036, carpo=.0032, propodo=.0028, dactilo=.0012, base=.0045, palma=.0080, dedo=.0030)     # meia espessura de lado, que é o que conta entre vizinhas
 
 
 def janelas(b):
@@ -35,14 +35,14 @@ def ossos(z, esq):
     for p in PATAS:
         c = [f'pata_{p}_{q}' for q in PARTES]
         for a, b in zip(c, c[1:] + [None]):
-            r[a] = (leva(a, esq.p[a]['pivo']), leva(a, esq.p[b]['pivo'] if b else esq.p[a]['ponta']), esq.p[a].get('raio', RAIO[a.split('_')[-1]]))
+            r[a] = (leva(a, esq.p[a]['pivo']), leva(a, esq.p[b]['pivo'] if b else esq.p[a]['ponta']), RAIO[a.split('_')[-1]])
     for l in 'ED':
         c = [f'pinca_{l}_{q}' for q in ('base', 'mero', 'carpo', 'palma', 'dedo')]
         for a, b in zip(c[:3], c[1:4]):
-            r[a] = (leva(a, esq.p[a]['pivo']), leva(a, esq.p[b]['pivo']), esq.p[a].get('raio', RAIO.get(a.split('_')[-1], .006)))
+            r[a] = (leva(a, esq.p[a]['pivo']), leva(a, esq.p[b]['pivo']), dict(base=.0045, mero=.0055, carpo=.0070)[a.split('_')[-1]])
         pg = passos.pega(esq, l)
         pt = np.array(esq.p[c[4]]['ponta'], float)
-        r[c[3]] = (leva(c[3], esq.p[c[3]]['pivo']), leva(c[3], 2 * pg - pt), .0085)
+        r[c[3]] = (leva(c[3], esq.p[c[3]]['pivo']), leva(c[3], 2 * pg - pt), .0080)
         r[c[4]] = (leva(c[4], esq.p[c[4]]['pivo']), leva(c[4], pt), .0030)
     return r
 
@@ -59,14 +59,15 @@ def mede(arq, esq, chao, saida=None):
         for a, b in J:
             if b - a > 2:
                 q = P[a + 1:b, i, :2]
-                desl.append(1000 * np.linalg.norm(q - np.median(q, 0), axis=1).max())
+                e = 1000 * np.linalg.norm(q - np.median(q, 0), axis=1)
+                desl.append((float(e.max()), PATAS[i], round((a + 1 + int(e.argmax())) / qps, 3)))
             if a > 0 and b < n:
                 t_ap.append((b - a) / qps)
         for (a, b), (c, d) in zip(J, J[1:]):
             if 1 < c - b < .45 * qps:
                 t_ar.append((c - b) / qps)
                 passo_.append(1000 * np.linalg.norm(P[c, i, :2] - P[b - 1, i, :2]))
-    R['escorregao_mm_pior'], R['escorregao_mm_media'] = round(max(desl), 4), round(float(np.mean(desl)), 4)
+    R['escorregao_mm_pior (pata, hora)'], R['escorregao_mm_media'] = max(desl), round(float(np.mean([d[0] for d in desl])), 4)
     v = np.linalg.norm(np.gradient(C[:, :2], axis=0), axis=1) * qps / L
     anda = passos.np.convolve(v, np.ones(7) / 7, 'same') > .15
     f = lambda x: 'sem dado' if len(x) == 0 else '%.2f (%.2f a %.2f)' % (np.mean(x), min(x), max(x))
@@ -115,7 +116,11 @@ def mede(arq, esq, chao, saida=None):
     dR = np.abs(np.diff(z['mundo'].astype(float)[:, :, :3, :3], axis=0)).max((1, 2, 3))
     q = (dM < .004) & (dR < .0004)
     R['parado_de_verdade_s'] = [(round(a / qps, 2), round(b / qps, 2)) for a, b in janelas(q) if b - a > .15 * qps]
-    R['maior_giro_por_quadro_graus'] = round(float(np.degrees(dR.max())), 1)
+    nomes_ = [str(x) for x in z['pecas']]
+    Rr = z['mundo'].astype(float)[:, :, :3, :3]
+    gq = np.degrees(np.arccos(np.clip((np.einsum('nkij,nkij->nk', Rr[1:], Rr[:-1]) - 1) / 2, -1, 1)))
+    m = np.unravel_index(gq.argmax(), gq.shape)
+    R['maior_giro_por_quadro_graus'] = '%.1f %s em %.3f s; 99%% dos quadros abaixo de %.1f' % (gq[m], nomes_[m[1]], m[0] / qps, np.percentile(gq.max(1), 99))
     R['pior_erro_junta_mm'] = {k: round(v['pior_mm'], 3) for k, v in {**inf['pata'], **inf['pinca']}.items()}
     faixa = json.loads(str(z['faixa'])) if 'faixa' in z.files else {}
     R['estica'] = {k: round(v['estica'], 2) for k, v in inf['pata'].items()}

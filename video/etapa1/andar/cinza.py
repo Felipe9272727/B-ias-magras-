@@ -235,9 +235,11 @@ for n, o in obj.items():
             fc.update()
 
 # ------------------------------------------------------------------ chão, luz, câmera
-a, b, lg = planos.plano(inf['plano'])['camera'][vista]
-cx, cy = (0., a) if vista == 'frente' else (a, b if vista == 'cima' else .05)
-xs, ys = np.arange(cx - .62, cx + .6201, .0025), np.arange(-.42, .8001, .0025)
+pl = planos.plano(inf['plano'])
+a, b, lg = pl['camera'][vista][:3]
+tr = planos.trilho(pl, z['corpo'].astype(float), quadros / qps, max(t0, .3), min(t1, N / qps - .2))
+cx = 0. if vista == 'frente' else a
+xs, ys = np.arange(cx + tr[:, 0].min() - .5, cx + tr[:, 0].max() + .5, .0025), np.arange(-.42, .8001, .0025)
 X, Y = np.meshgrid(xs, ys)
 Zc = chao.altura(X, Y)
 nx, ny = len(xs), len(ys)
@@ -271,7 +273,7 @@ c.collection.objects.link(cam)
 c.camera = cam
 d = lg * 1.95
 if vista == 'lado':
-    alvo, olho = (a, .02, b), (a, .02 - d, b + d * .16)
+    alvo, olho = (a, pl['camera'][vista][3], b), (a, pl['camera'][vista][3] - d, b + d * .16)
 elif vista == 'frente':
     alvo, olho = (0., a, b), (-d, a - d * .10, b + d * .16)
 else:
@@ -280,6 +282,13 @@ cam.location = olho
 cam.rotation_mode = 'QUATERNION'
 cam.rotation_quaternion = (mathutils.Vector(alvo) - mathutils.Vector(olho)).to_track_quat('-Z', 'Y')
 cam.data.sensor_width, cam.data.lens = 36, 36 * 1.95
+if tr.any():                                                                # trilho reto: a câmera anda em linha reta, o quadriculado fica no mundo
+    for k in (0, N - 1):
+        cam.location = mathutils.Vector(olho) + mathutils.Vector((tr[k, 0], 0, tr[k, 1] if vista != 'cima' else 0))
+        cam.keyframe_insert('location', frame=k)
+    for fc in cam.animation_data.action.fcurves:
+        for q in fc.keyframe_points:
+            q.interpolation = 'LINEAR'
 cam.data.clip_start, cam.data.clip_end = .01, 20
 
 r = c.render

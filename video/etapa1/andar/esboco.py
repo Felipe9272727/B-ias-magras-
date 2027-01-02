@@ -9,16 +9,19 @@ F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 1
 TOM = dict(pata=(168, 160, 150), pinca=(214, 206, 196), corpo=(118, 112, 106), olho=(20, 20, 20))
 
 
-def camera(vista, cam, w, h):
+def camera(vista, cam, w, h, tr=(0., 0.)):
     """devolve (olho, eixos x y z da câmera, foco em pontos)"""
-    a, b, larg = cam[vista]
+    a, b, larg = cam[vista][:3]
     d = larg * 1.95
     if vista == 'lado':
-        alvo, olho = np.array([a, .02, b]), np.array([a, .02 - d, b + d * .16])
+        y = cam[vista][3]
+        alvo, olho = np.array([a, y, b]), np.array([a, y - d, b + d * .16])
     elif vista == 'frente':
         alvo, olho = np.array([0., a, b]), np.array([-d, a - d * .10, b + d * .16])
     else:
         alvo, olho = np.array([a, b, 0.]), np.array([a, b - d * .02, d])
+    anda = np.array([tr[0], 0., tr[1] if vista != 'cima' else 0.])
+    alvo, olho = alvo + anda, olho + anda
     z = passos.unit(olho - alvo)
     x = passos.unit(np.cross([0, 0, 1.] if vista != 'cima' else [0, 1., 0], z))
     return olho, np.stack([x, np.cross(z, x), z]), 2 * w * 1.95
@@ -30,31 +33,37 @@ def projeta(p, cam, w, h):
     return np.stack([w / 2 + f * q[..., 0] / -q[..., 2], h / 2 - f * q[..., 1] / -q[..., 2]], -1), -q[..., 2]
 
 
-def cena(z, esq, chao, vista, w=960, h=540):
-    O, cam = mede.ossos(z, esq), camera(vista, planos.plano(json.loads(str(z['info']))['plano'])['camera'], w, h)
-    nomes, M, inf = [str(n) for n in z['pecas']], z['mundo'].astype(float), json.loads(str(z['info']))
-    # fundo: o chão como uma malha de riscos de 1 cm
-    a, b, larg = planos.plano(inf['plano'])['camera'][vista]
-    fundo = Image.new('RGB', (w * 2, h * 2), (186, 188, 190))
-    d = ImageDraw.Draw(fundo)
-    gx, gy = np.arange(-.45, .451, .01), np.arange(-.30, .451, .01)
-    for passo_, xs, ys in ((0, gx, None), (1, None, gy)):
-        for v in (xs if xs is not None else ys):
-            q = np.arange(-.45, .4501, .004) if xs is None else np.arange(-.30, .4501, .004)
-            x, y = (np.full_like(q, v), q) if xs is not None else (q, np.full_like(q, v))
-            p, prof = projeta(np.stack([x, y, chao.altura(x, y)], -1), cam, w * 2, h * 2)
-            ok = prof > .05
-            forte = abs(round(v * 100) % 5) == 0
-            pts = [tuple(c) for c, k in zip(p, ok) if k]
-            if len(pts) > 1:
-                d.line(pts, fill=(150, 152, 155) if forte else (172, 174, 177), width=2 if forte else 1)
+def cena(z, esq, chao, vista, w=960, h=540, t0=0., t1=99.):
+    O, inf = mede.ossos(z, esq), json.loads(str(z['info']))
+    pl, nomes, M, t = planos.plano(inf['plano']), [str(n) for n in z['pecas']], z['mundo'].astype(float), np.arange(len(z['mundo'])) / float(z['qps'])
+    tr = planos.trilho(pl, z['corpo'].astype(float), t, t0, t1)
+    # o chão quadriculado de 1 cm fica fixo no mundo; quem anda é a câmera
+    lo, hi = tr[:, 0].min() - .45, tr[:, 0].max() + .45
+    riscos = [(v, np.linspace(-.30, .45, 90), 0) for v in np.arange(np.floor(lo * 100), np.ceil(hi * 100) + 1) / 100]
+    riscos += [(v, np.linspace(lo, hi, 160), 1) for v in np.arange(-30, 46) / 100]
+    linhas = []
+    for v, q, eixo in riscos:
+        x, y = (np.full_like(q, v), q) if eixo == 0 else (q, np.full_like(q, v))
+        linhas.append((round(v * 100) % 5 == 0, np.stack([x, y, chao.altura(x, y)], -1)))
+
+    def chao_desenho(cam):
+        im = Image.new('RGB', (w * 2, h * 2), (186, 188, 190))
+        d = ImageDraw.Draw(im)
+        for forte, L in linhas:
+            p, prof = projeta(L, cam, w * 2, h * 2)
+            if prof.max() < .05 or p[:, 0].max() < 0 or p[:, 0].min() > w * 2:
+                continue
+            d.line([tuple(c) for c in p[prof > .05]], fill=(150, 152, 155) if forte else (172, 174, 177), width=2 if forte else 1)
+        return im
+    parada = None if tr.any() else chao_desenho(camera(vista, pl['camera'], w, h))
     Mc = M[:, nomes.index('corpo')]
     u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 22, False), np.linspace(-.5 * np.pi, .5 * np.pi, 9))
     pot = lambda c, e: np.sign(c) * np.abs(c) ** e
     casco = np.stack([.040 * pot(np.cos(v), .5) * pot(np.cos(u), .8), .031 * pot(np.cos(v), .5) * pot(np.sin(u), .8) + .002, np.where(v > 0, .012, .0235) * pot(np.sin(v), .8)], -1)
     casco[..., 0] *= 1 - .20 * np.clip(casco[..., 1] / .033, 0, 1)
     def quadro(k):
-        im = fundo.copy()
+        cam = camera(vista, pl['camera'], w, h, tr[k])
+        im = parada.copy() if parada is not None else chao_desenho(cam)
         d = ImageDraw.Draw(im)
         lista = []
         for a, (p0, p1, r) in O.items():
@@ -113,7 +122,7 @@ if __name__ == '__main__':
     chao.usa(json.loads(str(z['info']))['chao'] or 'plano')
     qps, n, resto = float(z['qps']), len(z['mundo']), sys.argv[6:]
     vistas = ('lado', 'frente', 'cima') if vista == 'tres' else (vista,)
-    Q = [cena(z, esq, chao, v) for v in vistas]
+    Q = [cena(z, esq, chao, v, t0=.3, t1=n / qps - .2) for v in vistas]
     if resto and resto[0] == 'folha':
         t0, passo, m = float(resto[1]), float(resto[2]), int(resto[3])
         cel, col = (500, 281), 4
@@ -125,7 +134,7 @@ if __name__ == '__main__':
             f.paste(im, (j % col * cel[0], j // col * cel[1]))
         f.save(saida + '.jpg', quality=86)
     if 'video' in resto:
-        W, H = (960, 540) if len(Q) == 1 else (960, 1080)
+        W, H = (960, 540) if len(Q) == 1 else (960, 810)
         p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(int(qps)), '-i', '-', '-c:v', 'libx264', '-crf', '23', '-pix_fmt', 'yuv420p', saida + '.mp4'], stdin=subprocess.PIPE)
         for k in range(n):
             if len(Q) == 1:
