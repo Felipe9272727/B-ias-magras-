@@ -18,5 +18,5 @@ if nome == 'cenaA' and velho: sys.path.append(luz); import plano_prov; plano_pro
 p = planos.plano(nome); p['qps'] = int(qps); chao.usa(p.get('chao', 'plano'))
 m = passos.anda(p, passos.Esqueleto(esq), chao.altura, chao.afunda(p.get('peso_pata', 30.))); passos.grava(saida, m); print('MOVIMENTO', nome, m['mundo'].shape, 'qps', m['qps'], round(time.time() - t), 's')
 F
-case "$(awk '$1=="boneco"{print $2}' "$L/blocos.txt")" in taru_*) bash "$L/traz_taru.sh" || exit 3;; esac
+case "$(awk '$1=="boneco"{print $2}' "$L/blocos.txt")" in taru_*) bash "$L/traz_taru.sh" "$(awk '$1=="boneco"{print $2}' "$L/blocos.txt")" || exit 3;; esac
 ls -la "$PH/$P.npz"

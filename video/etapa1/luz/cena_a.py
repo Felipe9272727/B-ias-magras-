@@ -2,7 +2,7 @@
 # O que um bloco ainda não publicou entra com peça provisória e aviso no registro. Opções (op):
 #   corpo=cinza | nenhum (praia sem bicho) | <arquivo ou insumo .blend do bloco CORPO>    alivia=1 | 0 (junta os grãos parados: mesma imagem, menos tempo)    concha=0 (tamanho da concha clara)    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=praia (a costa de verdade, do bloco PRAIA) | 1 (provisório) | 0
 #   detalhe=P1:aberta,P2:media,...   quanto detalhe de areia cada plano pede ao bloco CHÃO (aberta, media, macro)
-import glob, json, os, sys, time
+import glob, json, os, sys, time, re
 import bpy
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); PH = os.environ.get('PH', '.'); B = f'{PH}/blocos/video/etapa1'; sys.path += [AQUI] + [f'{B}/{b}' for b in ('chao', 'andar', 'corpo', 'praia')]
@@ -27,7 +27,8 @@ def corpo_cinza(cena):
 def traz_insumo(arq):
     if os.path.exists(arq): return arq
     import subprocess; nome = os.path.basename(arq); arq = f'{PH}/{nome}'
-    if not os.path.exists(arq): subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', arq, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True)
+    x = f'{arq}.{os.getpid()}'
+    if not os.path.exists(arq): subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', x, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True); os.replace(x, arq)
     return arq
 
 
@@ -51,7 +52,7 @@ def cova_travada(chao):
 
 
 def monta(cena, op):
-    arq = op.get('corpo', 'cinza'); TEM.clear(); TEM.update(op=op, chao=None, novos=[], taru=arq == 'monta' or os.path.basename(arq).startswith('taru_')); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_taru(arq) if TEM['taru'] else corpo_pronto(arq); TEM['bicho'] = set(obj.values()) if isinstance(obj, dict) else set(); print('CORPO', arq, len(obj), 'peças', flush=True)
+    arq = op.get('corpo', 'cinza'); TEM.clear(); TEM.update(op=op, chao=None, novos=[], taru=arq == 'monta' or os.path.basename(arq).startswith('taru_')); v = re.match(r'taru_pronto_(v\d+)', os.path.basename(arq)); v and os.environ.update(TARU=v[1]); obj = {} if arq == 'nenhum' else corpo_cinza(cena) if arq == 'cinza' else corpo_taru(arq) if TEM['taru'] else corpo_pronto(arq); TEM['bicho'] = set(obj.values()) if isinstance(obj, dict) else set(); print('CORPO', arq, len(obj), 'peças', flush=True)
     import chao; chao.usa('A'); cova_travada(chao); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
     if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
     if 'provisao' in op['_pecas'] and arq != 'nenhum':

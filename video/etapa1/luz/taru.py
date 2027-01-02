@@ -4,7 +4,7 @@
 import os, sys, time
 import bpy
 import numpy as np
-PH = os.environ.get('PH', '.'); T = f'{PH}/taru/video/etapa1'; ROSTO = os.environ.get('ROSTO', 'v1'); CORPO = os.environ.get('TCORPO', 'v8'); PELE = os.environ.get('PELE', 'pele_krav_v9.blend'); NIVEL = os.environ.get('NIVEL', 'perto')          # NIVEL=foto: patas e pinças leem a foto assada; casco e rosto seguem no cálculo
+PH = os.environ.get('PH', '.'); VERSAO = os.environ.get('TARU', 'v1'); T = f'{PH}/taru_{VERSAO}/video/etapa1'; ROSTO = os.environ.get('ROSTO', 'v1'); CORPO = os.environ.get('TCORPO', 'v8'); PELE = os.environ.get('PELE', 'pele_krav_v9.blend'); NIVEL = os.environ.get('NIVEL', 'perto')          # NIVEL=foto: patas e pinças leem a foto assada; casco e rosto seguem no cálculo
 PECA = dict(molhado=.3, areia=.2, espiral=1.)           # semente 0 e espiral 1 = o Taru, como nas provas do bloco ROSTO
 
 
@@ -44,7 +44,22 @@ def mexe(mov):
         for n, v in olhos.items(): ang[n] = [x + y for x, y in zip(ang[n], v[q])]
         M = krav.mundo(esq, {**desc, **ang}, W[q, c])
         for k, n in enumerate(novas): E[q, k] = krav.do_objeto(esq, M, n)
+    confere_olhar(mov, esq, E, novas, c)
     return dict(mov, pecas=[mov['pecas'][i] for i in fica] + novas, mundo=np.concatenate([W[:, fica], E], 1))
+
+
+def confere_olhar(mov, esq, E, novas, c):
+    """a série do olhar do ANDAR chegou ao olho do rosto? Diz, em alguns instantes, quanto a córnea foi para a frente e para baixo em relação ao começo do plano, vista do corpo"""
+    if mov.get('mira') is None: print('AVISO OLHAR: o movimento veio sem a série mira; os olhos não baixam', flush=True); return
+    W = np.asarray(mov['mundo'], float); mi = np.asarray(mov['mira'], float); q0 = int(6 * mov['qps']); pior = 0.
+    def lugar(l, q):
+        return np.linalg.inv(W[q, c]) @ E[q, novas.index('olho_' + l)]
+    for t in (6., 7.3, 9.2, 12., 13.5, 16.5):
+        q = min(int(round(t * mov['qps'])), len(W) - 1); L = []
+        for i, l in enumerate('ED'):
+            a, b = lugar(l, q0), lugar(l, q); R = b[:3, :3] @ a[:3, :3].T; gira = float(np.degrees(np.arctan2(R[2, 1], R[2, 2]))); L.append('%s pediu %.0f, tombou %.1f graus' % (l, mi[q, i, 0], gira)); pior = max(pior, abs(abs(gira) - abs(mi[q, i, 0] - mi[q0, i, 0])))
+        print('OLHAR %.1f s:' % t, '; '.join(L), flush=True)
+    print('OLHAR maior diferença entre o pedido e o olho: %.1f graus' % pior, flush=True)
 
 
 def lente(cena):

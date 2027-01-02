@@ -22,7 +22,9 @@ if not os.path.exists(R): roda(f'git clone -q --depth 1 --filter=blob:none --spa
 roda(f'cd {R} && git fetch -q --depth 1 --filter=blob:none origin {COMMIT} && git checkout -q -f {COMMIT}', check=True); diz('commit', COMMIT[:7], '|', ' | '.join(l.strip() for l in open(f'{R}/video/etapa1/luz/blocos.txt') if l[0] != '#'))
 os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); os.environ.setdefault('CORPO', re.search(r'^boneco (\S+)', open(f'{L}/blocos.txt').read(), re.M)[1]); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
 if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
-if 'taru_' in os.environ['CORPO'] + os.environ.get('CORPO2', ''): diz(roda(f'bash {L}/traz_taru.sh 2>&1 | tail -4', capture_output=True).stdout.strip().replace('\n', ' | '))
+for c in sorted({os.environ['CORPO'], os.environ.get('CORPO2', '')}):
+    if c.endswith('.blend') and not os.path.exists(f'{PH}/{c}'): roda(f'curl -fsSL --retry 4 -o {PH}/_{c} https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{c} && mv {PH}/_{c} {PH}/{c}', check=True); diz('BICHO', c, os.path.getsize(f'{PH}/{c}') >> 20, 'MB')
+    if c.startswith('taru_'): r = roda(f'bash {L}/traz_taru.sh {c} 2>&1 | tail -4', capture_output=True); diz(c, r.stdout.strip().replace('\n', ' | '))
 
 
 RAM = int(re.search(r'MemTotal:\s+(\d+)', open('/proc/meminfo').read())[1]) / 2 ** 20; LIMITE = float(os.environ.get('LIMITE', .8 * RAM)); TETO = float(os.environ.get('TETO', 0)) * 60                # TETO=80: nada começa nem continua depois de 80 minutos de sessão, para dar tempo de baixar tudo
@@ -50,7 +52,7 @@ def vigia(ps, nome):
         for p in () if not motivo else vivos if fim else vivos[-1:]: quem[p.pid] and sp.run(['kill', '-9', str(quem[p.pid])]); p.kill(); p.wait(); diz(f'ERRO {nome}: {motivo}; encerrei um processo e a sessão continua')
         time.sleep(.2)
     return pico
-def guarda(nome=''): roda(f'cd {SA} && rm -f ../saida_luz.zip && zip -q -0 -r ../saida_luz.zip . -x "demo_*/*" "quadros/*" 2> /dev/null' + (f' && rm -f ../luz_{nome}.zip && zip -q -0 -r ../luz_{nome}.zip {nome}' if nome else ''))
+def guarda(nome=''): roda(f'cd {SA} && rm -f ../saida_luz.zip && zip -q -0 -r ../saida_luz.zip . -x "demo_*/*" "quadros/*" > /dev/null 2>&1' + (f' && rm -f ../luz_{nome}.zip && zip -q -0 -r ../luz_{nome}.zip {nome}' if nome else ''))
 
 
 def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', juntos=1):
@@ -58,8 +60,11 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
     if TETO and time.time() - T0 > TETO: diz('PULOU', nome, ': acabou o tempo da sessão'); return f'{SA}/{nome}'
     d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); v = sp.Popen(GPU == '0' and f'exec sleep 9999 > {d}/placa.txt' or f'exec nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > {d}/placa.txt', shell=True); ps = []; g = os.environ.get('MOTOR', GPU) if GPU == '1' else GPU
     for i in range(1, juntos + 1):
-        a = f'gpu={g} nome={nome} saida={d}'; fim = (f' passo={i}/{juntos}' if juntos > 1 else '') + f' > {d}/log{i if i > 1 else ""}.txt 2>&1'
-        ps.append(sp.Popen(f'{comando} {a} {args}{fim}' if comando else f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- {a} {base} {args}{fim}', shell=True, executable='/bin/bash'))
+        a = f'gpu={g} nome={nome} saida={d}'; fim = f' > {d}/log{i if i > 1 else ""}.txt 2>&1'; c = comando.replace('demo.sh 1/1', f'demo.sh {i}/{juntos}')          # os planos da praia usam o renderizador que ela travou: lá a divisão é por pedaços seguidos
+        if not comando and juntos > 1: fim = f' passo={i}/{juntos}' + fim
+        ps.append(sp.Popen(f'{c} {a} {args}{fim}' if comando else f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- {a} {base} {args}{fim}', shell=True, executable='/bin/bash'))
+        if i == 1 and juntos > 1:                                                                    # o primeiro baixa as peças; os outros só entram depois, senão dois gravam o mesmo arquivo
+            while ps[0].poll() is None and not re.search('praia pronta|CENA PRONTA|PRAIA fora', open(f'{d}/log.txt', errors='ignore').read() if os.path.exists(f'{d}/log.txt') else ''): time.sleep(1)
     alto = vigia(ps, nome); v.terminate(); v.wait(); usada = max([int(x) for x in open(f'{d}/placa.txt').read().split() if x.isdigit()] or [0]); diz(f'MEMORIA {nome}: máquina {alto:.1f} GB, placa {usada / 1024:.1f} GB, processos {juntos}')
     for i, p in enumerate(ps, 1):
         s = open(f'{d}/log{i if i > 1 else ""}.txt', errors='ignore').read(); m = re.search(r'PRONTO para.*', s); m and diz(f'{nome} processo {i}:', m[0][:200])

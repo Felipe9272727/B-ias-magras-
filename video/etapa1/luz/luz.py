@@ -22,7 +22,7 @@ def baixa_ceu(nome, tam='4k', pasta=PH):
                 d = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'render/1.0'}), timeout=120).read(); break
             except Exception as e:
                 print('ceu: tentativa', tenta, e, flush=True); d = None
-        open(p + '.parte', 'wb').write(d); os.replace(p + '.parte', p)
+        x = f'{p}.{os.getpid()}'; open(x, 'wb').write(d); os.replace(x, p)                          # dois processos na mesma máquina: cada um no seu rascunho
     return p
 
 

@@ -2,7 +2,7 @@
 while [[ $1 =~ ^[A-Z]+= ]]; do export "$1"; shift; done; L=$(cd "$(dirname "$0")" && pwd); export PELE=${PELE:-pele_krav_v9.blend} ROSTO=${ROSTO:-v1} TCORPO=${TCORPO:-v8}; U=https://github.com/Felipe9272727/B-ias-magras-; R=$U/releases/download/etapa1-insumos; bash "$L/traz.sh" || exit 3
 foto() { N=$1; shift; mkdir -p "$SAIDA/$N"; "$BLENDER" -b --python-exit-code 7 -P "$L/render.py" -- nome=$N saida=$SAIDA/$N cena=luz/cena_a.py mov=cenaA.npz quadros=${Q:-192} res=1920x1080 amostras=32 "$@" > "$SAIDA/$N.log" 2>&1; S=$?; grep "^CORPO\|^TARU\|QUADRO\|MEMORIA\|AVISO\|Error\|ESCONDE\|CENA PRONTA\|line " "$SAIDA/$N.log" | cut -c1-260; [ $S = 0 ] || { tail -30 "$SAIDA/$N.log" | cut -c1-300; exit $S; }; }
 [ "$1" = pele ] && { foto pele corpo=pele_krav_v4.blend; exit 0; }
-bash "$L/traz_taru.sh" || exit 3
+bash "$L/traz_taru.sh" "$1" || exit 3; export TARU=$(echo "$1" | sed -n 's/^taru_pronto_\(v[0-9]*\).*/\1/p')
 for f in corpo_krav_$TCORPO.blend rosto_$ROSTO.blend $PELE; do [ -f "$PH/$f" ] || curl -fsSL --retry 4 -o "$PH/$f" "$R/$f" || { echo "ERRO ao baixar $f"; exit 3; }; done
 gh release view etapa1-insumos --json assets -q ".assets[].name" | grep -qx "$1" && { echo "ERRO: $1 já existe no release; use nome novo"; exit 6; }
 "$BLENDER" -b --python-exit-code 7 -P "$L/taru.py" -- "$PH/$1" 2>&1 | grep -v "^$\|^Info"; [ "${PIPESTATUS[0]}" = 0 ] || exit 7

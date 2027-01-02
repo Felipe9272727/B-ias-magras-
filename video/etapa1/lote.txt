@@ -1,8 +1,5 @@
 # nome script argumentos
-f1 luz/roda.sh f1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=60,118
-f2 luz/roda.sh f2 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=180
-f3 luz/roda.sh f3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=271
-f4 luz/roda.sh f4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=361,421,457
-g1 luz/roda.sh g1 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=118
-g3 luz/roda.sh g3 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=271
-g4 luz/roda.sh g4 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1_foto.blend quadros=457
+o2 luz/roda.sh o2 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=190,222
+u4 luz/ensaio.sh u4 JUNTOS=1 GUARDA_PNG=1 CORPO=taru_pronto_v1.blend TAMANHO="res=640x360 amostras=8" SO="P1:60-63 D2:850-853 a:88-89" -- demo
+u5 luz/ensaio.sh u5 JUNTOS=2 GUARDA_PNG=1 CORPO=taru_pronto_v1.blend TAMANHO="res=640x360 amostras=8" SO="P1:60-63 D2:850-853 a:88-89" -- demo
+em luz/ensaio.sh em TETO=100 CORPO=taru_pronto_v1.blend CORPO2=taru_pronto_v1_foto.blend -- medida

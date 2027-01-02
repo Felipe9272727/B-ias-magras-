@@ -34,7 +34,7 @@ def diz(*a): print('[%6.1f]' % (time.time() - T0), *a, flush=True)
 def acha(nome):
     for p in (nome, f'{RAIZ}/{nome}', f'{PH}/{nome}'):
         if os.path.exists(p): return p
-    p = f'{PH}/{nome}'; subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', p, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True); return p
+    p = f'{PH}/{nome}'; x = f'{p}.{os.getpid()}'; subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', x, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True); os.replace(x, p); return p
 
 
 def modulo(nome):
