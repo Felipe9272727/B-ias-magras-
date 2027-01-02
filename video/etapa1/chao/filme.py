@@ -100,9 +100,18 @@ def da_luz(commit):
     sys.path.insert(0, os.path.join(base, 'luz')); return importlib.import_module('cameras_a'), importlib.import_module('cameras_demo')
 
 
+_centro = None
+
+
+def segue(npz):
+    """onde está o meio do casco, alisado: a câmera de P2 anda com ele"""
+    global _centro; a = np.load(insumo(npz), allow_pickle=False); q, t0 = float(a['qps']), float(a['t0']) if 't0' in a else 0.; X = a['mundo'][:, [str(n) for n in a['pecas']].index('corpo'), :3, 3].astype(float); g = np.exp(-.5 * (np.arange(-12, 13) / 4.) ** 2); g /= g.sum()
+    X = np.stack([np.convolve(np.pad(X[:, k], 12, 'edge'), g, 'valid') for k in range(3)], 1); _centro = lambda t: np.array([np.interp((t - t0) * q, np.arange(len(X)), X[:, k]) for k in range(3)])
+
+
 def mira(o, L, nome, t):
     """põe a câmera da prova no lugar da câmera da LUZ na hora t (P3, P4 ou D2); devolve o acerto de exposição do plano"""
-    m = L[1] if nome == 'D2' else L[0]; k = m.camera(nome, t, None); pos, d = Vector(k['pos']), (Vector(k['alvo']) - Vector(k['pos'])).normalized(); o.location = pos; o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); c = o.data; c.lens = k['mm']; c.dof.focus_distance = (Vector(k['foco']) - pos).dot(d); c.dof.aperture_fstop = k['abertura']; bpy.context.view_layer.update()
+    m = L[1] if nome == 'D2' else L[0]; k = m.camera(nome, t, _centro); pos, d = Vector(k['pos']), (Vector(k['alvo']) - Vector(k['pos'])).normalized(); o.location = pos; o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); c = o.data; c.lens = k['mm']; c.dof.focus_distance = (Vector(k['foco']) - pos).dot(d); c.dof.aperture_fstop = k['abertura']; bpy.context.view_layer.update()
     e = m.TOM[nome]; return e(t) if callable(e) else e
 
 
@@ -150,6 +159,7 @@ if __name__ == '__main__':
     exec(A.get('troca', ''))          # as mesmas medidas trocadas no ensaio da areia (TROCA em buraco.py)
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
     oc = palco.camera(cena, lente); L = da_luz(A['luz']) if 'luz' in A else None
+    if L and 'corpo' in A: segue(A['corpo'])
     if L: A['expo'] = mira(oc, L, A['cam'], de / QPS); cz = oc.matrix_world.to_3x3() @ Vector((0, 0, 1)); A['lado'] = math.degrees(math.atan2(cz.y, cz.x)) - 225
     palco.luz(cena, float(A.get('lado', 70)), 2.4, compensa=float(A.get('expo', 0))); ev0 = cena.view_settings.exposure - float(A.get('expo', 0)); mat = cinza()
     if caso == 'pisa':
