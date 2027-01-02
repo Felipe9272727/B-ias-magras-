@@ -1,4 +1,4 @@
 # nome script argumentos
-d1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_t5.blend nao b3:vista=b3,res=1280x720 marca:vista=marca m25:vista=marca,larg=180,lente=50,f=11,res=1280x720 pata:vista=pata
-d2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_t5.blend nao m25_foto:vista=marca,larg=180,lente=50,f=11,res=1280x720,nivel=foto m25_clara:vista=marca,larg=180,lente=50,f=11,clareza=1,res=1280x720 b2clara:vista=b2,larg=200,clareza=1,res=1280x720 dedo:vista=dedo
-d3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_t5.blend nao custo quarto,pinca
+e1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v5.blend sobe b3:vista=b3,res=1280x720 m25:vista=marca,larg=180,lente=50,f=11,res=1280x720 pata:vista=pata m25_foto:vista=marca,larg=180,lente=50,f=11,res=1280x720,nivel=foto
+e2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v5.blend nao b2clara:vista=b2,larg=200,clareza=1,res=1280x720 b2clara_foto:vista=b2,larg=200,clareza=1,res=1280x720,nivel=foto casco_claro:vista=casco,clareza=1
+e3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v5.blend nao custo quarto,pinca

@@ -142,8 +142,8 @@ def casca(im):
     escura = X(1., X(1., limpa, det, 'MULTIPLY'), tom, 'MULTIPLY')
     nuv = F(S(V_(g1, .75), V_(g2, .25)), .36, .64); escura = X(V_(mancha, .55), escura, X(1., escura, X(nuv, (.50, .47, .46), (1.42, 1.34, 1.24)), 'MULTIPLY'))
     # ---------- casca clara: areia manchada com poro
-    densa = F(g1, .44, .64); al = X(F(g1, .38, .62), (.400, .325, .232), (.565, .485, .365)); al = X(V_(F(g2, .50, .78), .5), al, (.315, .238, .160)); al = X(1., al, n.conta('POWER', n.conta('MAXIMUM', dl, .05), .46), 'MULTIPLY')
-    borrao = F(S(V_(g2, .62), V_(g3, .38), V_(densa, .085), V_(mancha, .03)), .640, .690); sarda = F(S(g3, V_(densa, .060), V_(n.menos(g2, .5), .22)), .555, .600); al = X(V_(borrao, .62), al, X(g3, (.070, .042, .026), (.170, .108, .066))); al = X(V_(sarda, .84), al, X(s2c, (.055, .034, .022), (.130, .082, .050)))
+    densa = F(g1, .44, .64); al = X(F(g1, .38, .62), (.430, .335, .222), (.590, .485, .340)); al = X(V_(F(g2, .50, .78), .5), al, (.315, .238, .160)); al = X(1., al, n.conta('POWER', n.conta('MAXIMUM', dl, .05), .46), 'MULTIPLY')
+    borrao = F(S(V_(g2, .62), V_(g3, .38), V_(densa, .085), V_(mancha, .03)), .640, .690); sarda = F(S(V_(g3, .56), V_(g2, .44), V_(densa, .030)), .570, .596); al = X(V_(borrao, .62), al, X(g3, (.070, .042, .026), (.170, .108, .066))); al = X(V_(sarda, .84), al, X(s2c, (.055, .034, .022), (.130, .082, .050)))
     al = X(V_(laranja, .72), al, X(1., escura, (1.25, 1.2, 1.15), 'MULTIPLY')); al = X(1., al, tom, 'MULTIPLY')
     # quanto cada região clareia, e o meio do caminho em manchas, não em mistura lisa
     onde = S(casco, V_(N(casco), S(V_(pinca, .22), V_(pata, .13), V_(N(n.conta('MAXIMUM', pinca, pata)), .12)))); meio = V_(clareza, N(clareza), 4.)
@@ -599,7 +599,7 @@ def franja(pecas, rg, n=520):
     return R
 
 
-def penugem(pecas, rg, quais='todas', n=5200):
+def penugem(pecas, rg, quais='todas', n=17000):
     """cerda curta e dura das patas: em linha no fio de cima e no de baixo, mais junta perto da ponta. quais: 'todas' ou 'frente' (os dois primeiros pares)"""
     R = {}; W = {}; pr = np.array((0, -.39, .92)); meio = np.array((0., 0., 0.))
     for o in lista(pecas):
@@ -611,17 +611,17 @@ def penugem(pecas, rg, quais='todas', n=5200):
     for o, (w, eixo) in W.items():
         k = int(round(n * (.55 if quais == 'frente' else 1) * w.sum() / max(1e-9, tot)))
         if k < 3: continue
-        P, N, _ = pontos_na_pele(o, w, k, rg); D = .62 * N + .70 * eixo + rg.normal(0, .17, (len(P), 3)); D += N * np.maximum(0, .25 - (D * N).sum(1))[:, None]; R[o] = (P, D, np.clip(np.exp(rg.normal(math.log(.00078), .36, len(P))), .00032, .0019))
+        P, N, _ = pontos_na_pele(o, w, k, rg); D = .62 * N + .70 * eixo + rg.normal(0, .17, (len(P), 3)); D += N * np.maximum(0, .25 - (D * N).sum(1))[:, None]; R[o] = (P, D, np.clip(np.exp(rg.normal(math.log(.00092), .38, len(P))), .00035, .0023))
     return R
 
 
-def cerdas(raizes, rg, tons=((.016, .011, .008), (.085, .048, .022))):
+def cerdas(raizes, rg, tons=((.016, .011, .008), (.085, .048, .022)), grossa=1.):
     """raizes: dicionário objeto -> (posição, direção, comprimento) no espaço da peça. Pelo duro, grosso na base, torto para a ponta"""
     fora = []
     for o, (P, D, C) in raizes.items():
         n = len(P)
         if not n: continue
-        D = D / np.maximum(1e-9, np.linalg.norm(D, axis=1, keepdims=True)); A, B = base_em(D, rg); K = 5; t = np.linspace(0, 1, K)[None, :, None]; torto = (A * rg.normal(0, .16, (n, 1)) + B * rg.normal(0, .16, (n, 1)))[:, None]; E = P[:, None] + (D[:, None] * t + torto * t ** 2) * C[:, None, None]; g = (rg.uniform(.030, .055, n) * .001)[:, None, None] * np.maximum(.10, (1 - t) ** .8)
+        D = D / np.maximum(1e-9, np.linalg.norm(D, axis=1, keepdims=True)); A, B = base_em(D, rg); K = 5; t = np.linspace(0, 1, K)[None, :, None]; torto = (A * rg.normal(0, .16, (n, 1)) + B * rg.normal(0, .16, (n, 1)))[:, None]; E = P[:, None] + (D[:, None] * t + torto * t ** 2) * C[:, None, None]; g = (rg.uniform(.030, .055, n) * .001 * grossa)[:, None, None] * np.maximum(.10, (1 - t) ** .8)
         an = np.arange(3) * 2.0944; V = E[:, :, None] + g[:, :, None] * (A[:, None, None] * np.cos(an)[None, None, :, None] + B[:, None, None] * np.sin(an)[None, None, :, None]); q = np.array([(k * 3 + i, k * 3 + (i + 1) % 3, k * 3 + 3 + (i + 1) % 3, k * 3 + 3 + i) for k in range(K - 1) for i in range(3)])
         tom = rg.uniform(0, 1, (n, 1)); cor = (1 - tom) * np.array([tons[0]]) + tom * np.array([tons[1]]); cor = np.repeat(cor[:, None], K * 3, 1) * (1 + 1.5 * np.repeat(np.linspace(0, 1, K), 3)[None, :, None] ** 2); fora.append(malha('cerdas_' + o.name, V.reshape(-1, 3), (q[None] + np.arange(n)[:, None, None] * K * 3).reshape(-1, 4), cor.reshape(-1, 3), simples('krav_cerda', 'tom', .42), o))
     return fora
@@ -677,7 +677,7 @@ def krav_casca(pecas, semente=0, clareza=0., molhado=0., areia=.35, espiral=0., 
     if z['lasca']: a = no_dorso()[0][0]; muda(P, l0=repouso(a), lr=float(rg.uniform(.0011, .0024)))
     for _ in range(z['cracas']): a, na = (x[0] for x in no_dorso()); fora.append(craca(a, na, float(rg.uniform(.0009, .0021)), dono, rg))
     if cerda is not None: fora += cerdas(nasce_cerda(P, rg, cerda), rg) + cerdas(franja(P, rg), rg, ((.13, .070, .028), (.40, .27, .13)))
-    if cerda is not None and penugens: fora += cerdas(penugem(P, rg, penugens), rg, ((.045, .027, .015), (.26, .165, .085)))
+    if cerda is not None and penugens: fora += cerdas(penugem(P, rg, penugens), rg, ((.050, .030, .016), (.36, .235, .125)), 1.35)
     if grao_solto and areia > 0: fora += graos(P, areia * (.3 if nivel == 'foto' else 1.), rg)
     gota = max(0., molhado - .35) / .65 if gota is None else gota
     if gota > 0: fora += gotas(P, gota, rg)
