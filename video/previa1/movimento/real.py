@@ -52,7 +52,12 @@ class Real:
     def codifica(s, itens):
         import torch
         from diffusers import LTX2InContextPipeline
-        p = LTX2InContextPipeline.from_pretrained(s.d, torch_dtype=torch.bfloat16, **dict.fromkeys(["transformer", "vae", "audio_vae", "vocoder", "processor", "prompt_enhancer"])).to(A.D)
+        sem = dict.fromkeys(["transformer", "vae", "audio_vae", "vocoder", "processor", "prompt_enhancer"])
+        if A.D == "cuda" and torch.cuda.get_device_properties(0).total_memory < 35e9:  # L4: o modelo de texto nao cabe inteiro; parte dele fica na memoria da maquina
+            from transformers import Gemma3ForConditionalGeneration, Gemma4UnifiedForConditionalGeneration
+            te = (Gemma4UnifiedForConditionalGeneration if s.q == "25" else Gemma3ForConditionalGeneration).from_pretrained(s.d, subfolder="text_encoder", torch_dtype=torch.bfloat16, device_map="auto", max_memory={0: "11GiB", "cpu": "40GiB"})
+            p = LTX2InContextPipeline.from_pretrained(s.d, torch_dtype=torch.bfloat16, text_encoder=te, **sem); p.connectors.to(A.D)
+        else: p = LTX2InContextPipeline.from_pretrained(s.d, torch_dtype=torch.bfloat16, **sem).to(A.D)
         with torch.no_grad():
             for t in sorted({i["pedido"] for i in itens}):
                 e, m, _, _ = p.encode_prompt(prompt=t, do_classifier_free_guidance=False, max_sequence_length=1024, device=A.D)

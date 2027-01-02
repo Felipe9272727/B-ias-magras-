@@ -60,5 +60,5 @@ ok("tamanho certo e emendas", r["outro_guia"]["quadros"] == 20 and all(r[x]["qua
 # 3. a conferencia: o proprio video com outra cor tem que dar movimento igual; o video ao contrario tem que dar diferente
 v = R3.le_video("entrada_real/polvo_anda.mp4", 33); m1 = R3.confere(v, 255 - v, "prova_igual"); m2 = R3.confere(v, v[::-1], "prova_torto"); ok("medida do movimento", m1["fluxo_correlacao"] > .8 and m2["fluxo_correlacao"] < .5, f"{m1} {m2}")
 for c in ("taru_cava", "caranguejo_perto"):
-    from PIL import Image; f = R3.le_video(f"entrada_real/{c}.mp4", 500); z = np.array(Image.open(f"../../../video/previa1/movimento/entrada_real/{c}_R3.png")); ok("le " + c, f.shape[1:] == (720, 1280, 3) and (len(f) - 1) % 8 == 0, str(f.shape))
+    from PIL import Image; f = R3.le_video(f"entrada_real/{c}.mp4", 500); z = np.array(Image.open(f"../../../video/previa1/movimento/entrada_real/{c}_real.png")); ok("le " + c, f.shape[1:] == (720, 1280, 3) and (len(f) - 1) % 8 == 0, str(f.shape))
 print("FALHAS", falhas); sys.exit(len(falhas))
