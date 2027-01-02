@@ -1,8 +1,8 @@
 video bodufinolhu
 t0 143.72
 t1 147.00
-frente E
-nota andar devagar, quase de frente (um pouco do lado esquerdo dele), todas as patas em quadro. casco_te e casco_td nao foram marcados (o contorno de tras nao tem ponto fixo). pinca: punho = junta do carpo com a palma, base_dedo = emenda do dedo que mexe. garra com a unha enterrada = ultimo pedaco visivel, sem ponta
+frente boca
+nota andar devagar PARA A FRENTE (para o lado da boca, na direcao da camera), nao de lado: ate 146,28 puxando um pouco para a direita dele, depois para a esquerda dele. Todas as patas em quadro. casco_te e casco_td nao foram marcados (o contorno de tras nao tem ponto fixo). pinca: punho = junta do carpo com a palma, base_dedo = emenda do dedo que mexe. garra com a unha enterrada = ultimo pedaco visivel, sem ponta
 @ 143.72
 casco 1224,343 828,326 - - 997,414
 olho_E 1050,383 1091,199
@@ -199,12 +199,12 @@ pata_D3 764,458 489,352? - 263,588? 259,676?
 pata_D4 - 683,320 - - -
 @ 145.64
 pata_D1 - 493,464 418,576 394,757 431,800
-pata_D2 - 465,367 344,439 248,564 253,651?
-pata_D3 755,439 475,345? - - -
+pata_D2 - 465,367 344,439 201,590 189,710?
+pata_D3 755,439 475,345? - 256,570 256,655
 pata_D4 - 680,308 - - -
 @ 145.72
 pata_D1 - 488,451 422,557 404,738 431,794
-pata_D2 - 439,411 310,507 235,651? -
+pata_D2 - 439,411 310,507 212,660? -
 pata_D3 750,439 463,337 348,433? - -
 pata_D4 - 678,302 - - -
 @ 144.84
