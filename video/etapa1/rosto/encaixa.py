@@ -58,6 +58,23 @@ def limpa_rosto(o):
     def poe(k, v): me.attributes[k].data.foreach_set('color', v.astype(np.float32).ravel())
     nu = le('kr_n'); poe('kr_n', np.concatenate([nu[:, :2] * (1 - w) + np.minimum(nu[:, :2], .36) * w, nu[:, 2:] * (1 - w) + (.5 + (nu[:, 2:] - .5) * .4) * w], 1)); m = le('kr_m'); m[:, 1] *= 1 - w[:, 0]; poe('kr_m', m); a = le('kr_a'); a[:, 0] *= 1 - .5 * w[:, 0]; poe('kr_a', a); me.update(); print('LIMPA_ROSTO', int((w > .5).sum()), 'pontos sem crosta', flush=True)
 
+def assenta(obj, alcance=.004):
+    """tira o degrau da emenda no dorso (a língua do meio aparecia como remendo de beira reta visto de cima): perto do corte a casca do corpo sobe ou desce até a altura da beira do rosto, sumindo em 4 mm. Por baixo do rosto ela fica 0,10 mm afundada. Peças na pose do escaneamento"""
+    from mathutils.bvhtree import BVHTree
+    s = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1)); r, c = obj['rosto_fixo'], obj['corpo']; Or, Oc = (np.array(o.matrix_world)[:3, 3] for o in (r, c)); X = _co(r).reshape(-1, 3).astype(float) + Or; me = r.data; f = np.empty(len(me.polygons) * 3, int) if all(len(p.vertices) == 3 for p in me.polygons) else None; Q = f.reshape(-1, 3) if f is not None else None
+    if Q is not None: me.loops.foreach_get('vertex_index', f); Q = f.reshape(-1, 3)
+    else: Q = [list(p.vertices) for p in me.polygons]
+    cen = recorte.no_arquivo(np.array([X[q].mean(0) for q in Q])); vale = recorte.regiao(cen, .004) & (cen[:, 2] > 1.1); T = BVHTree.FromPolygons(X.tolist(), [list(map(int, q)) for q, k in zip(Q, vale) if k])
+    P = _co(c).reshape(-1, 3).astype(float) + Oc; p = recorte.no_arquivo(P); k = np.flatnonzero(recorte.regiao(p, .18) & (p[:, 2] > 1.15)); g = np.full(len(P), np.nan); w = np.zeros(len(P)); N = np.zeros_like(P)
+    for i in k:
+        a, n, _, d = T.find_nearest(P[i].tolist(), alcance + .001)
+        if a is None or n[2] < .25: continue
+        v = np.array(a) - P[i]; h = float(v @ np.array(n)); lado = float(np.linalg.norm(v - h * np.array(n)))
+        if abs(h) < .0007: g[i] = h - (.0001 if lado < 2e-5 else 0.); w[i] = 1 - s(lado / alcance); N[i] = n
+    b = np.isfinite(g); e = np.empty(len(c.data.edges) * 2, int); c.data.edges.foreach_get('vertices', e); e = e.reshape(-1, 2); e = e[b[e].all(1)]; i, j = np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]]; m = np.maximum(1, np.bincount(i, minlength=len(P))); x = np.where(b, g, 0.); y = N.copy()
+    for _ in range(12): x = np.where(b, .4 * x + .6 * np.bincount(i, x[j], len(P)) / m, 0.); y = .4 * y + .6 * np.stack([np.bincount(i, y[j, q], len(P)) / m for q in range(3)], 1)
+    y /= np.maximum(1e-9, np.linalg.norm(y, axis=1, keepdims=True)); D = y * (x * w)[:, None]; _co(c, (P + D - Oc).astype(np.float32).ravel()); z = np.abs(x * w)[b] * 1000; print('ASSENTA', int(b.sum()), 'pontos do dorso; degrau antes (mm): mediana', round(float(np.median(np.abs(g[b & (w > .9)]))) * 1000, 3), '; mexeu até', round(float(z.max()), 3), flush=True)
+
 def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', colecao=None, veste=False, labio=.002, pronta=None):
     """veste=True já passa o preparo da pele, na ordem certa: corpo INTEIRO, só então o corte, e o rosto à parte. pronta = pele_krav_vN.blend (o corpo já preparado pela PELE): pula o preparo do corpo; corpo_blend tem de ser o corpo de onde ela saiu"""
     import krav
@@ -72,6 +89,7 @@ def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', coleca
     if n > .7 * t:   # a limpeza de lascas do krav.py (menos de 400 pontos) pode levar o corpo inteiro na malha rala: refaz só com o recorte
         print('TIRA_ROSTO', peso, 'levou', n, 'de', t, 'faces: refeito sem a limpeza de lascas', flush=True); obj['corpo'].data = inteiro; n = _corta(inteiro, corta)
     print('TIRA_ROSTO', peso, n, 'faces do corpo saíram', flush=True); obj.update(krav.carrega(rosto_blend, peso, colecao)); falta = [k for k in obj if k not in esq['pecas']]; assert not falta, falta
+    if not os.environ.get('SEM_ASSENTA') and peso == 'perto': import bpy; krav.posa(obj, krav.mundo(esq, {}, np.eye(4)), esq); bpy.context.view_layer.update(); assenta(obj)
     if veste: krav.posa(obj, krav.mundo(esq, {}, np.eye(4)), esq); bpy.context.view_layer.update(); prepara_rosto(obj); limpa_rosto(obj['rosto_fixo'])
     return obj, esq
 
