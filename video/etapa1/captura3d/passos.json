@@ -25,13 +25,14 @@
    "elev": 38.4,
    "rola": -1.0,
    "foco": 8550.0,
-   "esc": null,
+   "esc": 379,
    "nota": "ainda sem ajuste 3D: câmera suposta igual à do lado1 (mesma cena, segundos antes); escala pela largura do casco visto de frente, na mesma razão do lado1"
   }
  },
  "colunas": [
   "trecho",
   "versao",
+  "sentido",
   "pata",
   "pisa",
   "sai",
@@ -47,12 +48,14 @@
   "altura_L",
   "altura_pontos",
   "ponta_anda_L",
-  "confianca"
+  "confianca",
+  "confianca_tempo"
  ],
  "passos": [
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": 147.96,
    "sai": 148.24,
@@ -61,11 +64,13 @@
    "pisa_depois": 148.56,
    "voo_s": 0.32,
    "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
    "confianca": "baixa"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": 148.56,
    "sai": 149.12,
@@ -81,11 +86,13 @@
    "passo_y": -0.95,
    "altura_L": 0.33,
    "altura_pontos": 9,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": 149.76,
    "sai": 150.16,
@@ -96,6 +103,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E2",
    "pisa": 148.08,
    "sai": 148.52,
@@ -111,11 +119,13 @@
    "passo_y": -0.18,
    "altura_L": 0.27,
    "altura_pontos": 3,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E2",
    "pisa": 148.68,
    "sai": 149.4,
@@ -126,6 +136,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": null,
    "sai": 148.12,
@@ -134,11 +145,13 @@
    "pisa_depois": 148.44,
    "voo_s": 0.32,
    "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
    "confianca": "baixa"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": 148.44,
    "sai": 148.84,
@@ -154,11 +167,13 @@
    "passo_y": -0.21,
    "altura_L": 0.16,
    "altura_pontos": 7,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": 149.2,
    "sai": 149.48,
@@ -169,6 +184,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "E4",
    "pisa": 148.08,
    "sai": 148.28,
@@ -179,6 +195,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": null,
    "sai": 148.44,
@@ -192,11 +209,13 @@
    "passo_max": 1.29,
    "passo_x": 0.62,
    "passo_y": -1.01,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 148.68,
    "sai": 148.76,
@@ -210,11 +229,13 @@
    "passo_max": 0.54,
    "passo_x": 0.37,
    "passo_y": -0.36,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 148.84,
    "sai": 149.36,
@@ -230,11 +251,13 @@
    "passo_y": -0.5,
    "altura_L": 0.3,
    "altura_pontos": 8,
+   "confianca_tempo": "alta",
    "confianca": "baixa"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 149.76,
    "sai": 149.88,
@@ -250,11 +273,13 @@
    "passo_y": -0.34,
    "altura_L": 0.02,
    "altura_pontos": 5,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 150.12,
    "sai": 150.2,
@@ -265,6 +290,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 148.12,
    "sai": 148.24,
@@ -278,11 +304,13 @@
    "passo_max": 1.18,
    "passo_x": 0.3,
    "passo_y": -1.01,
+   "confianca_tempo": "alta",
    "confianca": "media"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 148.4,
    "sai": 148.8,
@@ -296,11 +324,13 @@
    "passo_max": 1.65,
    "passo_x": 1.02,
    "passo_y": -1.18,
+   "confianca_tempo": "baixa",
    "confianca": "baixa"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 149.12,
    "sai": 149.44,
@@ -316,11 +346,13 @@
    "passo_y": -0.18,
    "altura_L": 0.12,
    "altura_pontos": 4,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 149.8,
    "sai": 150.12,
@@ -331,6 +363,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D3",
    "pisa": 148.56,
    "sai": 149.28,
@@ -346,11 +379,13 @@
    "passo_y": -0.71,
    "altura_L": 0.12,
    "altura_pontos": 6,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D3",
    "pisa": 149.52,
    "sai": 149.6,
@@ -366,11 +401,13 @@
    "passo_y": -0.53,
    "altura_L": 0.22,
    "altura_pontos": 7,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D3",
    "pisa": 150.08,
    "sai": null,
@@ -381,6 +418,7 @@
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D4",
    "pisa": null,
    "sai": 148.4,
@@ -389,11 +427,13 @@
    "pisa_depois": 149.04,
    "voo_s": 0.64,
    "voo_duvida_s": 0.52,
+   "confianca_tempo": "baixa",
    "confianca": "baixa"
   },
   {
    "trecho": "lado1",
    "versao": 2,
+   "sentido": "de lado, E na frente",
    "pata": "D4",
    "pisa": 149.04,
    "sai": 149.32,
@@ -404,6 +444,7 @@
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E1",
    "pisa": 138.24,
    "sai": 138.92,
@@ -419,11 +460,13 @@
    "passo_y": 0.43,
    "altura_L": 0.2,
    "altura_pontos": 6,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E1",
    "pisa": 139.2,
    "sai": null,
@@ -434,6 +477,7 @@
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E2",
    "pisa": null,
    "sai": 138.52,
@@ -449,11 +493,13 @@
    "passo_y": 0.13,
    "altura_L": 0.23,
    "altura_pontos": 6,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E2",
    "pisa": 138.76,
    "sai": 139.32,
@@ -467,11 +513,13 @@
    "passo_max": 0.92,
    "passo_x": -0.29,
    "passo_y": 0.75,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E2",
    "pisa": 139.72,
    "sai": null,
@@ -482,6 +530,7 @@
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E3",
    "pisa": 138.28,
    "sai": 138.68,
@@ -497,11 +546,13 @@
    "passo_y": 0.52,
    "altura_L": 0.08,
    "altura_pontos": 7,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E3",
    "pisa": 139.08,
    "sai": null,
@@ -512,6 +563,7 @@
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E4",
    "pisa": 138.0,
    "sai": 138.36,
@@ -527,11 +579,13 @@
    "passo_y": 0.3,
    "altura_L": 0.14,
    "altura_pontos": 5,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E4",
    "pisa": 138.68,
    "sai": 139.08,
@@ -545,11 +599,13 @@
    "passo_max": 0.58,
    "passo_x": -0.22,
    "passo_y": 0.46,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "E4",
    "pisa": 139.24,
    "sai": null,
@@ -560,6 +616,7 @@
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "D1",
    "pisa": 137.96,
    "sai": 138.28,
@@ -575,11 +632,13 @@
    "passo_y": 0.52,
    "altura_L": 0.28,
    "altura_pontos": 7,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "D1",
    "pisa": 138.68,
    "sai": 139.28,
@@ -593,11 +652,13 @@
    "passo_max": 0.95,
    "passo_x": -0.37,
    "passo_y": 0.73,
+   "confianca_tempo": "alta",
    "confianca": "baixa"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "D1",
    "pisa": 139.44,
    "sai": null,
@@ -608,6 +669,7 @@
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "D2",
    "pisa": 138.08,
    "sai": 138.52,
@@ -623,11 +685,13 @@
    "passo_y": 1.56,
    "altura_L": 0.06,
    "altura_pontos": 3,
+   "confianca_tempo": "baixa",
    "confianca": "baixa"
   },
   {
    "trecho": "freada1",
    "versao": 3,
+   "sentido": "de lado, D na frente",
    "pata": "D2",
    "pisa": 139.8,
    "sai": null,
@@ -638,6 +702,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": null,
    "sai": 132.56,
@@ -651,11 +716,13 @@
    "passo_max": 1.01,
    "passo_x": -0.17,
    "passo_y": -0.86,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": 132.8,
    "sai": 133.0,
@@ -671,11 +738,13 @@
    "passo_y": -0.75,
    "altura_L": 0.32,
    "altura_pontos": 4,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": 133.64,
    "sai": 133.84,
@@ -691,11 +760,13 @@
    "passo_y": -0.21,
    "altura_L": 0.14,
    "altura_pontos": 5,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E1",
    "pisa": 134.04,
    "sai": null,
@@ -706,6 +777,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E2",
    "pisa": 132.52,
    "sai": 132.8,
@@ -714,11 +786,13 @@
    "pisa_depois": 133.08,
    "voo_s": 0.28,
    "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
    "confianca": "baixa"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E2",
    "pisa": 133.08,
    "sai": 133.32,
@@ -727,11 +801,13 @@
    "pisa_depois": 133.64,
    "voo_s": 0.32,
    "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
    "confianca": "baixa"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E2",
    "pisa": 133.64,
    "sai": 134.08,
@@ -742,6 +818,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": null,
    "sai": 132.52,
@@ -755,11 +832,13 @@
    "passo_max": 0.67,
    "passo_x": 0.0,
    "passo_y": -0.58,
+   "confianca_tempo": "alta",
    "confianca": "alta"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": 132.68,
    "sai": 133.04,
@@ -775,11 +854,13 @@
    "passo_y": -0.67,
    "altura_L": 0.12,
    "altura_pontos": 5,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": 133.24,
    "sai": 133.32,
@@ -795,11 +876,13 @@
    "passo_y": 0.02,
    "altura_L": 0.02,
    "altura_pontos": 4,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E3",
    "pisa": 133.84,
    "sai": 134.24,
@@ -810,6 +893,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E4",
    "pisa": null,
    "sai": 132.64,
@@ -823,11 +907,13 @@
    "passo_max": 1.69,
    "passo_x": -0.49,
    "passo_y": -1.38,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "E4",
    "pisa": 133.08,
    "sai": 133.92,
@@ -838,6 +924,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 132.6,
    "sai": 133.04,
@@ -851,11 +938,13 @@
    "passo_max": 1.35,
    "passo_x": -0.51,
    "passo_y": -1.06,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 133.2,
    "sai": 133.68,
@@ -869,11 +958,13 @@
    "passo_max": 1.56,
    "passo_x": 0.74,
    "passo_y": -1.18,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D1",
    "pisa": 134.04,
    "sai": 134.2,
@@ -884,6 +975,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": null,
    "sai": 132.44,
@@ -892,11 +984,13 @@
    "pisa_depois": 132.52,
    "voo_s": 0.08,
    "voo_duvida_s": 0.0,
+   "confianca_tempo": "media",
    "confianca": "baixa"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 132.52,
    "sai": 132.6,
@@ -905,11 +999,13 @@
    "pisa_depois": 133.12,
    "voo_s": 0.52,
    "voo_duvida_s": 0.12,
+   "confianca_tempo": "baixa",
    "confianca": "baixa"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 133.12,
    "sai": 133.28,
@@ -918,11 +1014,13 @@
    "pisa_depois": 133.68,
    "voo_s": 0.4,
    "voo_duvida_s": 0.04,
+   "confianca_tempo": "media",
    "confianca": "baixa"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D2",
    "pisa": 133.68,
    "sai": 134.04,
@@ -933,6 +1031,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D3",
    "pisa": 133.36,
    "sai": 133.48,
@@ -941,11 +1040,13 @@
    "pisa_depois": 134.04,
    "voo_s": 0.56,
    "voo_duvida_s": 0.36,
+   "confianca_tempo": "baixa",
    "confianca": "baixa"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D3",
    "pisa": 134.04,
    "sai": 134.36,
@@ -956,6 +1057,7 @@
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D4",
    "pisa": 132.52,
    "sai": 132.84,
@@ -969,16 +1071,597 @@
    "passo_max": 1.53,
    "passo_x": -0.55,
    "passo_y": -1.19,
+   "confianca_tempo": "media",
    "confianca": "media"
   },
   {
    "trecho": "lado2",
    "versao": 1,
+   "sentido": "de lado, E na frente",
    "pata": "D4",
    "pisa": 133.2,
    "sai": 133.32,
    "plantada_s": 0.12,
    "ponta_anda_L": 0.0,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E1",
+   "pisa": 143.88,
+   "sai": 144.36,
+   "plantada_s": 0.48,
+   "ponta_anda_L": null,
+   "pisa_depois": 144.48,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E1",
+   "pisa": 144.48,
+   "sai": 144.96,
+   "plantada_s": 0.48,
+   "ponta_anda_L": null,
+   "pisa_depois": 145.16,
+   "voo_s": 0.2,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E1",
+   "pisa": 145.16,
+   "sai": 145.28,
+   "plantada_s": 0.12,
+   "ponta_anda_L": 0.02,
+   "pisa_depois": 145.4,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E1",
+   "pisa": 145.4,
+   "sai": 146.16,
+   "plantada_s": 0.76,
+   "ponta_anda_L": null,
+   "pisa_depois": 146.44,
+   "voo_s": 0.28,
+   "voo_duvida_s": 0.04,
+   "confianca_tempo": "media",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E1",
+   "pisa": 146.44,
+   "sai": 146.56,
+   "plantada_s": 0.12,
+   "ponta_anda_L": 0.02,
+   "pisa_depois": 146.76,
+   "voo_s": 0.2,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.62,
+   "passo_min": 0.58,
+   "passo_max": 0.66,
+   "passo_x": 0.28,
+   "passo_y": -0.55,
+   "altura_L": 0.26,
+   "altura_pontos": 3,
+   "confianca_tempo": "alta",
+   "confianca": "media"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E1",
+   "pisa": 146.76,
+   "sai": null,
+   "plantada_s": null,
+   "ponta_anda_L": 0.03,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E2",
+   "pisa": null,
+   "sai": 144.24,
+   "plantada_s": null,
+   "ponta_anda_L": null,
+   "pisa_depois": 144.88,
+   "voo_s": 0.64,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E2",
+   "pisa": 144.88,
+   "sai": 145.12,
+   "plantada_s": 0.24,
+   "ponta_anda_L": 0.03,
+   "pisa_depois": 145.24,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E2",
+   "pisa": 145.24,
+   "sai": 145.48,
+   "plantada_s": 0.24,
+   "ponta_anda_L": null,
+   "pisa_depois": 145.56,
+   "voo_s": 0.08,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E2",
+   "pisa": 145.56,
+   "sai": 145.76,
+   "plantada_s": 0.2,
+   "ponta_anda_L": 0.03,
+   "pisa_depois": 145.88,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.48,
+   "passo_min": 0.44,
+   "passo_max": 0.53,
+   "passo_x": -0.01,
+   "passo_y": -0.48,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E2",
+   "pisa": 145.88,
+   "sai": 146.68,
+   "plantada_s": 0.8,
+   "ponta_anda_L": 0.07,
+   "pisa_depois": 146.72,
+   "voo_s": 0.04,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E2",
+   "pisa": 146.72,
+   "sai": 146.84,
+   "plantada_s": 0.12,
+   "ponta_anda_L": null,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E3",
+   "pisa": null,
+   "sai": 144.24,
+   "plantada_s": null,
+   "ponta_anda_L": 0.02,
+   "pisa_depois": 144.36,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.08,
+   "passo_min": 0.08,
+   "passo_max": 0.08,
+   "passo_x": 0.08,
+   "passo_y": -0.03,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E3",
+   "pisa": 144.36,
+   "sai": 145.04,
+   "plantada_s": 0.68,
+   "ponta_anda_L": 0.01,
+   "pisa_depois": 145.32,
+   "voo_s": 0.28,
+   "voo_duvida_s": 0.0,
+   "passo_L": 1.02,
+   "passo_min": 0.93,
+   "passo_max": 1.14,
+   "passo_x": -0.33,
+   "passo_y": -0.97,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E3",
+   "pisa": 145.32,
+   "sai": 146.4,
+   "plantada_s": 1.08,
+   "ponta_anda_L": 0.02,
+   "pisa_depois": 146.52,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.47,
+   "passo_min": 0.44,
+   "passo_max": 0.52,
+   "passo_x": 0.19,
+   "passo_y": -0.43,
+   "confianca_tempo": "media",
+   "confianca": "media"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E3",
+   "pisa": 146.52,
+   "sai": 146.6,
+   "plantada_s": 0.08,
+   "ponta_anda_L": 0.0,
+   "pisa_depois": 146.72,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.17,
+   "passo_min": 0.17,
+   "passo_max": 0.18,
+   "passo_x": 0.13,
+   "passo_y": -0.11,
+   "altura_L": -0.01,
+   "altura_pontos": 3,
+   "confianca_tempo": "media",
+   "confianca": "media"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E3",
+   "pisa": 146.72,
+   "sai": null,
+   "plantada_s": null,
+   "ponta_anda_L": 0.03,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E4",
+   "pisa": 144.6,
+   "sai": 145.04,
+   "plantada_s": 0.44,
+   "ponta_anda_L": 0.07,
+   "pisa_depois": 145.12,
+   "voo_s": 0.08,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E4",
+   "pisa": 145.12,
+   "sai": 145.24,
+   "plantada_s": 0.12,
+   "ponta_anda_L": null,
+   "pisa_depois": 145.56,
+   "voo_s": 0.32,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E4",
+   "pisa": 145.56,
+   "sai": 145.68,
+   "plantada_s": 0.12,
+   "ponta_anda_L": 0.01,
+   "pisa_depois": 145.8,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "E4",
+   "pisa": 145.8,
+   "sai": 146.16,
+   "plantada_s": 0.36,
+   "ponta_anda_L": null,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D1",
+   "pisa": null,
+   "sai": 144.24,
+   "plantada_s": null,
+   "ponta_anda_L": 0.05,
+   "pisa_depois": 144.52,
+   "voo_s": 0.28,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.82,
+   "passo_min": 0.74,
+   "passo_max": 0.93,
+   "passo_x": 0.15,
+   "passo_y": -0.8,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D1",
+   "pisa": 144.52,
+   "sai": 145.12,
+   "plantada_s": 0.6,
+   "ponta_anda_L": 0.11,
+   "pisa_depois": 145.24,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.63,
+   "passo_min": 0.59,
+   "passo_max": 0.69,
+   "passo_x": -0.27,
+   "passo_y": -0.57,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D1",
+   "pisa": 145.24,
+   "sai": 146.24,
+   "plantada_s": 1.0,
+   "ponta_anda_L": 0.13,
+   "pisa_depois": 146.44,
+   "voo_s": 0.2,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.65,
+   "passo_min": 0.6,
+   "passo_max": 0.72,
+   "passo_x": -0.02,
+   "passo_y": -0.65,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D1",
+   "pisa": 146.44,
+   "sai": 146.72,
+   "plantada_s": 0.28,
+   "ponta_anda_L": 0.01,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D2",
+   "pisa": 143.8,
+   "sai": 144.56,
+   "plantada_s": 0.76,
+   "ponta_anda_L": 0.06,
+   "pisa_depois": 145.0,
+   "voo_s": 0.44,
+   "voo_duvida_s": 0.0,
+   "passo_L": 1.03,
+   "passo_min": 0.93,
+   "passo_max": 1.16,
+   "passo_x": -0.23,
+   "passo_y": -1.0,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D2",
+   "pisa": 145.0,
+   "sai": 145.52,
+   "plantada_s": 0.52,
+   "ponta_anda_L": 0.06,
+   "pisa_depois": 145.76,
+   "voo_s": 0.24,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.58,
+   "passo_min": 0.55,
+   "passo_max": 0.61,
+   "passo_x": -0.38,
+   "passo_y": -0.43,
+   "altura_L": 0.3,
+   "altura_pontos": 1,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D2",
+   "pisa": 145.76,
+   "sai": 146.48,
+   "plantada_s": 0.72,
+   "ponta_anda_L": 0.03,
+   "pisa_depois": 146.6,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.0,
+   "passo_L": 0.82,
+   "passo_min": 0.77,
+   "passo_max": 0.89,
+   "passo_x": 0.43,
+   "passo_y": -0.7,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D2",
+   "pisa": 146.6,
+   "sai": null,
+   "plantada_s": null,
+   "ponta_anda_L": 0.06,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D3",
+   "pisa": null,
+   "sai": 143.84,
+   "plantada_s": null,
+   "ponta_anda_L": 0.01,
+   "pisa_depois": 143.92,
+   "voo_s": 0.08,
+   "voo_duvida_s": 0.0,
+   "confianca_tempo": "alta",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D3",
+   "pisa": 143.92,
+   "sai": 144.28,
+   "plantada_s": 0.36,
+   "ponta_anda_L": null,
+   "pisa_depois": 144.6,
+   "voo_s": 0.32,
+   "voo_duvida_s": 0.04,
+   "confianca_tempo": "media",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D3",
+   "pisa": 144.6,
+   "sai": 144.88,
+   "plantada_s": 0.28,
+   "ponta_anda_L": 0.01,
+   "pisa_depois": 145.0,
+   "voo_s": 0.12,
+   "voo_duvida_s": 0.04,
+   "confianca_tempo": "media",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D3",
+   "pisa": 145.0,
+   "sai": 145.12,
+   "plantada_s": 0.12,
+   "ponta_anda_L": null,
+   "pisa_depois": 145.4,
+   "voo_s": 0.28,
+   "voo_duvida_s": 0.08,
+   "confianca_tempo": "media",
+   "confianca": "baixa"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D3",
+   "pisa": 145.4,
+   "sai": 146.48,
+   "plantada_s": 1.08,
+   "ponta_anda_L": 0.01,
+   "pisa_depois": 146.84,
+   "voo_s": 0.36,
+   "voo_duvida_s": 0.0,
+   "passo_L": 1.16,
+   "passo_min": 1.08,
+   "passo_max": 1.28,
+   "passo_x": 0.5,
+   "passo_y": -1.05,
+   "confianca_tempo": "alta",
+   "confianca": "alta"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D3",
+   "pisa": 146.84,
+   "sai": null,
+   "plantada_s": null,
+   "ponta_anda_L": 0.01,
+   "confianca": "so apoio"
+  },
+  {
+   "trecho": "lado3",
+   "versao": 1,
+   "sentido": "PARA A FRENTE, nao serve de andar lateral",
+   "pata": "D4",
+   "pisa": 146.2,
+   "sai": 146.32,
+   "plantada_s": 0.12,
+   "ponta_anda_L": null,
    "confianca": "so apoio"
   }
  ],
@@ -2137,6 +2820,580 @@
    "x_L": 0.73,
    "y_L": -1.734,
    "vel_L_s": 1.09
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.72,
+   "x_L": 0.0,
+   "y_L": 0.0,
+   "vel_L_s": 0.26
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.76,
+   "x_L": -0.009,
+   "y_L": -0.005,
+   "vel_L_s": 0.24
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.8,
+   "x_L": -0.014,
+   "y_L": -0.016,
+   "vel_L_s": 0.15
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.84,
+   "x_L": -0.019,
+   "y_L": -0.022,
+   "vel_L_s": 0.12
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.88,
+   "x_L": -0.004,
+   "y_L": -0.023,
+   "vel_L_s": 0.16
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.92,
+   "x_L": -0.006,
+   "y_L": -0.025,
+   "vel_L_s": 0.22
+  },
+  {
+   "trecho": "lado3",
+   "t": 143.96,
+   "x_L": -0.022,
+   "y_L": -0.041,
+   "vel_L_s": 0.37
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.0,
+   "x_L": -0.036,
+   "y_L": -0.053,
+   "vel_L_s": 0.42
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.04,
+   "x_L": -0.041,
+   "y_L": -0.069,
+   "vel_L_s": 0.38
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.08,
+   "x_L": -0.043,
+   "y_L": -0.081,
+   "vel_L_s": 0.47
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.12,
+   "x_L": -0.047,
+   "y_L": -0.096,
+   "vel_L_s": 0.65
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.16,
+   "x_L": -0.073,
+   "y_L": -0.118,
+   "vel_L_s": 0.58
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.2,
+   "x_L": -0.111,
+   "y_L": -0.146,
+   "vel_L_s": 0.37
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.24,
+   "x_L": -0.114,
+   "y_L": -0.14,
+   "vel_L_s": 0.57
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.28,
+   "x_L": -0.057,
+   "y_L": -0.154,
+   "vel_L_s": 0.8
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.32,
+   "x_L": -0.006,
+   "y_L": -0.178,
+   "vel_L_s": 0.89
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.36,
+   "x_L": 0.008,
+   "y_L": -0.195,
+   "vel_L_s": 0.79
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.4,
+   "x_L": 0.004,
+   "y_L": -0.218,
+   "vel_L_s": 0.77
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.44,
+   "x_L": -0.009,
+   "y_L": -0.271,
+   "vel_L_s": 0.8
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.48,
+   "x_L": -0.02,
+   "y_L": -0.301,
+   "vel_L_s": 0.65
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.52,
+   "x_L": -0.032,
+   "y_L": -0.318,
+   "vel_L_s": 0.33
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.56,
+   "x_L": -0.022,
+   "y_L": -0.318,
+   "vel_L_s": 0.18
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.6,
+   "x_L": -0.018,
+   "y_L": -0.323,
+   "vel_L_s": 0.11
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.64,
+   "x_L": -0.017,
+   "y_L": -0.33,
+   "vel_L_s": 0.17
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.68,
+   "x_L": -0.023,
+   "y_L": -0.334,
+   "vel_L_s": 0.29
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.72,
+   "x_L": -0.035,
+   "y_L": -0.342,
+   "vel_L_s": 0.44
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.76,
+   "x_L": -0.05,
+   "y_L": -0.357,
+   "vel_L_s": 0.66
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.8,
+   "x_L": -0.071,
+   "y_L": -0.375,
+   "vel_L_s": 0.66
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.84,
+   "x_L": -0.101,
+   "y_L": -0.405,
+   "vel_L_s": 0.71
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.88,
+   "x_L": -0.114,
+   "y_L": -0.412,
+   "vel_L_s": 0.81
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.92,
+   "x_L": -0.127,
+   "y_L": -0.439,
+   "vel_L_s": 0.93
+  },
+  {
+   "trecho": "lado3",
+   "t": 144.96,
+   "x_L": -0.152,
+   "y_L": -0.475,
+   "vel_L_s": 1.11
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.0,
+   "x_L": -0.181,
+   "y_L": -0.532,
+   "vel_L_s": 1.33
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.04,
+   "x_L": -0.197,
+   "y_L": -0.569,
+   "vel_L_s": 1.42
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.08,
+   "x_L": -0.222,
+   "y_L": -0.63,
+   "vel_L_s": 1.41
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.12,
+   "x_L": -0.25,
+   "y_L": -0.681,
+   "vel_L_s": 1.66
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.16,
+   "x_L": -0.251,
+   "y_L": -0.745,
+   "vel_L_s": 1.77
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.2,
+   "x_L": -0.27,
+   "y_L": -0.825,
+   "vel_L_s": 1.8
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.24,
+   "x_L": -0.299,
+   "y_L": -0.902,
+   "vel_L_s": 1.6
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.28,
+   "x_L": -0.319,
+   "y_L": -0.961,
+   "vel_L_s": 1.36
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.32,
+   "x_L": -0.321,
+   "y_L": -0.992,
+   "vel_L_s": 1.05
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.36,
+   "x_L": -0.333,
+   "y_L": -1.033,
+   "vel_L_s": 0.83
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.4,
+   "x_L": -0.345,
+   "y_L": -1.064,
+   "vel_L_s": 0.79
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.44,
+   "x_L": -0.358,
+   "y_L": -1.088,
+   "vel_L_s": 0.59
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.48,
+   "x_L": -0.367,
+   "y_L": -1.109,
+   "vel_L_s": 0.43
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.52,
+   "x_L": -0.366,
+   "y_L": -1.122,
+   "vel_L_s": 0.44
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.56,
+   "x_L": -0.371,
+   "y_L": -1.127,
+   "vel_L_s": 0.49
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.6,
+   "x_L": -0.39,
+   "y_L": -1.151,
+   "vel_L_s": 0.53
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.64,
+   "x_L": -0.407,
+   "y_L": -1.177,
+   "vel_L_s": 0.59
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.68,
+   "x_L": -0.414,
+   "y_L": -1.192,
+   "vel_L_s": 0.54
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.72,
+   "x_L": -0.419,
+   "y_L": -1.209,
+   "vel_L_s": 0.36
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.76,
+   "x_L": -0.43,
+   "y_L": -1.227,
+   "vel_L_s": 0.24
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.8,
+   "x_L": -0.428,
+   "y_L": -1.231,
+   "vel_L_s": 0.17
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.84,
+   "x_L": -0.425,
+   "y_L": -1.229,
+   "vel_L_s": 0.07
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.88,
+   "x_L": -0.424,
+   "y_L": -1.236,
+   "vel_L_s": 0.06
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.92,
+   "x_L": -0.43,
+   "y_L": -1.239,
+   "vel_L_s": 0.09
+  },
+  {
+   "trecho": "lado3",
+   "t": 145.96,
+   "x_L": -0.43,
+   "y_L": -1.241,
+   "vel_L_s": 0.09
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.0,
+   "x_L": -0.431,
+   "y_L": -1.242,
+   "vel_L_s": 0.1
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.04,
+   "x_L": -0.43,
+   "y_L": -1.249,
+   "vel_L_s": 0.13
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.08,
+   "x_L": -0.427,
+   "y_L": -1.255,
+   "vel_L_s": 0.15
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.12,
+   "x_L": -0.428,
+   "y_L": -1.261,
+   "vel_L_s": 0.12
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.16,
+   "x_L": -0.426,
+   "y_L": -1.265,
+   "vel_L_s": 0.15
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.2,
+   "x_L": -0.426,
+   "y_L": -1.268,
+   "vel_L_s": 0.21
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.24,
+   "x_L": -0.421,
+   "y_L": -1.279,
+   "vel_L_s": 0.31
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.28,
+   "x_L": -0.416,
+   "y_L": -1.292,
+   "vel_L_s": 0.52
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.32,
+   "x_L": -0.41,
+   "y_L": -1.312,
+   "vel_L_s": 0.8
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.36,
+   "x_L": -0.402,
+   "y_L": -1.348,
+   "vel_L_s": 0.95
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.4,
+   "x_L": -0.381,
+   "y_L": -1.401,
+   "vel_L_s": 1.08
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.44,
+   "x_L": -0.362,
+   "y_L": -1.435,
+   "vel_L_s": 1.24
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.48,
+   "x_L": -0.331,
+   "y_L": -1.466,
+   "vel_L_s": 1.53
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.52,
+   "x_L": -0.295,
+   "y_L": -1.515,
+   "vel_L_s": 1.8
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.56,
+   "x_L": -0.27,
+   "y_L": -1.619,
+   "vel_L_s": 2.09
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.6,
+   "x_L": -0.236,
+   "y_L": -1.693,
+   "vel_L_s": 2.33
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.64,
+   "x_L": -0.183,
+   "y_L": -1.766,
+   "vel_L_s": 2.1
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.68,
+   "x_L": -0.124,
+   "y_L": -1.847,
+   "vel_L_s": 1.96
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.72,
+   "x_L": -0.11,
+   "y_L": -1.914,
+   "vel_L_s": 1.66
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.76,
+   "x_L": -0.108,
+   "y_L": -1.979,
+   "vel_L_s": 1.28
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.8,
+   "x_L": -0.079,
+   "y_L": -2.011,
+   "vel_L_s": 1.12
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.84,
+   "x_L": -0.031,
+   "y_L": -2.03,
+   "vel_L_s": 1.16
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.88,
+   "x_L": 0.013,
+   "y_L": -2.045,
+   "vel_L_s": 1.16
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.92,
+   "x_L": 0.042,
+   "y_L": -2.088,
+   "vel_L_s": 1.15
+  },
+  {
+   "trecho": "lado3",
+   "t": 146.96,
+   "x_L": 0.061,
+   "y_L": -2.133,
+   "vel_L_s": 1.25
   }
  ]
 }

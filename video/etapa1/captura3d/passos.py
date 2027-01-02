@@ -83,7 +83,7 @@ def trecho(nome):
             u = [g[k][0][0] for k in range(i, j) if g[k]]
             x = lugar(i, j)
             anda = max([math.dist(a, x) for a in u[3 if suspeito and i else 0:]] or [0]) if x else None
-            L = dict(trecho=nome, versao=d.get('versao'), pata=p[5:], pisa=T(i) if i else None, sai=T(j) if j < n else None, plantada_s=round((j - i) / fps, 2) if i and j < n else None,
+            L = dict(trecho=nome, versao=d.get('versao'), sentido='PARA A FRENTE, nao serve de andar lateral' if d['frente'] == 'boca' else 'de lado, %s na frente' % d['frente'], pata=p[5:], pisa=T(i) if i else None, sai=T(j) if j < n else None, plantada_s=round((j - i) / fps, 2) if i and j < n else None,
                      ponta_anda_L=None if anda is None else round(anda, 2))
             if q + 1 < len(B):
                 r = B[q + 1]
@@ -104,6 +104,9 @@ def trecho(nome):
                     alt = [h for h in alt if -.05 < h < .9]
                     if len(alt) >= 1:
                         L.update(altura_L=round(max(alt), 2), altura_pontos=len(alt))
+                L['confianca_tempo'] = 'alta' if '?' not in ar and '.' in ar and min(b[1] - b[0], r[1] - r[0]) >= 3 else 'media' if ar.count('?') <= 2 and '.' in ar else 'baixa'
+                if suspeito and L['confianca_tempo'] == 'alta':
+                    L['confianca_tempo'] = 'media'
                 beira = (ar[:1] == '?') + (ar[-1:] == '?')
                 curto = min(b[1] - b[0], r[1] - r[0]) < 4
                 f = 'alta' if not beira and ar.count('?') == 0 and not curto else 'media' if ar.count('?') <= 2 and ar.count('.') >= 1 else 'baixa'
@@ -140,7 +143,7 @@ if __name__ == '__main__':
         CAM['lado3']['esc'] = round(414 * larg('lado3') / larg('lado1'))
         print('lado3: casco com %.0f pontos na imagem, lado1 com %.0f' % (larg('lado3'), larg('lado1')))
     T = [l for x in TR for l in trecho(x)]
-    K = ['trecho', 'versao', 'pata', 'pisa', 'sai', 'plantada_s', 'pisa_depois', 'voo_s', 'voo_duvida_s', 'passo_L', 'passo_min', 'passo_max', 'passo_x', 'passo_y', 'altura_L', 'altura_pontos', 'ponta_anda_L', 'confianca']
+    K = ['trecho', 'versao', 'sentido', 'pata', 'pisa', 'sai', 'plantada_s', 'pisa_depois', 'voo_s', 'voo_duvida_s', 'passo_L', 'passo_min', 'passo_max', 'passo_x', 'passo_y', 'altura_L', 'altura_pontos', 'ponta_anda_L', 'confianca', 'confianca_tempo']
     with open(f'{AQUI}/passos.csv', 'w', newline='') as a:
         w = csv.DictWriter(a, K)
         w.writeheader()
