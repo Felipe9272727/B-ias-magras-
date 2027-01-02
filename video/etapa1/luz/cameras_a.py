@@ -1,8 +1,8 @@
 # cameras_a.py: luz e câmeras da Cena A (20 s). Metros, segundos, graus. Serve para qualquer quadros por segundo.
 # Palco: buraco na origem; o bicho entra pela direita (+X) e anda para -X numa linha 6 a 8 cm ATRÁS do buraco, de frente para a câmera (-Y).
 # Assim as pinças trabalham na frente do rosto, como nas metas, e não de lado.
-# Lentes que existem, em sensor Super 35 (24,89 mm): 15 mm macro (P1), 24 mm (P2, P4), 35 mm macro (P3) e 60 mm macro (R).
-# Direção de cada plano (azimute de onde a câmera olha; 270 = de frente): P1 270, P2 240, P3 305 e mais alta, P4 262 e baixa. Todo corte muda 30 graus ou mais, ou muda muito de tamanho.
+# Lentes que existem, em sensor Super 35 (24,89 mm): 15 mm macro (P1), 24 mm (P2), 35 mm macro (P3, P4) e 60 mm macro (R).
+# Direção de cada plano (azimute de onde a câmera olha; 270 = de frente): P1 270, P2 240, P3 305 e mais alta, P4 262 a 31 graus. Todo corte muda 30 graus ou mais, ou muda muito de tamanho.
 # Depois de mexer aqui: python3 rascunho.py ... confere em segundos, sem Blender, se olhos, trouxa e pinças ficam dentro do quadro.
 import json, math, os
 
@@ -48,9 +48,9 @@ def camera(nome, t, corpo):
     if nome == 'P3':                                                    # mais alta e na diagonal, do lado da pinça que trabalha: dois olhos e o buraco inteiro
         k = _vai(t, *_plano('P3')); f = (.0076, .009, .0272); pos = _mistura((.1452, -.1876, .1772), (.1385, -.1780, .1699), k)
         return dict(pos=pos, alvo=f, mm=35, foco=(.003, .006, .006), abertura=16)
-    if nome == 'P4':                                                    # baixa, quase de frente: olhos em cima, o monte de onde a areia sai à esquerda, a pinça e a cova; quase parada
-        k = _vai(t, *_plano('P4')); pos = _mistura((-.0320, -.1800, .0805), (-.0303, -.1715, .0777), k)
-        return dict(pos=pos, alvo=(-.0046, .0156, .0200), mm=24, foco=(-.005, .015, .008), abertura=11)
+    if nome == 'P4':                                                    # quase de frente, a 31 graus: a beira da frente da cova não tapa a trouxa; olhos em cima, o monte de onde a areia sai à esquerda; quase parada
+        k = _vai(t, *_plano('P4')); pos = _mistura((-.0418, -.2570, .1842), (-.0404, -.2470, .1782), k)
+        return dict(pos=pos, alvo=(-.0039, .0120, .0210), mm=35, foco=(-.003, .012, .003), abertura=16)
     if nome == 'R':                                                     # rosto no maior close (meta A3): prova de pele e de rosto
         x, y, z = corpo(t); pos = (x, y - .030 - .172, z + .012)
         return dict(pos=pos, alvo=(x, y - .030, z + .004), mm=60, foco=(x + .021, y - .030, z + .01), abertura=22)

@@ -1,11 +1,11 @@
 # cena_a.py: a Cena A montada com as peças de verdade dos outros blocos (versões travadas em blocos.txt; quem busca é o traz.sh).
 # O que um bloco ainda não publicou entra com peça provisória e aviso no registro. Opções (op):
-#   corpo=cinza | nenhum (praia sem bicho) | <arquivo ou insumo .blend do bloco CORPO>    alivia=1 | 0 (junta os grãos parados: mesma imagem, menos tempo)    concha=.5 (tamanho da concha clara)    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=1 | 0
+#   corpo=cinza | nenhum (praia sem bicho) | <arquivo ou insumo .blend do bloco CORPO>    alivia=1 | 0 (junta os grãos parados: mesma imagem, menos tempo)    concha=.5 (tamanho da concha clara)    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=praia (a costa de verdade, do bloco PRAIA) | 1 (provisório) | 0
 #   detalhe=P1:aberta,P2:media,...   quanto detalhe de areia cada plano pede ao bloco CHÃO (aberta, media, macro)
 import glob, json, os, sys, time
 import bpy
 import numpy as np
-AQUI = os.path.dirname(os.path.abspath(__file__)); PH = os.environ.get('PH', '.'); B = f'{PH}/blocos/video/etapa1'; sys.path += [AQUI] + [f'{B}/{b}' for b in ('chao', 'andar', 'corpo')]
+AQUI = os.path.dirname(os.path.abspath(__file__)); PH = os.environ.get('PH', '.'); B = f'{PH}/blocos/video/etapa1'; sys.path += [AQUI] + [f'{B}/{b}' for b in ('chao', 'andar', 'corpo', 'praia')]
 import cena_prova
 TEM = {}; DETALHE = dict(P1='aberta', P2='media', P3='media', P4='media', R='macro', D1='media', D2='aberta'); FIM = 20.       # depois do fim da cena a areia fica como acabou
 
@@ -37,13 +37,27 @@ def monta(cena, op):
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
         except Exception as e: print('AVISO trouxa do bloco CHÃO falhou, vai a provisória:', repr(e)[:200], flush=True); cena_prova.faz_boneco(['provisao'])
-    fundo = op.get('fundo', '1') == '1'
+    fundo = op.get('fundo', 'praia'); TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
     if fundo: cena_prova.longe_e_mar(anel=True)
     return dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
 
 
+def monta_praia(cena, op):
+    """a costa do bloco PRAIA com a origem no nosso buraco. As ondas são as mesmas da demo (a força de cada uma é contada com a origem na água) e seguem até o fim do plano vazio"""
+    import costa as C, onda, roteiro as R
+    R.ONDAS = tuple(w for w in R.ONDAS if w[0] < 24) + ((24.7, .12, 19), (30.9, .24, 20)); C.usa('agua'); ondas = R.ondas(); C.usa('toca'); onda.usa(ondas); import praia
+    return praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+
+
+def relevo_da_costa(x, y):
+    """quanto somar na areia do CHÃO longe do buraco"""
+    if TEM.get('praia'): import costa as C; return C.dobra(x, y)
+    return np.zeros(np.shape(x))
+
+
 def dobra():
     """a areia do bloco CHÃO é plana até 60 m: daqui em diante (mais de 1,2 m do buraco) ela desce para o mar e encontra a praia de longe"""
+    if TEM.get('praia'): me = bpy.data.objects['chao'].data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); c[:, 2] += relevo_da_costa(c[:, 0].astype(float), c[:, 1].astype(float)); me.vertices.foreach_set('co', c.ravel()); me.update(); return
     if not bpy.data.objects.get('praia_longe'): return
     me = bpy.data.objects['chao'].data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); r = np.hypot(c[:, 0], c[:, 1]); m = r > 1.2; c[m, 2] += cena_prova.longe(c[m, 0].astype(float), c[m, 1].astype(float)); me.vertices.foreach_set('co', c.ravel()); me.update()
 
@@ -55,12 +69,16 @@ def plano(cena, nome, quadros, percurso):
     for o in TEM['novos']:
         if o.name in bpy.data.objects: bpy.data.objects.remove(o)
     for c in [c for c in bpy.data.collections if c.users == 0 or c.name.startswith(('graos', 'pedrinhas', 'torroes'))]: [bpy.data.objects.remove(o) for o in list(c.objects)]; bpy.data.collections.remove(c)
-    bpy.ops.outliner.orphans_purge(do_recursive=True); antes = set(bpy.data.objects); t = min(quadros[0] / cena.render.fps, FIM)
+    if TEM.get('praia'): [bpy.data.meshes.remove(m) for m in list(bpy.data.meshes) if m.users == 0 and m.name.startswith(('chao', 'grao'))]                # a praia guarda peças soltas: a faxina geral as levaria
+    else: bpy.ops.outliner.orphans_purge(do_recursive=True)
+    antes = set(bpy.data.objects); t = min(quadros[0] / cena.render.fps, FIM)
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); dobra(); c = bpy.data.objects.get('concha_quebrada')
     if c: c.scale = [v * float(op.get('concha', .5)) for v in c.scale]
-    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso)
-    TEM['novos'] = [o for o in bpy.data.objects if o not in antes]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
+    if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, relevo_da_costa)
+    if TEM.get('praia'): TEM['praia'].foca(quadros, s=9.5, l=6.5, fino=.008, cresce=.011, com_graos=None)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
+    TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
 
 
 def atualiza(cena, t):
+    if TEM.get('praia') and TEM['praia'].me_lam: TEM['praia'].atualiza(t)
     if TEM.get('chao'): TEM['chao'].atualiza(cena, min(t, FIM))
