@@ -102,7 +102,7 @@ for p in L['planos']:
     f = p['fonte']
     if f['tipo'] != 'video' or f['arq'] in semv or f['arq'] in feitos: continue
     v = f"{S}/videos/{f['arq']}"; tem = json.loads(roda(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=color_space,color_range,nb_read_packets', '-of', 'json', v]).stdout)['streams'][0]
-    mat = 'bt709' if tem.get('color_space') == 'bt709' else 'bt601'; faixa = 'pc' if tem.get('color_range') == 'pc' else 'tv'; cor = f.get('cor'); lut = ''
+    mat = f.get('matriz') or ('bt709' if tem.get('color_space') == 'bt709' else 'bt601'); faixa = 'pc' if tem.get('color_range') == 'pc' else 'tv'; cor = f.get('cor'); lut = ''
     if cor:
         if not os.path.exists(f'{B}/{cor}'): open(f'{B}/{cor}', 'wb').write(gzip.open(f'dados/{cor}.gz').read())
         lut = f'lut3d=file={B}/{cor}:interp=tetrahedral,'

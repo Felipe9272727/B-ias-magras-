@@ -67,6 +67,7 @@ Q = [round(x['ini'] * FPS) for x in CORTES] + [round(T * FPS)]
 def cama(x): c = x['chave']; return ('cama_vento_01.wav', -15) if x['cap'] == '00' or c in ('x1_mundo_cima', 'm_floresta') else ('cama_mar_01.wav', -20) if c in ('o0_olho', 'm_recife') else None if c.startswith('TELA') else ('cama_mar_perto_01.wav', -15)
 toque = {'k3_pedra_larga': [('casca_bate_02.wav', .9, -5)], 'k3_pedra_costas': [(f'pata_areia_{i:02d}.wav', .2 + i * .33, -12 - i) for i in range(1, 9)], '3D_b_chao': [(f'pata_areia_{i:02d}.wav', .1 + i * .3, -10) for i in range(1, 11)], '3D_cena_A_P1': [(f'pata_areia_{i:02d}.wav', .3 + i * .35, -11) for i in range(1, 9)], '3D_cena_A_P2': [('areia_baque_02.wav', .8, -8)], '3D_cena_A_P3': [('areia_puxa_03.wav', .6, -8), ('areia_puxa_06.wav', 1.9, -9)], '3D_cena_A_P4': [(f'areia_puxa_{i:02d}.wav', -1 + i * 1.5, -9) for i in range(1, 6)]}
 caps, falta, tabela, usos = {}, [], [], {}
+MAT = json.load(open(f'{CLI}/matriz.json')) if os.path.exists(f'{CLI}/matriz.json') else {}   # cor medida contra a foto do primeiro quadro (a etiqueta do arquivo pode mentir)
 for n, x in enumerate(CORTES):
     a, b, ch = Q[n], Q[n + 1], x['chave']; usos[ch] = usos.get(ch, 0) + 1; ini, cam = 0, None; arq = ch; rec = x['g'].get('rec')
     p = {'id': f"{x['cap']}_{len(caps.get(x['cap'], [])) + 1:02d}", 'chave': ch, 'dur': (b - a) / FPS, 'estado': 'pronto', 'passagem': ENTRA.pop(ch, 'corte'), 'canto': x['canto']}
@@ -76,7 +77,7 @@ for n, x in enumerate(CORTES):
         elif usos[ch] > 1:
             if os.path.exists(f'{CLI}/{ch}_b.mp4'): arq = ch + '_b'
             else: cam = {'de': rec, 'ate': rec} if rec else None; ini = 3.5 if ch == 'k0_de_cima' else 0                                       # segunda vez: outro enquadramento (rec do roteiro), parado
-        p['fonte'] = {'tipo': 'video', 'arq': arq + '.mp4', **({'cor': 'cor_final_06.cube'} if arq.startswith(('3D_', 'k3_', 'k0_')) else {}), **({'ini': ini} if ini else {})}
+        p['fonte'] = {'tipo': 'video', 'arq': arq + '.mp4', **({'cor': 'cor_final_06.cube'} if arq.startswith(('3D_', 'k3_', 'k0_')) else {}), **({'matriz': MAT[arq + '.mp4']} if arq + '.mp4' in MAT else {}), **({'ini': ini} if ini else {})}
         if cam: p['camera'] = cam
         if not os.path.exists(f'{CLI}/{arq}.mp4') and arq not in falta: falta.append(arq)
     if cama(x): p['sons'] = [{'arq': cama(x)[0], 'vol_db': cama(x)[1]}]
