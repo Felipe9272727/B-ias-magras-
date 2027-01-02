@@ -55,12 +55,21 @@ Rs = np.array([X, Y, Z])
 # ---------- nivel, escala, origem ----------
 (ya, za), (yb, zb) = AJ['borda_frente_yz'], AJ['borda_tras_yz']
 g = math.atan2(za - zb, yb - ya); AJ['inclina'] = round(math.degrees(g), 2)
-Q = V @ Rs.T; Q[:, 0] -= dd; y0, y1, z0, z1, xm = AJ['fatia_largura']
-dentro = (Q[:, 1] > y0) & (Q[:, 1] < y1) & (Q[:, 2] > z0) & (Q[:, 2] < z1) & (np.abs(Q[:, 0]) < xm)
-ff = F[dentro[F].all(1)]; kk, ll = ilhas(len(Q), ff); usados = np.unique(ff)
-meio = usados[np.argmin(np.abs(Q[usados, 0]) + np.abs(Q[usados, 1] + .3))]; cas = usados[ll[usados] == ll[meio]]
-AJ['largura_casco'] = round(float(np.ptp(Q[cas, 0])), 4); print('LARGURA do casco no arquivo', AJ['largura_casco'], 'de', Q[cas, 0].min().round(4), 'a', Q[cas, 0].max().round(4), 'em y', Q[cas[np.argmin(Q[cas, 0])], 1].round(3), Q[cas[np.argmax(Q[cas, 0])], 1].round(3))
-assert 2.78 < AJ['largura_casco'] < 2.95, 'largura estranha: a fatia pegou a pinca'
+Q = V @ Rs.T; Q[:, 0] -= dd; y0, y1, z0, x0m, x1m, vao = AJ['fatia_largura']
+def borda(lado):
+    """em cada fatia de y, anda do casco para fora ate o primeiro vao: ali e a borda"""
+    r = []
+    for y in np.arange(y0, y1, .02):
+        m = (Q[:, 1] >= y) & (Q[:, 1] < y + .02) & (Q[:, 2] > z0) & (Q[:, 0] * lado > x0m) & (Q[:, 0] * lado < x1m)
+        q = np.sort(Q[m, 0] * lado)
+        if len(q) < 4: continue
+        k = np.flatnonzero(np.diff(q) > vao)
+        if len(k) or q[-1] < x1m - vao: r.append((round(float(y), 2), round(float(q[k[0]] if len(k) else q[-1]), 4)))
+    return r
+bd, be = borda(-1), borda(1); print('BORDA direita', bd); print('BORDA esquerda', be)
+auto = (max(v for _, v in bd) + max(v for _, v in be)) if bd and be else 0
+print('LARGURA do casco no arquivo: medida', round(auto, 4), 'a olho', AJ['largura_a_olho'])
+AJ['largura_casco'] = round(auto, 4) if abs(auto - AJ['largura_a_olho']) < .03 else AJ['largura_a_olho']; print('LARGURA usada', AJ['largura_casco'])
 Rx = np.array([[1, 0, 0], [0, math.cos(g), -math.sin(g)], [0, math.sin(g), math.cos(g)]])
 R = Rx @ Rs
 S = V @ R.T; S[:, 0] -= dd

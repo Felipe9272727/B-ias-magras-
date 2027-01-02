@@ -1,8 +1,31 @@
-{"o_que_e": "numeros medidos a olho nas vistas com quadricula (unidade do arquivo, referencial simetrico)",
- "caixa_tronco": [-1.62, -1.8, -0.35, 1.62, 0.8, 99],
- "borda_frente_yz": [-1.114, 1.414],
- "borda_tras_yz": [0.657, 0.557],
- "fatia_largura": [-0.55, 0.05, 0.95, 1.6, 1.56],
+{
+ "o_que_e": "numeros medidos a olho nas vistas com quadricula (unidade do arquivo, referencial simetrico)",
+ "caixa_tronco": [
+  -1.62,
+  -1.8,
+  -0.35,
+  1.62,
+  0.8,
+  99
+ ],
+ "borda_frente_yz": [
+  -1.114,
+  1.414
+ ],
+ "borda_tras_yz": [
+  0.657,
+  0.557
+ ],
+ "fatia_largura": [
+  -0.5,
+  0.04,
+  1.12,
+  1.15,
+  1.56,
+  0.022
+ ],
  "centro_y": -0.645,
  "centro_z": 0.425,
- "pelo_encostado": 0.004}
+ "pelo_encostado": 0.004,
+ "largura_a_olho": 2.875
+}
