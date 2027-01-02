@@ -20,7 +20,7 @@ MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
 # 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
-PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.05), dict(de=(.0980, .0240), ate=(-.0020, .0070), z=-.0030, curva=-.05, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.06)]
+PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.05), dict(de=(.0980, .0120), ate=(-.0020, .0070), z=-.0030, curva=-.04, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.06)]
 ALISA = [dict(de=(-.0380, .0180), ate=(.0080, .0100), z=-.0004, curva=.05), dict(de=(-.0360, -.0160), ate=(.0100, -.0060), z=-.0004, curva=-.05), dict(de=(.0320, .0040), ate=(-.0200, .0000), z=-.0004, curva=.05)]          # atravessam o meio: é lá que fica a crista das puxadas
 ROLA = (13., -8.)  # graus: como entra e como sai do arrasto
 GIRA_PA = 16.       # graus que a pinça vira em volta da vertical durante o arrasto

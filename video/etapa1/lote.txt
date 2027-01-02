@@ -1,7 +1,4 @@
 # nome script argumentos
-pa chao/buraco_teste.sh 17.6 .75 pa "" "pass"
-pb chao/buraco_teste.sh 17.6 .75 pb "" "puxa.SULCO=.35"
-pc chao/buraco_teste.sh 17.6 .75 pc "" "chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES)"
-pd chao/buraco_teste.sh 17.6 .75 pd "" "chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES);puxa.PUXA=[dict(p,z=-.0022) for p in puxa.PUXA]"
-pe chao/buraco_teste.sh 17.6 .75 pe "" "puxa.ROLA=(18.,-10.);puxa.GIRA_PA=24."
-pf chao/buraco_teste.sh 17.6 .75 pf "" "chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES);puxa.SULCO=.35;puxa.ALISA=[dict(p,z=-.0010) for p in puxa.ALISA]"
+qa chao/buraco_teste.sh 17.6 .75 qa "" "pass"
+qb chao/buraco_teste.sh 17.6 .75 qb "" "chao.MONTES=tuple((*m[:4],m[4]*1.12,m[5]*1.12) for m in chao.MONTES)"
+qc chao/buraco_teste.sh 17.6 .75 qc "" "puxa.SULCO=.35"
