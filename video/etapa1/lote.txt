@@ -1,2 +1,6 @@
-m andar/motor.sh 25epassa25b 6.0 6.13 6.27
-f4 andar/cena_cinza.sh 4 13 25e filme 90
+eb0 andar/ab_prova.sh k3_ensina_baixo 0 2
+eb1 andar/ab_prova.sh k3_ensina_baixo 1 2
+ec andar/ab_prova.sh k3_ensina_cima 0 2
+andam andar/ab_varios.sh k3_pedra_chegam k3_pedra_costas
+chao andar/ab_prova.sh k0_do_chao 0 1
+toca andar/ab_varios.sh k3_toca_doente k3_pedra_toca:3 k3_pedra_de_dentro

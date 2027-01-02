@@ -1303,6 +1303,8 @@ def g_susto(A, t, dur=1.0, **k):
 
 
 def g_recolhe_olho(A, t, olho='E', dur=.35, **k):
+    if 'quanto' in k:                                                        # meio caído e fica assim: o doente (0 em pé, 1 no encaixe)
+        return A.rosto.recolhe[olho].vai(t, dur, k['quanto'])
     A.rosto.recolhe[olho].vai(t, .075, 1., 'larga')
     return A.rosto.recolhe[olho].vai(t + .075 + dur, .55, 0.)
 
