@@ -1,5 +1,5 @@
 # nome script argumentos
-k1 chao/buraco_teste.sh 19.0 .75 k1 "" "puxa.PUXA[1]=dict(de=(.068,.034),ate=(.003,.0085),z=-.0030,curva=-.04,trava=(.46,.15));chao.MONTES=((-.09,.0045,-.04,.001,.0154,.0192),(0.058,0.03,0.036,0.02,0.0160,0.0179),(.059,-.0235,.047,-.0185,.0115,.0128))"
-k2 chao/buraco_teste.sh 19.0 .75 k2 "" "puxa.PUXA[1]=dict(de=(.078,.039),ate=(.003,.0085),z=-.0030,curva=-.04,trava=(.46,.15));chao.MONTES=((-.09,.0045,-.04,.001,.0154,.0192),(0.066,0.034,0.036,0.02,0.0160,0.0179),(.059,-.0235,.047,-.0185,.0115,.0128))"
-k3 chao/buraco_teste.sh 19.0 .75 k3 "" "puxa.PUXA[1]=dict(de=(.078,.039),ate=(.003,.0085),z=-.0030,curva=-.04,trava=(.46,.15));chao.MONTES=((-.09,.0045,-.04,.001,.0154,.0192),(0.066,0.034,0.036,0.02,0.0160,0.0179),(.059,-.0235,.047,-.0185,.0115,.0128));chao.MONTES=tuple((*m[:4],m[4]*0.90,m[5]*0.90) for m in chao.MONTES)"
-k4 chao/buraco_teste.sh 19.0 .75 k4 "" "puxa.PUXA[1]=dict(de=(.068,.034),ate=(.003,.0085),z=-.0030,curva=-.04,trava=(.46,.15));chao.MONTES=((-.09,.0045,-.04,.001,.0154,.0192),(0.058,0.03,0.036,0.02,0.0179,0.0200),(.059,-.0235,.047,-.0185,.0115,.0128))"
+v6k chao/buraco.sh 19.0 .75 v6k
+k_p1 chao/filme.py caso=cobre lente=P1N lado=15 expo=-.25 tempos=1.0 pincas=0 reacao=v6k espera=3300 nome=p1 res=1920x1080 amostras=24
+k_p2 chao/filme.py caso=cobre lente=P2N lado=80 expo=.4 tempos=6.6 pincas=0 reacao=v6k espera=3300 nome=p2 res=1920x1080 amostras=24
+k_p4 chao/filme.py caso=cobre lente=P4N lado=73 expo=.25 tempos=10.8,13.9,16.8,19.0 pincas=0 reacao=v6k espera=3300 nome=p4 res=1920x1080 amostras=24

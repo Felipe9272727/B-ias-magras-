@@ -15,11 +15,13 @@ LENTES = {      # alvo, distância, lado e altura da câmera em graus, milímetr
     'pisa': ((.071, .027, .003), .10, 10, 20, 60, 13),         # de perto, onde a pata do filme de prova pousa
     'cobre': ((-.016, .000, .000), .175, 10, 31, 50, 13),      # perto e de cima: a areia descendo sobre a trouxa
 }
-DETALHE = {'P4L': 'media', 'P4N': 'media', 'P3L': 'media', 'cena': 'aberta', 'P1': 'aberta', 'P3': 'media', 'P4': 'media', 'puxa': 'media', 'faixa': 'aberta', 'cima': 'aberta', 'rente': 'aberta', 'sobe': 'aberta', 'trouxa': 'media', 'cobre': 'media', 'pisa': 'macro', 'cor': 'media'}          # quanto detalhe de areia cada lente pede
+DETALHE = {'P1N': 'aberta', 'P2N': 'media', 'P4L': 'media', 'P4N': 'media', 'P3L': 'media', 'cena': 'aberta', 'P1': 'aberta', 'P3': 'media', 'P4': 'media', 'puxa': 'media', 'faixa': 'aberta', 'cima': 'aberta', 'rente': 'aberta', 'sobe': 'aberta', 'trouxa': 'media', 'cobre': 'media', 'pisa': 'macro', 'cor': 'media'}          # quanto detalhe de areia cada lente pede
 PLANOS = {      # as câmeras da cena A do bloco LUZ (cameras_a.py): lugar, graus para baixo, graus para a esquerda, milímetros (Super 35), ponto nítido, abertura
     'P1': ((.082, -.160, .090), 15, 0, 15, (.10, .050, .035), 16),
     'P3': ((.004, -.257, .1265), 20, 0, 35, (.0, .012, .005), 16),
     'P4L': ((-.0404, -.2470, .1782), 31.0, -8.0, 35, (-.003, .012, .003), 16),      # fim do P4 no ramo da LUZ (7cd9556); usar lado=37, o sol a 225 graus
+    'P1N': ((-.045, -.290, .130), 11., -30.3, 18, (.20, .02, .02), 16),      # começo do P1 da LUZ (4b5fc56); usar lado=15 expo=-.25
+    'P2N': ((.170, -.227, .213), 31., 35., 28, (.025, .015, .022), 16),      # fim do P2 da LUZ (4b5fc56), com o bicho parado; usar lado=80 expo=.4
     'P4N': ((.2230, -.3682, .2315), 25., 28., 50, (-.003, .012, .006), 16),      # P4 da LUZ (4b5fc56), a 298 graus, no fim do avanço; usar lado=73 expo=.25
     'P3L': ((-.2478, -.1162, .2453), 40.0, -60.0, 35, (.003, .006, .006), 16),      # fim do P3 da LUZ; lado=-15
     'cima': ((.0, -.35, .55), 58, 0, 28, (.0, .0, .0), 11),      # de cima: a beira da caixa simulada não pode aparecer

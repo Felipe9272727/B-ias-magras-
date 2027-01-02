@@ -107,7 +107,8 @@ ATRAS = .006                            # a parede de trás (+Y, para o lado do 
 FUNDO, BOCA = .0162, .027                # o buraco raso: 1,6 cm de fundo, uns 5,4 cm de boca; três puxadas e três alisadas o enchem
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MONTES = ((-0.09, 0.0045, -0.04, 0.001, 0.0154, 0.0192), (0.082, 0.014, 0.04, 0.0125, 0.016, 0.0179), (0.059, -0.0235, 0.047, -0.0185, 0.0115, 0.0128))     # areia cavada, em cordões na direção de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta. Têm a largura da pinça: ela leva quase tudo e não sobra crista dos lados
+MONTES = ((-.090, .0045, -.040, .0010, .0139, .0173), (.066, .034, .036, .020, .0144, .0161), (.059, -.0235, .047, -.0185, .0104, .0115))     # areia cavada, em cordões na direção de cada puxada: ponta de fora (x, y), ponta de dentro (x, y), altura em cada ponta. Têm a largura da pinça: ela leva quase tudo e não sobra crista dos lados
+LEQUE = (.0042, .030)                   # o que ele jogou para fora ao cavar e não virou monte: camada rala e falhada que liga os montes à boca da cova. Altura média e até onde passa da boca, em metros; altura 0 desliga
 CONCHA = (-.170, -.130)                 # a concha quebrada, 3 cm: marca o lugar na subida do fim e fica fora de P1 a P4 (região conferida pelo bloco LUZ, 4b5fc56)
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -335,7 +336,17 @@ def monte(x, y):
     for k in range(len(MONTES)):
         d, alto = _cordao(X, Y, k); d = d * (1 + .16 * ruido(X, Y, .024, 23 + 30 * k) + .06 * ruido(X, Y, .010, 26 + 30 * k)); alto = alto * (1 + .22 * ruido(X, Y, .020, 24 + 30 * k) + .10 * ruido(X, Y, .009, 27 + 30 * k)) + .0008 * ruido(X, Y, .0065, 25 + 30 * k)
         h = np.maximum(h, np.maximum(_rampa(alto - np.tan(REPOUSO) * _rampa(d - .0015, .0025), .0010) - .0005, 0))
-    z[perto] = h; return z
+    z[perto] = np.maximum(h, _leque(X, Y)); return z
+
+
+def _leque(x, y):
+    """areia jogada em punhados em volta da boca: mais grossa do lado dos montes, rala e falhada entre eles, e nada do lado do bicho, onde ele pisa"""
+    alto, vai = LEQUE
+    if not alto: return np.zeros_like(x)
+    r = np.hypot(x, y); lado = np.zeros_like(x)
+    for k in range(len(MONTES)): m = (np.array(MONTES[k][:2]) + 2 * np.array(MONTES[k][2:4])) / 3; lado = np.maximum(lado, np.exp(-(np.arccos(np.clip((x * m[0] + y * m[1]) / (r * np.hypot(*m) + 1e-9), -1, 1)) / .62) ** 2))
+    fim = BOCA + vai * (.45 + .55 * lado) * (1 + .55 * ruido(x, y, .021, 121)); punhado = .62 + .75 * ruido(x, y, .013, 122) + .35 * ruido(x, y, .0055, 123)
+    return alto * np.maximum(punhado, 0) * (.25 + .95 * lado) * suave(r, BOCA * .80, BOCA * 1.12) * (1 - suave(r, fim - .012, fim)) * (1 - suave(y, .022, .040))
 
 
 def _raio_da_cova(x, y):

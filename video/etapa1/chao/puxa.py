@@ -21,7 +21,7 @@ MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
 # 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
-PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.05), dict(de=(.0980, .0120), ate=(-.0020, .0070), z=-.0030, curva=-.04, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.06)]
+PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.05), dict(de=(.0780, .0390), ate=(.0030, .0085), z=-.0030, curva=-.04, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.06)]
 ALISA = [dict(de=(-.0380, .0180), ate=(.0080, .0100), z=-.0004, curva=.05), dict(de=(-.0360, -.0160), ate=(.0100, -.0060), z=-.0004, curva=-.05), dict(de=(.0320, .0040), ate=(-.0200, .0000), z=-.0004, curva=.05)]          # atravessam o meio: é lá que fica a crista das puxadas
 ROLA = (8., -5.)  # graus: como entra e como sai do arrasto
 GIRA_PA = 16.       # graus que a pinça vira em volta da vertical durante o arrasto
@@ -112,7 +112,8 @@ MAO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'm
 def usa_andar(npz, maos=False):
     """as oito patas saem do arquivo do andar (`ponta`, `qps`, `mundo`, `pecas`); com `maos`, as duas pinças também, com a forma de verdade"""
     global _andar
-    nomes = [str(p) for p in npz['pecas']]; W = npz['mundo']; _andar = dict(qps=float(npz['qps']), ponta=np.asarray(npz['ponta'], float), junta=np.stack([np.asarray(W[:, nomes.index(f'pata_{p}_dactilo'), :3, 3], float) for p in PATAS], 1))
+    nomes = [str(p) for p in npz['pecas']]; W = npz['mundo']; _andar = dict(qps=float(npz['qps']), t0=float(npz['t0']) if 't0' in npz else 0.)
+    if f'pata_{PATAS[0]}_dactilo' in nomes and 'ponta' in npz: _andar.update(ponta=np.asarray(npz['ponta'], float), junta=np.stack([np.asarray(W[:, nomes.index(f'pata_{p}_dactilo'), :3, 3], float) for p in PATAS], 1))          # arquivo só com as pinças também serve
     if maos: _andar['mao'] = {l: [(np.array(MAO[f'pinca_{l}_{p}']) / 1000, np.asarray(W[:, nomes.index(f'pinca_{l}_{p}')], float)) for p in ('palma', 'dedo')] for l in 'DE'}
 
 
@@ -123,7 +124,7 @@ def mao(l, t):
     return np.concatenate(K)
 
 
-def _quadro(M, t): f = np.clip(t * _andar['qps'], 0, len(M) - 1.001); i = int(f); return M[i] + (M[i + 1] - M[i]) * (f - i)
+def _quadro(M, t): f = np.clip((t - _andar['t0']) * _andar['qps'], 0, len(M) - 1.001); i = int(f); return M[i] + (M[i + 1] - M[i]) * (f - i)
 
 
 def eixos(g):
@@ -151,7 +152,7 @@ def capsulas(t):
     for i, pata in enumerate(PATAS):
         k = 2 * N_PA + i; r = ponta(pata, t) if pata == APERTO['quem'] else None
         if r is not None: p = r[0]; K[k] = [p[0], p[1], p[2] + .0011, p[0] - .006, p[1] + .004, p[2] + .030, .0011, .0026]
-        elif _andar: p, j = _quadro(_andar['ponta'][:, i], t), _quadro(_andar['junta'][:, i], t); e = (j - p) / np.linalg.norm(j - p); K[k] = [*(p + e * .0010), *j, .0010, .0024]
+        elif _andar and 'ponta' in _andar: p, j = _quadro(_andar['ponta'][:, i], t), _quadro(_andar['junta'][:, i], t); e = (j - p) / np.linalg.norm(j - p); K[k] = [*(p + e * .0010), *j, .0010, .0024]
     if t >= MARCOS['trouxa_encosta'] - .5: C, raio = trouxa.bolas(); M = provisao(t); w = C @ M[:3, :3].T + M[:3, 3]; K[N:N + BOLAS] = np.concatenate([w, w, raio[:, None], raio[:, None]], 1)
     for k, (n, atraso, lado, entra, dura) in enumerate(CEDE):        # encosta por trás da crista, empurra de leve para o buraco e some
         _, _, t1, c, _ = puxadas()[n]; h = t1 + atraso
