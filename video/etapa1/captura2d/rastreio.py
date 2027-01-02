@@ -186,7 +186,8 @@ def um(trecho, MOD):
     n, H, W = len(X), *X.shape[1:3]
     idx = lambda t: int(round((t - T[0]) * fps))
     fe, fd = MK['casco_fe'], MK['casco_fd']
-    L = float(np.median([np.hypot(fe[t][0] - fd[t][0], fe[t][1] - fd[t][1]) for t in fe if fe[t] and fd.get(t)]))
+    par = [t for t in fe if fe[t] and fd.get(t)]
+    L = float(cab['escala']) if not par else float(np.median([np.hypot(fe[t][0] - fd[t][0], fe[t][1] - fd[t][1]) for t in par]))
     print(f'{trecho}: {n} quadros {W}x{H} a {fps:.2f}, casco com {L:.0f} pixels de largura na imagem', flush=True)
     pontos, bruto, erros = {}, {}, []
     grupos = {'cabeca': K.PARTES['casco'] + K.PARTES['olho_E'] + K.PARTES['olho_D'], **{p: v for p, v in K.PARTES.items() if p[:5] in ('pata_', 'pinca')}}

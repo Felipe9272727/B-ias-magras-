@@ -2,10 +2,11 @@ video bodufinolhu
 t0 137.92
 t1 139.92
 frente D
-nota andar com a DIREITA dele na frente (esquerda da imagem) e um pouco para o fundo, visto de frente e do lado esquerdo; freia e fica parado de 139.3 em diante, e ainda ajeita a pata_E1 (139.1) e a pata_E2 (139.3 a 139.6). casco_te = canto de tras, junto da pata_E4. casco_fd quase todo escondido pelo olho (erro maior); casco_td nao aparece. Patas da direita, so o que a imagem mostra
+escala 330
+nota andar com a DIREITA dele na frente (esquerda da imagem) e um pouco para o fundo, visto de frente e do lado esquerdo; freia e fica parado de 139.3 em diante, e ainda ajeita a pata_E1 (139.1) e a pata_E2 (139.3 a 139.6). casco_te = canto de tras, junto da pata_E4. casco_fd fica atras do olho e casco_td atras do dorso: sem ponto. largura_casco_px aqui e so uma escala estimada. Patas da direita, so o que a imagem mostra
 # ordem: casco fe fd te td meio_frente | olho base ponta | pata anca joelho tornozelo garra ponta | pinca cotovelo punho base_dedo ponta_fixa ponta_movel
 @ 138.48
-casco 1054,343 749,200? 1159,407 - .
+casco 1054,343 - 1159,407 - .
 olho_E 882,311 891,109
 olho_D 775,200 766,11
 pata_E1 1006,542 1007,629 982,764 914,946 864,1004
@@ -17,7 +18,7 @@ pata_D2 - 500,157 . 332,371 366,530
 pata_D3 - 575,132 - - -
 pata_D4 - - - - -
 @ 138.64
-casco 955,314 658,196? 1065,401 - .
+casco 955,314 - 1065,401 - .
 olho_E 794,275 802,83
 olho_D 676,189 686,16
 pata_E1 920,542 994,597 986,746 963,927 927,1014
@@ -29,7 +30,7 @@ pata_D2 - 417,141 - - -
 pata_D3 - 468,110? - - -
 pata_D4 - - - - -
 @ 138.80
-casco 943,303 634,185? 1048,373 - .
+casco 943,303 - 1048,373 - .
 olho_E 776,271 784,72
 olho_D 655,169 .
 pata_E1 920,523 998,585 1008,715 1010,927 989,1021
@@ -41,7 +42,7 @@ pata_D2 - 409,98 338,114? 220,236 -
 pata_D3 - - - - -
 pata_D4 - - - - -
 @ 138.96
-casco 943,297 633,177? 1040,361 - .
+casco 943,297 - 1040,361 - .
 olho_E 768,263 778,67
 olho_D 649,161 .
 pata_E1 912,503 1006,550 1026,684 1053,880 1045,994
@@ -53,7 +54,7 @@ pata_D2 - 414,72 295,86? 209,193 201,283?
 pata_D3 - - - - -
 pata_D4 - - - - -
 @ 139.12
-casco 888,292 586,173? 990,346 - .
+casco 888,292 - 990,346 - .
 olho_E 718,251 725,51
 olho_D 604,141 .
 pata_E1 841,479 892,420 857,621? 814,794 770,888
@@ -65,7 +66,7 @@ pata_D2 - 367,64 - - -
 pata_D3 - 448,31 - - -
 pata_D4 - - - - -
 @ 139.28
-casco 876,299 594,153? 998,354 - .
+casco 876,299 - 998,354 - .
 olho_E 719,263 725,63
 olho_D 605,153 .
 pata_E1 861,511? 894,523 880,676 865,872 845,951
@@ -77,7 +78,7 @@ pata_D2 - 366,79 - - -
 pata_D3 - 433,47 - - -
 pata_D4 - - - - -
 @ 139.60
-casco 908,310 635,185? 1045,369 - .
+casco 908,310 - 1045,369 - .
 olho_E 759,271 766,63
 olho_D 650,169 .
 pata_E1 888,519 931,550 928,695 920,900 904,974
@@ -89,7 +90,7 @@ pata_D2 - 413,86 - - -
 pata_D3 - 480,51 - - -
 pata_D4 - - - - -
 @ 138.24
-casco 1002,326 708,185? 1124,389 - .
+casco 1002,326 - 1124,389 - .
 olho_E 841,303 847,102
 olho_D 731,185 731,16
 pata_E1 963,534 930,617 904,731 798,919 747,990
@@ -101,7 +102,7 @@ pata_D2 - 444,177 338,216 232,358 248,515
 pata_D3 - 570,86 - - -
 pata_D4 - - - - -
 @ 138.56
-casco 1014,330 715,204? 1124,409 - .
+casco 1014,330 - 1124,409 - .
 olho_E 845,303 861,102
 olho_D 735,204 747,39?
 pata_E1 963,550 1010,621 998,762 939,943 896,1010
@@ -113,7 +114,7 @@ pata_D2 - 476,161 - 326,373 366,487?
 pata_D3 - - - - -
 pata_D4 - - - - -
 @ 139.44
-casco 896,299 617,177? 1030,358 - .
+casco 896,299 - 1030,358 - .
 olho_E 743,267 751,63
 olho_D 633,157 .
 pata_E1 876,511 916,542 912,684 896,888 876,963
@@ -125,7 +126,7 @@ pata_D2 - 401,71 - - -
 pata_D3 - 480,35 - - -
 pata_D4 - - - - -
 @ 139.84
-casco 924,318 649,189? 1057,377 - .
+casco 924,318 - 1057,377 - .
 olho_E 770,287 778,85
 olho_D 664,181 .
 pata_E1 916,534 947,577 947,703 935,907 916,986
