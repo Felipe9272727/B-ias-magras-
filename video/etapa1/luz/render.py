@@ -8,6 +8,7 @@
 #   quadros    319 | 1-600 | 1-600:10 | P3 | P3:15 | s2-4 (segundos) | misture com vírgula.   Contagem do contrato: quadro = 1 + tempo x qps
 #   plano      força uma câmera (ex.: R) em todos os quadros
 #   qps=30 res=1920x1080 amostras=64 desfoque=180 (graus do obturador; 0 desliga) gpu=auto|1|0 limpeza=auto|cpu persistente=1
+#   janela=x0,y0,x1,y1   só este pedaço do quadro, em pontos do quadro inteiro contados do alto à esquerda (prova em movimento a 1:1 sem render inteiro)
 #   passo=2/3        este processo faz um quadro em cada três, a partir do segundo (vários processos na mesma placa)
 #   pedaco=3/10      esta máquina faz a 3ª de 10 partes   passes=profundidade,vetor   formato=png|jpg|exr   conferir=1 (ficha inteira por quadro, para comparar duas máquinas) | leve (só câmera e pontas das patas)   vista=1 (céu aberto? câmera tapada?)
 #   variacoes=desfoque:0,parados:0    depois do pedido, refaz os 2 últimos quadros mudando uma coisa por vez (desfoque, persistente, amostras, limpeza, parados, vivos) e mede o tempo: diz o que pesa
@@ -153,7 +154,9 @@ def liga_placa(c):
 
 
 def ajusta(cena):
-    r, c = cena.render, cena.cycles; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = (int(v) for v in op['res'].split('x')); r.resolution_percentage = 100; r.fps = int(round(float(op['qps']))); placa = liga_placa(c)
+    r, c = cena.render, cena.cycles; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = (int(v) for v in op['res'].split('x')); r.resolution_percentage = 100; r.fps = int(round(float(op['qps']))); J = [int(v) for v in op.get('janela', '').split(',') if v]
+    if J: r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = J[0] / r.resolution_x, J[2] / r.resolution_x, 1 - J[3] / r.resolution_y, 1 - J[1] / r.resolution_y
+    placa = liga_placa(c)
     c.samples = int(op['amostras']); c.use_adaptive_sampling = True; c.adaptive_threshold = float(op['limiar']); c.adaptive_min_samples = min(16, c.samples); c.seed = int(op.get('semente', 0)); c.use_animated_seed = True                       # ruído novo a cada quadro, igual em toda máquina
     c.use_denoising = op['limpeza'] != 'nao'; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH'; c.denoising_use_gpu = bool(placa) and op['limpeza'] != 'cpu'
     c.sample_clamp_indirect = 3; c.max_bounces = 8; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.use_auto_tile = False
