@@ -1,5 +1,6 @@
 # nome script argumentos
-o2 luz/roda.sh o2 1 cena=luz/cena_a.py mov=cenaA.npz res=1920x1080 amostras=48 guarda=1 corpo=taru_pronto_v1.blend quadros=190,222
-u4 luz/ensaio.sh u4 JUNTOS=1 GUARDA_PNG=1 CORPO=taru_pronto_v1.blend TAMANHO="res=640x360 amostras=8" SO="P1:60-63 D2:850-853 a:88-89" -- demo
-u5 luz/ensaio.sh u5 JUNTOS=2 GUARDA_PNG=1 CORPO=taru_pronto_v1.blend TAMANHO="res=640x360 amostras=8" SO="P1:60-63 D2:850-853 a:88-89" -- demo
-em luz/ensaio.sh em TETO=100 CORPO=taru_pronto_v1.blend CORPO2=taru_pronto_v1_foto.blend -- medida
+k1 luz/ensaio.sh k1 CABEM=3 JANELA=40 SO="P3 P2 b" TAMANHO="res=480x270 amostras=2" CORPO=taru_pronto_v1.blend -- pacote
+k2 luz/ensaio.sh k2 CABEM=2 JANELA=40 SO="P1 D2 a P4" TAMANHO="res=480x270 amostras=2" CORPO=taru_pronto_v1.blend -- pacote
+pa luz/ensaio.sh pa GUARDA_PNG=1 TAMANHO="res=640x360 amostras=8" SO="a:88-89 b:268-270" -- demo
+a6 luz/ensaio.sh a6 LIMITE=15.5 GUARDA_PNG=1 TAMANHO="res=1920x1080 amostras=64" SO="a:88" -- demo
+a3 luz/ensaio.sh a3 LIMITE=15.5 GUARDA_PNG=1 TAMANHO="res=1920x1080 amostras=32" SO="a:88" -- demo
