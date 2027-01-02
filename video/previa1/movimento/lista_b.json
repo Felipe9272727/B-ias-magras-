@@ -1,0 +1,125 @@
+[
+ {
+  "nome": "K0_A",
+  "imagem": "imagens/onda.jpg",
+  "segundos": 5,
+  "semente": 7,
+  "bicho": "crab",
+  "altura_m": 0.35,
+  "vento": 1,
+  "agua": 1,
+  "onda": 1,
+  "areia": 0.35,
+  "luz": 0.6,
+  "recortes": [
+   [
+    0.37,
+    0.4
+   ],
+   [
+    0.66,
+    0.62
+   ],
+   [
+    0.51,
+    0.57
+   ],
+   [
+    0.12,
+    0.3
+   ]
+  ]
+ },
+ {
+  "nome": "N0_A",
+  "imagem": "imagens/neve.jpg",
+  "segundos": 5,
+  "semente": 7,
+  "bicho": "penguin",
+  "altura_m": 0.5,
+  "vento": 1,
+  "agua": 1,
+  "onda": 0.6,
+  "neve": 0.8,
+  "luz": 0.5,
+  "recortes": [
+   [
+    0.37,
+    0.25
+   ],
+   [
+    0.47,
+    0.85
+   ],
+   [
+    0.74,
+    0.42
+   ],
+   [
+    0.12,
+    0.3
+   ]
+  ]
+ },
+ {
+  "nome": "L_junco",
+  "imagem": "imagens/vento.jpg",
+  "segundos": 5,
+  "semente": 7,
+  "bicho": "",
+  "altura_m": 0.6,
+  "vento": 1,
+  "agua": 0.8,
+  "onda": 0,
+  "junco": 1,
+  "nevoa": 0.8,
+  "luz": 0.7,
+  "recortes": [
+   [
+    0.1,
+    0.25
+   ],
+   [
+    0.6,
+    0.85
+   ],
+   [
+    0.85,
+    0.3
+   ],
+   [
+    0.45,
+    0.45
+   ]
+  ]
+ },
+ {
+  "nome": "O0_A",
+  "imagem": "imagens/poca.jpg",
+  "segundos": 5,
+  "semente": 7,
+  "bicho": "octopus",
+  "vento": 1,
+  "submerso": 1,
+  "junco": 0.7,
+  "luz": 0.3,
+  "recortes": [
+   [
+    0.43,
+    0.35
+   ],
+   [
+    0.17,
+    0.8
+   ],
+   [
+    0.75,
+    0.8
+   ],
+   [
+    0.92,
+    0.6
+   ]
+  ]
+ }
+]

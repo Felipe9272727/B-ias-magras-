@@ -2,7 +2,7 @@ name: anima-ensaio
 on:
   push:
     branches: [previa1-movimento]
-    paths: ['video/previa1/movimento/**', '.github/workflows/anima-ensaio.yml']
+    paths: ['video/previa1/movimento/anima.py', 'video/previa1/movimento/ensaio.py', 'video/previa1/movimento/lista_teste.json', '.github/workflows/anima-ensaio.yml']
 concurrency: {group: anima-ensaio, cancel-in-progress: true}
 jobs:
   ensaio:

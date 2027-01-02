@@ -1,0 +1,30 @@
+name: ambiente
+on:
+  push:
+    branches: [previa1-movimento]
+    paths: ['video/previa1/movimento/ambiente.py', 'video/previa1/movimento/lista_b.json', '.github/workflows/ambiente.yml']
+concurrency: {group: ambiente, cancel-in-progress: true}
+jobs:
+  plano-b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: {parte: [0, 1, 2, 3]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q opencv-python-headless pillow numpy scipy transformers==5.27.1 huggingface_hub==2.9.0 hf_xet==1.8.2 safetensors==0.8.0 timm
+      - name: plano B
+        working-directory: video/previa1/movimento
+        run: nproc; free -g | head -2; python3 -u ambiente.py lista_b.json --saida saida_b --parte ${{ matrix.parte }}/4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: planob-${{ matrix.parte }}
+          path: |
+            video/previa1/movimento/saida_b
+            !video/previa1/movimento/saida_b/**/*.npz
+          if-no-files-found: ignore
