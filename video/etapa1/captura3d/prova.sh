@@ -10,3 +10,8 @@ python3 $A/prova.py $SAIDA/$1.npz $SAIDA/${1}_verdade.npz $SAIDA/$1.json $SAIDA/
 read E F < <(python3 -c "import numpy as np;v=np.load('$SAIDA/${1}_verdade.npz');print(float(v['elev']),float(v['foco']))")
 echo "=== GABARITO (câmera certa no começo)"; python3 $A/ajusta.py $SAIDA/$1.json $SAIDA/${1}_gab.npz $E $F | grep "fim\|ordem"
 python3 $A/prova.py $SAIDA/${1}_gab.npz $SAIDA/${1}_verdade.npz $SAIDA/$1.json | grep "mundo\|corpo\|CÂM\|DIRE"
+# leva para o corpo do Krávi e mostra os três quadros
+ESQ=$PH/video/etapa1/andar/esqueleto_prov.json
+gh release download etapa1-insumos -p corpo_esqueleto_t2.json -D $PH 2>/dev/null && ESQ=$PH/corpo_esqueleto_t2.json
+python3 $A/para_krav.py $SAIDA/$1.npz $ESQ $1 $SAIDA/$1
+python3 $A/tres_quadros.py $SAIDA/$1.json $SAIDA/$1.npz $SAIDA/${1}_krav.npz $SAIDA/${1}_tres

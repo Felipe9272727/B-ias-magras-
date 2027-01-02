@@ -200,7 +200,7 @@ class Junto:
         for l in range(8):
             a = np.flatnonzero(np.diff(np.r_[0, (D['apoio'][:, l] == 1).astype(int), 0]))
             for i, j in zip(a[::2], a[1::2]):
-                s.pis[i:j, l] = len(s.trechos)
+                s.pis[i + (i > 0 and j - i > 3):j - (j < s.N and j - i > 3), l] = len(s.trechos)
                 s.trechos.append((l, i, j))
         tp = s.sai(q, g)[1]
         s.P = np.array([np.r_[np.median(tp[i:j, l, :2], 0), 0.] for l, i, j in s.trechos]).reshape(-1, 3)
@@ -208,7 +208,7 @@ class Junto:
         # quanto cada número pode acelerar em um quadro (a 25 por segundo); a cauda é larga: golpe passa
         sv = np.zeros(NV)
         sv[:12] = [.02, .02, .02, .02, .02, .02, .035, .035, .014, r_(2.5), r_(2.5), r_(3)]
-        sv[12:68] = np.tile(r_(np.array([6., 3.5, 8, 10, 5, 7, 2])), 8)
+        sv[12:68] = np.tile(r_(np.array([9., 5, 12, 15, 7, 10, 2.5])), 8)
         sv[68:84], sv[84:] = np.tile(r_(np.array([6., 6, 7, 7, 8, 8, 8, 6])), 2), r_(4)
         s.sv = sv * k25
         # pose de descanso, puxão fraco (vale pelo trecho, não por quadro)
@@ -223,7 +223,9 @@ class Junto:
             s.hi[PAT(l)] += NEUTRO[l % 4, 0]
         s.sg = np.zeros(NG)
         s.sg[:12] = [r_(14), r_(6), .45, 2., .06, .06, .08, .06, .06, .06, .06, .3]
-        s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = .06, .30, .07, .35
+        s.sg[12:24], s.sg[24:56], s.sg[56:59], s.sg[59:71] = .06, float(D['cru'].get('folga_ossos', .30)), .07, .35
+        if D['cru'].get('folga_forma'):
+            s.sg[4:8] = float(D['cru']['folga_forma'])
         s.fase = dict(px=4., corte=10., pe=.05, igual=.06, corte_pe=6.)
 
     @property
@@ -408,6 +410,7 @@ class Junto:
         s.fase.update(fase)
         q, g, P, XY = s.q, s.g, s.P, s.XY
         c, N, K = s.custo(q, g, P, XY), s.N, (s.N + 1) // 2
+        pouco = 0
         for v in range(voltas):
             H, o1, o2, Bo, C, gf, gb = s.equacoes(q, g, P, XY)
             nb, I, ok = len(gb), np.arange(NV), False
@@ -446,7 +449,8 @@ class Junto:
             if not ok:
                 break
             desce, c, (q, g, P, XY), lam = (c - cn) / c, cn, n, max(lam * .25, 1e-9)
-            if desce < 2e-5:
+            pouco = pouco + 1 if desce < 3e-5 else 0
+            if pouco >= 3:
                 break
         s.q, s.g, s.P, s.XY = q, g, P, XY
         if fala:
@@ -470,6 +474,10 @@ def um(ar):
     D, elev, foco, lpx = ar
     t = time.time()
     g = B.g_inicial(elev, foco, lpx)
+    if D['cru'].get('ossos'):                                     # proporção do animal medida fora daqui (4 patas x 4 ossos, em larguras de casco)
+        g[24:56] = np.tile(np.log(np.array(D['cru']['ossos'], float)), (2, 1)).ravel()
+    if D['cru'].get('forma'):                                     # casco: meio comprimento, meia largura atrás, meio da frente (y, z)
+        g[4:8] = D['cru']['forma']
     g0 = g.copy()
     c, XY = segue_camera(D, g)
     corpo, _ = acha_corpo(D, g, c)
@@ -492,9 +500,9 @@ def dois(ar):
     D, (_, elev, foco, J) = ar
     t = time.time()
     J = refaz(D, J)
-    J.anda(40, 1e-3, px=4., corte=8., pe=.02, corte_pe=6.)
+    J.anda(40, 1e-3, px=4., corte=8., pe=.02, corte_pe=12.)
     J = refaz(D, J)
-    custo = J.anda(140, 1e-3, px=3., corte=6., pe=.008, corte_pe=5.)
+    custo = J.anda(140, 1e-3, px=3., corte=6., pe=.006, corte_pe=20.)
     print('fim elev %.0f foco %.0f: custo %.1f, elev %.1f foco %.0f, %.0f s' % (elev, foco, custo, np.degrees(J.g[0]), np.exp(J.g[2]), time.time() - t), flush=True)
     return custo, elev, foco, J.q, J.g, J.P, J.XY, J.pis, np.array(J.trechos).reshape(-1, 3)
 
