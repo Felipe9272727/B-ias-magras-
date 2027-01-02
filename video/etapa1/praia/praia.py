@@ -15,7 +15,8 @@ from pincel import Mat, Grupo, V
 RELEASE = 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/'; INSUMOS = 'praia_insumos_v3.blend'; RENDA = 'praia_renda_v1.npy'; LADO_RENDA = 2.4
 lad, sobe, NIV = O.lad, O.sobe, lambda: C.NIVEL
 CINZA = (.2126, .7152, .0722)
-MEDIA = (.1147, .1052, .0931)                            # cor media da areia pintada do bloco CHAO (soma dos minerais dele x .62 de sombra)
+MEDIA = (.1436, .1299, .1351)                            # cor media da areia pintada do bloco CHAO (soma dos minerais dele x .76 de sombra x o tom que ele mede em prova_cor.py)
+ENCHARCA = (.63, .605, .58)                            # a areia que a onda encharca e mais escura que a areia so umida do CHAO
 
 
 def baixa(f):
@@ -99,7 +100,9 @@ class Praia:
     # ---------------- material livre
     def pecas(P):
         with bpy.data.libraries.load(baixa(INSUMOS)) as (de, para): para.objects = de.objects
-        P.peca = {o.name.split('.')[0]: o for o in para.objects if o and o.type == 'MESH'}; P.fala(len(P.peca), 'pecas')
+        P.peca = {o.name.split('.')[0]: o for o in para.objects if o and o.type == 'MESH'}
+        for o in P.peca.values(): o.name = 'praia_' + o.name.replace('praia_', '')                    # o bloco CHAO tem pecas com o mesmo nome e as procura pelo nome
+        P.fala(len(P.peca), 'pecas')
     def foto(P, nome):
         """(imagem de cor, imagem de relevo ou None, cor media) da peca"""
         cor = rel = None
@@ -122,11 +125,11 @@ class Praia:
         m = Mat('alga'); t = m.attr('tom'); esc, umi = P.molhado(m); g = m.ruido(m.geo(), 420., 3, .6); g2 = m.ruido(m.geo(), 30., 2); c = m.rampa(m.corta(t * .85 + (g2 - .5) * .5 + .04), [(0., (.030, .021, .013)), (.30, (.080, .043, .019)), (.62, (.150, .080, .032)), (1., (.27, .185, .095))]); c = m.vezes(c, (.70 + .60 * g) * (1. - .35 * esc)); n = m.relevo(g, .0004, .6); return m.sai(m.mistura(m.solido(c, m.num(.58, .26, esc), n, Specular_IOR_Level=.45), m.passa_luz(m.vezes(c, 1.5), n), .30))
     def mat_areia(P):
         """a areia pintada do bloco CHAO, igual; por cima: molhado que muda com a onda, mancha larga, cor media ao longe e o ar"""
-        mat = areia.tinta_areia(); m = Mat.de(mat); nt = m.nt; no = lambda tipo: next(n for n in nt.nodes if n.type == tipo); esc, umi = P.molhado(m); dist = m.longe(); p = m.geo(); s, l = P.sl(m)
+        mat = areia.tinta_areia(); mat.name = 'praia_areia'; m = Mat.de(mat); nt = m.nt; no = lambda tipo: next(n for n in nt.nodes if n.type == tipo); esc, umi = P.molhado(m); dist = m.longe(); p = m.geo(); s, l = P.sl(m)
         for n in [n for n in nt.nodes if n.type == 'ATTRIBUTE' and n.attribute_name == 'umido']:
             for k in [k for o in n.outputs for k in o.links]: alvo = k.to_socket; nt.links.remove(k); nt.links.new(esc.s, alvo)
         d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(1.6, 7., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
-        cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), cor, perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(7., 14., m.vm('LENGTH', p)) if C.ONDE == 'toca' else 1.; k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
+        cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), m.vm('MULTIPLY', cor, m.cor((1, 1, 1), ENCHARCA, esc)), perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(7., 14., m.vm('LENGTH', p)) if C.ONDE == 'toca' else 1.; k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
         brilho = m.fresnel(nrm) * esc * .55; saida = m.mistura(saida, m.brilho((1, 1, 1), .30, nrm), brilho); lus = m.usa(P.g_mol)['lus']; saida = m.mistura(saida, m.brilho((1, 1, 1), m.num(.24, .07, lus)), m.fresnel(None) * m.passo(.05, .8, lus)); return m.sai(P.nevoa(m, saida))
 
     # ---------------- pedras enterradas de verdade
@@ -161,20 +164,20 @@ class Praia:
         mb = Mat('bolha'); i = mb.no('PointInfo'); pc, pr = V(mb, i.outputs['Position']), V(mb, i.outputs['Radius']); alto = mb.sep(mb.vm('SUBTRACT', mb.geo(), pc))[2] / pr; F = mb.fresnel(None, .035, 4.2); vid = mb.mistura(mb.transp((.985, .99, .99)), mb.brilho((1, 1, 1), .035), F); miuda = 1. - mb.passo(.00060, .0019, pr); aro = 1. - mb.passo(.03, .24, alto); br = mb.corta(miuda * .55 + aro * mb.num(.60, .32, miuda)); leite = mb.mistura(mb.difuso((.86, .88, .88)), mb.passa_luz((.84, .87, .88)), .42); s = mb.mistura(vid, leite, br * (1. - F)); P.mat_bolha = mb.sai(mb.mistura(mb.transp(), s, mb.f('GREATER_THAN', alto, -.02))); P.g_bolhas = grupo_pontos(P.mat_bolha)
 
     # ---------------- o plano: tudo o que precisa de malha fina perto da lente
-    def foca(P, quadros, s, l, fino=.0022, cresce=.0075, janela=None, com_graos=(1, 2), px=(1.1, 2.0), ladrilho=.05, longe=1.7, bolhas=None, menor_bolha=.00076, atras=3., mar_de=.5, marcas=None):
+    def foca(P, quadros, s, l, fino=.0022, cresce=.0075, janela=None, com_graos=(1, 2), px=areia.GRAO_PX, ladrilho=.05, longe=1.7, bolhas=None, menor_bolha=.00076, atras=3., mar_de=.5, marcas=None):
         """quadros: amostra dos quadros do plano inteiro; (s, l): onde a malha e mais fina; bolhas = (q maximo, l de, l ate) ou None"""
-        t0 = time.time(); P.ceu()
+        t0 = time.time(); P.ceu(); dobra, chao._dobra = chao._dobra, None; chao.usa('praia')
         for o in P.doplano: d = o.data; bpy.data.objects.remove(o); d.users == 0 and bpy.data.meshes.remove(d)
         P.doplano = []; P.bolhas = {}; P.marcas = marcas; P.sc, P.lc = s, l; d = P.detalhe; P.vista = areia.Olho(P.cena, list(quadros)); P.olho = P.vista.pos; fps = P.cena.render.fps; P.horas = [q / fps for q in quadros]; j = janela or (s - 2.2, 3.4, l - .8, 3.4); n = int(1100 * d ** .5); P.m_perto, P.m_largo = Mapa(j, (n, n)), Mapa((-.5, 8., l - atras - 1., 44.), (640, 1100)); [setattr(v.s, 'default_value', a) for v, a in zip(P.jan, P.m_perto.j + P.m_largo.j)]
         novo = lambda nome, me: P.doplano.append(P.poe(bpy.data.objects.new(nome, me))) or P.doplano[-1]
         ll, ss = grade(l, fino / d, cresce / d ** .5, l - atras, 700.), grade(s, fino * 1.1 / d, cresce * 1.3 / d ** .5, -2.2, 190.); S, Lg = np.meshgrid(ss, ll); x, y = C.COSTA.lugar(S, Lg); z = C.altura_sl(S, Lg) - sobe(230, 320, Lg) * 1.5; z = z if C.ONDE != 'toca' else z - .04 * (1 - sobe(0., .5, C.some(x, y))); perto = np.hypot(x - P.olho[0], y - P.olho[1]) < 4.; z[perto] += graos.pele(x[perto], y[perto]) * (1 - graos.suave(np.hypot(x - P.olho[0], y - P.olho[1])[perto], 1.5, 4.)); cl = np.zeros_like(z); m14 = np.hypot(x, y) < 14; cl[m14] = graos.claro(x[m14], y[m14])
-        me = malha_grade('areia', len(ll), len(ss)); poe_co(me, x, y, z - .00012); atributo(me, 'claro', cl.ravel()); me.update(); me.materials.append(bpy.data.materials.get('areia') or P.mat_areia()); P.chao_ = novo('areia_praia', me); P.fala('areia', S.shape); p_ = [(m[0], m[1], m[2], m[3], m[4], m[5], m[6]) for m in marcas or ()]; P.g_pisa = None; chao.pisadas([])
+        me = malha_grade('areia', len(ll), len(ss)); poe_co(me, x, y, z - .00012); atributo(me, 'claro', cl.ravel()); ve = P.vista.ve(x, y, z, .05); atributo(me, 'perto', (graos.suave(graos.CAMADAS['grosso'][1] / ve[1], *areia.GRAO_PX) * ve[0]).astype(np.float32).ravel() if com_graos else np.zeros(x.size, np.float32)); me.update(); P.m_areia = getattr(P, 'm_areia', None) or P.mat_areia(); me.materials.append(P.m_areia); P.chao_ = novo('areia_praia', me); P.fala('areia', S.shape); p_ = [(m[0], m[1], m[2], m[3], m[4], m[5], m[6]) for m in marcas or ()]; P.g_pisa = None; C.ONDE == 'agua' and chao.pisadas([])
         if marcas: i = np.flatnonzero(vivo.perto_de_pisada(np.stack([x.ravel(), y.ravel()], 1), p_, .02)); P.pe = (i, x.ravel()[i], y.ravel()[i], z.ravel()[i] - .00012); P.me_poca = bpy.data.meshes.new('pocas'); novo('pocas', P.me_poca); P.me_poca.materials.append(P.mat_poca())
         if com_graos:
             chao.usa('praia'); chao.CHAOS['praia'] = Placa(*(float(v) for v in P.vista.alvo[:2]))
             g = areia.graos_da_foto(P.vista, 0., px, ladrilho, longe); gs, gl = C.COSTA.beira(g['pos'][:, 0], g['pos'][:, 1]); U = []
             for t in np.linspace(min(P.horas), max(P.horas), 9): P.m_perto.faz(t); U.append(P.m_perto.le(gs, gl))
-            U = np.array(U); muda = np.ptp(U, 0) > .07; g['umido'] = U.mean(0); P.col = areia.colecao_graos(*com_graos); ar = areia.arvore_instancias(P.col); parte = lambda k: {a: v[k] for a, v in g.items()}
+            U = np.array(U); muda = np.ptp(U, 0) > .07; g['umido'] = U.mean(0); P.col = P.encharca(areia.colecao_graos(*com_graos)); ar = areia.arvore_instancias(P.col); parte = lambda k: {a: v[k] for a, v in g.items()}
             if marcas: pe = vivo.perto_de_pisada(g['pos'], p_); P.g_pisa = parte(pe); P.sl_pisa = (gs[pe], gl[pe]); g, gs, gl, muda = parte(~pe), gs[~pe], gl[~pe], muda[~pe]; P.viva = areia.arvore_instancias(P.col, True); P.fala('graos que a pata empurra', int(pe.sum()))
             P.doplano.append(areia.planta('praia_graos_parados', parte(~muda), ar)); P.g_sl = (gs[muda], gl[muda]); P.o_graos = areia.planta('praia_graos_da_onda', parte(muda), ar) if muda.any() else None; P.o_graos and P.doplano.append(P.o_graos); P.fala('graos', len(muda), 'dos quais a onda molha', int(muda.sum()))
         else: P.o_graos = None
@@ -185,6 +188,7 @@ class Praia:
             for i in range(int(Q / lb) + 1):
                 for k in range(int((l1 - l0) / lb) + 2): q.append(xy[:, 0] + i * lb); lg.append(xy[:, 1] + (k + math.floor(l0 / lb)) * lb); a.append(r)
             q, lg, a = map(np.concatenate, (q, lg, a)); dl = np.maximum(lg - C.COSTA.beira(*P.olho[:2])[1], .15); g = np.random.default_rng(9); ok = (q < Q) & (lg > l0) & (lg < l1) & (a > menor_bolha * dl * (.75 + .5 * g.random(len(a)))) & (g.random(len(a)) > sobe(l1 - .8, l1, lg)); P.lay = (q[ok].astype(np.float32), lg[ok].astype(np.float32), a[ok].astype(np.float32)); P.fala('bolhas por onda', int(ok.sum()))
+        chao._dobra = dobra; C.ONDE == 'toca' and chao.usa('A')                                     # devolve o chao do outro bloco como estava
         P.fala('plano montado em', round(time.time() - t0, 1), 's')
 
     def _agua(P, t):
@@ -213,6 +217,12 @@ class Praia:
             l = b.l[j]; o = O.Onda(i, l, t); h = np.where(enc, np.maximum(O.filme(s, [o]), .0004), np.maximum(o.lamina(s), .0008)); te = np.minimum(o.tp, b.ts[j]); r = b.r[j] * (.60 + .40 * sobe(.6, 2.1, te)); x, y = C.COSTA.lugar(s, l); v = np.where(enc, 0, o.velocidade(s)); X.append(np.stack([x, y, C.NIVEL + O.fundo(s) + h + P.rel(s, l, h) + r * np.where(r > .0016, -.06, .15) + np.where(r < .0016, b.u[j] * .0009, 0), r, v], -1))
         X = np.concatenate(X) if X else np.zeros((1, 5)); d = np.hypot(X[:, 0] - P.olho[0], X[:, 1] - P.olho[1]); X = X[(d > .07) & (X[:, 3] > .00035 * d)] if len(X) > 1 else X; me = P.me_bol; me.clear_geometry(); me.vertices.add(len(X)); me.vertices.foreach_set('co', X[:, :3].astype(np.float32).ravel()); atributo(me, 'raio', X[:, 3]); atributo(me, 'velocity', np.stack([X[:, 4] * C.CF, -X[:, 4] * C.SF, X[:, 4] * 0], -1)); me.update(); P.n_bolhas = len(X)
 
+    def encharca(P, col):
+        """os graos do CHAO, mais escuros onde a onda molhou"""
+        for mat in {m for o in col.objects for m in o.data.materials}:
+            m = Mat.de(mat); b = next(n for n in m.nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']
+            if b.links: m.poe(b, m.vm('MULTIPLY', V(m, b.links[0].from_socket), m.cor((1, 1, 1), ENCHARCA, V(m, m.no('Attribute', attribute_type='INSTANCER', attribute_name='umido').outputs['Fac']))))
+        return col
     def mat_poca(P): m = Mat('poca'); n = m.relevo(m.ruido(m.geo(), 160., 2), .0004, .25); return m.sai(m.mistura(m.transp((.80, .84, .84)), m.brilho((1, 1, 1), .02, n), m.fresnel(n)))
     def _marcas(P, t):
         """pegadas na areia: nascem no toque, enchem de agua por baixo onde a areia esta encharcada e a onda que passa por cima as alisa"""
