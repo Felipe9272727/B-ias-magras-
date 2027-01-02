@@ -23,3 +23,11 @@ class Agua:
     def brilho(a, cena): a.u.s.default_value = 2. ** -cena.view_settings.exposure; return a.u.s.default_value
     def tinge(a, m, c): d = m.longe(); return m.vm('MULTIPLY', c, m.vec(m.f('EXPONENT', d * -(a.k[0] - a.k[1])), 1., 1.))      # o vermelho some antes do resto
     def nevoa(a, m, s): m.mat.cycles.emission_sampling = 'NONE'; return m.usa(a.g, cor=s)['cor']
+
+
+class Bruma(Ar):
+    """ar de mata: por cima, o ar limpo de sempre; rente ao chao, uma nevoa baixa em manchas que anda devagar. `chao` = imagem com a altura do terreno, janela = (x0, largura, y0, comprimento)"""
+    def __init__(a, cena, alcance, chao, janela, H=5., forca=2.4, mancha=46.):
+        a.cena, a.com_ceu, a.fala = cena, False, lambda *x: print('[bruma]', *x, flush=True); g = a.g = Grupo('bruma', (('cor', 'Shader'), ('mais', 'Float')), (('cor', 'Shader'),)); a.t = g.valor(0.); d = g.longe(); x, y, z = g.sep(g.vm('SCALE', g.geo('Incoming'), -1.)); px, py, pz = g.sep(g.geo())
+        i = g.no('TexImage', image=chao, interpolation='Cubic', extension='EXTEND'); g.poe(i.inputs[0], g.vec((px - janela[0]) / janela[1], (py - janela[2]) / janela[3])); alto = g.f('MAXIMUM', pz - g.sep(V(g, i.outputs[0]))[0], 0.); n = g.ruido(g.vec(px + a.t * .9, py + a.t * .35, alto * 1.6 + a.t * .25), 1. / mancha, 4, .55); n2 = g.ruido(g.vec(px + a.t * 1.3, py, alto * 2.), 1. / 11., 3, .5); q = g.passo(.34, .68, n * .8 + n2 * .2)
+        tau = d / alcance + forca * (.14 + .86 * q) * g.f('EXPONENT', alto / -H) * (1. - g.f('EXPONENT', d / -34.)) * g.entra('mais'); r, v, b = (1. - g.f('EXPONENT', tau * -k) for k in (.95, 1., 1.06)); u = g.f('ARCTAN2', y, x) / (2 * math.pi) + .5; t = g.no('TexImage', interpolation='Linear', extension='REPEAT'); g.poe(t.inputs[0], g.vec(u, .5)); a.no_ar = t; cr, cg, cb = g.sep(V(g, t.outputs[0])); preto = g.emite((0, 0, 0), 0.); g.sai(cor=g.soma(g.mistura(g.entra('cor'), preto, v), g.emite(g.vec(cr * r * .9, cg * v * .9, cb * b * .9))))
