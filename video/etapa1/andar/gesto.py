@@ -65,12 +65,12 @@ def quer(modo, s):
 # pôr a mão em pé e espetar. Assim ela entra deitada, só com os dedos uns 20 graus mais baixos, e empurra com a face
 CAI = 12.5                                                                                              # graus que os dedos descem: a beira de baixo da mão não é reta, e só entre 10 e 15 ela toca pelo meio (menos = calcanhar, mais = ponta)
 MEIO = .003
-JEITO = [((0, 11, 28, 42, 52, 63, 75), (87, 80, 74, 65, 56, 44, 32), (-5, -5, -3, 2, 8, 12, 12)),              # os três primeiros saem do mapa de conforto (conforto.py): em cada lugar o braço só vira a mão uns 10 graus
+JEITO = [((0, 11, 28, 38, 48, 59, 70), (87, 81, 68, 60, 52, 41, 30), (-5, -5, -3, 0, 6, 10, 12)),              # os rumos saem do mapa de conforto (conforto.py): em cada lugar o braço só vira a mão uns 10 graus
          ((-5, 15, 30, 45, 67, 82, 95), (86, 72, 57, 42, 27, 14, 0), (-3, 0, 8, 12, 10, 0, -6)),
          ((0, 11, 17, 25, 33, 41, 52, 62, 73), (76, 69, 62, 53, 44, 37, 29, 21, 12), (0, 0, 0, 0, 0, -2, -6, -14, -36)),
-         ((-5, 3, 18, 32, 41), (95, 92, 88, 78, 68), (-20, -20, -28, -25, -15)),
-         ((-7, 5, 16, 35, 39), (87, 81, 70, 55, 52), (-20, -20, -20, -24, -28)),
-         ((-23, -5, 15, 30), (95, 88, 72, 58), (-10, -10, -5, 0))]
+         ((-2, 3, 13, 23, 33, 41), (108, 101, 86, 70, 58, 50), (-20, -20, -22, -24, -24, -20)),
+         ((-5, 3, 10, 16, 23, 39), (104, 98, 84, 72, 60, 46), (-20, -20, -20, -20, -20, -28)),
+         ((-6, -1, 9, 17, 25, 35), (104, 99, 84, 70, 55, 45), (-10, -10, -8, -5, -2, 0))]
 
 
 _MAIS = [float(x) for x in os.environ.get('JEITO_MAIS', '0 0 0').split()]                                  # só nas provas: soma graus em aponta, inclina e rola
