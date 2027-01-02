@@ -1,0 +1,38 @@
+name: Previa1 som
+on:
+  push:
+    branches: ["previa1-som"]
+    paths: ["video/previa1/som/lote.txt"]
+# video/previa1/som/lote.txt: <nome> <script.sh relativo a video/previa1/som> <argumentos...>   uma linha = uma maquina (no maximo duas por vez); $SAIDA vira o artefato <nome>
+permissions: {contents: write}
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/som/"}
+      - id: a
+        run: |
+          python3 - <<'E' >> $GITHUB_OUTPUT
+          import json
+          L = [l.split(None, 2) for l in open('video/previa1/som/lote.txt') if l.strip() and l[0] != '#']
+          print('m=' + json.dumps([dict(n=l[0], s=l[1], a=l[2].strip() if len(l) > 2 else '') for l in L]))
+          E
+  roda:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy: {fail-fast: false, max-parallel: 2, matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/som/"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg fonts-dejavu-core python3-pil python3-numpy python3-venv > /dev/null
+      - name: roda
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          mkdir -p ~/ph saida; export PH=$HOME/ph SAIDA=$PWD/saida; c=0; bash video/previa1/som/${{ matrix.x.s }} ${{ matrix.x.a }} > log.txt 2>&1 || c=$?
+          tail -150 log.txt | tee saida/log_${{ matrix.x.n }}.txt; ls -la saida | head -60; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.x.n }}", path: saida, retention-days: 30}
