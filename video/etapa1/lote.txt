@@ -1,2 +1,2 @@
 # nome script argumentos
-n4 luz/ensaio.sh n4 LIMITE=15 TAMANHO="res=480x270 amostras=1" SO="P3:300-302 b:268-269" -- demo
+n5 luz/ensaio.sh n5 LIMITE=15 PLANOS=2 TAMANHO="res=480x270 amostras=1" SO="P3:300-301 b:268-269" -- demo
