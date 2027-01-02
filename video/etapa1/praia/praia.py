@@ -66,6 +66,7 @@ class Placa:
 
 
 class Praia:
+    PRETA = (1., 1., 1.)           # quanto a areia escurece quando vista de longe, sem os graos soltos que fazem sombra (so os planos da abertura mudam)
     MAR_AZ = (-84, 45, 430)      # de onde ate onde vai o mar aberto, em graus; quem olha para o alto-mar muda antes de criar
     def __init__(P, cena, detalhe=1., livre=None):
         t0 = time.time(); P.cena, P.detalhe = cena, detalhe; P.fala = lambda *a: print(f'[praia {time.time() - t0:5.1f}s]', *a, flush=True); P.livre = livre or (lambda x, y, r: True); P.relogios = []; P.bolhas = {}; P.amostra = {}; P.doplano = []; P.com_ceu = False; P.velhas = []; P.olho = np.array([0., 0., .13]); P.me_lam = None
@@ -146,7 +147,7 @@ class Praia:
         for n in [n for n in nt.nodes if n.type == 'ATTRIBUTE' and n.attribute_name == 'umido']:
             for k in [k for o in n.outputs for k in o.links]: alvo = k.to_socket; nt.links.remove(k); nt.links.new(esc.s, alvo)
         d = no('BSDF_DIFFUSE'); cor = V(m, d.inputs['Color'].links[0].from_socket); nrm = V(m, d.inputs['Normal'].links[0].from_socket); x_, y_, _ = m.sep(p); P.trilha = m.sep(m.img(imagem('trilhas', P.trilhas(), False), m.vec(x_ / 14. + .5, (y_ - 8.) / 14. + .5), ext='EXTEND'))[0] if C.ONDE == 'toca' else None; nrm = P.vento(m, p, dist, s, umi, nrm); m.poe(d.inputs['Normal'], nrm); mx = no('MIX_SHADER'); fx = mx.inputs[0].links[0].from_socket; perto = 1. - m.passo(7., 20., dist); nt.links.new((V(m, fx) * perto).s, mx.inputs[0])
-        cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), m.vm('MULTIPLY', cor, m.cor((1, 1, 1), ENCHARCA, esc)), perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(4.6, 7.2, m.vm('LENGTH', p) + 1.6 * (grande - .5)) if C.ONDE == 'toca' else 1.; cor = P.miudeza(m, p, dist, esc, cor); k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vezes(cor, m.num(1., k, fora)); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
+        cor = m.cor(m.vm('MULTIPLY', MEDIA, m.cor((1, 1, 1), (.46, .43, .40), esc)), m.vm('MULTIPLY', cor, m.cor((1, 1, 1), ENCHARCA, esc)), perto); grande = m.ruido(p, 1.1, 4, .55); medio = m.ruido(p, 9., 3, .55); faixa = m.passo(.50, .68, m.ruido(m.vec(s * 4.2, l * .7, 3.), 1., 4, .6)); fora = m.passo(4.6, 7.2, m.vm('LENGTH', p) + 1.6 * (grande - .5)) if C.ONDE == 'toca' else 1.; cor = P.miudeza(m, p, dist, esc, cor); k = (.74 + .52 * grande) * (.86 + .28 * medio) * (1. - .30 * faixa * (1. - umi)); cor = m.vm('MULTIPLY', m.vezes(cor, m.num(1., k, fora)), P.PRETA); m.poe(d.inputs['Color'], cor); saida = V(m, mx.outputs[0])
         brilho = m.fresnel(nrm) * esc * .55; saida = m.mistura(saida, m.brilho((1, 1, 1), .30, nrm), brilho); lus = m.usa(P.g_mol)['lus']; saida = m.mistura(saida, m.brilho((1, 1, 1), m.num(.24, .07, lus)), m.fresnel(None) * m.passo(.05, .8, lus)); return m.sai(P.nevoa(m, saida))
 
     # ---------------- pedras enterradas de verdade
