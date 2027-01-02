@@ -1,3 +1,5 @@
 # nome script argumentos
-b892 chao/d2_linha.sh d91bc5f0d3bb9756374177b12e16d22ca8cdd2a9 "lados=0,1920 alto=1080"
-b770 chao/d2_linha.sh d91bc5f0d3bb9756374177b12e16d22ca8cdd2a9 "quadro=770 lados=0,1920 alto=1080"
+v6a chao/buraco_teste.sh 19.0 .75 v6a andar_cenaA_v24b.npz "chao.MONTES=tuple((*m[:4],round(m[4]*k,4),round(m[5]*k,4)) for m,k in zip(chao.MONTES,(1,0.79,1)))" guarda
+v6b chao/buraco_teste.sh 19.0 .75 v6b andar_cenaA_v24b.npz "pass" guarda
+v6c chao/buraco_teste.sh 19.0 .75 v6c andar_cenaA_v24b.npz "chao.MONTES=tuple((*m[:4],round(m[4]*k,4),round(m[5]*k,4)) for m,k in zip(chao.MONTES,(1,0.9,1)));puxa.SOLTO=.75" guarda
+v6d chao/buraco_teste.sh 19.0 .75 v6d andar_cenaA_v24b.npz "chao.MONTES=tuple((*m[:4],round(m[4]*k,4),round(m[5]*k,4)) for m,k in zip(chao.MONTES,(1.1,0.79,1.15)))" guarda

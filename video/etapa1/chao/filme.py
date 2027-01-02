@@ -78,7 +78,7 @@ if __name__ == '__main__':
     for c, v in (('reacao', 'CHAO_REACAO'), ('espera', 'CHAO_ESPERA')):
         if c in A: os.environ[v] = A[c]
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
-    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4); mat = cinza()
+    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4, compensa=float(A.get('expo', 0))); mat = cinza()
     if caso == 'pisa':
         os.environ['CHAO_SEM_REACAO'] = '1'; contatos, trilha = passeio(); chao.pisadas(contatos)
         for (lado, k), lista in trilha.items():

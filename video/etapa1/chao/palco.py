@@ -20,7 +20,7 @@ PLANOS = {      # as câmeras da cena A do bloco LUZ (cameras_a.py): lugar, grau
     'P1': ((.082, -.160, .090), 15, 0, 15, (.10, .050, .035), 16),
     'P3': ((.004, -.257, .1265), 20, 0, 35, (.0, .012, .005), 16),
     'P4L': ((-.0404, -.2470, .1782), 31.0, -8.0, 35, (-.003, .012, .003), 16),      # fim do P4 no ramo da LUZ (7cd9556); usar lado=37, o sol a 225 graus
-    'P4N': ((.2091, -.3597, .2237), 25., 28., 50, (-.003, .012, .006), 16),      # P4 novo da LUZ (140fa64), a 298 graus, no fim do avanço; lado=73
+    'P4N': ((.2230, -.3682, .2315), 25., 28., 50, (-.003, .012, .006), 16),      # P4 da LUZ (4b5fc56), a 298 graus, no fim do avanço; usar lado=73 expo=.25
     'P3L': ((-.2478, -.1162, .2453), 40.0, -60.0, 35, (.003, .006, .006), 16),      # fim do P3 da LUZ; lado=-15
     'cima': ((.0, -.35, .55), 58, 0, 28, (.0, .0, .0), 11),      # de cima: a beira da caixa simulada não pode aparecer
     'rente': ((.03, -.34, .060), 9, 0, 24, (.0, .0, .0), 11),      # rente ao chão
