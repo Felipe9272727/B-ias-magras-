@@ -91,7 +91,7 @@ def monta(cena, op):
         me = p.peca['lava'].data.copy(); me.materials.clear(); me.materials.append(p.mat_pedra('lava', .070)); x, y = L.mundo(.215, -.60, 'k0'); p.coisa('pedra_k0', me, x, y, .52, 2.1, (.15, -.1), .012)
     if PLANO in P.CONCHA_NA_PEDRA or any('concha' in b for b in P.bichos(PLANO)):
         import concha; o = concha.faz(cena, 1. if PLANO in ('k3_concha_perto', 'k3_pedra_toca_b') else .15); PLANO in P.CONCHA_NA_PEDRA and setattr(o, 'matrix_world', praia.Matrix(P.concha_na_pedra(L).tolist()))
-    if PLANO in ('k3_pedra_de_dentro', 'k3_toca_doente'): rebate(cena, 8. if PLANO == 'k3_pedra_de_dentro' else 2.)
+    if PLANO in ('k3_pedra_de_dentro', 'k3_toca_doente', 'k3_pedra_larga'): rebate(cena, {'k3_pedra_de_dentro': 8., 'k3_pedra_larga': 4.}.get(PLANO, 2.))
     if PLANO in CARTAO: cartao(cena, CARTAO[PLANO])
     if PLANO in COM_VENTO: import cameras_ab; vento(cena, cameras_ab.DUR)
     return r

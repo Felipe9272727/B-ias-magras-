@@ -1,5 +1,6 @@
-# abertura: prova leve dos tres planos que o ANDAR liberou depois
-aw1 luz/ab/varios.sh k3_ensina_cima:20,110,200
-aw2 luz/ab/varios.sh k3_pedra_toca:30,150 k3_pedra_toca_b:90
-aw3 luz/ab/varios.sh k3_toca_doente:10,55,95
-aw4 luz/ab/varios.sh k0_de_cima_b:40
+# abertura no GitHub: concha de perto inteira (216) em 4 pedaços; prova da pedra_larga com o doente ao fundo
+concha_01 luz/ab/ab.sh k3_concha_perto 1-54 amostras=16
+concha_02 luz/ab/ab.sh k3_concha_perto 55-108 amostras=16
+concha_03 luz/ab/ab.sh k3_concha_perto 109-162 amostras=16
+concha_04 luz/ab/ab.sh k3_concha_perto 163-216 amostras=16
+ax1 luz/ab/varios.sh k3_pedra_larga:8,45
