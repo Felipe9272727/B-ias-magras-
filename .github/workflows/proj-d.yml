@@ -1,0 +1,46 @@
+name: proj-d
+on:
+  push:
+    branches: [previa1-movimento]
+    paths: ['video/previa1/movimento/proj/pedido.txt']
+concurrency: {group: proj-d, cancel-in-progress: false}
+# pedido.txt: uma linha = <nome> <passos separados por ;>   cada passo = argumentos do plano_d.sh. No maximo 2 maquinas
+jobs:
+  divide:
+    runs-on: ubuntu-24.04
+    outputs: {m: "${{ steps.a.outputs.m }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: a
+        run: python3 -c "import json; L=[l.strip().split(None,1) for l in open('video/previa1/movimento/proj/pedido.txt') if l.strip() and l[0]!='#'][:2]; print('m='+json.dumps([dict(n=a,p=b) for a,b in L]))" >> $GITHUB_OUTPUT
+  roda:
+    needs: divide
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy: {fail-fast: false, max-parallel: 2, matrix: {x: "${{ fromJson(needs.divide.outputs.m) }}"}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: meu}
+      - uses: actions/checkout@v4
+        with: {path: luz, ref: f877ec74fcefb48100709eae608d283c4464c896, fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/etapa1/"}
+      - uses: actions/checkout@v4
+        with: {path: praia, ref: 2f2d18c753d73f9ace16940ae50656adc8b1ae37, fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/etapa1/"}
+      - run: sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 libsm6 ffmpeg xvfb python3-pil python3-numpy python3-opencv > /dev/null
+      - id: b
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.2.3}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: rm -rf ~/blender; mkdir -p ~/blender; for u in https://download.blender.org/release https://mirrors.ocf.berkeley.edu/blender/release https://mirror.clarkson.edu/blender/release; do curl -fsSL --retry 3 -o b.txz $u/Blender4.2/blender-4.2.3-linux-x64.tar.xz && tar xJf b.txz -C ~/blender --strip-components=1 && break; done; rm -f b.txz; test -x ~/blender/blender
+      - name: roda
+        env: {GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}"}
+        run: |
+          export PH=$HOME/ph SAIDA=$PWD/saida BLENDER=$HOME/blender/blender E1_LUZ=$PWD/luz/video/etapa1 E1_PRAIA=$PWD/praia/video/etapa1 TEXTURAS=$PWD/meu/video/previa1/movimento/proj/tex; mkdir -p $PH $SAIDA; c=0; k=0
+          echo '${{ matrix.x.p }}' | tr ';' '\n' > passos.txt
+          while read -r linha; do [ -n "$linha" ] || continue; k=$((k+1)); set -- $linha; if [ "$1" = py ]; then shift; (cd saida && python3 ../meu/video/previa1/movimento/proj/"$@") 2>&1 | tee saida/passo$k.txt; continue; fi
+            q=$1 m=$2 f=$3 z=$4; shift 4; export PASTA_TEX=$TEXTURAS/$q; [ -f $TEXTURAS/$q/ia.png ] && [ $m = projeta ] && { [ -d $PH/tex_$q ] || python3 meu/video/previa1/movimento/proj/separa.py $TEXTURAS/$q $PH/tex_$q; export PASTA_TEX=$PH/tex_$q; }
+            /usr/bin/time -f 'TEMPO %e s, %M KB' bash meu/video/previa1/movimento/proj/plano_d.sh $q $m $f $SAIDA/$z "$@" > saida/passo$k.txt 2>&1 < /dev/null || c=$?
+            grep -v '^Fra:\|^Saved\|^$\|^ Time' saida/passo$k.txt | tail -90; done < passos.txt
+          ls -R saida | head -60; exit $c
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.x.n }}", path: saida, retention-days: 30}
