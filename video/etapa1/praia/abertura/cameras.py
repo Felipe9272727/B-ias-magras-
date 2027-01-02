@@ -1,0 +1,18 @@
+"""Cameras dos planos sem bicho da abertura. Um plano por vez: quem manda e a variavel PLANO (abertura.sh). Todos comecam em t = 0 e tem 12 quadros de sobra."""
+import math, os
+import numpy as np
+SOL = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.)
+LUZES = dict(m_costa=SOL)
+QUADROS = dict(m_costa=153, x1_mundo_cima=207, m_recife=174, m_junco=156, m_floresta=238, m_sol_nasce=184, n0_olho=29, o0_olho=39)
+PLANO = os.environ.get('PLANO', 'm_costa'); LUZ = LUZES.get(PLANO, SOL); PLANOS = [(PLANO, 0., (QUADROS[PLANO] + 12) / 30.)]; SENSOR = 24.89
+
+
+def treme(t, k, n=3): return sum(math.sin(t * (1.1 + .83 * i) + 2.4 * i + k) / (1 + i) for i in range(n)) / 1.6      # balanco lento de quem voa: nunca parado, nunca aos trancos
+def olha(pos, gira, desce, mm, foco=30., abertura=16):
+    g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); ponto = lambda f: tuple(a + f * b for a, b in zip(pos, d)); return dict(pos=tuple(pos), alvo=ponto(1.), mm=mm, abertura=abertura, foco=ponto(foco), sensor=SENSOR)
+
+
+def m_costa(t):
+    import costa as C                                                                  # a praia toda e vista por um olho pequeno: voando a 80 cm do chao, a onda de 25 cm fica do tamanho de uma onda de verdade
+    l = -7. + 7.4 * t; s = 5.9 + .25 * math.sin(l * .11); x, y = C.COSTA.lugar(s, l); return olha((float(x), float(y), C.NIVEL + float(C.perfil(np.array(s))) + .80 + .05 * treme(t, 1.)), -1. + 1.1 * t + .5 * treme(t, 3.), 7.5 + .4 * treme(t, 5.), 20, 12.)
+def camera(nome, t, corpo): return globals()[nome](t)
