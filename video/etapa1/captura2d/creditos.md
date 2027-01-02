@@ -12,4 +12,4 @@ Dos vídeos sai só a medida do movimento (posição das juntas quadro a quadro)
 | chama_mare_nps | Uca pugilator | NPS, Jennifer Brown | dominio publico | https://archive.org/details/nps-video-ever-sand-fiddler-crabs-uca-pugilator |
 | marisma_quadrado | caranguejo de marisma de casco quadrado | Tinyel | dominio publico | https://archive.org/details/july-16th-2023-squareback-salt-marsh-crab-1 |
 
-Rastreador: BootsTAPIR v2 (google-deepmind/tapnet), Apache 2.0. Trechos usados até agora: `lado1` (bodufinolhu).
+Rastreador: BootsTAPIR v2 (google-deepmind/tapnet), Apache 2.0. Trechos usados até agora: `lado1`, `lado2`, `freada1` e os quadros soltos `vistas1` (todos de bodufinolhu).

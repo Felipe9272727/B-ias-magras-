@@ -4,6 +4,7 @@
    Quadro marcado em que o rastreio caiu longe da marca certa (mais de 5% do casco): vale a marca.
 2. Ponto marcado '-' (a imagem nao mostra) em TODOS os quadros: fica sem ponto.
 3. Osso mais comprido que 1,3 vez o maior marcado a mao, ou ponta sem garra por perto: o ponto menos seguro sai.
+   Canto de tras do casco e ponta do olho que fogem do lugar esperado em relacao a frente: saem.
 4. apoio refeito no plano da areia (homografia), pela ponta e, onde ela falta, pela garra:
    '#' parado na areia   '.' andando   '?' nao da para saber
    Falha curta (ate 0,28 s) entre dois pontos no MESMO lugar da areia conta como pe parado; no lugar diferente conta como pe no ar.
@@ -44,6 +45,9 @@ def um(trecho, arq):
             if a[0] is None:
                 P[k] = [v[0], v[1], 1, 0.70 if certo else 0.35]
                 postos += 1
+            elif not certo and math.hypot(a[0] - v[0], a[1] - v[1]) > 0.10 * L:
+                P[k] = [v[0], v[1], 1, 0.35]
+                trocados += 1
             elif certo and math.hypot(a[0] - v[0], a[1] - v[1]) > 0.05 * L:
                 P[k] = [v[0], v[1], 1, 0.70]
                 trocados += 1
@@ -91,6 +95,33 @@ def um(trecho, arq):
             if m and x[0] is not None and y[0] is not None and not mao(B, k) and not 0.75 * min(m) <= math.hypot(x[0] - y[0], x[1] - y[1]) <= 1.25 * max(m):
                 J['pontos'][B][k] = [None, None, 0, 0.0]
                 fora += 1
+    # cantos de tras e ponta do olho: o lugar deles em relacao ao canto da frente (ou a base do olho) muda devagar; longe disso o rastreio pegou a areia
+    for B, A in (('casco_te', 'casco_fe'), ('casco_td', 'casco_fd'), ('olho_E_ponta', 'olho_E_base'), ('olho_D_ponta', 'olho_D_base')):
+        PA, PB = J['pontos'][A], J['pontos'][B]
+        ks = [k for k in range(n) if mao(B, k) and PA[k][0] is not None and PB[k][0] is not None]
+        if len(ks) < 2:
+            continue
+        for k in range(n):
+            if k in ks or mao(B, k) or PB[k][0] is None or PA[k][0] is None:
+                continue
+            i, j = max([q for q in ks if q < k] or ks[:1]), min([q for q in ks if q > k] or ks[-1:])
+            g = 0 if i == j else (k - i) / (j - i)
+            e = [(PB[i][c] - PA[i][c]) * (1 - g) + (PB[j][c] - PA[j][c]) * g for c in (0, 1)]
+            if math.hypot(PB[k][0] - PA[k][0] - e[0], PB[k][1] - PA[k][1] - e[1]) > 0.06 * L:
+                PB[k] = [None, None, 0, 0.0]
+                fora += 1
+    # dedo da pinca: comprimento muito fora do normal do proprio trecho = rastreio na areia
+    for lado in 'ED':
+        for d in ('ponta_fixa', 'ponta_movel'):
+            A, B = f'pinca_{lado}_base_dedo', f'pinca_{lado}_{d}'
+            c = {k: math.hypot(J['pontos'][A][k][0] - J['pontos'][B][k][0], J['pontos'][A][k][1] - J['pontos'][B][k][1]) for k in range(n) if J['pontos'][A][k][0] is not None and J['pontos'][B][k][0] is not None}
+            if not c:
+                continue
+            m = sorted(c.values())[len(c) // 2]
+            for k, v in c.items():
+                if not 0.75 * m <= v <= 1.3 * m and J['pontos'][B][k][3] < 0.6 and not mao(B, k):
+                    J['pontos'][B][k] = [None, None, 0, 0.0]
+                    fora += 1
     J['pontos_tirados'] = fora
     HH = J['homografia']
     for p in J['apoio']:
