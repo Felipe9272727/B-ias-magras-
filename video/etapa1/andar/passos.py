@@ -554,6 +554,8 @@ class Andar:
             v = v * PERTO[int(p[1])] / r
         if p[1] == '3':                                                     # a pata 3 não entra por baixo do casco: pelo menos 54 mm para fora
             v = v + lado * max(0, .058 - v @ lado)
+        if p[1] == '2':                                                     # a 2, puxada até perto do casco, dobrava para dentro da areia
+            v = v + lado * max(0, .072 - v @ lado)
         if p[1] == '4':                                                     # nem a 4: empurrada até passar do meio do casco, a coxa saía da faixa de giro conferida
             v = v + lado * max(0, .016 - v @ lado)
         return c + v
@@ -768,9 +770,34 @@ def pose_neutra(cad, alvo, meio, cima, semente):
     return th[q], dict(erro=float(er[q]), joelho_mm=float(1000 * (Q[q, k] - Q[q, 0]) @ cima), fora_mm=float(1000 * fora[q]), graus=np.degrees(th[q]).round(0).tolist())
 
 
+OSSO = (.0047, .0044, .0026)                                                     # meia grossura do mero, do carpo com o própodo e do dáctilo, medida nas batidas da malha
+
+
+def afasta(osso, dt):
+    """patas vizinhas do mesmo lado não se atravessam: quanto cada joelho e cada tornozelo tem de sair do lugar (N x 3, no referencial do casco). osso = {pata: N x 4 x 3}"""
+    u = np.linspace(0, 1, 11); S, T = (v.ravel() for v in np.meshgrid(u, u, indexing='ij'))
+    sai, pior = {p: np.zeros((len(o), 2, 3)) for p, o in osso.items()}, {}
+    for l in 'ED':
+        for a, b in ((1, 2), (2, 3), (3, 4)):
+            a, b = f'{l}{a}', f'{l}{b}'
+            for i in range(3):
+                for j in range(3):
+                    P = osso[a][:, i, None] + (osso[a][:, i + 1] - osso[a][:, i])[:, None] * S[:, None]
+                    Q = osso[b][:, j, None] + (osso[b][:, j + 1] - osso[b][:, j])[:, None] * T[:, None]
+                    longe = (S if i == 0 else 1.) * 1. + (T if j == 0 else 1.) * 1.                # colado no quadril não há o que afastar
+                    d = np.linalg.norm(P - Q, axis=2); f = np.where(longe > .45, OSSO[i] + OSSO[j] - d, -1.); m = f.argmax(1); n = np.arange(len(d)); falta = np.maximum(0, f[n, m])
+                    if falta.max() <= 0: continue
+                    if falta.max() > pior.get((a, b), (0,))[0]: pior[a, b] = (float(falta.max()), int(falta.argmax()))
+                    v = unit(osso[a][:, 1] - osso[b][:, 1]) * .35 + unit((P - Q)[n, m]) * .65        # a linha entre os dois ossos; o joelho diz de que lado cada um mora
+                    for p, k, c, sg in ((a, i, S[m], 1.), (b, j, T[m], -1.)):
+                        for q, w in ((k - 1, 1 - c), (k, c)):                                       # juntas 0 = joelho, 1 = tornozelo; o quadril e a ponta não saem do lugar
+                            if 0 <= q <= 1: sai[p][:, q] += sg * v * (falta * w * .9)[:, None]
+    return {p: gauss(np.stack([v[np.clip(np.arange(len(v)) + d, 0, len(v) - 1)] for d in (-1, 0, 1)]).mean(0).reshape(len(v), -1), .03 * DT / dt).reshape(v.shape) * 1.3 for p, v in sai.items()}, pior
+
+
 def patas_ang(A, k):
     """ângulos das oito patas nos instantes k"""
-    e, ang, erro, A.osso = A.e, {}, {}, {}
+    e, ang, erro, A.osso, guarda = A.e, {}, {}, {}, {}
     pos, Rc, cima = A.pos[k], A.Rc[k], A.Rc[k][:, 2]
     pts, ap, todos = np.zeros((len(k), 8, 3)), np.zeros((len(k), 8), bool), np.arange(len(A.t))
     b = np.radians(FRENTE)
@@ -780,7 +807,7 @@ def patas_ang(A, k):
         nomes, sg = [f'pata_{p}_{q}' for q in PARTES], LADO[p[0]]
         ponta = np.array(e.p[nomes[-1]]['ponta'], float)
         cad = Cadeia(e, nomes, ponta)
-        if FAIXA and p[1] == '4':                                                            # o CORPO conferiu a malha em foto dentro desta faixa de giro: a pata escolhe a dobra que fica nela (com folga)
+        if FAIXA:                                                            # o CORPO conferiu a malha em foto dentro desta faixa de giro: a pata escolhe a dobra que fica nela (com folga)
             cad.bom = np.radians(np.array([l for n in nomes for l in FAIXA[n]], float)).T
         X, firme_ = A.ponta(i, todos)
         vel = np.gradient(gauss(np.einsum('nji,nj->ni', A.Rc, X - A.pos), .012), DT, axis=0)[k]     # velocidade da ponta vista do corpo
@@ -801,6 +828,23 @@ def patas_ang(A, k):
             firm.append(.25 if n.endswith('propodo') else 1.4 if n not in visto else .9)
             visto.add(n)
         th, er = cad.resolve(alvo, ref, firme=np.array(firm), meio=meio)
+        guarda[p] = [cad, alvo, ref, np.array(firm), meio, th, er, inf, L, J, nomes, ponta]
+    dt = float(A.t[k[1]] - A.t[k[0]]) if len(k) > 1 else DT
+    ossos = lambda: {p: (lambda R, T, Q, g: np.stack([Q[:, g[0].corte[g[10][1]]], Q[:, g[0].corte[g[10][2]]], Q[:, g[0].corte[g[10][4]]], R @ g[11] + T], 1))(*[g[0].fk(g[5])[x] for x in (0, 1, 3)], g) for p, g in guarda.items()}
+    for volta in range(7):
+        sai, pior = afasta(ossos(), dt)
+        if volta == 0: A.batia = {' '.join(p): (round(1000 * v, 1), round(float(A.t[k[n]]), 2)) for p, (v, n) in pior.items()}
+        A.bate = {' '.join(p): (round(1000 * v, 1), round(float(A.t[k[n]]), 2)) for p, (v, n) in pior.items()}
+        if volta == 6 or not pior or max(v for v, _ in pior.values()) < .0004: break
+        for p, g in guarda.items():
+            m = np.abs(sai[p]).max((1, 2)) > 1e-5
+            if not m.any(): continue
+            g[4] = [(n, x + sai[p][:, q], f) for q, (n, x, f) in enumerate(g[4])]
+            th, er = g[0].resolve(g[1][m], np.broadcast_to(g[2], g[5].shape)[m], firme=g[3], meio=[(n, x[m], f) for n, x, f in g[4]], th0=g[5][m], voltas=20)
+            g[5][m], g[6][m] = th, er
+    print('patas vizinhas, mm que faltavam antes', A.batia, 'e depois', A.bate)
+    for i, p in enumerate(PATAS):
+        cad, alvo, ref, _, meio, th, er, inf, L, J, nomes, ponta = guarda[p]
         ang.update(cad.solta(th))
         Rf, Tf, _, Q = cad.fk(th)
         A.osso[p] = np.stack([Q[:, cad.corte[nomes[1]]], Q[:, cad.corte[nomes[2]]], Q[:, cad.corte[nomes[4]]], Rf @ ponta + Tf], 1)     # anca, joelho, tornozelo, ponta

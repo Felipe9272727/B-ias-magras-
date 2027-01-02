@@ -81,7 +81,11 @@ def _um(q, a, b, t):
         u = f / VAI; w = .45 * _mole(u) + .55 * u ** 1.5
         f = VAI * float(np.interp(w, _mole(_u), _u)) * .99999
     n = next(i for i, g in enumerate(puxadas()) if g[0] == q and g[1] == a)
-    return _jeito(n, dict(puxa.gesto(q, a + f * (b - a)), quem=q))
+    g = dict(puxa.gesto(q, a + f * (b - a)), quem=q)
+    if g['modo'] == 'alisa' and g['fase'] != 'arrasta':                                                 # alisando a mão passa baixa: alta, ela bate na cara e a palma desce na areia
+        z0 = puxa.gesto(q, a + (VAI if f < VAI else VAI + ARRASTA) * (b - a) * 1.00001)['ponta'][2]
+        g['ponta'] = g['ponta'] * [1, 1, 0] + [0, 0, z0 + .45 * (g['ponta'][2] - z0)]
+    return _jeito(n, g)
 
 
 def gesto(quem, t):

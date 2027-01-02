@@ -56,9 +56,14 @@ def acerta(A, k, C, esq, ang):
                 d.append((f - G.quer(modo, G.avanco(n, float(t[j])))) / 1000)
             m0 = t0 + G.VAI * (t1 - t0); antes = [j for j in np.flatnonzero((t >= m0 - .1) & (t < a))]          # cravando: só não pode passar do fundo
             da = [max(0., fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel'])) - G.quer(modo, 0.)) / 1000 for j in antes]
-            ts += list(t[antes]); dz += da
+            if len(d): da = [max(x, d[0] / 1 * max(0., 1 - (a - t[j]) / .1)) if d[0] > 0 else (d[0] * max(0., 1 - (a - t[j]) / .1) if x == 0 else x) for x, j in zip(da, antes)]
+            sai = np.flatnonzero((t > b) & (t <= t1 + .10)); ds = []
+            for j in sai:                                                              # soltando: sobe já, sem a palma arrastar atrás
+                f = fundo(l, M[j, N.index(f'pinca_{l}_palma')], M[j, N.index(f'pinca_{l}_dedo')], piv, grade(A.pl['nivel'])); ds.append(max(0., f - (2. if modo == 'puxa' else .3)) / 1000)
+            fim = (float(t[sai[-1]]) if len(sai) else b) + .13
+            ts += [*t[antes], *t[sai]]; dz += [*da, *ds]
             pior = max(pior, 1000 * np.abs(d).max())
-            ts += [min(a, m0 - .1) - .10, *t[T], b + .13]; dz += [0., *d, 0.]
+            ts += [min(a, m0 - .1) - .10, *t[T], fim]; dz += [0., *d, 0.]
         o = np.argsort(ts); A.pin[l].acerto = A.pin[l].acerto + np.clip(gauss(np.interp(A.t, np.array(ts)[o], np.array(dz)[o]), .012), -.012, .012)
     print('acerto do fundo das mãos: pior diferença %.2f mm' % pior)
     return pior > .25

@@ -6,7 +6,7 @@ from passos import DT, LADO, PATAS, PISA, Trilha, gauss, giro, mola, suave, unit
 
 RECUA = dict(D=(.006, .018), E=(.006, .016))                          # onde a pata 1 pisa na mudança de postura: recuada, para o punho caber na frente dela quando a mão vai buscar areia longe
 TRAB = np.array([.003, .064])                                    # onde o meio do corpo trabalha: meio passo além de onde parou, de frente para o buraco
-AFASTA = dict(E=dict(pos=(.053, -.071, .0220), rumo=(-.42, -.86, -.28), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
+AFASTA = dict(E=dict(pos=(.053, -.071, .0190), rumo=(-.42, -.86, -.28), topo=(-.10, -.10, .99), abre=2.),                        # mão que espera fora do caminho, ponta quase na areia
               D=dict(pos=(.067, -.094, .0140), rumo=(-.17, -.97, -.14), topo=(-.03, -.11, .99), abre=3.))                       # do lado D há o monte de areia cavada: a mão fica por fora dele
 ATRAS = dict(E=.016, D=.019)                                                     # a mão não vai mais para trás do que isto (y do mundo): dali em diante o ombro não deixa
 ENTREGA = ((-.82, -.46, -.36), (-.38, -.12, .92))                  # rumo e topo da mão que põe a trouxa (lado E)
@@ -199,8 +199,8 @@ def g_postura(A, t, **k):
     a, b = relogio()['muda_de_postura']
     c, g = A.corpo, A.corpo.em(a)
     passo(A, a + .12, 'D1', casa('D1', mais=RECUA['D']), .18, .012)
-    passo(A, a + .16, 'D3', casa('D3', mais=(.004, .003)), .16, .010)
-    passo(A, a + .42, 'D2', casa('D2', mais=(.003, .016)), .22, .011)
+    passo(A, a + .16, 'D3', casa('D3', mais=(.004, .007)), .16, .010)
+    passo(A, a + .42, 'D2', casa('D2', mais=(.003, .018)), .22, .011)
     c.vai(a + .16, .46, g + [.0042, .0024, -.0016, 2.2, -.4, 1.2])
     passo(A, a + .68, 'E1', casa('E1', mais=RECUA['E']), .13, .011)
     c.vai(a + .58, .50, g + [-.0026, -.0015, -.0040, -1.0, -2.4, -.8])
