@@ -215,6 +215,7 @@ N = len(M)
 quadros = np.arange(N, dtype=float)
 for n, o in obj.items():
     if n not in nomes:
+        print('SEM MOVIMENTO', n, flush=True)
         continue
     W, Q, ant = M[:, nomes.index(n)], np.zeros((N, 4)), None
     for k in range(N):
@@ -256,6 +257,33 @@ me.polygons.foreach_set('use_smooth', np.ones(len(f), bool))
 me.update(calc_edges=True)
 me.materials.append(areia())
 c.collection.objects.link(bpy.data.objects.new('chao', me))
+vivo = None
+if inf['chao'] == 'A' and os.path.exists(os.path.join(AQUI, 'mapa_areia.npz')):
+    import puxa
+    chao.usa_mapa(np.load(os.path.join(AQUI, 'mapa_areia.npz')))
+    me.update()
+    Vz = np.stack([X, Y, Zc], -1).astype(np.float32).reshape(-1, 3)
+    perto = np.flatnonzero((np.abs(Vz[:, 0]) < .099) & (np.abs(Vz[:, 1]) < .080))
+    px, py = Vz[perto, 0].astype(float), Vz[perto, 1].astype(float)
+    fim_mapa = float(chao._mapa['t0']) + (len(chao._mapa['muda']) - 1) / chao._mapa['qps']
+    Zf = chao.altura(px, py, fim_mapa)
+    liso_ = -.0008 + .0009 * np.sin(px * 160 + 1.) * np.sin(py * 130) - .0012 * np.exp(-(px ** 2 + py ** 2) / .028 ** 2)
+    zona = np.clip((.088 - np.hypot(px * .95, (py - .002) * 1.25)) / .022, 0, 1)
+    zona = zona * zona * (3 - 2 * zona)
+    partes = [(a_, b_, p_['de'], p_['ate'], modo) for q_, a_, b_, p_, modo in puxa.puxadas() if a_ > 15.3]
+
+    def vivo(t):
+        z_ = chao.altura(px, py, min(t, fim_mapa))
+        if t <= fim_mapa:
+            return z_
+        cheio = np.zeros(len(px))
+        for (a_, b_, de, ate, modo), peso in zip(partes, (.60, .75, 1.)):
+            u = np.clip((t - a_ - .3 * (b_ - a_)) / (.62 * (b_ - a_)), 0, 1)
+            de, ate = np.array(de), np.array(ate)
+            e = ate - de
+            s_ = ((px - de[0]) * e[0] + (py - de[1]) * e[1]) / (e @ e)          # a areia só muda atrás e na frente da mão
+            cheio = cheio + (1 - cheio) * peso * np.clip((u * 1.35 - s_ * .8) / .25, 0, 1) * (u > 0)
+        return z_ + (liso_ - z_) * np.clip(cheio, 0, 1) * zona
 
 w = bpy.data.worlds.new('m')
 c.world = w
@@ -282,7 +310,7 @@ cam.rotation_mode = 'QUATERNION'
 cam.rotation_quaternion = (mathutils.Vector(alvo) - mathutils.Vector(olho)).to_track_quat('-Z', 'Y')
 cam.data.sensor_width, cam.data.lens = 36, 36 * 1.95
 if tr.any():                                                                # trilho reto: a câmera anda em linha reta, o quadriculado fica no mundo
-    for k in (0, N - 1):
+    for k in (range(N) if pl['trilho'] == 'segue' else (0, N - 1)):
         cam.location = mathutils.Vector(olho) + mathutils.Vector((tr[k, 0], 0, tr[k, 1] if vista != 'cima' else 0))
         cam.keyframe_insert('location', frame=k)
     for fc in cam.animation_data.action.fcurves:
@@ -315,6 +343,10 @@ T = time.time()
 ks = range(int(round(t0 * qps)), min(N - 1, int(round(t1 * qps))) + 1)
 for k in ks:
     c.frame_set(k)
+    if vivo is not None and k / qps > 9.4:
+        Vz[perto, 2] = vivo(k / qps)
+        me.vertices.foreach_set('co', Vz.ravel())
+        me.update()
     r.filepath = f'{pasta}/{k:05d}.jpg'
     bpy.ops.render.render(write_still=True)
 print('QUADROS', len(ks), 'segundos por quadro %.2f' % ((time.time() - T) / max(1, len(ks))), flush=True)

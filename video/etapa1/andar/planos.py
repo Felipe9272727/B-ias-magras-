@@ -4,9 +4,9 @@
 de cada vista: lado (x, z, largura, y do alvo), cima (x, y, largura), frente (y, z, largura); 'trilho' = a câmera acompanha em linha reta."""
 import numpy as np
 try:                                                                            # os lugares da cena A são do bloco CHÃO
-    from chao import PARADA, PUXADAS
+    from chao import PARADA
 except ImportError:
-    PARADA, PUXADAS = (.015, .060), ()
+    PARADA = (.015, .060)
 
 L = .08
 MEDIO = 1.2 * L            # andar médio dos vídeos: 9,6 cm por segundo
@@ -26,32 +26,35 @@ PLANOS = {
     'buraco': dict(chao='buraco', dur=2.6, semente=5, trilho=True, andar=reto(.24, -.32, .070, MEDIO), camera=dict(ANDA, lado=(0, .028, .335, .06), cima=(0, .06, .335), frente=(.06, .028, .27))),
     'corre': dict(chao='plano', dur=1.6, semente=6, andar=[dict(de=(.30, 0), ate=(-.12, 0), vel=6. * L, t=.35, arranca=.16, freia=.035)],
                   camera=dict(lado=(.05, .032, .52, 0.), cima=(.05, 0, .52), frente=(0, .030, .30))),
-    # a sequência de 5 s sem corte: entra com a trouxa, para de verdade, decide, deposita
-    'seq5': dict(chao='A', dur=5., semente=2, carga=dict(pinca='E'),
-                 andar=[dict(de=(.33, .0755), ate=PARADA, vel=.98 * L, chega=1.95, ar=.85)],
-                 gestos=[dict(o='olha', t=2.50, vira=3.5, arfa=-5.5, rola=2., sobe=.0026, dur=.27), dict(o='deposita', t=3.02, dur=.85, pausa=(.07, .09, .07))], camera=PARA),
     # o catálogo de gestos, um por vez, com pausa parada de verdade entre eles
     'gestos': dict(chao='plano', dur=21., semente=8, gestos=[
-        dict(o='cesto', t=.6), dict(o='pose', t=1.5, pinca='E', dur=.35, pos=(.012, -.068, .0045)), dict(o='pose', t=1.5, pinca='D', dur=.35, pos=(.012, -.068, .0045)),
+        dict(o='cesto', t=.6), dict(o='pose', t=1.5, pinca='E', dur=.35, pos=(.014, -.071, .007)), dict(o='pose', t=1.5, pinca='D', dur=.35, pos=(.014, -.071, .007)),
         dict(o='pata', t=2.2, pata='D3', para=(-.010, .004)), dict(o='recolhe_olho', t=2.9, olho='E'), dict(o='come', t=4.4, pinca='D', vezes=3),
         dict(o='exibe', t=8.6, pinca='D', dur=1.2), dict(o='susto', t=11.4, dur=1.1), dict(o='cava', t=14.6, patas=('E1', 'E2'), vezes=3), dict(o='pata', t=18.4, pata='E4', para=(.006, -.007))],
         camera=dict(lado=(0, .034, .31, 0.), cima=(0, .005, .32), frente=(0, .034, .27))),
-    # as pinças devolvem a areia ao buraco (tabela do CHÃO) e a D1 assenta por cima
-    'cobre': dict(chao='A', dur=5.6, semente=9, inicio=PARADA, gestos=[dict(o='pata', t=.35, pata='D1', para=(-.012, .013)), dict(o='puxa_pinca', t=1.15, tabela=PUXADAS),
-                  dict(o='assenta', t=3.72, onde=(-.006, -.004), pata='D1', nivel=.0005)], camera=PARA),
 }
-# a cena A inteira: 20 s, quatro partes, sem corte
-PLANOS['cenaA'] = dict(chao='A', dur=20., qps=30, semente=2, carga=dict(pinca='E'),
-    andar=[dict(de=(.43, .0815), ate=(.135, .0665), vel=.078, chega=4.15, ar=.85), dict(ate=PARADA, vel=.060, t=5.05, ar=.9)],
-    gestos=[dict(o='olha', t=4.62, vira=-1.5, arfa=-1.5, rola=1.), dict(o='olha', t=8.45, vira=3., arfa=-4.5, rola=1.2, sobe=.002, dur=.27),
-            dict(o='deposita', t=9.95, dur=1.3, pausa=(.42, .30, .35)), dict(o='pata', t=14.25, pata='D1', para=(-.012, .013)), dict(o='puxa_pinca', t=15.20, tabela=PUXADAS),
-            dict(o='assenta', t=17.72, onde=(-.006, -.004), pata='D1', nivel=.0005)], camera=PARA)
+
+
+def cena_a():
+    """a cena A inteira, no relógio de cena_a/tempo.json. O bicho vem em arrancadas, nunca em velocidade de esteira"""
+    import cena
+    m = cena.relogio()
+    fr, pa = m['comeca_a_frear'], m['parado']
+    perfil = [(-1.3, .080), (0., .078), (.8, .094), (1.55, .064), (2.3, .096), (3.2, .070), (4.0, .092), (fr - .15, .076), (fr + .45, .046), (pa - .22, .036), (pa - .08, 0.)]
+    return dict(chao='A', dur=20., qps=30, semente=2, carga='E', teto=dict(D=.046), andar=[dict(ate=PARADA, rumo=(-1., -.046), perfil=perfil, ar=.95)], camera=PARA, trilho='segue',
+                gestos=[dict(o=o, t=t) for o, t in (('prepara', m['prepara'][0]), ('poe', m['pinca_desce'][0]), ('postura', m['muda_de_postura'][0]), ('cobre', m['puxadas'][0][1]), ('assenta', m['pata_assenta'][0]))])
 
 
 def trilho(p, corpo, t, t0, t1):
     """câmera em trilho reto: lugar (x, z) em linha reta no tempo, a que melhor acompanha o corpo entre t0 e t1. Parada se o plano não pede trilho"""
     if not p.get('trilho'):
         return np.zeros((len(t), 2))
+    if p['trilho'] == 'segue':                                                  # acompanha de leve, sem copiar os arrancos, e para quando ele para
+        r = int(round(2. / (t[1] - t[0])))
+        g = np.exp(-.5 * (np.arange(-r, r + 1) * (t[1] - t[0]) / .55) ** 2)
+        x = corpo[:, 0] - PARADA[0]
+        x = np.pad(np.where(t > 6.4, 0, x), r, 'reflect', reflect_type='odd')
+        return np.c_[np.convolve(x, g / g.sum(), 'valid'), np.zeros(len(t))]
     m = (t >= t0) & (t <= t1)
     A = np.c_[np.ones(len(t)), t]
     c = np.linalg.lstsq(A[m], corpo[m][:, [0, 2]] - [0, .034], rcond=None)[0]
@@ -61,5 +64,5 @@ def trilho(p, corpo, t, t0, t1):
 
 
 def plano(nome, **k):
-    p = dict(PLANOS[nome], nome=nome, **k)
+    p = dict(cena_a() if nome == 'cenaA' else PLANOS[nome], nome=nome, **k)
     return p

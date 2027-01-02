@@ -1,8 +1,10 @@
-plano andar/esboco.sh plano 0.4 0.04 24 video
-ladeira andar/esboco.sh ladeira 0.4 0.04 24
-obstaculo andar/esboco.sh obstaculo 0.4 0.04 24
-buraco andar/esboco.sh buraco 0.4 0.04 24
-seq5 andar/esboco.sh seq5 1.4 0.15 24 video
-gestos andar/esboco.sh gestos 0.5 0.8 24
-cobre andar/esboco.sh cobre 0.4 0.22 24
-cenaA andar/esboco.sh cenaA 8.4 0.44 24
+p0 andar/cena_cinza.sh 0 10
+p1 andar/cena_cinza.sh 1 10
+p2 andar/cena_cinza.sh 2 10
+p3 andar/cena_cinza.sh 3 10
+p4 andar/cena_cinza.sh 4 10
+p5 andar/cena_cinza.sh 5 10
+p6 andar/cena_cinza.sh 6 10
+p7 andar/cena_cinza.sh 7 10
+p8 andar/cena_cinza.sh 8 10
+p9 andar/cena_cinza.sh 9 10

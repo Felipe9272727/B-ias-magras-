@@ -1,0 +1,2207 @@
+{
+ "unidade": "m",
+ "largura_carapaca": 0.08,
+ "sinais": {
+  "coxa": "+ gira em volta do para cima do mundo, regra da mao direita, igual nos dois lados",
+  "mero": "1: + sobe o joelho; 2: torcao em volta do proprio mero",
+  "carpo": "+ estica",
+  "dactilo": "+ estica (para fora)",
+  "propodo": "+ ponta para a frente",
+  "pinca_base": "1: + para a frente; 2: + sobe",
+  "pinca_mero": "1: + abre para fora; 2: torcao",
+  "pinca_carpo": "+ estica",
+  "pinca_palma": "+ ponta para a frente",
+  "pinca_dedo": "+ abre"
+ },
+ "pecas": {
+  "corpo": {
+   "pai": null,
+   "pivo": [
+    0,
+    0,
+    0
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "pata_D1_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    -0.033065,
+    0.016134,
+    -0.015727
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_D1_mero": {
+   "pai": "pata_D1_coxa",
+   "pivo": [
+    -0.035936,
+    0.016319,
+    -0.016315
+   ],
+   "eixos": [
+    [
+     -0.006227,
+     0.927166,
+     0.374599
+    ],
+    [
+     -0.784242,
+     0.227891,
+     -0.577087
+    ]
+   ],
+   "limites": [
+    [
+     23.3,
+     123.3
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_D1_carpo": {
+   "pai": "pata_D1_mero",
+   "pivo": [
+    -0.070471,
+    0.026355,
+    -0.041728
+   ],
+   "eixos": [
+    [
+     -0.050344,
+     0.888898,
+     0.45533
+    ]
+   ],
+   "limites": [
+    [
+     -52.7,
+     58.3
+    ]
+   ]
+  },
+  "pata_D1_propodo": {
+   "pai": "pata_D1_carpo",
+   "pivo": [
+    -0.067843,
+    0.032219,
+    -0.05456
+   ],
+   "eixos": [
+    [
+     -0.858046,
+     0.061056,
+     -0.50993
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_D1_dactilo": {
+   "pai": "pata_D1_propodo",
+   "pivo": [
+    -0.058021,
+    0.049229,
+    -0.069052
+   ],
+   "eixos": [
+    [
+     -0.195988,
+     0.878542,
+     0.435606
+    ]
+   ],
+   "limites": [
+    [
+     -23.7,
+     44.3
+    ]
+   ],
+   "ponta": [
+    -0.041663,
+    0.061411,
+    -0.076605
+   ]
+  },
+  "pata_D2_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    -0.033782,
+    0.024625,
+    -0.007763
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_D2_mero": {
+   "pai": "pata_D2_coxa",
+   "pivo": [
+    -0.03642,
+    0.025563,
+    -0.010845
+   ],
+   "eixos": [
+    [
+     0.526014,
+     0.788548,
+     0.318594
+    ],
+    [
+     -0.766498,
+     0.601865,
+     -0.224141
+    ]
+   ],
+   "limites": [
+    [
+     10.7,
+     110.7
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_D2_carpo": {
+   "pai": "pata_D2_mero",
+   "pivo": [
+    -0.07131,
+    0.052959,
+    -0.021047
+   ],
+   "eixos": [
+    [
+     0.496535,
+     0.710131,
+     0.499167
+    ]
+   ],
+   "limites": [
+    [
+     -29.9,
+     81.1
+    ]
+   ]
+  },
+  "pata_D2_propodo": {
+   "pai": "pata_D2_carpo",
+   "pivo": [
+    -0.063918,
+    0.060097,
+    -0.031697
+   ],
+   "eixos": [
+    [
+     -0.668788,
+     0.643824,
+     -0.371771
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_D2_dactilo": {
+   "pai": "pata_D2_propodo",
+   "pivo": [
+    -0.044558,
+    0.073666,
+    -0.043024
+   ],
+   "eixos": [
+    [
+     0.054973,
+     0.46164,
+     0.885362
+    ]
+   ],
+   "limites": [
+    [
+     -33.1,
+     34.9
+    ]
+   ],
+   "ponta": [
+    -0.021866,
+    0.081074,
+    -0.051437
+   ]
+  },
+  "pata_D3_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    -0.029794,
+    0.028187,
+    -0.000724
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_D3_mero": {
+   "pai": "pata_D3_coxa",
+   "pivo": [
+    -0.0312,
+    0.031171,
+    -0.001247
+   ],
+   "eixos": [
+    [
+     0.725496,
+     0.638112,
+     0.257814
+    ],
+    [
+     -0.67738,
+     0.728311,
+     0.103533
+    ]
+   ],
+   "limites": [
+    [
+     -4.8,
+     95.2
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_D3_carpo": {
+   "pai": "pata_D3_mero",
+   "pivo": [
+    -0.060017,
+    0.062154,
+    0.003157
+   ],
+   "eixos": [
+    [
+     0.586675,
+     0.301534,
+     0.751591
+    ]
+   ],
+   "limites": [
+    [
+     -48.2,
+     62.8
+    ]
+   ]
+  },
+  "pata_D3_propodo": {
+   "pai": "pata_D3_carpo",
+   "pivo": [
+    -0.055902,
+    0.075288,
+    -0.004194
+   ],
+   "eixos": [
+    [
+     -0.852033,
+     0.517434,
+     0.079383
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_D3_dactilo": {
+   "pai": "pata_D3_propodo",
+   "pivo": [
+    -0.043638,
+    0.096526,
+    -0.010999
+   ],
+   "eixos": [
+    [
+     0.144268,
+     0.433876,
+     0.889347
+    ]
+   ],
+   "limites": [
+    [
+     -12.0,
+     56.0
+    ]
+   ],
+   "ponta": [
+    -0.023266,
+    0.104612,
+    -0.015048
+   ]
+  },
+  "pata_D4_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    -0.022167,
+    0.029076,
+    0.003858
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_D4_mero": {
+   "pai": "pata_D4_coxa",
+   "pivo": [
+    -0.023839,
+    0.031866,
+    0.005365
+   ],
+   "eixos": [
+    [
+     0.835373,
+     0.509658,
+     0.205915
+    ],
+    [
+     -0.547949,
+     0.801834,
+     0.238358
+    ]
+   ],
+   "limites": [
+    [
+     -10.4,
+     89.6
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_D4_carpo": {
+   "pai": "pata_D4_mero",
+   "pivo": [
+    -0.042242,
+    0.058796,
+    0.01337
+   ],
+   "eixos": [
+    [
+     0.410999,
+     0.120536,
+     0.903632
+    ]
+   ],
+   "limites": [
+    [
+     -37.4,
+     73.6
+    ]
+   ]
+  },
+  "pata_D4_propodo": {
+   "pai": "pata_D4_carpo",
+   "pivo": [
+    -0.035247,
+    0.068578,
+    0.008062
+   ],
+   "eixos": [
+    [
+     -0.683544,
+     0.696602,
+     0.217976
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_D4_dactilo": {
+   "pai": "pata_D4_propodo",
+   "pivo": [
+    -0.024494,
+    0.081477,
+    0.000562
+   ],
+   "eixos": [
+    [
+     0.425424,
+     0.193344,
+     0.8841
+    ]
+   ],
+   "limites": [
+    [
+     -8.4,
+     59.6
+    ]
+   ],
+   "ponta": [
+    -0.007988,
+    0.083162,
+    -0.004169
+   ]
+  },
+  "pata_E1_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    0.032354,
+    0.017971,
+    -0.015954
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_E1_mero": {
+   "pai": "pata_E1_coxa",
+   "pivo": [
+    0.036817,
+    0.019526,
+    -0.015719
+   ],
+   "eixos": [
+    [
+     0.012289,
+     -0.927114,
+     -0.374578
+    ],
+    [
+     0.900205,
+     0.173334,
+     -0.399483
+    ]
+   ],
+   "limites": [
+    [
+     10.8,
+     110.8
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_E1_carpo": {
+   "pai": "pata_E1_mero",
+   "pivo": [
+    0.074438,
+    0.02677,
+    -0.032414
+   ],
+   "eixos": [
+    [
+     0.048225,
+     -0.866943,
+     -0.496069
+    ]
+   ],
+   "limites": [
+    [
+     -3.4,
+     107.6
+    ]
+   ]
+  },
+  "pata_E1_propodo": {
+   "pai": "pata_E1_carpo",
+   "pivo": [
+    0.064665,
+    0.029464,
+    -0.04132
+   ],
+   "eixos": [
+    [
+     -0.531638,
+     -0.342693,
+     0.774546
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_E1_dactilo": {
+   "pai": "pata_E1_propodo",
+   "pivo": [
+    0.044559,
+    0.040725,
+    -0.050138
+   ],
+   "eixos": [
+    [
+     0.014308,
+     -0.855993,
+     -0.516789
+    ]
+   ],
+   "limites": [
+    [
+     -37.2,
+     30.8
+    ]
+   ],
+   "ponta": [
+    0.023833,
+    0.047467,
+    -0.055302
+   ]
+  },
+  "pata_E2_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    0.034249,
+    0.024999,
+    -0.008197
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_E2_mero": {
+   "pai": "pata_E2_coxa",
+   "pivo": [
+    0.035993,
+    0.026468,
+    -0.010268
+   ],
+   "eixos": [
+    [
+     0.457547,
+     -0.824438,
+     -0.333095
+    ],
+    [
+     0.809478,
+     0.541221,
+     -0.227651
+    ]
+   ],
+   "limites": [
+    [
+     9.4,
+     109.4
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_E2_carpo": {
+   "pai": "pata_E2_mero",
+   "pivo": [
+    0.073089,
+    0.05127,
+    -0.020701
+   ],
+   "eixos": [
+    [
+     0.312635,
+     -0.704544,
+     -0.637085
+    ]
+   ],
+   "limites": [
+    [
+     -48.1,
+     62.9
+    ]
+   ]
+  },
+  "pata_E2_propodo": {
+   "pai": "pata_E2_carpo",
+   "pivo": [
+    0.070524,
+    0.061463,
+    -0.031826
+   ],
+   "eixos": [
+    [
+     -0.905292,
+     -0.35966,
+     0.226033
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_E2_dactilo": {
+   "pai": "pata_E2_propodo",
+   "pivo": [
+    0.058792,
+    0.084861,
+    -0.041584
+   ],
+   "eixos": [
+    [
+     0.080354,
+     -0.58638,
+     -0.806041
+    ]
+   ],
+   "limites": [
+    [
+     -14.1,
+     53.9
+    ]
+   ],
+   "ponta": [
+    0.038497,
+    0.095307,
+    -0.046648
+   ]
+  },
+  "pata_E3_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    0.028982,
+    0.028211,
+    -0.001018
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_E3_mero": {
+   "pai": "pata_E3_coxa",
+   "pivo": [
+    0.031347,
+    0.030743,
+    -0.000477
+   ],
+   "eixos": [
+    [
+     0.743301,
+     -0.620246,
+     -0.250596
+    ],
+    [
+     0.654001,
+     0.752537,
+     0.077263
+    ]
+   ],
+   "limites": [
+    [
+     -2.9,
+     97.1
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_E3_carpo": {
+   "pai": "pata_E3_mero",
+   "pivo": [
+    0.059079,
+    0.062652,
+    0.0028
+   ],
+   "eixos": [
+    [
+     0.608633,
+     -0.352423,
+     -0.71089
+    ]
+   ],
+   "limites": [
+    [
+     -42.8,
+     68.2
+    ]
+   ]
+  },
+  "pata_E3_propodo": {
+   "pai": "pata_E3_carpo",
+   "pivo": [
+    0.053718,
+    0.073967,
+    -0.005233
+   ],
+   "eixos": [
+    [
+     -0.773448,
+     -0.633856,
+     0.002335
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_E3_dactilo": {
+   "pai": "pata_E3_propodo",
+   "pivo": [
+    0.037872,
+    0.093278,
+    -0.011965
+   ],
+   "eixos": [
+    [
+     0.250762,
+     -0.460065,
+     -0.851739
+    ]
+   ],
+   "limites": [
+    [
+     -16.2,
+     51.8
+    ]
+   ],
+   "ponta": [
+    0.016773,
+    0.100108,
+    -0.015339
+   ]
+  },
+  "pata_E4_coxa": {
+   "pai": "corpo",
+   "pivo": [
+    0.021707,
+    0.02974,
+    0.003448
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ]
+   ],
+   "limites": [
+    [
+     -65.0,
+     65.0
+    ]
+   ]
+  },
+  "pata_E4_mero": {
+   "pai": "pata_E4_coxa",
+   "pivo": [
+    0.022813,
+    0.032118,
+    0.005088
+   ],
+   "eixos": [
+    [
+     0.818402,
+     -0.532802,
+     -0.215266
+    ],
+    [
+     0.570667,
+     0.797561,
+     0.195539
+    ]
+   ],
+   "limites": [
+    [
+     -8.3,
+     91.7
+    ],
+    [
+     -110.0,
+     110.0
+    ]
+   ]
+  },
+  "pata_E4_carpo": {
+   "pai": "pata_E4_mero",
+   "pivo": [
+    0.042228,
+    0.059253,
+    0.01174
+   ],
+   "eixos": [
+    [
+     0.470198,
+     -0.177425,
+     -0.864543
+    ]
+   ],
+   "limites": [
+    [
+     -49.0,
+     62.0
+    ]
+   ]
+  },
+  "pata_E4_propodo": {
+   "pai": "pata_E4_carpo",
+   "pivo": [
+    0.037721,
+    0.070695,
+    0.006156
+   ],
+   "eixos": [
+    [
+     -0.72089,
+     -0.64233,
+     -0.260248
+    ]
+   ],
+   "limites": [
+    [
+     -18.0,
+     18.0
+    ]
+   ]
+  },
+  "pata_E4_dactilo": {
+   "pai": "pata_E4_propodo",
+   "pivo": [
+    0.028625,
+    0.083942,
+    -0.00134
+   ],
+   "eixos": [
+    [
+     0.516367,
+     -0.218709,
+     -0.827968
+    ]
+   ],
+   "limites": [
+    [
+     -12.5,
+     55.5
+    ]
+   ],
+   "ponta": [
+    0.016149,
+    0.087021,
+    -0.007562
+   ]
+  },
+  "pinca_D_base": {
+   "pai": "corpo",
+   "pivo": [
+    -0.0185,
+    0.004,
+    -0.0195
+   ],
+   "eixos": [
+    [
+     0.0,
+     -0.374607,
+     0.927184
+    ],
+    [
+     -0.0,
+     1.0,
+     -0.0
+    ]
+   ],
+   "limites": [
+    [
+     -15.0,
+     75.0
+    ],
+    [
+     -20.0,
+     45.0
+    ]
+   ]
+  },
+  "pinca_D_mero": {
+   "pai": "pinca_D_base",
+   "pivo": [
+    -0.03895,
+    0.00418,
+    -0.01495
+   ],
+   "eixos": [
+    [
+     -0.075728,
+     -0.996241,
+     -0.042071
+    ],
+    [
+     -0.487048,
+     -0.264786,
+     0.832269
+    ]
+   ],
+   "limites": [
+    [
+     -10.0,
+     80.0
+    ],
+    [
+     -40.0,
+     40.0
+    ]
+   ]
+  },
+  "pinca_D_carpo": {
+   "pai": "pinca_D_mero",
+   "pivo": [
+    -0.055355,
+    -0.004739,
+    0.013083
+   ],
+   "eixos": [
+    [
+     -0.809843,
+     0.581356,
+     -0.07861
+    ]
+   ],
+   "limites": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "pinca_D_palma": {
+   "pai": "pinca_D_carpo",
+   "pivo": [
+    -0.06755,
+    -0.00527,
+    0.00051
+   ],
+   "eixos": [
+    [
+     -0.023559,
+     -0.888646,
+     -0.457987
+    ]
+   ],
+   "limites": [
+    [
+     -40.0,
+     40.0
+    ]
+   ],
+   "pega": [
+    -0.0409,
+    0.011136,
+    -0.061104
+   ],
+   "ponta_fixa": [
+    -0.043484,
+    0.015083,
+    -0.058879
+   ]
+  },
+  "pinca_D_dedo": {
+   "pai": "pinca_D_palma",
+   "pivo": [
+    -0.051,
+    -0.01644,
+    -0.03074
+   ],
+   "eixos": [
+    [
+     -0.844937,
+     -0.252429,
+     -0.471552
+    ]
+   ],
+   "limites": [
+    [
+     -13.0,
+     28.0
+    ]
+   ],
+   "ponta": [
+    -0.038316,
+    0.00719,
+    -0.063328
+   ]
+  },
+  "pinca_E_base": {
+   "pai": "corpo",
+   "pivo": [
+    0.0185,
+    0.004,
+    -0.0195
+   ],
+   "eixos": [
+    [
+     -0.0,
+     0.374607,
+     -0.927184
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0
+    ]
+   ],
+   "limites": [
+    [
+     -15.0,
+     75.0
+    ],
+    [
+     -20.0,
+     45.0
+    ]
+   ]
+  },
+  "pinca_E_mero": {
+   "pai": "pinca_E_base",
+   "pivo": [
+    0.0385,
+    0.005425,
+    -0.01455
+   ],
+   "eixos": [
+    [
+     -0.253337,
+     0.961888,
+     -0.102918
+    ],
+    [
+     0.494129,
+     -0.227328,
+     0.839142
+    ]
+   ],
+   "limites": [
+    [
+     -10.0,
+     80.0
+    ],
+    [
+     -40.0,
+     40.0
+    ]
+   ]
+  },
+  "pinca_E_carpo": {
+   "pai": "pinca_E_mero",
+   "pivo": [
+    0.0554,
+    -0.00235,
+    0.01415
+   ],
+   "eixos": [
+    [
+     -0.754106,
+     -0.651763,
+     0.080797
+    ]
+   ],
+   "limites": [
+    [
+     -60.0,
+     60.0
+    ]
+   ]
+  },
+  "pinca_E_palma": {
+   "pai": "pinca_E_carpo",
+   "pivo": [
+    0.067875,
+    -0.0047,
+    0.001125
+   ],
+   "eixos": [
+    [
+     -0.029372,
+     0.903762,
+     0.427027
+    ]
+   ],
+   "limites": [
+    [
+     -40.0,
+     40.0
+    ]
+   ],
+   "pega": [
+    0.050687,
+    0.009624,
+    -0.065002
+   ],
+   "ponta_fixa": [
+    0.054178,
+    0.014284,
+    -0.062188
+   ]
+  },
+  "pinca_E_dedo": {
+   "pai": "pinca_E_palma",
+   "pivo": [
+    0.055425,
+    -0.016025,
+    -0.03195
+   ],
+   "eixos": [
+    [
+     -0.832978,
+     0.454761,
+     0.315181
+    ]
+   ],
+   "limites": [
+    [
+     -16.5,
+     28.0
+    ]
+   ],
+   "ponta": [
+    0.047196,
+    0.004963,
+    -0.067816
+   ]
+  },
+  "abdome": {
+   "pai": "corpo",
+   "pivo": [
+    0.0,
+    0.032878,
+    7.1e-05
+   ],
+   "eixos": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ]
+   ],
+   "limites": [
+    [
+     -25.0,
+     4.0
+    ]
+   ]
+  },
+  "olho_D": {
+   "pai": "corpo",
+   "pivo": [
+    -0.017759,
+    -0.027475,
+    0.005888
+   ],
+   "eixos": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "limites": [
+    [
+     -80.0,
+     40.0
+    ],
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "ponta": [
+    -0.02428,
+    -0.035688,
+    0.011924
+   ]
+  },
+  "olho_E": {
+   "pai": "corpo",
+   "pivo": [
+    0.018196,
+    -0.026725,
+    0.005225
+   ],
+   "eixos": [
+    [
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0
+    ]
+   ],
+   "limites": [
+    [
+     -80.0,
+     40.0
+    ],
+    [
+     -60.0,
+     60.0
+    ]
+   ],
+   "ponta": [
+    0.025566,
+    -0.034983,
+    0.011159
+   ]
+  },
+  "dobra_pata_D1_coxa": {
+   "pai": "pata_D1_coxa",
+   "pivo": [
+    -0.033065,
+    0.016134,
+    -0.015727
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D1_mero": {
+   "pai": "pata_D1_mero",
+   "pivo": [
+    -0.035936,
+    0.016319,
+    -0.016315
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D1_carpo": {
+   "pai": "pata_D1_carpo",
+   "pivo": [
+    -0.070471,
+    0.026355,
+    -0.041728
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D1_propodo": {
+   "pai": "pata_D1_propodo",
+   "pivo": [
+    -0.067843,
+    0.032219,
+    -0.05456
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D1_dactilo": {
+   "pai": "pata_D1_dactilo",
+   "pivo": [
+    -0.058021,
+    0.049229,
+    -0.069052
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D2_coxa": {
+   "pai": "pata_D2_coxa",
+   "pivo": [
+    -0.033782,
+    0.024625,
+    -0.007763
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D2_mero": {
+   "pai": "pata_D2_mero",
+   "pivo": [
+    -0.03642,
+    0.025563,
+    -0.010845
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D2_carpo": {
+   "pai": "pata_D2_carpo",
+   "pivo": [
+    -0.07131,
+    0.052959,
+    -0.021047
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D2_propodo": {
+   "pai": "pata_D2_propodo",
+   "pivo": [
+    -0.063918,
+    0.060097,
+    -0.031697
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D2_dactilo": {
+   "pai": "pata_D2_dactilo",
+   "pivo": [
+    -0.044558,
+    0.073666,
+    -0.043024
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D3_coxa": {
+   "pai": "pata_D3_coxa",
+   "pivo": [
+    -0.029794,
+    0.028187,
+    -0.000724
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D3_mero": {
+   "pai": "pata_D3_mero",
+   "pivo": [
+    -0.0312,
+    0.031171,
+    -0.001247
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D3_carpo": {
+   "pai": "pata_D3_carpo",
+   "pivo": [
+    -0.060017,
+    0.062154,
+    0.003157
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D3_propodo": {
+   "pai": "pata_D3_propodo",
+   "pivo": [
+    -0.055902,
+    0.075288,
+    -0.004194
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D3_dactilo": {
+   "pai": "pata_D3_dactilo",
+   "pivo": [
+    -0.043638,
+    0.096526,
+    -0.010999
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D4_coxa": {
+   "pai": "pata_D4_coxa",
+   "pivo": [
+    -0.022167,
+    0.029076,
+    0.003858
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D4_mero": {
+   "pai": "pata_D4_mero",
+   "pivo": [
+    -0.023839,
+    0.031866,
+    0.005365
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D4_carpo": {
+   "pai": "pata_D4_carpo",
+   "pivo": [
+    -0.042242,
+    0.058796,
+    0.01337
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D4_propodo": {
+   "pai": "pata_D4_propodo",
+   "pivo": [
+    -0.035247,
+    0.068578,
+    0.008062
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_D4_dactilo": {
+   "pai": "pata_D4_dactilo",
+   "pivo": [
+    -0.024494,
+    0.081477,
+    0.000562
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E1_coxa": {
+   "pai": "pata_E1_coxa",
+   "pivo": [
+    0.032354,
+    0.017971,
+    -0.015954
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E1_mero": {
+   "pai": "pata_E1_mero",
+   "pivo": [
+    0.036817,
+    0.019526,
+    -0.015719
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E1_carpo": {
+   "pai": "pata_E1_carpo",
+   "pivo": [
+    0.074438,
+    0.02677,
+    -0.032414
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E1_propodo": {
+   "pai": "pata_E1_propodo",
+   "pivo": [
+    0.064665,
+    0.029464,
+    -0.04132
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E1_dactilo": {
+   "pai": "pata_E1_dactilo",
+   "pivo": [
+    0.044559,
+    0.040725,
+    -0.050138
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E2_coxa": {
+   "pai": "pata_E2_coxa",
+   "pivo": [
+    0.034249,
+    0.024999,
+    -0.008197
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E2_mero": {
+   "pai": "pata_E2_mero",
+   "pivo": [
+    0.035993,
+    0.026468,
+    -0.010268
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E2_carpo": {
+   "pai": "pata_E2_carpo",
+   "pivo": [
+    0.073089,
+    0.05127,
+    -0.020701
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E2_propodo": {
+   "pai": "pata_E2_propodo",
+   "pivo": [
+    0.070524,
+    0.061463,
+    -0.031826
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E2_dactilo": {
+   "pai": "pata_E2_dactilo",
+   "pivo": [
+    0.058792,
+    0.084861,
+    -0.041584
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E3_coxa": {
+   "pai": "pata_E3_coxa",
+   "pivo": [
+    0.028982,
+    0.028211,
+    -0.001018
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E3_mero": {
+   "pai": "pata_E3_mero",
+   "pivo": [
+    0.031347,
+    0.030743,
+    -0.000477
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E3_carpo": {
+   "pai": "pata_E3_carpo",
+   "pivo": [
+    0.059079,
+    0.062652,
+    0.0028
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E3_propodo": {
+   "pai": "pata_E3_propodo",
+   "pivo": [
+    0.053718,
+    0.073967,
+    -0.005233
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E3_dactilo": {
+   "pai": "pata_E3_dactilo",
+   "pivo": [
+    0.037872,
+    0.093278,
+    -0.011965
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E4_coxa": {
+   "pai": "pata_E4_coxa",
+   "pivo": [
+    0.021707,
+    0.02974,
+    0.003448
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E4_mero": {
+   "pai": "pata_E4_mero",
+   "pivo": [
+    0.022813,
+    0.032118,
+    0.005088
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E4_carpo": {
+   "pai": "pata_E4_carpo",
+   "pivo": [
+    0.042228,
+    0.059253,
+    0.01174
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E4_propodo": {
+   "pai": "pata_E4_propodo",
+   "pivo": [
+    0.037721,
+    0.070695,
+    0.006156
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pata_E4_dactilo": {
+   "pai": "pata_E4_dactilo",
+   "pivo": [
+    0.028625,
+    0.083942,
+    -0.00134
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_D_base": {
+   "pai": "pinca_D_base",
+   "pivo": [
+    -0.0185,
+    0.004,
+    -0.0195
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_D_mero": {
+   "pai": "pinca_D_mero",
+   "pivo": [
+    -0.03895,
+    0.00418,
+    -0.01495
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_D_carpo": {
+   "pai": "pinca_D_carpo",
+   "pivo": [
+    -0.055355,
+    -0.004739,
+    0.013083
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_D_palma": {
+   "pai": "pinca_D_palma",
+   "pivo": [
+    -0.06755,
+    -0.00527,
+    0.00051
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_D_dedo": {
+   "pai": "pinca_D_dedo",
+   "pivo": [
+    -0.051,
+    -0.01644,
+    -0.03074
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_E_base": {
+   "pai": "pinca_E_base",
+   "pivo": [
+    0.0185,
+    0.004,
+    -0.0195
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_E_mero": {
+   "pai": "pinca_E_mero",
+   "pivo": [
+    0.0385,
+    0.005425,
+    -0.01455
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_E_carpo": {
+   "pai": "pinca_E_carpo",
+   "pivo": [
+    0.0554,
+    -0.00235,
+    0.01415
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_E_palma": {
+   "pai": "pinca_E_palma",
+   "pivo": [
+    0.067875,
+    -0.0047,
+    0.001125
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_pinca_E_dedo": {
+   "pai": "pinca_E_dedo",
+   "pivo": [
+    0.055425,
+    -0.016025,
+    -0.03195
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_olho_D": {
+   "pai": "olho_D",
+   "pivo": [
+    -0.017759,
+    -0.027475,
+    0.005888
+   ],
+   "eixos": [],
+   "limites": []
+  },
+  "dobra_olho_E": {
+   "pai": "olho_E",
+   "pivo": [
+    0.018196,
+    -0.026725,
+    0.005225
+   ],
+   "eixos": [],
+   "limites": []
+  }
+ },
+ "poses": {
+  "descanso": {
+   "pata_E1_coxa": [
+    -28.01
+   ],
+   "pata_E1_mero": [
+    71.93,
+    -31.69
+   ],
+   "pata_E1_carpo": [
+    38.41
+   ],
+   "pata_E1_propodo": [
+    0.47
+   ],
+   "pata_E1_dactilo": [
+    -26.87
+   ],
+   "pata_E2_coxa": [
+    -45.49
+   ],
+   "pata_E2_mero": [
+    66.19,
+    -33.16
+   ],
+   "pata_E2_carpo": [
+    1.43
+   ],
+   "pata_E2_propodo": [
+    0.88
+   ],
+   "pata_E2_dactilo": [
+    -4.25
+   ],
+   "pata_E3_coxa": [
+    -42.71
+   ],
+   "pata_E3_mero": [
+    48.45,
+    -39.32
+   ],
+   "pata_E3_carpo": [
+    1.53
+   ],
+   "pata_E3_propodo": [
+    1.64
+   ],
+   "pata_E3_dactilo": [
+    -4.38
+   ],
+   "pata_E4_coxa": [
+    -20.31
+   ],
+   "pata_E4_mero": [
+    30.84,
+    -29.09
+   ],
+   "pata_E4_carpo": [
+    -12.32
+   ],
+   "pata_E4_propodo": [
+    0.86
+   ],
+   "pata_E4_dactilo": [
+    14.17
+   ],
+   "pata_D1_coxa": [
+    24.63
+   ],
+   "pata_D1_mero": [
+    83.0,
+    37.03
+   ],
+   "pata_D1_carpo": [
+    -9.0
+   ],
+   "pata_D1_propodo": [
+    1.27
+   ],
+   "pata_D1_dactilo": [
+    -11.56
+   ],
+   "pata_D2_coxa": [
+    49.75
+   ],
+   "pata_D2_mero": [
+    67.67,
+    24.32
+   ],
+   "pata_D2_carpo": [
+    24.79
+   ],
+   "pata_D2_propodo": [
+    0.15
+   ],
+   "pata_D2_dactilo": [
+    -21.01
+   ],
+   "pata_D3_coxa": [
+    42.3
+   ],
+   "pata_D3_mero": [
+    48.06,
+    36.4
+   ],
+   "pata_D3_carpo": [
+    -6.61
+   ],
+   "pata_D3_propodo": [
+    1.7
+   ],
+   "pata_D3_dactilo": [
+    -0.58
+   ],
+   "pata_D4_coxa": [
+    21.91
+   ],
+   "pata_D4_mero": [
+    33.15,
+    34.95
+   ],
+   "pata_D4_carpo": [
+    -7.24
+   ],
+   "pata_D4_propodo": [
+    1.57
+   ],
+   "pata_D4_dactilo": [
+    11.62
+   ],
+   "pinca_E_base": [
+    28.95,
+    -16.31
+   ],
+   "pinca_E_mero": [
+    -9.97,
+    -6.75
+   ],
+   "pinca_E_carpo": [
+    51.13
+   ],
+   "pinca_E_palma": [
+    37.29
+   ],
+   "pinca_E_dedo": [
+    4.0
+   ],
+   "pinca_D_base": [
+    25.45,
+    -15.32
+   ],
+   "pinca_D_mero": [
+    -10.0,
+    -1.5
+   ],
+   "pinca_D_carpo": [
+    51.5
+   ],
+   "pinca_D_palma": [
+    33.54
+   ],
+   "pinca_D_dedo": [
+    3.0
+   ]
+  },
+  "alerta": {
+   "pata_E1_coxa": [
+    -35.9
+   ],
+   "pata_E1_mero": [
+    64.39,
+    -23.95
+   ],
+   "pata_E1_carpo": [
+    37.05
+   ],
+   "pata_E1_propodo": [
+    0.34
+   ],
+   "pata_E1_dactilo": [
+    -26.85
+   ],
+   "pata_E2_coxa": [
+    -47.77
+   ],
+   "pata_E2_mero": [
+    63.67,
+    -31.19
+   ],
+   "pata_E2_carpo": [
+    -7.32
+   ],
+   "pata_E2_propodo": [
+    1.26
+   ],
+   "pata_E2_dactilo": [
+    -3.63
+   ],
+   "pata_E3_coxa": [
+    -42.5
+   ],
+   "pata_E3_mero": [
+    46.9,
+    -37.53
+   ],
+   "pata_E3_carpo": [
+    -7.47
+   ],
+   "pata_E3_propodo": [
+    2.15
+   ],
+   "pata_E3_dactilo": [
+    1.34
+   ],
+   "pata_E4_coxa": [
+    -18.55
+   ],
+   "pata_E4_mero": [
+    25.04,
+    -30.65
+   ],
+   "pata_E4_carpo": [
+    -12.79
+   ],
+   "pata_E4_propodo": [
+    0.89
+   ],
+   "pata_E4_dactilo": [
+    19.39
+   ],
+   "pata_D1_coxa": [
+    32.45
+   ],
+   "pata_D1_mero": [
+    75.88,
+    29.13
+   ],
+   "pata_D1_carpo": [
+    -11.59
+   ],
+   "pata_D1_propodo": [
+    1.21
+   ],
+   "pata_D1_dactilo": [
+    -8.46
+   ],
+   "pata_D2_coxa": [
+    51.78
+   ],
+   "pata_D2_mero": [
+    64.9,
+    22.41
+   ],
+   "pata_D2_carpo": [
+    16.68
+   ],
+   "pata_D2_propodo": [
+    0.17
+   ],
+   "pata_D2_dactilo": [
+    -21.7
+   ],
+   "pata_D3_coxa": [
+    42.24
+   ],
+   "pata_D3_mero": [
+    46.59,
+    34.29
+   ],
+   "pata_D3_carpo": [
+    -15.41
+   ],
+   "pata_D3_propodo": [
+    2.1
+   ],
+   "pata_D3_dactilo": [
+    5.35
+   ],
+   "pata_D4_coxa": [
+    19.98
+   ],
+   "pata_D4_mero": [
+    27.56,
+    36.5
+   ],
+   "pata_D4_carpo": [
+    -8.33
+   ],
+   "pata_D4_propodo": [
+    1.6
+   ],
+   "pata_D4_dactilo": [
+    17.53
+   ],
+   "pinca_E_base": [
+    31.27,
+    -4.22
+   ],
+   "pinca_E_mero": [
+    6.22,
+    14.96
+   ],
+   "pinca_E_carpo": [
+    56.9
+   ],
+   "pinca_E_palma": [
+    39.97
+   ],
+   "pinca_E_dedo": [
+    14.0
+   ],
+   "pinca_D_base": [
+    28.06,
+    -6.19
+   ],
+   "pinca_D_mero": [
+    4.41,
+    -15.15
+   ],
+   "pinca_D_carpo": [
+    59.58
+   ],
+   "pinca_D_palma": [
+    32.1
+   ],
+   "pinca_D_dedo": [
+    14.0
+   ]
+  }
+ },
+ "corpo_na_pose": {
+  "descanso": {
+   "alto": 0.0325,
+   "arfa": 22
+  },
+  "alerta": {
+   "alto": 0.041,
+   "arfa": 25
+  }
+ }
+}

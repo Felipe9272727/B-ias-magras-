@@ -161,7 +161,10 @@ def mede(arq, esq, chao, saida=None):
 
 
 def curva(z, v, alt, t, arq, nome):
-    f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
+    try:
+        f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 15)
+    except OSError:
+        f = ImageFont.load_default()
     W, H, T = 1500, 1120, max(t[-1], .1)
     im = Image.new('RGB', (W, H), (250, 250, 250))
     d = ImageDraw.Draw(im)
