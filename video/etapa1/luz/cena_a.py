@@ -65,7 +65,11 @@ def monta_praia(cena, op):
     """a costa do bloco PRAIA com a origem no nosso buraco. As ondas são as mesmas da demo (a força de cada uma é contada com a origem na água) e seguem até o fim do plano vazio"""
     import costa as C, onda, roteiro as R
     R.ONDAS = tuple(w for w in R.ONDAS if w[0] < 24) + ((24.7, .12, 19), (30.9, .24, 20)); C.usa('agua'); ondas = R.ondas(); C.usa('toca'); onda.usa(ondas); import praia
-    havia = set(bpy.data.objects); p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+    havia = set(bpy.data.objects); fotos = set(bpy.data.images); p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+    lado = int(op.get('foto_da_praia', 1024)); novas = [i for i in bpy.data.images if i not in fotos and i.size[0]]; peso = lambda: sum(i.size[0] * i.size[1] * (16 if i.is_float else 4) for i in novas) / 2 ** 30; antes = peso()
+    for i in novas:                                                                                  # daqui a costa só aparece de longe: foto menor, mesma imagem, menos memória
+        if not i.is_float and max(i.size) > lado: k = lado / max(i.size); i.scale(max(int(i.size[0] * k), 1), max(int(i.size[1] * k), 1))
+    malhas = sorted(((len(m.polygons), m.users, m.name) for m in bpy.data.meshes), reverse=True)[:8]; print('PRAIA %d fotos, %.2f GB -> %.2f GB; malhas maiores (faces, usos, nome): %s' % (len(novas), antes, peso(), malhas), flush=True)
     bpy.context.view_layer.update(); tira = [o for o in cena.objects if o not in havia and o.type == 'MESH' and 0 < max(o.dimensions) < 1.2 and o.matrix_world.translation.length > 1e-4 and o.name.split('.')[0] not in ('areia_praia', 'lamina', 'mar') and no_caminho(*o.matrix_world.translation[:2])]
     for o in tira: o.hide_render = True
     print('PRAIA tirou do caminho', [(o.name, [round(v, 2) for v in o.matrix_world.translation[:2]]) for o in tira][:12], flush=True)

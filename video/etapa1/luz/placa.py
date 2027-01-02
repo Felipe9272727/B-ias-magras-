@@ -20,7 +20,7 @@ if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz
 
 
 def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO'):
-    d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); p = roda(f'cd {R} && {BL} -b --python-exit-code 7 -P {L}/render.py -- gpu=1 nome={nome} saida={d} {base} {args} > {d}/log.txt 2>&1'); s = open(f'{d}/log.txt').read()
+    d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); v = sp.Popen(f'exec nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > {d}/placa.txt', shell=True); p = roda(f'cd {R} && {BL} -b --python-exit-code 7 -P {L}/render.py -- gpu=1 nome={nome} saida={d} {base} {args} > {d}/log.txt 2>&1'); s = open(f'{d}/log.txt').read(); v.terminate(); usada = max([int(x) for x in open(f'{d}/placa.txt').read().split() if x.isdigit()] or [0]); pico = max([float(x) for x in re.findall(r'memória no pico ([\d.]+) GB', s)] or [0]); diz(f'MEMORIA {nome}: máquina {pico:.1f} GB, placa {usada / 1024:.1f} GB')
     for l in s.splitlines():
         if re.search(mostra, l): diz(l[:260])
     if p.returncode: diz('ERRO', nome, p.returncode, s[-900:])

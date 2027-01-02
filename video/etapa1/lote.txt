@@ -1,4 +1,3 @@
 # nome script argumentos
-corp2b luz/cor_p2.sh corp2b 192
-corp3 luz/cor_p2.sh corp3 319
-v13a luz/corpo_real.sh v13a 2 cena=luz/cena_a.py mov=cenaA.npz quadros=46 res=1280x720 amostras=32 guarda=1 rebate=0 tom=0 revela=-.3,-.6,-.3A,-.6A
+v15a luz/corpo_real.sh v15a 1 cena=luz/cena_a.py mov=cenaA.npz quadros=46 res=1920x1080 amostras=24 guarda=1 rebate=0 tom=0
+v15b luz/corpo_real.sh v15b 1 cena=luz/cena_a.py mov=cenaA.npz quadros=185 res=1920x1080 amostras=24 guarda=1 rebate=0 tom=0
