@@ -18,6 +18,7 @@ export const Canto: React.FC<{L: Linha; t: number}> = ({L, t}) => {
   const k = (ant ? 1 : sobe((t - c.ini) / (c.chega ?? 0.4))) * (C[i + 1] && Math.abs(C[i + 1].ini - c.fim) < 1e-6 ? 1 : 1 - sobe((t - c.fim + 0.35) / 0.35)), troca = ant && ant.texto !== c.texto ? sobe((t - c.ini) / 0.55) : 1, txt: React.CSSProperties = {position: 'absolute', left: CT, top: CY - CF / 2 - 2, whiteSpace: 'nowrap', fontFamily: SEM, fontWeight: 600, fontSize: CF, letterSpacing: '0.07em', lineHeight: 1, color: COR.osso, textShadow: SOMBRA};
   return <div style={{opacity: k}}>
     <div style={{...noEscuro(1240, 340, 0.8), left: 0, top: 0}} />
+    <div style={{position: 'absolute', left: CX - 34, top: CY - 66, width: CT - CX + 68 + c.texto.length * CF * 0.46, height: 132, background: 'rgba(4,7,9,.66)', filter: 'blur(26px)', borderRadius: 60}} />
     {ORDEM.map((d, n) => <div key={d} style={{position: 'absolute', left: CX + n * CP, top: CY - CL * 0.36, width: CL}}><Olho a={c.olhos[d] ? abertura({deusa: d, nome: null, vaga: n, ini: c.ini - 3 - n * 1.7, fim: c.fim, antes: true, estados: []}, t).v : 0} cor={DEUSA[d].cor} larg={CL} t={t} id={'ct' + d} olhar={c.olhos[d] ? 4 * Math.sin(t * 0.6 + n * 2) : 0} /></div>)}
     {ant && troca < 1 ? <div style={{...txt, opacity: 1 - sobe(troca * 1.8), transform: `translateY(${-18 * troca}px)`}}>{ant.texto}</div> : null}
     <div style={{...txt, opacity: ant && troca < 1 ? sobe(troca * 1.8 - 0.8) : 1, transform: `translateY(${(1 - troca) * 18}px)`}}>{c.texto}</div>

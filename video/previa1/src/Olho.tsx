@@ -51,9 +51,10 @@ export const Olhos: React.FC<{L: Linha; t: number}> = ({L, t}) => {
     <div style={{position: 'absolute', left: 0, top: 0, width: 1240, height: 230 + desce + 124 * V.length, opacity: 0.8 * forca, background: 'radial-gradient(ellipse at 0% 0%, rgba(0,0,0,.85), rgba(0,0,0,0) 68%)'}} />
     {V.map((o) => { const {v, alvo, desde} = abertura(o, t), cor = corDe(o.deusa), k = sobe((t - o.ini) / 0.5) * (1 - sobe((t - o.fim + 0.05) / 0.3)), fala = sobe((desde - 0.35) / 0.35) * (1 - sobe((desde - 3.1) / 0.5));
       return <div key={o.deusa + o.ini} style={{position: 'absolute', left: 84 + (1 - sobe((t - o.ini) / 0.6)) * -26, top: 44 + desce + o.vaga * 124, display: 'flex', alignItems: 'center', gap: 22, opacity: k}}>
-        <Olho a={v} cor={cor} larg={160} t={t} id={o.deusa + Math.round(o.ini * 1000)} />
-        <div style={{fontFamily: SEM, fontWeight: 600, fontSize: 82, letterSpacing: '0.07em', color: COR.osso, textShadow: SOMBRA, lineHeight: 1}}>{o.nome ?? DEUSA[o.deusa]?.nome ?? ''}</div>
-        <div style={{fontFamily: SEM, fontWeight: 600, fontSize: 72, letterSpacing: '0.03em', color: alvo ? cor : COR.cinza, textShadow: SOMBRA, lineHeight: 1, opacity: desde > 8 ? 0 : fala, transform: `translateX(${(1 - pr(fala)) * -14}px)`}}>{alvo ? 'ficou' : 'sumiu'}</div>
+        <div style={{position: 'absolute', left: -34, top: -8, width: 300 + (o.nome ?? DEUSA[o.deusa]?.nome ?? '').length * 44 + (alvo ? 0 : 190 * fala), height: 132, background: 'rgba(4,7,9,.66)', filter: 'blur(26px)', borderRadius: 60}} />
+        <div style={{position: 'relative', display: 'flex'}}><Olho a={v} cor={cor} larg={160} t={t} id={o.deusa + Math.round(o.ini * 1000)} /></div>
+        <div style={{position: 'relative', fontFamily: SEM, fontWeight: 600, fontSize: 82, letterSpacing: '0.07em', color: COR.osso, textShadow: SOMBRA, lineHeight: 1}}>{o.nome ?? DEUSA[o.deusa]?.nome ?? ''}</div>
+        <div style={{position: 'relative', fontFamily: SEM, fontWeight: 600, fontSize: 72, letterSpacing: '0.03em', color: alvo ? cor : COR.cinza, textShadow: SOMBRA, lineHeight: 1, opacity: desde > 8 ? 0 : fala, transform: `translateX(${(1 - pr(fala)) * -14}px)`}}>{alvo ? 'ficou' : 'sumiu'}</div>
       </div>; })}
   </>;
 };
