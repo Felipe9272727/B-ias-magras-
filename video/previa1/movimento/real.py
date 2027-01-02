@@ -195,7 +195,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("lista"); ap.add_argument("--saida", default="saida"); ap.add_argument("--minutos", type=float, default=60); ap.add_argument("--lote", type=int, default=2)
     ap.add_argument("--pular", default=""); ap.add_argument("--entrada", default="entrada_real"); ap.add_argument("--so", default=""); ap.add_argument("--poupa", action="store_true"); ap.add_argument("--sem-instalar", action="store_true"); a = ap.parse_args()
     A.AQUI = os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1"); os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-    if not a.sem_instalar: A.instala()
+    if not a.sem_instalar: A.instala(); subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"])  # o do Colab e velho e o peft recusa
     import torch
     from PIL import Image
     A.D = "cuda" if torch.cuda.is_available() else "cpu"; gb = torch.cuda.get_device_properties(0).total_memory / 1e9 if A.D == "cuda" else 0; bloco = A.D == "cuda" and gb < 70
