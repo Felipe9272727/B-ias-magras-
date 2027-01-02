@@ -96,14 +96,28 @@
    "arquivo": "k3_ensina_cima.mp4",
    "usa_de_s": 0,
    "ini": 22.833,
-   "dur": 14.9,
+   "dur": 6.967,
    "quadro_ini": 685,
-   "quadros": 447,
-   "quadros_minimos_do_clipe": 459,
+   "quadros": 209,
+   "quadros_minimos_do_clipe": 221,
    "entra": "corte"
   },
   {
    "n": 8,
+   "cap": "00",
+   "seq": "a frase",
+   "chave": "k3_ensina_baixo",
+   "arquivo": "k3_ensina_baixo.mp4",
+   "usa_de_s": 0,
+   "ini": 29.8,
+   "dur": 7.933,
+   "quadro_ini": 894,
+   "quadros": 238,
+   "quadros_minimos_do_clipe": 250,
+   "entra": "corte"
+  },
+  {
+   "n": 9,
    "cap": "00",
    "seq": "a frase",
    "chave": "k3_concha_perto",
@@ -117,7 +131,7 @@
    "entra": "corte"
   },
   {
-   "n": 9,
+   "n": 10,
    "cap": "00",
    "seq": "a frase",
    "chave": "k3_pedra_toca",
@@ -131,7 +145,7 @@
    "entra": "corte"
   },
   {
-   "n": 10,
+   "n": 11,
    "cap": "01",
    "seq": "três deusas",
    "chave": "x1_mundo_cima",
@@ -145,7 +159,7 @@
    "entra": "palpebra:0.8"
   },
   {
-   "n": 11,
+   "n": 12,
    "cap": "01",
    "seq": "três deusas",
    "chave": "k0_olho",
@@ -159,7 +173,7 @@
    "entra": "corte"
   },
   {
-   "n": 12,
+   "n": 13,
    "cap": "01",
    "seq": "três deusas",
    "chave": "n0_olho",
@@ -173,7 +187,7 @@
    "entra": "corte"
   },
   {
-   "n": 13,
+   "n": 14,
    "cap": "01",
    "seq": "três deusas",
    "chave": "o0_olho",
@@ -187,7 +201,7 @@
    "entra": "corte"
   },
   {
-   "n": 14,
+   "n": 15,
    "cap": "01",
    "seq": "três deusas",
    "chave": "m_costa",
@@ -201,7 +215,7 @@
    "entra": "corte"
   },
   {
-   "n": 15,
+   "n": 16,
    "cap": "01",
    "seq": "o mapa",
    "chave": "TELA mapa",
@@ -215,7 +229,7 @@
    "entra": "fusao:0.4"
   },
   {
-   "n": 16,
+   "n": 17,
    "cap": "01",
    "seq": "ficar ou sumir",
    "chave": "k0_de_cima",
@@ -229,7 +243,7 @@
    "entra": "fusao:0.4"
   },
   {
-   "n": 17,
+   "n": 18,
    "cap": "01",
    "seq": "ficar ou sumir",
    "chave": "m_junco",
@@ -243,7 +257,7 @@
    "entra": "corte"
   },
   {
-   "n": 18,
+   "n": 19,
    "cap": "01",
    "seq": "ficar ou sumir",
    "chave": "m_floresta",
@@ -257,7 +271,7 @@
    "entra": "corte"
   },
   {
-   "n": 19,
+   "n": 20,
    "cap": "01",
    "seq": "ficar ou sumir",
    "chave": "k0_de_cima",
@@ -271,7 +285,7 @@
    "entra": "corte"
   },
   {
-   "n": 20,
+   "n": 21,
    "cap": "01",
    "seq": "ficar ou sumir",
    "chave": "k0_do_chao",
@@ -285,7 +299,7 @@
    "entra": "corte"
   },
   {
-   "n": 21,
+   "n": 22,
    "cap": "01",
    "seq": "quem conta",
    "chave": "m_sol_nasce",
@@ -299,7 +313,7 @@
    "entra": "corte"
   },
   {
-   "n": 22,
+   "n": 23,
    "cap": "01",
    "seq": "quem conta",
    "chave": "m_recife",
@@ -313,7 +327,7 @@
    "entra": "corte"
   },
   {
-   "n": 23,
+   "n": 24,
    "cap": "01",
    "seq": "título",
    "chave": "TELA titulo",
@@ -327,7 +341,7 @@
    "entra": "fusao:0.4"
   },
   {
-   "n": 24,
+   "n": 25,
    "cap": "02",
    "seq": "Taru",
    "chave": "3D_a_praia",
@@ -341,7 +355,7 @@
    "entra": "escuro:0.8"
   },
   {
-   "n": 25,
+   "n": 26,
    "cap": "02",
    "seq": "Taru",
    "chave": "3D_b_chao",
@@ -355,7 +369,7 @@
    "entra": "corte"
   },
   {
-   "n": 26,
+   "n": 27,
    "cap": "02",
    "seq": "Taru",
    "chave": "3D_d1_pinca",
@@ -369,7 +383,7 @@
    "entra": "corte"
   },
   {
-   "n": 27,
+   "n": 28,
    "cap": "03",
    "seq": "o Taru guarda",
    "chave": "3D_cena_A_P1",
@@ -383,7 +397,7 @@
    "entra": "escuro:0.8"
   },
   {
-   "n": 28,
+   "n": 29,
    "cap": "03",
    "seq": "o Taru guarda",
    "chave": "3D_cena_A_P2",
@@ -397,7 +411,7 @@
    "entra": "corte"
   },
   {
-   "n": 29,
+   "n": 30,
    "cap": "03",
    "seq": "o Taru guarda",
    "chave": "3D_cena_A_P3",
@@ -411,7 +425,7 @@
    "entra": "corte"
   },
   {
-   "n": 30,
+   "n": 31,
    "cap": "03",
    "seq": "o Taru guarda",
    "chave": "3D_cena_A_P4",
@@ -425,7 +439,7 @@
    "entra": "corte"
   },
   {
-   "n": 31,
+   "n": 32,
    "cap": "03",
    "seq": "o Taru guarda",
    "chave": "3D_d2_sobe",

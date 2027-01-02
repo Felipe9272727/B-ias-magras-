@@ -35,5 +35,7 @@
  "concha_roca": {"tipo": "longo", "nivel": -25, "teto": -3, "grave": 300, "agudo": 10000, "tira": 0.8, "entra": 0.004, "sai": 0.1, "de": {"249319": [[1.85, 2.45], [2.75, 3.75], [4.25, 4.85], [6.55, 7.15], [7.4, 8.0], [8.4, 9.3]]}},
  "graveto_risca": {"tipo": "longo", "nivel": -27, "teto": -6, "grave": 400, "agudo": 8000, "tira": 0.8, "entra": 0.005, "sai": 0.05, "de": {"391764": [[43.0, 43.5], [44.0, 44.45], [45.2, 45.65], [46.0, 46.45], [47.0, 47.5]]}},
  "barro_estala": {"tipo": "toque", "nivel": -26, "teto": -5, "max": 0.1, "grave": 250, "agudo": 7000, "tira": 0.8, "semi": -5, "antes": 6, "depois": 4, "de": {"262632": {"auto": 7}}},
- "vento_paredao": {"tipo": "cama", "nivel": -30, "grave": 90, "agudo": 7000, "laco": 4, "calma": 0.2, "de": {"156045": [[5, 65]]}}
+ "vento_paredao": {"tipo": "cama", "nivel": -30, "grave": 90, "agudo": 7000, "laco": 4, "calma": 0.2, "de": {"156045": [[5, 65]]}},
+ "martelo_metal": {"tipo": "toque", "nivel": -24, "teto": -3, "max": 0.9, "grave": 120, "agudo": 7000, "tira": 0.5, "semi": -5, "desce": 46, "antes": 10, "depois": 2, "cai": [3, 400], "de": {"386098": [2.99, 6.02, 8.98], "103071": [3.19, 5.98, 9.33, 15.65]}},
+ "metal_raspa": {"tipo": "longo", "nivel": -25, "teto": -3, "grave": 150, "agudo": 8000, "tira": 0.5, "entra": 0.02, "sai": 0.2, "de": {"620427": [[0.1, 1.85]], "422431": [[0.33, 1.0]], "336589": [[0.1, 1.36]]}}
 }
