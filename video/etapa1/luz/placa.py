@@ -87,7 +87,7 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 
 
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
-PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 354), P4=(343, 586), D2=(593, 912), D1=(1, 162), a=(1, 192), b=(181, 312))        # cada plano com 12 quadros a mais no fim, para a IA que passa por cima; P4 e D2 com as sobras da fusão
+PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 912), D1=(1, 162), a=(1, 192), b=(181, 312))        # cada plano com 12 quadros a mais no fim, para a IA que passa por cima; P4 e D2 com as sobras da fusão
 AMOSTRAS = dict(a=32)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
 def praia(q):

@@ -51,7 +51,7 @@ def mexe(mov):
 def confere_olhar(mov, esq, E, novas, c):
     """a série do olhar do ANDAR chegou ao olho do rosto? Diz, em alguns instantes, quanto a córnea foi para a frente e para baixo em relação ao começo do plano, vista do corpo"""
     if mov.get('mira') is None: print('AVISO OLHAR: o movimento veio sem a série mira; os olhos não baixam', flush=True); return
-    W = np.asarray(mov['mundo'], float); mi = np.asarray(mov['mira'], float); q0 = int(6 * mov['qps']); pior = 0.
+    W = np.asarray(mov['mundo'], float); mi = np.asarray(mov['mira'], float); q0 = min(int(6 * mov['qps']), len(W) - 1); pior = 0.
     def lugar(l, q):
         return np.linalg.inv(W[q, c]) @ E[q, novas.index('olho_' + l)]
     for t in (6., 7.3, 9.2, 12., 13.5, 16.5):

@@ -1,12 +1,8 @@
-# lote 1 do Taru: quadros soltos no tamanho do filme (s_) e os planos da praia e do close em movimento, pequenos (m_)
-s_a luz/ensaio.sh s_a LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="a:40,89,150,190" -- demo
-s_b luz/ensaio.sh s_b LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:190,240,269,310" -- demo
+# a D1 consertada, e as câmeras novas de P2, P3 e P4 em quadros soltos (movimento e areia ainda provisórios): exposição e cortes
 s_D1 luz/ensaio.sh s_D1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:1,60,110,162" -- demo
-s_P1 luz/ensaio.sh s_P1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P1:15,75,130" -- demo
-m_a_1 luz/ensaio.sh m_a_1 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="a:1-64" -- demo
-m_a_65 luz/ensaio.sh m_a_65 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="a:65-128" -- demo
-m_a_129 luz/ensaio.sh m_a_129 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="a:129-192" -- demo
-m_b_181 luz/ensaio.sh m_b_181 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="b:181-246" -- demo
-m_b_247 luz/ensaio.sh m_b_247 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="b:247-312" -- demo
+s_P2 luz/ensaio.sh s_P2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P2:165,222" -- demo
+s_P3 luz/ensaio.sh s_P3 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P3:223,262,324" -- demo
+s_P4 luz/ensaio.sh s_P4 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P4:325,450" -- demo
+s_D2 luz/ensaio.sh s_D2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D2:601,800" -- demo
 m_D1_1 luz/ensaio.sh m_D1_1 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="D1:1-81" -- demo
 m_D1_82 luz/ensaio.sh m_D1_82 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="D1:82-162" -- demo
