@@ -3,7 +3,7 @@ import {CalculateMetadataFunction, Composition, staticFile} from 'remotion';
 import {Filme} from './Filme';
 import {Linha} from './tipos';
 
-type P = {linha?: Linha; arquivo?: string};
+type P = {linha?: Linha; arquivo?: string; prova?: boolean};
 const calc: CalculateMetadataFunction<P> = async ({props}) => {
   const linha: Linha = await fetch(staticFile(props.arquivo ?? 'insumos/linha.json')).then((r) => r.json());
   return {durationInFrames: linha.total, fps: linha.fps, width: linha.largura, height: linha.altura, props: {...props, linha}};

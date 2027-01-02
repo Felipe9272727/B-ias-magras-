@@ -48,7 +48,7 @@ const Video: React.FC<{p: Plano; L: Linha; f: number; quadro: (id: string, img: 
   </Sequence>
 );
 
-export const Palco: React.FC<{linha: Linha; f: number; W: number; H: number}> = ({linha: L, f, W, H}) => {
+export const Palco: React.FC<{linha: Linha; f: number; W: number; H: number; prova?: boolean}> = ({linha: L, f, W, H, prova}) => {
   const ref = useRef<HTMLCanvasElement>(null), motor = useRef<Motor | null>(null), t = f / L.fps, P = ativos(L, t), vids = P.filter((p) => p.fonte.tipo === 'video'), chegou = useRef<Map<string, number>>(new Map()), agora = useRef(f); agora.current = f;
   const pede = useMemo(() => {
     const r: {url: string; modo: 'foto' | 'dado' | 'id'}[] = [];
@@ -66,7 +66,7 @@ export const Palco: React.FC<{linha: Linha; f: number; W: number; H: number}> = 
       // a passagem do plano seguinte também age sobre este (ciclo de dias na elipse, arrasto no movimento)
       const prox = P.find((x) => x.ini >= p.fim - 1e-6 && x !== p), el = [p, prox].find((x) => x && x.passagem.tipo === 'elipse' && entrada(x, t) < 1), ee = el ? entrada(el, t) : 0, ciclo = el ? sobe(ee / 0.14) * (1 - sobe((ee - 0.78) / 0.22)) : 0;
       const va = [p, prox].find((x) => x && x.passagem.tipo === 'varre' && entrada(x, t) < 1), ev = va ? entrada(va, t) : 0, arr = va ? (va === p ? 0.20 * Math.pow(1 - sobe((ev - 0.5) * 2), 2) : 0.20 * Math.pow(sobe(ev * 2), 2)) : 0;
-      const base = {uT: t, uSem: f % 997, uVin: 0.34, uEnt: e, uEscuro: fu.escuro, uPensa: fu.pensa, uDesf: fu.desfoque, uLuzT: p.acaso * 20}, ent = {uTipoEnt: e < 1 ? (tipo === 'fusao' ? 1 : tipo === 'elipse' ? 2 : 0) : 0};
+      const base = {uT: t, uSem: f % 997, uGrao: prova ? 0 : 1, uVin: prova ? 0 : 0.34, uEnt: e, uEscuro: fu.escuro, uPensa: fu.pensa, uDesf: fu.desfoque, uLuzT: p.acaso * 20}, ent = {uTipoEnt: e < 1 ? (tipo === 'fusao' ? 1 : tipo === 'elipse' ? 2 : 0) : 0};
       if (p.fonte.tipo === 'tela' && p.fonte.tela === 'mapa') {
         const [ra, rb] = mapaIdx(L, p), v = vistaMapa(p, t), s = estadoMapa(p, t), mi = ra === rb ? 0 : sobe((t - s.t0) / 2.2), g = m.tex.get(ins('mapa', 'regioes.png'))!;
         m.desenha('mapa', {uRelA: ins('mapa', `relevo_${ra}.jpg`), uRelB: ins('mapa', `relevo_${rb}.jpg`), uAltA: ins('mapa', `altura_${ra}.png`), uAltB: ins('mapa', `altura_${rb}.png`), uReg: ins('mapa', 'regioes.png')},

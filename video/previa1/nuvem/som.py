@@ -1,8 +1,9 @@
 # Trilha do filme a partir da linha.json: python3 som.py linha.json pasta_insumos saida.wav relatorio.json
 # Tudo somado em numpy, arquivo por arquivo (nada de filtro com muitas entradas no ffmpeg, que trava na nuvem).
-import json, os, subprocess, sys
+import faulthandler, json, os, subprocess, sys, time
 import numpy as np
 from scipy import signal as sg
+faulthandler.dump_traceback_later(int(os.environ.get('LIMITE', 1500)), exit=True); T0 = time.time(); diz = lambda *a: print(f'[{time.time() - T0:5.1f}s]', *a, flush=True)   # se travar, diz onde
 L = json.load(open(sys.argv[1])); INS, SAI, REL = sys.argv[2:5]; SR = 48000; N = int(round(L['total'] / L['fps'] * SR)); rel = {'avisos': []}
 VOZ_LUFS, db = -16.0, lambda g: 10 ** (g / 20)
 _mem = {}
@@ -10,7 +11,7 @@ def le(pasta, arq, canais=2):
     k = (pasta, arq, canais)
     if k in _mem: return _mem[k]
     b = os.path.splitext(arq)[0]; cands = [f'{INS}/{pasta}/{b}{e}' for e in (os.path.splitext(arq)[1], '.wav', '.mp3', '.ogg', '.flac', '.m4a')]; p = next((c for c in cands if os.path.exists(c)), None)
-    def dec(p, c): r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', str(c), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True); return np.frombuffer(r.stdout, np.float32).reshape(-1, c).copy()
+    def dec(p, c): r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', p, '-vn', '-ac', str(c), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, stdin=subprocess.DEVNULL, timeout=120); return np.frombuffer(r.stdout, np.float32).reshape(-1, c).copy()
     if p: x = dec(p, canais)
     elif os.path.exists(f'{INS}/{pasta}/{b}_E.wav'): e, d = dec(f'{INS}/{pasta}/{b}_E.wav', 1), dec(f'{INS}/{pasta}/{b}_D.wav', 1); n = min(len(e), len(d)); x = np.concatenate([e[:n], d[:n]], 1)
     else: rel['avisos'].append(f'sem {pasta}/{arq}'); x = np.zeros((0, canais), np.float32)
@@ -51,7 +52,7 @@ for f in L['falas']:
         y = cauda
     soma(voz, y.astype(np.float32), f['t']); mede.append([f['arq'], round(g, 1), round(lufs(np.repeat(x[:, None], 2, 1)), 1), round(float(20 * np.log10(np.abs(x).max() + 1e-9)), 1)])
     if f['t'] + len(x) / SR > N / SR + .02: rel['avisos'].append(f"a fala {f['arq']} passa do fim do filme")
-rel['voz'] = mede
+rel['voz'] = mede; diz('voz:', len(mede), 'falas')
 
 # envelope da fala (para a música e o ambiente abaixarem ANTES da primeira sílaba)
 H = 480; e = np.zeros(N // H + 1)
@@ -92,6 +93,7 @@ for s in efeitos:
     if s.get('dur') and s['dur'] * SR < len(y): y = y[:int(s['dur'] * SR)]
     m = np.abs(y).max(); y = y * min(1, db(-3) / (m + 1e-9)); soma(efx, pontas(y, .004, .12), s['t'])
 
+diz('cena:', len(camas), 'camas e', len(efeitos), 'efeitos')
 # 3. MÚSICA: volume escrito em dB em relação à voz; abaixa 7 dB na fala; some com calma no fim do capítulo
 mus = np.zeros((N, 2), np.float32)
 for i, m in enumerate(L['musicas']):
@@ -100,6 +102,7 @@ for i, m in enumerate(L['musicas']):
     x = x[int(m['pula'] * SR):]; n = int((min(N / SR, m['ate'] + 1.2) - m['t']) * SR); g = VOZ_LUFS - lufs(x[:SR * 180]) + m['vol_db'] + 6; y = (x[:n].copy() if len(x) >= n else estica(x, n, 0, 5.)) * db(g); soma(mus, pontas(y, 1.6, 2.6), m['t'])
 mus *= (db(-8.5 * duck) * cala_mus)[:, None]; amb *= (db(-3.5 * duck) * cala)[:, None]
 tudo = voz + amb + efx + mus
+diz('música:', len(L['musicas']))
 # 4. MASTER: -14 LUFS, pico real abaixo de -1,2 dBTP, por um limitador que olha 5 ms à frente
 g = -14.2 - lufs(tudo); tudo = tudo * db(g); teto = db(-1.5); up = np.zeros(N)
 for a in range(0, N, SR * 20):
@@ -112,7 +115,7 @@ if red.min() < .999:
 tudo = np.clip(tudo * lento[:, None], -teto, teto); fim = int(.35 * SR); tudo[-fim:] *= rampa(fim)[::-1, None]
 def dtp(x): return float(20 * np.log10(max(np.abs(sg.resample_poly(x[a:a + SR * 20], 4, 1, axis=0)).max() for a in range(0, len(x), SR * 20)) + 1e-9))
 rel.update(dur=N / SR, lufs=round(lufs(tudo), 2), pico_real=round(dtp(tudo), 2), limitador_max_db=round(float(20 * np.log10(lento.min())), 1), ganho_final=round(g, 1), camas=len(camas), efeitos=len(efeitos), musicas=len(L['musicas']))
-fala = np.zeros(N, bool)
+diz('master pronto'); fala = np.zeros(N, bool)
 for f in L['falas']: fala[int(f['t'] * SR):int((f['t'] + (f.get('dur') or 3)) * SR)] = True
 resto = (amb + efx + mus)
 if fala.any(): rel['voz_acima_do_resto_db'] = round(lufs(voz[fala]) - lufs(resto[fala]), 1)

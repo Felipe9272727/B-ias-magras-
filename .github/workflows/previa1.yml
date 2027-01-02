@@ -17,9 +17,10 @@ jobs:
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
       - uses: actions/cache@v4
         with: {path: ~/modelos, key: modelos-previa1-v1}
+      - uses: actions/cache@v4
+        with: {path: ~/ffbin, key: ffbin-v1}
       - run: |
-          (command -v ffprobe > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) &
-          pip install -q numpy scipy pillow onnxruntime & wait
+          pip install -q numpy scipy pillow onnxruntime & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait; ffmpeg -version | head -1
       - id: p
         run: python3 nuvem/prepara.py pedido.json public/insumos
       - uses: actions/upload-artifact@v4
@@ -62,9 +63,29 @@ jobs:
       - run: node nuvem/rende.mjs ${{ matrix.p.a }} ${{ matrix.p.b }} parte_${{ matrix.p.n }}.mp4 || node nuvem/rende.mjs ${{ matrix.p.a }} ${{ matrix.p.b }} parte_${{ matrix.p.n }}.mp4
       - uses: actions/upload-artifact@v4
         with: {name: "parte_${{ matrix.p.n }}", path: "video/previa1/parte_${{ matrix.p.n }}.mp4*", retention-days: 3, compression-level: 0}
+  prova:
+    needs: prepara
+    if: needs.prepara.outputs.modo == 'prova'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: video/previa1/package-lock.json}
+      - uses: actions/cache/restore@v4
+        with: {path: ~/modelos, key: modelos-previa1-v1}
+      - uses: actions/download-artifact@v4
+        with: {name: insumos, path: video/previa1/public/insumos}
+      - run: |
+          pip install -q numpy onnxruntime opencv-python-headless & npm ci --no-audit --no-fund --loglevel=error; wait
+          PROVA=1 node nuvem/rende.mjs 0 $(node -p "JSON.parse(require('fs').readFileSync('public/insumos/linha.json')).total-1") prova.mp4 && python3 nuvem/mede.py prova.mp4 public/insumos/linha.json prova.json prova
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: prova, path: "video/previa1/prova*", retention-days: 7}
   som:
     needs: prepara
-    if: needs.prepara.outputs.modo != 'fotos'
+    if: needs.prepara.outputs.modo == 'video' || needs.prepara.outputs.modo == 'som'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -72,9 +93,11 @@ jobs:
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
       - uses: actions/download-artifact@v4
         with: {name: insumos, path: video/previa1/public/insumos}
+      - uses: actions/cache@v4
+        with: {path: ~/ffbin, key: ffbin-v1}
       - run: |
-          (command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) & pip install -q numpy scipy & wait
-          time PISTAS=1 python3 nuvem/som.py public/insumos/linha.json public/insumos som.wav som_rel.json
+          pip install -q numpy scipy & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait
+          time LIMITE=150 PISTAS=1 python3 nuvem/som.py public/insumos/linha.json public/insumos som.wav som_rel.json
       - uses: actions/upload-artifact@v4
         with: {name: som, path: "video/previa1/som.wav\nvideo/previa1/som_rel.json\nvideo/previa1/pista_*.mp3", retention-days: 3, compression-level: 0}
   junta:
@@ -86,8 +109,10 @@ jobs:
         with: {fetch-depth: 1, sparse-checkout-cone-mode: false, sparse-checkout: "/video/previa1/"}
       - uses: actions/download-artifact@v4
         with: {path: video/previa1/tudo}
+      - uses: actions/cache@v4
+        with: {path: ~/ffbin, key: ffbin-v1}
       - run: |
-          (command -v ffmpeg > /dev/null || sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)) & pip install -q pillow & wait
+          pip install -q pillow & { [ -x ~/ffbin/ffmpeg ] || { mkdir -p ~/ffbin; curl -sfL --retry 5 --retry-all-errors https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl-7.1.tar.xz | tar -xJ -C ~/ffbin --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'; }; echo ~/ffbin >> $GITHUB_PATH; export PATH=~/ffbin:$PATH; }; wait
           N=$(python3 -c "import json; print(json.load(open('pedido.json')).get('nome') or 'filme')")
           python3 nuvem/junta.py tudo/insumos/linha.json tudo tudo/som/som.wav tudo/som/som_rel.json entrega "$N"; c=$?; python3 nuvem/folha.py quadros entrega/${N}_folha.jpg 6 426; exit $c
       - uses: actions/upload-artifact@v4

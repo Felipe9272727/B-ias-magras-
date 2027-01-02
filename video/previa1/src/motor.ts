@@ -4,7 +4,7 @@ void main(){ vec2 p = vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); gl_
 
 const COMUM = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-uniform vec2 uTela; uniform float uT, uSem, uVin, uEnt, uEscuro, uPensa, uDesf, uLuzT; uniform int uTipoEnt; out vec4 saida;
+uniform vec2 uTela; uniform float uT, uSem, uGrao, uVin, uEnt, uEscuro, uPensa, uDesf, uLuzT; uniform int uTipoEnt; out vec4 saida;
 float hash(vec2 p){ vec3 a = fract(vec3(p.xyx)*.1031); a += dot(a, a.yzx+33.33); return fract((a.x+a.y)*a.z); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ return (.5*ruido(p)+.25*ruido(p*2.03+7.1)+.125*ruido(p*4.1+3.7)+.0625*ruido(p*8.2+1.3))/.9375; }
@@ -14,7 +14,7 @@ vec3 acaba(vec3 c, vec2 q){
   c *= 1. - .78*uEscuro;
   vec2 v = (q-.5)*vec2(1.12,1.); c *= 1. - uVin*smoothstep(.30,.86,length(v));
   float g = hash(gl_FragCoord.xy+uSem*vec2(17.13,9.77))+hash(gl_FragCoord.yx*1.37+uSem*vec2(5.1,23.3))-1.; float l = lum(c);
-  return c + g*.030*(.25+2.4*l*(1.-l));
+  return c + uGrao*g*.022*(.25+2.4*l*(1.-l));
 }`;
 
 const FOTO = COMUM + `

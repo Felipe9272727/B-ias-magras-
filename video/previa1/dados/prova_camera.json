@@ -1,0 +1,6 @@
+{"fps":30,"largura":1920,"altura":1080,"sons_de_tela":false,"capitulos":[{"id":"P","titulo":"PROVA","planos":[
+{"id":"P_entra","dur":5,"estado":"pronto","fonte":{"tipo":"imagem","arq":"meta_A1_carrega.jpg"},"camera":{"de":[0.50,0.50,1.04],"ate":[0.57,0.54,1.24]},"passagem":"corte"},
+{"id":"P_lado","dur":5,"estado":"pronto","fonte":{"tipo":"imagem","arq":"K0_A_v1.jpg"},"camera":{"de":[0.44,0.52,1.16],"ate":[0.54,0.52,1.18]},"passagem":"corte"},
+{"id":"P_sai","dur":5,"estado":"pronto","fonte":{"tipo":"imagem","arq":"N0_A_v2.jpg"},"camera":{"de":[0.46,0.48,1.28],"ate":[0.52,0.50,1.06]},"passagem":"corte"},
+{"id":"P_polvo","dur":5,"estado":"pronto","fonte":{"tipo":"imagem","arq":"O0_A_v4.jpg"},"camera":{"de":[0.46,0.54,1.08],"ate":[0.54,0.50,1.22]},"passagem":"corte"}
+]}]}
