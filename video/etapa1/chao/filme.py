@@ -119,6 +119,24 @@ def so_trouxa(cena, o):
     c = cena.cycles; c.max_bounces = c.diffuse_bounces = c.glossy_bounces = c.transmission_bounces = 0; c.use_denoising = False; cena.camera.data.dof.use_dof = False; cena.render.use_motion_blur = False; v = cena.view_settings; v.view_transform = 'Raw'; v.look = 'None'; v.exposure = 0
 
 
+def marca_mexida(minimo=.008):
+    """chamar antes de montar o chão: daqui em diante o atributo `umido` de cada grão vale 1 se ele anda neste instante (m/s), 0 se está parado"""
+    import areia; velha = areia.planta
+    def planta(nome, g, arvore): v = g.get('vel'); return velha(nome, dict(g, umido=np.zeros(len(g['pos']), np.float32) if v is None else (np.linalg.norm(v, axis=1) > minimo * areia.RASTRO).astype(np.float32)), arvore)
+    areia.planta = planta
+
+
+def tres_cores(cena, o):
+    """máscara nos mesmos quadros do filme: vermelho = bicho, verde = grão em movimento, azul = trouxa à vista, preto = o resto"""
+    so_trouxa(cena, o)
+    for nome, cor in [('prova', (0, 0, 1, 1)), ('ferramenta', (1, 0, 0, 1))] + [(m.name, (0, 1, 0, 1)) for m in bpy.data.materials if m.name.startswith('grao_')]:
+        m = bpy.data.materials.get(nome)
+        if not m: continue
+        m.node_tree.nodes.clear(); n = Nos(m.node_tree); e = n.no('ShaderNodeEmission', entra={'Color': cor, 'Strength': 1.})
+        if nome.startswith('grao_'): n.liga(n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='umido'), e.inputs['Strength'])
+        m.node_tree.links.new(e.outputs[0], n.no('ShaderNodeOutputMaterial').inputs['Surface'])
+
+
 def liso(o):
     for c in o.animation_data.action.fcurves:
         for k in c.keyframe_points: k.interpolation = 'LINEAR'
@@ -153,8 +171,9 @@ if __name__ == '__main__':
             o = haste(f'pata_{k}', r[6], r[7], float(np.linalg.norm(r[3:6] - r[:3])) + r[6], mat)
             for q, K in tab.items(): c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
             liso(o)
+    if A.get('mascara') == 'cores': marca_mexida()
     cena.frame_set(de); areia_ = chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
-    if 'mascara' in A: so_trouxa(cena, areia_.provisao)
+    if 'mascara' in A: (tres_cores if A['mascara'] == 'cores' else so_trouxa)(cena, areia_.provisao)
     for q in quadros:
         if L:
             e = mira(oc, L, A['cam'], q / QPS)
