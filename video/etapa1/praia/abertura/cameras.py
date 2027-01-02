@@ -13,7 +13,7 @@ JUNCO = -61.                # para onde olha o campo de junco, em graus a partir
 
 def treme(t, k, n=3): return sum(math.sin(t * (1.1 + .83 * i) + 2.4 * i + k) / (1 + i) for i in range(n)) / 1.6      # balanco lento de quem voa: nunca parado, nunca aos trancos
 def olha(pos, gira, desce, mm, foco=30., abertura=16):
-    g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); ponto = lambda f: tuple(a + f * b for a, b in zip(pos, d)); return dict(pos=tuple(pos), alvo=ponto(1.), mm=mm, abertura=abertura, foco=ponto(foco), sensor=SENSOR)
+    g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); ponto = lambda f: tuple(a + f * b for a, b in zip(pos, d)); return dict(pos=tuple(pos), alvo=ponto(1000.), mm=mm, abertura=abertura, foco=ponto(foco), sensor=SENSOR)
 
 _l = np.arange(-20, 60, .5); _s = np.interp(_l, (-20, -7, 6, 12, 17, 21, 27, 40), (4.9, 4.8, 4.75, 4.55, 4.0, 3.95, 4.5, 4.8)); CAMINHO_COSTA = _l, np.convolve(np.r_[[_s[0]] * 12, _s, [_s[-1]] * 12], np.hanning(27)[1:-1] / np.hanning(27).sum(), 'same')[12:-12]      # passa entre a pedra grande e a agua
 
