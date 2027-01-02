@@ -133,7 +133,7 @@ def graos(x0, x1, y0, y1, passo, semente=7):
 
 def longe(x, y):
     """o que fica fora do palco: a praia desce para o mar à esquerda, sobe à direita, e o vulcão ao fundo"""
-    mar = np.clip(-x - .35 * y - 3.0 + .25 * np.minimum(y, 200), 0, None); z = -.05 * np.minimum(mar, 120); terra = np.clip(x + .25 * y - 1, 0, None); z = z + .010 * np.minimum(terra, 400)
+    mar = np.clip(-x - .35 * y - 1.6 + .25 * np.minimum(y, 200), 0, None); z = -.08 * np.minimum(mar, 80); terra = np.clip(x + .25 * y - 1, 0, None); z = z + .010 * np.minimum(terra, 400)
     a = math.radians(69); u, v = x * math.cos(a) + y * math.sin(a) - 27500, -x * math.sin(a) + y * math.cos(a)                                                 # Teide a 27,5 km, 21 graus à direita do eixo da P1
     r = np.hypot(u * .8, v); serra = 2050 * np.exp(-(r / 8200) ** 2) + 1650 * np.exp(-np.abs(r / 3300) ** 1.5) + 260 * np.exp(-(r / 14000) ** 2) * np.sin(v / 1900) ** 2
     return z + serra * boneco.s5((np.hypot(x, y) - 4000) / 7000)                               # a serra só existe de 4 km em diante
@@ -145,11 +145,19 @@ def chao(fundo):
     z = boneco.altura(x, y, 0) * np.exp(-np.hypot(x, y) / 6) + (longe(x, y) * (np.hypot(x, y) > 1.2) if fundo else 0); nx, ny = x.shape; i = np.arange(nx * ny).reshape(nx, ny)
     o = malha('chao', np.stack([x, y, z], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), (areia(),)); VIVO['chao'] = (o, x.ravel(), y.ravel(), z.ravel())
     if fundo:
-        q = o.data.polygons; c = np.empty(len(q) * 3); q.foreach_get('center', c); c = c.reshape(-1, 3); o.data.materials.append(material('serra', (.075, .06, .05), .95)); o.data.materials.append(material('restinga', (.16, .14, .09), .95)); d = np.hypot(c[:, 0], c[:, 1]); q.foreach_set('material_index', np.where(d > 60, 2, 0).astype(np.int32))
-        r, a = np.meshgrid(np.linspace(4200, 42000, 190), np.radians(np.linspace(15, 155, 560)), indexing='ij'); x, y = r * np.cos(a), r * np.sin(a); i = np.arange(r.size).reshape(r.shape)
-        z = longe(x, y) + 30 * np.sin(x / 700) * np.sin(y / 900 + 1) + 18 * np.sin(x / 260 + y / 310); malha('serra', np.stack([x, y, np.maximum(z, -40)], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), (o.data.materials[1],))
-        V = np.array([(-6e4, -3e3, -.30), (6e4, -3e3, -.30), (6e4, 4.5e4, -.30), (-6e4, 4.5e4, -.30)]); m = material('mar', (.012, .045, .07), .12, IOR=1.33); n, l = m.node_tree.nodes, m.node_tree.links; t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1.3; t.inputs['Detail'].default_value = 6
-        co = n.new('ShaderNodeTexCoord'); l.new(co.outputs['Object'], t.inputs['Vector']); b = n.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .5; b.inputs['Distance'].default_value = .25; l.new(t.outputs[0], b.inputs['Height']); l.new(b.outputs[0], n['Principled BSDF'].inputs['Normal']); malha('mar', V, [(0, 1, 2, 3)], (m,))
+        q = o.data.polygons; c = np.empty(len(q) * 3); q.foreach_get('center', c); c = c.reshape(-1, 3); [o.data.materials.append(m) for m in longe_e_mar()]; d = np.hypot(c[:, 0], c[:, 1]); q.foreach_set('material_index', np.where(d > 60, 2, 0).astype(np.int32))
+
+
+def longe_e_mar(anel=False):
+    """serra com o vulcão (provisório, até o relevo do bloco PRAIA), mar e, com anel, a praia de 45 m até 5 km. Devolve (serra, restinga)"""
+    serra, restinga = material('serra', (.075, .06, .05), .95), material('restinga', (.16, .14, .09), .95)
+    def leque(nome, r0, r1, nr, a0, a1, na, mat, f):
+        r, a = np.meshgrid(np.geomspace(r0, r1, nr) if nome != 'serra' else np.linspace(r0, r1, nr), np.radians(np.linspace(a0, a1, na)), indexing='ij'); x, y = r * np.cos(a), r * np.sin(a); i = np.arange(r.size).reshape(r.shape); malha(nome, np.stack([x, y, f(x, y)], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), (mat,))
+    leque('serra', 4200, 42000, 190, 15, 155, 560, serra, lambda x, y: np.maximum(longe(x, y) + 30 * np.sin(x / 700) * np.sin(y / 900 + 1) + 18 * np.sin(x / 260 + y / 310), -40))
+    if anel: leque('praia_longe', 45, 5200, 90, -10, 190, 400, restinga, lambda x, y: longe(x, y) - .03)
+    V = np.array([(-6e4, -3e3, -.30), (6e4, -3e3, -.30), (6e4, 4.5e4, -.30), (-6e4, 4.5e4, -.30)]); m = material('mar', (.012, .045, .07), .12, IOR=1.33); n, l = m.node_tree.nodes, m.node_tree.links; t = n.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 1.3; t.inputs['Detail'].default_value = 6
+    co = n.new('ShaderNodeTexCoord'); l.new(co.outputs['Object'], t.inputs['Vector']); b = n.new('ShaderNodeBump'); b.inputs['Strength'].default_value = .5; b.inputs['Distance'].default_value = .25; l.new(t.outputs[0], b.inputs['Height']); l.new(b.outputs[0], n['Principled BSDF'].inputs['Normal']); malha('mar', V, [(0, 1, 2, 3)], (m,))
+    return serra, restinga
 
 
 def monta(cena, op):

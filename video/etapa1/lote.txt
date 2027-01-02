@@ -1,2 +1,6 @@
 # nome script argumentos
-mov luz/traz_mov.sh
+a1 luz/roda.sh a1 2 cena=luz/cena_a.py mov=cenaA.npz quadros=30,75,110,118 res=1280x720 amostras=24 formato=jpg
+a2 luz/roda.sh a2 2 cena=luz/cena_a.py mov=cenaA.npz quadros=125,175,215,262 res=1280x720 amostras=24 formato=jpg
+a3 luz/roda.sh a3 2 cena=luz/cena_a.py mov=cenaA.npz quadros=272,330,361,420 res=1280x720 amostras=24 formato=jpg
+a4 luz/roda.sh a4 2 cena=luz/cena_a.py mov=cenaA.npz quadros=452,505,545,598 res=1280x720 amostras=24 formato=jpg
+luz3 luz/roda.sh luz3 3 cena=luz/cena_a.py mov=cenaA.npz quadros=361 res=1280x720 amostras=24 formato=jpg revela=.4,.8

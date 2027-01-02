@@ -1,0 +1,63 @@
+# cena_a.py: a Cena A montada com as peças de verdade dos outros blocos (versões travadas em blocos.txt; quem busca é o traz.sh).
+# O que um bloco ainda não publicou entra com peça provisória e aviso no registro. Opções (op):
+#   corpo=cinza | <arquivo ou insumo .blend do bloco CORPO>    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=1 | 0
+#   detalhe=P1:aberta,P2:media,...   quanto detalhe de areia cada plano pede ao bloco CHÃO (aberta, media, macro)
+import glob, json, os, sys, time
+import bpy
+import numpy as np
+AQUI = os.path.dirname(os.path.abspath(__file__)); PH = os.environ.get('PH', '.'); B = f'{PH}/blocos/video/etapa1'; sys.path += [AQUI] + [f'{B}/{b}' for b in ('chao', 'andar', 'corpo')]
+import cena_prova
+TEM = {}; DETALHE = dict(P1='aberta', P2='media', P3='media', P4='media', R='macro')
+
+
+def corpo_cinza(cena):
+    """as formas de argila da prova do ANDAR, feitas do esqueleto: proporção certa, sem pele"""
+    import passos
+    fonte = open(f'{B}/andar/cinza.py').read(); formas = fonte[fonte.index('def malha('):fonte.index('\nobj = {}')]; tinta = fonte[fonte.index('def argila('):fonte.index('\n\n', fonte.index('TOM = dict('))]; e = passos.Esqueleto(f'{PH}/krav_esqueleto.json')
+    n = dict(bpy=bpy, np=np, passos=passos, c=cena, esq=e); exec(tinta, n); exec(formas, n); obj = {}
+    for p in e.nomes:
+        r = n['peca'](p); (V, F), tom = r[0], r[1]; k = len(F)
+        if len(r) > 2: V, F = n['junta_malhas']((V, F), r[2])
+        o = n['malha'](p, V, F, n['TOM'][tom], e.p[p]['pivo']); o.data.name = p
+        if len(r) > 2: o.data.materials.append(n['TOM']['olho']); o.data.polygons.foreach_set('material_index', [0] * k + [1] * (len(o.data.polygons) - k))
+        obj[p] = o
+    return obj
+
+
+def corpo_pronto(arq):
+    import krav
+    if not os.path.exists(arq): import subprocess; nome, arq = os.path.basename(arq), f'{PH}/{os.path.basename(arq)}'; os.path.exists(arq) or subprocess.run(['curl', '-fsSL', '--retry', '4', '-o', arq, f'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{nome}'], check=True)
+    return krav.carrega(arq, 'perto')
+
+
+def monta(cena, op):
+    TEM.clear(); TEM.update(op=op, chao=None, novos=[]); arq = op.get('corpo', 'cinza'); obj = corpo_cinza(cena) if arq == 'cinza' else corpo_pronto(arq); print('CORPO', arq, len(obj), 'peças', flush=True)
+    import chao; chao.usa('A'); d = np.load(op['_mov'], allow_pickle=False) if op.get('_mov', '').endswith('.npz') else {}
+    if 'pisadas' in d and hasattr(chao, 'pisadas_do_andar'): chao.pisadas(chao.pisadas_do_andar(d)); print('PISADAS', len(d['pisadas']), flush=True)
+    if 'provisao' in op['_pecas']:
+        try: import coisas; coisas.provisao()
+        except Exception as e: print('AVISO trouxa do bloco CHÃO falhou, vai a provisória:', repr(e)[:200], flush=True); cena_prova.faz_boneco(['provisao'])
+    fundo = op.get('fundo', '1') == '1'
+    if fundo: cena_prova.longe_e_mar(anel=True)
+    return dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
+
+
+def dobra():
+    """a areia do bloco CHÃO é plana até 60 m: daqui em diante (mais de 1,2 m do buraco) ela desce para o mar e encontra a praia de longe"""
+    if not bpy.data.objects.get('praia_longe'): return
+    me = bpy.data.objects['chao'].data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); r = np.hypot(c[:, 0], c[:, 1]); m = r > 1.2; c[m, 2] += cena_prova.longe(c[m, 0].astype(float), c[m, 1].astype(float)); me.vertices.foreach_set('co', c.ravel()); me.update()
+
+
+def plano(cena, nome, quadros, percurso):
+    """câmera nova: a areia é sorteada de novo para o plano INTEIRO (todos os `quadros`), nunca para o pedaço desta máquina"""
+    import areia
+    op = TEM['op']; det = dict(DETALHE, **dict(p.split(':') for p in op.get('detalhe', '').split(',') if p)); t0 = time.time()
+    for o in TEM['novos']:
+        if o.name in bpy.data.objects: bpy.data.objects.remove(o)
+    for c in [c for c in bpy.data.collections if c.users == 0 or c.name.startswith(('graos', 'pedrinhas', 'torroes'))]: [bpy.data.objects.remove(o) for o in list(c.objects)]; bpy.data.collections.remove(c)
+    bpy.ops.outliner.orphans_purge(do_recursive=True); antes = set(bpy.data.objects); t = quadros[0] / cena.render.fps
+    TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); dobra(); TEM['novos'] = [o for o in bpy.data.objects if o not in antes]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)
+
+
+def atualiza(cena, t):
+    if TEM.get('chao'): TEM['chao'].atualiza(cena, t)

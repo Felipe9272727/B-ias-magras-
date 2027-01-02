@@ -1,8 +1,8 @@
 # render.py: o renderizador único da Etapa 1. O mesmo comando vale no GitHub (processador) e no Colab (placa).
 #   blender -b --python-exit-code 7 -P video/etapa1/luz/render.py -- cena=luz/cena_prova.py mov=luz/boneco.py quadros=P3:30
 # Tudo é chave=valor; o que ele não conhece segue para a cena (op). Caminho relativo conta a partir de video/etapa1/.
-#   cena       .py com monta(cena, op) e, se quiser: atualiza(cena, t) antes de cada quadro; plano(cena, nome, percurso) quando a câmera troca
-#              percurso = 17 posições da câmera no plano inteiro (pos, alvo, mm, foco, abertura, t): use isso para sortear grãos, nunca o quadro atual
+#   cena       .py com monta(cena, op) e, se quiser: atualiza(cena, t) antes de cada quadro; plano(cena, nome, quadros, percurso) quando a câmera troca
+#              quadros = 17 quadros espalhados pelo plano INTEIRO, percurso = a câmera em cada um: sorteie os grãos por eles, nunca pelo quadro atual
 #   mov        .npz do contrato (arquivo, nome do insumo no release ou .py com gera())
 #   cameras    .py com LUZ, PLANOS e camera(nome, t, corpo)
 #   quadros    361 | 0-599 | 0-599:10 | P3 | P3:15 | s2-4 (segundos) | misture com vírgula
@@ -10,6 +10,7 @@
 #   qps=30 res=1920x1080 amostras=64 desfoque=180 (graus do obturador; 0 desliga) gpu=auto|1|0 limpeza=auto|cpu persistente=1
 #   pedaco=3/10      esta máquina faz a 3ª de 10 partes   passes=profundidade,vetor   formato=png|jpg|exr   conferir=1 (ficha por quadro)
 #   contas=1  mede quanto a pata firme desliza (mm e px)   so_contas=1  mede e sai sem renderizar
+#   revela=.4,.8  salva também com a exposição mudada, sem renderizar de novo
 #   azimute= pontos= compensa= hdri=    troca a luz da sequência (só para teste)
 import hashlib, importlib.util, json, math, os, platform, subprocess, sys, time
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); sys.path.insert(0, AQUI)
@@ -17,6 +18,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 import luz
+from contas import caminho
 
 PH, SAIDA = os.environ.get('PH', '.'), os.environ.get('SAIDA', '.')
 op = dict(cena='luz/cena_prova.py', mov='luz/boneco.py', cameras='luz/cameras_a.py', quadros='361', plano='', qps='30', res='1920x1080', amostras='64', desfoque='180', gpu='auto', limpeza='auto', persistente='1',
@@ -34,6 +36,10 @@ def acha(nome):
 
 def modulo(nome):
     p = acha(nome); sys.path.insert(0, os.path.dirname(p)); e = importlib.util.spec_from_file_location(os.path.basename(p)[:-3], p); m = importlib.util.module_from_spec(e); sys.modules.setdefault(e.name, m); e.loader.exec_module(m); return m
+
+
+def blocos():
+    p = f'{AQUI}/blocos.txt'; return [l.strip() for l in open(p) if l.strip() and l[0] != '#'] if os.path.exists(p) else []
 
 
 def marca(nome):
@@ -78,20 +84,17 @@ def aplica_movimento(d, qps):
     if passo > 1.001: diz('AVISO movimento gravado a %g e render a %g: os quadros do meio são linha reta entre poses' % (d['qps'], qps))
 
 
-def caminho(d):
-    """corpo(t): centro do casco alisado (média em sino de 0,5 s), sempre com a cena INTEIRA: dá igual em qualquer pedaço"""
-    if not d or 'corpo' not in d['pecas']: return lambda t: (0.0, .058, .045)
-    P = d['mundo'][:, d['pecas'].index('corpo'), :3, 3].astype(np.float64); s = .5 * d['qps']; n = int(4 * s); g = np.exp(-.5 * (np.arange(-n, n + 1) / s) ** 2); g /= g.sum(); n = min(n, len(P) - 1); g = g[len(g) // 2 - n:len(g) // 2 + n + 1]; g /= g.sum()
-    Q = np.stack([np.convolve(np.pad(P[:, k], n, mode='reflect', reflect_type='odd'), g, 'valid') for k in range(3)], 1); tt = np.arange(len(Q)) / d['qps']
-    return lambda t: tuple(float(np.interp(t, tt, Q[:, k])) for k in range(3))
-
-
 # ---------- câmeras ----------
+def inteiro(mod, nome, L, qps):
+    """primeiro e último quadro do plano inteiro, não só dos pedidos nesta máquina"""
+    return next(((int(round(a * qps)), int(round(b * qps)) - 1) for n, a, b in mod.PLANOS if n == nome), (min(L), max(L)))
+
+
 def cria_cameras(cena, mod, usados, qps, corpo):
     """uma câmera por plano, com chave em cada quadro e uma sobra de cada lado: o corte nunca borra um plano no outro"""
     cams = {}
     for nome, L in usados.items():
-        o = bpy.data.objects.new('CAM_' + nome, bpy.data.cameras.new('CAM_' + nome)); cena.collection.objects.link(o); K = np.arange(min(L) - 1, max(L) + 2); loc, rot, mm, foc, ab = [], [], [], [], []
+        o = bpy.data.objects.new('CAM_' + nome, bpy.data.cameras.new('CAM_' + nome)); cena.collection.objects.link(o); i, j = inteiro(mod, nome, L, qps); K = np.arange(min(i, min(L)) - 1, max(j, max(L)) + 2); loc, rot, mm, foc, ab = [], [], [], [], []
         for f in K:
             d = mod.camera(nome, f / qps, corpo); p, a = Vector(d['pos']), Vector(d['alvo']); q = (a - p).to_track_quat('-Z', 'Y')
             if rot and q.dot(rot[-1]) < 0: q.negate()
@@ -180,6 +183,14 @@ def ficha(cena, f, dados, arq, seg, mov=None, t=0):
     json.dump(d, open(f'{op["saida"]}/ficha_{f:05d}.json', 'w')); return d.get('tons')
 
 
+def revela(cena, arq):
+    """revela=.4,.8 : salva a mesma imagem também com a exposição mudada em tantos pontos (não renderiza de novo)"""
+    v = cena.view_settings; e = v.exposure
+    for k in [x for x in op.get('revela', '').split(',') if x]:
+        v.exposure = e + float(k); raiz, ext = os.path.splitext(arq); bpy.data.images['Render Result'].save_render(f'{raiz}_e{k}{ext}', scene=cena)
+    v.exposure = e
+
+
 def pontas_na_tela(cena, mov, t, dep):
     """onde cada ponta de pata cai na tela (px) e se a câmera enxerga"""
     k = t * mov['qps']; i = min(int(k), len(mov['ponta']) - 1); j = min(i + 1, len(mov['ponta']) - 1); P = mov['ponta'][i] * (1 - (k - i)) + mov['ponta'][j] * (k - i); cam = cena.camera.evaluated_get(dep); M = cam.matrix_world; V = M.inverted(); W, H = cena.render.resolution_x, cena.render.resolution_y; F = W * cam.data.lens / cam.data.sensor_width; sai = []
@@ -206,40 +217,37 @@ def conta_apoio(cena, mov, quadros, qps, cams, do_plano):
 
 def principal():
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; qps = float(op['qps']); cams_mod = modulo(op['cameras']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True)
-    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; mod = modulo(op['cena']); pedido = mod.monta(cena, op) or {}
+    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); pedido = mod.monta(cena, op) or {}
     pl = dict(getattr(cams_mod, 'LUZ', {})); pl.update({k: float(op[k]) for k in ('azimute', 'pontos', 'compensa') if op.get(k)}); pl.update({k: op[k] for k in ('hdri',) if op.get(k)}); pl.update(pedido.get('luz', {})); L = luz.ceu(cena, **pl); diz('LUZ', {k: v for k, v in L.items() if k != 'horizonte'})
     if pedido.get('nevoa'): diz('NEVOA', luz.nevoa([bpy.data.objects[n] for n in pedido['nevoa'] if n in bpy.data.objects], L, float(op.get('alcance', 120e3))))
     if mov: aplica_movimento(mov, qps)
     corpo = caminho(mov); quadros = lista(op['quadros'], cams_mod.PLANOS, qps); do_plano = lambda f: op['plano'] or next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), cams_mod.PLANOS[-1][0]); usados = {}
     for f in quadros: usados.setdefault(do_plano(f), []).append(f)
     cams = cria_cameras(cena, cams_mod, usados, qps, corpo)
-    if hasattr(mod, 'atualiza'): mod.atualiza(cena, quadros[0] / qps)
-    if op['conferir'] == '1' or op.get('vista') == '1': cena.camera = next(iter(cams.values())); confere_ceu(cena, L['direcao']); confere_vista(cena, cams, usados, lambda n, f: cams_mod.camera(n, f / qps, corpo)['foco'], L['direcao'])
-    if op.get('contas') == '1' and mov: conta_apoio(cena, mov, quadros, qps, cams, do_plano)
-    if op.get('so_contas') == '1': return
-    dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
-    json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', placa or 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
+
     def troca(f):
-        """põe a câmera do quadro; quando o plano muda, avisa a cena com o percurso INTEIRO da câmera (nunca só o deste pedaço)"""
+        """põe a câmera do quadro; quando o plano muda, a cena recebe os quadros e o percurso da câmera no plano INTEIRO (nunca só os deste pedaço)"""
         n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f)
         if n != troca.antes and hasattr(mod, 'plano'):
-            a, b = next(((a, b) for q, a, b in cams_mod.PLANOS if q == n), (f / qps, f / qps)); mod.plano(cena, n, [dict(cams_mod.camera(n, a + (b - a) * k / 16, corpo), t=a + (b - a) * k / 16) for k in range(17)])
+            i, j = inteiro(cams_mod, n, usados[n], qps); Q = sorted({int(round(v)) for v in np.linspace(i, j, 17)}) if (i, j) != (min(usados[n]), min(usados[n])) else [i]; mod.plano(cena, n, Q, [dict(cams_mod.camera(n, q / qps, corpo), t=q / qps) for q in Q]); cena.frame_set(f)
         troca.antes = n
-    troca.antes = None
+        if hasattr(mod, 'atualiza'): mod.atualiza(cena, f / qps)
+    troca.antes = None; troca(quadros[0])
+    if op['conferir'] == '1' or op.get('vista') == '1': confere_ceu(cena, L['direcao']); confere_vista(cena, cams, usados, lambda n, f: cams_mod.camera(n, f / qps, corpo)['foco'], L['direcao']); troca(quadros[0])
+    if op.get('contas') == '1' and mov: conta_apoio(cena, mov, quadros, qps, cams, do_plano)
+    if op.get('so_contas') == '1': return
+    dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, blocos=blocos(), marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
+    json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', placa or 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
     for f in quadros:
         arq = f'{op["saida"]}/{op["prefixo"]}{f:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
-        troca(f)
-        if hasattr(mod, 'atualiza'): mod.atualiza(cena, f / qps)
-        t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] == '1' else ''; diz('QUADRO', f, do_plano(f), '%.2f s' % s, tons or '')
+        troca(f); t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] == '1' else ''; diz('QUADRO', f, do_plano(f), '%.2f s' % s, tons or '')
     if len(tempos) > 1: diz('MEDIDA %s %s amostras %s: %.2f s por quadro (sem contar o primeiro, que levou %.1f); pior %.2f' % (op.get('nome', ''), op['res'], op['amostras'], np.mean(tempos[1:]), tempos[0], max(tempos[1:])))
     if op['passes']:                                                                                     # em separado: com desfoque ligado o Cycles joga fora o passe de vetor
         r, c, v = cena.render, cena.cycles, cena.view_layers[0]; v.use_pass_z = 'profundidade' in op['passes']; v.use_pass_vector = 'vetor' in op['passes']; r.use_motion_blur = False; c.use_denoising = False; c.samples = 8; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '32'; r.image_settings.exr_codec = 'ZIP'
         for o in cams.values(): o.data.dof.use_dof = False
         for f in quadros:
-            troca(f)
-            if hasattr(mod, 'atualiza'): mod.atualiza(cena, f / qps)
-            r.filepath = f'{op["saida"]}/passes_{f:05d}.exr'; bpy.ops.render.render(write_still=True)
+            troca(f); r.filepath = f'{op["saida"]}/passes_{f:05d}.exr'; bpy.ops.render.render(write_still=True)
         diz('PASSES gravados')
 
 
