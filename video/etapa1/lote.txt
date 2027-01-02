@@ -2,17 +2,9 @@
 cont rapido_pixels/contornos.sh
 p4a rapido_pixels/rende.sh p4 corpo=taru_pronto_v1.blend quadros=403-415 janela=636,444,576,324 guia=1
 am rapido_pixels/prova.sh am p2 53290874375:p2a,53290874375:p2b,53290874375:p2c amplia GUARDA=5
-itp rapido_pixels/prova.sh itp p2 53290874375:p2a,53290874375:p2b,53290874375:p2c interpola
+itp rapido_pixels/prova.sh itp p2 53290874375:p2a,53290874375:p2b,53290874375:p2c,aqui:cont interpola+limiar ESPERA=16
 p2n rapido_pixels/rende.sh n28 corpo=taru_pronto_v1.blend quadros=121-125 janela=1044,408,768,432 amostras=28 outras=n16:1080:16,p810:810:64,sB:1080:64:s7@121
 fun rapido_pixels/prova.sh fun p4 aqui:cont,aqui:p4a fundo+interpola CADA=4_12 QLUPA=404,408,412 LUPA=300,90,260,220 LINHA=190 FAIXA=40,560
 p4b rapido_pixels/rende.sh p4 corpo=taru_pronto_v1.blend quadros=416-427 janela=636,444,576,324 guia=1
 cmp rapido_pixels/prova.sh cmp p2 53290874375:p2a,aqui:p2n,aqui:am amplia810+acumula+compara PASTAS=sB,n28,n16,ac_n16,ac_n28,p810_lanczos,p810_span,p720_lanczos,p720_span,p720_esrgan QLUPA=122,125 RAIO=3
 fu3 rapido_pixels/prova.sh fu3 p2 53290874375:p2a,53290874375:p2b,53290874375:p2c,aqui:cont fundo CADA=2_4_8
-d2a rapido_pixels/rende_praia.sh d2 d2 861-873 janela=384,204,768,432 guia=1 outras=p720:720:64
-d2b rapido_pixels/rende_praia.sh d3 d2 745-757 janela=384,204,768,432 guia=1 outras=p720:720:64
-pa1 rapido_pixels/rende_praia.sh pa demo 81-93 janela=708,672,576,324 guia=1
-pa2 rapido_pixels/rende_praia.sh pa demo 94-105 janela=708,672,576,324 guia=1
-fu2 rapido_pixels/prova.sh fu2 p4 aqui:cont,aqui:p4a,aqui:p4b fundo+interpola CADA=6_12_24 QLUPA=406,414,424 LUPA=300,90,260,220 LINHA=190 FAIXA=40,560
-fd2 rapido_pixels/prova.sh fd2 d2 aqui:d2a amplia+fundo+interpola TAM=p720 CADA=4_12 QLUPA=862,866,870
-fd3 rapido_pixels/prova.sh fd3 d3 aqui:d2b amplia+fundo+interpola TAM=p720 CADA=4_12 QLUPA=746,750,754
-fpa rapido_pixels/prova.sh fpa pa aqui:pa1,aqui:pa2 interpola+fundo CADA=4_8 QLUPA=82,90,98 LUPA=150,60,280,230 LINHA=190 FAIXA=40,560
