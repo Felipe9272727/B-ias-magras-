@@ -50,7 +50,7 @@ def tinta_pedra(nome, escura, clara, relevo, bolhas=.5, po=.16):
     fecha(n, n('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(fino, .3, .7, .88, .52, False), 'Specular IOR Level': .5, 'Normal': n.relevo(alt, relevo, .9)})); return m
 
 
-TROUXA = float(__import__('os').environ.get('CHAO_TROUXA', .7)); OLIVA = (.86, 1.07, .92)          # quanto da luz a trouxa devolve: em 1 ela acendia dentro da cova, 2,2 vezes a areia seca ao sol
+TROUXA = float(__import__('os').environ.get('CHAO_TROUXA', .66)); OLIVA = (.88, 1.03, 1.30)          # quanto da luz a trouxa devolve: em 1 ela acendia dentro da cova, 2,2 vezes a areia seca ao sol
 
 
 def tinta_alga(nome='alga_seca', clara=1., luz=1.):
