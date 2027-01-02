@@ -3,10 +3,10 @@
 #   D1  0 a 5    = demo 10 a 15   pinça esquerda de perto, espiral inteira, a pinça abre e fecha devagar (meta B3). Lê do movimento onde está a palma e para onde ela olha
 #   D2  20 a 30  = demo 35 a 45   depois da Cena A, SEM o bicho (corpo=nenhum): a mesma câmera do fim do P4 segura o chão liso por 3 s e sobe devagar até a praia vazia.
 #                                 É um plano só, sem corte, para os grãos não trocarem de lugar no meio.
-#                                 Na subida a lente abre de 35 para 24 mm (zoom), por isso a praia inteira cabe
+#                                 Na subida a lente abre de 35 para 18 mm (zoom) e a câmera termina a 1,8 m, 10 graus para o mar: praia inteira, vazia, com o lugar da cova ainda no quadro
 import math
 import cameras_a as A
-LUZ = A.LUZ; TOM = dict(D1=0., D2=A.TOM['P4']); PLANOS = [('D1', 0., 5.), ('D2', 20., 30.)]; SEGURA, FIM = 23., 29.6
+LUZ = A.LUZ; TOM = dict(D1=0., D2=A.TOM['P4']); PLANOS = [('D1', 0., 5.), ('D2', 20., 30.)]; SEGURA, FIM = 22.8, 29.7
 
 
 def camera(nome, t, corpo):
@@ -16,7 +16,8 @@ def camera(nome, t, corpo):
         return dict(pos=pos, alvo=alvo, mm=60, foco=c, abertura=16)
     if nome == 'D2':
         c = A.camera('P4', A.PLANOS[-1][2], corpo); k = A._vai(t, SEGURA, FIM); p0, a0 = c['pos'], c['alvo']; i0 = math.degrees(math.atan2(p0[2] - a0[2], math.dist(p0[:2], a0[:2]))); g0 = math.degrees(math.atan2(a0[1] - p0[1], a0[0] - p0[0])) - 90
-        pos = (p0[0] - .06 * k, p0[1] - 1.12 * k, p0[2] + .37 * k); mm = 35 - 11 * k                            # recua mais do que sobe: o lugar enterrado continua embaixo no quadro até o fim
-        i = i0 + (9. - i0) * k; g = g0 + (-4. - g0) * k; f = 10 ** (math.log10(.305) + (math.log10(2.6) - math.log10(.305)) * k); u = A._olha(pos, i, g); foco = tuple(p + (q - p) * f for p, q in zip(pos, u))
-        return dict(pos=pos, alvo=u, mm=mm, foco=foco, abertura=16 - 5 * k)
+        # recua e sobe juntos, cada vez mais depressa na escala (como a distância), e freia: o lugar enterrado continua embaixo no quadro até o fim
+        e = (7. ** k - 1) / 6.; pos = (p0[0] + .46 * e, p0[1] - 2.62 * e, p0[2] + 1.62 * e); mm = 35. * (18. / 35.) ** k; i = i0 + (14. - i0) * k; g = g0 + (10. - g0) * k
+        f = .305 * (5. / .305) ** k; u = A._olha(pos, i, g); foco = tuple(p + (q - p) * f for p, q in zip(pos, u))
+        return dict(pos=pos, alvo=u, mm=mm, foco=foco, abertura=16 - 8 * k)
     raise KeyError(nome)

@@ -1,2 +1,2 @@
 # nome script argumentos
-d1 luz/d1.sh d1 1,75 res=1280x720 amostras=32 guarda=1
+v8demo luz/roda.sh v8demo 3 cena=luz/cena_a.py mov=cenaA.npz cameras=luz/cameras_demo.py corpo=nenhum quadros=601,740,770,800,850,899 res=960x540 amostras=24 guarda=1
