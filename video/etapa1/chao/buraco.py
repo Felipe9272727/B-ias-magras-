@@ -11,7 +11,7 @@ exec(os.environ.get('TROCA', ''))          # para ensaiar outras medidas: TROCA=
 saida = sys.argv[1]; fim = float(sys.argv[2]) if len(sys.argv) > 2 else 19.; meio = float(sys.argv[3]) / 1000 if len(sys.argv) > 3 else .00056; T0, QPS, ASSENTA = puxa.MARCOS['trouxa_encosta'] - .5, 60, .45; nome = sys.argv[4] if len(sys.argv) > 4 else 'teste'
 CAIXA = [-.122, -.090, -.034, .116, .094, .032]; BORDA = .006; andar = np.load(sys.argv[5]) if len(sys.argv) > 5 else None
 if andar is not None:
-    puxa.usa_andar(andar); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
+    puxa.usa_andar(andar, maos='MAOS' in os.environ); P = np.asarray(andar['ponta'], float); pousos = np.array([p[:2] for p in chao.pisadas_do_andar(andar) if p[2] < fim])
     for _ in range(3):                      # a beira da caixa não pode cortar uma pegada ao meio: quem está a menos de 11 mm dela entra
         for x, y in pousos:
             if CAIXA[0] - .011 < x < CAIXA[3] + .011 and CAIXA[1] - .011 < y < CAIXA[4] + .011: CAIXA[0], CAIXA[3], CAIXA[1], CAIXA[4] = min(CAIXA[0], x - .011), max(CAIXA[3], x + .011), min(CAIXA[1], y - .011), max(CAIXA[4], y + .011)
@@ -57,7 +57,7 @@ novo = np.cumsum(visto) - 1; quadro, quem, onde = [], [], []
 for q, i, p in ev:
     k = visto[i]; quadro.append(int(k.sum())); quem.append(novo[i[k]].astype(np.int32)); onde.append(p[k])
 quem, onde = np.concatenate(quem), np.concatenate(onde); base = np.array(CAIXA[:3]); passo = 2e-6                      # 2 micrômetros por unidade
-marca = hashlib.md5(repr((puxa.puxadas(), puxa.APERTO, puxa.CEDE, puxa.SOLTO, puxa.SULCO, puxa.ROLA, puxa.GIRA_PA, puxa.FUNDO_NA_ENTRADA, puxa.SOBE, chao.MONTES, chao.FUNDO, chao.BOCA, chao.ATRAS, CAIXA, T0, meio, andar is not None)).encode()).hexdigest()[:8]
+marca = hashlib.md5(repr((puxa.puxadas(), puxa.APERTO, puxa.CEDE, puxa.SOLTO, puxa.SULCO, puxa.ROLA, puxa.GIRA_PA, puxa.FUNDO_NA_ENTRADA, puxa.SOBE, chao.MONTES, chao.FUNDO, chao.BOCA, chao.ATRAS, CAIXA, T0, meio, hashlib.md5(andar['mundo'].tobytes()).hexdigest() if andar is not None else None)).encode()).hexdigest()[:8]
 H = np.array(H); D = (H - H[:1])[:, :ny // 2 * 2, :nx // 2 * 2]; D = D.reshape(len(D), ny // 2, 2, nx // 2, 2).mean((2, 4)); D = np.round(np.where(np.abs(D) < 6e-5, 0, D) / 2e-5).astype(np.int16); muda = np.diff(D, axis=0, prepend=0 * D[:1]).astype(np.int16)          # só o que mudou, em casas de 2 mm e degraus de 0,02 mm
 np.savez_compressed(f'{saida}/chao_reacao_{nome}.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
 np.savez_compressed(f'{saida}/reacao_altura.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)

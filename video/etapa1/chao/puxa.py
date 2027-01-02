@@ -11,8 +11,9 @@ Serve à simulação da areia e a quem anima o bicho.
     ponta(quem, t) -> só (ponta, rumo); também responde pela pata que assenta no fim
     provisao(t) -> matriz 4x4 da trouxa: pendurada até encostar, cede, os dedos abrem, ela tomba e para sozinha. Entre encostar e abrir, a
                    pinça segura na origem dessa matriz
-Com o arquivo do andar (`usa_andar`), a simulação usa as patas de verdade; com pincas=True, também as pinças.
+Com o arquivo do andar (`usa_andar`), a simulação usa as patas de verdade; com maos=True, também as pinças.
 """
+import json, os
 import numpy as np
 import chao, trouxa
 
@@ -103,14 +104,23 @@ def provisao(t):
 
 
 # ---------------------------------------------------------------- formas que empurram a areia na simulação
-PATAS = ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4'); N_PA = 12; N = 2 * N_PA + len(PATAS); N_CEDE = len(CEDE); BOLAS = len(trouxa.bolas()[1])
+PATAS = ('E1', 'E2', 'E3', 'E4', 'D1', 'D2', 'D3', 'D4'); N_PA = 20; N = 2 * N_PA + len(PATAS); N_CEDE = len(CEDE); BOLAS = len(trouxa.bolas()[1])
 _andar = None
+MAO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mao_krav.json')))          # a pinça de verdade (corpo_pecas_v1, bloco CORPO) em 13 formas na palma e 7 no dedo, em milímetros a partir da junta
 
 
-def usa_andar(npz):
-    """as oito patas saem do arquivo do andar (`ponta`, `qps`, `mundo`, `pecas`)"""
+def usa_andar(npz, maos=False):
+    """as oito patas saem do arquivo do andar (`ponta`, `qps`, `mundo`, `pecas`); com `maos`, as duas pinças também, com a forma de verdade"""
     global _andar
-    nomes = [str(p) for p in npz['pecas']]; _andar = dict(qps=float(npz['qps']), ponta=np.asarray(npz['ponta'], float), junta=np.stack([np.asarray(npz['mundo'][:, nomes.index(f'pata_{p}_dactilo'), :3, 3], float) for p in PATAS], 1))
+    nomes = [str(p) for p in npz['pecas']]; W = npz['mundo']; _andar = dict(qps=float(npz['qps']), ponta=np.asarray(npz['ponta'], float), junta=np.stack([np.asarray(W[:, nomes.index(f'pata_{p}_dactilo'), :3, 3], float) for p in PATAS], 1))
+    if maos: _andar['mao'] = {l: [(np.array(MAO[f'pinca_{l}_{p}']) / 1000, np.asarray(W[:, nomes.index(f'pinca_{l}_{p}')], float)) for p in ('palma', 'dedo')] for l in 'DE'}
+
+
+def mao(l, t):
+    """a pinça do bicho na hora t: (20, 8)"""
+    K = []
+    for c, W in _andar['mao'][l]: M = _quadro(W, t); R, p = M[:3, :3].T, M[:3, 3]; K.append(np.concatenate([c[:, :3] @ R + p, c[:, 3:6] @ R + p, c[:, 6:]], 1))
+    return np.concatenate(K)
 
 
 def _quadro(M, t): f = np.clip(t * _andar['qps'], 0, len(M) - 1.001); i = int(f); return M[i] + (M[i + 1] - M[i]) * (f - i)
@@ -135,8 +145,9 @@ def capsulas(t):
     """(N + bolas da trouxa + toques, 8): duas pinças de N_PA pedaços, oito patas, a trouxa e os toques de `CEDE`: ponta a, ponta b, raio a, raio b. Raio 0 = fora de cena"""
     K = np.zeros((N + BOLAS + N_CEDE, 8))
     for k, quem in ((0, 'pinca_D'), (N_PA, 'pinca_E')):
+        if _andar and 'mao' in _andar: K[k:k + N_PA] = mao(quem[-1], t); continue
         g = gesto(quem, t)
-        if g: K[k:k + N_PA] = pa(g)
+        if g: F = pa(g); K[k:k + len(F)] = F
     for i, pata in enumerate(PATAS):
         k = 2 * N_PA + i; r = ponta(pata, t) if pata == APERTO['quem'] else None
         if r is not None: p = r[0]; K[k] = [p[0], p[1], p[2] + .0011, p[0] - .006, p[1] + .004, p[2] + .030, .0011, .0026]
