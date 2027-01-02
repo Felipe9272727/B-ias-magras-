@@ -16,9 +16,10 @@ const noEscuro = (w: number, h: number, op: number, canto = '0% 0%'): React.CSSP
 export const Canto: React.FC<{L: Linha; t: number}> = ({L, t}) => {
   const C: any[] = (L as any).cantos ?? [], i = C.findIndex((c) => t >= c.ini && t < c.fim); if (i < 0) return null; const c = C[i], ant = i && Math.abs(C[i - 1].fim - c.ini) < 1e-6 ? C[i - 1] : null;
   const k = (ant ? 1 : sobe((t - c.ini) / (c.chega ?? 0.4))) * (C[i + 1] && Math.abs(C[i + 1].ini - c.fim) < 1e-6 ? 1 : 1 - sobe((t - c.fim + 0.35) / 0.35)), troca = ant && ant.texto !== c.texto ? sobe((t - c.ini) / 0.55) : 1, txt: React.CSSProperties = {position: 'absolute', left: CT, top: CY - CF / 2 - 2, whiteSpace: 'nowrap', fontFamily: SEM, fontWeight: 600, fontSize: CF, letterSpacing: '0.07em', lineHeight: 1, color: COR.osso, textShadow: SOMBRA};
+  const s = (L.planos.find((p) => t >= p.ini && t < p.fim) as any)?.canto?.sombra ?? 1;   // céu liso pede sombra fraca; areia e pinça clara, a inteira
   return <div style={{opacity: k}}>
-    <div style={{...noEscuro(900, 260, 0.28), left: 0, top: 0}} />
-    <div style={{position: 'absolute', left: CX - 190, top: CY - 190, width: CT - CX + 380 + c.texto.length * CF * 0.46, height: 380, background: 'radial-gradient(ellipse closest-side, rgba(4,7,9,.50) 0%, rgba(4,7,9,.40) 38%, rgba(4,7,9,.16) 70%, rgba(4,7,9,0) 100%)'}} />
+    <div style={{...noEscuro(900, 260, 0.28 * s), left: 0, top: 0}} />
+    <div style={{position: 'absolute', left: CX - 190, top: CY - 190, width: CT - CX + 380 + c.texto.length * CF * 0.46, height: 380, opacity: s, background: 'radial-gradient(ellipse closest-side, rgba(4,7,9,.50) 0%, rgba(4,7,9,.40) 38%, rgba(4,7,9,.16) 70%, rgba(4,7,9,0) 100%)'}} />
     {ORDEM.map((d, n) => <div key={d} style={{position: 'absolute', left: CX + n * CP, top: CY - CL * 0.36, width: CL}}><Olho a={c.olhos[d] ? abertura({deusa: d, nome: null, vaga: n, ini: c.ini - 3 - n * 1.7, fim: c.fim, antes: true, estados: []}, t).v : 0} cor={DEUSA[d].cor} larg={CL} t={t} id={'ct' + d} olhar={c.olhos[d] ? 4 * Math.sin(t * 0.6 + n * 2) : 0} /></div>)}
     {ant && troca < 1 ? <div style={{...txt, opacity: 1 - sobe(troca * 1.8), transform: `translateY(${-18 * troca}px)`}}>{ant.texto}</div> : null}
     <div style={{...txt, opacity: ant && troca < 1 ? sobe(troca * 1.8 - 0.8) : 1, transform: `translateY(${(1 - troca) * 18}px)`}}>{c.texto}</div>

@@ -70,7 +70,7 @@ caps, falta, tabela, usos = {}, [], [], {}
 MAT = json.load(open(f'{CLI}/matriz.json')) if os.path.exists(f'{CLI}/matriz.json') else {}   # cor medida contra a foto do primeiro quadro (a etiqueta do arquivo pode mentir)
 for n, x in enumerate(CORTES):
     a, b, ch = Q[n], Q[n + 1], x['chave']; usos[ch] = usos.get(ch, 0) + 1; ini, cam = 0, None; arq = ch; rec = x['g'].get('rec')
-    p = {'id': f"{x['cap']}_{len(caps.get(x['cap'], [])) + 1:02d}", 'chave': ch, 'dur': (b - a) / FPS, 'estado': 'pronto', 'passagem': ENTRA.pop(ch, 'corte'), 'canto': x['canto']}
+    p = {'id': f"{x['cap']}_{len(caps.get(x['cap'], [])) + 1:02d}", 'chave': ch, 'dur': (b - a) / FPS, 'estado': 'pronto', 'passagem': ENTRA.pop(ch, 'corte'), 'canto': {**x['canto'], 'sombra': .42} if x['canto'] and ch == '3D_a_praia' else x['canto']}
     if ch == 'TELA mapa': p['fonte'] = {'tipo': 'tela', 'tela': 'mapa', 'seculo': 0, 'dono': '.' * 35, 'grade': max(.3, x['conta'] - .15), 'contagem': False, 'regioes': {'valor': 35, 'rotulo': 'REGIÕES', 'ini': x['conta']}, 'inclina_de': .64, 'inclina_ate': .50, 'reta': True, 'casas': {'ini': round(x['conta'] + 2.1, 2), 'onde': CASAS}, 'nuvem': 1.5, 'nuvem_ate': .45}; p['camera'] = {'de': [.5, .5, 1.08], 'ate': [.5, .5, .86]}
     else:
         if ch == 'TELA titulo': arq, ini = 'x1_mundo_cima', 2.2                                                                         # o título entra sobre o voo, escurecido

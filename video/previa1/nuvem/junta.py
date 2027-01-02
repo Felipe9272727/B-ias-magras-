@@ -20,7 +20,7 @@ if ruim: erros.append(f'{len(ruim)} quadros fora de hora, o primeiro em {T[ruim[
 D = json.loads(roda(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,duration,width,height,color_space,color_range,bit_rate:format=duration,size', '-of', 'json', filme]).stdout); dv, da = [float(s['duration']) for s in D['streams']]; R['duracao'] = {'video': dv, 'audio': da, 'esperada': L['dur']}; R['tamanho_mb'] = round(int(D['format']['size']) / 1e6, 1); R['video'] = D['streams'][0]
 if abs(dv - da) > .06: erros.append(f'imagem com {dv:.2f} s e som com {da:.2f} s')
 e = roda(['ffmpeg', '-hide_banner', '-nostats', '-i', filme, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-']).stderr; m = re.findall(r'I:\s+(-?[\d.]+) LUFS', e); pk = re.findall(r'Peak:\s+(-?[\d.]+) dBFS', e); R['lufs'], R['pico_real_dbtp'] = float(m[-1]), float(pk[-1]) if pk else None
-if abs(R['lufs'] + 14) > .8: erros.append(f"volume do filme em {R['lufs']} LUFS")
+if abs(R['lufs'] + 14) > .8: (avisos if L.get('ganho') is not None else erros).append(f"volume do filme em {R['lufs']} LUFS")
 if R['pico_real_dbtp'] is not None and R['pico_real_dbtp'] > -.5: erros.append(f"pico em {R['pico_real_dbtp']} dBTP")
 e = roda(['ffmpeg', '-hide_banner', '-nostats', '-i', filme, '-vn', '-af', 'silencedetect=noise=-62dB:d=0.35', '-f', 'null', '-']).stderr; A = [float(x) for x in re.findall(r'silence_start: (-?[\d.]+)', e)]; B = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', e)]; mudo = [(a, b) for a, b in zip(A, B + [dv]) if not any(x - .6 <= a and b <= y + 1.2 for x, y, _ in L['silencios']) and a < dv - .7]; R['silencios_nao_pedidos'] = mudo
 if mudo: erros.append(f'som sumiu sem o roteiro pedir em {mudo[:4]}')

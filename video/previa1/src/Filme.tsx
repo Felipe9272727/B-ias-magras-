@@ -34,9 +34,10 @@ export const Filme: React.FC<{linha?: Linha; prova?: boolean}> = ({linha: L, pro
       {P.filter((p) => p.fonte.tipo === 'tela').map((p) => { const prox = P.find((x) => x !== p && x.ini >= p.fim - 1e-6), tipo = p.passagem.tipo, e = entrada(p, t), op = (tipo === 'escuro' || tipo === 'palpebra' ? (e < 0.5 ? 0 : 1) : sobe(e)) * (prox ? (['escuro', 'palpebra'].includes(prox.passagem.tipo) ? (entrada(prox, t) < 0.5 ? 1 : 0) : 1 - sobe(entrada(prox, t) * 1.6)) : 1), T = t - p.ini;
         return <AbsoluteFill key={p.id} style={{opacity: op}}>{p.fonte.tela === 'mapa' ? <SobreMapa p={p} t={t} /> : p.fonte.tela === 'balanca' ? <Balanca p={p} t={T} /> : p.fonte.tela === 'painel' ? (p.fonte.barras ? <Barras p={p} t={T} /> : <Painel p={p} t={T} />) : p.fonte.tela === 'painel_nomes' ? <Nomes p={p} t={T} /> : p.fonte.tela === 'curva' ? <Curva p={p} t={T} /> : p.fonte.tela === 'placar_final' ? <Final p={p} t={T} /> : p.fonte.tela === 'corpo' ? <CorpoTexto p={p} t={T} /> : p.fonte.tela === 'escada' ? <Escada p={p} t={T} /> : p.fonte.tela === 'deusas' ? <Deusas p={p} t={T} /> : p.fonte.tela === 'placar' ? <Placar o={p.fonte} t={T} /> : p.fonte.tela === 'titulo' ? <Titulo o={{...p.fonte, tipo: 'titulo', plano: p.id, iP: 0, t: p.ini, dur: p.fim - p.ini} as any} t={T} /> : null}</AbsoluteFill>; })}
       {L.sobre.filter((o) => t >= o.t && t < o.t + o.dur).map((o, i) => { const C = COMP[o.tipo]; return C ? <C key={o.plano + o.tipo + o.t + i} o={{...o, _livre: livre(L, o)}} t={t - o.t} /> : null; })}
+      <Canto L={L} t={t} />
       <Cortes L={L} t={t} />
       {L.sobre.filter((o) => o.tipo === 'preto' && t >= o.t - 0.1 && t < o.t + o.dur + 0.1).map((o) => <AbsoluteFill key={o.t} style={{background: '#000', opacity: sobe((t - o.t + 0.1) / 0.1) * (1 - sobe((t - o.t - o.dur) / 0.1))}} />)}
-      <QuemFala L={L} t={t} /><Canto L={L} t={t} /><Olhos L={L} t={t} /><Anos L={L} t={t} /><Rascunho L={L} t={t} />
+      <QuemFala L={L} t={t} /><Olhos L={L} t={t} /><Anos L={L} t={t} /><Rascunho L={L} t={t} />
     </AbsoluteFill> : null}
   </AbsoluteFill>;
 };
