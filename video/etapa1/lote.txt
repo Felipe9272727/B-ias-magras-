@@ -1,4 +1,11 @@
-# as durações da montagem: o fim da D1 comprida e a subida mais curta da D2
-v_D1 luz/ensaio.sh v_D1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:1,177" -- demo
-v_D2 luz/ensaio.sh v_D2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D2:700,818" -- demo
-v_fila luz/ensaio.sh v_fila LIMITE=12.5 PLANOS=2 GUARDA_PNG=1 TAMANHO='res=480x270 amostras=2' SO="D1:148-153 a:42-45 b:192-194" -- demo
+# lote 1: (b) inteiro, um pedaço seguido por máquina; os PNG ficam no artefato e o junta.sh faz o vídeo
+b_01 luz/ensaio.sh b_01 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:192-202" -- demo
+b_02 luz/ensaio.sh b_02 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:203-214" -- demo
+b_03 luz/ensaio.sh b_03 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:215-226" -- demo
+b_04 luz/ensaio.sh b_04 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:227-238" -- demo
+b_05 luz/ensaio.sh b_05 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:239-250" -- demo
+b_06 luz/ensaio.sh b_06 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:251-262" -- demo
+b_07 luz/ensaio.sh b_07 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:263-274" -- demo
+b_08 luz/ensaio.sh b_08 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:275-286" -- demo
+b_09 luz/ensaio.sh b_09 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:287-298" -- demo
+b_10 luz/ensaio.sh b_10 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:299-310" -- demo
