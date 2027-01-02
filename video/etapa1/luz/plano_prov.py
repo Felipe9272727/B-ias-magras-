@@ -17,7 +17,7 @@ def aplica(planos, chao):
     for quem, a, b in m['alisa']: tab.append((quem, a + .25 * (b - a), a + .9 * (b - a), (.050, .012) if quem == 'pinca_E' else (-.050, .020), (-.004, -.002) if quem == 'pinca_E' else (.006, .003), .001))
     d0, d1 = m['pinca_desce']; u = 1.3
     planos.PLANOS['cenaA'] = dict(chao='A', dur=T['duracao'], qps=30, semente=2, carga=dict(pinca='E'),
-        andar=[dict(de=(.50, .0815), ate=para, vel=.072, chega=m['parado'], ar=.85)],
+        andar=[dict(de=(.50, .0815), ate=para, vel=.054, chega=m['parado'], ar=.85)],
         gestos=[dict(o='olha', t=m['prepara'][0], vira=3., arfa=-4.5, rola=1.2, sobe=.002, dur=.35),
                 dict(o='deposita', t=d0, dur=u, pausa=(d1 - d0 - .88 * u, m['dedo_abre'][0] - d1 - .06, m['pinca_sai'][0] - m['dedo_abre'][0] - .22 * u)),
                 dict(o='pata', t=m['muda_de_postura'][0] + .25, pata='D1', para=(-.012, .013)),

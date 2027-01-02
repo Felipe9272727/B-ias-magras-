@@ -1,3 +1,3 @@
 # nome script argumentos
-cor luz/prova_cor.sh
-corp2 luz/cor_p2.sh
+v12b luz/corpo_real.sh v12b 1 cena=luz/cena_a.py mov=cenaA.npz quadros=185 res=1920x1080 amostras=16 guarda=1
+v12a luz/corpo_real.sh v12a 1 cena=luz/cena_a.py mov=cenaA.npz quadros=46 res=1920x1080 amostras=16 guarda=1

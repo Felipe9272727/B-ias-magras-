@@ -59,7 +59,7 @@ def monta_praia(cena, op):
     import costa as C, onda, roteiro as R
     R.ONDAS = tuple(w for w in R.ONDAS if w[0] < 24) + ((24.7, .12, 19), (30.9, .24, 20)); C.usa('agua'); ondas = R.ondas(); C.usa('toca'); onda.usa(ondas); import praia
     havia = set(bpy.data.objects); p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
-    bpy.context.view_layer.update(); tira = [o for o in cena.objects if o not in havia and o.type == 'MESH' and max(o.dimensions) < 1.2 and o.name.split('.')[0] not in ('areia_praia', 'lamina', 'mar') and no_caminho(*o.matrix_world.translation[:2])]
+    bpy.context.view_layer.update(); tira = [o for o in cena.objects if o not in havia and o.type == 'MESH' and 0 < max(o.dimensions) < 1.2 and o.matrix_world.translation.length > 1e-4 and o.name.split('.')[0] not in ('areia_praia', 'lamina', 'mar') and no_caminho(*o.matrix_world.translation[:2])]
     for o in tira: o.hide_render = True
     print('PRAIA tirou do caminho', [(o.name, [round(v, 2) for v in o.matrix_world.translation[:2]]) for o in tira][:12], flush=True)
     p.nomes_proprios = any(o.name.startswith('praia_') for o in p.peca.values())                  # versão nova da PRAIA: já cuida dos nomes dela
