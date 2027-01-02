@@ -86,6 +86,7 @@ def rastro(x, y, tudo=False):
 
 # ---------------------------------------------------------------- a trouxa
 AFUNDA = .0016                          # quanto a trouxa afunda na areia fofa enquanto tomba, já solta: não muda a hora nem a altura de soltar
+ASSENTA = (12.8, 14.4, .0)               # e quanto ela ainda assenta debaixo do peso da areia, nas puxadas 2 e 3: de quando a quando, metros. Antes disso fica alta e à vista
 GIRA = 1.1                              # como ela pende da pinça, em volta da vertical
 
 
@@ -101,7 +102,7 @@ def provisao(t):
     if t < s0:                              # desce devagar e, ao encostar, encurta um pouco sob a pinça
         M = _tomba(0.); M[2, 3] += .030 * (1 - _mole((t - enc + .45) / .45)) ** 1.2 + (1. if t < enc - 1.2 else 0.); cede = .07 * _mole((t - c0) / (c1 - c0 - .08)); M[:3, 1] *= 1 - cede; M[2, 3] -= cede * .025; return M
     u = (t - s0) / (.62 * (s1 - s0)); v = np.clip((t - s0 - .62 * (s1 - s0)) / (.38 * (s1 - s0)), 0, 1)          # tomba acelerando, bate, volta um nada e para
-    M = _tomba(.05 * u + .95 * u ** 2.8 if u < 1 else 1 - .045 * np.sin(np.pi * v) * (1 - v)); cede = .07 * (1 - _mole(u / .5)); M[:3, 1] *= 1 - cede; M[2, 3] -= cede * .025; return M
+    M = _tomba(.05 * u + .95 * u ** 2.8 if u < 1 else 1 - .045 * np.sin(np.pi * v) * (1 - v)); cede = .07 * (1 - _mole(u / .5)); M[:3, 1] *= 1 - cede; M[2, 3] -= cede * .025 + ASSENTA[2] * _mole((t - ASSENTA[0]) / (ASSENTA[1] - ASSENTA[0])); return M
 
 
 # ---------------------------------------------------------------- formas que empurram a areia na simulação
