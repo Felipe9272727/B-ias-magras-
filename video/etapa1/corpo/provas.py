@@ -38,6 +38,8 @@ TAM = {'coxa': .034, 'mero': .03, 'carpo': .022, 'propodo': .02, 'dactilo': .017
 if oque.startswith('extremos'):
     so = oque.split(':')[1].split(',') if ':' in oque else None; lista = [n for n in pc if pc[n].get('eixos') and (so is None or any(n.startswith(s) for s in so))]; total = 0; rel = {}; grupos = {}
     for n in lista:
+        fam = n.rsplit('_', 1)[0] if n.count('_') > 1 else n
+        for m, o in obj.items(): o.hide_render = not (fam in m or m == 'corpo') if n.split('_')[-1] not in ('coxa', 'base') else fam[:5] == 'pinca' and False
         for k, a in enumerate(pc[n]['eixos']):
             a = jt.uni(a); e = eixo_da(n); lo, hi = pc[n]['limites'][k]; seg = n.split('_')[-1]; tam = TAM.get(seg, .03) * (1.6 if n.startswith('pinca') and seg in ('carpo', 'mero') else 1); ims = []
             for g, lado in ((lo, -1), (0, -1), (0, 1), (hi, 1)):

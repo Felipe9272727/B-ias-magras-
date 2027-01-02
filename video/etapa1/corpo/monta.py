@@ -77,6 +77,18 @@ def objeto(n, peso, V, F, U, M, mats, atr, viva=()):
     return me
 
 
+from mathutils.bvhtree import BVHTree
+zb = np.load(PH + '/corpo_base_v0.npz'); kb = ~zb['pelo'].astype(bool); INTEIRO = BVHTree.FromPolygons(zb['V'].tolist(), zb['F'][kb].tolist())
+
+
+def dentro(X, folga=1e-4):
+    """o ponto esta dentro do bicho inteiro, na pose do escaneamento?"""
+    r = np.zeros(len(X), bool)
+    for i, x in enumerate(X):
+        q, nn, _, _ = INTEIRO.find_nearest(x.tolist()); r[i] = (x - np.array(q)) @ np.array(nn) < -folga
+    return r
+
+
 conta = {}
 for peso, alvo in PESOS.items():
     ar = {n: np.linalg.norm(np.cross(P[n]['V'][P[n]['F'][:, 1]] - P[n]['V'][P[n]['F'][:, 0]], P[n]['V'][P[n]['F'][:, 2]] - P[n]['V'][P[n]['F'][:, 0]]), axis=1).sum() / 2 for n in P}; tot = sum(len(P[n]['F']) for n in P); passo = {'perto': 7e-4, 'medio': 1.6e-3, 'multidao': 3.2e-3}[peso]; conta[peso] = {}
@@ -102,10 +114,10 @@ for peso, alvo in PESOS.items():
         # pele da junta, presa na filha
         if not pc[n].get('pai'): continue
         ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
-        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'])
-        elif n in de: l = ls[de[n]]; X, G, UV, S = jt.esfera(V[l], pv, jt.laco(V[l])[1], passo=passo, fundo=AJ['fundo'])
+        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'], dentro=dentro)
+        elif n in de: l = ls[de[n]]; X, G, UV, S = jt.esfera(V[l], pv, jt.laco(V[l])[1], passo=passo, fundo=AJ['fundo'], dentro=dentro)
         elif n.endswith('_base'):
-            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.esfera(L, pv, e, passo=passo); l = None
+            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.esfera(L, pv, e, passo=passo, dentro=dentro); l = None
         else:
             if n != 'abdome': diz('SEM PELE', n, peso)
             continue

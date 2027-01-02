@@ -1,10 +1,2 @@
 # nome script argumentos
-pose1 corpo/prova.sh corpo_krav_t2.blend poses:descanso,carrega
-pose2 corpo/prova.sh corpo_krav_t2.blend poses:boca,buraco
-pose3 corpo/prova.sh corpo_krav_t2.blend poses:arrasta,bate
-e12 corpo/prova.sh corpo_krav_t2.blend extremos:pata_D1,pata_D2
-e34 corpo/prova.sh corpo_krav_t2.blend extremos:pata_D3,pata_D4
-f12 corpo/prova.sh corpo_krav_t2.blend extremos:pata_E1,pata_E2
-f34 corpo/prova.sh corpo_krav_t2.blend extremos:pata_E3,pata_E4
-pin corpo/prova.sh corpo_krav_t2.blend extremos:pinca,abdome
-alc corpo/prova.sh corpo_krav_t2.blend alcance
+monta corpo/monta.sh corpo_pecas_v1.npz corpo_krav_v1.blend tudo sobe
