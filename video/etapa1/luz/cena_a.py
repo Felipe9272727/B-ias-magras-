@@ -38,7 +38,7 @@ def monta(cena, op):
         try: import coisas; coisas.provisao()
         except Exception as e: print('AVISO trouxa do bloco CHÃO falhou, vai a provisória:', repr(e)[:200], flush=True); cena_prova.faz_boneco(['provisao'])
     if op.get('cartoes') == '1': cartoes(cena)
-    memoria('bicho'); fundo = op.get('fundo', 'praia')
+    cor_do_bicho('antes do areal'); memoria('bicho'); fundo = op.get('fundo', 'praia')
     if fundo == 'praia' and op.get('_planos') and set(op['_planos']) <= set(op.get('_sem_costa', ())): fundo = '0'; print('PRAIA fora: estes planos não enxergam além de 1 m', op['_planos'], flush=True)
     TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
     if fundo: cena_prova.longe_e_mar(anel=True)
@@ -51,7 +51,14 @@ def cartoes(cena):
     for x, y, v in ((-.108, .000, .18), (-.132, .015, .90)):
         me = bpy.data.meshes.new('cartao'); a = .0105; me.from_pydata([(-a, -a, 0), (a, -a, 0), (a, a, 0), (-a, a, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('cartao', me); o.location = (x, y, .010); cena.collection.objects.link(o)
         m = bpy.data.materials.new('cartao'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (v, v, v, 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m)
-    for i in bpy.data.images: print('IMAGEM', i.name, tuple(i.size), 'espaco de cor', i.colorspace_settings.name, flush=True)
+
+
+def cor_do_bicho(quando):
+    """o espaço de cor das fotos do corpo e quem entra na cor do material: nada na cena pode mudar isso"""
+    for i in bpy.data.images:
+        if i.name.startswith('krav'): print('COR', quando, i.name, i.colorspace_settings.name, flush=True)
+    for m in bpy.data.materials:
+        if m.name.startswith('krav') and m.use_nodes: b = m.node_tree.nodes.get('Principled BSDF'); print('COR', quando, m.name, 'cor vem de', [l.from_node.type for l in b.inputs['Base Color'].links], 'brilho %.2f' % b.inputs['Specular IOR Level'].default_value, flush=True)
 
 
 def monta_praia(cena, op):
@@ -110,6 +117,7 @@ def plano(cena, nome, quadros, percurso):
     k = float(op.get('concha', 0))
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     memoria('chão do plano')
+    cor_do_bicho('depois do areal')
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa)
     memoria('areia junta')
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
