@@ -5,9 +5,11 @@ from transformers import Sam2VideoModel, Sam2VideoProcessor
 import real
 from PIL import Image
 # caixa de cada bicho no quadro 0, em 1280x720: x1, y1, x2, y2
-CX = {"taru_cava": [[90, 10, 1130, 580]], "taru_chega": [[350, 290, 975, 520]], "polvo_anda": [[130, 165, 1060, 635]], "polvo_perto": [[195, 10, 1279, 719]], "pinguim_perto": [[125, 285, 315, 630], [310, 250, 515, 540], [315, 320, 565, 719], [605, 180, 765, 590], [700, 280, 935, 695]],
+CX = {"taru_p4": [[90, 10, 1245, 555]], "taru_cava": [[90, 10, 1130, 580]], "taru_chega": [[350, 290, 975, 520]], "polvo_anda": [[130, 165, 1060, 635]], "polvo_perto": [[195, 10, 1279, 719]], "pinguim_perto": [[125, 285, 315, 630], [310, 250, 515, 540], [315, 320, 565, 719], [605, 180, 765, 590], [700, 280, 935, 695]],
       "pinguim_aberto": [[405, 400, 515, 590], [520, 405, 625, 590], [620, 375, 720, 590], [810, 415, 960, 595]], "caranguejo_perto": [[0, 0, 1110, 560]]}
-nome = sys.argv[1]; D = "cuda" if torch.cuda.is_available() else "cpu"; M = "facebook/sam2.1-hiera-tiny"; R = "de431c4043854a71d8101e17995dfe596bf101a5"; W, H = 1280, 720; SAI = "saida_silhueta"; os.makedirs(SAI, exist_ok=True)
+nome = sys.argv[1]
+if not glob.glob(f"resultado/clipes/{nome}__*.mp4"): print("sem resultado deste clipe ainda"); sys.exit()
+D = "cuda" if torch.cuda.is_available() else "cpu"; M = "facebook/sam2.1-hiera-tiny"; R = "de431c4043854a71d8101e17995dfe596bf101a5"; W, H = 1280, 720; SAI = "saida_silhueta"; os.makedirs(SAI, exist_ok=True)
 m = Sam2VideoModel.from_pretrained(M, revision=R).to(D).eval(); pr = Sam2VideoProcessor.from_pretrained(M, revision=R)
 def mascaras(fr):
     s = pr.init_video_session(video=[Image.fromarray(f) for f in fr], inference_device=D, dtype=torch.float32); n = len(CX[nome])
@@ -16,9 +18,9 @@ def mascaras(fr):
         m(inference_session=s, frame_idx=0)
         for o in m.propagate_in_video_iterator(s): r[o.frame_idx] = pr.post_process_masks([o.pred_masks], original_sizes=[[H, W]], binarize=True)[0].cpu().numpy().reshape(-1, H, W).any(0)
     return r
-def padrao(f):  # todo clipe no mesmo enquadramento de 1280x720
-    h, w = f.shape[1:3]; nh = round(h * W / w); o = np.stack([cv2.resize(q, (W, nh), interpolation=cv2.INTER_AREA) for q in f]); t = (H - nh) // 2
-    return o if t == 0 else np.stack([cv2.copyMakeBorder(q, t, H - nh - t, 0, 0, cv2.BORDER_REPLICATE) for q in o])
+def padrao(f):  # todo clipe no mesmo enquadramento de 1280x720, desfazendo o corte de borda feito na entrada da IA
+    h, w = f.shape[1:3]; e = max(w / W, h / H); nw, nh = min(W, round(w / e)), min(H, round(h / e)); x, y = (W - nw) // 2, (H - nh) // 2
+    return np.stack([cv2.copyMakeBorder(cv2.resize(q, (nw, nh), interpolation=cv2.INTER_AREA if e > 1 else cv2.INTER_CUBIC), y, H - nh - y, x, W - nw - x, cv2.BORDER_REPLICATE) if (nw, nh) != (w, h) or x or y else q for q in f])
 def chao(fr, mk):  # pontos do chao (fora do bicho) seguidos por 12 quadros: quantos ficam firmes e quanto escorregam
     g = [cv2.cvtColor(f, cv2.COLOR_RGB2GRAY) for f in fr]; viv, tre = [], []; lk = dict(winSize=(15, 15), maxLevel=2)
     for a in range(0, len(g) - 12, 8):
