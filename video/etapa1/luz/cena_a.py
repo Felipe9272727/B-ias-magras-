@@ -47,9 +47,15 @@ def monta_praia(cena, op):
     import costa as C, onda, roteiro as R
     R.ONDAS = tuple(w for w in R.ONDAS if w[0] < 24) + ((24.7, .12, 19), (30.9, .24, 20)); C.usa('agua'); ondas = R.ondas(); C.usa('toca'); onda.usa(ondas); import praia
     p = praia.Praia(cena, float(op.get('detalhe_praia', 1)))
+    tira = [o for o in cena.objects if o.type == 'MESH' and max(o.dimensions) < 1.2 and o.name.split('.')[0] not in ('areia_praia', 'lamina', 'mar') and no_caminho(*o.matrix_world.translation[:2])]
+    for o in tira: o.hide_render = True
+    print('PRAIA tirou do caminho', [(o.name, [round(v, 2) for v in o.matrix_world.translation[:2]]) for o in tira][:12], flush=True)
     p.nomes_proprios = any(o.name.startswith('praia_') for o in p.peca.values())                  # versão nova da PRAIA: já cuida dos nomes dela
     for o in () if p.nomes_proprios else p.peca.values(): o.name = 'praia_' + o.name                                            # os dois blocos têm uma 'craca': cada um procura a sua pelo nome
     return p
+
+
+def no_caminho(x, y): return np.hypot(x, y) < .50 or (-.1 < x < .80 and abs(y) < .24) or (abs(x) < .60 and -1.6 < y < 0)     # a cova, o percurso do bicho e a frente das câmeras
 
 
 def foca_praia(quadros):

@@ -30,8 +30,10 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO'):
 RELOGIO = json.load(open(f'{R}/video/etapa1/cena_a/tempo.json'))
 if 'custo' in tarefas:
     M = 'QUADRO |MEDIDA|VARIACAO|JUNTOS|CENA PRONTA|CHAO do plano|AVISO|Error'; G = 'res=1920x1080 amostras=64 formato=jpg refaz=1 '
-    novo = open(render('custo_novo', 'quadros=45-47,191-193,317-319,449-451 variacoes=desfoque:0,parados:0,vivos:0,amostras:32,persistente:0 ' + G, M) + '/log.txt').read(); render('custo_sem_alivio', 'quadros=317-319 alivia=0 ' + G, M)
-    for n in ('custo_novo', 'custo_sem_alivio'): diz(n, 'por etapa'); print(roda(f'python3 {L}/etapas.py {SA}/{n}/log.txt', capture_output=True).stdout, flush=True)
+    novo = ''                                                                                         # um plano por processo: dois planos juntos passam da memória da máquina
+    for p, q, v in (('P1', '45-47', ''), ('P2', '191-193', ''), ('P3', '317-319', 'variacoes=desfoque:0,parados:0,vivos:0,amostras:32,persistente:0 '), ('P4', '449-451', '')): novo += open(render('custo_' + p, f'quadros={q} {v}' + G, M) + '/log.txt').read()
+    render('custo_sem_alivio', 'quadros=317-319 alivia=0 ' + G, M)
+    for n in ('custo_P1', 'custo_P2', 'custo_P3', 'custo_P4', 'custo_sem_alivio'): diz(n, 'por etapa'); print(roda(f'python3 {L}/etapas.py {SA}/{n}/log.txt', capture_output=True).stdout, flush=True)
     seg = {}
     for p, x in re.findall(r'QUADRO \d+ (P\d) ([\d.]+) s', novo): seg.setdefault(p, []).append(float(x))
     conta = {p: sum(v[1:]) / len(v[1:]) for p, v in seg.items() if len(v) > 1}; falta = [p for p in RELOGIO['planos'] if p not in conta]

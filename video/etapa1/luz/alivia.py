@@ -38,18 +38,23 @@ def tinta_junta(mat):
     return m
 
 
-def junta(g, tam_px, formas, tintas, nome='graos_juntos', limites=(5., 18.)):
-    """g: os grãos parados; tam_px: tamanho de cada um na tela (no momento mais perto). Menor que limites[0]: 20 faces; até limites[1]: 80 faces. Devolve quem ficou de fora (grande demais)"""
+def oito(f):
+    """o grão de 1 ou 2 pixels: 8 faces no lugar de 20, com o mesmo tamanho nos três eixos"""
+    m, v, _ = f; v = np.asarray(v, np.float32); return m, np.array([d * (v @ d).max() for d in np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], np.float32)]), np.array([(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)], np.int32)
+
+
+def junta(g, tam_px, formas, tintas, nome='graos_juntos', limites=(2.5, 5., 18.)):
+    """g: os grãos parados; tam_px: tamanho de cada um na tela (no momento mais perto). Menor que limites[0]: 8 faces; até limites[1]: 20; até limites[2]: 80. Devolve quem ficou de fora (grande demais)"""
     t0 = time.time(); velho = bpy.data.objects.get(nome)
     if velho: me = velho.data; bpy.data.objects.remove(velho); bpy.data.meshes.remove(me)
-    N = len(formas[0]); V, F, M, T, U, L = [], [], [], [], [], []; base = 0; fora = tam_px >= limites[1]
-    for nivel, sel in ((0, tam_px < limites[0]), (1, (tam_px >= limites[0]) & ~fora)):
+    N = len(formas[0]); V, F, M, T, U, L = [], [], [], [], [], []; base = 0; fora = tam_px >= limites[2]
+    for nivel, sel in ((0, tam_px < limites[0]), (1, (tam_px >= limites[0]) & (tam_px < limites[1])), (2, (tam_px >= limites[1]) & ~fora)):
         for q in np.unique(g['qual'][sel]):
             i = np.flatnonzero(sel & (g['qual'] == q)); _, v0, f0 = formas[nivel][q % N]; v0, f0 = np.asarray(v0, np.float32), np.asarray(f0, np.int32); R = giro(g['rot'][i]).astype(np.float32); m, k = len(i), len(v0)
             W = np.einsum('mij,mkj->mki', R, v0[None] * g['esc'][i][:, None, :]) + g['pos'][i][:, None, :]; V.append(W.reshape(-1, 3).astype(np.float32)); F.append((f0[None] + (base + np.arange(m, dtype=np.int32) * k)[:, None, None]).reshape(-1, 3)); base += m * k
             M.append(np.full(m * len(f0), (q % N) // (N // len(tintas)), np.int32)); T.append(np.repeat(g['tom'][i], k)); U.append(np.repeat(g['umido'][i], k)); L.append(np.tile(v0, (m, 1)))
     if not V: return fora
-    V, F, M, T, U, L = (np.concatenate(x) for x in (V, F, M, T, U, L)); me = bpy.data.meshes.new(nome); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 3, dtype=np.int32))
+    V = np.concatenate(V); F = np.concatenate(F); M = np.concatenate(M); T = np.concatenate(T); U = np.concatenate(U); L = np.concatenate(L); me = bpy.data.meshes.new(nome); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 3, dtype=np.int32))
     [me.materials.append(t) for t in tintas]; me.polygons.foreach_set('material_index', M); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth', np.ones(len(F), bool))
     for a, tipo, v in (('tom', 'FLOAT', T), ('umido', 'FLOAT', U), ('local', 'FLOAT_VECTOR', L)): me.attributes.new(a, tipo, 'POINT').data.foreach_set('vector' if v.ndim > 1 else 'value', v.ravel())
     o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o); o.cycles.use_motion_blur = False; o.cycles.use_deform_motion = False
@@ -73,6 +78,6 @@ def alivia(cena, chao_, graos, t0, t1, percurso, relevo=None):
         re.graos = so_quem_anda; print('REACAO andam', int(anda.sum() + leva.sum()), 'de', len(anda) + len(leva), flush=True)
     g = {k: np.concatenate([np.asarray(d[k]) for d in lista]) for k in ('pos', 'rot', 'esc', 'qual', 'tom', 'umido')}
     if relevo: g['pos'] = g['pos'] + np.stack([0 * g['tom'], 0 * g['tom'], relevo(g['pos'][:, 0].astype(float), g['pos'][:, 1].astype(float))], 1).astype(np.float32)
-    px = na_tela(g['pos'], g['esc'], percurso, cena.render.resolution_x); formas = [graos.formas(0), graos.formas(1)]
+    px = na_tela(g['pos'], g['esc'], percurso, cena.render.resolution_x); f0 = graos.formas(0); formas = [[oito(f) for f in f0], f0, graos.formas(1)]
     tintas = [tinta_junta(next(x for x in bpy.data.materials if x.name == 'grao_' + m or x.name.startswith('grao_' + m + '.'))) for m in graos.NOMES]; fora = junta(g, px, formas, tintas); import areia
     resto = {k: v[fora] for k, v in g.items()}; [bpy.data.objects.remove(o) for o, _ in partes if o.name != 'graos_parados']; areia.planta('graos_parados', resto, None); chao_.atualiza(cena, t0)

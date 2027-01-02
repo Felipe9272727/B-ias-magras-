@@ -13,7 +13,7 @@
 #   contas=1  mede quanto a pata firme desliza (mm e px)   so_contas=1  mede e sai sem renderizar
 #   revela=.4,.8  salva também com a exposição mudada, sem renderizar de novo
 #   azimute= pontos= compensa= rebate= hdri=    troca a luz da sequência (só para teste)
-import hashlib, importlib.util, json, math, os, platform, subprocess, sys, time
+import hashlib, importlib.util, json, math, os, platform, resource, subprocess, sys, time
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI); sys.path.insert(0, AQUI)
 import bpy
 import numpy as np
@@ -254,7 +254,7 @@ def principal():
     for f in quadros:
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
-        troca(f); t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f + 1, do_plano(f), '%.2f s' % s, tons or '')
+        troca(f); t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f + 1, do_plano(f), '%.2f s' % s, 'memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), tons or '')
     if len(tempos) > 1: diz('MEDIDA %s %s amostras %s: %.2f s por quadro (sem contar o primeiro, que levou %.1f); pior %.2f' % (op.get('nome', ''), op['res'], op['amostras'], np.mean(tempos[1:]), tempos[0], max(tempos[1:])))
     for v in [x for x in op.get('variacoes', '').split(',') if x]:
         nome, _, val = v.partition(':'); r, c = cena.render, cena.cycles; antes = (r.use_motion_blur, r.use_persistent_data, c.samples, c.use_denoising); some = [o for o in bpy.data.objects if {'parados': o.name in ('graos_parados', 'graos_juntos', 'graos_em_cima'), 'vivos': o.name == 'graos_vivos', 'graos': o.name.startswith('graos_')}.get(nome, False)]
