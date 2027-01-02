@@ -190,11 +190,11 @@ def ficha(cena, f, dados, arq, seg, mov=None, t=0):
 
 
 def revela(cena, arq):
-    """revela=.4,.8 : salva a mesma imagem também com a exposição mudada em tantos pontos (não renderiza de novo)"""
-    v = cena.view_settings; e = v.exposure
+    """revela=-1,-.5A : salva a mesma imagem também com a exposição mudada em tantos pontos; A no fim = curva de alto contraste, S = sem curva (não renderiza de novo)"""
+    v = cena.view_settings; e = v.exposure; antes = v.view_transform, v.look
     for k in [x for x in op.get('revela', '').split(',') if x]:
-        v.exposure = e + float(k); raiz, ext = os.path.splitext(arq); bpy.data.images['Render Result'].save_render(f'{raiz}_e{k}{ext}', scene=cena)
-    v.exposure = e
+        v.look = 'None'; v.view_transform = 'Standard' if k[-1] == 'S' else 'AgX'; v.look = {'A': 'AgX - High Contrast', 'S': 'None'}.get(k[-1], antes[1]); v.exposure = e + float(k.rstrip('AS')); raiz, ext = os.path.splitext(arq); bpy.data.images['Render Result'].save_render(f'{raiz}_e{k}{ext}', scene=cena)
+    v.look = 'None'; v.view_transform = antes[0]; v.look = antes[1]; v.exposure = e
 
 
 def pontas_na_tela(cena, mov, t, dep):
@@ -240,7 +240,7 @@ def principal():
 
     def troca(f):
         """põe a câmera do quadro; quando o plano muda, a cena recebe os quadros e o percurso da câmera no plano INTEIRO (nunca só os deste pedaço)"""
-        n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f); cena.view_settings.exposure = L['exposicao'] + getattr(cams_mod, 'TOM', {}).get(n, 0.)      # a luz é uma só; o acerto fixo de cada plano é o do colorista
+        n = do_plano(f); cena.camera = cams[n]; cena.frame_set(f); cena.view_settings.exposure = L['exposicao'] + getattr(cams_mod, 'TOM', {}).get(n, 0.) * (op.get('tom', '1') == '1')      # a luz é uma só; o acerto fixo de cada plano é o do colorista
         if n != troca.antes and hasattr(mod, 'plano'):
             i, j = inteiro(cams_mod, n, usados[n], qps); Q = sorted({int(round(v)) for v in np.linspace(i, j, 17)}) if (i, j) != (min(usados[n]), min(usados[n])) else [i]; mod.plano(cena, n, Q, [dict(cams_mod.camera(n, q / qps, corpo), t=q / qps) for q in Q]); cena.frame_set(f)
         troca.antes = n

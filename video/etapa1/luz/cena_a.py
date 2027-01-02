@@ -37,6 +37,7 @@ def monta(cena, op):
     if 'provisao' in op['_pecas'] and arq != 'nenhum':
         try: import coisas; coisas.provisao()
         except Exception as e: print('AVISO trouxa do bloco CHÃO falhou, vai a provisória:', repr(e)[:200], flush=True); cena_prova.faz_boneco(['provisao'])
+    if op.get('cartoes') == '1': cartoes(cena)
     memoria('bicho'); fundo = op.get('fundo', 'praia')
     if fundo == 'praia' and op.get('_planos') and set(op['_planos']) <= set(op.get('_sem_costa', ())): fundo = '0'; print('PRAIA fora: estes planos não enxergam além de 1 m', op['_planos'], flush=True)
     TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
@@ -45,6 +46,14 @@ def monta(cena, op):
 
 
 def memoria(onde): print('MEMORIA %s: %.1f GB' % (onde, int(open('/proc/self/statm').read().split()[1]) * 4096 / 2 ** 30), flush=True)
+def cartoes(cena):
+    """cartoes=1: cinza de 18% e branco de 90%, deitados ao sol ao lado do bicho (só para prova de exposição)"""
+    for x, v in ((.098, .18), (.128, .90)):
+        me = bpy.data.meshes.new('cartao'); a = .013; me.from_pydata([(-a, -a, 0), (a, -a, 0), (a, a, 0), (-a, a, 0)], [], [(0, 1, 2, 3)]); o = bpy.data.objects.new('cartao', me); o.location = (x, -.075, .008); cena.collection.objects.link(o)
+        m = bpy.data.materials.new('cartao'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (v, v, v, 1); b.inputs['Roughness'].default_value = 1; b.inputs['Specular IOR Level'].default_value = 0; me.materials.append(m)
+    for i in bpy.data.images: print('IMAGEM', i.name, tuple(i.size), 'espaco de cor', i.colorspace_settings.name, flush=True)
+
+
 def monta_praia(cena, op):
     """a costa do bloco PRAIA com a origem no nosso buraco. As ondas são as mesmas da demo (a força de cada uma é contada com a origem na água) e seguem até o fim do plano vazio"""
     import costa as C, onda, roteiro as R

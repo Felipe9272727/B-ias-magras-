@@ -1,0 +1,1 @@
+L=$(cd "$(dirname "$0")" && pwd); export ESQ=corpo_esqueleto_v1.json; bash "$L/traz.sh" || exit 3; "$BLENDER" -b --python-exit-code 7 -P "$L/prova_cor.py" -- corpo_krav_v1.blend 2>&1 | grep -v "^Fra:\|^Saved\|^ Time\|^$\|^Info"; exit ${PIPESTATUS[0]}
