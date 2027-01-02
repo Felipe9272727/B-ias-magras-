@@ -1,14 +1,114 @@
 {
- "o_que_e": "numeros escolhidos a mao. limites em graus, por tipo de peca (vale para os dois lados); + = frente, cima, estica ou abre",
- "pesos": {"perto": {"casca": 196000}, "medio": {"casca": 31000}, "multidao": {"casca": 5600}},
- "fundo": 2.6e-4, "margem": 14, "raiz_pinca": 2.5e-3, "cor_dobra": [0.21, 0.165, 0.125],
- "limites": {
-  "pata_1_coxa": [[-20, 70]], "pata_2_coxa": [[-25, 60]], "pata_3_coxa": [[-30, 50]], "pata_4_coxa": [[-35, 40]],
-  "pata_1_mero": [[-15, 100]], "pata_2_mero": [[-20, 85]], "pata_3_mero": [[-25, 75]], "pata_4_mero": [[-30, 60]],
-  "pata_1_carpo": [[-50, 55]], "pata_2_carpo": [[-50, 55]], "pata_3_carpo": [[-50, 55]], "pata_4_carpo": [[-50, 55]],
-  "pata_1_propodo": [[-25, 25]], "pata_2_propodo": [[-25, 25]], "pata_3_propodo": [[-25, 25]], "pata_4_propodo": [[-25, 25]],
-  "pata_1_dactilo": [[-35, 40]], "pata_2_dactilo": [[-35, 40]], "pata_3_dactilo": [[-35, 40]], "pata_4_dactilo": [[-35, 40]],
-  "pinca_base": [[-15, 75], [-20, 45]], "pinca_mero": [[-10, 80]], "pinca_carpo": [[-60, 60]], "pinca_palma": [[-40, 40]], "pinca_dedo": [[-26, 25]]
+ "o_que_e": "numeros escolhidos a mao. 'limites' so entra quando a prova de fresta pede um limite mais estreito que o do contrato (por tipo de peca, vale para os dois lados)",
+ "pesos": {
+  "perto": {
+   "casca": 196000
+  },
+  "medio": {
+   "casca": 31000
+  },
+  "multidao": {
+   "casca": 5600
+  }
  },
- "poses": {}
+ "fundo": 0.00026,
+ "margem": 14,
+ "raiz_pinca": 0.0025,
+ "cor_dobra": [
+  0.21,
+  0.165,
+  0.125
+ ],
+ "limites": {},
+ "poses": {},
+ "alvos": {
+  "descanso": {
+   "corpo": {
+    "alto": 0.0325,
+    "arfa": 22
+   },
+   "patas": {
+    "1": [
+     0.086,
+     -0.034,
+     -12
+    ],
+    "2": [
+     0.111,
+     0.007,
+     9
+    ],
+    "3": [
+     0.097,
+     0.05,
+     16
+    ],
+    "4": [
+     0.053,
+     0.069,
+     20
+    ]
+   },
+   "pincas": {
+    "*": {
+     "pos": [
+      0.012,
+      -0.068,
+      0.0045
+     ],
+     "rumo": [
+      -0.44,
+      -0.55,
+      -0.71
+     ],
+     "abre": 4
+    }
+   },
+   "outros": {}
+  },
+  "alerta": {
+   "corpo": {
+    "alto": 0.041,
+    "arfa": 25
+   },
+   "patas": {
+    "1": [
+     0.082,
+     -0.036,
+     -10
+    ],
+    "2": [
+     0.104,
+     0.006,
+     8
+    ],
+    "3": [
+     0.091,
+     0.048,
+     14
+    ],
+    "4": [
+     0.051,
+     0.066,
+     18
+    ]
+   },
+   "pincas": {
+    "*": {
+     "pos": [
+      0.024,
+      -0.074,
+      0.016
+     ],
+     "rumo": [
+      -0.3,
+      -0.66,
+      -0.69
+     ],
+     "abre": 14
+    }
+   },
+   "outros": {}
+  }
+ }
 }

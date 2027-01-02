@@ -53,4 +53,27 @@ if oque == 'zero':
     for nome, o, cima in (('frente', (0, -1, 0), (0, 0, 1)), ('direita', (-1, 0, 0), (0, 0, 1)), ('cima', (0, 0, 1), (0, 1, 0)), ('baixo', (0, 0, -1), (0, -1, 0)), ('tras', (0, 1, 0), (0, 0, 1)), ('tres quartos', (.7, -1, .6), (0, 0, 1))):
         camera_orto((0, .01, -.02), o, cima, .2, (900, 760), 1.); ims.append(escreve(Image.open(fotografa('x', 20)).convert('RGB'), nome))
     folha(ims, 3, 'zero', 2000, 88)
+
+def camera_foto(alvo, azimute, sobe, dist, lente, res):
+    """camera de lente: azimute 0 = de frente para o bicho, 90 = do lado esquerdo dele (+x)"""
+    import mathutils
+    cam = bpy.data.objects.get('cam') or bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    if cam.name not in c.collection.objects: c.collection.objects.link(cam)
+    a, e = np.radians(azimute), np.radians(sobe); d = np.array([np.sin(a) * np.cos(e), -np.cos(a) * np.cos(e), np.sin(e)]); cam.data.type = 'PERSP'; cam.data.lens = lente; cam.data.sensor_width = 36; cam.data.clip_start = .005; cam.data.clip_end = 20; cam.location = (np.array(alvo) + d * dist).tolist(); cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = mathutils.Vector((-d).tolist()).to_track_quat('-Z', 'Y'); c.camera = cam; c.render.resolution_x, c.render.resolution_y = res
+
+
+def chao(liga=True):
+    o = bpy.data.objects.get('chao')
+    if not o: bpy.ops.mesh.primitive_plane_add(size=6); o = bpy.context.object; o.name = 'chao'; o.data.materials.append(material('chao', cor=(.32, .31, .30, 1), rug=.9))
+    o.hide_render = not liga
+
+
+VISTAS = [('frente', 0, 5, 1), ('lado', -90, 6, 1), ('tras', 180, 8, 1), ('cima', 0, 88, 1), ('tres quartos', -38, 14, 1), ('rente ao chao', 20, 2, 1), ('baixo', 0, -70, 0), ('tras baixo', 150, -12, 0), ('lado baixo', -75, -25, 0)]
+if oque.startswith('poses'):
+    import pose
+    for nome in oque.split(':')[1].split(','):
+        M0 = pose.corpo(esq['corpo_na_pose'][nome]); poe(esq['poses'][nome], M0); ims = []
+        for v, az, el, com in VISTAS:
+            chao(bool(com)); camera_foto((0, -.005, .022), az, el, .62, 85, (1000, 700)); ims.append(escreve(Image.open(fotografa('x', 40)).convert('RGB'), nome + ' ' + v))
+        folha(ims, 3, 'pose_' + nome, 2000, 90); diz('pose', nome)
 diz('fim')

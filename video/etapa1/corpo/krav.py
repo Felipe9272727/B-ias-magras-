@@ -87,17 +87,19 @@ def prende(esq, nomes, g):
 
 
 def resolve(esq, nomes, M_corpo, ponto, alvo, direcao=None, dir_alvo=None, inicio=None, preferida=None,
-            peso_dir=.25, peso_pref=.002, voltas=80, tol=2e-5):
+            peso_dir=.25, peso_pref=.002, voltas=80, tol=2e-5, meio=()):
     """minimos quadrados amortecidos numa corrente de pecas. ponto = no fim da corrente (pose zero).
     direcao = vetor na pose zero preso na ultima peca; dir_alvo = para onde ele deve apontar no mundo.
+    meio = [(peca, ponto no mundo, peso)]: por onde a junta dessa peca deve passar (o joelho, o tornozelo); peso 1 = tao firme quanto o alvo.
     devolve (angulos em graus, um vetor; erro em metros)"""
-    P = esq['pecas']; ks = [(n, i) for n in nomes for i in range(len(P[n]['eixos']))]; m = len(ks)
+    P = esq['pecas']; ks = [(n, i) for n in nomes for i in range(len(P[n]['eixos']))]; m = len(ks); corte = {}
+    for k, (n, _) in enumerate(ks): corte.setdefault(n, k)
     Lim = np.radians(np.array([P[n]['limites'][i] for n, i in ks], float))
     pref = np.zeros(m) if preferida is None else np.radians(np.asarray(preferida, float))
     q = np.clip(pref if inicio is None else np.radians(np.asarray(inicio, float)), Lim[:, 0], Lim[:, 1])
     alvo = np.asarray(alvo, float); esc = .03   # metro -> radiano: 3 cm de alavanca
     if dir_alvo is not None: dir_alvo = np.asarray(dir_alvo, float) / np.linalg.norm(dir_alvo); direcao = np.asarray(direcao, float) / np.linalg.norm(direcao)
-    pai = P[nomes[0]].get('pai'); base = np.asarray(M_corpo, float)
+    base = np.asarray(M_corpo, float)
     def frente(q):
         M = base.copy(); ax = []; pv = []; k = 0
         for n in nomes:
@@ -108,27 +110,43 @@ def resolve(esq, nomes, M_corpo, ponto, alvo, direcao=None, dir_alvo=None, inici
             M = M @ leva(R, p - R @ p)
         return M, np.array(ax), np.array(pv)
     lam = 1e-3; M, ax, pv = frente(q)
-    def erro(M, q):
+    def erro(M, q, pv):
         r = [(alvo - leva_ponto(M, ponto)) / esc]
         if dir_alvo is not None: r.append(peso_dir * (dir_alvo - M[:3, :3] @ direcao))
+        for n, X, w in meio: r.append(w * (np.asarray(X, float) - pv[corte[n]]) / esc)
         r.append(peso_pref ** .5 * (pref - q)); return np.concatenate(r)
-    r = erro(M, q); custo = r @ r
+    r = erro(M, q, pv); custo = r @ r
     for _ in range(voltas):
         t = leva_ponto(M, ponto); J = [np.cross(ax, t - pv).T / esc]
         if dir_alvo is not None: J.append(peso_dir * np.cross(ax, M[:3, :3] @ direcao).T)
+        for n, X, w in meio:
+            k = corte[n]; K = np.zeros((3, m)); K[:, :k] = np.cross(ax[:k], pv[k] - pv[:k]).T; J.append(w * K / esc)
         J.append(peso_pref ** .5 * np.eye(m)); J = np.concatenate(J)
         g = J.T @ r; solto = ~(((q <= Lim[:, 0] + 1e-9) & (g < 0)) | ((q >= Lim[:, 1] - 1e-9) & (g > 0)))
         if not solto.any(): break
         H = J[:, solto].T @ J[:, solto]; andou = False
         for _ in range(8):
             d = np.zeros(m); d[solto] = np.linalg.solve(H + lam * np.eye(len(H)), g[solto])
-            q2 = np.clip(q + np.clip(d, -.35, .35), Lim[:, 0], Lim[:, 1]); M2, ax2, pv2 = frente(q2); r2 = erro(M2, q2); c2 = r2 @ r2
+            q2 = np.clip(q + np.clip(d, -.35, .35), Lim[:, 0], Lim[:, 1]); M2, ax2, pv2 = frente(q2); r2 = erro(M2, q2, pv2); c2 = r2 @ r2
             if c2 < custo: andou = True; break
             lam = min(lam * 6, 1e3)
         if not andou: break
         passo = np.abs(q2 - q).max(); q, M, ax, pv, r, custo = q2, M2, ax2, pv2, r2, c2; lam = max(lam / 4, 1e-7)
         if passo < 1e-6: break
     return np.degrees(q), float(np.linalg.norm(alvo - leva_ponto(M, ponto)))
+
+
+def joelho_em_pe(esq, pata, M_corpo, alvo, pende=0., cima=(0, 0, 1), anca=None):
+    """a pata mora num plano quase em pe que passa pela anca e pelo pe. Devolve (joelho, tornozelo) no mundo. pende = graus que o joelho cai para a frente do bicho"""
+    P = esq['pecas']; n = 'pata_%s_' % pata; J = {s: np.asarray(P[n + s]['pivo'], float) for s in SEGMENTOS}; pt = np.asarray(P[n + 'dactilo']['ponta'], float)
+    L1, L2, L3 = np.linalg.norm(J['carpo'] - J['mero']), np.linalg.norm(J['dactilo'] - J['carpo']), np.linalg.norm(pt - J['dactilo']); H = leva_ponto(M_corpo, J['mero']) if anca is None else np.asarray(anca, float)
+    cima = np.asarray(cima, float); d = np.asarray(alvo, float) - H; m = np.linalg.norm(d); a = d / m; b = cima - (cima @ a) * a; b /= np.linalg.norm(b); sg = 1. if pata[0] == 'E' else -1.; t = math.radians(pende)
+    b = b * math.cos(t) + sg * np.cross(a, b) * math.sin(t); k = np.cross(a, b); u2 = cima - (cima @ k) * k; u2 /= np.linalg.norm(u2); u1 = a - (a @ u2) * u2; u1 /= np.linalg.norm(u1); x, y = d @ u1, d @ u2
+    th = math.radians(float(np.interp(x / (L1 + L2 + L3), [.10, .45, .62, .80, 1.], [-14., -6., 6., 24., 46.]))); longe = .99 * (L1 + L2); beta = math.atan2(x, -y); fol = math.acos(max(-1., min(1., (m * m + L3 * L3 - longe ** 2) / (2 * L3 * m))))
+    for _ in range(30):   # dactilo quase em pe, sem dobrar para fora
+        th = min(max(th, beta - fol), beta + fol); A = np.array([x - L3 * math.sin(th), y + L3 * math.cos(th)]); D = np.linalg.norm(A); f = math.atan2(A[1], A[0]) + math.acos(max(-1., min(1., (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)))); K = L1 * np.array([math.cos(f), math.sin(f)])
+        dob = math.atan2(A[0] - K[0], K[1] - A[1]) - th; th += .5 * (dob - min(max(dob, math.radians(-7)), math.radians(44)))
+    return H + K[0] * u1 + K[1] * u2, H + A[0] * u1 + A[1] * u2
 
 
 def parte(esq, nomes, g):
@@ -143,11 +161,17 @@ def junta_graus(esq, nomes, angulos):
     return np.concatenate([angulo_de(esq, angulos, n) for n in nomes])
 
 
-def ik_pata(esq, pata, M_corpo, alvo, dedo_dir=None, inicio=None, preferida='descanso', **op):
+def ik_pata(esq, pata, M_corpo, alvo, dedo_dir=None, inicio=None, preferida='descanso', em_pe=None, **op):
     """angulos da pata ('E1'..'D4') que poem a ponta no alvo (mundo, metros).
     dedo_dir = para onde o dactilo aponta no mundo, da junta para a ponta (None = livre; (0, 0, -1) = em pe no chao).
-    inicio = angulos do quadro anterior (deixa o movimento continuo). devolve ({peca: [graus]}, erro em metros)"""
+    inicio = angulos do quadro anterior (deixa o movimento continuo).
+    em_pe = None ou graus que o joelho pende para a frente: mantem a pata num plano em pe, com o joelho alto. devolve ({peca: [graus]}, erro em metros)"""
     nomes = ['pata_%s_%s' % (pata, s) for s in SEGMENTOS]; dac = esq['pecas'][nomes[-1]]
+    if em_pe is not None:
+        op['meio'] = [(nomes[2], None, .5), (nomes[4], None, .35)]; C = np.asarray(M_corpo, float); anca = None; c0 = leva_ponto(C, esq['pecas'][nomes[0]]['pivo']); eixo = C[:3, :3] @ np.asarray(esq['pecas'][nomes[0]]['eixos'][0], float); h0 = leva_ponto(C, esq['pecas'][nomes[1]]['pivo'])
+        for _ in range(3):   # a anca anda um pouco com o giro da coxa
+            kn, to = joelho_em_pe(esq, pata, C, alvo, em_pe, (0, 0, 1), anca); u = (C[:3, :3] @ np.subtract(esq['pecas'][nomes[2]]['pivo'], esq['pecas'][nomes[1]]['pivo'])); v = kn - (h0 if anca is None else anca); u = u - (u @ eixo) * eixo; v = v - (v @ eixo) * eixo; g = math.degrees(math.atan2(np.cross(u, v) @ eixo, u @ v)); lo, hi = esq['pecas'][nomes[0]]['limites'][0]; anca = c0 + gira(eixo, min(max(g, lo), hi)) @ (h0 - c0)
+        op['meio'] = [(nomes[2], kn, .5), (nomes[4], to, .35)]
     pref = esq['poses'].get(preferida, {}) if isinstance(preferida, str) else (preferida or {})
     pref = junta_graus(esq, nomes, pref); ini = pref if inicio is None else junta_graus(esq, nomes, inicio) if isinstance(inicio, dict) else inicio
     g, e = resolve(esq, nomes, M_corpo, dac['ponta'], alvo, np.subtract(dac['ponta'], dac['pivo']), dedo_dir, ini, pref, **op)
@@ -181,15 +205,15 @@ def grava_npz(arquivo, esq, quadros, M_corpo, qps=30, apoio=None, extras=None):
 
 
 # ---------- dentro do Blender ----------
-def carrega(arquivo, peso='perto', prefixo='', colecao=None):
-    """traz as pecas do .blend e devolve {nome da peca: objeto}. prefixo separa dois bichos na mesma cena ('taru_')"""
+def carrega(arquivo, peso='perto', colecao=None):
+    """traz as pecas do .blend e devolve {nome da peca: objeto}. Use sempre o dicionario: com dois bichos na cena o nome do objeto ganha .001"""
     import bpy
     with bpy.data.libraries.load(arquivo, link=False) as (de, pa):
         pa.objects = [o for o in de.objects if o.startswith('krav:')]; pa.meshes = [m for m in de.meshes if m.endswith('@' + peso)]
     col = colecao or bpy.context.scene.collection; r = {}
     malhas = {m.name.split('@')[0]: m for m in pa.meshes if m}
     for o in pa.objects:
-        nome = o['peca']; o.data = malhas[nome]; o.name = prefixo + nome; o.rotation_mode = 'QUATERNION'; o.parent = None; col.objects.link(o); r[nome] = o
+        nome = o['peca']; o.data = malhas[nome]; o.name = nome; o.rotation_mode = 'QUATERNION'; o.parent = None; col.objects.link(o); r[nome] = o   # o nome do contrato; se ja ha outro bicho na cena, o Blender poe .001
     return r
 
 

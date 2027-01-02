@@ -18,21 +18,23 @@ def enche(P, aresta=7e-4, grosso=190, alisa=500):
         pol = [idx[i]] + miolo(i, j) + [idx[j]] + miolo(j, k) + [idx[k]] + miolo(k, i)
         try: bm.faces.new([vs[q] for q in pol])
         except ValueError: pass
-    bmesh.ops.triangulate(bm, faces=bm.faces[:], ngon_method='BEAUTY'); borda = set(vs)
+    del vs   # as operacoes do bmesh podem refazer pontos: daqui em diante a beira e reconhecida pela conta, nao pela referencia
+    bmesh.ops.triangulate(bm, faces=bm.faces[:], ngon_method='BEAUTY')
     def relaxa(k):
         for _ in range(k):
             for v in bm.verts:
-                if v not in borda and v.link_edges: v.co = v.co * .4 + sum((e.other_vert(v).co for e in v.link_edges), v.co * 0) / len(v.link_edges) * .6
+                if not v.is_boundary and v.link_edges:
+                    q = v.co * 0
+                    for e in v.link_edges: q = q + e.other_vert(v).co
+                    v.co = v.co * .4 + q * (.6 / len(v.link_edges))
     for lim in (4., 2.8, 2., 1.5, 1.35, 1.35):
         es = [e for e in bm.edges if not e.is_boundary and e.calc_length() > aresta * lim]
         if es: bmesh.ops.subdivide_edges(bm, edges=es, cuts=1); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
         bmesh.ops.beautify_fill(bm, faces=bm.faces[:], edges=[e for e in bm.edges if not e.is_boundary], method='ANGLE'); relaxa(6)
-    bm.verts.index_update(); ordem = {v: i for i, v in enumerate(vs)}; k = n
-    for v in bm.verts:
-        if v not in ordem: ordem[v] = k; k += 1
-    X = np.zeros((k, 3)); F = np.array([[ordem[v] for v in f.verts] for f in bm.faces])
-    for v, i in ordem.items(): X[i] = v.co
-    bm.free(); X[:n] = P
+    bm.verts.index_update(); C = np.array([v.co[:] for v in bm.verts], float); beira = np.array([v.is_boundary for v in bm.verts]); G = np.array([[v.index for v in f.verts] for f in bm.faces]); bm.free()
+    dist, qual = cKDTree(P).query(C); ordem = np.full(len(C), -1); ok = beira & (dist < 1e-6); ordem[ok] = qual[ok]; uso = np.zeros(len(C), bool); uso[G] = True; novos = np.flatnonzero((ordem < 0) & uso); ordem[novos] = n + np.arange(len(novos))
+    if ok.sum() != n: print('   enche: beira com', int(ok.sum()), 'de', n, 'pontos; fora do lugar', int((beira & ~ok).sum()))
+    X = np.r_[P, C[novos]]; F = ordem[G]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0])]; k = len(X)
     e = np.unique(np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), axis=0); A = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (k, k)).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
     for _ in range(alisa): X[n:] = (A @ X)[n:]
     return X, F

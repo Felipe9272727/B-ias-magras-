@@ -7,7 +7,7 @@ from malha import cor_por_ponto
 arq, saida = argumentos()[:2]; quais = argumentos()[2] if len(argumentos()) > 2 else 'tudo'
 PESOS = json.load(open(AQUI + '/ajustes.json'))['pesos']; AJ = json.load(open(AQUI + '/ajustes.json'))
 P = eq.le(PH + '/' + arq); z = np.load(PH + '/' + arq); cor2 = z['cor2'].astype(np.float32) / 255
-J = json.load(open(AQUI + '/juntas.json')); b0 = np.load(PH + '/corpo_base_v0.npz')['V']; J['_pontas'] = {m: b0[J[m]['ponta']].astype(float) for m in J if isinstance(J[m], dict) and 'ponta' in J[m]}; J['_pontas'].update({m + '_fixo': b0[J[m]['fixo']].astype(float) for m in J if isinstance(J[m], dict) and 'fixo' in J[m]})
+J = json.load(open(AQUI + '/juntas.json')); b0 = np.load(PH + '/corpo_base_v0.npz')['V']; J['_pontas'] = eq.pontas(J, b0)
 esq, tab = eq.monta(P, J); pc = esq['pecas']
 
 
@@ -17,7 +17,7 @@ def limites(n):
 
 
 for n in pc:
-    if pc[n]['eixos']: pc[n]['limites'] = limites(n) or pc[n]['limites']
+    if pc[n]['eixos']: pc[n]['limites'] = limites(n) or pc[n]['limites']   # numero mais estreito, achado na prova de fresta
 if quais != 'tudo':
     q = quais.split(','); pc = esq['pecas'] = {n: p for n, p in pc.items() if n == 'corpo' or any(n.startswith(x) for x in q)}
 esq['poses'] = AJ.get('poses', {}); esq = krav.le_esqueleto(esq); diz('esqueleto', len(pc), 'pecas')
@@ -60,7 +60,7 @@ def parentes(n): return [f for f in pc if pc[f].get('pai') == n]
 
 BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
 for n in pc:
-    if pc[n].get('pai') and not n.endswith('_base'): BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))
+    if pc[n].get('pai') and not n.endswith('_base') and n != 'abdome': BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))
 CHAO = np.array(AJ['cor_dobra'], float)
 
 
@@ -102,10 +102,13 @@ for peso, alvo in PESOS.items():
         # pele da junta, presa na filha
         if not pc[n].get('pai'): continue
         ax = [np.array(a) for a in pc[n]['eixos']]; pv = np.array(pc[n]['pivo']); lm = pc[n]['limites']; c0 = cor_por_ponto(len(Vs[0]), F, U, M, im_np)
-        if n in de: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'])
+        if n in de and len(ax) == 1: l = ls[de[n]]; X, G, UV, S = jt.saia(V[l], pv, ax[0], lm[0], passo=passo, fundo=AJ['fundo'], margem=AJ['margem'])
+        elif n in de: l = ls[de[n]]; X, G, UV, S = jt.esfera(V[l], pv, jt.laco(V[l])[1], passo=passo, fundo=AJ['fundo'])
         elif n.endswith('_base'):
-            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.bola(L, pv, e, passo=passo); l = None
-        else: diz('SEM PELE', n, peso); continue
+            e = jt.uni(np.array(pc[n[:-4] + 'mero']['pivo']) - pv); L = secao(n, pv + e * AJ['raiz_pinca'], e); c = L.mean(0); L = c + (L - c) * .96; X, G, UV, S = jt.esfera(L, pv, e, passo=passo); l = None
+        else:
+            if n != 'abdome': diz('SEM PELE', n, peso)
+            continue
         cb = c0[l] if l is not None else np.tile(CHAO * 2, (len(L), 1)); nb = len(cb); K = np.zeros((len(X), 3)); K[:nb] = cb; seg = UV[:, 0] / max(UV[:, 0].max(), 1e-9); K[nb:] = cb[np.minimum((seg[nb:] * nb).astype(int), nb - 1)]; q = np.clip(S / .0009, 0, 1)[:, None]; rg = np.random.default_rng(len(X)); K = K * .75 * (1 - q) + CHAO * q; K = np.where(K <= .04045, K / 12.92, ((np.maximum(K, .04045) + .055) / 1.055) ** 2.4)   # a cor do ponto e lida em luz linear
         u = UV[G] / 1000 * 1000; per = UV[:, 0].max(); larga = np.ptp(u[..., 0], axis=1) > per / 2; u[larga, :, 0] = np.where(u[larga, :, 0] < per / 2, u[larga, :, 0] + per, u[larga, :, 0])
         objeto('dobra_' + n, peso, X, G, u, np.zeros(len(G), int), [DOB], {'dobra_cor': ('FLOAT_COLOR', 'POINT', np.c_[K, np.ones(len(K))].astype(np.float32))}); conta[peso]['dobra_' + n] = len(G)
@@ -115,6 +118,10 @@ for peso, alvo in PESOS.items():
 for n in list(conta['perto']):
     o = bpy.data.objects.new('krav:' + n, bpy.data.meshes[n + '@perto']); o['peca'] = n; bpy.context.scene.collection.objects.link(o); o.location = pc[n if n in pc else n[6:]]['pivo']
 for n in [k for k in conta['perto'] if k.startswith('dobra_')]: pc[n] = dict(pai=n[6:], pivo=pc[n[6:]]['pivo'], eixos=[], limites=[])
+import pose
+al = {k: v for k, v in AJ['alvos'].items()}; esq['ordem'] = krav.le_esqueleto(dict(esq))['ordem']; esq['poses'], rel = pose.calcula(esq, al); esq['corpo_na_pose'] = {k: v['corpo'] for k, v in al.items()}
+for k in rel:
+    for q in rel[k]: print('POSE', k, q, json.dumps(rel[k][q]))
 esq.pop('ordem', None); json.dump(esq, open(SA + '/krav_esqueleto.json', 'w'), indent=1); tx = bpy.data.texts.new('krav_esqueleto.json'); tx.write(json.dumps(esq)); json.dump(conta, open(SA + '/triangulos.json', 'w'), indent=0); json.dump(tab, open(SA + '/medidas.json', 'w'), indent=0)
 with open(SA + '/medidas.txt', 'w') as f: f.write('\n'.join(eq.compara(tab)))
 bpy.context.scene.unit_settings.system = 'METRIC'; bpy.ops.wm.save_as_mainfile(filepath='%s/%s' % (PH, saida), compress=True); diz('fim', os.path.getsize('%s/%s' % (PH, saida)))

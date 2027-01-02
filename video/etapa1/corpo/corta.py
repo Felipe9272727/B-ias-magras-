@@ -53,7 +53,7 @@ def remenda(n, l, aresta, empurra, raio, escuro):
     uv = foto.veste(X, F, L, p['V'], p['F'][real], p['U'][real], p['M'][real], escuro); poe(p, np.r_[p['V'], X[k:]], m[F], uv, 2, 1); diz('   remendo em', n, 'laco', k, 'faces', len(F), 'area mm2', round(float(np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1).sum() / 2e-6), 1))
 
 
-juntas = {}
+extra = {}
 for m in [q for q in quais if q.startswith('pinca')]:
     w = m + '_mero'; ls = [l for l in rc.voltas_da_borda(P[w]['F']) if sp.comprimento(P[w]['V'], l) > .01]; g = P[w]['g']; R = [l for l in ls if np.mean(['corpo' in dono.get(int(g[q]) if q < len(g) else -1, ()) for q in l]) > .5]; assert len(R) == 1, [len(l) for l in ls]; R = R[0]
     alvo = set(g[R].tolist()); gc = P['corpo']['g']; lc = [l for l in rc.voltas_da_borda(P['corpo']['F']) if len(alvo & set(gc[l[l < len(gc)]].tolist())) > .6 * len(l)]; diz('   buraco do braco no corpo', [len(l) for l in lc]); assert len(lc) >= 1, [(len(l), round(len(alvo & set(gc[l[l < len(gc)]].tolist())) / len(l), 2)) for l in rc.voltas_da_borda(P['corpo']['F'])[:16]]
@@ -65,6 +65,7 @@ for m in [q for q in quais if q.startswith('pinca')]:
     diz(m, 'mero e base', len(P[m + '_mero']['F']), len(P[m + '_base']['F']))
 if 'abdome' in quais:
     l = max([l for l in rc.voltas_da_borda(P['abdome']['F'])], key=len); g = P['abdome']['g']; alvo = set(g[l].tolist()); gc = P['corpo']['g']; lc = [x for x in rc.voltas_da_borda(P['corpo']['F']) if len(alvo & set(gc[x[x < len(gc)]].tolist())) > .6 * len(x)]
+    extra['L_abdome'] = P['abdome']['V'][l].astype(np.float32)
     remenda('abdome', l, 1.0e-3, 1.0e-3, 1.6e-3, .85)
     for x in lc: remenda('corpo', x, 1.0e-3, -1.5e-3, 1.6e-3, .7)
 
@@ -74,6 +75,6 @@ for n, p in P.items():
     e = np.sort(np.r_[p['F'][:, [0, 1]], p['F'][:, [1, 2]], p['F'][:, [2, 0]]], 1); _, ct = np.unique(e, axis=0, return_counts=True); ls = rc.voltas_da_borda(p['F'])
     rel[n] = dict(faces=len(p['F']), remendo=int((p['R'] > 0).sum()), nao_manifold=int((ct > 2).sum()), lacos=[[len(l), round(sp.comprimento(p['V'], l) * 1000, 1)] + (p['V'][l].mean(0) * 1000).round(2).tolist() for l in ls]); print('PECA', n, json.dumps(rel[n]))
     for c in 'VFUMR': d['%s_%s' % (c, n)] = p[c].astype(np.float32 if c in 'VU' else np.int32)
-np.savez_compressed('%s/%s.npz' % (PH, saida), nomes=np.array(list(P)), cor2=(np.clip(foto.T, 0, 1) * 255).astype(np.uint8), **d); json.dump(rel, open('%s/corte.json' % SA, 'w'), indent=0)
+np.savez_compressed('%s/%s.npz' % (PH, saida), nomes=np.array(list(P)), cor2=(np.clip(foto.T, 0, 1) * 255).astype(np.uint8), **extra, **d); json.dump(rel, open('%s/corte.json' % SA, 'w'), indent=0)
 from PIL import Image
 Image.fromarray((np.clip(foto.T[::-1], 0, 1) * 255).astype(np.uint8)).save(SA + '/remendos.jpg', quality=88); diz('fim')

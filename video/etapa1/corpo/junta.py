@@ -85,6 +85,17 @@ def bola(P, p, e, ang=62., passo=8e-4, fundo=3e-4, n=None):
     X = np.concatenate(V); S = np.concatenate(S); F.append(tampa(X[b0:b0 + n])[:, ::-1] + b0); u = np.concatenate([ta * L] + [tb * L] * len(f)); return X, np.concatenate(F), np.stack([u, S], 1) * 1000, S
 
 
+def esfera(P, p, e, R0=None, passo=8e-4, fundo=3e-4, n=None, mistura=35., polo=9.):
+    """pele de junta que gira e torce: da beira da filha, fecha uma bola em volta do pivo, do lado da mae (o polo fica em -e). A bola escorrega nela mesma em qualquer giro"""
+    c, _, L, _ = laco(P); n = n or max(12, int(round(L / passo))); Q, ta, tb = reparte(P, n); r = Q - p; R = np.linalg.norm(r, axis=1); a = -uni(e); u = r / R[:, None]; w = uni(u - (u @ a)[:, None] * a); th = np.arccos(np.clip(u @ a, -1, 1))
+    w = uni(alisa_laco(w, 4)); R0 = R0 or float(R.mean()); fim = np.minimum(np.radians(polo), th * .5); K = max(4, int(np.ceil(R0 * th.max() / passo))); V = [P]; S = [np.zeros(len(P))]; f = [0.] + list(np.linspace(0, 1, K + 1)[1:])
+    for x in f:
+        t = th * (1 - x) + fim * x; q = np.clip((th - t) / np.radians(mistura), 0, 1); q = q * q * (3 - 2 * q); raio = (R + (R0 - R) * q) - fundo; V.append(p + raio[:, None] * (w * np.sin(t)[:, None] + a * np.cos(t)[:, None])); S.append(raio * (th - t) + 1e-5)
+    F = [costura(len(P), n, ta, tb)]; b0 = len(P); i = np.arange(n); m = (i + 1) % n
+    for j in range(len(f) - 1): F.append(np.r_[np.stack([b0 + m, b0 + i, b0 + n + i], 1), np.stack([b0 + m, b0 + n + i, b0 + n + m], 1)]); b0 += n
+    X = np.concatenate(V); S = np.concatenate(S); F.append(tampa(X[b0:b0 + n])[:, ::-1] + b0); u = np.concatenate([ta * L] + [tb * L] * len(f)); return X, np.concatenate(F), np.stack([u, S], 1) * 1000, S
+
+
 def copo(P, N, aneis=((1.3e-4, 0.), (2.2e-4, 6e-4), (5e-4, 1.3e-3)), passo=8e-4, n=None):
     """parede de dentro da peca mae, atras da beira. P = beira da mae no sentido das faces dela; N = normal da casca em cada ponto. devolve V, F, indice do ponto da beira de onde sai cada ponto"""
     c, e, L, _ = laco(P); T = uni(np.roll(P, -1, 0) - np.roll(P, 1, 0)); N = uni(alisa_laco(N, 4)); G = uni(alisa_laco(uni(np.cross(N, T)), 6)); n = n or max(8, int(round(L / passo))); _, ta, tb = reparte(P, n); pega = np.clip(np.searchsorted(ta, tb, 'right') - 1, 0, len(P) - 1)
