@@ -1,0 +1,79 @@
+"""Quadros seguidos da areia reagindo, com ferramentas cinza no lugar do bicho.
+Uso: filme.py -- caso=pisa|cobre lente=media de=450 ate=480 passo=1 res=960x540 amostras=24      (quadros a 30 por segundo)"""
+import bpy, math, os, sys, time
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mathutils import Matrix, Vector
+import chao, palco, puxa
+from nos import Nos, material, fecha, malha, objeto
+
+QPS = 30
+PATAS = [(lado, k) for lado in (1, -1) for k in range(4)]          # E1..E4, D1..D4
+FICA = {0: (.056, -.032), 1: (.082, -.010), 2: (.086, .018), 3: (.064, .046)}      # onde a ponta fica, a partir do meio do corpo
+FASE = {(1, 0): .0, (1, 1): .5, (1, 2): .25, (1, 3): .75, (-1, 0): .5, (-1, 1): .0, (-1, 2): .75, (-1, 3): .25}
+
+
+def passeio(x0=.345, ate=chao.PARADA, passo=.042, ciclo=.46, chega=6.0, peso=170.):
+    """caminhada de prova no ritmo medido nos vídeos reais (cada pata no chão 3/4 do tempo). Devolve contatos e a posição de cada ponta no tempo"""
+    v = passo / ciclo; sai = chega - (x0 - ate[0]) / v; corpo = lambda t: x0 - v * np.clip(t - sai, 0, chega - sai); contatos, trilha = [], {}; sorte = np.random.default_rng(12)
+    for lado, k in PATAS:
+        dx, dy = FICA[k][0] * lado, FICA[k][1] + ate[1]; L = [(-9., corpo(0) + dx + sorte.normal(0, .003), dy + sorte.normal(0, .002))]; t = sai + ciclo * FASE[lado, k]
+        while t < chega + ciclo * .3: toca = t + .25 * ciclo; meio = corpo(min(toca + .375 * ciclo, chega)); L.append((toca, meio + dx + sorte.normal(0, .0025), dy + sorte.normal(0, .002))); t += ciclo * (1 + sorte.normal(0, .04))
+        lista = []
+        for i, (toca, x, y) in enumerate(L): solta = L[i + 1][0] - .25 * ciclo if i + 1 < len(L) else 1e9; lista.append((toca, solta, x, y)); contatos.append((x, y, toca, solta, peso / 6, -1., 0.))
+        trilha[lado, k] = lista
+    return sorted(contatos, key=lambda c: c[2]), trilha
+
+
+def ponta(lista, t):
+    """onde a ponta está: firme no chão ou no arco do passo, com subida rápida e descida mansa"""
+    for i, (toca, solta, x, y) in enumerate(lista):
+        if t <= solta:
+            if t >= toca: return np.array([x, y, float(chao.altura(x, y, 0.)) - chao.afunda(28)])
+            a = lista[i - 1]; u = np.clip((t - a[1]) / (toca - a[1]), 0, 1); s = u * u * (3 - 2 * u); p, q = np.array(a[2:]), np.array([x, y]); c = p + (q - p) * s; z0, z1 = (float(chao.altura(*w, 0.)) - chao.afunda(28) for w in (p, q)); return np.array([*c, z0 + (z1 - z0) * s + .021 * math.sin(math.pi * u ** .8)])
+    return None
+
+
+def cinza():
+    m, n = material('ferramenta'); fecha(n, n('ShaderNodeBsdfPrincipled', entra={'Base Color': (.18, .18, .18), 'Roughness': .55})); return m
+
+
+def haste(nome, r0, r1, comp, mat):
+    """tronco de cone com ponta redonda: origem na ponta, sobe em +Z"""
+    a = np.linspace(0, 2 * np.pi, 24, endpoint=False); aneis = [(r0 * math.sin(f), r0 - r0 * math.cos(f)) for f in np.linspace(.15, math.pi / 2, 6)] + [(r0 + (r1 - r0) * u, r0 + (comp - r0) * u) for u in np.linspace(.1, 1, 6)]
+    V = np.array([(r * math.cos(t), r * math.sin(t), z) for r, z in aneis for t in a]); i = np.arange(len(V)).reshape(len(aneis), 24); j = np.roll(i, -1, 1); F = np.stack([i[:-1], j[:-1], j[1:], i[1:]], -1).reshape(-1, 4); return objeto(nome, malha(nome, V, F, [mat]))
+
+
+def aponta(o, p, d, quadro):
+    d = Vector(d).normalized(); o.matrix_world = Matrix.Translation(p) @ Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4(); o.rotation_mode = 'QUATERNION'
+    for c in ('location', 'rotation_quaternion'): o.keyframe_insert(c, frame=quadro)
+
+
+def liso(o):
+    for c in o.animation_data.action.fcurves:
+        for k in c.keyframe_points: k.interpolation = 'LINEAR'
+
+
+if __name__ == '__main__':
+    A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); caso, lente, de, ate, passo = A.get('caso', 'cobre'), A.get('lente', 'media'), int(A.get('de', 455)), int(A.get('ate', 560)), int(A.get('passo', 1)); W, H = (int(v) for v in A.get('res', '960x540').split('x'))
+    bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
+    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 60)), 2.4); mat = cinza(); quadros = range(de, ate + 1, passo)
+    if caso == 'pisa':
+        os.environ['CHAO_SEM_REACAO'] = '1'; contatos, trilha = passeio(); chao.pisadas(contatos)
+        for (lado, k), lista in trilha.items():
+            o = haste(f'pata_{lado}_{k}', .0009, .0024, .030, mat)
+            for q in range(de - 2, ate + 3): p = ponta(lista, q / QPS); aponta(o, p, (.25 * lado, .10 * (k - 1.5), 1), q)
+            liso(o)
+    else:
+        tab = {q: puxa.capsulas(q / QPS) for q in range(de - 2, ate + 3)}
+        for k in range(11):
+            r = next((K[k] for K in tab.values() if K[k, 6] > 0), None)
+            if r is None: continue
+            o = haste(f'ferramenta_{k}', r[6], r[7], float(np.linalg.norm(r[3:6] - r[:3])) + r[6], mat)
+            for q, K in tab.items():
+                c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
+            liso(o)
+        for s in range(int(de) - 2, int(ate) + 3): pass
+    cena.frame_set(de); chao.monta(cena, {'cena': 'aberta'}.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
+    for q in quadros:
+        t0 = time.time(); cena.frame_set(q); chao.atualiza(q / QPS); t1 = time.time(); cena.render.filepath = f"{os.environ['SAIDA']}/{A.get('nome', caso)}_{q:04d}.jpg"; bpy.ops.render.render(write_still=True); print('QUADRO', q, 'atualiza', round(t1 - t0, 1), 's, render', round(time.time() - t1, 1), 's', flush=True)

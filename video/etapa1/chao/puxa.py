@@ -17,9 +17,9 @@ def _nivel(x, y): return float(chao.altura(x, y, 0.))
 
 
 def ponta(quem, t):
-    for q, t0, t1, a, b, fundo in chao.PUXADAS:
+    for q, t0, t1, a, b, fundo, zb in chao.PUXADAS:
         if q != quem or not t0 - ANTES <= t <= t1 + DEPOIS: continue
-        a, b = np.array(a), np.array(b); d = (b - a) / np.linalg.norm(b - a); za, zb = _nivel(*a) - fundo, -.0040
+        a, b = np.array(a), np.array(b); d = (b - a) / np.linalg.norm(b - a); za = zb if fundo is None else _nivel(*a) - fundo
         if t < t0: u = _mole((t - t0 + ANTES) / ANTES); p = a - d * .006 * (1 - u); z = za + .016 * (1 - u)
         elif t <= t1: u = (t - t0) / (t1 - t0); u = .35 * u + .65 * _mole(u); p = a + (b - a) * u; z = za + (zb - za) * u
         else: u = _mole((t - t1) / DEPOIS); p = b - d * .012 * u; z = zb + .020 * u

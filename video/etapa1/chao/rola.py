@@ -3,7 +3,7 @@ import os, struct, subprocess, tempfile
 import numpy as np
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-PADRAO = dict(passos_s=960, voltas=13, atrito=.45, mola=4e6, perde=1500., freio=1.0, acorda=12., dorme=15, manso=0, folga=.16, cel=1.0)
+PADRAO = dict(passos_s=960, voltas=7, atrito=.22, mola=4e6, perde=1000., freio=2.5, acorda=12., dorme=12, manso=0, folga=.16, cel=1.0)
 
 
 def compila(onde=None):
@@ -39,5 +39,5 @@ def pilha(caixa, topo, fundo, meio=.00066, espalha=.22, menor=.00044, maior=.001
     for k in range(camadas):
         z = z0 + (k + .55) * e * sobe; ok = z < z1 + .2 * e; n = int(ok.sum())
         if not n: continue
-        P.append(np.stack([xs[ok] + (k % 2) * .5 * e, ys[ok] + (k % 2) * .29 * e, z[ok]], 1) + g.uniform(-.14, .14, (n, 3)) * e); D.append(np.clip(meio * np.exp(espalha * g.normal(size=n)), menor, maior))
+        P.append(np.stack([xs[ok] + (k % 2) * .5 * e, ys[ok] + (k % 2) * .29 * e, z[ok]], 1) + g.uniform(-.30, .30, (n, 3)) * e); D.append(np.clip(meio * np.exp(espalha * g.normal(size=n)), menor, maior))
     return np.concatenate(P), np.concatenate(D) / 2

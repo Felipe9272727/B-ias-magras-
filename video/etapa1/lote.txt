@@ -1,2 +1,3 @@
 # nome script argumentos
-coisas chao/prova_v2.sh lente=cena nome=cena amostras=32 bloco=0 t=12.2
+buraco chao/buraco.sh 19 .56
+grosso chao/buraco_teste.sh 19 .75

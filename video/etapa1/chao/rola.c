@@ -69,10 +69,13 @@ int main(int ac, char **av) {
     FILE *o = fopen(av[2], "wb"); d3 *ult = malloc(sizeof(d3) * n); memcpy(ult, X, sizeof(d3) * n); double t0 = omp_get_wtime(); long soma = 0; float dt = c.dt / c.voltas;     /* nos primeiros `manso` passos ninguém corre: desfaz a sobreposição do sorteio sem explodir */
     printf("graos %d grade %dx%dx%d passos %d x %d nucleos %d\n", n, gx, gy, gz, c.passos, c.voltas, omp_get_max_threads()); fflush(stdout);
     for (int s = 0; s < c.passos; s++) {
-        for (int k = 0; k < c.caps; k++) { float *a = cap(s, k), *b = cap(s + 1, k); if (b[6] <= 0) continue; float m = 0; for (int q = 0; q < 6; q++) m += fabsf(a[q] - b[q]); if (m < 1e-5f && a[6] > 0) continue;      /* a pata acorda quem está perto */
-            float e = fmaxf(b[6], b[7]) + 1.5f * rm + .3f, lx = fminf(b[0], b[3]) - e, hx = fmaxf(b[0], b[3]) + e, ly = fminf(b[1], b[4]) - e, hy = fmaxf(b[1], b[4]) + e, lz = fminf(b[2], b[5]) - e, hz = fmaxf(b[2], b[5]) + e;
+        float cx[64][6], U[6] = {1e9f, 1e9f, 1e9f, -1e9f, -1e9f, -1e9f}; int nc = 0;             /* a pata que se move acorda quem está perto */
+        for (int k = 0; k < c.caps; k++) { float *a = cap(s, k), *b = cap(s + 1, k); if (b[6] <= 0) continue; float m = 0; for (int q = 0; q < 6; q++) m += fabsf(a[q] - b[q]); if (m < 1e-5f && a[6] > 0) continue; float e = fmaxf(b[6], b[7]) + 1.5f * rm + .3f;
+            for (int q = 0; q < 3; q++) { cx[nc][q] = fminf(b[q], b[q + 3]) - e; cx[nc][q + 3] = fmaxf(b[q], b[q + 3]) + e; U[q] = fminf(U[q], cx[nc][q]); U[q + 3] = fmaxf(U[q + 3], cx[nc][q + 3]); } nc++; }
+        if (nc) {
             #pragma omp parallel for schedule(static)
-            for (int i = 0; i < n; i++) if (!vivo[i] && X[i].x > lx && X[i].x < hx && X[i].y > ly && X[i].y < hy && X[i].z > lz && X[i].z < hz) { vivo[i] = 1; calmo[i] = 0; } }
+            for (int i = 0; i < n; i++) if (!vivo[i] && X[i].x > U[0] && X[i].x < U[3] && X[i].y > U[1] && X[i].y < U[4] && X[i].z > U[2] && X[i].z < U[5]) for (int k = 0; k < nc; k++) { float *w = cx[k]; if (X[i].x > w[0] && X[i].x < w[3] && X[i].y > w[1] && X[i].y < w[4] && X[i].z > w[2] && X[i].z < w[5]) { vivo[i] = 1; calmo[i] = 0; break; } }
+        }
         na = 0; for (int i = 0; i < n; i++) if (vivo[i]) A[na++] = i; soma += na;
         if (na) {
             arruma();

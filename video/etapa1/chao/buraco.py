@@ -20,8 +20,8 @@ def fundo(x, y):
 
 
 t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
-prog = rola.compila(); op = dict(atrito=.23, prog=prog)
-_, P = rola.roda(P, R, np.ones(len(P), 'u1'), fundo, CAIXA, ASSENTA, QPS, None, manso=160, **op); print('ASSENTOU', round(time.time() - t, 1), 's', flush=True)
+prog = rola.compila(); op = dict(prog=prog, **eval('dict(%s)' % os.environ.get('MUDA', '')))
+_, P = rola.roda(P, R, np.ones(len(P), 'u1'), fundo, CAIXA, ASSENTA, QPS, None, manso=220, **op); print('ASSENTOU', round(time.time() - t, 1), 's', flush=True)
 umido0 = np.maximum(chao.umido(P[:, 0], P[:, 1]), .55 * suave(topo(P[:, 0], P[:, 1]) - P[:, 2], .0012, .0036))
 ev, final = rola.roda(P, R, np.zeros(len(P), 'u1'), fundo, CAIXA, fim - T0, QPS, lambda s: puxa.capsulas(T0 + s), **op); print('RODOU', round(time.time() - t, 1), 's; quadros', len(ev), flush=True)
 
@@ -52,8 +52,9 @@ print('GUARDOU', int(visto.sum()), 'de', len(P), 'grãos;', len(quem), 'mudança
 from PIL import Image, ImageDraw
 def cima(H, L=(-.80, -.45, .40)):
     gy, gx = np.gradient(H, CEL); L = np.array(L) / np.linalg.norm(L); q = 1 / np.sqrt(1 + gx ** 2 + gy ** 2); return np.clip((-gx * L[0] - gy * L[1] + L[2]) * q, 0, 1)
-quando = [11.4, 12.1, 15.3, 15.6, 15.9, 16.3, 16.6, 16.95, 17.3, 17.65, 17.9, 18.6]; F = Image.new('L', (4 * 470, 3 * 480), 20); D = ImageDraw.Draw(F)
+quando = [11.4, 12.1, 14.95, 15.2, 15.5, 15.8, 16.1, 16.45, 16.8, 17.2, 17.8, 18.9]; F = Image.new('L', (4 * 470, 3 * 480), 20); D = ImageDraw.Draw(F)
 for k, s in enumerate(quando):
     i = min(max(int(round((s - T0) * QPS / 4)), 0), len(H) - 1); im = Image.fromarray((cima(H[i])[::-1] ** .7 * 255).astype('uint8')).resize((460, 371), Image.BICUBIC); F.paste(im, ((k % 4) * 470 + 5, (k // 4) * 480 + 5)); j = int((0 - CAIXA[1]) / CEL); c = H[i][j]; x0, y0 = (k % 4) * 470 + 5, (k // 4) * 480 + 425
     D.line([(x0 + 460 * a / nx, y0 - c[a] * 2000) for a in range(nx)], fill=255); D.line([(x0, y0), (x0 + 460, y0)], fill=90); D.text((x0 + 4, y0 + 30), f'{s:.2f} s   corte em y=0', fill=255)
-F.save(f'{saida}/buraco.jpg', quality=90); z = H[-1]; print('CENTRO no fim', np.round(z[int(.072 / CEL) - 8:int(.072 / CEL) + 9:4, int(.098 / CEL) - 12:int(.098 / CEL) + 13:6] * 1000, 1).tolist())
+F.save(f'{saida}/buraco.jpg', quality=90); z = H[-1]; X, Y = np.meshgrid(CAIXA[0] + (np.arange(nx) + .5) * CEL, CAIXA[1] + (np.arange(ny) + .5) * CEL); m = np.hypot(X, Y) < .065; print('FINAL em 6,5 cm: media', round(z[m].mean() * 1000, 2), 'desvio', round(z[m].std() * 1000, 2), 'min', round(z[m].min() * 1000, 1), 'max', round(z[m].max() * 1000, 1), 'mm; falta no buraco', round(float(-z[np.hypot(X, Y) < .032].sum() * CEL ** 2 * 1e6), 1), 'cm3')
+print('CENTRO no fim', np.round(z[int(.072 / CEL) - 8:int(.072 / CEL) + 9:4, int(.098 / CEL) - 12:int(.098 / CEL) + 13:6] * 1000, 1).tolist())

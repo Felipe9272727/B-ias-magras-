@@ -89,7 +89,7 @@ def _teste(x, y):
 FUNDO, BOCA = .018, .032                # o buraco raso: 1,8 cm de fundo, uns 6,4 cm de boca
 PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
 CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
-MEIA_LUA = (168., 60., .0535, .0130)    # monte da areia cavada, à esquerda: ângulo do meio, meia abertura, raio, altura
+MEIA_LUA = (168., 60., .0535, .0145)    # monte da areia cavada, à esquerda: ângulo do meio, meia abertura, raio, altura
 CONCHA = (.092, -.058)                  # a concha quebrada mora sempre aqui
 PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
 PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
@@ -97,12 +97,14 @@ VENTO = (-.47, -.88)                    # para onde o vento sopra (atravessa as 
 TRILHAS = (((.47, .084), (.055, .064), .9), ((.50, .255), (-.42, .205), .65), ((-.44, -.055), (-.155, .44), .55), ((.46, -.150), (.155, -.205), .7), ((.30, .60), (.02, .30), .5))    # rastro antigo: de, até, quanto resta
 
 # Como a areia volta para o buraco (proposta para o bloco do andar; a simulação usa a mesma tabela).
-# quem, começa, termina (segundos da cena A), de (x, y), até (x, y), quanto a ferramenta entra na areia (metros)
-PUXADAS = (('pinca_D', 15.20, 15.60, (-.066, .006), (-.016, .003), .008), ('pinca_E', 15.55, 15.92, (.060, -.006), (.018, -.002), .006),
-           ('pinca_D', 15.88, 16.28, (-.060, -.024), (-.010, -.007), .008), ('pinca_E', 16.22, 16.60, (.054, .020), (.013, .006), .006),
-           ('pinca_D', 16.55, 16.95, (-.060, .029), (-.010, .010), .008), ('pinca_E', 16.90, 17.28, (.048, -.029), (.008, -.009), .006),
-           ('pinca_D', 17.22, 17.62, (-.050, -.002), (.004, .000), .004))
-APERTO = ('D1', 17.66, 17.90, 18.15, (-.006, -.004), .006)          # a pata que assenta a areia: desce, firma, sai, onde, quanto entra
+# quem, começa, termina (segundos da cena A), de (x, y), até (x, y), quanto a ponta entra na areia no começo, altura da ponta no fim (metros).
+# Seis puxadas cheias alternando as pinças, depois três passadas rasas que só nivelam.
+PUXADAS = (('pinca_D', 14.75, 15.10, (-.074, .008), (-.014, .003), .008, -.0040), ('pinca_E', 15.02, 15.36, (.062, -.006), (.017, -.002), .005, -.0040),
+           ('pinca_D', 15.32, 15.67, (-.066, -.032), (-.010, -.008), .008, -.0040), ('pinca_E', 15.60, 15.94, (.056, .022), (.012, .007), .005, -.0035),
+           ('pinca_D', 15.90, 16.25, (-.064, .038), (-.009, .012), .008, -.0035), ('pinca_E', 16.18, 16.52, (.050, -.032), (.008, -.011), .0045, -.0030),
+           ('pinca_D', 16.50, 16.88, (-.072, .022), (.006, .003), None, -.0012), ('pinca_E', 16.80, 17.16, (.058, .008), (-.004, -.001), None, -.0012),
+           ('pinca_D', 17.12, 17.44, (-.066, -.014), (.010, -.004), None, -.0010))         # None: a ponta anda sempre na mesma altura
+APERTO = ('D1', 17.58, 17.78, 17.98, (-.008, -.010), .006)          # a pata que assenta a areia: toca, firma, sai, onde, quanto entra
 
 
 def _antigas():
@@ -296,3 +298,22 @@ def umido(x, y, t=0.0):
 def afunda(peso=30.0):
     """a ponta entra de 2 a 6 mm na areia seca solta conforme o peso que recebe (em gramas); 30 g dá 3,6 mm"""
     return float(np.clip(.0036 * (peso / 30.0) ** .6, .002, .006))
+
+
+# ---------------------------------------------------------------- dentro do Blender
+_montado = None
+
+
+def monta(cena, detalhe='media', t=0.0, **opcoes):
+    """põe o chão na cena. detalhe = 'aberta' (câmera a uns 40 cm), 'media' (20 cm) ou 'macro' (8 cm).
+    quadros=(1, 60, 120): momentos da câmera que o sorteio de grãos deve cobrir; coisas=False tira planta, pedra e concha; provisao=False tira a trouxa"""
+    global _montado
+    import areia
+    _montado = areia.monta(cena, detalhe, t, **opcoes)
+    return _montado
+
+
+def atualiza(t):
+    """leva pegadas, areia simulada e grãos soltos ao instante t (chamar depois de cena.frame_set)"""
+    import bpy
+    _montado.atualiza(bpy.context.scene, t)
