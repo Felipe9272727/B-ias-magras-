@@ -86,16 +86,23 @@ def assenta(obj, alcance=.004):
     y /= np.maximum(1e-9, np.linalg.norm(y, axis=1, keepdims=True)); D = y * (x * w)[:, None]; _co(c, (P + D - Oc).astype(np.float32).ravel()); z = np.abs(x * w)[b] * 1000; print('ASSENTA', int(b.sum()), 'pontos do dorso; degrau antes (mm): mediana', round(float(np.median(np.abs(g[b & (w > .9)]))) * 1000, 3), '; mexeu até', round(float(z.max()), 3), '; sobra na beira (mm): maior', round(float(np.abs((g - x)[b & (w > .9)]).max()) * 1000, 3), flush=True)
 
 def iguala_cor(obj):
-    """a cor larga do rosto passa aos poucos para a do corpo na emenda do dorso; no fim da língua do meio a faixa laranja some em 7 mm, em vez de acabar numa reta. Mexe só em kr_cor (cor já limpa da pele), depois do preparo; o grão da foto fica"""
+    """a cor larga do rosto passa aos poucos para a do corpo na emenda do dorso; no fim da língua do meio a faixa laranja some em 7 mm, em vez de acabar numa reta. Sulco, quina e pó (kr_a, kr_m, kr_n) também vêm do corpo perto da beira: a pele toma a beira aberta do rosto por quina gasta e pintava ali um risco claro e reto de lado a lado do casco. Mexe só no que a pele gravou, depois do preparo; o grão da foto fica"""
     from mathutils.kdtree import KDTree
     s = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1)); r, c = obj['rosto_fixo'], obj['corpo']
     def le(o, k, t, n): v = np.empty(len(o.data.vertices) * n, np.float32); o.data.attributes[k].data.foreach_get(t, v); return v.reshape(-1, n)
     P = {n: recorte.no_arquivo(_co(o).reshape(-1, 3).astype(float) + np.array(o.matrix_world)[:3, 3]) for n, o in (('r', r), ('c', c))}; U = recorte.U * 1000; C = le(c, 'kr_cor', 'color', 4).astype(float); R = le(r, 'kr_cor', 'color', 4).astype(float)
-    fora = np.flatnonzero((P['c'][:, 2] > 1.15) & recorte.regiao(P['c'], .16) & ~recorte.regiao(P['c'], .015)); fora = fora[::2]; T = KDTree(len(fora)); [T.insert(P['c'][i].tolist(), int(i)) for i in fora]; T.balance(); p = P['r']; k = np.flatnonzero((p[:, 2] > 1.15) & recorte.regiao(p, .12) & ~recorte.regiao(p, -.30)); W = np.zeros(len(p)); N = R.copy()
+    fora = np.flatnonzero((P['c'][:, 2] > 1.15) & recorte.regiao(P['c'], .16) & ~recorte.regiao(P['c'], .015)); fora = fora[::2]; T = KDTree(len(fora)); [T.insert(P['c'][i].tolist(), int(i)) for i in fora]; T.balance(); p = P['r']; k = np.flatnonzero((p[:, 2] > 1.15) & recorte.regiao(p, .12) & ~recorte.regiao(p, -.30)); W = np.zeros(len(p)); N = R.copy(); MA = {m: (le(c, m, 'color', 4).astype(float), le(r, m, 'color', 4).astype(float)) for m in ('kr_a', 'kr_m', 'kr_n')}; V = np.zeros(len(p)); NM = {m: v[1].copy() for m, v in MA.items()}
     for i in k:
         q = T.find_n(p[i].tolist(), 24); d = q[0][2] * U; x, y = p[i, 0] - recorte.MEIO, p[i, 1]; onda = .5 + .5 * np.sin(x * 61 + 2.1 * np.sin(y * 47)) * np.sin(y * 53 + 1.7 * np.sin(x * 39)); w = 1 - s((d - .4) / (2.0 + 1.8 * onda))
         if abs(x) < .20: w = max(w, 1 - s(((-.16 - y) * U - .6 * onda) / (5.5 + 2.5 * onda)))
+        v = 1 - s((d - 2.6) / (2.0 + 1.2 * onda))
+        if v > 0:
+            V[i] = v; z = np.array([1 / (e + .006) for _, _, e in q[:8]]); z /= z.sum(); j8 = [j for _, j, _ in q[:8]]
+            for m in MA: NM[m][i] = z @ MA[m][0][j8]
         if w > 0: W[i] = w; N[i, :3] = np.median([C[j, :3] for _, j, _ in q], 0)
+    yb = lambda q: (np.abs(q[:, 0] - recorte.MEIO) > .3) & (np.abs(q[:, 0] - recorte.MEIO) < 1.2) & (q[:, 2] > 1.28); beira, resto, corpo_ = yb(p) & (V > .6), yb(p) & (V <= 0) & (p[:, 1] > -1.0), yb(P['c']) & (P['c'][:, 1] > -.70) & (P['c'][:, 1] < -.55)
+    for nome, M_ in [(m, MA[m]) for m in ('kr_a', 'kr_m')] + [('kr_cor', (C, R))]: print('BEIRA', nome, 'rosto na beira', M_[1][beira].mean(0).round(3), 'rosto longe', M_[1][resto].mean(0).round(3), 'corpo', M_[0][corpo_].mean(0).round(3), flush=True)
+    for m, (_, a) in MA.items(): r.data.attributes[m].data.foreach_set('color', (a * (1 - V[:, None]) + NM[m] * V[:, None]).astype(np.float32).ravel())
     R[:, :3] = R[:, :3] * (1 - W[:, None]) + N[:, :3] * W[:, None]; r.data.attributes['kr_cor'].data.foreach_set('color', R.astype(np.float32).ravel()); r.data.update(); print('IGUALA_COR', int((W > .05).sum()), 'pontos do rosto na cor do dorso', flush=True)
 
 def bicho(corpo_blend, corpo_json, rosto_blend, rosto_json, peso='perto', colecao=None, veste=False, labio=.002, pronta=None):
