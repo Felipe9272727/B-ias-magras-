@@ -1,1 +1,4 @@
 # nome script argumentos
+mapa captura2d/roda.sh leve mapa.py bodufinolhu 0 152
+olha captura2d/roda.sh leve marcar.py bodufinolhu folha:131:137.2:0.16:4:4:480 folha:141:151.4:0.16:4:4:480
+reguas captura2d/roda.sh leve marcar.py bodufinolhu regua:145.2:149.2:0.2:-:1
