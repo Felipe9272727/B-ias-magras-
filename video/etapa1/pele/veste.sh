@@ -1,0 +1,14 @@
+# veste.sh <corpo.blend> <esqueleto.json> <saida.blend> <sobe|nao|pronto> [fotos...]: veste o corpo em peças e fotografa (pronto = usa a saída que já está no release)
+set -e
+git fetch -q --depth 1 origin etapa1-corpo; git show FETCH_HEAD:video/etapa1/corpo/krav.py > $PH/krav.py
+E=$1; J=$2; O=$3; SOBE=$4; shift 4
+if [ "$SOBE" = pronto ]; then gh release download etapa1-insumos -p "$O" -p "$J" -D $PH --clobber; else
+gh release download etapa1-insumos -p "$E" -p "$J" -D $PH --clobber
+$BLENDER -b --python-exit-code 7 -P video/etapa1/pele/veste.py -- $PH/$E $PH/$J $PH/$O; fi
+if [ "$SOBE" = sobe ]; then gh release upload etapa1-insumos $PH/$O --clobber; fi
+[ $# = 0 ] || $BLENDER -b --python-exit-code 7 -P video/etapa1/pele/prova_v1.py -- $PH/$O $PH/$J "$@"
+python3 - <<'P'
+import glob, os
+from PIL import Image
+for f in glob.glob(os.environ['SAIDA'] + '/*.png'): Image.open(f).convert('RGB').save(f[:-3] + 'jpg', quality=92); os.remove(f)
+P

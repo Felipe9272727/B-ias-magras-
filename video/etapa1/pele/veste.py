@@ -4,7 +4,7 @@ import bpy, sys, os, json, time
 import numpy as np
 from mathutils import Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import pele
+import pele, bruto as B
 ent, jes, sai = sys.argv[sys.argv.index('--') + 1:][:3]; esq = json.load(open(jes)); PH = os.environ['PH']
 bpy.ops.wm.read_factory_settings(use_empty=True)
 with bpy.data.libraries.load(ent) as (de, pa): pa.objects = [o for o in de.objects if o.startswith('krav:')]; pa.meshes = list(de.meshes)
@@ -16,9 +16,7 @@ for w in pesos:
         m = bpy.data.meshes.get(f'{n}@{w}'); o.hide_render = m is None
         if m: o.data = m
     bpy.context.view_layer.update(); P = {n: o for n, o in OB.items() if not o.hide_render}
-    for o in P.values():
-        if 'kr_pronto' in o: del o['kr_pronto']
-    pele.prepara(P, None, pele.pontas_do_esqueleto(esq), palma=pele.palma_do_nome)
+    pele.prepara(P, None, pele.pontas_do_esqueleto(esq), cima=B.gira((0, .45, .89)), palma=B.PALMA)
     fora = pele.krav_casca(P, 0, areia=0., cerda=None, grao_solto=False); print('PESO', w, 'pronto em', round(time.time() - t, 1), 's', sum(len(o.data.polygons) for o in P.values()), 'faces', flush=True)
 for m in bpy.data.meshes: m.use_fake_user = True
 bpy.ops.wm.save_as_mainfile(filepath=sai, compress=True); print('SALVO', sai, os.path.getsize(sai) // 1024, 'KB')

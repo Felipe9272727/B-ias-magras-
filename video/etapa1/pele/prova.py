@@ -25,7 +25,7 @@ for nome, k in FOTOS:
         for x in ('sol', 'parede'):
             if x in bpy.data.objects: bpy.data.objects.remove(bpy.data.objects[x])
         cena.luz(*chave); luz_de = chave; visual = sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure
-    alvo, de, larg, f = VISTAS[k.get('vista', 'quarto')]; larg = float(k.get('larg', larg)); cena.camera(giro @ Vector(B.leva(alvo)), DIR @ Vector(B.gira(de)), larg / 1000, 100, float(k.get('f', f))); pele.lente(sc); v = sc.view_settings; v.view_transform, v.look, v.exposure = visual; v.exposure += float(k.get('ev', 0))
+    alvo, de, larg, f = VISTAS[k.get('vista', 'quarto')]; larg = float(k.get('larg', larg)); cena.camera(giro @ Vector(B.leva(alvo)), DIR @ Vector(B.gira(de)), larg / 1000, float(k.get('lente', 100)), float(k.get('f', f))); pele.lente(sc); v = sc.view_settings; v.view_transform, v.look, v.exposure = visual; v.exposure += float(k.get('ev', 0))
     for i, m in enumerate(LIMPA): o.data.materials[i] = m
     if 'ver' in k:
         M = mostra(k['ver']); v.view_transform = 'Standard'; v.look = 'None'; v.exposure = 0

@@ -1,8 +1,8 @@
 # nome script argumentos
-e1 pele/foto.sh marca:vista=marca,az=-60 dedo:vista=dedo,az=-60
-e2 pele/foto.sh lado:vista=lado,az=-60,res=1920x1080,am=40
-e3 pele/foto.sh casco:vista=casco casco_claro:vista=casco,clareza=1
-e4 pele/foto.sh rosto:vista=rosto,az=-60 costas:vista=costas,az=60,clareza=.5
-e5 pele/foto.sh marca_clara:vista=marca,az=-60,clareza=1 lado_claro:vista=lado,az=-60,clareza=1
-e6 pele/foto.sh pata:vista=pata,az=-60 ponta:vista=ponta,az=-60
-e7 pele/foto.sh alto:vista=alto,az=-60,res=1920x1080,am=40
+v1 pele/veste.sh corpo_krav_t2.blend corpo_esqueleto_t2.json pele_krav_t2.blend sobe quarto:vista=quarto,res=1280x720 marca:vista=marca lado:vista=lado,res=1280x720 alto:vista=alto,res=1280x720
+f1 pele/foto.sh marca:vista=marca,az=-60 m25:vista=marca,az=-60,larg=180,lente=50,f=11,res=1280x720
+f2 pele/foto.sh marca_clara:vista=marca,az=-60,clareza=1 m25_clara:vista=marca,az=-60,clareza=1,larg=180,lente=50,f=11,res=1280x720
+f3 pele/sulco.sh
+f4 pele/custo.sh marca,casco
+f5 pele/fila.sh 1920 1080 40 baixo -50
+f6 pele/foto.sh lado:vista=lado,az=-60
