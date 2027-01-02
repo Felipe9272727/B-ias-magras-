@@ -105,7 +105,7 @@ for peso, alvo in PESOS.items():
         fv = np.full(len(V), -1); cv = np.zeros(len(V), int); fv[F.ravel()] = np.repeat(np.arange(len(F)), 3); cv[F.ravel()] = np.tile([0, 1, 2], len(F))
         for i, l in enumerate(ls):
             f = min([x for x in parentes(n) if x in BEIRA] + ([n] if n in BEIRA else []), key=lambda x: np.linalg.norm(BEIRA[x][0] - cen[i]), default=None)
-            if f is not None and np.linalg.norm(BEIRA[f][0] - cen[i]) < 4e-3 and len(l) > 5 and (f not in de or len(ls[de[f]]) < len(l)): de[f] = i
+            if f is not None and np.linalg.norm(BEIRA[f][0] - cen[i]) < 4e-3 and len(l) > (5 if peso == 'perto' else 2) and (f not in de or len(ls[de[f]]) < len(l)): de[f] = i
         # copo atras de cada beira onde entra uma filha
         for i, l in enumerate(ls):
             f = [x for x, k in de.items() if k == i]
@@ -140,6 +140,7 @@ for peso, alvo in PESOS.items():
         t = MATP[peso][0]; t.use_nodes = True; bs = t.node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = .55; ti = t.node_tree.nodes.new('ShaderNodeTexImage'); ti.image = img; t.node_tree.links.new(ti.outputs['Color'], bs.inputs['Base Color'])
     diz('PESO', peso, 'triangulos', sum(conta[peso].values()), 'casca', sum(v for k, v in conta[peso].items() if not k.startswith('dobra')), 'dobras', sum(v for k, v in conta[peso].items() if k.startswith('dobra')))
 
+for p_ in conta: assert set(conta[p_]) == set(conta['perto']), (p_, set(conta['perto']) - set(conta[p_]))   # todo peso tem as mesmas pecas e peles
 # objetos: um por peca, com a origem na junta
 for n in list(conta['perto']):
     o = bpy.data.objects.new('krav:' + n, bpy.data.meshes[n + '@perto']); o['peca'] = n; bpy.context.scene.collection.objects.link(o); o.location = pc[n if n in pc else n[6:]]['pivo']
