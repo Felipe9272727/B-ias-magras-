@@ -1,6 +1,6 @@
 # cena_a.py: a Cena A montada com as peças de verdade dos outros blocos (versões travadas em blocos.txt; quem busca é o traz.sh).
 # O que um bloco ainda não publicou entra com peça provisória e aviso no registro. Opções (op):
-#   corpo=cinza | nenhum (praia sem bicho) | <arquivo ou insumo .blend do bloco CORPO>    alivia=1 | 0 (junta os grãos parados: mesma imagem, menos tempo)    concha=.5 (tamanho da concha clara)    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=praia (a costa de verdade, do bloco PRAIA) | 1 (provisório) | 0
+#   corpo=cinza | nenhum (praia sem bicho) | <arquivo ou insumo .blend do bloco CORPO>    alivia=1 | 0 (junta os grãos parados: mesma imagem, menos tempo)    concha=0 (tamanho da concha clara)    chao=blocos | simples    coisas=1 | 0 (planta, pedra, concha, alga)    fundo=praia (a costa de verdade, do bloco PRAIA) | 1 (provisório) | 0
 #   detalhe=P1:aberta,P2:media,...   quanto detalhe de areia cada plano pede ao bloco CHÃO (aberta, media, macro)
 import glob, json, os, sys, time
 import bpy
@@ -84,7 +84,8 @@ def plano(cena, nome, quadros, percurso):
     else: bpy.ops.outliner.orphans_purge(do_recursive=True)
     antes = set(bpy.data.objects); t = min(quadros[0] / cena.render.fps, FIM)
     TEM['chao'] = areia.monta(cena, det.get(nome, 'media'), t, quadros=quadros, coisas=op.get('coisas', '1') == '1', provisao=False); dobra(); c = bpy.data.objects.get('concha_quebrada')
-    if c: c.scale = [v * float(op.get('concha', .5)) for v in c.scale]
+    k = float(op.get('concha', 0))
+    if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, relevo_da_costa)
     if TEM.get('praia'): foca_praia(quadros)       # aqui a areia de perto é a do CHÃO: a da praia só aparece a partir de 6 m
     TEM['novos'] = [o for o in bpy.data.objects if o not in antes and not (TEM.get('praia') and o in TEM['praia'].doplano)]; print('CHAO do plano', nome, det.get(nome), round(time.time() - t0, 1), 's', flush=True)

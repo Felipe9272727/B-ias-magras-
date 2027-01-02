@@ -1,4 +1,7 @@
 # nome script argumentos
-v5p1 luz/roda.sh v5p1 2 cena=luz/cena_a.py mov=cenaA.npz quadros=46,119 res=960x540 amostras=24 guarda=1
-v5p4 luz/roda.sh v5p4 2 cena=luz/cena_a.py mov=cenaA.npz quadros=390,450,599 res=960x540 amostras=24 guarda=1
-v5demo luz/roda.sh v5demo 3 cena=luz/cena_a.py mov=cenaA.npz cameras=luz/cameras_demo.py corpo=nenhum quadros=601,750,790,820,850,899 res=960x540 amostras=24 guarda=1
+v6p1 luz/corpo_real.sh v6p1 2 cena=luz/cena_a.py mov=cenaA.npz quadros=46,119 res=960x540 amostras=24 guarda=1
+v6p1sem luz/corpo_real.sh v6p1sem 2 cena=luz/cena_a.py mov=cenaA.npz quadros=46 res=960x540 amostras=24 guarda=1 alivia=0
+v6p2 luz/corpo_real.sh v6p2 2 cena=luz/cena_a.py mov=cenaA.npz quadros=165,230 res=960x540 amostras=24 guarda=1
+v6p3 luz/corpo_real.sh v6p3 2 cena=luz/cena_a.py mov=cenaA.npz quadros=319,350 res=960x540 amostras=24 guarda=1
+v6p4 luz/corpo_real.sh v6p4 2 cena=luz/cena_a.py mov=cenaA.npz quadros=390,450,520,599 res=960x540 amostras=24 guarda=1
+v6demo luz/roda.sh v6demo 3 cena=luz/cena_a.py mov=cenaA.npz cameras=luz/cameras_demo.py corpo=nenhum quadros=601,750,790,820,850,899 res=960x540 amostras=24 guarda=1
