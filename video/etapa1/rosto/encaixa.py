@@ -73,8 +73,8 @@ def assenta(obj, alcance=.004):
         v = np.array(a) - P[i]; h = float(v @ np.array(n)); lado = float(np.linalg.norm(v - h * np.array(n)))
         if abs(h) < .0007: g[i] = h - (.0001 if lado < 2e-5 else 0.); w[i] = 1 - s(lado / alcance); N[i] = n
     b = np.isfinite(g); e = np.empty(len(c.data.edges) * 2, int); c.data.edges.foreach_get('vertices', e); e = e.reshape(-1, 2); e = e[b[e].all(1)]; i, j = np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]]; m = np.maximum(1, np.bincount(i, minlength=len(P))); x = np.where(b, g, 0.); y = N.copy()
-    for _ in range(12): x = np.where(b, .4 * x + .6 * np.bincount(i, x[j], len(P)) / m, 0.); y = .4 * y + .6 * np.stack([np.bincount(i, y[j, q], len(P)) / m for q in range(3)], 1)
-    y /= np.maximum(1e-9, np.linalg.norm(y, axis=1, keepdims=True)); D = y * (x * w)[:, None]; _co(c, (P + D - Oc).astype(np.float32).ravel()); z = np.abs(x * w)[b] * 1000; print('ASSENTA', int(b.sum()), 'pontos do dorso; degrau antes (mm): mediana', round(float(np.median(np.abs(g[b & (w > .9)]))) * 1000, 3), '; mexeu até', round(float(z.max()), 3), flush=True)
+    for _ in range(3): x = np.where(b, .4 * x + .6 * np.bincount(i, x[j], len(P)) / m, 0.); y = .4 * y + .6 * np.stack([np.bincount(i, y[j, q], len(P)) / m for q in range(3)], 1)
+    y /= np.maximum(1e-9, np.linalg.norm(y, axis=1, keepdims=True)); D = y * (x * w)[:, None]; _co(c, (P + D - Oc).astype(np.float32).ravel()); z = np.abs(x * w)[b] * 1000; print('ASSENTA', int(b.sum()), 'pontos do dorso; degrau antes (mm): mediana', round(float(np.median(np.abs(g[b & (w > .9)]))) * 1000, 3), '; mexeu até', round(float(z.max()), 3), '; sobra na beira (mm): maior', round(float(np.abs((g - x)[b & (w > .9)]).max()) * 1000, 3), flush=True)
 
 def iguala_cor(obj):
     """a cor larga do rosto passa aos poucos para a do corpo na emenda do dorso; no fim da língua do meio a faixa laranja some em 7 mm, em vez de acabar numa reta. Mexe só em kr_cor (cor já limpa da pele), depois do preparo; o grão da foto fica"""
