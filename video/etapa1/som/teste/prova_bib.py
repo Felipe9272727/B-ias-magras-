@@ -17,7 +17,7 @@ for s in ix['sons']:
     if abs(x.mean()) > 2e-3: er.append(f'desvio {x.mean():.4f}')
     at = float(np.nonzero(e > e.max() - 12)[0][0]) / 48; alvo = ix['nivel'][s['familia']][1]; r = dict(at=at, niv=s['nivel'], ms=s['dur_ms'], pk=s['pico_db'])
     if s['tipo'] == 'toque' and at > 9: er.append(f'ataque so em {at:.1f} ms')
-    if abs(s['nivel'] - alvo) > .6 and s['pico_db'] < -3.2: er.append(f'volume {s["nivel"]} (familia {alvo})')
+    if abs(s['nivel'] - alvo) > .6 and s['pico_db'] < ix['nivel'][s['familia']][2] - .2: er.append(f'volume {s["nivel"]} (familia {alvo})')
     if s['tipo'] == 'cama': p, j = emenda(x); r.update(em=p, j=j); er += [f'emenda chama atencao ({p:.3f}, salto {j:.1f})'] if p > .985 or j > 1.5 else []
     F.setdefault(s['familia'], []).append(r); ruim += [(a, t) for t in er]
 for f, L in F.items():

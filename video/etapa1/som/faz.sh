@@ -1,5 +1,5 @@
 # faz.sh [publica]: monta a biblioteca, as trilhas de teste da cena A e as folhas de prova; com "publica", sobe os arquivos no release
-cd "$(dirname "$0")"; set -e; N=som_biblioteca_v1; B=$PH/$N; C=$PH/cand; . busca/pega.sh $C
+cd "$(dirname "$0")"; set -e; N=som_biblioteca_v2; B=$PH/$N; C=$PH/cand; . busca/pega.sh $C
 python3 -m venv --system-site-packages $PH/v; . $PH/v/bin/activate; pip install -q "numpy>=2" pillow scipy
 python3 limpa.py $C fontes.json $B; mkdir -p $SAIDA/bib; cp $B/provas/*.jpg $B/indice.json $SAIDA/bib; python3 teste/prova_bib.py $B | tee $SAIDA/prova_bib.txt
 if [ -f escolha.json ]; then python3 credita.py $B/indice.json $C/fichas.json escolha.json $B/creditos.md; cp $B/creditos.md $SAIDA; fi
@@ -15,4 +15,4 @@ if [ -d $B/pata_agua ]; then faz som_demo_rascunho --eventos teste/eventos_demo.
 python3 prova_pista.py $PH/som_demo_rascunho.wav $PH/p_som_demo_rascunho teste/planos_demo.json $SAIDA/prova_demo.jpg "Demo, 0 a 15 s, rascunho: mar perto, pata saindo da agua, pinca (tempos inventados)"; fi
 # a maquina ouve as versoes (a antiga serve de regua: um ouvinte as cegas achou que era gente em cascalho)
 pip install -q transformers; pip install -q torch --index-url https://download.pytorch.org/whl/cpu; gh run download 53247288416 -n faz -D $PH/antiga && cp $PH/antiga/som_cenaA_teste.flac $PH/antiga.flac; python3 compara.py $SAIDA/compara.txt $PH/antiga.flac $SAIDA/som_cenaA_*.flac
-if [ "$1" = publica ]; then (cd $PH; rm -f $N.zip; zip -q -r $N.zip $N; ls -la $N.zip; L=$N.zip; for n in som_cenaA_teste som_cenaA_ponta som_cenaA_leve som_demo_rascunho; do cp $n.wav ${n}_v1.wav; L="$L ${n}_v1.wav"; done; gh release upload etapa1-insumos $L); fi
+if [ "$1" = publica ]; then (cd $PH; rm -f $N.zip; zip -q -r $N.zip $N; ls -la $N.zip; L=$N.zip; for n in som_cenaA_teste som_cenaA_ponta som_cenaA_leve som_demo_rascunho; do cp $n.wav ${n}_v2.wav; L="$L ${n}_v2.wav"; done; gh release upload etapa1-insumos $L); fi
