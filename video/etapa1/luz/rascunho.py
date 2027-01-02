@@ -84,6 +84,15 @@ def confere():
         print(nome, '| margem mínima em px de 1080 (negativo = fora) e % do tempo dentro:', ', '.join('%s %.0f (%.0f%%)' % (q, min(v), 100 * np.mean(np.array(v) > 0)) for q, v in pior.items()))
 
 
-confere(); im = [quadro(f) for f in pedidos]; n = -(-len(im) // colunas); F = Image.new('RGB', (colunas * W, n * H))
+def confere_camera(q=60):
+    """a câmera tem que andar sem degrau: compara a velocidade de um quadro com a do seguinte (60 por segundo) e quanto o chão corre na tela"""
+    for nome, a, b in C.PLANOS:
+        tt = np.arange(a, b - 1e-6, 1 / q); c = [C.camera(nome, t, corpo) for t in tt]; P = np.array([v['pos'] for v in c]); A = np.array([v['alvo'] for v in c]); F = np.array([contas.Olho(v).foco for v in c]); v = np.diff(P, axis=0) * q; tela = []
+        for k in range(1, len(c)):
+            o0, o1 = contas.Olho(c[k - 1]), contas.Olho(c[k]); alvo = o1.pos + o1.f * o1.foco; x0, y0, _ = o0.tela(alvo); x1, y1, _ = o1.tela(alvo); tela.append((x1 - x0, y1 - y0))
+        tela = np.array(tela); salto = np.linalg.norm(np.diff(tela, axis=0), axis=1).max(); print('%s câmera: velocidade máxima %.1f cm/s; o ponto de foco corre até %.1f px por quadro (60 por segundo) e essa corrida muda no máximo %.2f px de um quadro para o outro; foco de %.1f a %.1f cm' % (nome, 100 * np.linalg.norm(v, axis=1).max(), np.linalg.norm(tela, axis=1).max(), salto, 100 * F.min(), 100 * F.max()))
+
+
+confere(); confere_camera(); im = [quadro(f) for f in pedidos]; n = -(-len(im) // colunas); F = Image.new('RGB', (colunas * W, n * H))
 for i, q in enumerate(im): F.paste(q, (i % colunas * W, i // colunas * H))
 F.save(saida, quality=88)

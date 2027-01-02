@@ -8,7 +8,7 @@
 #   quadros    361 | 0-599 | 0-599:10 | P3 | P3:15 | s2-4 (segundos) | misture com vírgula
 #   plano      força uma câmera (ex.: R) em todos os quadros
 #   qps=30 res=1920x1080 amostras=64 desfoque=180 (graus do obturador; 0 desliga) gpu=auto|1|0 limpeza=auto|cpu persistente=1
-#   pedaco=3/10      esta máquina faz a 3ª de 10 partes   passes=profundidade,vetor   formato=png|jpg|exr   conferir=1 (ficha por quadro)
+#   pedaco=3/10      esta máquina faz a 3ª de 10 partes   passes=profundidade,vetor   formato=png|jpg|exr   conferir=1 (ficha inteira por quadro, para comparar duas máquinas) | leve (só câmera e pontas das patas)   vista=1 (céu aberto? câmera tapada?)
 #   contas=1  mede quanto a pata firme desliza (mm e px)   so_contas=1  mede e sai sem renderizar
 #   revela=.4,.8  salva também com a exposição mudada, sem renderizar de novo
 #   azimute= pontos= compensa= hdri=    troca a luz da sequência (só para teste)
@@ -40,6 +40,11 @@ def modulo(nome):
 
 def blocos():
     p = f'{AQUI}/blocos.txt'; return [l.strip() for l in open(p) if l.strip() and l[0] != '#'] if os.path.exists(p) else []
+
+
+def insumos():
+    """impressão digital de cada arquivo pesado que entrou na cena: se um bloco regravar um insumo com o mesmo nome, a conferência acusa"""
+    return {n: hashlib.sha256(open(f'{PH}/{n}', 'rb').read()).hexdigest()[:12] for n in sorted(os.listdir(PH)) if n.endswith(('.npz', '.npy', '.blend', '.hdr', '.glb'))}
 
 
 def marca(nome):
@@ -169,12 +174,12 @@ def ficha(cena, f, dados, arq, seg, mov=None, t=0):
     """tudo o que tem que ser igual em duas máquinas, mais os tons da imagem"""
     dep = bpy.context.evaluated_depsgraph_get(); arr = lambda M: [round(float(v), 7) for l in M for v in l]; d = dict(dados, quadro=f, segundos=round(seg, 2)); cam = cena.camera.evaluated_get(dep)
     d['camera'] = dict(nome=cam.name, matriz=arr(cam.matrix_world), mm=round(cam.data.lens, 5), foco=round(cam.data.dof.focus_distance, 6), abertura=round(cam.data.dof.aperture_fstop, 4)); d['pecas'] = {p: arr(bpy.data.objects[p].evaluated_get(dep).matrix_world) for p in op['_pecas'] if p in bpy.data.objects}
-    n, soma, am = 0, np.zeros(3), []
-    for it in dep.object_instances:
+    n, soma, am = 0, np.zeros(3), []; inteira = op['conferir'] == '1'
+    for it in dep.object_instances if inteira else ():
         if it.is_instance:
             p = it.matrix_world.translation; soma += p; n += 1
             if n % 997 == 1 and len(am) < 400: am.append([round(v, 6) for v in p])
-    d['pedras'] = dict(total=n, centro=[round(float(v), 6) for v in soma / max(n, 1)], amostra=am); ch = bpy.data.objects.get('chao')
+    d['pedras'] = dict(total=n, centro=[round(float(v), 6) for v in soma / max(n, 1)], amostra=am); ch = bpy.data.objects.get('chao') if inteira else None
     if ch: m = ch.evaluated_get(dep).data; k = max(1, len(m.vertices) // 300); d['chao'] = [[round(v, 6) for v in m.vertices[q].co] for q in range(0, len(m.vertices), k)]
     if mov and 'ponta' in mov: d['pontas_px'] = pontas_na_tela(cena, mov, t, dep)
     if op['formato'] != 'exr':
@@ -236,12 +241,12 @@ def principal():
     if op['conferir'] == '1' or op.get('vista') == '1': confere_ceu(cena, L['direcao']); confere_vista(cena, cams, usados, lambda n, f: cams_mod.camera(n, f / qps, corpo)['foco'], L['direcao']); troca(quadros[0])
     if op.get('contas') == '1' and mov: conta_apoio(cena, mov, quadros, qps, cams, do_plano)
     if op.get('so_contas') == '1': return
-    dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, blocos=blocos(), marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
+    dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, blocos=blocos(), insumos=insumos(), marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
     json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', placa or 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
     for f in quadros:
         arq = f'{op["saida"]}/{op["prefixo"]}{f:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
-        troca(f); t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] == '1' else ''; diz('QUADRO', f, do_plano(f), '%.2f s' % s, tons or '')
+        troca(f); t1 = time.time(); cena.render.filepath = arq; bpy.ops.render.render(write_still=True); s = time.time() - t1; tempos.append(s); revela(cena, arq); tons = ficha(cena, f, dados, arq, s, mov, f / qps) if op['conferir'] != '0' else ''; diz('QUADRO', f, do_plano(f), '%.2f s' % s, tons or '')
     if len(tempos) > 1: diz('MEDIDA %s %s amostras %s: %.2f s por quadro (sem contar o primeiro, que levou %.1f); pior %.2f' % (op.get('nome', ''), op['res'], op['amostras'], np.mean(tempos[1:]), tempos[0], max(tempos[1:])))
     if op['passes']:                                                                                     # em separado: com desfoque ligado o Cycles joga fora o passe de vetor
         r, c, v = cena.render, cena.cycles, cena.view_layers[0]; v.use_pass_z = 'profundidade' in op['passes']; v.use_pass_vector = 'vetor' in op['passes']; r.use_motion_blur = False; c.use_denoising = False; c.samples = 8; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '32'; r.image_settings.exr_codec = 'ZIP'

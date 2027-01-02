@@ -3,7 +3,8 @@
 # tarefas:  tempos  (~12 min)  onde vão os segundos de cada quadro      igual (~2 min)  4 quadros iguais aos do GitHub, para conferir
 #           fluidez (~25 min)  30 com desfoque x 60 nativo x 60 interpolado, 2 s, 1080 linhas
 #           cena    a Cena A inteira (600 quadros, 1080 linhas, 64 amostras); retoma de onde parou
-# variáveis: MOV= CENA= CAMERAS= trocam os arquivos (ex.: MOV=andar_cena_a_v1.npz CENA=chao/cena_a.py)     resultado: /content/saida_luz.zip
+# variáveis: CENA=luz/cena_a.py MOV=cenaA.npz usa as peças dos outros blocos (versões de luz/blocos.txt); CAMERAS= e INICIO= também trocam     resultado: /content/saida_luz.zip
+# exemplo:   curl -fsSL .../placa.py | CENA=luz/cena_a.py MOV=cenaA.npz python3 - tempos fluidez
 import os, re, subprocess as sp, sys, time
 T0 = time.time(); RAMO = os.environ.get('RAMO', 'etapa1-luz'); R, PH, SA, BL = '/content/r1', '/content/ph', '/content/saida', '/content/blender/blender'; tarefas = sys.argv[1:] or ['tempos', 'igual']
 def roda(c, **k): return sp.run(c, shell=True, text=True, executable='/bin/bash', **k)
@@ -13,6 +14,7 @@ if not os.path.exists(BL): roda('apt-get install -y -qq libxi6 libxxf86vm1 libxf
 if os.path.exists(R): roda(f'cd {R} && git fetch -q --depth 1 origin {RAMO} && git checkout -q -f FETCH_HEAD', check=True)
 else: roda(f'git clone -q --depth 1 --filter=blob:none --sparse -b {RAMO} https://github.com/Felipe9272727/B-ias-magras-.git {R} && cd {R} && git sparse-checkout set --no-cone /video/etapa1/', check=True)
 os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS') if os.environ.get(k)); diz('pronto')
+if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
 
 
 def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO'):

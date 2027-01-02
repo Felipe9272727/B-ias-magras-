@@ -1,0 +1,5 @@
+# previa.sh <plano> chave=valor... : o plano inteiro em movimento, pequeno, com a luz, a lente e o desfoque de verdade. Sai <plano>.mp4 e uma folha
+N=$1; shift; L=$(cd "$(dirname "$0")" && pwd); D=$SAIDA/_$N; mkdir -p "$D"; case " $* " in *cena_a.py*) bash "$L/traz.sh" || exit 3;; esac
+"$BLENDER" -b --python-exit-code 7 -P "$L/render.py" -- nome=$N saida=$D quadros=$N res=640x360 amostras=12 formato=jpg "$@" 2>&1 | grep -v "^Fra:\|^Saved\|^ Time\|^$\|^Info" | grep -v "QUADRO .*[1-9] $N"; S=${PIPESTATUS[0]}; [ "$S" = 0 ] || { echo "ERRO no render: codigo $S"; exit "$S"; }
+Q=$(echo " $* " | sed -n 's/.* qps=\([0-9]*\) .*/\1/p'); P=$(ls "$D" | grep '^q.*jpg$' | head -1 | tr -dc 0-9); ffmpeg -loglevel error -y -framerate ${Q:-30} -start_number $((10#$P)) -i "$D/q%05d.jpg" -c:v libx264 -crf 19 -preset slow -pix_fmt yuv420p -movflags +faststart "$SAIDA/$N.mp4" || exit 6
+python3 "$L/folha.py" "$SAIDA/$N.jpg" 4 2000 $(ls "$D"/q*.jpg | awk 'NR%12==1' | head -16); ls "$D" | wc -l; rm -rf "$D"; ls -la "$SAIDA"

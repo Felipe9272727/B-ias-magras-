@@ -29,17 +29,17 @@ def camera(nome, t, corpo):
     """corpo(t) = (x, y, z) do centro do casco, já alisado no tempo (quem calcula é o contas.py, sempre com a cena inteira).
     Devolve pos, alvo (ponto no meio do quadro), mm, foco (ponto nítido) e abertura. Função só de t: nunca do pedaço nem da máquina."""
     if nome == 'P1':                                                    # parada, 9 cm do chão (meta A1)
-        pos = (.082, -.160, .090)
+        pos = (.086, -.152, .088)
         return dict(pos=pos, alvo=_olha(pos, 15), mm=15, foco=(.10, LINHA_Y - .03, .035), abertura=16)
     if nome == 'P2':                                                    # acompanha no trilho, 3/4 pela frente, patas inteiras no quadro (meta C1)
-        x, y, _ = corpo(t); a, d = math.radians(235), .280; pos = (x + d * math.cos(a), y + d * math.sin(a), .066)
-        return dict(pos=pos, alvo=_olha(pos, 10, 235 - 270 + 1), mm=24, foco=(x - .020, y - .040, .02), abertura=14)
+        x, y, _ = corpo(t); a, d = math.radians(235), .262; pos = (x + d * math.cos(a), y + d * math.sin(a), .074)
+        return dict(pos=pos, alvo=_olha(pos, 11.5, 235 - 270 + 1), mm=24, foco=(x - .020, y - .040, .02), abertura=14)
     if nome == 'P3':                                                    # de frente e mais do alto: a pinça solta a trouxa no fundo do buraco (meta A2)
-        k = _vai(t, 9, 15); pos = (.004, -.262 + .010 * k, .128 - .003 * k)
+        k = _vai(t, 9, 15); pos = (.002, -.246 + .010 * k, .122 - .003 * k)
         return dict(pos=pos, alvo=_olha(pos, 20), mm=35, foco=(.0, .012, .005), abertura=16)
     if nome == 'P4':                                                    # baixa e mais longe: rosto e buraco juntos (meta C2); nos 2 s finais o foco desce para a areia lisa (meta C3)
-        pos = (-.034, -.226, .078); f = _mistura((-.01, .036, .02), (-.004, -.010, .0), _vai(t, 17.9, 18.9))
-        return dict(pos=pos, alvo=_olha(pos, 11.5, -6), mm=24, foco=f, abertura=8)
+        pos = (-.030, -.196, .076); f = _mistura((-.01, .036, .02), (-.004, -.010, .0), _vai(t, 17.9, 18.9))
+        return dict(pos=pos, alvo=_olha(pos, 13, -6), mm=24, foco=f, abertura=8)
     if nome == 'R':                                                     # rosto no maior close (meta A3): prova de pele e de rosto
         x, y, z = corpo(t); pos = (x, y - .030 - .172, z + .012)
         return dict(pos=pos, alvo=(x, y - .030, z + .004), mm=60, foco=(x + .021, y - .030, z + .01), abertura=22)
