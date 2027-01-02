@@ -79,7 +79,11 @@ def casca_fixa(s, orig, ft, w, rasgado):
     """malha da superfície, encostada de volta no escaneamento onde ele é bom"""
     V, Q = rede(s, LO, H); c = V[Q].mean(1) / U; Nq = normais(V, Q); fica = regiao(c, .02) & ~((c[:, 1] > -.70) & (c[:, 2] > 1.2) & (np.abs(c[:, 0] - K.MEIO) > .19) & (Nq[Q].mean(1)[:, 2] > .55)); V, Q, _ = compacta(V, Q[fica]); diz('rede', len(V), len(Q))
     f, L, d = ft.perto(V, 2.5); A = vizinhos(len(V), Q); zona = le(w, LO, H, V); N = normais(V, Q); bom = (f >= 0) & (d < .32) & (zona < .6) & ((ft.N[f] * N).sum(1) > .3); D = np.where(bom[:, None], L - V, 0.); D = alisa(A, D, 2, .5); V2 = V + D
-    tira = alisa(A, V2, 2, .35); V2 = np.where(bom[:, None], V2 * .75 + tira * .25, tira); diz('encostou', round(float(bom.mean()), 3)); return V2, Q, f, L, d
+    tira = alisa(A, V2, 2, .35); V2 = np.where(bom[:, None], V2 * .75 + tira * .25, tira); diz('encostou', round(float(bom.mean()), 3))
+    # beira: um fio acima do corpo (0,1 mm), para as duas malhas não se atravessarem na emenda
+    from scipy.spatial import cKDTree
+    e = np.sort(np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]), 1); u, k = np.unique(e, axis=0, return_counts=True); b = np.unique(u[k == 1]); db = cKDTree(V2[b]).query(V2)[0]; V2 = V2 + N * (.11 * (1 - suave(db, 1.0, 2.6)))[:, None]; diz('beira', len(b))
+    return V2, Q, f, L, d
 
 def uv_da_foto(ft, V, Q):
     """UV original esticado a partir do triângulo mais próximo do meio de cada face nova"""
