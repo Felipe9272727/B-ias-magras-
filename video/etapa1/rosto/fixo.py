@@ -75,37 +75,24 @@ def tira_olho(s, n, med, folga=.13, passos=14):
         if g == 0:   # em pé: o que sobrou da haste escaneada em volta da nova também sai, mas só fora do soquete
             c = o['V'].mean(0); L = np.linalg.norm(med['centro'] - A) + 4.2; p0, p1 = A + med['eixo_haste'] * 3.0, A + med['eixo_haste'] * L; capsula(s, n, p0, p1, 3.0, 3.9)
 
+ABA = .11      # quanto a casca continua por baixo do corpo (unidade do arquivo): 3 mm
 def casca_fixa(s, orig, ft, w, rasgado):
-    """malha da superfície, encostada de volta no escaneamento onde ele é bom"""
-    V, Q = rede(s, LO, H); c = V[Q].mean(1) / U; Nq = normais(V, Q); fica = regiao(c, .02) & ~((c[:, 1] > -.70) & (c[:, 2] > 1.2) & (np.abs(c[:, 0] - K.MEIO) > .19) & (Nq[Q].mean(1)[:, 2] > .55)); V, Q, _ = compacta(V, Q[fica]); diz('rede', len(V), len(Q))
+    """malha da superfície, encostada de volta no escaneamento onde ele é bom. No alto e nos lados ela continua 3 mm por baixo do corpo, seguindo a própria curva (aba)"""
+    from scipy.spatial import cKDTree
+    V, Q = rede(s, LO, H); c = V[Q].mean(1) / U; Nq = normais(V, Q)[Q].mean(1); xm = np.abs(c[:, 0] - K.MEIO)
+    def fica(e): return regiao(c, .02 + e) & ~((c[:, 1] > -.70 + e) & (c[:, 2] > 1.2) & (xm > .19 + e) & (Nq[:, 2] > .55))
+    dentro = fica(0.); k = dentro | (fica(ABA) & (c[:, 2] > .85) & (xm < 1.47)); V, Q, _ = compacta(V, Q[k]); d_ = np.zeros(len(V), bool); d_[Q[dentro[k]]] = True; diz('rede', len(V), len(Q), 'aba', int((~d_).sum()))
     f, L, d = ft.perto(V, 2.5); A = vizinhos(len(V), Q); zona = le(w, LO, H, V); N = normais(V, Q); bom = (f >= 0) & (d < .32) & (zona < .6) & ((ft.N[f] * N).sum(1) > .3); D = np.where(bom[:, None], L - V, 0.); D = alisa(A, D, 2, .5); V2 = V + D
     tira = alisa(A, V2, 2, .35); V2 = np.where(bom[:, None], V2 * .75 + tira * .25, tira); diz('encostou', round(float(bom.mean()), 3))
-    # beira: um fio acima do corpo (0,1 mm), para as duas malhas não se atravessarem na emenda
-    from scipy.spatial import cKDTree
-    e = np.sort(np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]), 1); u, k = np.unique(e, axis=0, return_counts=True); b = np.unique(u[k == 1]); db = cKDTree(V2[b]).query(V2)[0]; V2 = V2 + N * (.11 * (1 - suave(db, 1.0, 2.6)))[:, None]; diz('beira', len(b))
+    # beira: um fio acima do corpo (0,1 mm); a aba desce 0,55 mm em 0,6 mm e chega a 0,9 mm de fundo
+    so = Q[d_[Q].all(1)]; e = np.sort(np.concatenate([so[:, [0, 1]], so[:, [1, 2]], so[:, [2, 3]], so[:, [3, 0]]]), 1); u, n_ = np.unique(e, axis=0, return_counts=True); b = np.unique(u[n_ == 1]); db = cKDTree(V[b]).query(V)[0]; sobe = .11 * (1 - suave(db, 1.0, 2.6)); desce = .11 - .55 * suave(db, 0, .6) - .46 * suave(db, .6, 3.); N2 = alisa(A, N, 6, .5); N2 /= np.maximum(1e-9, np.linalg.norm(N2, axis=1, keepdims=True)); V2 = V2 + np.where(d_[:, None], N * sobe[:, None], N2 * desce[:, None]); diz('beira', len(b))
     return V2, Q, f, L, d
-
-def saia(V, T_, uvt, aneis=((.45, .24), (1.5, .62), (3.0, 1.15))):
-    """aba que continua a beira da casca para fora e para baixo, com a cor da própria beira: entra por baixo do corpo e fecha as frestas da emenda. aneis: (para fora, para dentro) em mm"""
-    N = np.zeros_like(V); c = np.cross(V[T_[:, 1]] - V[T_[:, 0]], V[T_[:, 2]] - V[T_[:, 0]]); [np.add.at(N, T_[:, k], c) for k in range(3)]; N /= np.maximum(1e-12, np.linalg.norm(N, axis=1, keepdims=True))
-    a, b, o = np.concatenate([T_[:, [0, 1, 2]], T_[:, [1, 2, 0]], T_[:, [2, 0, 1]]]).T; u = np.concatenate([uvt[:, [0, 1]], uvt[:, [1, 2]], uvt[:, [2, 0]]]); m = len(V); chave = np.minimum(a, b) * m + np.maximum(a, b); _, inv, n = np.unique(chave, return_inverse=True, return_counts=True); s = n[inv.ravel()] == 1; a, b, o, u = a[s], b[s], o[s], u[s]
-    t = V[b] - V[a]; t /= np.maximum(1e-9, np.linalg.norm(t, axis=1, keepdims=True)); f = (V[a] + V[b]) / 2 - V[o]; f -= (f * t).sum(1, keepdims=True) * t; D = np.zeros_like(V); np.add.at(D, a, f); np.add.at(D, b, f)
-    for _ in range(12): E = D.copy(); np.add.at(E, a, D[b]); np.add.at(E, b, D[a]); D = E / np.maximum(1e-12, np.linalg.norm(E, axis=1, keepdims=True))
-    D -= (D * N).sum(1, keepdims=True) * N; D /= np.maximum(1e-9, np.linalg.norm(D, axis=1, keepdims=True)); i = np.unique(np.r_[a, b]); novo = np.full(m, -1); novo[i] = np.arange(len(i)); q = len(i); e_ = np.where(V[i, 2] > .35 * U, 1., .6)[:, None]; Vn = [V, V[i]] + [V[i] + (D[i] * x - N[i] * y) * e_ for x, y in aneis]; Tn, Un = [T_], [uvt]   # embaixo, perto das coxas, a aba é mais curta
-    for k in range(len(aneis)): A, B_ = m + k * q + novo[a], m + k * q + novo[b]; C, E = A + q, B_ + q; Tn += [np.c_[B_, A, C], np.c_[B_, C, E]]; Un += [np.stack([u[:, 1], u[:, 0], u[:, 0]], 1), np.stack([u[:, 1], u[:, 0], u[:, 1]], 1)]
-    return np.concatenate(Vn), np.concatenate(Tn), np.concatenate(Un)
 
 def sem_lasca(V, Q, minimo=1500):
     """tira pedaço solto (lasca de captura boiando perto da boca)"""
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
     a, b = np.r_[Q[:, 0], Q[:, 1], Q[:, 2]], np.r_[Q[:, 1], Q[:, 2], Q[:, 3]]; _, r = connected_components(csr_matrix((np.ones(len(a), np.int8), (a, b)), (len(V), len(V))), False); n = np.bincount(r); diz('pedaços', np.sort(n)[::-1][:8].tolist()); V, Q, _ = compacta(V, Q[n[r[Q[:, 0]]] >= minimo]); return V, Q
-
-def forro(P, F, V, T_, uvt, fundo=.5):
-    """atrás do primeiro dente a beira do escaneamento é rasgada: o próprio escaneamento, 0,5 mm para dentro, tampa a fresta pelos dois lados. cor: a do ponto do rosto mais perto"""
-    from scipy.spatial import cKDTree
-    c = P[F].mean(1) / U; k = (np.abs(c[:, 0] - K.MEIO) > 1.0) & (np.abs(c[:, 0] - K.MEIO) < 1.47) & (c[:, 2] > .85) & (c[:, 1] < -.50) & (c[:, 1] > -1.05); k[k] = regiao(c[k], .05) & ~regiao(c[k], -.12); G, H_, us = compacta(P, F[k]); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); N = np.zeros_like(P); [np.add.at(N, F[:, e], n) for e in range(3)]; N = N[us]; N /= np.maximum(1e-12, np.linalg.norm(N, axis=1, keepdims=True)); G = G - N * fundo
-    u = np.zeros((len(V), 2)); u[T_.ravel()] = uvt.reshape(-1, 2); i = cKDTree(V).query(G[H_].mean(1))[1]; diz('forro', len(H_)); return G, H_, np.repeat(u[i][:, None], 3, 1)
 
 def uv_da_foto(ft, V, Q):
     """UV original esticado a partir do triângulo mais próximo do meio de cada face nova"""
