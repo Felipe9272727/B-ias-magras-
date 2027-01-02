@@ -16,7 +16,7 @@ def com_vento(s, l):
 
 
 def prepara():
-    C.usa('agua'); C.altura_sl = com_vento; R = [a for a in C.ROCHAS if a[0] != 'seixos'] + [('lava', 6.35, 12.5, 75, -6, 10, 1.7, .165, .062), ('lava', 5.95, 11.75, 40, 10, 8, .7, .07, .062), ('lava', 6.9, 13.5, 300, 160, 6, .8, .08, .066)]      # seixo liso fora: so basalto poroso
+    C.usa('agua'); C.altura_sl = com_vento; R = [a for a in C.ROCHAS if a[0] != 'seixos' and a[:3] != ('matacao', 5.2, 19.0)] + [('pedra_preta', 5.3, 19.0, 250, 0, 6, .95, .36, .062), ('lava', 6.35, 12.5, 75, -6, 10, 1.7, .165, .062), ('lava', 5.95, 11.75, 40, 10, 8, .7, .07, .062), ('lava', 6.9, 13.5, 300, 160, 6, .8, .08, .066)]      # seixo liso fora: so basalto poroso
     C.ROCHAS = R; C.PEDRAS = [(a[1], a[2], .24 * (C.TAM[a[0]][0] + C.TAM[a[0]][1]) * a[6]) for a in R if C.TAM[a[0]][0] * a[6] < 2.6]
 def monta(cena, op, plano): prepara(); O.usa(list(ONDAS)); import praia; praia.Praia.PRETA = PRETA; T['praia'] = praia.Praia(cena, float(op.get('detalhe', 1)))
 def plano(cena, nome, quadros): T['praia'].foca(quadros, s=5., l=0., com_graos=None, voo=(-8., 38., -.6, 11., .02), atras=3.)
