@@ -1,11 +1,2 @@
-m andar/motor.sh 25bde24f 2.9 6.6 17.9
-f1 andar/cena_cinza.sh 1 13 25b filme 90
-f2 andar/cena_cinza.sh 2 13 25b filme 90
-f3 andar/cena_cinza.sh 3 13 25b filme 90
-f4 andar/cena_cinza.sh 4 13 25b filme 90
-f11 andar/cena_cinza.sh 11 13 25b filme 90
-f12 andar/cena_cinza.sh 12 13 25b filme 90
-v0 andar/cena_cinza.sh 0 7 25b vistas 90
-v1 andar/cena_cinza.sh 1 7 25b vistas 90
-v2 andar/cena_cinza.sh 2 7 25b vistas 90
-v6 andar/cena_cinza.sh 6 7 25b vistas 90
+m andar/motor.sh 25cpassa25b 5.9 6.07 6.27
+f4 andar/cena_cinza.sh 4 13 25c filme 90

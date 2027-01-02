@@ -4,8 +4,9 @@ A=video/etapa1/andar; export PYTHONDONTWRITEBYTECODE=1 PH=${PH:-$HOME/ph}
 . $A/insumos.sh
 rm -f $C/reacao_altura.npz      # a areia simulada ainda é a do relógio 2
 export PYTHONPATH=$PWD/$A:$C
-N=${1%de*}
-case $1 in *de*) gh release download etapa1-insumos -p andar_cenaA_v${1#*de}.npz -D $PH --clobber; python3 $A/corpo_reage.py $PH/andar_cenaA_v${1#*de}.npz $C $E $SAIDA/cena_a.npz | tail -24;;       # 25de24f = o corpo que reage por cima da v24f pronta, sem motor
+N=${1%de*}; N=${N%passa*}
+case $1 in *passa*) gh release download etapa1-insumos -p andar_cenaA_v${1#*passa}.npz -D $PH --clobber; python3 $A/pinca_passa_monte.py $PH/andar_cenaA_v${1#*passa}.npz $A/formas.npz $E $C $SAIDA/cena_a.npz;;       # 25cpassa25b = só a pinça D por cima do monte na freada
+*de*) gh release download etapa1-insumos -p andar_cenaA_v${1#*de}.npz -D $PH --clobber; python3 $A/corpo_reage.py $PH/andar_cenaA_v${1#*de}.npz $C $E $SAIDA/cena_a.npz | tail -24;;       # 25de24f = o corpo que reage por cima da v24f pronta, sem motor
 *) python3 $A/passos.py cenaA $E $C $SAIDA/cena_a.npz | tail -3;; esac
 cp $SAIDA/cena_a.npz $PH/andar_cenaA_v$N.npz; gh release upload etapa1-insumos $PH/andar_cenaA_v$N.npz
 cd $SAIDA; R=$OLDPWD; M=$SAIDA/medidas.txt
