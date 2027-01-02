@@ -32,5 +32,5 @@ def monta(cena, op, plano):
 def plano(cena, nome, quadros): T['ar'].ceu()
 def atualiza(cena, t):
     t0 = time.time()
-    for me, F in T['fios']: v = F.em(t); me.vertices.foreach_set('co', v.ravel()); me.update()
+    for me, F in T['fios']: v = F.em(.65 * t); me.vertices.foreach_set('co', v.ravel()); me.update()
     i, b, d = T['flor']; p = v.reshape(F.N, F.n, 3)[i][:, 5]; T['me_flor'].vertices.foreach_set('co', (np.repeat(p, b, 0)[:, None] + d).astype(np.float32).ravel()); T['me_flor'].update(); print('PREPARA t=%.2f %.1f s' % (t, time.time() - t0), flush=True)
