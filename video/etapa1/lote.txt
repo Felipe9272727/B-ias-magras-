@@ -1,8 +1,2 @@
-costa praia/abertura.sh m_costa 1/1 20,90 desfoque=70 amostras=16
-m_junco-070 praia/abertura.sh m_junco 1/1 70-84 amostras=16
-m_junco-085 praia/abertura.sh m_junco 1/1 85-99 amostras=16
-sol praia/abertura.sh m_sol_nasce 1/1 2,60,150 amostras=16
-polvo praia/abertura.sh o0_olho 1/1 2,26 amostras=16
-n0_olho-001 praia/abertura.sh n0_olho 1/1 1-20 amostras=16
-n0_olho-021 praia/abertura.sh n0_olho 1/1 21-40 amostras=16
-recife praia/abertura.sh m_recife 1/1 8,100,180 amostras=16
+polvo2 praia/abertura.sh o0_olho 1/1 2,26 amostras=16
+ping2 praia/abertura.sh n0_olho 1/1 2,17 amostras=16
