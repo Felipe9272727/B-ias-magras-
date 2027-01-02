@@ -1,1 +1,7 @@
 # nome script argumentos
+cartao luz/prova_luz.py
+quatro luz/roda.sh quatro 2 quadros=30,100,160,230,330,361,500,590 res=1280x720 amostras=32
+persiste luz/persiste.sh
+scan luz/roda.sh scan 2 bicho=scan quadros=100,200,361,500 res=1280x720 amostras=32
+igual_a luz/roda.sh igual_a 2 quadros=100,200,361,520 res=960x540 amostras=24 guarda=1 formato=jpg
+igual_b luz/roda.sh igual_b 2 quadros=100,200,361,520 res=960x540 amostras=24 guarda=1 formato=jpg
