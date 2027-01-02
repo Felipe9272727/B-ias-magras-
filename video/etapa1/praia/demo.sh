@@ -12,4 +12,5 @@ import sys, time; d, praia, esq, saida = sys.argv[1:]; sys.path[:0] = [praia, d 
 import passos, costa, roteiro
 costa.usa('agua'); roteiro.ondas(); m = passos.anda(roteiro.andar(), passos.Esqueleto(esq), costa.altura, roteiro.AFUNDA); passos.grava(saida, m); print('ANDAR', m['mundo'].shape, 'qps', m['qps'], 'pisadas', len(m.get('pisadas', [])), round(time.time() - t), 's', str(m.get('info', ''))[:600])
 F
-"$BLENDER" -b --python-exit-code 7 -P "$B/video/etapa1/luz/render.py" -- cena="$P/demo.py" cameras="$P/cameras_demo.py" mov="$PH/praia_andar.npz" quadros="$Q" pedaco="$K" saida="$SAIDA" formato=jpg "$@"
+M=$PH/praia_andar.npz; case " $* " in *" onde=toca "*) M=;; esac
+"$BLENDER" -b --python-exit-code 7 -P "$B/video/etapa1/luz/render.py" -- cena="$P/demo.py" cameras="$P/cameras_demo.py" mov="$M" quadros="$Q" pedaco="$K" saida="$SAIDA" formato=jpg "$@"

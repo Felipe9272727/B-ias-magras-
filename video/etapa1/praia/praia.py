@@ -57,10 +57,10 @@ class Mapa:
 class Placa:
     """a altura da praia guardada numa grade de 2,5 mm em volta da camera: a mesma forma, lida depressa por milhoes de graos"""
     def __init__(p, x, y, meio=1.9, passo=.0025):
-        p.n = int(2 * meio / passo) + 1; p.p, p.x0, p.y0 = passo, round((x - meio) / passo) * passo, round((y - meio) / passo) * passo; k = np.arange(p.n) * passo; X, Y = np.meshgrid(p.x0 + k, p.y0 + k); p.z = C.altura(X, Y)
+        p.n = int(2 * meio / passo) + 1; p.p, p.x0, p.y0 = passo, round((x - meio) / passo) * passo, round((y - meio) / passo) * passo; k = np.arange(p.n) * passo; X, Y = np.meshgrid(p.x0 + k, p.y0 + k); p.z = C.minha(X, Y)
     def __call__(p, x, y):
         u, v = (x - p.x0) / p.p, (y - p.y0) / p.p; d = (u >= 0) & (v >= 0) & (u < p.n - 1) & (v < p.n - 1); z = np.empty(np.shape(x)); i, j = u[d].astype(int), v[d].astype(int); a, b = u[d] - i, v[d] - j; z[d] = (p.z[j, i] * (1 - a) + p.z[j, i + 1] * a) * (1 - b) + (p.z[j + 1, i] * (1 - a) + p.z[j + 1, i + 1] * a) * b
-        if not d.all(): z[~d] = C.altura(x[~d], y[~d])
+        if not d.all(): z[~d] = C.minha(x[~d], y[~d])
         return z
 
 
@@ -69,7 +69,7 @@ class Praia:
         t0 = time.time(); P.cena, P.detalhe = cena, detalhe; P.fala = lambda *a: print(f'[praia {time.time() - t0:5.1f}s]', *a, flush=True); P.livre = livre or (lambda x, y, r: True); P.relogios = []; P.bolhas = {}; P.amostra = {}; P.doplano = []; P.com_ceu = False; P.olho = np.array([0., 0., .13]); P.me_lam = None
         try: P.renda = np.load(baixa(RENDA)).astype(np.float32) / 65535
         except Exception as e: import espuma_tex; P.fala('sem renda pronta, faco uma', e); P.renda = espuma_tex.renda(1024, LADO_RENDA)
-        if C.ONDE == 'agua': chao.CHAOS['praia'] = lambda x, y: C.altura(x, y); chao.usa('praia')
+        chao.CHAOS['praia'] = C.minha; chao.usa('praia')
         c = cena.cycles; c.transparent_max_bounces = 48; c.max_bounces = 7; P.t_renda = imagem('renda', P.renda, False); P.t_ond = imagem('ondinha', np.clip(lad('ondinha').z / 8 + .5, 0, 1)); P.grupo_ar(); P.grupo_molhado(); P.pecas(); P.pedras(); P.longe(); P.mat_agua_(); P.linha_de_mare(); P.plantas(); P.fala('praia pronta, falta o plano')
     def poe(P, o): P.cena.collection.objects.link(o); return o
 
@@ -161,19 +161,22 @@ class Praia:
         mb = Mat('bolha'); i = mb.no('PointInfo'); pc, pr = V(mb, i.outputs['Position']), V(mb, i.outputs['Radius']); alto = mb.sep(mb.vm('SUBTRACT', mb.geo(), pc))[2] / pr; F = mb.fresnel(None, .035, 4.2); vid = mb.mistura(mb.transp((.985, .99, .99)), mb.brilho((1, 1, 1), .035), F); miuda = 1. - mb.passo(.00060, .0019, pr); aro = 1. - mb.passo(.03, .24, alto); br = mb.corta(miuda * .55 + aro * mb.num(.60, .32, miuda)); leite = mb.mistura(mb.difuso((.86, .88, .88)), mb.passa_luz((.84, .87, .88)), .42); s = mb.mistura(vid, leite, br * (1. - F)); P.mat_bolha = mb.sai(mb.mistura(mb.transp(), s, mb.f('GREATER_THAN', alto, -.02))); P.g_bolhas = grupo_pontos(P.mat_bolha)
 
     # ---------------- o plano: tudo o que precisa de malha fina perto da lente
-    def foca(P, quadros, s, l, fino=.0022, cresce=.0075, janela=None, com_graos=(1, 2), px=(1.1, 2.0), ladrilho=.05, longe=1.7, bolhas=None, menor_bolha=.00076, atras=3., mar_de=.5):
+    def foca(P, quadros, s, l, fino=.0022, cresce=.0075, janela=None, com_graos=(1, 2), px=(1.1, 2.0), ladrilho=.05, longe=1.7, bolhas=None, menor_bolha=.00076, atras=3., mar_de=.5, marcas=None):
         """quadros: amostra dos quadros do plano inteiro; (s, l): onde a malha e mais fina; bolhas = (q maximo, l de, l ate) ou None"""
         t0 = time.time(); P.ceu()
         for o in P.doplano: d = o.data; bpy.data.objects.remove(o); d.users == 0 and bpy.data.meshes.remove(d)
-        P.doplano = []; P.bolhas = {}; P.sc, P.lc = s, l; d = P.detalhe; P.vista = areia.Olho(P.cena, list(quadros)); P.olho = P.vista.pos; fps = P.cena.render.fps; P.horas = [q / fps for q in quadros]; j = janela or (s - 2.2, 3.4, l - .8, 3.4); n = int(1100 * d ** .5); P.m_perto, P.m_largo = Mapa(j, (n, n)), Mapa((-.5, 8., l - atras - 1., 44.), (640, 1100)); [setattr(v.s, 'default_value', a) for v, a in zip(P.jan, P.m_perto.j + P.m_largo.j)]
+        P.doplano = []; P.bolhas = {}; P.marcas = marcas; P.sc, P.lc = s, l; d = P.detalhe; P.vista = areia.Olho(P.cena, list(quadros)); P.olho = P.vista.pos; fps = P.cena.render.fps; P.horas = [q / fps for q in quadros]; j = janela or (s - 2.2, 3.4, l - .8, 3.4); n = int(1100 * d ** .5); P.m_perto, P.m_largo = Mapa(j, (n, n)), Mapa((-.5, 8., l - atras - 1., 44.), (640, 1100)); [setattr(v.s, 'default_value', a) for v, a in zip(P.jan, P.m_perto.j + P.m_largo.j)]
         novo = lambda nome, me: P.doplano.append(P.poe(bpy.data.objects.new(nome, me))) or P.doplano[-1]
-        ll, ss = grade(l, fino / d, cresce / d ** .5, l - atras, 700.), grade(s, fino * 1.1 / d, cresce * 1.3 / d ** .5, -2.2, 190.); S, Lg = np.meshgrid(ss, ll); x, y = C.COSTA.lugar(S, Lg); z = C.altura_sl(S, Lg) - sobe(230, 320, Lg) * 1.5; perto = np.hypot(x - P.olho[0], y - P.olho[1]) < 4.; z[perto] += graos.pele(x[perto], y[perto]) * (1 - graos.suave(np.hypot(x - P.olho[0], y - P.olho[1])[perto], 1.5, 4.)); cl = np.zeros_like(z); m14 = np.hypot(x, y) < 14; cl[m14] = graos.claro(x[m14], y[m14])
-        me = malha_grade('areia', len(ll), len(ss)); poe_co(me, x, y, z - .00012); atributo(me, 'claro', cl.ravel()); me.update(); me.materials.append(bpy.data.materials.get('areia') or P.mat_areia()); novo('areia_praia', me); P.fala('areia', S.shape)
+        ll, ss = grade(l, fino / d, cresce / d ** .5, l - atras, 700.), grade(s, fino * 1.1 / d, cresce * 1.3 / d ** .5, -2.2, 190.); S, Lg = np.meshgrid(ss, ll); x, y = C.COSTA.lugar(S, Lg); z = C.altura_sl(S, Lg) - sobe(230, 320, Lg) * 1.5; z = z if C.ONDE != 'toca' else z - .04 * (1 - sobe(0., .5, C.some(x, y))); perto = np.hypot(x - P.olho[0], y - P.olho[1]) < 4.; z[perto] += graos.pele(x[perto], y[perto]) * (1 - graos.suave(np.hypot(x - P.olho[0], y - P.olho[1])[perto], 1.5, 4.)); cl = np.zeros_like(z); m14 = np.hypot(x, y) < 14; cl[m14] = graos.claro(x[m14], y[m14])
+        me = malha_grade('areia', len(ll), len(ss)); poe_co(me, x, y, z - .00012); atributo(me, 'claro', cl.ravel()); me.update(); me.materials.append(bpy.data.materials.get('areia') or P.mat_areia()); P.chao_ = novo('areia_praia', me); P.fala('areia', S.shape); p_ = [(m[0], m[1], m[2], m[3], m[4], m[5], m[6]) for m in marcas or ()]; P.g_pisa = None; chao.pisadas([])
+        if marcas: i = np.flatnonzero(vivo.perto_de_pisada(np.stack([x.ravel(), y.ravel()], 1), p_, .02)); P.pe = (i, x.ravel()[i], y.ravel()[i], z.ravel()[i] - .00012); P.me_poca = bpy.data.meshes.new('pocas'); novo('pocas', P.me_poca); P.me_poca.materials.append(P.mat_poca())
         if com_graos:
-            chao.CHAOS['praia'] = Placa(*(float(v) for v in P.vista.alvo[:2]))
+            chao.usa('praia'); chao.CHAOS['praia'] = Placa(*(float(v) for v in P.vista.alvo[:2]))
             g = areia.graos_da_foto(P.vista, 0., px, ladrilho, longe); gs, gl = C.COSTA.beira(g['pos'][:, 0], g['pos'][:, 1]); U = []
             for t in np.linspace(min(P.horas), max(P.horas), 9): P.m_perto.faz(t); U.append(P.m_perto.le(gs, gl))
-            U = np.array(U); muda = np.ptp(U, 0) > .07; g['umido'] = U.mean(0); P.col = areia.colecao_graos(*com_graos); ar = areia.arvore_instancias(P.col); parte = lambda k: {a: v[k] for a, v in g.items()}; P.doplano.append(areia.planta('graos_parados', parte(~muda), ar)); P.g_sl = (gs[muda], gl[muda]); P.o_graos = areia.planta('graos_da_onda', parte(muda), ar) if muda.any() else None; P.o_graos and P.doplano.append(P.o_graos); P.fala('graos', len(muda), 'dos quais a onda molha', int(muda.sum()))
+            U = np.array(U); muda = np.ptp(U, 0) > .07; g['umido'] = U.mean(0); P.col = areia.colecao_graos(*com_graos); ar = areia.arvore_instancias(P.col); parte = lambda k: {a: v[k] for a, v in g.items()}
+            if marcas: pe = vivo.perto_de_pisada(g['pos'], p_); P.g_pisa = parte(pe); P.sl_pisa = (gs[pe], gl[pe]); g, gs, gl, muda = parte(~pe), gs[~pe], gl[~pe], muda[~pe]; P.viva = areia.arvore_instancias(P.col, True); P.fala('graos que a pata empurra', int(pe.sum()))
+            P.doplano.append(areia.planta('praia_graos_parados', parte(~muda), ar)); P.g_sl = (gs[muda], gl[muda]); P.o_graos = areia.planta('praia_graos_da_onda', parte(muda), ar) if muda.any() else None; P.o_graos and P.doplano.append(P.o_graos); P.fala('graos', len(muda), 'dos quais a onda molha', int(muda.sum()))
         else: P.o_graos = None
         la = grade(l, max(fino, .0030) / d, .016, l - atras, 690.); P.la = la[:, None]; P.nA, P.nB, P.nC = int(230 * d ** .5), int(120 * d ** .5), int(70 * d ** .5); u = np.linspace(0, 1, P.nA); P.wA = (1 - (1 - u) ** 2.1)[None].astype(np.float32); u = np.linspace(0, 1, P.nB); P.wB = (.5 - .5 * np.cos(np.pi * u))[None].astype(np.float32); P.wC = np.linspace(0, 1, P.nC)[None].astype(np.float32); P.me_lam = malha_grade('lamina', len(la), P.nA + P.nB + P.nC + 1); P.me_lam.materials.append(P.mat_agua); novo('lamina', P.me_lam)
         P.lm = la[la > l + mar_de][:, None]; k = np.arange(0, 400); a = np.cumsum(np.r_[0, np.clip((.030 + .0012 * k) / d ** .7, 0, .22)]); P.sm = (O.BICO - a[a < 46])[::-1][None].astype(np.float32); P.sm[0, 0] = -47.; P.me_mar = malha_grade('mar', len(P.lm), P.sm.size); P.me_mar.materials.append(P.mat_agua); novo('mar', P.me_mar); P.fala('lamina', len(la), P.nA + P.nB + P.nC + 1, 'mar', len(P.lm), P.sm.size); P.lay = None
@@ -209,6 +212,19 @@ class Praia:
             if not len(j): continue
             l = b.l[j]; o = O.Onda(i, l, t); h = np.where(enc, np.maximum(O.filme(s, [o]), .0004), np.maximum(o.lamina(s), .0008)); te = np.minimum(o.tp, b.ts[j]); r = b.r[j] * (.60 + .40 * sobe(.6, 2.1, te)); x, y = C.COSTA.lugar(s, l); v = np.where(enc, 0, o.velocidade(s)); X.append(np.stack([x, y, C.NIVEL + O.fundo(s) + h + P.rel(s, l, h) + r * np.where(r > .0016, -.06, .15) + np.where(r < .0016, b.u[j] * .0009, 0), r, v], -1))
         X = np.concatenate(X) if X else np.zeros((1, 5)); d = np.hypot(X[:, 0] - P.olho[0], X[:, 1] - P.olho[1]); X = X[(d > .07) & (X[:, 3] > .00035 * d)] if len(X) > 1 else X; me = P.me_bol; me.clear_geometry(); me.vertices.add(len(X)); me.vertices.foreach_set('co', X[:, :3].astype(np.float32).ravel()); atributo(me, 'raio', X[:, 3]); atributo(me, 'velocity', np.stack([X[:, 4] * C.CF, -X[:, 4] * C.SF, X[:, 4] * 0], -1)); me.update(); P.n_bolhas = len(X)
+
+    def mat_poca(P): m = Mat('poca'); n = m.relevo(m.ruido(m.geo(), 160., 2), .0004, .25); return m.sai(m.mistura(m.transp((.80, .84, .84)), m.brilho((1, 1, 1), .02, n), m.fresnel(n)))
+    def _marcas(P, t):
+        """pegadas na areia: nascem no toque, enchem de agua por baixo onde a areia esta encharcada e a onda que passa por cima as alisa"""
+        gasta = lambda m: m[4] * (.30 + .70 * math.exp(-max(t - m[7], 0) / .45)); ps = [(m[0], m[1], m[2], m[3], gasta(m), m[5], m[6]) for m in P.marcas]; antes = chao.afunda; chao.afunda = lambda f: float(f); chao.pisadas(ps); i, x, y, z0 = P.pe; me = P.chao_.data; c = co(me); c[i, 2] = z0 + chao._pisado(x, y, t); me.vertices.foreach_set('co', c.ravel()); me.update()
+        if P.g_pisa:
+            P.g_pisa['umido'] = P.m_perto.le(*P.sl_pisa); G = [vivo.pisa(P.g_pisa, ps, t)]; q = vivo.pingos([p for p, m in zip(ps, P.marcas) if not m[8]], t); G += [q] if q else []; nova = bpy.data.objects.get('praia_graos_vivos') is None; o = areia.planta('praia_graos_vivos', graos.junta([{k: v[k] for k, _ in areia.ATRIBUTOS} | {'pos': v['pos']} for v in G]), P.viva); nova and P.doplano.append(o); P.viva.nodes['T'].outputs[0].default_value = P.cena.frame_current_final / P.cena.render.fps
+        chao.afunda = antes; V, F = [], []; a = np.arange(28) / 28 * 2 * math.pi
+        for m, p in zip(P.marcas, ps):
+            sobe_ = float(sobe(m[2] + .10, m[3] + .75, np.array(t)))
+            if not m[8] or sobe_ <= 0: continue
+            z = float(C.altura(np.array(m[0]), np.array(m[1]))) - p[4] + p[4] * .86 * sobe_; r = p[4] / math.tan(chao.REPOUSO) * 1.35 + .0012; F.append(np.arange(28) + 28 * len(V)); V.append(np.stack([m[0] + r * np.cos(a), m[1] + r * np.sin(a), 0 * a + z], 1))
+        me = P.me_poca; me.clear_geometry(); V and (me.from_pydata(np.concatenate(V).tolist(), [], [f.tolist() for f in F]), me.update())
 
     # ---------------- o que o mar largou
     def coisa(P, nome, me, x, y, e, giro, tombo=(0, 0), fundo=0.):
@@ -272,4 +288,5 @@ class Praia:
         for n in P.relogios: n.s.default_value = t
         P._umidade(t); P._agua(t); P.lay and P._bolhas(t)
         if P.o_graos: a = P.o_graos.data.attributes['umido']; a.data.foreach_set('value', P.m_perto.le(*P.g_sl)); P.o_graos.data.update()
+        if P.marcas: P._marcas(t)
         P.seg = time.time() - t0; return P.seg

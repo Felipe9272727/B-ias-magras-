@@ -64,14 +64,17 @@ def relevo(s, l):
 
 def altura_sl(s, l):
     z = NIVEL + perfil(s); k = 1.
-    if ONDE == 'toca': k = sobe(4.6, 6.4, np.hypot(np.asarray(s) - S0, l))
+    if ONDE == 'toca': k = sobe(5.0, 7.0, np.hypot(np.asarray(s) - S0, l))
     return z + k * relevo(s, l)
 def some(x, y):
     """0 perto do buraco, 1 longe; a passagem tem borda torta para ninguem achar a emenda"""
     return sobe(EMENDA[0], EMENDA[1], np.hypot(x, y) + .45 * lad('mancha')(x, y) + .16 * lad('calombo')(x, y))
 def dobra(x, y):
     """metros para somar na altura da areia do bloco CHAO: nada ate 1,2 m do buraco, depois a forma da praia; alem da emenda ela mergulha"""
-    x = np.asarray(x, float); y = np.asarray(y, float); s, l = COSTA.beira(x, y); d = np.hypot(x, y); return (NIVEL + perfil(s)) * sobe(1.2, 4., d) - .03 * some(x, y)
+    x = np.asarray(x, float); y = np.asarray(y, float); s, l = COSTA.beira(x, y); d = np.hypot(x, y); return (NIVEL + perfil(s)) * sobe(1.2, 4., d) - .04 * sobe(.5, 1., some(x, y))
+def minha(x, y):
+    """a minha areia: igual a altura, so que perto do buraco ela mergulha embaixo da areia do bloco CHAO. No meio da passagem as duas tem a mesma altura"""
+    z = altura(x, y); return z if ONDE != 'toca' else z - .04 * (1 - sobe(0., .5, some(x, y)))
 def altura(x, y, t=0.): s, l = COSTA.beira(x, y); return altura_sl(s, l)
 def normal(x, y, t=0., e=.004):
     x = np.asarray(x, float); y = np.asarray(y, float); n = np.stack([altura(x - e, y) - altura(x + e, y), altura(x, y - e) - altura(x, y + e), np.full(x.shape, 2 * e)], -1); return n / np.linalg.norm(n, axis=-1, keepdims=True)
