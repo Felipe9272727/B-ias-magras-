@@ -1,1 +1,4 @@
-x1_mundo_cima-080 praia/abertura.sh x1_mundo_cima 1/1 80-109
+m_costa-050 praia/abertura.sh m_costa 1/1 50-54 desfoque=70 amostras=16
+m_costa-055 praia/abertura.sh m_costa 1/1 55-59 desfoque=70 amostras=16
+m_recife-060 praia/abertura.sh m_recife 1/1 60-64 amostras=16
+m_recife-065 praia/abertura.sh m_recife 1/1 65-69 amostras=16
