@@ -1,3 +1,2 @@
 # nome script argumentos
-d2s chao/prova_d2.py fase=1 mancha=0 quadros=770,892 coisas=1
-d2n chao/prova_d2.py fase=0,1 mancha=1 quadros=892 res=960x540 coisas=0
+d2n chao/prova_d2.py fase=0,1 mancha=1 quadros= res=1920x1080 coisas=0 amostras=24

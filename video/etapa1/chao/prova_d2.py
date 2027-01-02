@@ -7,7 +7,7 @@ import chao, palco, areia, graos
 from nos import material, fecha, malha, objeto
 from mathutils import Vector
 
-A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); S = os.environ['SAIDA']; W, H = (int(v) for v in A.get('res', '1920x1080').split('x')); QUADROS = [int(v) for v in A.get('quadros', '736,770,811,892').split(',')]
+A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); S = os.environ['SAIDA']; W, H = (int(v) for v in A.get('res', '1920x1080').split('x')); QUADROS = [int(v) for v in A.get('quadros', '736,770,811,892').split(',') if v]
 
 
 def _calma(u, r=.30):
@@ -32,7 +32,7 @@ if 'rocha_1' in bpy.data.objects:          # no filme o bloco LUZ põe esta pedr
 for n, (dx, dy) in dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05)).items():          # RAMO_MUDA, também do cena_a.py da LUZ
     r = bpy.data.objects.get(n)
     if r: v = np.empty(len(r.data.vertices) * 3); r.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3)[::97]; r.location = (dx, dy, float(np.median(chao.altura(v[:, 0] + dx, v[:, 1] + dy) - chao.altura(v[:, 0], v[:, 1]))))
-X0, X1, Y0, Y1 = -.55, .35, 2.7, 3.4; G = None
+X0, X1, Y0, Y1 = -.45, .15, 2.75, 3.15; G = None
 if A.get('mancha', '1') == '1':
     partes = [graos.sorteia(k, (x, x + .1, y, y + .1)) for k in ('grosso', 'fino', 'graudo') for x in np.arange(X0, X1 - .01, .1) for y in np.arange(Y0, Y1 - .01, .1)]; g = graos.junta(partes); G = areia.planta('mancha', g, areia.arvore_instancias(ar.col)); print('MANCHA', len(g['tom']), 'graos', flush=True)
 
