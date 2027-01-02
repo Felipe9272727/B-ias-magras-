@@ -12,6 +12,14 @@ for n, s in [('casco', slice(0, 5)), ('olhos', slice(5, 9))] + [(p, slice(10 + 5
     m = np.zeros_like(v)
     m[:, s] = v[:, s]
     print('  %-8s %s | à vista em %.0f%%' % (n, f(m), 100 * v[:, s].mean()))
+print('GOLPE: maior passo da garra num quadro, % do casco (marcado / ajuste), e o meio dos cinco maiores')
+for l, p in enumerate(B.PATAS):
+    j = 12 + 5 * l
+    b = v[1:, j] & v[:-1, j]
+    if b.sum() > 5:
+        m_, a_ = [100 * np.linalg.norm(np.diff(x[:, j] - x[:, 0], axis=0), axis=-1)[b] / L for x in (D['uv'], a['uv'])]
+        i = np.argsort(-m_)[:5]
+        print('  %s no quadro %d: %.0f / %.0f | cinco maiores: %.0f / %.0f' % (p, np.flatnonzero(b)[i[0]] + 1, m_[i[0]], a_[i[0]], m_[i].mean(), a_[i].mean()))
 c = X[:, :4].mean(1)
 d = np.linalg.norm(np.diff(c[:, :2], axis=0), axis=1)
 print('CORPO: andou %.2f L em %.2f s (%.2f L/s no meio); altura %.2f L; câmera elev %.1f graus, foco %.0f' % (d.sum(), len(d) / D['fps'], np.median(d) * D['fps'], c[:, 2].mean(), np.degrees(g[0]), np.exp(g[2])))

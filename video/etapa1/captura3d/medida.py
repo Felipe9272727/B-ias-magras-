@@ -19,7 +19,7 @@ for a in av.get('%s v%s' % (d.get('trecho'), d.get('versao')), []):
         if s:
             d['apoio'][p] = s[:i] + '?' * (j - i) + s[j:]
     print('aviso aplicado:', a)
-mao = {(q_, k) for q_, V in P.items() for k, p in enumerate(V) if p[0] is not None and p[3] in (.7, .35)} if d.get('trecho') == 'freada1' else set()     # marcado à mão
+mao = {(q_, k) for q_, V in P.items() for k, p in enumerate(V) if p[0] is not None and p[3] in (.7, .35)} if d.get('trecho') != 'lado1' else set()     # marcado à mão
 regra = av.get('regras', {}).get(d.get('trecho'), {})
 print('ENTROU:', d.get('trecho'), 'versão', d.get('versao'), '| apoio decidido em %.0f%%' % (100 * sum(c in '#.' for s in d['apoio'].values() for c in s) / (8 * n)))
 pouso = []                                                       # a ponta pode ter ficado presa no lugar onde o pé ainda ia pisar
@@ -99,6 +99,8 @@ for p, r, k in [x[:3] for x in troca] + junto:
     for y in (p, r):
         for x in ('tornozelo', 'garra', 'ponta'):
             for j in (k - 1, k):
+                if (f'{y}_{x}', j) in mao:
+                    continue
                 P[f'{y}_{x}'][j][3] = round(.1 * P[f'{y}_{x}'][j][3], 3)
 d['suspeitas'] = dict(salto=[(p, x, k) for p, x, k, _ in salto], troca=[(p, r, k) for p, r, k, _, _ in troca], junto=junto)
 json.dump(d, open(sys.argv[3], 'w'))
