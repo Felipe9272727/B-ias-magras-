@@ -31,7 +31,7 @@ def _mira(pos, mm, u, v, i, g):
     return i, g
 
 
-TOM = dict(D1=0., D2=lambda t: A.TOM['P4'] * (1. - _calma((t - SEGURA) / (FIM - SEGURA))))      # começa na exposição do P4 e volta a zero devagar, junto com a subida
+TOM = dict(D1=.3, D2=lambda t: A.TOM['P4'] * (1. - _calma((t - SEGURA) / (FIM - SEGURA))))      # começa na exposição do P4 e volta a zero devagar, junto com a subida
 
 
 def camera(nome, t, corpo):

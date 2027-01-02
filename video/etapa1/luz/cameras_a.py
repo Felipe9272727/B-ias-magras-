@@ -8,7 +8,7 @@ import json, math, os
 
 LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.)       # 225: com 200 a trouxa do P3 ficava 2% ao sol; com 225, 60%
 # acerto de cor por plano, em pontos: a luz não muda, mas a mesma areia clareia quando a câmera fica de costas para o sol (P2) e escurece de lado (P3). Medido com mesma_areia.py: 1,4 ponto de diferença sem isto
-TOM = dict(P1=-.25, P2=.4, P3=0., P4=.25)          # pontos de exposição por plano, decididos em 02/01/2027: P2 e P4 olham a areia de costas para o sol; sem isto ela muda 2,7 vezes no corte P1-P2. Só aqui: a cor final (cor_final.py, 0,6) vem depois e não mexe no brilho
+TOM = dict(P1=-.25, P2=.4, P3=.55, P4=.25)          # pontos de exposição por plano, decididos em 02/01/2027: P2 e P4 olham a areia de costas para o sol; sem isto ela muda 2,7 vezes no corte P1-P2. Só aqui: a cor final (cor_final.py, 0,6) vem depois e não mexe no brilho
 GRAOS = {}                                # plano que precisar de instâncias para caber na memória: dict(P2='inst'). Na T4 a malha única poupa 27 s por quadro em P1: as instâncias são reentregues à placa a cada quadro
 SEM_COSTA = ('P2', 'P3', 'P4')            # olham para baixo: nada além de 1 m aparece, então a costa nem é carregada
 RELOGIO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cena_a', 'tempo.json')))      # um relógio só para todos os blocos
