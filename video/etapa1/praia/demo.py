@@ -30,6 +30,11 @@ def tira(qual):
             if n.type == 'BSDF_DIFFUSE' and qual == 'cor': [m.node_tree.links.remove(k) for k in list(n.inputs['Color'].links)]; n.inputs['Color'].default_value = (.14, .127, .124, 1)
             if n.type == 'BSDF_GLOSSY' and qual == 'faisca': [m.node_tree.links.remove(k) for k in list(n.inputs['Color'].links)]; n.inputs['Color'].default_value = (0, 0, 0, 1)
         print('TIRA', qual, m.name, flush=True)
+def mancha(lado, x0=-.5, y0=3.6):
+    """quadrado de graos de verdade do bloco CHAO no meio da malha pintada dele: diz se a malha tem a cor certa nesta camera e neste sol"""
+    import bpy, areia, graos; me = bpy.data.objects['chao'].data; v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); m = (abs(v[:, 0] - x0) < lado / 2) & (abs(v[:, 1] - y0) < lado / 2)
+    a = me.attributes['perto'].data; p = np.empty(len(a), np.float32); a.foreach_get('value', p); p[m] = 1; a.foreach_set('value', p); me.update(); h = .05; n = round(lado / h)
+    g = graos.junta([graos.sorteia(c, (x0 - lado / 2 + i * h, x0 - lado / 2 + (i + 1) * h, y0 - lado / 2 + j * h, y0 - lado / 2 + (j + 1) * h), None, 0.) for c in ('grosso', 'fino', 'graudo') for i in range(n) for j in range(n)]); areia.planta('mancha', g, areia.arvore_instancias(areia.colecao_graos(1, 2))); print('MANCHA', len(g['tom']), 'graos,', int(m.sum()), 'pontos da malha', flush=True)
 def plano(cena, nome, quadros, percurso):
     cena.view_settings.look = R.VISUAL
     if T['op'].get('cartao') == '1' and 'cartao' not in T: T['cartao'] = cartao(cena, *((.17, .47) if C.ONDE == 'agua' else (.9, 7.2, .30)))
@@ -40,4 +45,5 @@ def plano(cena, nome, quadros, percurso):
     T['praia'].foca(quadros, **k)
     if C.ONDE == 'toca': chao_do_buraco(cena, quadros, 'aberta')
     if T['op'].get('tira'): tira(T['op']['tira'])
+    if T['op'].get('mancha'): mancha(float(T['op']['mancha']))
 def atualiza(cena, t): T['praia'].atualiza(t); print('PREPARA t=%.3f %.1f s' % (t, T['praia'].seg), flush=True)

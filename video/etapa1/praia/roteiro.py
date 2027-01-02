@@ -10,7 +10,7 @@ import costa as C, onda as O
 SENSOR = 24.89
 LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., rebate=0.); VISUAL = 'AgX - High Contrast'      # fixado para a demo inteira: cartao de 18% ao sol = 118 em 255
 PLANOS = [('a', 0, 6), ('b', 6, 10), ('rente', 13, 15), ('mare', 16, 18), ('emenda', 60, 62), ('alto', 62, 64)]      # 'emenda' e so prova: 9 cm do chao, olhando o lugar onde a areia do CHAO vira a minha
-AFUNDA = .0095                                 # m que a ponta entra na areia umida
+AFUNDA = .0125                                 # m que a ponta entra na areia umida
 UMIDA = .245                                   # ate este x (no caminho do bicho) a areia esta encharcada: a marca da pata enche de agua; dai em diante, nao
 # (hora em que chega na linha d'agua, ate onde deve subir na frente do bicho (x em metros, no caminho dele), semente)
 CAMINHO = ((-.215, .715), (.455, .640))        # de, ate (x, y) do centro do casco, em 10 s
@@ -39,7 +39,9 @@ def _olha(x, y, h, gira, desce, mm, abertura, foco, t=0.):
     z = (0. if C.ONDE == 'toca' and math.hypot(x, y) < 3 else _chao(x, y)) + h; g, p = math.radians(gira), math.radians(desce); d = (math.sin(g) * math.cos(p), math.cos(g) * math.cos(p), -math.sin(p)); return dict(pos=(x, y, z), alvo=tuple(a + b for a, b in zip((x, y, z), d)), mm=mm, abertura=abertura, foco=tuple(a + foco * b for a, b in zip((x, y, z), d)), sensor=SENSOR)
 def camera(nome, t):
     if nome == 'a': u = t / 6.; return _olha(-.050 + .070 * u, .130 + .045 * u, .176 - .010 * u, -2.2 + 2.0 * u, 11.6 - .2 * u, 21, 11, .57 - .035 * u)
-    if nome == 'b': u = (t - 6) / 4.; k = float(O.sobe(.05, 1., u)); return _olha(.176 + .030 * u, .405 + .030 * k, .088 + .088 * k, 11. + 2. * u, 19.5 + 17. * k, 26, 11, .245 + .045 * k)      # sobe e vai olhando para baixo: de raspao so se ve a parede clara do buraco da pata
+    if nome == 'b':                                                                  # mira na marca mais nova e anda com ela: (.24, .58), que a onda apaga, e depois (.28, .60), que fica
+        k = float(O.sobe(6.3, 9.3, t)); x, y = .222 + .060 * k, .600; d, p, g = .262 - .028 * k, math.radians(24. + 16. * k), 10. + 3. * k; q = math.radians(g)
+        return _olha(x - d * math.cos(p) * math.sin(q), y - d * math.cos(p) * math.cos(q), d * math.sin(p), g, math.degrees(p), 30, 11, d)      # de cima: de raspao so se ve a parede clara do buraco
     if nome == 'rente': u = (t - 13) / 2.; x, y = C.COSTA.lugar(4.47, -9.0 + .05 * u); return _olha(float(x), float(y), .056 + .004 * u, -31. + 1.5 * u, 7.6, 28, 13, .24 + .03 * u)
     if nome == 'mare': l = 4.30 + .06 * (t - 16); x, y = C.COSTA.lugar(float(O.mare(np.array(4.4))) + .45, l); return _olha(float(x), float(y), .068, -40., 7.4, 70, 11, .63)
     if nome == 'emenda': u = (t - 60) / 2.; return _olha(.25 + .05 * u, 4.55, .09, -4., 6.5, 24, 11, 1.35)

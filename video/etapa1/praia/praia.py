@@ -175,7 +175,7 @@ class Praia:
         m = Mat('agua'); lim, ca, cb = m.sep(m.attr('e1', 'Vector')); w, Dm, um = m.sep(m.attr('e2', 'Vector')); sel, prof, crista = m.sep(m.attr('e3', 'Vector')); l, tex, rip = m.sep(m.attr('e4', 'Vector')); t = m.valor(); P.relogios.append(t); p = m.geo(); dist = m.longe(); L = LADO_RENDA
         renda = lambda u, k: m.sep(m.img(P.t_renda, m.vec(u / L + k * .61, l / L + k * .37)))[0]; mordida = m.ruido(p, 55., 3, .6) - .5; xs = m.num(renda(ca, 3), renda(cb, 4), w); xm = renda(um, 7); miudo = (m.num(m.ruido(m.vec(ca, l, 0.), 420., 2, .6), m.ruido(m.vec(cb, l, 1.), 420., 2, .6), w) - .5) * .16; Ms = m.passo(lim - .03, lim + .07, xs + miudo); Mm = m.passo(1. - Dm - .02, 1.05 - Dm, xm); qual = m.passo(-.15, .15, sel * .25 + mordida * 1.4); M = m.num(Mm, Ms * tex, qual)
         ond = lambda a, b: m.sep(m.img(P.t_ond, m.vec(a / 2.4, b / 2.4), interp='Cubic'))[0]; hs = m.num(ond(ca - t * .05, l), ond(cb - t * .05, l + .7), w) + m.num(ond(ca * .6 + t * .13, l * .8 + t * .10 + .3), ond(cb * .6 + t * .13, l * .8 + t * .10 + .9), w) * .8; hm = ond(um * .8 - t * .22, l * .8) + ond(um * .55 + t * .12, l * .6 - t * .15 + .4) * 1.5; h = m.num(hm * 1.6, hs, qual); n = m.relevo(h * rip, .0125, m.reta(1., 26., dist, 1., .45)); F = m.fresnel(n); rug = m.reta(.5, 30., dist, .025, .17)
-        T = m.vec(*[m.f('EXPONENT', prof * -k) for k in (9., 3.6, 4.2)]); op = 1. - m.f('EXPONENT', prof * -4.2); fundo_ = m.cor((.055, .078, .066), (.012, .062, .070), m.passo(.08, .9, prof)); corpo = m.mistura(m.difuso(fundo_, n), m.passa_luz((.10, .34, .27), n), .25 + .55 * m.corta(crista)); ag = m.mistura(m.mistura(m.transp(T), corpo, op), m.brilho((1, 1, 1), rug, n), F); ag = m.mistura(m.transp((1, 1, 1)), ag, m.passo(0., .0011, prof))      # agua mais fina que o grao some aos poucos, sem borda
+        T = m.vec(*[m.f('EXPONENT', prof * -k) for k in (9., 3.6, 4.2)]); op = 1. - m.f('EXPONENT', prof * -4.2); fundo_ = m.cor((.055, .078, .066), (.012, .062, .070), m.passo(.08, .9, prof)); corpo = m.mistura(m.difuso(fundo_, n), m.passa_luz((.10, .34, .27), n), .25 + .55 * m.corta(crista)); ag = m.mistura(m.mistura(m.transp(T), corpo, op), m.brilho((1, 1, 1), rug, n), F); ag = m.mistura(m.transp((1, 1, 1)), ag, m.passo(0., .0011, prof - .0005 * m.ruido(p, 130., 3, .6) * (1. - m.passo(.0011, .0030, prof))))      # agua mais fina que o grao some aos poucos, sem borda
         gordo = m.corta((m.num(xm, xs, qual) - m.num(1. - Dm, lim, qual)) * 2.2); ne = m.relevo(gordo * 1.1 + m.ruido(p, 240., 2) * .5 + m.ruido(p, 42., 3) * 1.0, .010, .8); grosso = .55 + .45 * m.passo(.02, .35, gordo); esp = m.mistura(m.mistura(m.difuso((.82, .84, .84), ne), m.passa_luz((.78, .82, .82), ne), .30), m.brilho((1, 1, 1), .25, ne), .05); P.mat_agua = m.sai(P.nevoa(m, m.mistura(ag, esp, M * .97 * grosso)))      # borda da espuma e veu fino: deixa passar a areia
         mb = Mat('bolha'); i = mb.no('PointInfo'); pc, pr = V(mb, i.outputs['Position']), V(mb, i.outputs['Radius']); alto = mb.sep(mb.vm('SUBTRACT', mb.geo(), pc))[2] / pr; F = mb.fresnel(None, .035, 4.2); vid = mb.mistura(mb.transp((.985, .99, .99)), mb.brilho((1, 1, 1), .035), F); miuda = 1. - mb.passo(.00060, .0019, pr); aro = 1. - mb.passo(.03, .24, alto); br = mb.corta(miuda * .55 + aro * mb.num(.60, .32, miuda)); leite = mb.mistura(mb.difuso((.86, .88, .88)), mb.passa_luz((.84, .87, .88)), .42); s = mb.mistura(vid, leite, br * (1. - F)); P.mat_bolha = mb.sai(mb.mistura(mb.transp(), s, mb.f('GREATER_THAN', alto, -.02))); P.g_bolhas = grupo_pontos(P.mat_bolha)
 
@@ -212,12 +212,13 @@ class Praia:
         for o in W: topo = np.maximum(topo, np.where(o.tp > o.tu, o.R, np.where(o.tp > 0, o.frente, O.BICO)))
         Lim = np.maximum(E_, topo); s = np.concatenate([O.BICO + (F - O.BICO) * P.wA, F + 3e-4 + (E_ - F) * P.wB, E_ + 5e-4 + (Lim - E_) * P.wC, Lim + .012], 1).astype(np.float32); A_ = P.nA; fi = O.filme(s, W); h = fi.copy(); lim = np.full(s.shape, 2., np.float32); ca, cb, w, v = (np.zeros(s.shape, np.float32) for _ in range(4)); some_ = np.ones(s.shape, np.float32)      # a beirada no ponto mais alto apaga em 6 cm em vez de acabar num risco
         def trecho(o, x):
-            sx = s[:, x]; seco = o.tp > o.tu; hh = o.lamina(sx); hh = np.where(seco, np.maximum(hh, o.filme0(sx)), hh); some_[:, x] = 1 - (1 - sobe(.0, .06, o.R - sx)) * sobe(o.tu - .35, o.tu + .15, o.tp);      # na volta a lamina acaba na mesma altura em que o filme comeca: o degrau era a linha clara
+            sx = s[:, x]; seco = o.tp > o.tu; hh = o.lamina(sx); hh = np.where(seco, np.maximum(hh, o.filme0(sx)), hh); rasgo = .030 * (1.2 + O.lad('calombo')(sx * 1.6, l * 1.6) + .8 * O.lad('calombo')(sx * 6., l * 6. + 2.)); some_[:, x] = 1 - (1 - sobe(.0, .10, o.R - sx - rasgo)) * sobe(o.tu - .75, o.tu - .15, o.tp);      # na volta a lamina acaba na mesma altura em que o filme comeca: o degrau era a linha clara
             D, q, preso = o.espuma(sx); c1, c2, ww = o.fases(sx, q); c1 = np.where(preso, sx, c1); c2 = np.where(preso, sx, c2); ww = np.where(preso, 0, ww); dentro = sx <= o.frente; h[:, x] = np.where(dentro, hh, h[:, x]); lim[:, x] = np.where(D > .004, O.limiar(D, ww), 2.); ca[:, x], cb[:, x], w[:, x] = c1, c2, ww; v[:, x] = np.where(dentro, o.velocidade(sx), 0)
-        trecho(n, slice(0, A_)); volta = a is None or t > O.ONDAS[n.i][0] + 2.6; trecho(n if volta else a, slice(A_, None)); bed = O.fundo(s); rel = P.rel(s, l, h); sup = bed + h + rel; m = s < .9; eta = np.full(s.shape, -9., np.float32); Dm, um, cr = (np.zeros(s.shape, np.float32) for _ in range(3)); L1 = np.broadcast_to(l, s.shape); um[:] = s
+        trecho(n, slice(0, A_)); volta = a is None or t > O.ONDAS[n.i][0] + 2.6; trecho(n if volta else a, slice(A_, None)); bed = O.fundo(s); rel = P.rel(s, l, h); alto = np.where(lim < 1.9, np.maximum(h, .0009), h); sup = bed + alto + rel; m = s < .9;      # a espuma largada fica em cima do grao mesmo quando a agua dela ja afundou
+        eta = np.full(s.shape, -9., np.float32); Dm, um, cr = (np.zeros(s.shape, np.float32) for _ in range(3)); L1 = np.broadcast_to(l, s.shape); um[:] = s
         if m.any(): e, d, u, q, ve = O.mar(s[m], L1[m], t); eta[m] = e + O.onda_miuda(s[m], L1[m], t) * sobe(.2, -.8, s[m]); Dm[m], um[m] = d, u; cr[m] = sobe(.06, .24, e); v[m] = np.where(eta[m] > sup[m], ve, v[m])
         z = (sup + eta + np.sqrt(np.square(sup - eta) + .004 ** 2)) / 2; z = np.where(eta < -5, sup, z); z[:, -1] = bed[:, -1] - .006; x, y = C.COSTA.lugar(s, l); tx, ty = C.COSTA.em(l)[2:]; tex = np.ones(s.shape, np.float32) if P.lay is None else sobe(.75, 1.9, np.hypot(x - P.olho[0], y - P.olho[1])); riz = np.where(eta > sup, 1., np.clip(h / .007, .04, 1.)); me = P.me_lam; poe_co(me, x, y, z + C.NIVEL)
-        for k, c in (('e1', (lim, ca, cb)), ('e2', (w, Dm, um)), ('e3', (np.clip((sup - eta) / .010, -5, 5), np.maximum(z - bed - rel, 0) * some_, cr)), ('e4', (L1, np.clip(tex, 0, 1), riz)), ('velocity', (v * ty, -v * tx, np.zeros_like(v)))): atributo(me, k, np.stack(c, -1).reshape(-1, 3))
+        for k, c in (('e1', (lim, ca, cb)), ('e2', (w, Dm, um)), ('e3', (np.clip((sup - eta) / .010, -5, 5), np.maximum(z - bed - rel - np.maximum(alto - h, 0), 0) * some_, cr)), ('e4', (L1, np.clip(tex, 0, 1), riz)), ('velocity', (v * ty, -v * tx, np.zeros_like(v)))): atributo(me, k, np.stack(c, -1).reshape(-1, 3))
         me.update()
         s, l = P.sm, P.lm; e, D, u, q, ve = O.mar(s, l, t); x, y = C.COSTA.lugar(s, l); pf = sobe(-14., -44., s); z = e * (1 - .55 * pf) + O.onda_miuda(s, l, t) * (1 - .6 * pf) + P.ondulacao(x, y, t) * pf; z[:, 0] -= .9; prof = z - O.fundo(s); tx, ty = C.COSTA.em(l)[2:]; L1 = np.broadcast_to(l, e.shape); u1 = np.ones_like(e); me = P.me_mar; poe_co(me, x, y, z + C.NIVEL)
         for k, c in (('e1', (u1 * 2, u, u)), ('e2', (u1 * 0, D, u)), ('e3', (u1 * -5, prof, sobe(.06, .24, e))), ('e4', (L1, u1, u1)), ('velocity', (ve * ty, -ve * tx, u1 * 0))): atributo(me, k, np.stack(c, -1).reshape(-1, 3))
@@ -240,7 +241,7 @@ class Praia:
             m = Mat.de(mat); b = next(n for n in m.nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']
             if b.links: m.poe(b, m.vm('MULTIPLY', V(m, b.links[0].from_socket), m.cor((1, 1, 1), ENCHARCA, V(m, m.no('Attribute', attribute_type='INSTANCER', attribute_name='umido').outputs['Fac']))))
         return col
-    def mat_poca(P): m = Mat('poca'); n = m.relevo(m.ruido(m.geo(), 160., 2), .0004, .25); return m.sai(m.mistura(m.transp((.80, .84, .84)), m.brilho((1, 1, 1), .02, n), m.fresnel(n)))
+    def mat_poca(P): m = Mat('poca'); n = m.relevo(m.ruido(m.geo(), 160., 2), .0004, .25); return m.sai(m.mistura(m.transp((.42, .47, .50)), m.brilho((1, 1, 1), .02, n), m.fresnel(n)))
     def dentro(P, ps, t):
         """1 nos graos do fundo e da parede das pegadas: a areia de baixo esta sempre mais molhada que a de cima"""
         x, y = P.g_pisa['pos'][:, 0], P.g_pisa['pos'][:, 1]; d = np.zeros(len(x), np.float32)
@@ -249,23 +250,30 @@ class Praia:
         return d
     def _marcas(P, t):
         """pegadas na areia: nascem no toque, enchem de agua por baixo onde a areia esta encharcada e a onda que passa por cima as alisa"""
-        gasta = lambda m: m[4] * (.30 + .70 * math.exp(-max(t - m[7], 0) / .45)); ps = [(m[0], m[1], m[2], m[3], gasta(m), m[5], m[6]) for m in P.marcas]; antes = chao.afunda, chao.REPOUSO; chao.afunda = lambda f: float(f); chao.REPOUSO = math.radians(63)      # areia umida fica em pe: buraco fundo e estreito
+        gasta = lambda m: m[4] * (.07 + .93 * math.exp(-max(t - m[7], 0) / .45)); ps = [(m[0], m[1], m[2], m[3], gasta(m), m[5], m[6]) for m in P.marcas]; antes = chao.afunda, chao.REPOUSO; chao.afunda = lambda f: float(f); chao.REPOUSO = math.radians(58)      # areia umida fica em pe: buraco fundo e estreito
         chao.pisadas(ps); i, x, y, z0 = P.pe; me = P.chao_.data; f = chao._pisado(x, y, t); P.fala('marcas: fundo %.1f mm, beira %.1f mm, %d pontos' % (f.min() * 1e3, f.max() * 1e3, len(i))); c = co(me); c[i, 2] = z0 + f; me.vertices.foreach_set('co', c.ravel()); me.update()
         if P.g_pisa:
             P.g_pisa['umido'] = np.maximum(P.m_perto.le(*P.sl_pisa), P.dentro(ps, t)); G = [vivo.pisa(P.g_pisa, ps, t)];  nova = bpy.data.objects.get('praia_graos_vivos') is None; o = areia.planta('praia_graos_vivos', graos.junta([{k: v[k] for k, _ in areia.ATRIBUTOS} | {'pos': v['pos']} for v in G]), P.viva); nova and P.doplano.append(o); P.viva.nodes['T'].outputs[0].default_value = P.cena.frame_current_final / P.cena.render.fps
         V, F = [], []; a = np.arange(28) / 28 * 2 * math.pi
         for m, p in zip(P.marcas, ps):
             sobe_ = float(sobe(m[2] + .10, m[3] + .75, np.array(t)))
-            if not m[8] or sobe_ <= 0: continue
-            z = float(C.altura(np.array(m[0]), np.array(m[1]))) - p[4] + p[4] * m[8] * sobe_; r = p[4] / math.tan(chao.REPOUSO) * 1.35 + .0012; F.append(np.arange(28) + 28 * len(V)); V.append(np.stack([m[0] + r * np.cos(a), m[1] + r * np.sin(a), 0 * a + z], 1))
+            if not m[8] or sobe_ <= 0 or p[4] < .35 * m[4]: continue
+            f = p[4] * (1 - .22 * float(sobe(m[3], m[3] + .16, np.array(t)))); cheio = m[8] * sobe_; z = float(C.altura(np.array(m[0]), np.array(m[1]))) - f * (1 - cheio); r = (f / math.tan(chao.REPOUSO) + .0012) * cheio + .0004; k = len(V) * 28      # a beira da agua sobe na parede molhada (menisco) e e ali que o sol bate de volta
+            rs = np.maximum(r - np.array([.0040, .0026, .0018, .0012, .0007, .0003, 0.]), .0001 * np.arange(1, 8)); V += [np.stack([m[0] + q * np.cos(a), m[1] + q * np.sin(a), 0 * a + z + .0020 * math.exp(-(r - q) / .0012) * min(1., r / .003)], 1) for q in rs]; F.append(k + np.arange(28))
+            for n in range(6): b = k + 28 * n + np.arange(28); d = k + 28 * n + (np.arange(28) + 1) % 28; F += list(np.stack([b, d, d + 28, b + 28], 1))
         chao.afunda, chao.REPOUSO = antes
-        me = P.me_poca; me.clear_geometry(); V and (me.from_pydata(np.concatenate(V).tolist(), [], [f.tolist() for f in F]), me.update())
+        me = P.me_poca; me.clear_geometry(); V and (me.from_pydata(np.concatenate(V).tolist(), [], [f.tolist() for f in F]), me.shade_smooth(), me.update())
 
     # ---------------- o que o mar largou
+    def relevo_do_chao(P, x, y):
+        """perto do buraco a areia e a do bloco CHAO: a minha altura mais o relevo dele, que some entre 4,4 e 5,6 m"""
+        r = math.hypot(x, y)
+        if C.ONDE != 'toca' or r > 5.6: return 0.
+        X, Y = np.array([x]), np.array([y]); return float((C.dobra(X, Y) + chao.CHAOS['A'](X, Y) * (1 - sobe(4.4, 5.6, r)) - C.altura(X, Y))[0])
     def coisa(P, nome, me, x, y, e, giro, tombo=(0, 0), fundo=0.):
         """poe a peca com o ponto mais baixo `fundo` metros abaixo do chao, inclinada como o chao"""
         if me.name not in P.amostra: v = co(me); P.amostra[me.name] = v[:: max(1, len(v) // 1500)].copy()
-        n = Vector(C.normal(np.array(x), np.array(y), 0, .012).tolist()); M = n.to_track_quat('Z', 'Y').to_matrix() @ Matrix.Rotation(giro, 3, 'Z') @ Matrix.Rotation(tombo[0], 3, 'X') @ Matrix.Rotation(tombo[1], 3, 'Y') * e; z = float(C.altura(np.array(x), np.array(y))); o = P.poe(bpy.data.objects.new(nome, me)); o.matrix_world = Matrix.Translation((x, y, z - float((P.amostra[me.name] @ np.array(M)[2]).min()) - fundo)) @ M.to_4x4(); return o
+        n = Vector(C.normal(np.array(x), np.array(y), 0, .012).tolist()); M = n.to_track_quat('Z', 'Y').to_matrix() @ Matrix.Rotation(giro, 3, 'Z') @ Matrix.Rotation(tombo[0], 3, 'X') @ Matrix.Rotation(tombo[1], 3, 'Y') * e; z = float(C.altura(np.array(x), np.array(y))) + P.relevo_do_chao(x, y); o = P.poe(bpy.data.objects.new(nome, me)); o.matrix_world = Matrix.Translation((x, y, z - float((P.amostra[me.name] @ np.array(M)[2]).min()) - fundo)) @ M.to_4x4(); return o
     def linha_de_mare(P):
         """a onda larga o que carrega no ponto mais alto: alga em montes compridos na beirada, caco miudo escorrido um pouco para baixo, pedrinha mais embaixo ainda"""
         g = np.random.default_rng(41); ma = P.mat_alga(); mare = lambda l: float(O.mare(np.array(float(l)))); montes = []
@@ -300,11 +308,11 @@ class Praia:
         if C.ONDE == 'toca':                                                               # a linha velha, da mare mais alta: resto seco e ralo, para o meio do plano do alto nao ficar vazio
             velha = lambda l: 8.3 + .45 * math.sin(l * .55 + 1.) + .18 * math.sin(l * 1.7); l = -3.
             while l < 30:
-                s = velha(l) + g.normal(0, .13); q = g.random()
-                if q < .45: alga(s, l, int(g.integers(7)), .22 + .38 * g.random() ** 1.6, eixo + g.normal(0, .6))
-                elif q < .70: x, y = (float(v) for v in onde(s, l)); fora(x, y) or P.coisa('graveto', P.peca[f'dry_branches_medium_01_{g.integers(3)}'].data, x, y, .05 + .10 * g.random() ** 2, C.FI + g.normal(0, .6), (0, 0), .002)
-                else: caco(mi[g.integers(len(mi))], s, l, .5 + .7 * g.random(), 6.28 * g.random(), g.normal(0, .35), g.normal(0, .35), .001)
-                l += .10 + .42 * g.random() ** 1.5
+                s = velha(l) + g.normal(0, .13); q = g.random(); longe_ = fora(*(float(v) for v in onde(s, l))); x, y = (float(v) for v in onde(s, l)); l += .10 + .42 * g.random() ** 1.5
+                if math.hypot(x, y) < 2.2: continue
+                if q < .45: P.coisa('alga', montes[int(g.integers(7))], x, y, .22 + .38 * g.random() ** 1.6, eixo + g.normal(0, .6), (0, 0), .004)
+                elif q < .70: P.coisa('graveto', P.peca[f'dry_branches_medium_01_{g.integers(3)}'].data, x, y, .05 + .10 * g.random() ** 2, C.FI + g.normal(0, .6), (0, 0), .002)
+                elif not longe_: caco(mi[g.integers(len(mi))], s, l, .5 + .7 * g.random(), 6.28 * g.random(), g.normal(0, .35), g.normal(0, .35), .001)
             for s, l, d in ((9.3, 6.6, .115), (9.55, 6.75, .060), (11.9, 7.9, .085), (8.9, 9.8, .14), (12.6, 6.1, .050)): x, y = (float(v) for v in onde(s, l)); me = P.peca['lava'].data; P.coisa('lavinha', me, x, y, d / .34, 6.28 * g.random(), (g.normal(0, .3), g.normal(0, .3)), d * .2)
         P.fala('linha de mare')
     def cascalho(P):

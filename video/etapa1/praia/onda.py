@@ -113,7 +113,8 @@ class Onda:
     def lamina(o, s):
         """espessura da agua (m); negativa na frente da ponta"""
         d = o.frente - s; x = np.maximum(o.tp, 0); tau = np.maximum(o.tp - o.tu, 0); a = .0085 + .084 * np.exp(-x / .72); a = a * np.where(tau > 0, np.exp(-tau / 1.9) * .88 + .12, 1); lam = .26 + .12 * x; p = .5 + .5 * sobe(-.5, 1.2, tau)
-        dd = np.maximum(d, 0); lente = (.0038 * (1 - sobe(0, .9, tau)) + .0006) * np.sqrt(1 - np.exp(-dd / .006)); return np.where(d > 0, np.maximum(a * (1 - np.exp(-2 * dd / lam)) ** p, lente), np.maximum(d, -.3) * .05).astype(np.float32)
+        dd = np.maximum(d, 0); para = sobe(-.75, .10, o.tp - o.tu); lente = (.0038 * (1 - para) + .0004) * np.sqrt(1 - np.exp(-dd / (.006 + .10 * para))); a = a * (1 - para * np.exp(-dd / .09))      # ao parar, a ponta grossa se esparrama e afina ate sumir
+        return np.where(d > 0, np.maximum(a * (1 - np.exp(-2 * dd / lam)) ** p, lente), np.maximum(d, -.3) * .05).astype(np.float32)
     def filme0(o, s): return .0002 + .0021 * sobe(.02, .30, o.R - s)                     # o que sobra na areia no instante em que a beirada passa voltando
     def espuma(o, s=None, q=None):
         """cobertura de espuma que se quer (0 a 1) no lugar s, ou no rotulo q. So diminui com o tempo; onde ha mais furo, mais furo abre.
@@ -123,7 +124,7 @@ class Onda:
         l, k = o.l, o.k; ini = .002 + .010 * sobe(-.2, 1.8, lad('lobo')(l, 9.1 * k)) + .003 * np.abs(lad('lobinho')(l, 4.3 * k)); larg = .030 + .30 * sobe(-.35, 2.0, lad('lobo')(l * .9, 3.9 * k) + .55 * lad('mancha')(l, 1.1 * k)) ** 1.3
         m1 = lad('mancha')(q * .85, l + 1.7 * k); m2 = lad('torce')(q * .7, l + 2.9 * k); b = np.exp(-np.square(q / larg * (1 + .30 * np.clip(m2, -1.5, 1.5)))); ilha = sobe(.35, 1.35, m1 + .45 * m2 - .22 * np.clip(q - .9, 0, 3)); v = np.maximum(te - .25, 0)
         nova = np.exp(-np.maximum(te - .15, 0) / (.50 + .22 * np.clip(m1, -1.5, 1.5))); D = np.maximum(.93 * nova, np.maximum(b * (1.02 - .065 * v - .035 * v * (1 - .5 * np.clip(m2, -1, 1))), ilha * .62 * np.exp(-v / 2.6))) + .030 * np.exp(-v / 2.2); D = D * sobe(ini, ini + .010, q)
-        D = (D - .09 * seco) * np.exp(-seco / 1.6) * (te > -1.2); D = np.clip(D, 0, 1).astype(np.float32); return D if preso is None else (D, q.astype(np.float32), preso)
+        D = (D - .035 * seco) * np.exp(-seco / 2.1) * (te > -1.2); D = np.clip(D, 0, 1).astype(np.float32); return D if preso is None else (D, q.astype(np.float32), preso)
     def fases(o, s, q):
         """desenho fino da espuma ao longe: duas copias da textura andando com a agua, cada uma recomecando quando a outra manda. Devolve (cA, cB, peso de B)"""
         ts = o.seca(s); te = np.where((o.tp > ts) & (ts > 0), ts, o.tp); f = np.interp(te, RECOMECA, np.arange(len(RECOMECA))); a = 2 * np.round(f / 2); b = 2 * np.floor(f / 2) + 1; n = len(RECOMECA) - 1; R = np.asarray(RECOMECA, np.float32)
@@ -208,7 +209,7 @@ class Bolhas:
         return np.where(z > o.tu + o.td - .01, 99., z).astype(np.float32)
     def agora(b, t, novas=()):
         """(indices vivos, s, encalhada) no tempo t; `novas` = ondas mais novas, que lavam as bolhas encalhadas"""
-        o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .12 * seco) * np.exp(-seco / 1.3); gasta = b.borda * (.035 * np.maximum(te - 1.2, 0) + .10 * np.minimum(seco, 2.))
-        j = np.nonzero((b.P - gasta > 1 - D) & (tp > .05) & (seco < .2 + .8 * b.u ** 2))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta, np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3
+        o = Onda(b.i, b.l, t); tp = o.tp; te = np.minimum(tp, b.ts); o.tp = te; D = o.espuma(q=b.q); seco = np.maximum(tp - b.ts, 0); D = (D - .05 * seco) * np.exp(-seco / 2.); gasta = b.borda * (.035 * np.maximum(te - 1.2, 0) + .10 * np.minimum(seco, 2.))
+        j = np.nonzero((b.P - gasta > 1 - D) & (tp > .05) & (seco < .5 + 2.6 * b.u ** 1.6))[0]; s = b._s(Onda(b.i, b.l2[j], t), te[j], j); w = Onda(b.i, b.l[j], t); solta = te[j] < b.ts[j]; s = np.where(solta, np.minimum(s, w.beirada(te[j]) - .0015 - .5 * b.r[j]), s); fica = s > -.3
         for n in novas: fica &= Onda(n, b.l[j], t).frente < s - .002
         return j[fica], s[fica].astype(np.float32), (~solta)[fica]
