@@ -243,7 +243,7 @@ class Praia:
             m = Mat.de(mat); b = next(n for n in m.nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']
             if b.links: m.poe(b, m.vm('MULTIPLY', V(m, b.links[0].from_socket), m.cor((1, 1, 1), ENCHARCA, V(m, m.no('Attribute', attribute_type='INSTANCER', attribute_name='umido').outputs['Fac']))))
         return col
-    def mat_poca(P): m = Mat('poca'); n = m.relevo(m.ruido(m.geo(), 160., 2), .0006, .35); return m.sai(m.mistura(m.transp((.42, .45, .47)), m.brilho((1, 1, 1), .02, n), m.corta(m.fresnel(n) * 1.3 + .030)))      # o ceu na agua um pouco mais forte que o real, para a poca se ler num instante
+    def mat_poca(P): m = Mat('poca'); n = m.relevo(m.ruido(m.geo(), 160., 2), .0006, .35); return m.sai(m.mistura(m.transp((.42, .45, .47)), m.brilho((1, 1, 1), .02, n), m.corta(m.fresnel(n) * 1.3 + .030) * (.15 + .85 * m.passo(.42, .60, m.ruido(m.geo(), 75., 2)))))      # o ceu na agua um pouco mais forte que o real, para a poca se ler num instante
     def dentro(P, ps, t):
         """1 nos graos do fundo e da parede das pegadas: a areia de baixo esta sempre mais molhada que a de cima"""
         x, y = P.g_pisa['pos'][:, 0], P.g_pisa['pos'][:, 1]; d = np.zeros(len(x), np.float32)
@@ -260,9 +260,11 @@ class Praia:
         for m, p in zip(P.marcas, ps):
             sobe_ = float(sobe(m[2] + .10, m[3] + .75, np.array(t)))
             if not m[8] or sobe_ <= 0 or p[4] < .35 * m[4]: continue
-            f = p[4] * (1 - .22 * float(sobe(m[3], m[3] + .16, np.array(t)))); cheio = m[8] * sobe_; z = float(C.altura(np.array(m[0]), np.array(m[1]))) - f * (1 - cheio); r = (f / math.tan(chao.REPOUSO) + .0012) * cheio + .0009; k = len(V) * 28      # a beira da agua sobe na parede molhada (menisco) e e ali que o sol bate de volta
-            torta = 1 + .09 * np.sin(2 * a + 61. * m[0]) + .07 * np.sin(3 * a + 97. * m[1]) + .05 * np.sin(5 * a + 41. * m[0]); rs = np.maximum(r - np.array([.0040, .0020, .0013, .0009, .0005, .0002, 0.]), .0001 * np.arange(1, 8)); V += [np.stack([m[0] + q * torta * np.cos(a), m[1] + q * torta * np.sin(a), 0 * a + z + .0007 * math.exp(-(r - q) / .0005) * min(1., r / .003)], 1) for q in rs]; F.append(k + np.arange(28))
-            for n in range(6): b = k + 28 * n + np.arange(28); d = k + 28 * n + (np.arange(28) + 1) % 28; F += list(np.stack([b, d, d + 28, b + 28], 1))
+            f = p[4] * (1 - .22 * float(sobe(m[3], m[3] + .16, np.array(t)))); cheio = m[8] * sobe_; z0 = float(C.altura(np.array(m[0]), np.array(m[1]))); z = z0 - f * (1 - cheio); r = (f / math.tan(chao.REPOUSO) + .0012) * cheio; k = len(V) * 28
+            rs = np.r_[r * np.array([.2, .45, .7, .88, 1.]), r + np.array([.0005, .0011, .0018, .0026]) * sobe_]; X = m[0] + rs[:, None] * np.cos(a); Y = m[1] + rs[:, None] * np.sin(a); n_ = np.arange(len(rs))[:, None]
+            beira = C.altura(X, Y) + chao._pisado(X.ravel(), Y.ravel(), t).reshape(X.shape) + .00016 - .00030 * (n_ > 7)      # fora do disco a agua segue o chao, por entre os graos: eles furam a superficie e serrilham a beira
+            V += list(np.stack([X, Y, np.where(n_ < 4, z, np.where(n_ < 6, np.maximum(beira, z), beira))], -1)); F.append(k + np.arange(28))
+            for n in range(len(rs) - 1): b = k + 28 * n + np.arange(28); d = k + 28 * n + (np.arange(28) + 1) % 28; F += list(np.stack([b, d, d + 28, b + 28], 1))
         chao.afunda, chao.REPOUSO = antes
         me = P.me_poca; me.clear_geometry(); V and (me.from_pydata(np.concatenate(V).tolist(), [], [f.tolist() for f in F]), me.shade_smooth(), me.update())
 

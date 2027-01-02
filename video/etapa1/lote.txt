@@ -1,2 +1,4 @@
-eb praia/demo.sh 1/1 262,290 res=960x540 amostras=24
-d2 praia/d2.sh 736,892 res=960x540 amostras=32
+eb praia/demo.sh 1/1 241,290 res=960x540 amostras=24
+v1 praia/demo.sh 1/3 246-296 res=640x360 amostras=12
+v2 praia/demo.sh 2/3 246-296 res=640x360 amostras=12
+v3 praia/demo.sh 3/3 246-296 res=640x360 amostras=12
