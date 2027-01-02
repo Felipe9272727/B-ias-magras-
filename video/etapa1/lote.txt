@@ -1,6 +1,8 @@
 # nome script argumentos
-p1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend sobe descanso:vista=quarto,res=1280x720 carrega:vista=quarto,pose=carrega,res=1280x720 arrasta:vista=quarto,pose=arrasta,res=1280x720 costas:vista=costas,az=60,res=1280x720
-p2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao carrega_lado:vista=lado,pose=carrega,res=1280x720 arrasta_lado:vista=lado,pose=arrasta,res=1280x720 alto:vista=alto,res=1280x720 marca:vista=marca
-p3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao E2mero:vista=j.pata_E2_mero E2carpo:vista=j.pata_E2_carpo E2propodo:vista=j.pata_E2_propodo E2dactilo:vista=j.pata_E2_dactilo E1dactilo:vista=j.pata_E1_dactilo
-p4 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao pEcarpo:vista=j.pinca_E_carpo,larg=46,pose=carrega pEpalma:vista=j.pinca_E_palma,larg=46,pose=carrega pEdedo:vista=j.pinca_E_dedo,larg=46,pose=arrasta pDcarpo:vista=j.pinca_D_carpo,larg=46,pose=arrasta D3carpo:vista=j.pata_D3_carpo,az=-130
-ve pele/antiga.sh 7a7e99897f8f6a285cea79b220414d15f93459d9 marca:vista=marca,az=-60 m25:vista=marca,az=-60,larg=180,lente=50,f=11,res=1280x720
+q1 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend sobe alto:vista=alto,res=1280x720 costas:vista=costas,az=60,res=1280x720 E1dactilo:vista=j.pata_E1_dactilo casco:vista=casco
+q2 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao baixo0:clareza=0,res=1280x720 baixo5:clareza=.5,res=1280x720 baixo1:clareza=1,res=1280x720
+q3 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao meio0:luz=meiodia,clareza=0,res=1280x720 meio5:luz=meiodia,clareza=.5,res=1280x720 meio1:luz=meiodia,clareza=1,res=1280x720
+q4 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao sombra0:luz=sombra,clareza=0,res=1280x720 sombra5:luz=sombra,clareza=.5,res=1280x720 sombra1:luz=sombra,clareza=1,res=1280x720
+q5 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao fila 1920 1080 40 baixo -50
+q6 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao marca:vista=marca molhado5:molhado=.5,res=1280x720 molhado1:molhado=1,res=1280x720 m25:vista=marca,larg=180,lente=50,f=11,res=1280x720
+q7 pele/veste.sh corpo_krav_v1.blend corpo_esqueleto_v1.json pele_krav_v1.blend nao casco_claro:vista=casco,clareza=1 frente:vista=frente,res=1280x720 dedo:vista=dedo marca_clara:vista=marca,clareza=1
