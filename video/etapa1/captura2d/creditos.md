@@ -12,4 +12,8 @@ Dos vídeos sai só a medida do movimento (posição das juntas quadro a quadro)
 | chama_mare_nps | Uca pugilator | NPS, Jennifer Brown | dominio publico | https://archive.org/details/nps-video-ever-sand-fiddler-crabs-uca-pugilator |
 | marisma_quadrado | caranguejo de marisma de casco quadrado | Tinyel | dominio publico | https://archive.org/details/july-16th-2023-squareback-salt-marsh-crab-1 |
 
-Rastreador: BootsTAPIR v2 (google-deepmind/tapnet), Apache 2.0. Trechos usados até agora: `lado1`, `lado2`, `freada1` e os quadros soltos `vistas1` (todos de bodufinolhu).
+Rastreador: BootsTAPIR v2 (google-deepmind/tapnet), Apache 2.0. Trechos usados até agora: `lado1`, `lado2`, `lado3`, `freada1` e os quadros soltos `vistas1` (todos de bodufinolhu).
+
+`gestos1` é só tempo (início, pico e fim), sem imagem e de outras espécies: pinça à boca de marisma_quadrado (Tinyel, domínio público) e olho de fantasma_vcr (VCR/LTER, CC BY 4.0 declarada no archive.org).
+
+Ressalva do fantasma_vcr: o arquivo original está no site da instituição (https://www.vcrlter.virginia.edu/video/qt/), mas essa página não traz licença, e a conta que o subiu no archive.org não é do domínio da universidade. A política de dados da instituição usa CC BY 4.0 e não fala de vídeo. Por isso dele saem só números. Se aparecer fonte sem dúvida, troca.

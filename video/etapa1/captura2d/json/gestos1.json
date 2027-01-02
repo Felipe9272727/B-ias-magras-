@@ -1,0 +1,133 @@
+{
+ "trecho": "gestos1",
+ "versao": 1,
+ "tipo": "so tempo, sem pontos",
+ "unidade": "segundos do video de origem",
+ "aviso": "OUTRAS ESPECIES, nao o bicho de lado1/lado2/lado3/freada1. Serve so como tempo do gesto: inicio, pico e fim. Nenhuma imagem destes videos entra no filme nem no repositorio.",
+ "pinca_a_boca": {
+  "bicho": "caranguejo de marisma de casco quadrado (nome dado pelo autor do video; familia Sesarmidae e suposicao)",
+  "video": "marisma_quadrado",
+  "autor": "Tinyel",
+  "licenca": "dominio publico, marca posta pelo proprio autor na pagina",
+  "pagina": "https://archive.org/details/july-16th-2023-squareback-salt-marsh-crab-1",
+  "fps": 23.98,
+  "erro_s": 0.04,
+  "como_ler": "inicio = ultimo quadro com a ponta no chao; pico_ini a pico_fim = ponta na boca; fim = primeiro quadro de volta ao chao. Lido em todos os quadros.",
+  "pinca": "E e D sao as do bicho",
+  "gestos": [
+   {
+    "pinca": "D",
+    "inicio": 5.39,
+    "pico_ini": 5.56,
+    "pico_fim": 5.6,
+    "fim": 5.73,
+    "sobe": 0.17,
+    "na_boca": 0.04,
+    "desce": 0.13,
+    "total": 0.34
+   },
+   {
+    "pinca": "D",
+    "inicio": 8.73,
+    "pico_ini": 8.81,
+    "pico_fim": 8.85,
+    "fim": 8.95,
+    "sobe": 0.08,
+    "na_boca": 0.04,
+    "desce": 0.1,
+    "total": 0.22
+   },
+   {
+    "pinca": "E",
+    "inicio": 8.81,
+    "pico_ini": 8.89,
+    "pico_fim": 8.98,
+    "fim": 9.06,
+    "sobe": 0.08,
+    "na_boca": 0.09,
+    "desce": 0.08,
+    "total": 0.25
+   },
+   {
+    "pinca": "E",
+    "inicio": 11.17,
+    "pico_ini": 11.25,
+    "pico_fim": 11.31,
+    "fim": 11.42,
+    "sobe": 0.08,
+    "na_boca": 0.06,
+    "desce": 0.11,
+    "total": 0.25
+   },
+   {
+    "pinca": "D",
+    "inicio": 13.37,
+    "pico_ini": 13.49,
+    "pico_fim": 13.53,
+    "fim": 13.62,
+    "sobe": 0.12,
+    "na_boca": 0.04,
+    "desce": 0.09,
+    "total": 0.25
+   },
+   {
+    "pinca": "E",
+    "inicio": 13.45,
+    "pico_ini": 13.55,
+    "pico_fim": 13.62,
+    "fim": 13.72,
+    "sobe": 0.1,
+    "na_boca": 0.07,
+    "desce": 0.1,
+    "total": 0.27
+   },
+   {
+    "pinca": "E",
+    "inicio": 18.65,
+    "pico_ini": 18.75,
+    "pico_fim": 18.82,
+    "fim": 18.9,
+    "sobe": 0.1,
+    "na_boca": 0.07,
+    "desce": 0.08,
+    "total": 0.25
+   }
+  ],
+  "levas_s": [
+   5.6,
+   8.9,
+   11.3,
+   13.5,
+   18.8,
+   21.8
+  ],
+  "entre_levas_s": [
+   2.3,
+   5.2
+  ],
+  "obs": "em 8,7 e 13,4 vao as duas pincas: a segunda sai do chao 0,08 s depois da primeira. O cotovelo fica quase no lugar; o braco fecha em V e a mao gira ate apontar para a boca."
+ },
+ "olho_recolhe": {
+  "bicho": "Ocypode quadrata (maria-farinha); o olho dela nao tem o chifre do nosso",
+  "video": "fantasma_vcr",
+  "autor": "VCR/LTER",
+  "licenca": "CC BY 4.0 declarada no archive.org",
+  "ressalva": "quem subiu no archive.org nao usa conta da universidade, e a pagina de videos da instituicao nao traz licenca. Daqui saem so numeros.",
+  "pagina": "https://archive.org/details/ghost-crab-200910",
+  "fps": 29.97,
+  "erro_s": 0.035,
+  "gestos": [
+   {
+    "inicio": 44.87,
+    "pico_ini": 44.97,
+    "pico_fim": 45.2,
+    "fim": 45.4,
+    "desce": 0.1,
+    "deitado": 0.23,
+    "sobe": 0.2,
+    "total": 0.53
+   }
+  ],
+  "intervalo": "uma vez so. Em outros 26 s do mesmo video com o olho a vista, parado, ele nao recolheu nenhuma vez: nao e piscada regular. Aconteceu quando a pinca passou rente ao rosto."
+ }
+}
