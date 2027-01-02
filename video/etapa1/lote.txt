@@ -1,3 +1,6 @@
 # nome script argumentos
-t1 luz/taru.sh Q=271 taru_pronto_v1.blend fotos=1
-t2 luz/taru.sh Q=271 NIVEL=foto taru_pronto_v1_foto.blend fotos=1
+u1 luz/ensaio.sh u1 JUNTOS=1 GUARDA_PNG=1 DUAS=1 TAMANHO="res=640x360 amostras=8" SO="P3:300-305 b:268-270" -- demo
+u2 luz/ensaio.sh u2 JUNTOS=2 GUARDA_PNG=1 TAMANHO="res=640x360 amostras=8" SO="P3:300-305 b:268-270" -- demo
+u3 luz/ensaio.sh u3 JUNTOS=3 LIMITE=7 GUARDA_PNG=1 TAMANHO="res=640x360 amostras=8" SO="P3:300-305" -- demo
+pf1 luz/roda.sh pf1 1 cena=luz/cena_a.py mov=cenaA.npz corpo=corpo_krav_v8.blend quadros=60 res=480x270 amostras=1 perfil=monta
+pf2 luz/roda.sh pf2 1 cena=luz/cena_a.py cameras=luz/cameras_demo.py mov=cenaA.npz corpo=nenhum quadros=850 res=480x270 amostras=1 perfil=monta

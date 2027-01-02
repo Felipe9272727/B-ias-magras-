@@ -8,6 +8,7 @@
 #   quadros    319 | 1-600 | 1-600:10 | P3 | P3:15 | s2-4 (segundos) | misture com vírgula.   Contagem do contrato: quadro = 1 + tempo x qps
 #   plano      força uma câmera (ex.: R) em todos os quadros
 #   qps=30 res=1920x1080 amostras=64 desfoque=180 (graus do obturador; 0 desliga) gpu=auto|1|0 limpeza=auto|cpu persistente=1
+#   passo=2/3        este processo faz um quadro em cada três, a partir do segundo (vários processos na mesma placa)
 #   pedaco=3/10      esta máquina faz a 3ª de 10 partes   passes=profundidade,vetor   formato=png|jpg|exr   conferir=1 (ficha inteira por quadro, para comparar duas máquinas) | leve (só câmera e pontas das patas)   vista=1 (céu aberto? câmera tapada?)
 #   variacoes=desfoque:0,parados:0    depois do pedido, refaz os 2 últimos quadros mudando uma coisa por vez (desfoque, persistente, amostras, limpeza, parados, vivos) e mede o tempo: diz o que pesa
 #   folga=3   mede a distância do bicho às bordas no plano inteiro, a cada 3 quadros, e sai (obrigatório para toda câmera nova)
@@ -141,13 +142,13 @@ def confere_ceu(cena, sol):
 def liga_placa(c):
     if op['gpu'] == '0': return ''
     pf = bpy.context.preferences.addons['cycles'].preferences
-    for tipo in ('OPTIX', 'CUDA'):
+    for tipo in {'optix': ('OPTIX',), 'cuda': ('CUDA',)}.get(op['gpu'], ('OPTIX', 'CUDA')):
         try: pf.compute_device_type = tipo; pf.get_devices()
         except TypeError: continue
         if any(d.type == tipo for d in pf.devices):
             for d in pf.devices: d.use = d.type == tipo
             c.device = 'GPU'; return tipo + ' ' + ', '.join(d.name for d in pf.devices if d.use)
-    if op['gpu'] == '1': raise SystemExit('pediram placa e não achei nenhuma')
+    if op['gpu'] not in ('auto', '0'): raise SystemExit('pediram placa e não achei nenhuma')
     return ''
 
 
@@ -172,7 +173,7 @@ def lista(pedido, planos, qps):
         elif p[0] == 's': v = [float(x) for x in p[1:].split('-')]; a, b = round(v[0] * qps), round(v[-1] * qps) - (len(v) > 1)
         else: v = [int(x) - 1 for x in p.split('-')]; a, b = v[0], v[-1]                          # por dentro a conta começa em 0 (tempo = f / qps); para fora, em 1
         L += range(a, b + 1, salto)
-    L = sorted(set(L)); i, n = (int(v) for v in op['pedaco'].split('/')); return L[len(L) * (i - 1) // n:len(L) * i // n]
+    L = sorted(set(L)); i, n = (int(v) for v in op['pedaco'].split('/')); L = L[len(L) * (i - 1) // n:len(L) * i // n]; i, n = (int(v) for v in op.get('passo', '1/1').split('/')); return L[i - 1::n]
 
 
 def ficha(cena, f, dados, arq, seg, mov=None, t=0):
@@ -280,7 +281,7 @@ def principal():
     if op.get('contas') == '1' and mov: conta_apoio(cena, mov, quadros, qps, cams, do_plano)
     if op.get('so_contas') == '1': return
     dados = dict(maquina=platform.processor() or platform.machine(), placa=placa, blender=bpy.app.version_string, luz=L, blocos=blocos(), insumos=insumos(), marcas={k: marca(op[k]) for k in ('cena', 'cameras', 'mov') if op[k]} | {'luz.py': marca('luz/luz.py'), 'render.py': marca('luz/render.py')}, res=op['res'], amostras=op['amostras'], qps=qps)
-    json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', placa or 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
+    json.dump(dict(dados, pedido={k: v for k, v in op.items()}), open(f'{op["saida"]}/pedido.json', 'w'), indent=1); diz('PRONTO para', len(quadros), 'quadros;', 'PLACA ' + placa if placa else 'processador', '; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png')
     for f in quadros:
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'
         if os.path.exists(arq) and op['refaz'] != '1': continue
