@@ -1,2 +1,3 @@
-p4 rapido/prova.sh p4 343,450,451,452,586 amostras=8
-e4 rapido/base.sh e4 343,450,451 amostras=1 espia=1
+p2 rapido/prova.sh p2 121,171,172 fita=121-222 modos=0,5 amostras=8
+p3 rapido/prova.sh p3 223,301,302 fita=223-342 modos=0,5 amostras=8
+p4 rapido/prova.sh p4 343,450,451,452,586 modos=5,5s amostras=8
