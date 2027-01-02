@@ -54,7 +54,7 @@ def relevo(s, l):
     a, b, c, d = lad('calombo'), lad('mancha'), lad('duna'), lad('lobinho'); acima = s - O.mare(l); alto = sobe(-.05, .45, acima); z = (1 - alto) * (.00045 * a(s * .30, l * 1.6) + .0016 * b(s * .5, l * .5) * sobe(.5, 2.5, s))
     for i in (0, 1, 2): z = z + .0013 * np.exp(-np.square(np.clip((s - O.alcance(i, l)) / .008, -9, 9))) * (.55 + .45 * np.clip(d(l, 3. * i), -1, 1.5))
     z = z + .0042 * np.exp(-np.square(np.clip((acima + .03) / .03, -9, 9)))                                      # crista da mare cheia
-    vento = sobe(1.0, 2.6, acima); fase = (s * .42 + l * .91) / .092 * 2 * np.pi + 2.2 * b(s * .9, l * .9) + .7 * a(s * .6, l * .6); vento = vento * (sobe(13., 22., np.hypot(s - S0, l)) if ONDE == 'toca' else 1.); z = z + vento * .0036 * (np.sin(fase) + .30 * np.sin(2 * fase + .9)) * np.clip(.55 + .45 * b(s * .7 + 3, l * .7), .05, 1.4)
+    vento = sobe(1.0, 2.6, acima); fase = (s * .42 + l * .91) / .092 * 2 * np.pi + 2.2 * b(s * .9, l * .9) + .7 * a(s * .6, l * .6); vento = vento * (ONDE != 'toca'); z = z + vento * .0036 * (np.sin(fase) + .30 * np.sin(2 * fase + .9)) * np.clip(.55 + .45 * b(s * .7 + 3, l * .7), .05, 1.4)
     z = z + alto * (.0024 * a(s, l) + .010 * b(s * .6, l * .6) * sobe(.2, 1.5, acima)) + .10 * c(s, l) * sobe(9., 26., s) + .22 * c(s * .5, l * .5 + 9) * sobe(20., 34., s)
     for ps, pl, r in PEDRAS: d_ = np.hypot(s - ps, l - pl) / r; z = z - .14 * r * np.exp(-np.square((d_ - 1.02) / .34)) + .05 * r * np.exp(-np.square((d_ - 1.75) / .35))
     for ps, pl, r, g in TOCAS:
@@ -68,11 +68,11 @@ def altura_sl(s, l):
     z = z + k * relevo(s, l)
     return z + onda_do_chao(s, l) if ONDE == 'toca' else z
 def onda_do_chao(s, l):
-    """a marca de vento do bloco CHAO (a mesma conta, chao._onda) seguindo de onde a dele some (4,4 a 5,6 m do buraco) ate uns 20 m"""
+    """a marca de vento do bloco CHAO (a mesma conta, chao._onda) seguindo de onde a dele some (4,4 a 5,6 m do buraco) ate 9,5 m; dali em diante ela e so pintada, porque a malha abre"""
     import chao
-    s, l = np.broadcast_arrays(np.asarray(s, float), np.asarray(l, float)); r = np.hypot(s - S0, l); z = np.zeros(s.shape); m = (r > 4.4) & (r < 22.)
+    s, l = np.broadcast_arrays(np.asarray(s, float), np.asarray(l, float)); r = np.hypot(s - S0, l); z = np.zeros(s.shape); m = (r > 4.4) & (r < 9.5)
     if not m.any(): return z
-    x, y = COSTA.lugar(s[m], l[m]); onda, mancha = chao._onda(x, y); z[m] = .0078 * onda * mancha * sobe(4.4, 5.6, r[m]) * (1 - sobe(13., 22., r[m])) * sobe(1.0, 2.6, s[m] - O.mare(l[m])); return z
+    x, y = COSTA.lugar(s[m], l[m]); onda, mancha = chao._onda(x, y); z[m] = .0078 * onda * mancha * sobe(4.4, 5.6, r[m]) * (1 - sobe(7.5, 9.5, r[m])) * sobe(1.0, 2.6, s[m] - O.mare(l[m])); return z
 def some(x, y):
     """0 perto do buraco, 1 longe; a passagem tem borda torta para ninguem achar a emenda"""
     return sobe(EMENDA[0], EMENDA[1], np.hypot(x, y) + .45 * lad('mancha')(x, y) + .22 * lad('calombo')(x, y) + .14 * lad('calombo')(x * 4.3 + 7., y * 4.3))
