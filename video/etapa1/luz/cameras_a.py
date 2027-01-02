@@ -11,8 +11,7 @@ LUZ = dict(hdri='autumn_field_puresky', azimute=225, pontos=2.3, compensa=0., re
 TOM = dict(P1=-.25, P2=.4, P3=0., P4=.25)          # pontos de exposição por plano, decididos em 02/01/2027: P2 e P4 olham a areia de costas para o sol; sem isto ela muda 2,7 vezes no corte P1-P2. Só aqui: a cor final (cor_final.py, 0,6) vem depois e não mexe no brilho
 GRAOS = {}                                # plano que precisar de instâncias para caber na memória: dict(P2='inst'). Na T4 a malha única poupa 27 s por quadro em P1: as instâncias são reentregues à placa a cada quadro
 SEM_COSTA = ('P2', 'P3', 'P4')            # olham para baixo: nada além de 1 m aparece, então a costa nem é carregada
-RELOGIO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cena_a', 'tempo.json'))); CORTE = 10.8                # P3 entrega para P4 antes da primeira puxada (10,9), para a preparação se ver já em P4
-RELOGIO['planos'].update(P3=[7.4, CORTE], P4=[CORTE, 19.])      # um relógio só para todos os blocos
+RELOGIO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cena_a', 'tempo.json')))      # um relógio só para todos os blocos
 PLANOS = [(n, float(a), float(b)) for n, (a, b) in sorted(RELOGIO['planos'].items(), key=lambda p: p[1])]; M = RELOGIO['marcos']
 PROVA = RELOGIO['quadro_prova']         # quadro = 1 + tempo x qps (30 por segundo): a pinça abriu e a trouxa está no fundo
 
@@ -62,7 +61,7 @@ def camera(nome, t, corpo):
         az, el, d_, mm = (305, 31, .378, 28) if nome == 'P2' else (325, 29, .37, 28); k = _vai(t, *_plano('P2')); z = 1 - _vai(t, 4.9, 6.1); al = (x - X[-1] + corpo(M['parado'] + 1)[0] + .014 * z - .016 - .004 * k, y - .022 + .002 * k, .018)
         return dict(pos=_de(al, az, el, d_ + .090 * (1 - _vai(t, 4.9, 6.1))), alvo=al, mm=mm, foco=(x + .010, y - .045, .022), abertura=16)
     if nome == 'P3':                                                    # do mesmo lado de P2 e P4, bem alta: a trouxa fica na mesma metade do quadro nos dois cortes, com chão à vista em volta dela durante toda a soltura; a pinça vazia fica ao fundo. 29 graus mais alta que P2 e P4, para o corte não ler como pulo
-        k = _vai(t, *_plano('P3')); az, el, d, al = 282, 60, .360, (.010, .022, .012); return dict(pos=_de(al, az, el, d - .014 * k), alvo=al, mm=35, foco=(.003, .006, .006), abertura=16)
+        k = _vai(t, *_plano('P3')); az, el, d, al = 282, 60, .403, (0.011, 0.0251, 0.013); return dict(pos=_de(al, az, el, d - .014 * k), alvo=al, mm=35, foco=(.003, .006, .006), abertura=16)
     if nome in ('P4', 'P4b'):                                           # fora do eixo e com lente mais longa, para a altura do monte aparecer contra a sombra. Para de andar em 18,7 s: dali em diante ela funde com a D2 (fusao.sh)
         k = _vai(t, _plano('P4')[0], 18.7); az, el, d_, al = (298, 31, .515, (.0115, .0275, .0200)) if nome == 'P4' else (242, 21, .50, (.002, .026, .020))
         return dict(pos=_de(al, az, el, d_ - .018 * k), alvo=al, mm=50, foco=(-.003, .012, .006), abertura=16)

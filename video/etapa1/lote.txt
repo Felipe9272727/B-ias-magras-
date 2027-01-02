@@ -1,8 +1,2 @@
-# a D1 consertada, e as câmeras novas de P2, P3 e P4 em quadros soltos (movimento e areia ainda provisórios): exposição e cortes
-s_D1 luz/ensaio.sh s_D1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:1,60,110,162" -- demo
-s_P2 luz/ensaio.sh s_P2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P2:165,222" -- demo
+# P3 com a câmera aberta 12%: exposição e enquadramento (movimento e areia ainda provisórios)
 s_P3 luz/ensaio.sh s_P3 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P3:223,262,324" -- demo
-s_P4 luz/ensaio.sh s_P4 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P4:325,450" -- demo
-s_D2 luz/ensaio.sh s_D2 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D2:601,800" -- demo
-m_D1_1 luz/ensaio.sh m_D1_1 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="D1:1-81" -- demo
-m_D1_82 luz/ensaio.sh m_D1_82 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="D1:82-162" -- demo
