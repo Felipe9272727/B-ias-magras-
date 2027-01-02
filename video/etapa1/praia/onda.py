@@ -144,7 +144,7 @@ def filme(s, ondas):
     """agua que sobra entre os graos depois que a beirada passou (m acima da areia lisa): comeca cobrindo o grao e vai afundando; em baixo demora mais"""
     f = np.full(np.broadcast(s, ondas[0].l).shape, -.004, np.float32)
     for o in ondas:
-        ts = o.seca(s); idade = o.tp - ts; tau = 1.5 + 8. * np.clip(1 - s / o.R, 0, 1); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), -.0012 + .0022 * np.exp(-np.maximum(idade, 0) / tau), f)
+        ts = o.seca(s); idade = o.tp - ts; tau = (3.2 + 11. * np.clip(1 - s / o.R, 0, 1)) * np.clip(1 + .30 * lad('mancha')(s, o.l), .4, 1.7); f = np.where((ts > 0) & (idade > 0) & (o.frente < s), -.0012 + .0022 * np.exp(-np.maximum(idade, 0) / tau), f)
     return np.where(s < .5, np.maximum(f, .0008 - .0024 * np.maximum(s, 0)), f).astype(np.float32)
 
 
