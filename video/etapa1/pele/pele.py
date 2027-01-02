@@ -197,15 +197,23 @@ def casca(im):
 FOTOS = dict(escura=('cor',), clara=('cor',), dados=('pg', 'gr', 'rug'), campos=('campo', 'laranja', 'bm'), normal=('normal',))
 
 
-def assa(pecas, lado=4096, am=4, qual=94):
+def assa(pecas, lado=3072, am=4, qual=94):
     """passa o material para cinco fotos no mesmo desenho de UV do escaneamento, para o plano médio. Rodar depois de krav_casca, com as peças sem giro. As fotos ficam penduradas no material de perto e viajam com ele"""
     sc = bpy.context.scene; cols = []; pasta = os.environ.get('PH', '/tmp'); vl = bpy.context.view_layer
     for o in lista(pecas):
         if o.type != 'MESH' or nome_de(o).startswith('dobra') or not any(m and m.name.startswith('krav_casca_') for m in o.data.materials): continue
         q = o.copy(); q.data = o.data.copy(); q.parent = None; q.matrix_world = o.matrix_world.copy(); sc.collection.objects.link(q); q.data.uv_layers.active.name = 'UVMap'; cols.append(q)
     for o in vl.objects: o.select_set(o in cols)
-    vl.objects.active = cols[0]; bpy.ops.object.join(); J = vl.objects.active; mats = [m for m in J.data.materials if m and m.name.startswith('krav_casca_')]; assert len({m.name for m in mats}) == 1, 'o modo foto espera uma imagem só'; M = mats[0]; nt = M.node_tree; n = Nos(nt)
+    vl.objects.active = cols[0]; bpy.ops.object.join(); tudo = vl.objects.active
+    for M in {m.name: m for m in tudo.data.materials if m and m.name.startswith('krav_casca_')}.values():
+        J = tudo.copy(); J.data = tudo.data.copy(); sc.collection.objects.link(J); [o.select_set(o == J) for o in vl.objects]; vl.objects.active = J; assa_uma(J, M, lado, am, qual, pasta)
+    bpy.data.objects.remove(tudo)
+
+
+def assa_uma(J, M, lado, am, qual, pasta):
+    """as cinco fotos de um material só"""
     import bmesh
+    sc = bpy.context.scene; nt = M.node_tree; n = Nos(nt); fim = '_' + M.name[len('krav_casca_'):]
     b = bmesh.new(); b.from_mesh(J.data); bmesh.ops.delete(b, geom=[f for f in b.faces if J.data.materials[f.material_index] != M], context='FACES'); b.to_mesh(J.data); b.free()
     for i in range(len(J.data.materials)): J.data.materials[i] = M
     esconde = [(o, o.hide_render) for o in sc.objects]; [setattr(o, 'hide_render', o != J) for o, _ in esconde]; pix = nt.nodes['pix']; volta = [(e, [l.from_socket for l in e.links], e.default_value) for e in pix.inputs[:2]]
@@ -218,10 +226,10 @@ def assa(pecas, lado=4096, am=4, qual=94):
         else: [nt.links.new(nt.nodes['sai_' + k].outputs[0], cc.inputs[i]) for i, k in enumerate(que)]; nt.links.new(cc.outputs[0], em.inputs[0])
         alvo.generated_color = (0, 0, 0, 0); bpy.ops.object.bake(type='EMIT', target='IMAGE_TEXTURES', use_clear=True, margin=sc.render.bake.margin); a = np.empty(lado * lado * 4, np.float32); alvo.pixels.foreach_get(a); a = a.reshape(-1, 4); cheio = float((np.abs(a[:, :3]).max(1) > 0).mean()); cor = nome in ('escura', 'clara'); v = np.clip(a[:, :3], 0, 1)
         if cor: v = np.where(v <= .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-6) ** (1 / 2.4) - .055)
-        a[:, :3] = np.clip(v + (rg.random(v.shape, np.float32) - .5) / 255, 0, 1); a[:, 3] = 1; im = bpy.data.images.new('krav_foto_' + nome, lado, lado, alpha=False, is_data=not cor); im.pixels.foreach_set(a.ravel()); arq = f'{pasta}/krav_foto_{nome}.jpg'; im.file_format = 'JPEG'; im.filepath_raw = arq; im.save(quality=qual); bpy.data.images.remove(im)
-        im = bpy.data.images.load(arq); im.name = 'krav_foto_' + nome; im.colorspace_settings.name = 'sRGB' if cor else 'Non-Color'; im.pack(); velho = nt.nodes.get('foto_' + nome)
+        a[:, :3] = np.clip(v + (rg.random(v.shape, np.float32) - .5) / 255, 0, 1); a[:, 3] = 1; im = bpy.data.images.new('krav_foto_' + nome + fim, lado, lado, alpha=False, is_data=not cor); im.pixels.foreach_set(a.ravel()); arq = f'{pasta}/krav_foto_{nome}{fim}.jpg'; im.file_format = 'JPEG'; im.filepath_raw = arq; im.save(quality=qual); bpy.data.images.remove(im)
+        im = bpy.data.images.load(arq); im.name = 'krav_foto_' + nome + fim; im.colorspace_settings.name = 'sRGB' if cor else 'Non-Color'; im.pack(); velho = nt.nodes.get('foto_' + nome)
         if velho: nt.nodes.remove(velho)
-        x = n.novo('TexImage', image=im); x.name = 'foto_' + nome; nt.nodes.active = ti; print('FOTO', nome, round(os.path.getsize(arq) / 1e6, 1), 'MB, cobre', round(cheio, 2), 'média', np.round(a[:, :3][a[:, :3].max(1) > .01].mean(0), 3), flush=True)
+        x = n.novo('TexImage', image=im); x.name = 'foto_' + nome; nt.nodes.active = ti; print('FOTO', nome + fim, round(os.path.getsize(arq) / 1e6, 1), 'MB, cobre', round(cheio, 2), 'média', np.round(a[:, :3][a[:, :3].max(1) > .01].mean(0), 3), flush=True)
     nt.links.new(era, saida.inputs[0]); [nt.nodes.remove(x) for x in (em, cc, ti)]; bpy.data.images.remove(alvo)
     for e, de, v in volta: e.default_value = v; [nt.links.new(x, e) for x in de]
     [setattr(o, 'hide_render', h) for o, h in esconde if o != J]; bpy.data.objects.remove(J); sc.cycles.samples, sc.render.bake.margin, sc.cycles.use_denoising = guarda
