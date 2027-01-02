@@ -17,6 +17,7 @@ if andar is not None and 'ponta' in andar:          # o arquivo pode trazer só 
         for x, y in pousos:
             if CAIXA[0] - .011 < x < CAIXA[3] + .011 and CAIXA[1] - .011 < y < CAIXA[4] + .011: CAIXA[0], CAIXA[3], CAIXA[1], CAIXA[4] = min(CAIXA[0], x - .011), max(CAIXA[3], x + .011), min(CAIXA[1], y - .011), max(CAIXA[4], y + .011)
     CAIXA = [round(v * 500) / 500 for v in CAIXA]; perto = ((P[..., 0] > CAIXA[0]) & (P[..., 0] < CAIXA[3]) & (P[..., 1] > CAIXA[1]) & (P[..., 1] < CAIXA[4]) & (P[..., 2] < .010)).any(1); T0 = min(T0, round(max(np.argmax(perto) / float(andar['qps']) - .1, 0) * 15) / 15)
+if 'COMO' in os.environ: _c = np.load(os.environ['COMO'], allow_pickle=False); CAIXA, T0 = [float(v) for v in _c['caixa']], float(_c['t0'])          # mesma caixa e mesmo começo de outra areia, para costurar (costura.py)
 print('CAIXA', CAIXA, 'T0', round(T0, 3), flush=True)
 
 
@@ -30,6 +31,11 @@ def fundo(x, y):
 
 
 t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; R = R * np.exp(.13 * graos.mancha(P[:, 0], P[:, 1])); print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
+if 'IDS' in os.environ:          # só descobre o número de cada grão numa areia guardada antes de `quais` existir, e sai
+    _a = np.load(os.environ['IDS'], allow_pickle=False); R4 = R.astype(np.float32); k, q = 0, np.zeros(len(_a['raio']), np.int32); ordem = np.argsort(R4, kind='stable'); S4 = R4[ordem]
+    for n_, (i, j) in enumerate(zip(np.searchsorted(S4, _a['raio'], 'left'), np.searchsorted(S4, _a['raio'], 'right'))):
+        m = ordem[i:j]; m = m[m >= k]; assert len(m), f'grão {n_} sem par'; q[n_] = m[0]; k = m[0] + 1
+    longe = np.hypot(*(P[q, :2] - _a['inicio'][:, :2]).T); print('IDS', len(q), 'grãos; andou ao assentar, mm: mediana', round(float(np.median(longe)) * 1e3, 2), 'p99,9', round(float(np.percentile(longe, 99.9)) * 1e3, 2), flush=True); np.savez_compressed(f'{saida}/{os.path.basename(os.environ["IDS"])}', **{x: _a[x] for x in _a.files}, quais=q); sys.exit()
 solto = 1 - (1 - puxa.SOLTO) * suave(P[:, 2] - (topo(P[:, 0], P[:, 1]) - chao.monte(P[:, 0], P[:, 1])), -.0010, .0010) * (chao.monte(P[:, 0], P[:, 1]) > .0005)
 if puxa.SULCO < 1:                           # a areia por onde a pinça passa fica revirada, menos na parede da cova, que tem de ficar em pé até ser coberta
     x, y = P[:, 0], P[:, 1]; solto = np.minimum(solto, 1 - (1 - puxa.SULCO) * suave(.027 - puxa.rastro(x, y) * (1 + .15 * chao.ruido(x, y, .015, 61)), 0, .008) * suave(np.hypot(x, y), .034, .042) * suave(P[:, 2] - (topo(x, y) - chao.monte(x, y)), -.0080, -.0060))
@@ -60,7 +66,7 @@ for q, i, p in ev:
 quem, onde = np.concatenate(quem), np.concatenate(onde); base = np.array(CAIXA[:3]); passo = 2e-6                      # 2 micrômetros por unidade
 marca = hashlib.md5(repr((puxa.puxadas(), puxa.APERTO, puxa.CEDE, puxa.SOLTO, puxa.SULCO, puxa.ROLA, puxa.GIRA_PA, puxa.FUNDO_NA_ENTRADA, puxa.SOBE, puxa.AFUNDA, chao.MONTES, chao.TOPO, chao.LEQUE, chao.FUNDO, chao.BOCA, chao.ATRAS, CAIXA, T0, meio, hashlib.md5(andar['mundo'].tobytes()).hexdigest() if andar is not None else None)).encode()).hexdigest()[:8]
 H = np.array(H); D = (H - H[:1])[:, :ny // 2 * 2, :nx // 2 * 2]; D = D.reshape(len(D), ny // 2, 2, nx // 2, 2).mean((2, 4)); D = np.round(np.where(np.abs(D) < 6e-5, 0, D) / 2e-5).astype(np.int16); muda = np.diff(D, axis=0, prepend=0 * D[:1]).astype(np.int16)          # só o que mudou, em casas de 2 mm e degraus de 0,02 mm
-np.savez_compressed(f'{saida}/chao_reacao_{nome}.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
+np.savez_compressed(f'{saida}/chao_reacao_{nome}.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, quais=np.flatnonzero(visto).astype(np.int32), raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
 np.savez_compressed(f'{saida}/reacao_altura.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
 print('GUARDOU', int(visto.sum()), 'de', len(P), 'grãos;', len(quem), 'mudanças;', int(mexeu.sum()), 'mexeram;', [f'{f} {os.path.getsize(saida + "/" + f) / 1e6:.1f} MB' for f in sorted(os.listdir(saida)) if f.endswith('npz')], round(time.time() - t, 1), 's', flush=True)
 

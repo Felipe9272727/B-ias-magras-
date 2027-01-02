@@ -90,6 +90,35 @@ def bicho(npz, mat, quadros, so=''):
     print('BICHO', npz, n_, 'peças', flush=True)
 
 
+def da_luz(commit):
+    """as câmeras do bloco LUZ, do commit pedido: (cameras_a, cameras_demo)"""
+    import importlib, urllib.request
+    base = os.path.join(os.environ.get('PH', '/tmp'), 'luz_' + commit[:8])
+    for a in ('luz/cameras_a.py', 'luz/cameras_demo.py', 'cena_a/tempo.json'):
+        d = os.path.join(base, a); os.makedirs(os.path.dirname(d), exist_ok=True)
+        if not os.path.exists(d): urllib.request.urlretrieve(f'https://raw.githubusercontent.com/Felipe9272727/B-ias-magras-/{commit}/video/etapa1/{a}', d)
+    sys.path.insert(0, os.path.join(base, 'luz')); return importlib.import_module('cameras_a'), importlib.import_module('cameras_demo')
+
+
+def mira(o, L, nome, t):
+    """põe a câmera da prova no lugar da câmera da LUZ na hora t (P3, P4 ou D2); devolve o acerto de exposição do plano"""
+    m = L[1] if nome == 'D2' else L[0]; k = m.camera(nome, t, None); pos, d = Vector(k['pos']), (Vector(k['alvo']) - Vector(k['pos'])).normalized(); o.location = pos; o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); c = o.data; c.lens = k['mm']; c.dof.focus_distance = (Vector(k['foco']) - pos).dot(d); c.dof.aperture_fstop = k['abertura']; bpy.context.view_layer.update()
+    e = m.TOM[nome]; return e(t) if callable(e) else e
+
+
+def so_trouxa(cena, o):
+    """prova da trouxa: tudo preto, só ela brilha. Cada ponto claro do quadro é trouxa à vista"""
+    m, n = material('prova'); fecha(n, n('ShaderNodeEmission', entra={'Color': (1, 1, 1, 1), 'Strength': 1.}))
+    for x in [o, *o.children_recursive]:
+        if x.type == 'MESH': x.data.materials.clear(); x.data.materials.append(m)
+    for l in [x for x in bpy.data.objects if x.type == 'LIGHT']: l.data.energy = 0
+    for x in cena.world.node_tree.nodes:
+        if x.type == 'BACKGROUND':
+            for k in list(x.inputs['Strength'].links): cena.world.node_tree.links.remove(k)
+            x.inputs['Strength'].default_value = 0
+    c = cena.cycles; c.max_bounces = c.diffuse_bounces = c.glossy_bounces = c.transmission_bounces = 0; c.use_denoising = False; cena.camera.data.dof.use_dof = False; cena.render.use_motion_blur = False; v = cena.view_settings; v.view_transform = 'Raw'; v.look = 'None'; v.exposure = 0
+
+
 def liso(o):
     for c in o.animation_data.action.fcurves:
         for k in c.keyframe_points: k.interpolation = 'LINEAR'
@@ -102,7 +131,9 @@ if __name__ == '__main__':
         if c in A: os.environ[v] = A[c]
     exec(A.get('troca', ''))          # as mesmas medidas trocadas no ensaio da areia (TROCA em buraco.py)
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
-    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4, compensa=float(A.get('expo', 0))); mat = cinza()
+    oc = palco.camera(cena, lente); L = da_luz(A['luz']) if 'luz' in A else None
+    if L: A['expo'] = mira(oc, L, A['cam'], de / QPS); cz = oc.matrix_world.to_3x3() @ Vector((0, 0, 1)); A['lado'] = math.degrees(math.atan2(cz.y, cz.x)) - 225
+    palco.luz(cena, float(A.get('lado', 70)), 2.4, compensa=float(A.get('expo', 0))); ev0 = cena.view_settings.exposure - float(A.get('expo', 0)); mat = cinza()
     if caso == 'pisa':
         os.environ['CHAO_SEM_REACAO'] = '1'; contatos, trilha = passeio(); chao.pisadas(contatos)
         for (lado, k), lista in trilha.items():
@@ -122,6 +153,10 @@ if __name__ == '__main__':
             o = haste(f'pata_{k}', r[6], r[7], float(np.linalg.norm(r[3:6] - r[:3])) + r[6], mat)
             for q, K in tab.items(): c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
             liso(o)
-    cena.frame_set(de); chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
+    cena.frame_set(de); areia_ = chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
+    if 'mascara' in A: so_trouxa(cena, areia_.provisao)
     for q in quadros:
+        if L:
+            e = mira(oc, L, A['cam'], q / QPS)
+            if 'mascara' not in A: cena.view_settings.exposure = ev0 + e
         t0 = time.time(); cena.frame_set(q); chao.atualiza(q / QPS); t1 = time.time(); cena.render.filepath = f"{os.environ['SAIDA']}/{A.get('nome', caso)}_{q:04d}.jpg"; bpy.ops.render.render(write_still=True); print('QUADRO', q, round(q / QPS, 2), 's, atualiza', round(t1 - t0, 1), 's, render', round(time.time() - t1, 1), 's', flush=True)
