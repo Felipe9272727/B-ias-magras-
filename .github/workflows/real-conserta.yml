@@ -2,7 +2,7 @@ name: real-conserta
 on:
   push:
     branches: [previa1-movimento]
-    paths: ['video/previa1/movimento/conserta.py', 'video/previa1/movimento/cor.py', '.github/workflows/real-conserta.yml']
+    paths: ['video/previa1/movimento/conserta.py', 'video/previa1/movimento/acabamento.py', '.github/workflows/real-conserta.yml']
 jobs:
   conserta:
     runs-on: ubuntu-latest
@@ -14,7 +14,18 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q opencv-python-headless numpy
       - working-directory: video/previa1/movimento
         run: |
-          mkdir -p saida_conserta; for f in resultado/clipes/*.mp4; do b=$(basename $f .mp4); c=${b%%__*}; echo "== $b"; python3 -u conserta.py entrada_real/$c.mp4 $f saida_conserta/$b.mp4; if [ -e regioes_$c.json ]; then python3 -u cor.py entrada_real/$c.mp4 $f regioes_$c.json saida_conserta/$b; fi; done
+          mkdir -p saida_conserta
+          for f in resultado/clipes/*.mp4; do b=$(basename $f .mp4); c=${b%%__*}; r=regioes_$c.json; [ -e $r ] || r=-; m=entrada_real/${c}_mascara.mp4; [ -e $m ] || m=; echo "== $b"
+            python3 -u acabamento.py entrada_real/$c.mp4 $f $r saida_conserta/$b $m; [ -n "$m" ] && python3 -u acabamento.py entrada_real/$c.mp4 $f $r saida_conserta/${b}_areia $m areia; done
+          python3 - <<'P'
+          # prova da mascara de tres cores com uma mascara inventada
+          import cv2, numpy as np
+          c = cv2.VideoCapture("entrada_real/taru_cava.mp4"); w = cv2.VideoWriter("falsa.mp4", cv2.VideoWriter_fourcc(*"mp4v"), 30, (1280, 720))
+          for k in range(97):
+              ok, q = c.read(); q = cv2.resize(q, (1280, 720)); m = np.zeros_like(q); m[cv2.GaussianBlur(q, (0, 0), 2).mean(2) > 150] = (0, 0, 255); v = np.zeros(q.shape[:2], np.uint8); cv2.ellipse(v, (500 + 2 * k, 560), (70, 30), 0, 0, 360, 1, -1); m[(v > 0) & (m[..., 2] == 0)] = (0, 255, 0); w.write(m)
+          w.release()
+          P
+          python3 -u acabamento.py entrada_real/taru_cava.mp4 resultado/clipes/taru_cava__strong-v2_t4.mp4 - saida_conserta/prova_mascara falsa.mp4 areia
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: conserta, path: video/previa1/movimento/saida_conserta, if-no-files-found: ignore}
