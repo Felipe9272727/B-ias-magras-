@@ -24,6 +24,7 @@ if not os.path.exists(R): roda(f'git clone -q --depth 1 --filter=blob:none --spa
 roda(f'cd {R} && git fetch -q --depth 1 --filter=blob:none origin {COMMIT} && git checkout -q -f {COMMIT}', check=True); diz('commit', COMMIT[:7], '|', ' | '.join(l.strip() for l in open(f'{R}/video/etapa1/luz/blocos.txt') if l[0] != '#'))
 os.environ.update(PH=PH, SAIDA=SA, BLENDER=BL); L = f'{R}/video/etapa1/luz'; os.environ.setdefault('CENA', 'luz/cena_a.py'); os.environ.setdefault('MOV', 'cenaA.npz'); os.environ.setdefault('CORPO', (re.search(r'^taru (\S+)', open(f'{L}/blocos.txt').read(), re.M) or re.search(r'^boneco (\S+)', open(f'{L}/blocos.txt').read(), re.M))[1]); base = ' '.join(f'{k.lower()}={os.environ[k]}' for k in ('MOV', 'CENA', 'CAMERAS', 'CORPO') if os.environ.get(k)); diz('pronto')
 if 'cena_a.py' in os.environ.get('CENA', ''): diz(roda(f'cd {R} && bash {L}/traz.sh 2>&1 | tail -8', capture_output=True).stdout.strip().replace('\n', ' | '))
+roda(f'python3 {L}/gesto_d1.py {PH}/cenaA.npz {PH}/krav_esqueleto.json {PH}/gesto_d1.npz') if os.path.exists(f'{PH}/cenaA.npz') else None                # o movimento do close da pinça
 for c in sorted({os.environ['CORPO'], os.environ.get('CORPO2', '')}):
     if c.endswith('.blend') and not os.path.exists(f'{PH}/{c}'): roda(f'curl -fsSL --retry 4 -o {PH}/_{c} https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos/{c} && mv {PH}/_{c} {PH}/{c}', check=True); diz('BICHO', c, os.path.getsize(f'{PH}/{c}') >> 20, 'MB')
     if c.startswith('taru_'): r = roda(f'bash {L}/traz_taru.sh {c} 2>&1 | tail -4', capture_output=True); diz(c, r.stdout.strip().replace('\n', ' | '))
@@ -69,7 +70,7 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
     if TETO and time.time() - T0 > TETO: diz('PULOU', nome, ': acabou o tempo da sessão'); return f'{SA}/{nome}'
     d = f'{SA}/{nome}'; os.makedirs(d, exist_ok=True); t = time.time(); v = sp.Popen(GPU == '0' and f'exec sleep 9999 > {d}/placa.txt' or f'exec nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 2 > {d}/placa.txt', shell=True); ps = []; g = os.environ.get('MOTOR', GPU) if GPU == '1' else GPU
     for i in range(1, juntos + 1):
-        a = f'gpu={g} nome={nome} saida={d}'; fim = f' > {d}/log{i if i > 1 else ""}.txt 2>&1'; c = comando.replace('demo.sh 1/1', f'demo.sh {i}/{juntos}')          # nos planos da praia a divisão é por pedaços seguidos: um ponto dela muda de um processo para outro, e alternado ele piscaria
+        a = f'gpu={g} nome={nome} saida={d}'; fim = f' > {d}/log{i if i > 1 else ""}.txt 2>&1'; c = comando.replace('praia.sh 1/1', f'praia.sh {i}/{juntos}')          # nos planos da praia a divisão é por pedaços seguidos: um ponto dela muda de um processo para outro, e alternado ele piscaria
         if not comando and juntos > 1: fim = f' passo={i}/{juntos}' + fim
         ps.append(sp.Popen(f'{c} {a} {args}{fim}' if comando else f'cd {R} && exec {BL} -b --python-exit-code 7 -P {L}/render.py -- {a} {base} {args}{fim}', shell=True, executable='/bin/bash'))
         with TRAVA: FILA.append((ps[-1], 0, nome))
@@ -86,17 +87,21 @@ def render(nome, args, mostra='MEDIDA|AVISO|Error|CAMERA|APOIO', comando='', jun
 
 
 # as partes da demo: quadros de cada plano, e como cada um roda. Um processo por parte, sempre
-PARTES = dict(P1=(1, 120), P2=(121, 222), P3=(223, 342), P4=(343, 586), D2=(593, 900), D1=(1, 150), a=(1, 180), b=(181, 300))        # P4 e D2 com as sobras da fusão
+PARTES = dict(P1=(1, 132), P2=(121, 234), P3=(223, 336), P4=(325, 586), D2=(593, 829), D1=(1, 177), a=(42, 152), b=(192, 310))        # as durações da montagem (cortes.json), com 12 quadros a mais no fim para a IA que passa por cima; P4 e D2 com as sobras da fusão. (a): a onda chega no bicho e volta; (b): a pinça entra e as pegadas ficam
+PARTES.update({k: (1, int(v) + 12) for k, v in re.findall(r'(\w+)=(\d+)', re.search(r'^QUADROS = dict\((.*)\)', open(f'{L}/ab/planos_ab.py').read(), re.M)[1])})        # a abertura: SO="k3_pedra_toca k0_olho:8,30"
 AMOSTRAS = dict(a=32)
 def tamanho(n): return os.environ.get('TAMANHO') or f'res=1920x1080 amostras={os.environ.get("AMOSTRAS") or AMOSTRAS.get(n, 64)}'          # TAMANHO= e AMOSTRAS= valem para todos os planos (ensaio)
+def abertura(n, q):
+    """um plano da abertura (pasta luz/ab): movimento dos bichos em pasta própria e o mesmo renderizador"""
+    return f'PLANO={n} bash {L}/ab/plano.sh {q}'
 def praia(q):
     """os planos a e b: o script do bloco PRAIA, em pasta própria, com as versões que ela trava, menos o renderizador, que é o deste commit"""
-    os.makedirs(f'{CASA}/ph_praia', exist_ok=True); roda(f'rm -f {CASA}/ph_praia/_*/.git/index.lock'); b = f'{PH}/blocos/video/etapa1/praia/blocos.txt'; t = open(b).read(); open(b, 'w').write(re.sub(r'(?m)^luz .*$', 'luz ' + os.environ.get('LUZ_PRAIA', COMMIT), t)); return f'env -u MOV -u ESQ -u CORPO -u CENA PH={CASA}/ph_praia bash {PH}/blocos/video/etapa1/praia/demo.sh 1/1 {q}'
+    return f'env PHP={CASA}/ph_praia LUZ_PRAIA={os.environ.get("LUZ_PRAIA", COMMIT)} bash {L}/praia.sh 1/1 {q}'
 def parte(n, quadros, extra, nome, mostra=None, juntos=1):
     """rende um pedaço de um plano da demo. Os planos a e b são do bloco PRAIA, com as versões que ele trava, em pasta separada para não misturar com as daqui"""
     m = mostra or 'MEDIDA|AVISO|CENA PRONTA|Error|QUADRO .*0 '; q = ','.join('%d-%d' % x if x[0] != x[1] else str(x[0]) for x in quadros)
-    t = TRAVAS['praia'] if n in 'ab' else TRAVAS['costa'] if n == 'P1' or n[0] == 'D' else None; t and t.acquire()          # planos que baixam as mesmas peças: o segundo só monta quando o primeiro já tem tudo no disco
-    try: return render(nome, extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + extra, m, juntos=juntos, trava=t)
+    t = TRAVAS['praia'] if n in 'ab' else TRAVAS['costa'] if n == 'P1' or n[0] in 'Dk' else None; t and t.acquire()          # planos que baixam as mesmas peças: o segundo só monta quando o primeiro já tem tudo no disco
+    try: return render(nome, f'plano={n} ' + extra, m, praia(q), juntos, t) if n in 'ab' else render(nome, extra, m, abertura(n, q), juntos, t) if n[:3] in ('k3_', 'k0_') else render(nome, f'plano={n} quadros={q} ' + ('cameras=luz/cameras_demo.py ' if n[0] == 'D' else '') + ('corpo=nenhum ' if n == 'D2' else '') + ('mov=gesto_d1.npz ' if n == 'D1' else '') + extra, m, juntos=juntos, trava=t)
     finally:
         try: t and t.release()                                                                       # só se saiu antes de soltar
         except RuntimeError: pass
@@ -106,9 +111,9 @@ def limpa(d):
         if x.endswith('.png') and (os.path.getsize(f'{d}/{x}') < 20000 or b'IEND' not in open(f'{d}/{x}', 'rb').read()[-16:]): os.remove(f'{d}/{x}'); diz('quadro cortado ou vazio, será refeito:', x)
 def prontos(d):
     f = f'{d}/feitos.txt'; return {int(x) for x in open(f)} if os.path.exists(f) else set()
-def pacotes(n, d, fim, bloco=30):
+def pacotes(n, d, fim, bloco=30, quantos=0):
     """a cada 30 quadros seguidos prontos, um vídeo quase sem perda em /content/partes, para baixar durante a sessão. O nome diz os quadros: é dele que se retoma"""
-    P = f'{CASA}/partes'; os.makedirs(P, exist_ok=True)
+    P = f'{CASA}/partes'; os.makedirs(P, exist_ok=True); ritmo = []
     while True:
         acabou = fim.is_set(); acabou and limpa(d); ja = prontos(d); tem = sorted(int(x[1:6]) for x in os.listdir(d) if re.fullmatch(r'q\d{5}\.png', x) and int(x[1:6]) not in ja and os.path.getsize(f'{d}/{x}') > 20000 and (acabou or time.time() - os.path.getmtime(f'{d}/{x}') > 10)); grupos = []          # os mais novos ainda podem estar sendo gravados
         for q in tem:
@@ -119,7 +124,13 @@ def pacotes(n, d, fim, bloco=30):
             if os.path.exists(f) or len(g) < bloco and not acabou: continue
             r = roda(f'ffmpeg -v error -y -framerate 30 -start_number {g[0]} -i {d}/q%05d.png -frames:v {len(g)} -c:v libx264 -preset medium -crf 10 -pix_fmt yuv420p {P}/_{n}.mp4 && mv {P}/_{n}.mp4 {f}')
             if r.returncode: diz('ERRO no pacote', f); continue
-            diz('PARTE', os.path.basename(f), round(os.path.getsize(f) / 2 ** 20, 1), 'MB'); open(f'{d}/feitos.txt', 'a').write(''.join(f'{q}\n' for q in g)); [GUARDA_PNG or os.remove(f'{d}/q{q:05d}.png') for q in g]
+            if GUARDA_PNG:                                                                       # os quadros sem perda, para a IA que passa por cima
+                z = f[:-4] + '_png.zip'; r = roda(f'cd {d} && zip -q -0 {P}/_{n}.zip ' + ' '.join(f'q{q:05d}.png' for q in g) + f' && mv {P}/_{n}.zip {z}')
+                if r.returncode: diz('ERRO no zip', z); os.remove(f); continue
+            diz('PARTE', os.path.basename(f), round(os.path.getsize(f) / 2 ** 20, 1), 'MB'); open(f'{d}/feitos.txt', 'a').write(''.join(f'{q}\n' for q in g)); [os.remove(f'{d}/q{q:05d}.png') for q in g]
+        if not ritmo and os.path.isdir(d):                                                       # o teste curto do começo: com 5 quadros prontos já dá para saber a hora em que o plano acaba
+            k = [i for i in os.listdir(d) if re.fullmatch(r'log\d*\.txt', i)]; v = [[float(x) for x in re.findall(r'QUADRO \d+ \w+ ([\d.]+) s', open(f'{d}/{i}', errors='ignore').read())[1:]] for i in k]
+            if v and all(len(x) >= 4 for x in v): m = sum(sum(x) / len(x) for x in v) / len(v); ritmo.append(m); diz(f'RITMO {n}: {m:.1f} s por quadro em cada um de {len(v)} processo(s); o plano inteiro leva {quantos * m / len(v) / 60:.0f} min')
         if acabou: return
         fim.wait(15)
 GUARDA_PNG = os.environ.get('GUARDA_PNG') == '1'
@@ -159,7 +170,7 @@ if 'demo' in tarefas:                                                           
                 if faixas and x == faixas[-1][1] + 1: faixas[-1][1] = x
                 else: faixas.append([x, x])
             if not quer: diz(n, 'está pronto'); break
-            fim = threading.Event(); h = threading.Thread(target=pacotes, args=(n, d, fim), daemon=True); h.start(); parte(n, [tuple(f) for f in faixas], tamanho(n) + ' formato=png', 'demo_' + n, juntos=min(max(J - vez, 1), len(quer))); fim.set(); h.join()
+            fim = threading.Event(); h = threading.Thread(target=pacotes, args=(n, d, fim, 30, len(quer)), daemon=True); h.start(); parte(n, [tuple(f) for f in faixas], tamanho(n) + ' formato=png', 'demo_' + n, juntos=min(max(J - vez, 1), len(quer))); fim.set(); h.join()
             if TETO and time.time() - T0 > TETO: break
     def sem_queda(w):
         try: plano_da_demo(w)

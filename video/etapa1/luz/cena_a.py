@@ -41,6 +41,22 @@ def corpo_taru(arq):
     return taru.veste() if arq == 'monta' else taru.abre(traz_insumo(arq))
 
 
+def trouxa_do_chao(mov):
+    """depois que a trouxa para no fundo, quem manda nela é o bloco CHÃO (puxa.provisao): a areia nova a assenta alguns milímetros, e a peça do ANDAR a deixaria por cima. Até lá vale a do ANDAR, que casa com os dedos"""
+    if 'provisao' not in mov['pecas']: return mov
+    try: import chao, puxa
+    except ImportError: return mov
+    antes, chao._qual = chao._qual, 'A'          # a conta da trouxa é sobre o chão da cova, mesmo nos planos em que a praia já trocou o chão (P1)
+    try: return _trouxa(mov, puxa)
+    finally: chao._qual = antes
+def _trouxa(mov, puxa):
+    para = puxa.MARCOS.get('trouxa_se_acomoda_sozinha', (0, 99.))[1]; T = np.arange(len(mov['mundo'])) / mov['qps']; q = np.flatnonzero(T >= para); i = mov['pecas'].index('provisao')
+    if not len(q): return mov
+    N = np.stack([np.asarray(puxa.provisao(float(t)), float) for t in T[q]]); W = np.array(mov['mundo']); pulo = 1000 * float(np.linalg.norm(N[0][:3, 3] - W[q[0], i, :3, 3])); desce = 1000 * float(N[0][2, 3] - N[-1][2, 3])
+    if pulo > 1.: print('AVISO TROUXA: a areia deste commit é de outro relógio (%.1f mm de diferença aos %.2f s); fica a do ANDAR' % (pulo, para), flush=True); return mov
+    W[q, i] = N.astype(W.dtype); print('TROUXA: dos %.2f s em diante vem do bloco CHÃO (emenda de %.2f mm; assenta %.1f mm até o fim)' % (para, pulo, desce), flush=True); return dict(mov, mundo=W)
+
+
 def cova_travada(chao):
     """a areia simulada em uso (v2) é anterior ao mapa de altura que o CHÃO novo guarda no mesmo arquivo: sem mapa, a malha por baixo segue os próprios grãos (Reacao.piso)"""
     if not hasattr(chao, 'usa_mapa') or getattr(chao, 'mapa_inteiro', None): return
@@ -64,7 +80,10 @@ def monta(cena, op):
     TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
     if fundo: cena_prova.longe_e_mar(anel=True)
     r = dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
-    if TEM['taru']: import taru; r['mexe'] = taru.mexe
+    def mexe(mov):
+        if TEM['taru']: import taru; mov = taru.mexe(mov)
+        return trouxa_do_chao(mov)
+    r['mexe'] = mexe
     return r
 
 
@@ -129,7 +148,7 @@ def dobra():
 
 PEDRA_MUDA = dict(rocha_1=(-.125, .84))       # a pedra furada grande ficava colada atrás do casco em P1 e P2. Aqui ela fica sempre a 85 px ou mais do bicho, e não aparece em P3 nem P4. Muda só a pedra, nos quatro planos: o relevo da areia fica como está, senão o chão sob as patas mudaria até 1,8 mm e o movimento teria de ser refeito
 
-ESCONDE = dict(P1=('planta_rasteira', 'ramo_0'), P2=('planta_rasteira',))        # cortada pela borda nos dois; em P4 ela fica (e a D2 sai de P4). ramo_0 saía de trás do olho direito em P1
+ESCONDE = dict(P1=('planta_rasteira', 'ramo_0'), P2=('planta_rasteira',), P3=('planta_rasteira', 'ramo_0'))        # cortada pela borda nos dois; em P4 ela fica (e a D2 sai de P4). ramo_0 saía de trás do olho direito em P1
 RAMO_MUDA = dict(ramo_0=(.55, -.10), ramo_2=(-.70, -.05))       # os brotos destes dois ramos saíam da cabeça dele como antenas em P1 e P2. Assim ficam sempre a 110 px ou mais do bicho: um à direita, outro no pé da pedra furada
 
 

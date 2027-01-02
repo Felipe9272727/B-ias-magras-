@@ -76,7 +76,7 @@ def le_movimento(nome):
     if not nome: return None
     if nome.endswith('.py'): d = modulo(nome).gera()
     else: d = np.load(acha(nome), allow_pickle=False)
-    usa, sei = ('qps', 'pecas', 'mundo', 'ponta', 'apoio', 'recolhe', 'mira'), ('carga', 'peso', 'corpo', 'pisadas', 'serie_pinca', 'info', 'faixa', 'graus', 'convencao')      # as que o render usa, e as que ele conhece e não precisa
+    usa, sei = ('qps', 'pecas', 'mundo', 'ponta', 'apoio', 'recolhe', 'mira', 'rosto_eventos', 'rosto_semente', 'antena'), ('carga', 'peso', 'corpo', 'pisadas', 'serie_pinca', 'info', 'faixa', 'graus', 'convencao')      # as que o render usa, e as que ele conhece e não precisa
     novas = [k for k in d if k not in usa + sei]
     if novas: diz('AVISO série do movimento que o render NÃO conhece e vai ignorar:', novas)
     d = {k: d[k] for k in usa if k in d}; d['pecas'] = [str(p) for p in d['pecas']]; d['qps'] = float(d['qps']); R = d['mundo'][:, :, :3, :3].astype(np.float64)
@@ -262,7 +262,7 @@ def principal():
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; qps = float(op['qps']); cams_mod = modulo(op['cameras']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True)
     if op.get('congela'): import pronto; op['_blocos'] = blocos(); regras_antes = pronto.regras(cena)
     if op.get('espia') == '1' and not op.get('pronto'): import pronto; pronto.Espia('RENDER')
-    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); op['_planos'] = sorted({next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), '') for f in lista(op['quadros'], cams_mod.PLANOS, qps)}); op['_sem_costa'] = list(getattr(cams_mod, 'SEM_COSTA', ())); op['_graos'] = dict(getattr(cams_mod, 'GRAOS', {})); pedido = mod.monta(cena, op) or {}
+    mov = le_movimento(op['mov']); op['_pecas'] = mov['pecas'] if mov else ['corpo']; op['_mov'] = acha(op['mov']) if op['mov'] else ''; mod = modulo(op['cena']); op['_planos'] = sorted({op['plano'] or next((n for n, a, b in cams_mod.PLANOS if a <= (f + 1e-6) / qps < b), '') for f in lista(op['quadros'], cams_mod.PLANOS, qps)}); op['_sem_costa'] = list(getattr(cams_mod, 'SEM_COSTA', ())); op['_graos'] = dict(getattr(cams_mod, 'GRAOS', {})); pedido = mod.monta(cena, op) or {}
     if mov and pedido.get('mexe'): mov = pedido['mexe'](mov); op['_pecas'] = mov['pecas']                     # a cena pode juntar peças ao movimento (o rosto, que anda preso ao corpo)
     pl = dict(getattr(cams_mod, 'LUZ', {})); pl.update({k: float(op[k]) for k in ('azimute', 'pontos', 'compensa', 'rebate') if op.get(k)}); pl.update({k: op[k] for k in ('hdri',) if op.get(k)}); pl.update(pedido.get('luz', {})); reb = pl.pop('rebate', 0); L = luz.ceu(cena, **pl); diz('LUZ', {k: v for k, v in L.items() if k != 'horizonte'})
     bicho = [o for o in bpy.data.objects if any(a.name in op['_pecas'] and a.name != 'provisao' for a in [o] + pais(o))]; L['rebate'] = luz.rebate(cena, L, bicho, reb); diz('REBATE só na casca:', L['rebate'])

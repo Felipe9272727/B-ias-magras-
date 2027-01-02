@@ -2,7 +2,7 @@
 # uso: bash luz/traz.sh [plano do andar] [quadros por segundo]      deixa: $PH/blocos/video/etapa1/<bloco>   e   $PH/<plano>.npz
 L=$(cd "$(dirname "$0")" && pwd); B=$PH/blocos; P=${1:-cenaA}; Q=${2:-120}; U=https://github.com/Felipe9272727/B-ias-magras-.git; mkdir -p "$B/video/etapa1"
 while read -r b v _; do
-  case "$b" in ""|"#"*|mov|boneco|esqueleto|taru) continue;; esac; [ -f "$B/.$b-$v" ] && continue; D=$PH/_$b
+  case "$b" in ""|"#"*|mov|boneco|esqueleto|taru|andar_praia) continue;; esac; [ -f "$B/.$b-$v" ] && continue; D=$PH/_$b
   [ -d "$D/.git" ] || git clone -q --depth 30 --filter=blob:none --no-checkout -b "etapa1-$b" "$U" "$D" || exit 3
   (cd "$D" && git sparse-checkout set --no-cone "/video/etapa1/$b/" && { git cat-file -e "$v^{commit}" 2>/dev/null || git fetch -q --depth 200 --filter=blob:none origin "etapa1-$b"; } && git checkout -q -f "$v") || { echo "ERRO ao trazer $b $v"; exit 3; }
   rm -rf "$B/video/etapa1/$b"; cp -r "$D/video/etapa1/$b" "$B/video/etapa1/"; touch "$B/.$b-$v"; echo "BLOCO $b $v"

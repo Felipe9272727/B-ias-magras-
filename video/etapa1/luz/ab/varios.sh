@@ -1,0 +1,3 @@
+# varios.sh <plano:quadros> [plano:quadros...]: quadros soltos de vários planos da abertura numa máquina só, no tamanho leve (RES, AM para mudar). Um que falha não derruba os outros
+A=$(cd "$(dirname "$0")" && pwd); D=$SAIDA; r=0
+for x in "$@"; do export SAIDA=$PH/so_${x%%:*}; mkdir -p "$SAIDA"; bash "$A/ab.sh" "${x%%:*}" "${x#*:}" res=${RES:-960x540} amostras=${AM:-16} > "$D/${x%%:*}.txt" 2>&1 || { r=7; echo "FALHOU ${x%%:*}"; tail -25 "$D/${x%%:*}.txt"; }; grep -h 'QUADRO\|BICHO \|SOLTA\|CONCHA\|PEDRA\|MARCAS\|AVISO' "$D/${x%%:*}.txt" | tail -22; grep -v '^Fra:\|^Saved' "$D/${x%%:*}.txt" | tail -60 > "$D/t"; mv "$D/t" "$D/${x%%:*}.txt"; cp "$SAIDA"/*.png "$D/" 2>/dev/null; done; exit $r

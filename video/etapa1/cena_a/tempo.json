@@ -2,7 +2,7 @@
  "versao": 3,
  "o_que_e": "relogio unico da Cena A, em segundos. Quem anima, quem mexe na areia, quem filma e quem poe som le daqui. Quadro = 1 + tempo x qps. Versao 3: depois das notas dos dois juizes (02/01).",
  "duracao": 19.0,
- "planos": {"P1": [0.0, 4.0], "P2": [4.0, 7.4], "P3": [7.4, 11.4], "P4": [11.4, 19.0]},
+ "planos": {"P1": [0.0, 4.0], "P2": [4.0, 7.4], "P3": [7.4, 10.8], "P4": [10.8, 19.0]},
  "marcos": {
   "bicho_inteiro_e_trouxa_no_quadro": 0.8,
   "comeca_a_frear": 5.4,

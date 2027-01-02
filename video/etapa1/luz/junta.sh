@@ -1,0 +1,7 @@
+# junta.sh <nome.mp4> <primeiro quadro> <último quadro> <prefixo do artefato> <run> [run...]: baixa os pedaços de um plano desenhado em várias máquinas, confere se não falta quadro e faz um vídeo só (30 quadros por segundo, quase sem perda), mais uma folha
+# Cada pedaço é um artefato <prefixo>_NN com <plano>_qNNNNN.png dentro. Roda no GitHub, nunca no celular
+set -e; N=$1; A=$2; B=$3; P=$4; shift 4; D=$(mktemp -d); mkdir -p "$D/q" "$SAIDA"
+for r in "$@"; do for a in $(gh api --paginate "repos/$GH_REPO/actions/runs/$r/artifacts?per_page=100" -q '.artifacts[].name' | grep "^${P}_[0-9]*$"); do gh run download "$r" -R "$GH_REPO" -n "$a" -D "$D/$a"; find "$D/$a" -name '*_q[0-9]*.png' | while read -r f; do mv "$f" "$D/q/q${f##*_q}"; done; done; done
+F=; for q in $(seq "$A" "$B"); do [ -s "$D/q/$(printf 'q%05d.png' "$q")" ] || F="$F $q"; done; [ -z "$F" ] || { echo "ERRO: $N sem os quadros$F"; exit 4; }
+ffmpeg -v error -y -framerate 30 -start_number "$A" -i "$D/q/q%05d.png" -frames:v $((B - A + 1)) -c:v libx264 -preset slow -crf 12 -pix_fmt yuv420p -movflags +faststart "$SAIDA/$N"; cp "$D/q/$(printf 'q%05d.png' "$A")" "$SAIDA/${N%.mp4}_q0.png"
+ffmpeg -v error -y -i "$SAIDA/$N" -vf "select='not(mod(n,$(( (B - A + 1) / 12 + 1 )))',scale=640:-2,tile=3x4" -frames:v 1 -q:v 3 "$SAIDA/${N%.mp4}.jpg"; echo "JUNTOU $N, quadros $A a $B, $(ls "$D/q" | wc -l) no total"; ffprobe -v error -show_entries stream=width,height,nb_frames,r_frame_rate -of csv=p=0 "$SAIDA/$N"

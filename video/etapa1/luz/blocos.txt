@@ -1,11 +1,13 @@
 # versão travada de cada bloco: a cena montada é a mesma em qualquer máquina. Para atualizar, troque o número (bloco, commit)
 andar cd3e6b0
-chao d91bc5f
+chao fb6652c
 corpo 4042c3c
 praia 5523f2e
 # movimento e corpo: os arquivos publicados no release, nunca refeitos aqui (o .npz do ramo do ANDAR era mais velho que o motor do mesmo commit: 2 cm de diferença no casco)
-mov andar_cenaA_v23c.npz
+mov andar_cenaA_v25e.npz
 boneco corpo_krav_v8.blend
 esqueleto corpo_esqueleto_v8.json
 # o bicho do filme, já vestido (corpo, pele e rosto): pernas e pinças leem a foto da pele, casco e rosto são calculados
 taru taru_pronto_v2_foto.blend
+# a caminhada dos planos (a) e (b), no caminho do roteiro da PRAIA
+andar_praia andar_praia_v5.npz
