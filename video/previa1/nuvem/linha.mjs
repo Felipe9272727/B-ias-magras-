@@ -177,7 +177,9 @@ export function monta(filme, op = {}) {
   for (let i = 2; i < planos.length; i++) { const k = (p) => (p.fonte.tipo === 'tela' ? 'tela ' + p.fonte.tela : p.fonte.arq); if (k(planos[i]) === k(planos[i - 1]) && k(planos[i]) === k(planos[i - 2])) avisos.push(`três planos seguidos com a mesma tela: ${planos[i - 2].id} a ${planos[i].id} (${k(planos[i])})`); }
   falas.sort((a, b) => a.t - b.t); for (let i = 1; i < falas.length; i++) { const a = falas[i - 1]; if (a.dur && a.t + a.dur > falas[i].t + 0.05) avisos.push(`fala por cima de fala: ${a.arq} e ${falas[i].arq} (${(a.t + a.dur - falas[i].t).toFixed(2)} s)`); }
   if (filme.sons_de_tela !== false) for (const x of sonsDeTela(planos, sobre)) { sons.push(x); arq.sons.add(x.arq); }
-  const trilha = filme.trilha ?? null;   // trilha do SOM: um wav com a duração do filme; quando existe, toma o lugar dos sons e da música da reserva
+  const i0 = filme.capitulos.indexOf(caps[0]), pulaT = filme.capitulos.slice(0, i0).reduce((s, c) => s + c.planos.reduce((u, p) => u + p.dur, 0), 0), seguidos = caps.every((c, n) => filme.capitulos[i0 + n] === c);
+  if (filme.trilha && !seguidos) avisos.push('capítulos fora de sequência: a trilha do SOM não serve, usei a reserva');
+  const trilha = filme.trilha && seguidos ? {...filme.trilha, pula: pulaT} : null;   // trilha do SOM: um wav com a duração do filme; quando existe, toma o lugar dos sons e da música da reserva
   const ult_ = falas.filter((f) => f.t + (f.dur ?? 3) > planos[planos.length - 1].fim + 0.02); for (const f of ult_) avisos.push(`a fala ${f.arq} passa do fim do filme`);
   const falado = falas.reduce((s, f) => s + (f.dur ?? 0), 0);
   const total = planos[planos.length - 1].q1, esc = (op.altura ?? filme.altura ?? 1080) / 1080;
