@@ -6,3 +6,6 @@ boneco=corpo_krav_v8.blend
 praia=a501f8ace2639e38c68146926a1043b73cf9af76
 chao_praia=0419f8179a37c48bd8a1cc1f1c2e9094dd4be199
 export PASSADAS="${PASSADAS-1 -56 -11 -9 10 -.1;2 73 -18 6 8 .15;3 42 -44 13 -6 0;4 -32 -10 4 12 -.15;5 -18 -25 -2 14 0;6 30 -12 0 18 .15}"      # os caminhos que o braço faz com folga (andar_maos_v1d); sai daqui quando o puxa.py do CHÃO trouxer os mesmos
+ab_luz=5e9f17ac7e8289819fb7457590ffd43637737c32      # a abertura: pasta luz/ab; o chão é o de chao=
+ab_praia=5523f2e6390d272519abeb5f21fc9e2c3210337d
+ab_andar=cd3e6b06428d6d0f1b09ee5fde729ecb1a26fc7c
