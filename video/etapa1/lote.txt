@@ -1,6 +1,5 @@
-# abertura com o movimento novo do ANDAR: uma olhada leve antes da placa
-av1 luz/ab/varios.sh k3_ensina_baixo:20,90,200
-av2 luz/ab/varios.sh k0_de_cima:20,110,200
-av3 luz/ab/varios.sh k0_do_chao:15,55,110
-av4 luz/ab/varios.sh k3_pedra_costas:10,50,95 k0_olho:5,25
-av5 luz/ab/varios.sh k3_pedra_larga:8,35,62 k3_concha_perto:30,190
+# abertura: prova leve dos tres planos que o ANDAR liberou depois
+aw1 luz/ab/varios.sh k3_ensina_cima:20,110,200
+aw2 luz/ab/varios.sh k3_pedra_toca:30,150 k3_pedra_toca_b:90
+aw3 luz/ab/varios.sh k3_toca_doente:10,55,95
+aw4 luz/ab/varios.sh k0_de_cima_b:40
