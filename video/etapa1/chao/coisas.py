@@ -78,11 +78,25 @@ def ramo(nome='planta_rasteira', pontos=chao.PLANTA, semente=4, tam=1., mat=None
     V, F, ao, tom, tipo, seco = planta.monta(pontos, chao.altura, semente, tam); return objeto(nome, _malha_com(nome, (V, F), mat or tinta_planta(), ao=ao, tom=tom, tipo=tipo, seco=seco))
 
 
+def principled(m): return next((x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'), None) if m and m.node_tree else None
+
+
+def confere(objetos, cor=(.14, .10, .06)):
+    """garante que cada material destas peças tem um Principled para receber cor e desgaste. O que veio sem (outro bloco já trocou, ou o arquivo perdeu) é refeito só na nossa peça, com a foto dela se houver"""
+    for o in objetos:
+        for k, m in enumerate(o.data.materials):
+            if principled(m): continue
+            foto, _ = _fotos(o); print('AVISO material refeito:', o.name, 'estava com', m and m.name_full, [x.type for x in m.node_tree.nodes] if m and m.node_tree else None, 'foto', foto and foto.name, flush=True)
+            novo, n = material('chao_refeito_' + o.name); im = None
+            if foto: im = n.no('ShaderNodeTexImage', n('ShaderNodeTexCoord', de='UV')); im.image = foto
+            p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': im.outputs[0] if im else cor, 'Roughness': .8}); p.name = 'Principled BSDF'; fecha(n, p.outputs[0]); o.data.materials[k] = novo
+
+
 def gasta(mats):
     """gasto de sol e sal: menos brilho, um pouco da areia por cima. Só nos materiais dados: a cena tem bicho, pedra e planta de outros blocos"""
     for m in mats:
-        if m and m.use_nodes and m.node_tree.nodes.get('Principled BSDF') and not m.get('chao'):
-            p = m.node_tree.nodes['Principled BSDF']; n = Nos(m.node_tree); e = p.inputs['Base Color']; cor = e.links[0].from_socket if e.links else tuple(e.default_value)[:3]; m['chao'] = 1
+        if principled(m) and not m.get('chao'):
+            p = principled(m); n = Nos(m.node_tree); e = p.inputs['Base Color']; cor = e.links[0].from_socket if e.links else tuple(e.default_value)[:3]; m['chao'] = 1
             n.a.links.new(_empoeira(n, n.mistura(.22, cor, (.62, .55, .45)), .22), e); p.inputs['Specular IOR Level'].default_value = .35
             if not p.inputs['Roughness'].links: p.inputs['Roughness'].default_value = .62
 
@@ -94,9 +108,9 @@ def escaneados():
     """concha quebrada, cacos e craca, já cortados (coisas_corta.py)"""
     arq = f"{os.environ.get('PH', '.')}/chao_coisas_v1.blend"
     if not os.path.exists(arq): urllib.request.urlretrieve(INSUMO, arq)
-    with bpy.data.libraries.load(arq) as (de, para): para.objects = de.objects
-    gasta(materiais(para.objects))
-    return {o.name: o for o in para.objects if o}
+    with bpy.data.libraries.load(arq) as (de, para): nomes = list(de.objects); para.objects = list(nomes)
+    confere([o for o in para.objects if o]); gasta(materiais(para.objects))
+    return {pede: o for pede, o in zip(nomes, para.objects) if o}
 
 
 PEDRAS_E_TUFOS = INSUMO.replace('chao_coisas_v1', 'chao_pedras_v1')
@@ -106,8 +120,8 @@ def pecas():
     """lava em quatro formas (lava_0..3) e leves (lavinha_0..3, feitas aqui), capim, alga de ressaca e galho; peças de pedras_corta.py"""
     arq = f"{os.environ.get('PH', '.')}/chao_pedras_v1.blend"
     if not os.path.exists(arq): urllib.request.urlretrieve(PEDRAS_E_TUFOS, arq)
-    with bpy.data.libraries.load(arq) as (de, para): para.objects = [n for n in de.objects if n.startswith(('lava_', 'grass', 'kelp', 'dry'))]
-    P = {o.name: o for o in para.objects if o}; gasta(materiais(o for n, o in P.items() if n.startswith(('kelp', 'dry'))))
+    with bpy.data.libraries.load(arq) as (de, para): nomes = [n for n in de.objects if n.startswith(('lava_', 'grass', 'kelp', 'dry'))]; para.objects = list(nomes)
+    P = {pede: o for pede, o in zip(nomes, para.objects) if o}; confere(P.values()); gasta(materiais(o for n, o in P.items() if n.startswith(('kelp', 'dry'))))
     for k in range(4): P[f'lavinha_{k}'] = _leve(P[f'lava_{k}'], f'lavinha_{k}', 2400)
     return P
 
@@ -121,7 +135,7 @@ def _leve(o, nome, n):
 def _fotos(o):
     """(foto de cor, foto de relevo) do material escaneado"""
     cor = rel = None
-    for m in o.data.materials:
+    for m in [m for m in o.data.materials if m and m.node_tree]:
         for l in m.node_tree.links:
             if l.from_node.type == 'TEX_IMAGE' and l.from_node.image:
                 if l.to_node.type in ('NORMAL_MAP', 'SEPARATE_COLOR') and l.to_node.type == 'NORMAL_MAP': rel = l.from_node.image
@@ -151,7 +165,7 @@ def palha(o):
     """o capim vivo do acervo vira capim seco: cor de palha, um resto de verde, base mais escura"""
     for m in o.data.materials:
         if m.get('palha'): continue
-        m['palha'] = 1; p = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); n = Nos(m.node_tree); e = p.inputs['Base Color']; cor = e.links[0].from_socket if e.links else tuple(e.default_value)[:3]; cinza = n('ShaderNodeRGBToBW', cor); v = n('ShaderNodeObjectInfo', de='Random')
+        m['palha'] = 1; n = Nos(m.node_tree); e = principled(m).inputs['Base Color']; cor = e.links[0].from_socket if e.links else tuple(e.default_value)[:3]; cinza = n('ShaderNodeRGBToBW', cor); v = n('ShaderNodeObjectInfo', de='Random')
         n.a.links.new(n.mistura(.22, n.mistura(n.faixa(cinza, .01, .16, 0, 1, False), n.mistura(v, (.10, .070, .036), (.15, .105, .050)), n.mistura(v, (.46, .36, .20), (.56, .47, .29))), cor), e)
 
 
@@ -166,7 +180,7 @@ def longe(P, lava, cena):
     for j, tam in enumerate((.20, .12, .31, .09, .16, .24, .11, .18, .08, .14)):
         u = acaso(np.array([j]), np.array([0]), 1310)[0]; px = -2.7 + .58 * j + .3 * u; nome = sorted(q for q in P if q.startswith('kelp'))
         if nome: solta(P[nome[j % len(nome)]], px, float(linha(px)) + .10 * (u - .5), tam, 6.28 * u, .12)
-    for m in {m for q in nome for m in P[q].data.materials}: e = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs['Base Color']; n = Nos(m.node_tree); m.node_tree.links.new(n.mistura(1., e.links[0].from_socket if e.links else tuple(e.default_value)[:3], (.74, .70, .66), 'MULTIPLY'), e)          # alga velha: seca e sem o laranja de alga fresca
+    for m in {m for q in nome for m in P[q].data.materials}: e = principled(m).inputs['Base Color']; n = Nos(m.node_tree); m.node_tree.links.new(n.mistura(1., e.links[0].from_socket if e.links else tuple(e.default_value)[:3], (.74, .70, .66), 'MULTIPLY'), e)          # alga velha: seca e sem o laranja de alga fresca
     galhos = sorted(q for q in P if q.startswith('dry'))
     for j, (px, dy, tam) in enumerate(((-1.25, -.20, .26), (.62, .14, .19), (1.9, -.12, .34), (-2.3, .2, .22))):
         if galhos: solta(P[galhos[j % len(galhos)]], px, float(linha(px)) + dy, tam, 1.3 * j + .4, .18)

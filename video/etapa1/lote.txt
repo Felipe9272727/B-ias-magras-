@@ -1,2 +1,10 @@
 # nome script argumentos
 vizinho chao/prova_vizinho.py
+rente chao/filme.py caso=cobre lente=rente de=12.5 ate=12.5 reacao=g4 nome=rente res=1920x1080 amostras=24
+seq1 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=1/7 reacao=g4 nome=seq res=960x540 amostras=20
+seq2 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=2/7 reacao=g4 nome=seq res=960x540 amostras=20
+seq3 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=3/7 reacao=g4 nome=seq res=960x540 amostras=20
+seq4 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=4/7 reacao=g4 nome=seq res=960x540 amostras=20
+seq5 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=5/7 reacao=g4 nome=seq res=960x540 amostras=20
+seq6 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=6/7 reacao=g4 nome=seq res=960x540 amostras=20
+seq7 chao/filme.py caso=cobre lente=puxa de=12.5 ate=19 parte=7/7 reacao=g4 nome=seq res=960x540 amostras=20
