@@ -62,9 +62,11 @@ Ela é recusada sozinha quando muda qualquer item:
 | `andar`, `corpo`, `esqueleto` | `luz/blocos.txt` | P1 P2 P3 P4 D1 D2 |
 | `praia` | `luz/blocos.txt` | todos |
 | arquivos da LUZ que fazem a cena (`cena_a.py`, `cameras_*.py`, `luz.py`, `alivia.py`, `enxuga.py`, `viva.py`, `taru.py`...) e `cena_a/tempo.json` | conteúdo do arquivo, até um comentário | quem usa o arquivo |
+| a parte do `render.py` que monta a cena (movimento, câmeras, começo do `principal`) | conteúdo do arquivo | todos |
 | tamanho da imagem, quadros por segundo, desfoque | o pedido | todos: o sorteio dos grãos depende do tamanho |
+| versão do Blender | a máquina | todos |
 
-Não invalidam: amostras, limpeza, semente, placa, `render.py`, `placa.py`, `pacote.py` e `pronto.py`.
+Não invalidam: amostras, limpeza, semente, placa, o laço de desenho e os ajustes do Cycles no `render.py`, `placa.py` e `pacote.py`.
 
 D2 não tem bicho, mas usa a areia pisada do fim da cena: andar novo pede D2 nova. Os planos a e b só dependem da PRAIA, que trava o próprio andar.
 

@@ -5,7 +5,7 @@
   rapido/completa.sh <plano> faz tudo no GitHub: grava, prova que a imagem é igual e sobe no release
 Uma pasta vale para UM plano e UM tamanho de imagem (o sorteio dos grãos depende dos dois). Os quadros são os mesmos números que os blocos calcularam, bit a bit.
 Quem quiser conferir o que o Blender refaz a cada quadro liga espia=1."""
-import fcntl, hashlib, json, os, queue, re, resource, shutil, subprocess, sys, threading, time
+import ast, fcntl, hashlib, json, os, queue, re, resource, shutil, subprocess, sys, threading, time
 import bpy
 import numpy as np
 
@@ -241,13 +241,25 @@ class Vivos:
         for K in (1, 3, 5, 10, 15, 30): q = [int((np.any(V[b:b + K], 0) | np.any([0 * V[0]] + A[b + 1:b + K], 0)).sum()) for b in range(0, len(V), K)]; print('DESCANSO bloco de', K, 'quadros: soltos em média', int(np.mean(q)), 'no pior', max(q), flush=True)
 
 
+FORMATO = 1                                                                                             # muda quando uma pasta velha deixar de servir para este arquivo
+MONTA = 'render.py (a parte que monta)'
+SO_DESENHA = {'diz', 'acha', 'modulo', 'blocos', 'insumos', 'marca', 'liga_placa', 'ajusta', 'lista', 'ficha', 'revela', 'confere_ceu', 'confere_vista', 'conta_apoio', 'conta_folga', 'pontas_na_tela', 'principal'}
+
+
+def monta_no_render(t):
+    """do render.py, só o que faz a cena (movimento, câmeras e o começo do principal): mexer no laço de desenho, nas medidas ou nos ajustes do Cycles não invalida as pastas"""
+    L = t.splitlines(); arv = ast.parse(t).body; f = [L[n.lineno - 1:n.end_lineno] for n in arv if isinstance(n, ast.FunctionDef) and n.name not in SO_DESENHA]; p = next(L[n.lineno - 1:n.end_lineno] for n in arv if isinstance(n, ast.FunctionDef) and n.name == 'principal')
+    return '\n'.join(l.split('  #')[0].rstrip() for x in f + [[l for l in p[:next(i for i, l in enumerate(p) if 'CENA PRONTA' in l)] if 'pronto' not in l]] for l in x if l.strip()).encode()
+
+
 def marcas(op, conhecidas=None):
     """a impressão digital de tudo o que fez a cena: cada arquivo da LUZ que entrou no processo, a lista de blocos com commit, movimento e bicho, e o código do bicho vestido. Ao tocar, só confere os mesmos arquivos"""
     aqui = os.path.dirname(os.path.abspath(__file__)); N = conhecidas
     if N is None:
-        N = {os.path.basename(p) for p in [getattr(m, '__file__', None) or '' for m in list(sys.modules.values())] if os.path.dirname(os.path.abspath(p)) == aqui} - {'render.py', 'pronto.py'} | {'../cena_a/tempo.json'}
+        N = {os.path.basename(p) for p in [getattr(m, '__file__', None) or '' for m in list(sys.modules.values())] if os.path.dirname(os.path.abspath(p)) == aqui} - {'render.py', 'pronto.py'} | {'../cena_a/tempo.json', MONTA}
         N |= {x for x in os.listdir(aqui) if re.fullmatch(r'taru_v\d+\.txt', x) and x[5:-4] in re.split(r'[_.]', op.get('corpo', ''))}
     def le(n):
+        if n == MONTA: return hashlib.sha256(monta_no_render(open(f'{aqui}/render.py').read())).hexdigest()[:12]
         if not os.path.exists(f'{aqui}/{n}'): return 'falta'
         b = open(f'{aqui}/{n}', 'rb').read()
         if n.endswith('.txt'): b = b'\n'.join(l.strip() for l in b.splitlines() if l.strip() and l[:1] != b'#')
@@ -265,6 +277,8 @@ def nao_serve(fi, op, n, quadros):
     if 'corpo' not in dito and fi['plano'] not in ('a', 'b', 'D2') and fi['pedido'].get('corpo') != aqui.get('taru', aqui.get('boneco')): T.append(f"corpo: feita com {fi['pedido'].get('corpo')}, o de blocos.txt é {aqui.get('taru', aqui.get('boneco'))}")
     for k in ('mov', 'corpo', 'cena', 'cameras', 'res', 'qps', 'desfoque'):
         if k in dito and os.path.basename(str(op.get(k))) != os.path.basename(str(fi['pedido'].get(k, ''))): T.append(f"{k}: feita com {fi['pedido'].get(k)}, pedido {op.get(k)}")
+    if fi.get('formato', 1) != FORMATO: T.append('feita por outra versão do pronto.py')
+    if fi.get('blender', bpy.app.version_string) != bpy.app.version_string: T.append(f"Blender: feita com {fi['blender']}, aqui {bpy.app.version_string}")
     fora = sorted(f + 1 for f in set(quadros) - {f - 1 for f in fi['quadros']})
     if fora: T.append(f'quadros que não estão na fita: {fora[:9]}')
     if n and n != fi['plano']: T.append(f"plano: feita para {fi['plano']}, pedido {n}")
@@ -331,7 +345,7 @@ def congela(cena, op, quadros, troca, plano, antes, qps, TEM):
     if 'graos_vivos' in M and TEM.get('percurso'): base.setdefault('graos_vivos', M['graos_vivos']); vivos.grava(cena, pasta, base['graos_vivos'], TEM)
     for o in bpy.data.objects: o.hide_viewport = True                                                          # a cópia da cena que serve à tela não precisa ser calculada: só a do render
     guarda_fotos(pasta); mudou = {k: v for k, v in regras(cena).items() if antes.get(k) != v}; cena.frame_current = quadros[0]
-    json.dump(dict(commit=os.environ.get('GITHUB_SHA', ''), plano=plano, res=op['res'], qps=qps, quadros=[f + 1 for f in quadros], malhas=sorted(base), regras=mudou, blocos=op.get('_blocos', []), marcas=marcas(op), mov=os.path.basename(os.path.realpath(op['_mov'])) if op.get('_mov') else '', pedido={k: v for k, v in op.items() if k[0] != '_'}), open(f'{pasta}/ficha.json', 'w'), indent=1)
+    json.dump(dict(formato=FORMATO, blender=bpy.app.version_string, commit=os.environ.get('GITHUB_SHA', ''), plano=plano, res=op['res'], qps=qps, quadros=[f + 1 for f in quadros], malhas=sorted(base), regras=mudou, blocos=op.get('_blocos', []), marcas=marcas(op), mov=os.path.basename(os.path.realpath(op['_mov'])) if op.get('_mov') else '', pedido={k: v for k, v in op.items() if k[0] != '_'}), open(f'{pasta}/ficha.json', 'w'), indent=1)
     t = time.time(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{pasta}/cena.blend'), compress=op.get('aperta', '1') == '1', relative_remap=False); print('CONGELADO em', round(time.time() - t0), 's, memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), '(salvar: %.1f s); cena %d MB, movimento %d MB, fotos %d MB; ajustes que a montagem mudou: %s' % (time.time() - t, os.path.getsize(f'{pasta}/cena.blend') / 2 ** 20, sum(tam) / 2 ** 20, sum(os.path.getsize(f'{pasta}/fotos/{x}') for x in os.listdir(f'{pasta}/fotos')) / 2 ** 20, mudou), flush=True)
     for d in [d for x in (bpy.data.objects, bpy.data.materials, bpy.data.node_groups, bpy.data.meshes) for d in x if d.animation_data and d.animation_data.drivers]: print('MOTORISTA', d.name, [v.driver.expression for v in d.animation_data.drivers][:4], flush=True)
 
