@@ -57,7 +57,7 @@ def liso(o):
 if __name__ == '__main__':
     A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]); caso, lente, de, ate, passo = A.get('caso', 'cobre'), A.get('lente', 'media'), int(A.get('de', 455)), int(A.get('ate', 560)), int(A.get('passo', 1)); W, H = (int(v) for v in A.get('res', '960x540').split('x'))
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; cena.render.fps = QPS; chao.usa('A'); palco.ajusta(cena, W, H, int(A.get('amostras', 24))); cena.render.use_motion_blur = True; cena.render.motion_blur_shutter = .5
-    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 60)), 2.4); mat = cinza(); quadros = range(de, ate + 1, passo)
+    palco.camera(cena, lente); palco.luz(cena, float(A.get('lado', 70)), 2.4); mat = cinza(); quadros = range(de, ate + 1, passo)
     if caso == 'pisa':
         os.environ['CHAO_SEM_REACAO'] = '1'; contatos, trilha = passeio(); chao.pisadas(contatos)
         for (lado, k), lista in trilha.items():
@@ -73,6 +73,6 @@ if __name__ == '__main__':
             for q, K in tab.items():
                 c = K[k]; aponta(o, c[:3] if c[6] > 0 else (0, .1, .5), c[3:6] - c[:3] if c[6] > 0 else (0, 0, 1), q)
             liso(o)
-    cena.frame_set(de); chao.monta(cena, {'cena': 'aberta'}.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
+    cena.frame_set(de); chao.monta(cena, palco.DETALHE.get(lente, lente), de / QPS, coisas=A.get('coisas', '1') == '1')
     for q in quadros:
         t0 = time.time(); cena.frame_set(q); chao.atualiza(q / QPS); t1 = time.time(); cena.render.filepath = f"{os.environ['SAIDA']}/{A.get('nome', caso)}_{q:04d}.jpg"; bpy.ops.render.render(write_still=True); print('QUADRO', q, 'atualiza', round(t1 - t0, 1), 's, render', round(time.time() - t1, 1), 's', flush=True)

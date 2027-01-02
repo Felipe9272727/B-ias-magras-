@@ -13,6 +13,13 @@ LENTES = {      # alvo, distância, lado e altura da câmera em graus, milímetr
     'cena': ((.004, .020, .012), .30, 0, 13, 35, 11),          # o mesmo quadro das metas C1 a C3
     'trouxa': ((.002, .000, .007), .13, 14, 36, 60, 13),
     'pisa': ((.071, .027, .003), .10, 10, 20, 60, 13),         # de perto, onde a pata do filme de prova pousa
+    'cobre': ((-.016, .000, .000), .175, 10, 31, 50, 13),      # perto e de cima: a areia descendo sobre a trouxa
+}
+DETALHE = {'cena': 'aberta', 'P1': 'aberta', 'P3': 'media', 'P4': 'media', 'trouxa': 'media', 'cobre': 'media', 'pisa': 'macro', 'cor': 'media'}          # quanto detalhe de areia cada lente pede
+PLANOS = {      # as câmeras da cena A do bloco LUZ (cameras_a.py): lugar, graus para baixo, graus para a esquerda, milímetros (Super 35), ponto nítido, abertura
+    'P1': ((.082, -.160, .090), 15, 0, 15, (.10, .050, .035), 16),
+    'P3': ((.004, -.257, .1265), 20, 0, 35, (.0, .012, .005), 16),
+    'P4': ((-.034, -.226, .078), 11.5, -6, 24, (-.01, .012, .0), 8),
 }
 
 
@@ -24,7 +31,7 @@ def baixa(nome, tam='2k'):
     return arq
 
 
-def luz(cena, lado=60., pontos=2.4, forca=1., compensa=0.):
+def luz(cena, lado=70., pontos=2.4, forca=1., compensa=0.):
     """lado = graus entre o sol e a câmera, contados para a esquerda da imagem; pontos = quanto a sombra é mais escura"""
     w = cena.world = bpy.data.worlds.new('ceu'); w.use_nodes = True; w.node_tree.nodes.clear(); n = Nos(w.node_tree)
     im = bpy.data.images.load(baixa(CEU)); W, H = im.size; a = np.empty(W * H * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(H, W, 4)[..., :3]
@@ -43,6 +50,10 @@ def luz(cena, lado=60., pontos=2.4, forca=1., compensa=0.):
 
 
 def camera(cena, lente):
+    if lente in PLANOS:
+        pos, desce, gira, mm, foco, f = PLANOS[lente]; i, g = math.radians(desce), math.radians(90 + gira); pos = Vector(pos); d = Vector((math.cos(i) * math.cos(g), math.cos(i) * math.sin(g), -math.sin(i)))
+        c = bpy.data.cameras.new('cam'); o = objeto('cam', c); cena.camera = o; o.location = pos; o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); c.lens = mm; c.sensor_width = 24.89; c.clip_start = .002; c.clip_end = 1e4
+        c.dof.use_dof = True; c.dof.focus_distance = (Vector(foco) - pos).dot(d); c.dof.aperture_fstop = f; c.dof.aperture_blades = 7; bpy.context.view_layer.update(); return o
     alvo, dist, lado, alto, mm, f = LENTES[lente]; a, b = math.radians(lado), math.radians(alto)
     alvo = Vector(alvo) + Vector((0, 0, float(chao.altura(alvo[0], alvo[1])))); pos = alvo + dist * Vector((math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b)))
     c = bpy.data.cameras.new('cam'); o = objeto('cam', c); cena.camera = o; o.location = pos; o.rotation_euler = (alvo - pos).to_track_quat('-Z', 'Y').to_euler()

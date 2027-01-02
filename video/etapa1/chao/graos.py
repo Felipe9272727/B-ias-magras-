@@ -77,8 +77,8 @@ def pele(x, y):
 def claro(x, y):
     """-1 a 1: mancha mais escura (mineral pesado que o vento separa) ou mais clara (caco de concha)"""
     a = np.radians(28)
-    u, v = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a)
-    return np.clip(.75 * ruido(u / 3.2, v, .060, 41) + .6 * ruido(x, y, .23, 42), -1, 1)
+    u, v = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a); perto = .75 * ruido(u / 3.2, v, .060, 41) + .6 * ruido(x, y, .23, 42); longe = suave(np.hypot(x - .05, y - .05), .45, 1.3)
+    return np.clip(perto + longe * (1.05 * ruido(u / 2.6, v, .42, 43) + .55 * ruido(u / 2., v, 1.5, 44)), -1, 1)
 
 
 def superficie(x, y, t=0.0):
