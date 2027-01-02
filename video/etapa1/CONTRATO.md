@@ -67,5 +67,13 @@ Arquivo `cena_a/tempo.json`, no ramo `etapa1`. Ninguém escreve tempo da cena à
 - Andar: o casco reage ao peso que troca de pata; passadas seguidas nunca iguais (5 a 10% em tempo e tamanho, por causa do terreno e do peso, nunca tremor sorteado); a ponta afunda e desloca grão. Freada: dá para ver qual pata recebe a carga. Parado: parado mesmo.
 - Trouxa: alga seca fosca, com tiras, vazios e fiapos; ponta solta atrasa um pouco quando a pinça freia.
 
+### Portão em cinza (decisão depois dos dois primeiros pareceres)
+Astra: andar 6,5, gesto 4,0, imagem 6,0, areia 7,5, planos 4,5, "aprovo com condição". Neon: andar 3,0, gesto 2,0, imagem 5,5, areia 4,5, planos 2,5, "reprovado". Vale o mais duro.
+1. Movimento e planos passam primeiro com boneco de argila nas proporções do corpo novo: Cena A inteira, 20 s, relógio versão 2.
+2. Só vai para a placa com o corpo de verdade depois de **nota 7 ou mais dos dois juízes** em andar, gesto e planos.
+3. O corpo, o rosto e a pele seguem em paralelo: ninguém espera o portão para construir peça.
+4. Em P3 e P4, sempre: os dois olhos inteiros com folga e o buraco inteiro no quadro. Entre um plano e o seguinte, a câmera muda pelo menos 30 graus de direção, ou muda muito de tamanho.
+5. Cada rodada de juízes recebe a versão mais nova de tudo, com a data na folha, e nunca fica sabendo a nota do outro.
+
 ## 10. Juiz
 Nada é "pronto" porque rodou. Cada entrega é olhada em movimento pelo Claude, pelo Astra e pelo Neon, comparada com foto ou vídeo real, e pode ser reprovada.
