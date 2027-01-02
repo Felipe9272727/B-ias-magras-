@@ -1,2 +1,7 @@
 # nome script argumentos
-lin chao/d2_linha.sh e8db430a083c3ba97e36d296ea2b01801a28f7af
+oa chao/buraco_teste.sh 17.6 .75 oa "" "pass"
+ob chao/buraco_teste.sh 17.6 .75 ob "" "chao.MONTES=tuple((*m[:4],m[4]*1.08,m[5]*1.08) for m in chao.MONTES);puxa.PUXA=[dict(p,z=-.0022) for p in puxa.PUXA]"
+oc chao/buraco_teste.sh 17.6 .75 oc "" "puxa.ALISA=[dict(p,z=.0004) for p in puxa.ALISA]"
+od chao/buraco_teste.sh 17.6 .75 od "" "puxa.ALISA=[dict(p,z=-.0010) for p in puxa.ALISA]"
+oe chao/buraco_teste.sh 17.6 .75 oe "" "puxa.ALISA[0].update(de=(-.0780,.0200))"
+of chao/buraco_teste.sh 17.6 .75 of "" "chao.MONTES=tuple((*m[:4],m[4]*1.08,m[5]*1.08) for m in chao.MONTES);puxa.PUXA=[dict(p,z=-.0022) for p in puxa.PUXA];puxa.PUXA[0].update(ate=(-.0150,.0000))"

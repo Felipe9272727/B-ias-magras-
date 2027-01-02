@@ -18,8 +18,9 @@ MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
 # 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
-PUXA = [dict(de=(-.1000, .0050), ate=(-.0200, .0000), z=-.0030, curva=.03), dict(de=(.0980, .0240), ate=(-.0020, .0070), z=-.0030, curva=-.03, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.04)]
-ALISA = [dict(de=(-.0560, .0210), ate=(-.0180, .0080), z=-.0004, curva=.05), dict(de=(-.0540, -.0200), ate=(-.0150, -.0080), z=-.0004, curva=-.05), dict(de=(.0420, .0030), ate=(.0040, -.0030), z=-.0004, curva=.05)]
+PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.03), dict(de=(.0980, .0240), ate=(-.0020, .0070), z=-.0030, curva=-.03, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.04)]
+ALISA = [dict(de=(-.0380, .0180), ate=(.0080, .0100), z=-.0004, curva=.05), dict(de=(-.0360, -.0160), ate=(.0100, -.0060), z=-.0004, curva=-.05), dict(de=(.0320, .0040), ate=(-.0200, .0000), z=-.0004, curva=.05)]          # atravessam o meio: é lá que fica a crista das puxadas
+SOBE = .0008        # quanto a pinça alivia no fim da alisada
 APERTO = dict(quem=None, onde=(-.006, -.008), fundo=.0045)          # relógio 3: nenhuma pata assenta mais a areia da cova
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
 CEDE = ()          # toques de ajuda na beira, que ninguém vê: nenhum. A areia só se mexe por onde a pinça passa
@@ -39,7 +40,7 @@ def puxadas():
 def gesto(quem, t):
     for q, t0, t1, c, modo in puxadas():
         if q != quem or not t0 <= t <= t1: continue
-        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006; corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else .0016 * _mole((s - .55) / .45))
+        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006; corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else SOBE * _mole((s - .55) / .45))
 
         def lugar(u): return a + (b - a) * u + lado * 4 * u * (1 - u)
 
