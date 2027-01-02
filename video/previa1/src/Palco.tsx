@@ -75,10 +75,10 @@ export const Palco: React.FC<{linha: Linha; f: number; W: number; H: number; pro
       const img = p.fonte.tipo === 'imagem' ? p.fonte.arq : p.fonte.tipo === 'tela' ? p.fonte.fundo : null, url = img ? ins('imagens', img) : p.fonte.tipo === 'video' ? 'video:' + p.id : null, x = url ? m.tex.get(url) : null; if (!url || !x) continue;
       const pf = img && p.fonte.tipo === 'imagem' ? L.prof?.[img] : undefined, tela = p.fonte.tipo === 'tela', q: Plano = p.fonte.tipo === 'video' ? {...p, camera: p.camera ?? {de: [0.5, 0.5, 1], ate: [0.5, 0.5, 1]}, profundidade: 0} : tela ? {...p, camera: {de: [0.46, 0.5, 1.22], ate: [0.54, 0.5, 1.3]}, profundidade: 0} : pf ? p : {...p, profundidade: 0};
       const v = vista(q, t, x.w, x.h, W, H), ar = typeof p.ar === 'string' ? {tipo: p.ar, forca: 1} : p.ar, lz = typeof p.luz === 'string' ? {tipo: p.luz, forca: 1} : p.luz, sent = (prox ?? p).acaso < 0.5 ? 1 : -1;
-      m.desenha('foto', {uImg: url, uProf: pf ? ins('prof', semExt(img!) + '.png') : null}, {
+      const T = {uImg: url, uProf: pf ? ins('prof', semExt(img!) + '.png') : null}, U = {
         ...base, uTam: [x.w, x.h], uC: [v.c[0] + sent * (va === p ? -1 : 1) * arr * 0.5, v.c[1]], uJan: v.jan, uZ: v.z, uPar: v.par, uDolly: v.dolly, uFoco: pf?.foco ?? 0.5, uTemProf: pf ? 1 : 0, uArrasto: [arr * 0.55, 0],
         uDesf: tela ? 1 : fu.desfoque, uEscuro: tela ? (p.fonte.escuro ?? 0.74) : fu.escuro, uCiclo: ciclo, uFase: ee * Math.max(2, Math.round((el?.passagem.seg ?? 3) * 0.95)), uNuvem: lz?.tipo === 'nuvem' ? lz.forca ?? 1 : 0, uFogo: lz?.tipo === 'fogo' ? lz.forca ?? 1 : 0, uArF: ar?.forca ?? 1,
-      }, {...ent, uAr: ar && !tela ? AR[ar.tipo] ?? 0 : 0});
+      }, I = {...ent, uAr: ar && !tela ? AR[ar.tipo] ?? 0 : 0}; if (U.uDesf > 0.4) m.suave(T, U, I); else m.desenha('foto', T, U, I);
     }
   }, [f, L]);
   const quadro = useCallback((id: string, img: any) => {

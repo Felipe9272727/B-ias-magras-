@@ -52,8 +52,8 @@ void main(){
   float px = uJan.x*uTam.x/uZ/uTela.x; vec3 col;                          // pontos da imagem por ponto da tela
   if (dot(uArrasto,uArrasto) > 1e-9) { col = vec3(0); for (int i = 0; i < 18; i++) col += textureLod(uImg, uv+uArrasto*((float(i)+hash(gl_FragCoord.xy+float(i)))/18.-.5), 1.).rgb; col /= 18.; }
   else if (uDesf > .004) {
-    float R = uDesf*.019/uZ, lod = max(0., log2(R*uTam.x*.30)), w = 0.; col = vec3(0);
-    for (int i = 0; i < 26; i++) { float r = sqrt((float(i)+.5)/26.), th = float(i)*2.39996; vec3 c = textureLod(uImg, uv+r*R*vec2(cos(th), sin(th)*uTam.x/uTam.y), lod).rgb; float k = 1.+2.5*smoothstep(.70,1.,lum(c)); col += c*k; w += k; }
+    float R = uDesf*.019/uZ, lod = max(0., log2(R*uTam.x*.34)), w = 0.; col = vec3(0);
+    for (int i = 0; i < 24; i++) { float r = sqrt((float(i)+.5)/24.), th = float(i)*2.39996; vec3 c = textureLod(uImg, uv+r*R*vec2(cos(th), sin(th)*uTam.x/uTam.y), lod).rgb; float k = 1.+2.5*smoothstep(.70,1.,lum(c)); col += c*k; w += k; }
     col /= w;
   } else if (px > 1.12) { vec2 e = .25*uJan/uZ/uTela; float l = max(0., log2(px)-.9); col = .25*(textureLod(uImg, uv+e*vec2(1.,.4), l).rgb+textureLod(uImg, uv+e*vec2(-.4,1.), l).rgb+textureLod(uImg, uv+e*vec2(-1.,-.4), l).rgb+textureLod(uImg, uv+e*vec2(.4,-1.), l).rgb); }
   else col = cubica(uv);
@@ -112,6 +112,18 @@ void main(){
   col = acaba(col, q); saida = vec4(col*a, a);
 }`;
 
+// fundo fora de foco: pintado pequeno e aumentado com curva suave (quatro vezes mais rápido, sem diferença visível)
+const COPIA = COMUM + `
+uniform sampler2D uFb; uniform vec2 uFbTam;
+void main(){
+  vec2 s = gl_FragCoord.xy/uTela, q = vec2(s.x, 1.-s.y), p = s*uFbTam-.5, c = floor(p), f = p-c, h = 1.-f;
+  vec2 w0 = h*h*h/6., w1 = (4.-6.*f*f+3.*f*f*f)/6., w3 = f*f*f/6., g0 = w0+w1, g1 = 1.-g0, a = (c-.5+w1/g0)/uFbTam, b = (c+1.5+w3/g1)/uFbTam;
+  vec3 col = g0.y*(g0.x*textureLod(uFb, a, 0.).rgb+g1.x*textureLod(uFb, vec2(b.x,a.y), 0.).rgb)+g1.y*(g0.x*textureLod(uFb, vec2(a.x,b.y), 0.).rgb+g1.x*textureLod(uFb, b, 0.).rgb);
+  float k = 1.; if (uTipoEnt == 1) k = smoothstep(0., 1., uEnt*1.5-.5*(1.-lum(col))); else if (uTipoEnt == 2) k = smoothstep(0., 1., uEnt*2.1-clamp(.25+fbm(q*vec2(3.4,2.)+4.)*.6, 0., 1.1));
+  col = acaba(col, q); saida = vec4(col*k, k);
+}`;
+
+type Nome = 'foto' | 'mapa' | 'copia';
 type Tex = {t: WebGLTexture; w: number; h: number; uso: number};
 export type Valor = number | number[] | Float32Array;
 export class Motor {
@@ -121,9 +133,9 @@ export class Motor {
     gl.bindVertexArray(gl.createVertexArray()); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     this.vazia = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, this.vazia); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 0, 128, 255]));
   }
-  programa(nome: 'foto' | 'mapa') {
+  programa(nome: Nome) {
     if (this.prog[nome]) return this.prog[nome]; const gl = this.gl, p = gl.createProgram()!;
-    for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, nome === 'foto' ? FOTO : MAPA]] as [number, string][]) { const s = gl.createShader(tipo)!; gl.shaderSource(s, fonte); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`${nome}: ${gl.getShaderInfoLog(s)}`); gl.attachShader(p, s); }
+    for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, {foto: FOTO, mapa: MAPA, copia: COPIA}[nome]]] as [number, string][]) { const s = gl.createShader(tipo)!; gl.shaderSource(s, fonte); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`${nome}: ${gl.getShaderInfoLog(s)}`); gl.attachShader(p, s); }
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${nome}: ${gl.getProgramInfoLog(p)}`);
     return (this.prog[nome] = {p, u: new Map()});
   }
@@ -141,8 +153,18 @@ export class Motor {
     return Promise.all(falta.map((x) => { let p = this.pend.get(x.url); if (!p) { p = (async () => { const r = await fetch(x.url); if (!r.ok) throw new Error(`não achei ${x.url}`); const b = await createImageBitmap(await r.blob(), {premultiplyAlpha: 'none', colorSpaceConversion: 'none'}); this.sobe(x.url, b, b.width, b.height, x.modo); b.close(); this.pend.delete(x.url); })(); this.pend.set(x.url, p); } return p; })).then(() => { this.limpa(); });
   }
   limpa() { if (this.tex.size < 14) return; for (const [k, x] of [...this.tex].sort((a, b) => a[1].uso - b[1].uso)) { if (this.tex.size < 11 || x.uso >= this.n - 40) break; this.gl.deleteTexture(x.t); this.tex.delete(k); } }
+  fb: {f: WebGLFramebuffer; w: number; h: number} | null = null;
+  suave(tex: Record<string, string | null>, u: Record<string, Valor>, inteiros: Record<string, number>, k = 2.4) {
+    const gl = this.gl, W = this.tela.width, H = this.tela.height, w = Math.round(W / k), h = Math.round(H / k);
+    if (!this.fb || this.fb.w !== w || this.fb.h !== h) {
+      const t = gl.createTexture()!, f = gl.createFramebuffer()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const x of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, x, gl.LINEAR); for (const x of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, x, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); this.fb = {f, w, h}; this.tex.set('#suave', {t, w, h, uso: Infinity});
+    }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.vazia); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb.f); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); this.desenha('foto', tex, {...u, uTela: [w, h], uGrao: 0, uVin: 0, uEnt: 1, uEscuro: 0, uPensa: 0}, {...inteiros, uTipoEnt: 0});
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.BLEND); this.desenha('copia', {uFb: '#suave'}, {...u, uFbTam: [w, h]}, {uTipoEnt: inteiros.uTipoEnt ?? 0});
+  }
   apaga() { const gl = this.gl; gl.viewport(0, 0, this.tela.width, this.tela.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  desenha(nome: 'foto' | 'mapa', tex: Record<string, string | null>, u: Record<string, Valor>, inteiros: Record<string, number> = {}) {
+  desenha(nome: Nome, tex: Record<string, string | null>, u: Record<string, Valor>, inteiros: Record<string, number> = {}) {
     const gl = this.gl, P = this.programa(nome); gl.useProgram(P.p); const loc = (k: string) => { if (!P.u.has(k)) P.u.set(k, gl.getUniformLocation(P.p, k)); return P.u.get(k)!; };
     Object.entries(tex).forEach(([k, url], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, (url && this.tex.get(url)?.t) || this.vazia); gl.uniform1i(loc(k), i); });
     for (const [k, v] of Object.entries(inteiros)) gl.uniform1i(loc(k), v);
