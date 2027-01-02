@@ -2,7 +2,17 @@
 
 Tudo o que entra no vídeo, com a licença. Nada aqui impede monetizar.
 
-## Precisa aparecer na descrição do vídeo
+## Prévia da abertura (com a trilha do SOM): o que aparece na descrição
+
+Quando `trilha_som.wav` entra, as músicas e os sons de reserva listados mais abaixo não tocam. Vale este texto:
+
+Música: "Echoes", Scott Buckley, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Sons com crédito obrigatório: "on the cliff top", inchadney (freesound.org/s/110740), CC BY 4.0; "20060329.digging.00", dobroide (freesound.org/s/17511), CC BY 4.0; "Kaislikko suhisee tuulessa / Reeds, bulrushes, common reeds, rustle and whiz in a mild wind", YleArkisto (freesound.org/s/326445), CC BY 4.0; "20200502.shell.glass.58", dobroide (freesound.org/s/516465), CC BY 4.0; "18 Underwater Waves1", tomtenney (freesound.org/s/126582), CC BY 3.0; "water sand moving 002 140811 0365", klankbeeld (freesound.org/s/259217), CC BY 4.0.
+Sons de domínio público (CC0), por cortesia: felix.blume, mariethompson, nicotep, Sonicquinn, Vrymaa, LamaMakesMusic, 200221-WeanBekker, ra_gun, nicoproson, miguelab1998, SamuelGremaud, Samulis, nicola_ariutti, kyles, Nox_Sound, bruno.auzet, TRP, aneolus, martinimeniscus, RUncELL, f3bbbo (freesound.org).
+
+Lista completa: `trilha_som_creditos.md`, no release `previa1-insumos`.
+
+## Com os sons de reserva: o que aparece na descrição
 
 - Músicas "Lightless Dawn", "Long Note Four" e "Echoes of Time v2", de Kevin MacLeod (incompetech.com), licença CC BY 4.0 (creativecommons.org/licenses/by/4.0/). Cortadas e com o volume ajustado.
 - Som "20060329.digging.00", de dobroide (freesound.org/s/17511), licença CC BY 4.0. Cortado, limpo e com o volume ajustado.
