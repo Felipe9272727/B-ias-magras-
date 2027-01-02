@@ -6,7 +6,7 @@
 #                                 Na subida a lente abre de 50 para 18 mm (zoom) e a câmera termina a 1,8 m, 10 graus para o mar: praia inteira, vazia, com o lugar da cova ainda no quadro
 import math
 import cameras_a as A
-LUZ = A.LUZ; PLANOS = [('D1', 0., 6.), ('D2', 20., 30.)]; SEGURA, FIM = 21.7, 27.1
+LUZ = A.LUZ; PLANOS = [('D1', 0., 7.), ('D2', 20., 30.)]; SEGURA, FIM = 21.7, 27.1
 
 COMECO = A.camera('P4', A._plano('P4')[1], None)                                         # a D2 sai exatamente de onde o P4 termina: mesmo lugar, mira, lente, foco e exposição
 FINAL = (.4196, -2.8670, 1.7982)                                                          # onde a câmera termina, a 1,8 m (o mesmo lugar de antes do P4 novo)

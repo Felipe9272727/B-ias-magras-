@@ -3,7 +3,7 @@ uso: python3 gesto_d1.py <cenaA.npz> <esqueleto.json> <saida.npz>"""
 import json, sys
 import numpy as np
 ent, esq, sai = sys.argv[1:4]; d = dict(np.load(ent, allow_pickle=False)); E = json.load(open(esq))['pecas']; N = [str(x) for x in d['pecas']]; q = float(d['qps']); pal, ded = N.index('pinca_E_palma'), N.index('pinca_E_dedo'); n0 = np.array((1., -.016, -.015)); m0 = np.array((.0788, -.0049, -.0157)) - E['pinca_E_palma']['pivo']
-DUR, LENTO = 6.0, .205                                             # segundos que saem; quanto do tempo da cena passa em cada segundo
+DUR, LENTO = 7.0, .205                                             # segundos que saem; quanto do tempo da cena passa em cada segundo
 M = d['mundo'].astype(float); n = M[:, pal, :3, :3] @ n0; c = M[:, pal, :3, :3] @ m0 + M[:, pal, :3, 3]; az = np.degrees(np.arctan2(n[:, 1], n[:, 0])) % 360; el = np.degrees(np.arcsin(n[:, 2])); J = int(np.ceil(DUR * LENTO * q)) + 1
 anda = np.r_[0, 1000 * np.linalg.norm(np.diff(c, axis=0), axis=1)]; nota = np.abs((az - 318 + 180) % 360 - 180) + 1.5 * np.abs(el) + 2000 * np.maximum(.035 - c[:, 2], 0) + 4 * anda; nota[: int(6.5 * q)] += 1e3; media = np.convolve(nota, np.ones(J) / J, 'valid'); k = int(np.argmin(media))      # já parado (depois de 6,5 s), espiral de frente, mão alta e quieta
 T = int(round(DUR * q)) + 1; t = np.arange(T) / q; u = k + t * LENTO * q; i = np.minimum(u.astype(int), len(M) - 2); f = u - i; g = np.exp(-.5 * (np.arange(-12, 13) / 4.) ** 2); g /= g.sum()
