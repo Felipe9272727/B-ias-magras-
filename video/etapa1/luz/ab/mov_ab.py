@@ -32,6 +32,7 @@ def um(ib):
         else:
             X = np.tile(np.eye(4), (len(w), 1, 1)); X[:, :3, 0] = np.c_[u[:, 1], -u[:, 0], 0 * u[:, 0]]; X[:, :3, 1] = -u; X[:, :3, 3] = ponta + u * .019 - np.array((0, 0, .0095))
         m['pecas'] = np.append(m['pecas'], 'concha'); m['mundo'] = np.concatenate([m['mundo'], X[:, None].astype(np.float32)], 1); g = np.degrees(np.arccos(np.clip(X[:, 2, 2], -1, 1))); print('CONCHA inclina de', round(float(g[0]), 1), 'a', round(float(g[-1]), 1), 'graus; mais alta', round(float(X[:, 2, 3].max() - L.nivel_pedra()) * 1000), 'mm acima da pedra', flush=True)
+    if hasattr(P, 'rosto_de'): m.update(P.rosto_de(b, i, len(m['mundo'])))
     passos.grava(f'{SAI}/ab_{i}.npz', m)
 
 

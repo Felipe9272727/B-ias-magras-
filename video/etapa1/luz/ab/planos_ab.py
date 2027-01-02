@@ -63,7 +63,7 @@ def vive(a, b, rumo, k):
 def bichos(nome):
     if nome in ('k3_pedra_toca', 'k3_pedra_toca_b', 'k3_toca_doente'): return [doente()]
     if nome == 'k3_pedra_de_dentro':                                    # a silhueta dele na frente, de costas para nós, olhando a concha lá fora
-        d = doente(); d['plano'].update(inicio=L.mundo(*(L.TOCA - L.M * .055 + L.W * .050)), alto=.0285); return [d]
+        d = doente(); d['plano'].update(inicio=L.mundo(*(L.TOCA - L.M * .010 + L.W * .046)), alto=.0300); return [d]
     if nome == 'k3_pedra_chegam':                                       # vêm de longe pela esquerda, um atrás do outro, de lado
         a = dict(quem='leva a comida', concha=dict(nivel=True), plano=dict(ANDANDO, semente=11, rumo=L.giro(-.44, -.90), pinca=dict(E=LEVA, D=MAO_D), andar=anda_de((-.90, .99), (-.30, .60), .140, -.6, 3.7, 3)))
         b = dict(quem='vem junto', plano=dict(ANDANDO, semente=18, rumo=L.giro(-.42, -.91), pinca=dict(E=MAO_D, D=MAO_D), andar=anda_de((-1.32, 1.37), (-.72, .98), .138, -.6, 3.7, 8))); return [a, b]

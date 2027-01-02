@@ -76,7 +76,7 @@ def le_movimento(nome):
     if not nome: return None
     if nome.endswith('.py'): d = modulo(nome).gera()
     else: d = np.load(acha(nome), allow_pickle=False)
-    usa, sei = ('qps', 'pecas', 'mundo', 'ponta', 'apoio', 'recolhe', 'mira'), ('carga', 'peso', 'corpo', 'pisadas', 'serie_pinca', 'info', 'faixa', 'graus', 'convencao')      # as que o render usa, e as que ele conhece e não precisa
+    usa, sei = ('qps', 'pecas', 'mundo', 'ponta', 'apoio', 'recolhe', 'mira', 'rosto_eventos', 'rosto_semente', 'antena'), ('carga', 'peso', 'corpo', 'pisadas', 'serie_pinca', 'info', 'faixa', 'graus', 'convencao')      # as que o render usa, e as que ele conhece e não precisa
     novas = [k for k in d if k not in usa + sei]
     if novas: diz('AVISO série do movimento que o render NÃO conhece e vai ignorar:', novas)
     d = {k: d[k] for k in usa if k in d}; d['pecas'] = [str(p) for p in d['pecas']]; d['qps'] = float(d['qps']); R = d['mundo'][:, :, :3, :3].astype(np.float64)

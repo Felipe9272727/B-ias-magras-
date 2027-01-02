@@ -1,7 +1,7 @@
 # taru.py: o bicho inteiro (corpo + pele + rosto) num arquivo só. Vestir leva uns 13 min de processador, então ele é feito uma vez no GitHub e a cena só abre o pronto.
 #   blender -b --python-exit-code 7 -P luz/taru.py -- <saida.blend>        veste e salva (quem chama é o taru.sh)
 # na cena: corpo=taru_*.blend abre o pronto; corpo=monta veste na hora (só para conferir que o arquivo dá a mesma imagem)
-import os, sys, time
+import json, os, sys, time
 import bpy
 import numpy as np
 PH = os.environ.get('PH', '.'); VERSAO = os.environ.get('TARU', 'v1'); T = f'{PH}/taru_{VERSAO}/video/etapa1'; ROSTO = os.environ.get('ROSTO', 'v1'); CORPO = os.environ.get('TCORPO', 'v8'); PELE = os.environ.get('PELE', 'pele_krav_v9.blend'); NIVEL = os.environ.get('NIVEL', 'perto')          # NIVEL=foto: patas e pinças leem a foto assada; casco e rosto seguem no cálculo
@@ -75,9 +75,12 @@ def mexe(mov):
     a = arquivos(); esq = krav.le_esqueleto(encaixa.junta_esqueletos(a[1], a[3])); p = esq['poses']['olho_recolhe']; dele = lambda n: n.startswith(('olho_', 'dobra_olho_')); fica = [i for i, n in enumerate(mov['pecas']) if not dele(n)]; novas = [n for n in krav.le_esqueleto(a[3])['ordem']]
     W = np.asarray(mov['mundo'], float); c = mov['pecas'].index('corpo'); desc = esq['poses']['descanso']; E = np.empty((len(W), len(novas), 4, 4))
     rec = mov.get('recolhe'); olhos = vida.olhos_do_andar(mov, a[3], **({} if rec is None else dict(rec=dict(E=np.asarray(rec)[:, 0], D=np.asarray(rec)[:, 1]))))       # o ANDAR manda o giro do olho, o ROSTO traduz para a junta dele (copiar a matriz atravessa a casca)
+    gestos = [tuple(x) for x in json.loads(str(mov['rosto_eventos']))] if 'rosto_eventos' in mov else []; semente = int(mov['rosto_semente']) if 'rosto_semente' in mov else 0; antena = np.asarray(mov['antena'], float) if 'antena' in mov else None       # cada bicho com a boca e as antênulas na sua hora (abertura)
     for q in range(len(W)):
-        ang = vida.rosto(q / mov['qps'], [], recolhe=(p['olho_E'][0], p['olho_D'][0]))
+        ang = vida.rosto(q / mov['qps'], gestos, semente, recolhe=(p['olho_E'][0], p['olho_D'][0]))
         for n, v in olhos.items(): ang[n] = [x + y for x, y in zip(ang[n], v[q])]
+        if antena is not None:
+            for k, n in enumerate(('antena_E', 'antena_D')): ang[n] = [x + y for x, y in zip(ang[n], antena[q, k])] + list(ang[n][len(antena[q, k]):])
         M = krav.mundo(esq, {**desc, **ang}, W[q, c])
         for k, n in enumerate(novas): E[q, k] = krav.do_objeto(esq, M, n)
     confere_olhar(mov, esq, E, novas, c)
