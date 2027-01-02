@@ -1,7 +1,2 @@
 # nome script argumentos
-tocos corpo/prova.sh corpo_krav_v2.blend tocos
-pose corpo/prova.sh corpo_krav_v2.blend poses:descanso,carrega,boca,buraco
-x1 corpo/prova.sh corpo_krav_v2.blend extremos:pata
-x3 corpo/prova.sh corpo_krav_v2.blend extremos:pinca
-mod corpo/prova.sh corpo_krav_v2.blend modulo
-luz corpo/prova.sh corpo_krav_v2.blend sol,rosto,explode
+monta corpo/monta.sh corpo_pecas_v1.npz corpo_krav_v3.blend tudo sobe

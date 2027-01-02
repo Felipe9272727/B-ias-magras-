@@ -64,6 +64,7 @@ for n in pc:   # tocos de cerda rasgada viram casca lisa (a pele poe cerda de ve
     if lim:
         pt = [np.array(pc[n]['ponta'])] if 'ponta' in pc[n] else []; P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], lim / 1000, pt, so_fora=n == 'corpo')
         if k: diz('lima', n, k, 'pontos')
+        if n == 'corpo': P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], .3e-3, so_fora=True, onde=lambda V: (np.abs(V[:, 0]) < 4.5e-3) & (V[:, 1] < .008) & (V[:, 1] > -.030) & (V[:, 2] > .002)); diz('lima do sulco das costas', k)   # os dentes rasgados da beira do sulco
 BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
 for n in pc:
     if pc[n].get('pai') and not n.endswith('_base') and n != 'abdome': BEIRA[n] = jt.laco(eq.beira(P, n, pc[n]['pai']))

@@ -5,7 +5,7 @@ from mathutils.bvhtree import BVHTree
 from malha import media_vizinho, relevo
 
 
-def tocos(V, F, A, limiar, fixo, largo=1.8e-3, so_fora=False):
+def tocos(V, F, A, limiar, fixo, largo=2.2e-3, so_fora=False):
     """pontos de toco: altura acima da casca alisada em mancha PEQUENA. Quina e serrilha de verdade formam mancha comprida e ficam; so o que passa de 4x o limiar sai de qualquer jeito"""
     from scipy.sparse.csgraph import connected_components
     r, _ = relevo(V, F, A, 30); r = r if so_fora else np.abs(r); m = np.zeros(len(V), bool)
@@ -18,13 +18,14 @@ def tocos(V, F, A, limiar, fixo, largo=1.8e-3, so_fora=False):
     return m
 
 
-def lima(V, F, limiar, longe_de=(), raio=3e-3, rodadas=3, so_fora=False):
+def lima(V, F, limiar, longe_de=(), raio=3e-3, rodadas=6, so_fora=False, onde=None):
     """o toco e a volta dele viram superficie lisa; beira e pontas ficam como estao. devolve V, quantos pontos mexeu"""
     from recorte import voltas_da_borda
     n = len(V); A = media_vizinho(n, F); fixo = np.zeros(n, bool)
     for l in voltas_da_borda(F): fixo[l] = True
     for p in longe_de: fixo |= np.linalg.norm(V - p, axis=1) < raio
     for _ in range(3): fixo = (A @ fixo.astype(float)) > 0
+    if onde is not None: fixo |= ~onde(V)
     V = V.astype(float).copy(); tudo = np.zeros(n, bool)
     for _ in range(rodadas):
         m = tocos(V, F, A, limiar, fixo, so_fora=so_fora)
@@ -51,18 +52,18 @@ def assa(objs, cheias, lado, im, nome, diz):
     for o in bpy.data.objects: o.select_set(False)
     for o, _ in objs.values(): o.select_set(True)
     bpy.context.view_layer.objects.active = next(iter(objs.values()))[0]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=3. / lado, area_weight=0., correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
-    T = np.zeros((lado, lado, 3), np.float32); cheio = np.zeros((lado, lado), bool); area = 0.
+    T = np.zeros((lado, lado, 3), np.float32); cheio = np.zeros((lado, lado), bool); briga = 0; certo = cheio.copy()   # certo = miolo de um triangulo: a sobra da beira de outro nunca pinta por cima
     for n, (o, pv) in objs.items():
         m = o.data; k = len(m.polygons); u = np.empty(k * 6); m.uv_layers.active.data.foreach_get('uv', u); u = u.reshape(k, 3, 2) * lado; f = np.empty(k * 3, int); m.loops.foreach_get('vertex_index', f); v = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', v); X = (v.reshape(-1, 3) + pv)[f].reshape(k, 3, 3); den = np.zeros(len(m.vertices)); m.attributes['dentro'].data.foreach_get('value', den); den = den[f].reshape(k, 3)
-        px, pq, pd = [], [], []
+        px, pq, pd, pi = [], [], [], []
         for t in range(k):
             a, b, c = u[t]; lo = np.floor(u[t].min(0) - 1.5).astype(int); hi = np.ceil(u[t].max(0) + 1.5).astype(int); g = np.stack(np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1)), -1).reshape(-1, 2); z = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
             if abs(z) < 1e-9: continue
             q = g + .5 - a; w1 = (q[:, 0] * (c[1] - a[1]) - q[:, 1] * (c[0] - a[0])) / z; w2 = (q[:, 1] * (b[0] - a[0]) - q[:, 0] * (b[1] - a[1])) / z; w0 = 1 - w1 - w2; e = 1.5 * np.sqrt(max(np.ptp(u[t], 0).max(), 1) ** 2) / abs(z); s = (np.minimum(np.minimum(w0, w1), w2) > -max(e, 1e-3)) & (g >= 0).all(1) & (g < lado).all(1)
-            W = np.clip(np.stack([w0, w1, w2], 1)[s], 0, 1); W /= W.sum(1, keepdims=True); px.append(g[s]); pq.append(W @ X[t]); pd.append(W @ den[t])
-        px, pq, pd = np.concatenate(px), np.concatenate(pq), np.concatenate(pd); _, i = np.unique(px[:, 1] * lado + px[:, 0], return_index=True); px, pq, pd = px[i], pq[i], pd[i]; C = amostra(cheias[n], pq, im) * (1 - .55 * pd)[:, None]; T[px[:, 1], px[:, 0]] = C; cheio[px[:, 1], px[:, 0]] = True
+            pi.append(np.minimum(np.minimum(w0, w1), w2)[s] >= -1e-4); W = np.clip(np.stack([w0, w1, w2], 1)[s], 0, 1); W /= W.sum(1, keepdims=True); px.append(g[s]); pq.append(W @ X[t]); pd.append(W @ den[t])
+        px, pq, pd, pi = np.concatenate(px), np.concatenate(pq), np.concatenate(pd), np.concatenate(pi); o_ = np.argsort(~pi, kind='stable'); px, pq, pd, pi = px[o_], pq[o_], pd[o_], pi[o_]; _, i = np.unique(px[:, 1] * lado + px[:, 0], return_index=True); briga += int((pi[i] & certo[px[i, 1], px[i, 0]]).sum()); i = i[pi[i] | ~certo[px[i, 1], px[i, 0]]]; px, pq, pd, pi = px[i], pq[i], pd[i], pi[i]; certo[px[pi, 1], px[pi, 0]] = True;  C = amostra(cheias[n], pq, im) * (1 - .55 * pd)[:, None]; T[px[:, 1], px[:, 0]] = C; cheio[px[:, 1], px[:, 0]] = True
     from scipy.ndimage import distance_transform_edt
-    i = distance_transform_edt(~cheio, return_distances=False, return_indices=True); T = T[i[0], i[1]]; img = bpy.data.images.new(nome, lado, lado, alpha=False); p = np.ones((lado, lado, 4), np.float32); p[..., :3] = T; img.pixels.foreach_set(p.ravel()); img.update(); img.pack(); diz('assada', nome, 'cobertura', round(float(cheio.mean()), 2)); return img
+    i = distance_transform_edt(~cheio, return_distances=False, return_indices=True); T = T[i[0], i[1]]; img = bpy.data.images.new(nome, lado, lado, alpha=False); p = np.ones((lado, lado, 4), np.float32); p[..., :3] = T; img.pixels.foreach_set(p.ravel()); img.update(); img.pack(); diz('assada', nome, 'cobertura', round(float(cheio.mean()), 2), 'miolo', round(float(certo.mean()), 2), 'pixels disputados por duas pecas', briga); return img
 
 
 def costas(V):
