@@ -1,7 +1,7 @@
-# ensaio sem placa do real.py: LoRA de verdade contra os pesos de verdade (so nomes e formas) e o programa inteiro com modelo minusculo
+# ensaio sem placa do R3.py: LoRA de verdade contra os pesos de verdade (so nomes e formas) e o programa inteiro com modelo minusculo
 import json, os, subprocess, sys
 import numpy as np, torch
-import anima, real
+import anima, real as R3
 falhas = []
 def ok(nome, cond, extra=""):
     print(("PASSOU " if cond else "FALHOU ") + nome, extra, flush=True)
@@ -13,12 +13,12 @@ from diffusers.pipelines.ltx2 import LTX2TextConnectors
 from diffusers.pipelines.ltx2.latent_upsampler import LTX2LatentUpsamplerModel
 from transformers import AutoTokenizer, Gemma3ForConditionalGeneration
 # 1. a LoRA de verdade entra no transformer de verdade das duas bases (na memoria "meta", sem pesos)
-dl = snapshot_download(real.LORA[0], revision=real.LORA[1], allow_patterns=["3DREAL-light.safetensors"])
-for q, (repo, rev, _) in real.BASES.items():
+dl = snapshot_download(R3.LORA[0], revision=R3.LORA[1], allow_patterns=["3DREAL-light.safetensors"])
+for q, (repo, rev, _) in R3.BASES.items():
     d = snapshot_download(repo, revision=rev, allow_patterns=["transformer/config.json", "model_index.json", "scheduler/*", "tokenizer/*"])
     with torch.device("meta"): tr = LTX2VideoTransformer3DModel.from_config(json.load(open(d + "/transformer/config.json")))
     sd = LTX2InContextPipeline.lora_state_dict(dl, weight_name="3DREAL-light.safetensors"); tr.load_lora_adapter(sd, adapter_name="light", prefix="transformer", low_cpu_mem_usage=True)
-    ls = {k: v for k, v in tr.named_parameters() if "lora_" in k}; ok(f"LoRA na base {q}", len(ls) == 960 and not any(v.is_meta for v in ls.values()), f"{len(ls)} pesos, ainda vazios {sum(v.is_meta for v in ls.values())}")
+    ls = {k: v for k, v in tr.named_parameters() if "lora_" in k}; ok(f"LoRA na base {q}", len(ls) == 960 and ls['transformer_blocks.47.ff.net.2.lora_A.light.weight'].shape == (16, 16384), f"{len(ls)} pesos")
     tk = AutoTokenizer.from_pretrained(d, subfolder="tokenizer"); ns = [len(tk(i["pedido"]).input_ids) for i in json.load(open("lista_real.json"))]; ok(f"pedidos cabem na base {q}", max(ns) < 1000, f"maior {max(ns)}"); print(q, "agendador", open(d + "/scheduler/scheduler_config.json").read().replace("\n", " ")[:500])
     idx = json.load(open(d + "/model_index.json"))
     if q == "25": dt = d
@@ -47,17 +47,18 @@ for nome, r in (("light", 2), ("strong-v2", 4)):
     save_file(sd, f"mini_lora/3DREAL-{nome}.safetensors")
 print("pesos da LoRA pequena", len(sd))
 def _baixa(repo, rev, arqs): return os.path.abspath("mini_lora") if "3DREAL" in repo else os.path.abspath("mini_ltx")
-anima.baixa = _baixa; real.TAM = {"720": (128, 64), "1080": (256, 128), "1080r": (256, 128)}
-L = json.load(open("lista_real.json")); quer = ["taru_cava__light", "taru_cava__strong-v2", "taru_cava__light_sem", "taru_cava__strong-v2_1080", "taru_cava__strong-v2_1080r", "taru_cava__strong-v2_anc", "taru_cava__light_ltx23"]
-json.dump([dict(i, quadros=17) for i in L if i["nome"] in quer] + [dict(next(i for i in L if i["nome"] == quer[0]), nome="sem_lora", forca=0.0, quadros=17), dict(next(i for i in L if i["nome"] == "polvo_anda__light"), nome="outro_guia", quadros=17, real=False)], open("lista_mini.json", "w"))
-sys.argv = ["real.py", "lista_mini.json", "--saida", "saida_mini", "--sem-instalar", "--minutos", "20"]; real.main(); r = {json.loads(l)["nome"]: json.loads(l) for l in open("saida_mini/registro.jsonl")}
-ok("nove clipes", set(r) == set(quer) | {"sem_lora", "outro_guia"}, str(list(r)))
-q = lambda n: real.le_video(f"saida_mini/clipes/{n}.mp4", 99).astype(int); df = lambda a, b: float(np.abs(q(a) - q(b)).mean())
+anima.baixa = _baixa; R3.TAM = {"720": (128, 64), "1080": (256, 128), "1080r": (256, 128)}
+L = json.load(open("lista_real.json")); quer = ["taru_cava__light", "taru_cava__strong-v2", "taru_cava__light_sem", "taru_cava__strong-v2_1080", "taru_cava__strong-v2_1080r", "taru_cava__strong-v2_anc", "taru_cava__light_ltx23"]; emd = ["taru_cava__strong-v2_emenda9", "taru_cava__strong-v2_emenda1", "taru_cava__strong-v2_longo8"]
+json.dump([dict(i, quadros=17) for i in L if i["nome"] in quer] + [dict(next(i for i in L if i["nome"] == quer[0]), nome="sem_lora", forca=0.0, quadros=17), dict(next(i for i in L if i["nome"] == "polvo_anda__light"), nome="outro_guia", quadros=20, real=False)] + [dict(i, quadros=41, **({"trecho": 17} if "trecho" in i else {"vaivem": 17})) for i in L if i["nome"] in emd], open("lista_mini.json", "w"))
+sys.argv = ["real.py", "lista_mini.json", "--saida", "saida_mini", "--sem-instalar", "--minutos", "20"]; R3.main(); r = {json.loads(l)["nome"]: json.loads(l) for l in open("saida_mini/registro.jsonl")}
+ok("doze clipes", set(r) == set(quer) | {"sem_lora", "outro_guia"} | set(emd), str(list(r)))
+q = lambda n: R3.le_video(f"saida_mini/clipes/{n}.mp4", 99).astype(int); df = lambda a, b: float(np.abs(q(a)[:17] - q(b)[:17]).mean())
 ok("a LoRA muda o resultado", df("taru_cava__light", "sem_lora") > .3 and df("taru_cava__light", "taru_cava__strong-v2") > .3, f"{df('taru_cava__light', 'sem_lora'):.2f} {df('taru_cava__light', 'taru_cava__strong-v2'):.2f}")
 ok("o guia muda o resultado", df("outro_guia", "taru_cava__light_sem") > .05, f"{df('outro_guia', 'taru_cava__light_sem'):.2f}"); ok("o primeiro quadro muda o resultado", df("taru_cava__light", "taru_cava__light_sem") > .05, f"{df('taru_cava__light', 'taru_cava__light_sem'):.2f}")
-n0 = len(open("saida_mini/registro.jsonl").readlines()); anima.T0 = __import__("time").time(); real.main(); ok("retomada nao refaz", len(open("saida_mini/registro.jsonl").readlines()) == n0); print(os.listdir("saida_mini/lotes"))
+n0 = len(open("saida_mini/registro.jsonl").readlines()); anima.T0 = __import__("time").time(); R3.main(); ok("retomada nao refaz", len(open("saida_mini/registro.jsonl").readlines()) == n0); print(os.listdir("saida_mini/lotes"))
+ok("tamanho certo e emendas", r["outro_guia"]["quadros"] == 20 and all(r[x]["quadros"] == 41 for x in emd) and r[emd[0]]["emendas"] == [8, 16, 24] and r[emd[1]]["emendas"] == [16, 32], str([(x, r[x]["quadros"], r[x]["emendas"]) for x in emd]))
 # 3. a conferencia: o proprio video com outra cor tem que dar movimento igual; o video ao contrario tem que dar diferente
-v = real.le_video("entrada_real/polvo_anda.mp4", 33); m1 = real.confere(v, 255 - v, "prova_igual"); m2 = real.confere(v, v[::-1], "prova_torto"); ok("medida do movimento", m1["fluxo_correlacao"] > .8 and m2["fluxo_correlacao"] < .5, f"{m1} {m2}")
+v = R3.le_video("entrada_real/polvo_anda.mp4", 33); m1 = R3.confere(v, 255 - v, "prova_igual"); m2 = R3.confere(v, v[::-1], "prova_torto"); ok("medida do movimento", m1["fluxo_correlacao"] > .8 and m2["fluxo_correlacao"] < .5, f"{m1} {m2}")
 for c in ("taru_cava", "caranguejo_perto"):
-    from PIL import Image; f = real.le_video(f"entrada_real/{c}.mp4", 500); z = np.array(Image.open(f"../../../video/previa1/movimento/entrada_real/{c}_real.png")); ok("le " + c, f.shape[1:] == (720, 1280, 3) and (len(f) - 1) % 8 == 0, str(f.shape))
+    from PIL import Image; f = R3.le_video(f"entrada_real/{c}.mp4", 500); z = np.array(Image.open(f"../../../video/previa1/movimento/entrada_real/{c}_R3.png")); ok("le " + c, f.shape[1:] == (720, 1280, 3) and (len(f) - 1) % 8 == 0, str(f.shape))
 print("FALHAS", falhas); sys.exit(len(falhas))

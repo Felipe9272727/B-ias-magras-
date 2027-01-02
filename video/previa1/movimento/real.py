@@ -75,17 +75,32 @@ class Real:
         p.connectors = Pronto.novo(A.D, torch.bfloat16); p.set_progress_bar_config(disable=True); s.p = p; s.euler = p.scheduler; s.anc = ancestral().from_config(p.scheduler.config); s.sobe = None
         if os.path.isdir(os.path.join(s.d, "latent_upsampler")):
             s.sobe = LTX2LatentUpsamplePipeline(vae=p.vae, latent_upsampler=LTX2LatentUpsamplerModel.from_pretrained(s.d, subfolder="latent_upsampler", torch_dtype=torch.bfloat16).to(A.D)); s.sobe.set_progress_bar_config(disable=True)
-    def gera(s, i):
+    def gera(s, i):  # qualquer numero de quadros; com "trecho", faz em pedacos e emenda
+        import numpy as np
+        fr = i["entrada"]; N = len(fr); T = int(i.get("trecho") or 10 ** 9); O = int(i.get("sobra", 9)); pedaco = lambda f: np.concatenate([f, np.repeat(f[-1:], -(len(f) - 1) % 8, 0)])
+        if N <= T: v, q = s._um(i, pedaco(fr), [i["foto"]] if i["real"] else None, 0); return v[:N], q
+        sai, ini, q, k = None, 0, {}, 0
+        while sai is None or len(sai) < N:  # O quadros prontos do fim de um pedaco abrem o pedaco seguinte
+            f = fr[ini:ini + T]; cab = ([i["foto"]] if i["real"] else None) if sai is None else list(sai[ini:ini + O]); v, p = s._um(i, pedaco(f), cab, k); v = v[:len(f)]
+            if sai is None: sai = v
+            else:
+                if O > 1:  # dissolve curto dentro dos quadros repetidos, para a troca nao aparecer
+                    w = np.linspace(0, 1, O + 2)[1:-1, None, None, None]; sai = sai.copy(); sai[ini:ini + O] = np.round(sai[ini:ini + O] * (1 - w) + v[:O] * w).astype(np.uint8)
+                sai = np.concatenate([sai, v[O:]])
+            i.setdefault("emendas", []).append(ini) if k else None; q = {x: round(q.get(x, 0) + p.get(x, 0), 1) for x in p}; k += 1; ini += T - O
+        return sai[:N], q
+    def _um(s, i, fr, abre, parte):
         import numpy as np, torch
         from PIL import Image
         from diffusers.pipelines.ltx2.pipeline_ltx2_condition import LTX2VideoCondition
         from diffusers.pipelines.ltx2.pipeline_ltx2_ic_lora import LTX2ReferenceCondition
         from diffusers.pipelines.ltx2.utils import DISTILLED_SIGMA_VALUES as S1, STAGE_2_DISTILLED_SIGMA_VALUES as S2
         p = s.p; W, H = TAM[i["modo"]]; dois = i["modo"] != "720"; w, h = (W // 2, H // 2) if dois else (W, H)
-        n = (len(i["entrada"]) - 1) // 8 * 8 + 1; fr = i["entrada"][:n]; p.vae.use_tiling = False; p.scheduler = s.anc if i.get("agendador") == "ancestral" else s.euler
-        p.connectors.atual = s.textos[i["pedido"]]; g = torch.Generator(A.D).manual_seed(i["semente"]); torch.manual_seed(i["semente"] + 10000)
+        n = len(fr); p.vae.use_tiling = False; p.scheduler = s.anc if i.get("agendador") == "ancestral" else s.euler
+        p.connectors.atual = s.textos[i["pedido"]]; g = torch.Generator(A.D).manual_seed(i["semente"] + parte); torch.manual_seed(i["semente"] + 10000 + parte)
         guia = lambda a, b: [LTX2ReferenceCondition(frames=[cobre(Image.fromarray(f), a, b) for f in fr], strength=1.0)]
-        foto = lambda a, b: [LTX2VideoCondition(frames=cobre(i["foto"], a, b), index=0, strength=1.0, crf=18)] if i["real"] else None
+        im = lambda x, a, b: cobre(x if isinstance(x, Image.Image) else Image.fromarray(x), a, b)
+        foto = lambda a, b: None if not abre else [LTX2VideoCondition(frames=im(abre[0], a, b) if len(abre) == 1 else [im(x, a, b) for x in abre], index=0, strength=1.0, crf=18 if parte == 0 else 0)]
         c = dict(prompt_embeds=torch.zeros(1, 1, 8, dtype=torch.bfloat16, device=A.D), prompt_attention_mask=torch.ones(1, 1, dtype=torch.long, device=A.D), num_frames=n, frame_rate=float(FPS), guidance_scale=1.0,
                  audio_guidance_scale=1.0, stg_scale=0.0, audio_stg_scale=0.0, modality_scale=1.0, audio_modality_scale=1.0, generator=g, output_type="latent", return_dict=False)
         t = time.time(); tr = p.transformer; tr.set_adapters([i["lora"].replace("-", "_")], [float(i.get("forca", 1.0))]); tr.enable_adapters(); R = guia(w, h); q = {"preparo": time.time() - t}; t = time.time()
@@ -112,7 +127,7 @@ def letra(txt, tam):
     f = ImageFont.load_default(size=tam); w = int(f.getlength(txt)) + 16; im = Image.new("RGB", (w, tam + 12), (0, 0, 0)); ImageDraw.Draw(im).text((8, 4), txt, font=f, fill=(255, 255, 255)); return np.array(im)
 
 
-def confere(ent, sai, base):
+def confere(ent, sai, base, emendas=None):
     import cv2, numpy as np
     n, H, W, _ = sai.shape; red = lambda f, w: cv2.resize(f, (w, round(H * w / W)), interpolation=cv2.INTER_AREA)
     def jpg(nome, T): cv2.imwrite(nome, T[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90])
@@ -132,15 +147,15 @@ def confere(ent, sai, base):
     s = np.convolve(dif, np.ones(11), "valid") if n > 12 else dif; k0 = int(min(s.argmax(), n - 12)) if n > 12 else 0
     jpg(base + "_12.jpg", np.concatenate([np.concatenate([red(sai[k], 480) for k in range(j, min(n, j + 4))], 1) for j in range(k0, min(n - 3, k0 + 12), 4)], 0))
     m = lambda v, f=np.median: round(float(f(v)), 3) if len(v) else None
-    return dict(fluxo_erro_relativo=m(err), fluxo_correlacao=m(cor), fluxo_correlacao_pior=m(cor, np.min), mov_entrada_px=m(mag, np.mean), dif_media=m(dif, np.mean), dif_pico_sobre_mediana=round(float(dif.max() / max(1e-3, np.median(dif))), 2))
+    return dict(fluxo_erro_relativo=m(err), fluxo_correlacao=m(cor), fluxo_correlacao_pior=m(cor, np.min), mov_entrada_px=m(mag, np.mean), emenda_sobre_mediana=[round(float(dif[max(0, x - 1):x + 10].max() / max(1e-3, np.median(dif))), 2) for x in (emendas or [])], dif_media=m(dif, np.mean), dif_pico_sobre_mediana=round(float(dif.max() / max(1e-3, np.median(dif))), 2))
 
 
-def chave(i): return hashlib.sha1(json.dumps([i["nome"], i["pedido"], i["quadros"], i["semente"], i["modo"], i["modelo"], i.get("agendador"), i.get("forca"), i["sha"]]).encode()).hexdigest()[:16]
+def chave(i): return hashlib.sha1(json.dumps([i["nome"], i["pedido"], i["quadros"], i["semente"], i["modo"], i["modelo"], i.get("agendador"), i.get("forca"), i.get("trecho"), i.get("sobra"), i.get("vaivem"), i["sha"]]).encode()).hexdigest()[:16]
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("lista"); ap.add_argument("--saida", default="saida"); ap.add_argument("--minutos", type=float, default=60); ap.add_argument("--lote", type=int, default=2)
-    ap.add_argument("--pular", default=""); ap.add_argument("--so", default=""); ap.add_argument("--sem-instalar", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--pular", default=""); ap.add_argument("--entrada", default="entrada_real"); ap.add_argument("--so", default=""); ap.add_argument("--sem-instalar", action="store_true"); a = ap.parse_args()
     A.AQUI = os.path.dirname(os.path.abspath(__file__)); os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1"); os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     if not a.sem_instalar: A.instala()
     import torch
@@ -148,12 +163,16 @@ def main():
     A.D = "cuda" if torch.cuda.is_available() else "cpu"; gb = torch.cuda.get_device_properties(0).total_memory / 1e9 if A.D == "cuda" else 0; bloco = A.D == "cuda" and gb < 70
     placa = torch.cuda.get_device_name(0) if A.D == "cuda" else "sem placa"; ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9; torch.backends.cuda.matmul.allow_tf32 = True
     diz(f"PLACA {placa} {gb:.0f} GB | RAM {ram:.0f} GB | torch {torch.__version__} | disco livre {shutil.disk_usage('.').free / 1e9:.0f} GB")
-    S = a.saida; [os.makedirs(f"{S}/{p}", exist_ok=True) for p in ("clipes", "folhas", "lotes")]; ent = os.path.join(os.path.dirname(os.path.abspath(a.lista)), "entrada_real")
+    S = a.saida; [os.makedirs(f"{S}/{p}", exist_ok=True) for p in ("clipes", "folhas", "lotes")]; ent = os.path.join(os.path.dirname(os.path.abspath(a.lista)), a.entrada)
     itens = [i for i in json.load(open(a.lista)) if not a.so or i["nome"] in a.so.split(",")]; vid = {}
     for i in itens:
         f = f"{ent}/{i['clipe']}.mp4"; vid.setdefault(f, None); g = f"{ent}/{i['clipe']}_real.png"; i["sha"] = hashlib.sha1(open(f, "rb").read() + open(g, "rb").read()).hexdigest()[:12]; i["foto"] = Image.open(g).convert("RGB")
         if vid[f] is None: vid[f] = le_video(f, 10 ** 6)
-        i["entrada"] = vid[f][:i["quadros"]]
+        q = i["quadros"]; x = vid[f][:min(q, 10 ** 6)]
+        if i.get("vaivem"):  # video longo de prova: vai e volta ate completar
+            import numpy as np
+            x = vid[f][:i["vaivem"]]; c = np.concatenate([x, x[-2:0:-1]]); x = c[np.arange(q) % len(c)]
+        i["entrada"] = x
     reg = f"{S}/registro.jsonl"; feito = {json.loads(l)["chave"] for l in open(reg)} if os.path.exists(reg) else set()
     if a.pular and os.path.exists(a.pular): feito |= set(open(a.pular).read().split())
     fila = [i for i in itens if chave(i) not in feito]; quais = [q for q in BASES if any(i["modelo"] == q for i in fila)]
@@ -163,8 +182,8 @@ def main():
     def guarda(i, fr, q, dt, mem):
         try:
             id_ = i["nome"]; base = f"{S}/folhas/{id_}"; h, w = fr.shape[1:3]; import numpy as np
-            e = np.stack([np.array(cobre(Image.fromarray(f), w, h)) for f in i["entrada"][:len(fr)]]); grava(fr[:, 4:-4] if h == 1088 else fr, f"{S}/clipes/{id_}.mp4"); med = confere(e, fr, base); seg = len(fr) / FPS
-            r = dict(chave=chave(i), nome=id_, clipe=i["clipe"], lora=i["lora"], modo=i["modo"], modelo=i["modelo"], primeiro_quadro=i["real"], segundos_de_placa=round(dt, 1), segundos_de_filme=round(seg, 2), placa_por_segundo=round(dt / seg, 2), partes=q, memoria_gb=mem, placa=placa, blocos=bloco, tamanho=f"{w}x{h}", **med)
+            e = np.stack([np.array(cobre(Image.fromarray(f), w, h)) for f in i["entrada"][:len(fr)]]); grava(fr[:, 4:-4] if h == 1088 else fr, f"{S}/clipes/{id_}.mp4"); med = confere(e, fr, base, i.get("emendas")); seg = len(fr) / FPS
+            r = dict(chave=chave(i), nome=id_, clipe=i["clipe"], lora=i["lora"], modo=i["modo"], modelo=i["modelo"], primeiro_quadro=i["real"], segundos_de_placa=round(dt, 1), segundos_de_filme=round(seg, 2), placa_por_segundo=round(dt / seg, 2), partes=q, memoria_gb=mem, placa=placa, blocos=bloco, emendas=i.get("emendas"), quadros=len(fr), tamanho=f"{w}x{h}", **med)
             with trava: open(reg, "a").write(json.dumps(r) + "\n"); prontos.append(id_)
             diz("MEDIDA", id_, json.dumps({k: v for k, v in r.items() if k not in ("chave", "nome", "clipe", "lora", "placa")}))
         except Exception as e: diz("ERRO ao gravar", i["nome"], type(e).__name__, str(e)[:300]); traceback.print_exc()
@@ -195,7 +214,7 @@ def main():
                 try:
                     if A.D == "cuda": torch.cuda.reset_peak_memory_stats()
                     t = time.time(); r = m.gera(i); break
-                except torch.cuda.OutOfMemoryError as e: diz("SEM MEMORIA em", i["nome"], str(e)[:160]); m.ladrilho = (512, 512, None, 448, 448); limpa()
+                except torch.cuda.OutOfMemoryError as e: diz("SEM MEMORIA em", i["nome"], len(i["entrada"]), "quadros", str(e)[:160]); m.ladrilho = (512, 512, None, 448, 448); i.pop("emendas", None); limpa()
                 except Exception: diz("ERRO", i["nome"]); traceback.print_exc(); break
             if r is None: vaga.release(); limpa(); continue
             dt = time.time() - t; mem = round(torch.cuda.max_memory_allocated() / 1e9, 1) if A.D == "cuda" else 0; tempos.setdefault((i["modo"], q), []).append((dt, tam))

@@ -13,13 +13,16 @@ P = {
  "caranguejo_perto": ("A real beach crab with a brown green shell, two big pale claws raised and orange jointed walking legs walks sideways and turns around over wet sand with a thin film of water and green algae; one big claw carries a thin golden spiral mark. Other crabs stand out of focus behind it, blurred brown rocks and tide pools. Close low shot, warm sunlight, real water reflections that stay calm.", 81),
 }
 L = []
-def poe(clipe, lora, modo="720", real=True, modelo="25", **k):
+def poe(clipe, lora, modo="720", real=True, modelo="25", quadros_=None, **k):
     n = f"{clipe}__{lora}{'' if real else '_sem'}{'' if modo == '720' else '_' + modo}{'' if modelo == '25' else '_ltx23'}{'_' + k['marca'] if 'marca' in k else ''}"
-    L.append(dict(nome=n, clipe=clipe, lora=lora, modo=modo, real=real, modelo=modelo, pedido=T + P[clipe][0] + FIM, quadros=P[clipe][1], semente=7, **{a: b for a, b in k.items() if a != "marca"}))
+    L.append(dict(nome=n, clipe=clipe, lora=lora, modo=modo, real=real, modelo=modelo, pedido=T + P[clipe][0] + FIM, quadros=quadros_ or P[clipe][1], semente=7, **{a: b for a, b in k.items() if a != "marca"}))
 for c in ("taru_cava", "polvo_anda", "pinguim_perto"): poe(c, "light"); poe(c, "strong-v2")
 poe("taru_cava", "strong-v2", "1080"); poe("polvo_anda", "strong-v2", "1080")
 for c in ("taru_chega", "polvo_perto", "pinguim_aberto", "caranguejo_perto"): poe(c, "light"); poe(c, "strong-v2")
 for c in ("taru_cava", "taru_chega"): poe(c, "light", real=False); poe(c, "strong-v2", real=False)
+# quantos quadros cabem de uma vez (8 s e 15 s) e a emenda de trechos
+for m_, q_ in (("longo8", 241), ("longo15", 449)): poe("taru_cava", "strong-v2", marca=m_, quadros_=q_, vaivem=121)
+poe("taru_cava", "strong-v2", marca="emenda9", trecho=65, sobra=9); poe("taru_cava", "strong-v2", marca="emenda1", trecho=65, sobra=1)
 poe("taru_cava", "strong-v2", "1080r")                                  # a ampliacao tambem olhando o 3D
 poe("taru_cava", "strong-v2", marca="anc", agendador="ancestral")
 poe("pinguim_perto", "strong-v2", "1080")
