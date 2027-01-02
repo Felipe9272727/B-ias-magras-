@@ -22,11 +22,11 @@ export const Frase: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
   const tv = t - vira, junta = (i: number) => sobe((tv - 0.62 - 0.012 * i) / 0.95), novos = B.map((_, j) => j).filter((j) => ![...par.values()].includes(j)), ordem = new Map(novos.map((j, n) => [j, n]));
   const topoA = cy - (LA.linhas * alt) / 2, topoB = cy - (LB.linhas * alt) / 2, topo = (A.length ? entre(topoA, B.length ? topoB : topoA, sobe((tv - 0.62) / 0.95)) : topoB) - 74, baseY = A.length ? entre(cy + (LA.linhas * alt) / 2, B.length ? cy + (LB.linhas * alt) / 2 : cy + (LA.linhas * alt) / 2, sobe((tv - 0.62) / 0.95)) : cy + (LB.linhas * alt) / 2;
   const estilo: React.CSSProperties = {position: 'absolute', whiteSpace: 'pre', fontFamily: SERIFA, fontWeight: 500, fontSize: tam, lineHeight: `${alt}px`, color: COR.osso, textShadow: SOMBRA, left: 0, top: 0};
-  const rot1 = o.rotulo ?? (D ? `${D.nome} ENSINOU` : 'O QUE FOI ENSINADO'), rot2 = o.rotulo_virou ?? 'O POVO REPETE', kr = sobe((tv - 0.9) / 0.5);
+  const rot1 = o.rotulo ?? (o.conserta ? 'O POVO REPETIA' : D ? `${D.nome} ENSINOU` : 'O QUE FOI ENSINADO'), rot2 = o.rotulo_virou ?? (o.conserta ? `${D ? D.nome : 'A DEUSA'} CONSERTOU` : 'O POVO REPETE'), kr = sobe((tv - 0.9) / 0.5), novo = o.conserta ? COR.ouro : COR.torto;
   return <div style={{position: 'absolute', inset: 0, opacity: some}}>
     {o.rotulos === false ? null : <div style={{position: 'absolute', left: 0, width: 1920, top: topo - 14, textAlign: 'center', fontFamily: SEM, fontWeight: 600, fontSize: 36, letterSpacing: '0.16em', lineHeight: 1, textShadow: SOMBRA}}>
-      {A.length ? <span style={{position: 'absolute', left: 0, width: 1920, color: D?.cor ?? COR.ouro, opacity: sobe(t / 0.5) * (1 - sobe((tv - 0.35) / 0.4))}}>{rot1}</span> : null}
-      {B.length ? <span style={{position: 'absolute', left: 0, width: 1920, color: COR.torto, opacity: A.length ? kr : sobe(t / 0.5)}}>{rot2}</span> : null}
+      {A.length && rot1 ? <span style={{position: 'absolute', left: 0, width: 1920, color: D?.cor ?? COR.ouro, opacity: sobe(t / 0.5) * (1 - sobe((tv - 0.35) / 0.4))}}>{rot1}</span> : null}
+      {B.length && rot2 ? <span style={{position: 'absolute', left: 0, width: 1920, color: novo, opacity: A.length ? kr : sobe(t / 0.5)}}>{rot2}</span> : null}
     </div>}
     {A.map((p, i) => {
       const nasce = sai3((t - 0.12 - 0.05 * i) / 0.5), [x, y] = pos(LA, i), j = par.get(i);
@@ -39,8 +39,8 @@ export const Frase: React.FC<{o: Sobre; t: number}> = ({o, t}) => {
         return some_ <= 0 ? null : <span key={n} style={{...estilo, width: w0, textAlign: 'center', color: COR.cinza, opacity: some_, transform: `translate(${xx + vx + treme}px, ${y + cai}px) rotate(${gira}deg)`}}>{c}</span>; })}</React.Fragment>;
     })}
     {novos.map((j) => { const n = ordem.get(j)!, k = sai3((tv - (A.length ? 1.25 : 0.12) - 0.10 * n) / 0.55); if (k <= 0) return null; const [x, y] = pos(LB, j);
-      return <span key={'b' + j} style={{...estilo, color: A.length ? COR.torto : COR.osso, opacity: k, transform: `translate(${x}px, ${y - (1 - k) * 30}px)`, filter: k < 1 ? `blur(${(1 - k) * 7}px)` : undefined}}>{B[j]}</span>; })}
-    {B.length ? <svg width={1920} height={20} style={{position: 'absolute', left: 0, top: baseY + 20, overflow: 'visible'}}><line x1={960 - 190 * sobe((tv - 1.5) / 0.8)} x2={960 + 190 * sobe((tv - 1.5) / 0.8)} y1={8} y2={8} stroke={COR.torto} strokeWidth={4} strokeLinecap="round" opacity={tv > 1.5 ? 0.9 : 0} /></svg> : null}
+      return <span key={'b' + j} style={{...estilo, color: A.length ? novo : COR.osso, opacity: k, transform: `translate(${x}px, ${y - (1 - k) * 30}px)`, filter: k < 1 ? `blur(${(1 - k) * 7}px)` : undefined}}>{B[j]}</span>; })}
+    {B.length ? <svg width={1920} height={20} style={{position: 'absolute', left: 0, top: baseY + 20, overflow: 'visible'}}><line x1={960 - 190 * sobe((tv - 1.5) / 0.8)} x2={960 + 190 * sobe((tv - 1.5) / 0.8)} y1={8} y2={8} stroke={novo} strokeWidth={4} strokeLinecap="round" opacity={tv > 1.5 ? 0.9 : 0} /></svg> : null}
   </div>;
 };
 const memo = new Map<string, number>(); let cv: CanvasRenderingContext2D | null = null;

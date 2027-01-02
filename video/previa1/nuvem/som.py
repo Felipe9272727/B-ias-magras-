@@ -18,8 +18,15 @@ def le(pasta, arq, canais=2):
     _mem[k] = x; return x
 # medida ITU-R BS.1770 (K) com porta
 _b1, _a1 = np.array([1.53512485958697, -2.69169618940638, 1.19839281085285]), np.array([1., -1.69065929318241, .73248077421585]); _b2, _a2 = np.array([1., -2., 1.]), np.array([1., -1.99004745483398, .99007225036621])
+def energia(x):                                                           # soma corrida da energia com peso K, em fatias de 60 s (filme longo cabe na memória)
+    z1 = np.zeros((2, x.shape[1])); z2 = z1.copy(); c = np.zeros(len(x) // 480 + 2); k = 0; ac = 0.; resto = np.zeros(0)
+    for a in range(0, len(x), SR * 60):
+        y, z1 = sg.lfilter(_b1, _a1, x[a:a + SR * 60], axis=0, zi=z1); y, z2 = sg.lfilter(_b2, _a2, y, axis=0, zi=z2); e = np.concatenate([resto, (y ** 2).sum(1)]); n = len(e) // 480; v = e[:n * 480].reshape(n, 480).sum(1); c[k + 1:k + 1 + n] = ac + np.cumsum(v); ac = c[k + n] if n else ac; k += n; resto = e[n * 480:]
+    return c[:k + 1]                                                     # um valor a cada 10 ms
 def blocos(x, jan=.4, passo=.1):
-    y = sg.lfilter(_b2, _a2, sg.lfilter(_b1, _a1, x, axis=0), axis=0); c = np.concatenate([[0], np.cumsum((y ** 2).sum(1))]); a, b = int(jan * SR), int(passo * SR); i = np.arange(0, max(1, len(y) - a + 1), b); return (c[np.minimum(i + a, len(y))] - c[i]) / a
+    if len(x) < SR * 2:
+        y = sg.lfilter(_b2, _a2, sg.lfilter(_b1, _a1, x, axis=0), axis=0); c = np.concatenate([[0], np.cumsum((y ** 2).sum(1))]); a, b = int(jan * SR), max(1, int(passo * SR)); i = np.arange(0, max(1, len(y) - a + 1), b); return (c[np.minimum(i + a, len(y))] - c[i]) / a
+    c = energia(x); a, b = int(round(jan * 100)), int(round(passo * 100)); i = np.arange(0, max(1, len(c) - a), b); return (c[np.minimum(i + a, len(c) - 1)] - c[i]) / (a * 480)
 def lufs(x):
     if len(x) < SR * .1: return -70.
     p = blocos(x, min(.4, len(x) / SR)); p = p[p > 10 ** ((-70 + .691) / 10)]
@@ -58,11 +65,13 @@ rel['voz'] = mede; diz('voz:', len(mede), 'falas')
 H = 480; e = np.zeros(N // H + 1)
 for f in L['falas']: d = f.get('dur') or 3; e[max(0, int((f['t'] - .28) * SR / H)):int((f['t'] + d + .12) * SR / H) + 1] = 1
 for i in range(1, len(e)): e[i] = max(e[i], e[i - 1] - H / SR / .9)        # volta devagar (0,9 s)
-k = np.hanning(51); e = np.convolve(np.pad(e, 25, 'edge'), k / k.sum(), 'valid'); duck = np.interp(np.arange(N) / H, np.arange(len(e)), e)
+k = np.hanning(51); e = np.convolve(np.pad(e, 25, 'edge'), k / k.sum(), 'valid'); duck = np.zeros(N, np.float32)
+for a in range(0, N, SR * 60): i = np.arange(a, min(N, a + SR * 60)); duck[a:a + SR * 60] = np.interp(i / H, np.arange(len(e)), e)
 # silêncio de verdade: música e ambiente somem
-cala, cala_mus = np.ones(N), np.ones(N)
+cala, cala_mus = np.ones(N, np.float32), np.ones(N, np.float32)
 for a, b, so in L['silencios']:
-    i, j, n = int(a * SR), int(b * SR), int(.45 * SR); m = np.zeros(N); m[max(0, i):min(N, j)] = 1; m[max(0, i - n):max(0, i)] = np.linspace(0, 1, max(0, i) - max(0, i - n), endpoint=False); q = min(N, j + 2 * n); m[min(N, j):q] = np.linspace(1, 0, q - min(N, j)); q = 1 - .5 * (1 - np.cos(np.pi * m)); cala_mus *= q; cala *= q if so != 'musica' else 1
+    i, j, n = max(0, int(a * SR)), min(N, int(b * SR)), int(.45 * SR); i0, j1 = max(0, i - n), min(N, j + 2 * n); m = np.concatenate([np.linspace(0, 1, i - i0, endpoint=False), np.ones(j - i), np.linspace(1, 0, j1 - j)]); q = (1 - .5 * (1 - np.cos(np.pi * m))).astype(np.float32); cala_mus[i0:j1] *= q
+    if so != 'musica': cala[i0:j1] *= q
 
 # 2. SONS DA CENA: a mesma cama em planos seguidos vira um som só, sem emenda
 camas, efeitos, S = [], [], sorted(L['sons'], key=lambda s: s['t'])
@@ -100,19 +109,26 @@ for i, m in enumerate(L['musicas']):
     x = le('musica', m['arq'])
     if not len(x): continue
     x = x[int(m['pula'] * SR):]; n = int((min(N / SR, m['ate'] + 1.2) - m['t']) * SR); g = VOZ_LUFS - lufs(x[:SR * 180]) + m['vol_db'] + 6; y = (x[:n].copy() if len(x) >= n else estica(x, n, 0, 5.)) * db(g); soma(mus, pontas(y, 1.6, 2.6), m['t'])
-mus *= (db(-8.5 * duck) * cala_mus)[:, None]; amb *= (db(-3.5 * duck) * cala)[:, None]
+mus *= (db(-8.5 * duck) * cala_mus).astype(np.float32)[:, None]; amb *= (db(-3.5 * duck) * cala).astype(np.float32)[:, None]
 tudo = voz + amb + efx + mus
 diz('música:', len(L['musicas']))
 # 4. MASTER: -14 LUFS, pico real abaixo de -1,2 dBTP, por um limitador que olha 5 ms à frente
-g = -14.2 - lufs(tudo); tudo = tudo * db(g); teto = db(-1.5); up = np.zeros(N)
-for a in range(0, N, SR * 20):
-    b = min(N, a + SR * 20); z = np.abs(sg.resample_poly(tudo[a:b], 4, 1, axis=0)).max(1)[:4 * (b - a)]; up[a:b] = z.reshape(-1, 4).max(1)
-red = np.minimum(1, teto / np.maximum(up, 1e-9)); w = int(.005 * SR); from_ = __import__('scipy.ndimage', fromlist=['x']); red = from_.minimum_filter1d(red, 2 * w + 1); red = from_.uniform_filter1d(red, w); lento = red.copy(); al = np.exp(-1 / (.08 * SR))
-if red.min() < .999:
-    b = 48; m = red[:N // b * b].reshape(-1, b).min(1); al = np.exp(-b / (.10 * SR))
-    for i in range(1, len(m)): m[i] = min(m[i], 1 - (1 - m[i - 1]) * al)
-    lento = np.minimum(red, np.interp(np.arange(N), np.arange(len(m)) * b + b / 2, m))
-tudo = np.clip(tudo * lento[:, None], -teto, teto); fim = int(.35 * SR); tudo[-fim:] *= rampa(fim)[::-1, None]
+teto = db(-1.5); nd = __import__('scipy.ndimage', fromlist=['x'])
+def limita(x):
+    up = np.zeros(len(x), np.float32); w = int(.005 * SR)
+    for a in range(0, len(x), SR * 20): b = min(len(x), a + SR * 20); z = np.abs(sg.resample_poly(x[a:b], 4, 1, axis=0)).max(1)[:4 * (b - a)]; up[a:b] = z.reshape(-1, 4).max(1)
+    red = np.minimum(1, teto / np.maximum(up, 1e-9)); red = nd.uniform_filter1d(nd.minimum_filter1d(red, 2 * w + 1), w)
+    if red.min() < .999:                                                 # segura e solta em 100 ms
+        b = 48; n = len(red) // b; m = red[:n * b].reshape(-1, b).min(1); al = float(np.exp(-b / (.10 * SR)))
+        for i in range(1, n): m[i] = min(m[i], 1 - (1 - m[i - 1]) * al)
+        for a in range(0, len(red), SR * 60): i = np.arange(a, min(len(red), a + SR * 60)); red[a:a + SR * 60] = np.minimum(red[a:a + SR * 60], np.interp(i, np.arange(n) * b + b / 2, m))
+    return np.clip(x * red[:, None], -teto, teto).astype(np.float32), red
+mix = tudo; g = -14.0 - lufs(mix)
+for volta in range(4):
+    tudo, lento = limita((mix * db(g)).astype(np.float32)); m = lufs(tudo); diz(f'volta {volta + 1}: {m:.2f} LUFS')
+    if abs(m + 14) < .12: break
+    g += -14.0 - m
+fim = int(.35 * SR); tudo[-fim:] *= rampa(fim)[::-1, None].astype(np.float32)
 def dtp(x): return float(20 * np.log10(max(np.abs(sg.resample_poly(x[a:a + SR * 20], 4, 1, axis=0)).max() for a in range(0, len(x), SR * 20)) + 1e-9))
 rel.update(dur=N / SR, lufs=round(lufs(tudo), 2), pico_real=round(dtp(tudo), 2), limitador_max_db=round(float(20 * np.log10(lento.min())), 1), ganho_final=round(g, 1), camas=len(camas), efeitos=len(efeitos), musicas=len(L['musicas']))
 diz('master pronto'); fala = np.zeros(N, bool)

@@ -98,7 +98,7 @@ if any(p['fonte']['tipo'] == 'tela' and p['fonte'].get('tela') == 'mapa' for p i
     zipfile.ZipFile(z).extractall(f'{S}/mapa'); ix = json.load(open(f'{S}/mapa/indice.json')); L['mapas'] = ix if isinstance(ix, list) else [ix[str(k)] if str(k) in ix else ix[k] for k in sorted(ix, key=int)]
 
 # profundidade e recorte do bicho, só das fotos que a câmera atravessa; o que já foi calculado vem do zip
-usa = sorted({p['fonte']['arq'] for p in L['planos'] if p['fonte']['tipo'] == 'imagem' and p['profundidade'] > 0}); prof = {}
+usa = sorted({p['fonte']['arq'] for p in L['planos'] if p['fonte']['tipo'] == 'imagem' and p['profundidade'] > 0} | set(L['arquivos'].get('corpos', []))); prof = {}
 if usa and ped.get('profundidade', True):
     cache, zp = {}, baixa(CASA, 'prof_v1.zip') if 'prof_v1.zip' in ATIVOS[CASA] else None; os.makedirs('prof_cache', exist_ok=True)
     if zp: zipfile.ZipFile(zp).extractall('prof_cache')

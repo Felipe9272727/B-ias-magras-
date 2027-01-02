@@ -12,5 +12,7 @@ export type AnoT = {ini: number; fim: number; passos: {t: number; v: number; seg
 export type Linha = {
   fps: number; largura: number; altura: number; total: number; dur: number; planos: Plano[]; olhos: OlhoT[]; anos: AnoT[]; sobre: Sobre[];
   fundo: {a: number; b: number; desfoque: number; escuro: number; pensa: number}[]; rascunhos: [number, number][]; fim: number; capitulos: {id: string; titulo: string; ini: number; fim: number; ano_de?: number; ano_ate?: number}[];
+  cantos?: {ini: number; fim: number; texto: string; olhos: Record<string, boolean>; chega?: number}[];
+  quem?: {ini: number; fim: number; de: string; nome: string; faz: string; tipo: string}[];
   prof?: Record<string, {foco: number; area: number; caixa: [number, number, number, number]}>; mapas?: number[];
 };

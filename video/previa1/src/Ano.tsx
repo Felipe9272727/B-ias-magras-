@@ -6,9 +6,11 @@ import {COR, entre, pr, SEM, sobe, SOMBRA} from './tema';
 export const Anos: React.FC<{L: Linha; t: number}> = ({L, t}) => <>{L.anos.filter((a) => t >= a.ini && t < a.fim + 0.25).map((a) => {
   let v = a.passos[0].v, gira = 0; for (const p of a.passos.slice(1)) { const x = (t - p.t) / p.seg; if (x > 0) { const k = sobe(x); gira = Math.max(gira, x < 1 ? Math.sin(Math.PI * pr(x)) : 0); v = entre(v, p.v, k); } }
   const k = sobe((t - a.ini) / 0.5) * (1 - sobe((t - a.fim + 0.05) / 0.3)), n = Math.round(v), W = 330;
+  const tras = a.passos.length > 1 && a.passos[a.passos.length - 1].v < a.passos[0].v;
   return <div key={a.ini} style={{opacity: k}}>
     <div style={{position: 'absolute', right: 0, top: 0, width: 860, height: 300, opacity: 0.5, background: 'radial-gradient(ellipse at 100% 0%, rgba(0,0,0,.85), rgba(0,0,0,0) 68%)'}} />
-    <div style={{position: 'absolute', right: 88, top: 46, width: W, textAlign: 'right', fontFamily: SEM, color: COR.osso, textShadow: SOMBRA, lineHeight: 1}}>
+    <div style={{position: 'absolute', right: 88, top: 46, width: W + 120, textAlign: 'right', whiteSpace: 'nowrap', fontFamily: SEM, color: COR.osso, textShadow: SOMBRA, lineHeight: 1}}>
+      {tras && gira > 0 ? <svg width={74} height={52} viewBox="0 0 74 52" style={{marginRight: 20, overflow: 'visible', opacity: Math.min(1, gira * 2)}}>{[0, 1].map((i) => <path key={i} d={`M${34 + i * 30} 6 L${10 + i * 30} 26 L${34 + i * 30} 46`} fill="none" stroke={COR.ouro} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={0.45 + 0.55 * Math.sin(t * 9 + i * 1.6) ** 2} />)}</svg> : null}
       <span style={{fontWeight: 500, fontSize: 40, letterSpacing: '0.1em', marginRight: 16, color: COR.osso}}>ANO</span>
       <span style={{fontWeight: 700, fontSize: 92, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.005em'}}>{n}</span>
     </div>
