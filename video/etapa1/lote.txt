@@ -1,3 +1,7 @@
 # nome script argumentos
-ref-bodu andar/ref_panorama.sh bodu
-ref-outros andar/ref_panorama.sh outros
+ref-come andar/ref_mede.sh come
+ref-medio andar/ref_mede.sh medio
+ref-rapido andar/ref_mede.sh rapido
+ref-corre andar/ref_mede.sh corre
+ref-gecar andar/ref_mede.sh gecar
+ref-carc andar/ref_mede.sh carc
