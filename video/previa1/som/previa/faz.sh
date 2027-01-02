@@ -20,4 +20,4 @@ P
 python3 previa/trilha.py $PH/bib $W $SAIDA; python3 previa/creditos.py $PH/bib $PH/cand/fichas.json $SAIDA
 pip install -q transformers; pip install -q torch --index-url https://download.pytorch.org/whl/cpu; python3 previa/prova.py $W $SAIDA ouvido | tee $SAIDA/prova_numeros.txt
 ffmpeg -v error -y -i $W/mistura.wav -af "loudnorm=I=-14:TP=-1.5:LRA=20:linear=true" -ar 48000 -b:a 160k $SAIDA/ouvir_com_voz.mp3; ffmpeg -v error -y -i $SAIDA/trilha_som.wav -af volume=8dB,alimiter=limit=.8 -b:a 160k $SAIDA/ouvir_so_trilha_mais8dB.mp3; cp $SAIDA/trilha_som.wav $PH/trilha_som.wav
-if [ -n "$1" ]; then (cd $PH; cp trilha_som.wav $1.wav; gh release upload previa1-insumos $1.wav); fi
+if [ -n "$1" ]; then cd $PH; mkdir -p up; cp $SAIDA/trilha_som.wav up/$1.wav; cp $SAIDA/trilha_eventos.json up/$1_eventos.json; cp $SAIDA/creditos_som_previa.md up/$1_creditos.md; cp $SAIDA/ouvir_com_voz.mp3 up/$1_ouvir_com_voz.mp3; gh release upload previa1-insumos up/*; fi
