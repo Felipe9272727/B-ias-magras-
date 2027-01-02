@@ -69,7 +69,7 @@ def alcance(i, l):
 
 def mare(l):
     """linha de mare: ate onde chegou a maior onda da mare cheia, um pouco acima do que as ondas de agora alcancam"""
-    a = 4.72 * (1 + .03 * lad('largo')(l, 55.)) + linguas(7, l) * 1.1; return np.maximum(a, np.max([alcance(i, l) for i in range(len(ONDAS))], 0) + .07).astype(np.float32)
+    a = 4.44 * (1 + .03 * lad('largo')(l, 55.)) + linguas(7, l) * 1.1; return np.maximum(a, np.max([alcance(i, l) for i in range(len(ONDAS))], 0) + .07).astype(np.float32)
 
 
 def chega(i, l):
