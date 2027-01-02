@@ -1,4 +1,5 @@
 # nome script argumentos
+graos chao/prova_graos.py
 aberta chao/foto.py lente=aberta amostras=32 mede=1
-media chao/foto.py lente=media amostras=32 mede=1
-macro chao/foto.py lente=macro amostras=32 mede=1
+media chao/foto.py lente=media amostras=32
+macro chao/foto.py lente=macro amostras=32 corte=.25,.95,.2,.75

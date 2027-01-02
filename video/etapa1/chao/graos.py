@@ -7,14 +7,14 @@ import numpy as np
 import chao
 from chao import acaso, ruido, suave
 
-# mineral: parte do total, tamanho relativo, formas (facetas, quina, achatado, rugoso, furos)
+# mineral: parte do total, tamanho relativo, forma (cortes, quina, achatado, caroço, rugoso, covas)
 MINERAIS = {
-    'basalto': (.47, 1.00, dict(facetas=16, quina=11, eixos=(1, .84, .68), rugoso=.045, furos=5)),
-    'cinza': (.25, 1.05, dict(facetas=14, quina=12, eixos=(1, .80, .66), rugoso=.040, furos=2)),
-    'claro': (.10, 1.12, dict(facetas=12, quina=10, eixos=(1, .74, .42), rugoso=.030, furos=0)),
-    'ferrugem': (.08, .98, dict(facetas=15, quina=10, eixos=(1, .84, .72), rugoso=.060, furos=7)),
-    'oliva': (.05, .92, dict(facetas=18, quina=9, eixos=(1, .86, .76), rugoso=.018, furos=0)),
-    'vidro': (.05, .95, dict(facetas=10, quina=22, eixos=(1, .82, .66), rugoso=.008, furos=0)),
+    'basalto': (.50, 1.00, dict(cortes=13, quina=15, eixos=(1, .84, .68), caroco=.16, rugoso=.036, covas=10)),
+    'cinza': (.25, 1.04, dict(cortes=12, quina=16, eixos=(1, .80, .66), caroco=.15, rugoso=.040, covas=5)),
+    'claro': (.095, 1.06, dict(cortes=9, quina=20, eixos=(1, .76, .36), caroco=.14, rugoso=.035, covas=2)),
+    'ferrugem': (.055, .96, dict(cortes=13, quina=13, eixos=(1, .84, .72), caroco=.17, rugoso=.058, covas=12)),
+    'oliva': (.045, .88, dict(cortes=12, quina=18, eixos=(1, .84, .74), caroco=.08, rugoso=.018, covas=1)),
+    'vidro': (.055, .92, dict(cortes=9, quina=30, eixos=(1, .80, .62), caroco=.07, rugoso=.010, covas=0)),
 }
 FORMAS = 6                                      # formas diferentes de cada mineral
 NOMES = list(MINERAIS)
@@ -35,20 +35,24 @@ def icosfera(nivel):
     return V, F
 
 
-def pedrinha(semente, facetas=16, quina=12, eixos=(1, .82, .66), rugoso=.04, furos=0, nivel=2):
-    """pedra de facetas gastas, com diâmetro médio 1: o plano mais próximo do centro manda e a quina é arredondada"""
+def pedrinha(semente, cortes=13, quina=15, eixos=(1, .82, .66), caroco=.15, rugoso=.05, covas=6, nivel=2):
+    """lasca de rocha com diâmetro médio 1: caroço torto, cortada por planos tortos, com quina gasta e covas de bolha"""
     g = np.random.default_rng(semente)
     V, F = icosfera(nivel)
-    N = g.normal(size=(facetas, 3)); N /= np.linalg.norm(N, axis=1, keepdims=True)
-    D = g.uniform(.66, 1.0, facetas)
-    R = np.concatenate([D / np.maximum(V @ N.T, .02), np.full((len(V), 1), 1.05)], 1)
+
+    def onda(n, de, ate, P):
+        K = g.normal(size=(n, 3)); K *= g.uniform(de, ate, (n, 1)) / np.linalg.norm(K, axis=1, keepdims=True)
+        return (np.sin(P @ K.T + g.uniform(0, 6.283, n)) / np.sqrt(n / 2)).sum(1)
+    N = g.normal(size=(cortes, 3)); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    D = g.uniform(.50, 1.0, cortes) * (1 + .10 * onda(6, 1.5, 4, V)[:, None])           # plano ondulado: lasca não é dado
+    R = np.concatenate([D / np.maximum(V @ N.T, .02), np.full((len(V), 1), 1.02)], 1)
     P = V * ((R ** -quina).sum(1) ** (-1 / quina))[:, None]
-    K = g.normal(size=(28, 3)); K *= g.uniform(2.5, 11, (28, 1)) / np.linalg.norm(K, axis=1, keepdims=True)
-    P *= 1 + rugoso * (np.sin(P @ K.T + g.uniform(0, 6.283, 28)) * 3.5 / np.linalg.norm(K, axis=1)).sum(1, keepdims=True) / 5
-    for _ in range(furos):                      # bolha de gás que abriu na superfície
-        d = g.normal(size=3); d /= np.linalg.norm(d); larg = g.uniform(.10, .30)
-        P *= 1 - g.uniform(.05, .16) * np.exp(-(np.arccos(np.clip(V @ d, -1, 1)) / larg) ** 2)[:, None]
-    P *= np.array(eixos) * g.uniform(.88, 1.12, 3)
+    P *= 1 + caroco * onda(7, 1.6, 3.4, V)[:, None]
+    P *= 1 + rugoso * (onda(16, 5, 11, V) + .6 * onda(22, 12, 24, V))[:, None]
+    for _ in range(covas):                      # bolha de gás que abriu na superfície
+        d = g.normal(size=3); d /= np.linalg.norm(d); larg = g.uniform(.10, .26)
+        P *= 1 - g.uniform(.05, .17) * np.exp(-(np.arccos(np.clip(V @ d, -1, 1)) / larg) ** 4)[:, None]
+    P *= np.array(eixos) * g.uniform(.84, 1.16, 3)
     return P / np.ptp(P, 0).mean(), F
 
 
@@ -76,9 +80,9 @@ def superficie(x, y, t=0.0):
 
 # ---------------------------------------------------------------- sorteio dos grãos
 CAMADAS = {     # passo da grade, tamanho do meio, espalhamento, menor e maior (metros), altura do centro em diâmetros
-    'grosso': (.00066, .00058, .30, .00034, .00115, .10),
-    'fino': (.00066, .00034, .26, .00020, .00055, -.05),
-    'graudo': (.0046, .00150, .30, .00110, .00300, .18),
+    'grosso': (.00054, .00046, .32, .00026, .00100, .10),
+    'fino': (.00054, .00028, .26, .00016, .00044, -.05),
+    'graudo': (.0046, .00125, .34, .00085, .00270, .16),
 }
 
 
@@ -118,7 +122,7 @@ def sorteia(camada, janela, filtro=None, t=0.0):
     giro[deitado, :2] = (np.stack([s(7), s(8)], 1)[deitado] - .5) * .9
     estica = np.stack([.86 + .28 * s(10), .86 + .28 * s(11), .86 + .28 * s(12)], 1)
     z = superficie(x, y, t) + d * (sobe + .36 * (s(13) - .5))
-    return dict(pos=np.stack([x, y, z], 1), rot=giro, esc=d[:, None] * estica, qual=qual * FORMAS + (s(14) * FORMAS).astype(int), tom=s(15))
+    return dict(pos=np.stack([x, y, z], 1), rot=giro, esc=d[:, None] * estica, qual=qual * FORMAS + (s(14) * FORMAS).astype(int), tom=s(15), umido=chao.umido(x, y, t))
 
 
 def junta(partes):

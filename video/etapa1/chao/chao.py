@@ -23,20 +23,24 @@ def acaso(i, j, semente=0):
     return ((h ^ (h >> 16)) & 0xFFFFFF) / 16777216.0
 
 
-def ruido(x, y, tamanho, semente=0):
-    """ondulação lisa entre -1 e 1; `tamanho` é a distância média entre um morro e o vizinho, em metros"""
-    a = 2.399963 * (semente + 1)        # cada camada gira a sua grade, para as casas não se alinharem
-    x, y = np.asarray(x, float) / tamanho, np.asarray(y, float) / tamanho
-    x, y = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a)
+def _grade(x, y, tamanho, semente, ang):
+    x, y = (x * np.cos(ang) - y * np.sin(ang)) / tamanho, (x * np.sin(ang) + y * np.cos(ang)) / tamanho
     i, j = np.floor(x), np.floor(y)
     fx, fy = x - i, y - j
     i, j = i.astype(np.int64), j.astype(np.int64)
     u, v = (f * f * f * (f * (f * 6 - 15) + 10) for f in (fx, fy))
 
     def canto(a, b):
-        ang = 2 * np.pi * acaso(i + a, j + b, semente)
-        return np.cos(ang) * (fx - a) + np.sin(ang) * (fy - b)
-    return 1.5 * ((canto(0, 0) * (1 - u) + canto(1, 0) * u) * (1 - v) + (canto(0, 1) * (1 - u) + canto(1, 1) * u) * v)
+        g = 2 * np.pi * acaso(i + a, j + b, semente)
+        return np.cos(g) * (fx - a) + np.sin(g) * (fy - b)
+    return (canto(0, 0) * (1 - u) + canto(1, 0) * u) * (1 - v) + (canto(0, 1) * (1 - u) + canto(1, 1) * u) * v
+
+
+def ruido(x, y, tamanho, semente=0):
+    """ondulação lisa entre -1 e 1; `tamanho` é a distância média entre um morro e o vizinho, em metros.
+    São duas grades giradas uma contra a outra: com uma só, o sol baixo desenhava um xadrez na areia"""
+    x, y = np.asarray(x, float), np.asarray(y, float); g = 2.399963 * (semente + 1)
+    return 1.1 * (_grade(x, y, tamanho, semente, g) + _grade(x + .37 * tamanho, y - .21 * tamanho, tamanho * .87, semente + 5003, g + .93))
 
 
 def suave(v, de, ate):
@@ -83,31 +87,163 @@ def _teste(x, y):
 
 # ---------------------------------------------------------------- cena A: areia alta e seca, buraco raso na origem
 FUNDO, BOCA = .020, .034                # o buraco raso: 2 cm de fundo, uns 6,8 cm de boca
-MONTE = (-.040, .046)                   # areia tirada do buraco, atrás e à esquerda dele
+PARADA = (.015, .060)                   # onde o meio do corpo para: atrás do buraco, de frente para a câmera (-Y)
+CORREDOR = (-.02, .125)                 # faixa de y por onde o bicho passa: nela não há nada mais alto que 2 mm
+MEIA_LUA = (168., 54., .0535, .0115)    # monte da areia cavada, à esquerda: ângulo do meio, meia abertura, raio, altura
+CONCHA = (.092, -.058)                  # a concha quebrada mora sempre aqui
+PLANTA = ((-.190, -.006), (-.150, -.030), (-.112, -.046), (-.082, -.070), (-.052, -.086))      # o ramo rasteiro passa por aqui
+PEDRAS = ((-.215, .285, .052), (.360, .430, .075), (-.120, .520, .030), (.215, .262, .017), (-.265, .100, .013), (.262, -.118, .010), (.175, .205, .008))     # basalto: x, y, raio
+VENTO = (-.47, -.88)                    # para onde o vento sopra (atravessa as cristas)
+TRILHAS = (((.47, .084), (.055, .064), .9), ((.50, .255), (-.42, .205), .65), ((-.44, -.055), (-.155, .44), .55), ((.46, -.150), (.155, -.205), .7), ((.30, .60), (.02, .30), .5))    # rastro antigo: de, até, quanto resta
+
+# Como a areia volta para o buraco (proposta para o bloco do andar; a simulação usa a mesma tabela).
+# quem, começa, termina (segundos da cena A), de (x, y), até (x, y), quanto a ferramenta entra na areia (metros)
+PUXADAS = (('pinca_D', 15.20, 15.60, (-.066, .006), (-.016, .003), .008), ('pinca_E', 15.55, 15.92, (.060, -.006), (.018, -.002), .006),
+           ('pinca_D', 15.88, 16.28, (-.060, -.024), (-.010, -.007), .008), ('pinca_E', 16.22, 16.60, (.054, .020), (.013, .006), .006),
+           ('pinca_D', 16.55, 16.95, (-.060, .029), (-.010, .010), .008), ('pinca_E', 16.90, 17.28, (.048, -.029), (.008, -.009), .006),
+           ('pinca_D', 17.22, 17.62, (-.050, -.002), (.004, .000), .004))
+APERTO = ('D1', 17.66, 17.90, 18.15, (-.006, -.004), .006)          # a pata que assenta a areia: desce, firma, sai, onde, quanto entra
+
+
+def _antigas():
+    """marcas que já estavam na areia, sorteadas uma vez: rastros, covinhas do vento e riscos de quem cavou"""
+    s = lambda n, k: acaso(np.arange(n), 0 * np.arange(n) + k, 77)
+    furos, riscos, k = [], [], 100
+    for (x0, y0), (x1, y1), resta in TRILHAS:       # o bicho anda de lado: cada pata deixa a sua fileira
+        c = np.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / c, (y1 - y0) / c; n = int(c / .046)
+        for fila in (-.031, -.011, .013, .036):
+            for lado in (-.32, .18):
+                k += 10; ao = (np.arange(n) + .5 + lado + .30 * (s(n, k) - .5)) * c / n; d = fila + .007 * (s(n, k + 1) - .5); r = .0042 + .0026 * s(n, k + 2); f = r * (.30 + .16 * s(n, k + 3)) * resta; fica = s(n, k + 4) > .16
+                x, y = x0 + ao * ux - d * uy, y0 + ao * uy + d * ux
+                furos += [q for q, v in zip(zip(x, y, r, f, 0 * r + ux, 0 * r + uy, 1.1 + .5 * s(n, k + 5)), fica) if v]
+                arrasta = fica & (s(n, k + 6) < .40); m = .004 + .005 * s(n, k + 7); g = np.arctan2(uy, ux) + .5 * (s(n, k + 8) - .5)
+                riscos += [q for q, v in zip(zip(x + (r + m) * np.cos(g), y + (r + m) * np.sin(g), np.cos(g), np.sin(g), m, 0 * r + .0008, .0005 * resta * (.6 + .8 * s(n, k + 9)), 0 * r), arrasta) if v]
+    n = 130; r = .08 + .62 * np.sqrt(s(n, 1)); a = 6.2832 * s(n, 2); raio = .006 + .013 * s(n, 3) ** 2
+    furos += list(zip(r * np.cos(a), r * np.sin(a), raio, raio * (.06 + .09 * s(n, 4)), np.cos(a * 3), np.sin(a * 3), 1 + .5 * s(n, 5)))
+    for g in range(17):                             # quem cavou passou as patas: feixes de 3 a 5 riscos quase paralelos, para fora
+        v = acaso(g, np.arange(8), 78); a = 6.2832 * (g + .8 * v[0]) / 17; d = a + .9 * (v[1] - .5); n = 3 + int(3 * v[2]); c = .009 + .016 * v[3]; r0 = BOCA * 1.12 + .020 * v[4] ** 1.5 + c; vao = .0032 + .0016 * v[5]
+        for m in range(n):
+            w = acaso(m, np.arange(4) + 10 * g, 79); f = (m - (n - 1) / 2) * vao; ao = r0 + .010 * (w[0] - .5)
+            riscos.append((ao * np.cos(a) - f * np.sin(d), ao * np.sin(a) + f * np.cos(d), np.cos(d), np.sin(d), c * (.7 + .5 * w[1]), .0009 + .0005 * w[2], .00030 + .00035 * w[3], 14. * (v[6] - .5)))
+    return np.array(furos), np.array(riscos)
+
+
+class _Perto:
+    """acha depressa os pontos em volta de um lugar (gaveta de 2 cm), sem varrer a malha inteira a cada marca"""
+    def __init__(self, x, y, lado=.02, ate=1.2):
+        quem = np.flatnonzero((np.abs(x) < ate) & (np.abs(y) < ate)); self.n = int(2 * ate / lado) + 2; self.lado, self.ate = lado, ate
+        g = self._casa(x[quem]) * self.n + self._casa(y[quem]); ordem = np.argsort(g, kind='stable')
+        self.quem = quem[ordem]; self.ini = np.searchsorted(g[ordem], np.arange(self.n * self.n + 1))
+
+    def _casa(self, v):
+        return np.clip(np.floor((np.asarray(v) + self.ate) / self.lado).astype(np.int64), 0, self.n - 1)
+
+    def __call__(self, cx, cy, r):
+        if max(abs(cx), abs(cy)) > self.ate + r: return self.quem[:0]
+        a, b = self._casa([cx - r, cx + r]); c, d = self._casa([cy - r, cy + r])
+        return np.concatenate([self.quem[self.ini[i * self.n + c]:self.ini[i * self.n + d + 1]] for i in range(a, b + 1)])
+
+
+_marcas = None
+
+
+def _marcado(x, y):
+    """soma das marcas antigas"""
+    global _marcas
+    if _marcas is None: _marcas = _antigas()
+    z = np.zeros_like(x); perto = _Perto(x, y); F, R = _marcas
+    for cx, cy, r, f, ux, uy, comprido in F:
+        m = perto(cx, cy, 2.2 * r * comprido)
+        if len(m):
+            dx, dy = x[m] - cx, y[m] - cy; ao, fora = (dx * ux + dy * uy) / comprido, dy * ux - dx * uy
+            q = np.hypot(ao, fora) / r * (1 + .26 * ruido(x[m], y[m], max(1.5 * r, .0065), 61))
+            np.add.at(z, m, -f * np.clip(1 - q * q, 0, 1) ** 1.4 + .16 * f * np.exp(-((q - 1.25) / .34) ** 2))
+    for cx, cy, ux, uy, c, l, f, curva in R:
+        m = perto(cx, cy, c + .004)
+        if len(m):
+            dx, dy = x[m] - cx, y[m] - cy; ao = dx * ux + dy * uy; fora = (dy * ux - dx * uy - curva * ao * ao) / l
+            np.add.at(z, m, f * suave(c - np.abs(ao), 0, .6 * c) * (.50 * np.exp(-((np.abs(fora) - 1.8) / .8) ** 2) - np.exp(-fora * fora)))
+    return z
+
+
+# ---------------------------------------------------------------- pegada: nasce no contato e desmancha quando a pata sai
+_passos = []
+
+
+def pisadas(lista):
+    """contatos da pata com a areia: (x, y, toca, solta, peso em gramas, para onde empurra x, y). Vale para `altura` e para os grãos"""
+    global _passos
+    _passos = [tuple(float(v) for v in p) for p in lista]
+
+
+def pisadas_do_andar(npz, peso=170.0):
+    """tira a lista de contatos do arquivo do bloco do andar (`ponta`, `apoio`, `qps`)"""
+    P, A, q = np.asarray(npz['ponta'], float), np.asarray(npz['apoio'], bool), float(npz['qps']); saida = []
+    for k in range(A.shape[1]):
+        a = np.concatenate([[0], A[:, k].astype(int), [0]]); d = np.diff(a)
+        for i, f in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)):
+            p = P[i:f, k].mean(0); vai = P[min(f, len(P) - 1), k] - P[max(f - 4, 0), k]; c = max(np.hypot(vai[0], vai[1]), 1e-6)
+            saida.append((p[0], p[1], i / q, f / q if f < len(A) else 1e9, peso / max(A[i:f].sum(1).mean(), 1), vai[0] / c, vai[1] / c))
+    return sorted(saida, key=lambda v: v[2])
+
+
+def _cratera(q, f):
+    return -f * (1 - q) * (q < 1) + .26 * f * np.exp(-((q - 1.16) / .26) ** 2)
+
+
+def _pisado(x, y, t):
+    """quanto cada pisada muda a altura no instante t: cone no ângulo de repouso, beirinha em volta, mais alta do lado do empurrão"""
+    z = np.zeros_like(x)
+    vivos = [p for p in _passos if p[2] - .03 < t]
+    if not vivos: return z
+    perto = _Perto(x, y)
+    for cx, cy, toca, solta, peso, ux, uy in vivos:
+        f = afunda(peso); entra = suave(t, toca - .02, toca + .07); sai = suave(t, solta, solta + .16)
+        f = f * entra * (1 - .22 * sai); r = (f / np.tan(REPOUSO) + .0012) * (1 + .12 * sai)
+        m = perto(cx, cy, 2.4 * r)
+        if len(m):
+            dx, dy = x[m] - cx, y[m] - cy; d = np.hypot(dx, dy); q = d / r * (1 + .16 * ruido(x[m], y[m], .0050, 62))
+            lado = 1 + .8 * (dx * ux + dy * uy) / np.maximum(d, 1e-6) * suave(q, .2, .9)
+            np.add.at(z, m, np.where(q < 1, _cratera(q, f), _cratera(q, f) * lado))
+    return z
+
+
+def _ao_vento(x, y, cx, cy, r):
+    """pedra e concha seguram areia: fosso raso em volta e cauda do lado abrigado"""
+    dx, dy = x - cx, y - cy; ao, fora = dx * VENTO[0] + dy * VENTO[1], dy * VENTO[0] - dx * VENTO[1]
+    cauda = .22 * r * np.exp(-(fora / (.62 * r)) ** 2) * suave(ao, .2 * r, 1.0 * r) * np.exp(-np.maximum(ao - r, 0) / (1.5 * r))
+    fosso = .10 * r * np.exp(-((np.hypot(dx, dy) / r - 1.22) / .30) ** 2) * suave(-ao, -1.1 * r, .2 * r)
+    return (cauda - fosso) * suave(6 * r - np.hypot(dx, dy), 0, 2 * r)
 
 
 def _relevo(x, y):
     """ondulação de dezenas de centímetros e marca de vento de poucos centímetros, mais fraca onde o bicho pisoteou"""
-    grande = .0095 * ruido(x, y, .42, 11) + .0040 * ruido(x, y, .17, 12)
+    grande = .0100 * ruido(x, y, .46, 11) + .0042 * ruido(x, y, .19, 12)
     a = np.radians(28)                  # crista atravessada, para o sol de lado desenhar
     corta, longo = x * np.sin(a) + y * np.cos(a), x * np.cos(a) - y * np.sin(a)
-    fase = corta / .078 + .55 * ruido(x, y, .24, 13) + .18 * ruido(x, y, .09, 14)
+    fase = corta / .074 + .50 * ruido(x, y, .26, 13) + .16 * ruido(x, y, .09, 14)
     s = np.sin(2 * np.pi * fase)
-    onda = (s + .28 * np.sin(4 * np.pi * fase + .9)) * (1 + .45 * ruido(longo, corta, .16, 15))
-    mancha = suave(ruido(x, y, .38, 16), -.45, .25) * suave(np.hypot(x - .02, (y - .01) * 1.25), .055, .17)
-    miudo = .0011 * ruido(x, y, .031, 17) + .00045 * ruido(x, y, .012, 18)
-    return grande + .0021 * onda * mancha + miudo
+    onda = (s + .32 * np.sin(4 * np.pi * fase + .9)) * (1 + .40 * ruido(longo, corta, .16, 15))
+    livre = suave(np.maximum(np.abs(x - .05) / 1.9, np.abs(y - .035)), .075, .190)          # fora do corredor pisoteado
+    mancha = suave(ruido(x, y, .38, 16), -.75, .05) * livre
+    miudo = .0011 * ruido(x, y, .031, 17) + .0006 * ruido(x, y, .013, 18)
+    return grande + .0031 * onda * mancha + miudo
 
 
 def _cena_a(x, y):
     r = np.hypot(x, y)
-    torto = 1 + .10 * ruido(x, y, .035, 21) + .05 * ruido(x, y, .014, 22)
-    dx, dy = x - MONTE[0], y - MONTE[1]
-    a = np.radians(38)                  # o monte acompanha a beira do buraco
-    dist = np.hypot((dx * np.cos(a) + dy * np.sin(a)) / 1.55, dy * np.cos(a) - dx * np.sin(a)) * torto
-    monte = _rampa(.0125 - np.tan(REPOUSO) * _rampa(dist - .004, .003), .0012)
-    beira = .0014 * np.exp(-((r * torto - BOCA * 1.12) / .007) ** 2)
-    return _relevo(x, y) - _relevo(np.float64(0), np.float64(0)) + cova(r * torto, FUNDO, BOCA) + monte + beira
+    torto = 1 + .09 * ruido(x, y, .034, 21) + .05 * ruido(x, y, .013, 22)
+    meio, meia, longe, alto = MEIA_LUA
+    da = np.abs((np.degrees(np.arctan2(y, x)) - meio + 180) % 360 - 180) / meia
+    d = np.abs(r * (1 + .10 * ruido(x, y, .028, 23)) - longe) + .010 * np.clip(da - .55, 0, 1)
+    topo = alto * np.clip(1 - da * da, 0, 1) * (1 + .22 * ruido(x, y, .020, 24)) + .0011 * ruido(x, y, .0065, 25) * np.clip(1 - da, 0, 1)
+    monte = np.maximum(_rampa(topo - np.tan(REPOUSO) * _rampa(d - .003, .0025), .0010) - .0005, 0)
+    beira = .0010 * np.exp(-((r * torto - BOCA * 1.10) / .006) ** 2)
+    z = _relevo(x, y) - _relevo(np.zeros(1), np.zeros(1))[0] + cova(r * torto, FUNDO, BOCA) + monte + beira + _marcado(x, y)
+    for cx, cy, raio in PEDRAS + ((*CONCHA, .011),):
+        m = np.flatnonzero((np.abs(x - cx) < 6 * raio) & (np.abs(y - cy) < 6 * raio))
+        if len(m): z[m] += _ao_vento(x[m], y[m], cx, cy, raio)
+    return z
 
 
 CHAOS = {'A': _cena_a, 'teste': _teste, 'plano': lambda x, y: 0 * x, 'ladeira': _ladeira,
@@ -125,7 +261,8 @@ def usa(nome):
 
 def altura(x, y, t=0.0):
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
-    return CHAOS[_qual](x, y)
+    u, v = x.ravel(), y.ravel()
+    return (CHAOS[_qual](u, v) + _pisado(u, v, t)).reshape(x.shape)
 
 
 def normal(x, y, t=0.0, passo=.0005):
@@ -143,11 +280,13 @@ def umido(x, y, t=0.0):
         return np.zeros_like(x)
     r = np.hypot(x, y) * (1 + .22 * ruido(x, y, .022, 51) + .12 * ruido(x, y, .008, 52))
     dentro = .85 * suave(BOCA * .92 - r, 0, .014)
-    dx, dy = x - MONTE[0], y - MONTE[1]
-    monte = .75 * suave(.030 - np.hypot(dx, dy) * (1 + .25 * ruido(x, y, .018, 53)), 0, .016) * (.75 + .5 * ruido(x, y, .010, 54))
+    meio, meia, longe, _ = MEIA_LUA
+    da = np.abs((np.degrees(np.arctan2(y, x)) - meio + 180) % 360 - 180) / meia
+    d = np.abs(np.hypot(x, y) * (1 + .22 * ruido(x, y, .018, 53)) - longe)
+    monte = .80 * suave(.0175 - d, 0, .010) * suave(1.02 - da, 0, .35) * (.72 + .55 * ruido(x, y, .010, 54))
     return np.clip(np.maximum(dentro, monte), 0, 1)
 
 
 def afunda(peso=30.0):
-    """a ponta entra de 1,5 a 4 mm na areia seca solta conforme o peso que recebe (em gramas)"""
-    return float(np.clip(.0025 * (peso / 30.0) ** .6, .0015, .004))
+    """a ponta entra de 2 a 6 mm na areia seca solta conforme o peso que recebe (em gramas); 30 g dá 3,6 mm"""
+    return float(np.clip(.0036 * (peso / 30.0) ** .6, .002, .006))

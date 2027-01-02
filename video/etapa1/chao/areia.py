@@ -5,31 +5,34 @@ import chao, graos
 from nos import Nos, material, fecha, malha, atributo, objeto
 
 # cor de cada mineral: escura e clara, em luz linear
-COR = {'basalto': ((.030, .029, .031), (.095, .088, .086)), 'cinza': ((.115, .106, .100), (.255, .236, .218)), 'claro': ((.40, .345, .275), (.70, .645, .555)),
-       'ferrugem': ((.125, .052, .030), (.330, .150, .082)), 'oliva': ((.085, .092, .032), (.210, .215, .095)), 'vidro': ((.62, .585, .50), (.86, .835, .775))}
-TINTA = {'basalto': (.62, .75), 'cinza': (.66, .5), 'claro': (.42, .5), 'ferrugem': (.78, .4), 'oliva': (.24, .6), 'vidro': (.10, .7)}      # aspereza, brilho
+COR = {'basalto': ((.024, .023, .025), (.088, .082, .081)), 'cinza': ((.105, .098, .093), (.245, .228, .212)), 'claro': ((.40, .350, .285), (.70, .650, .565)),
+       'ferrugem': ((.100, .054, .037), (.255, .148, .098)), 'oliva': ((.080, .084, .036), (.205, .205, .105)), 'vidro': ((.62, .585, .50), (.86, .835, .775))}
+TINTA = {'basalto': (.50, .9), 'cinza': (.58, .6), 'claro': (.42, .5), 'ferrugem': (.74, .4), 'oliva': (.22, .7), 'vidro': (.09, .8)}      # aspereza, brilho
 
 
-def _tom(n): return n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='tom')
+def _tom(n):
+    """sorteio do grão: vem da instância; dentro de um torrão (muitos grãos numa malha só) cada pedaço tem o seu"""
+    return n.conta('FRACT', n.soma(n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='tom'), n.no('ShaderNodeNewGeometry').outputs['Random Per Island']))
 
 
 def tinta_grao(mineral):
-    """um grão: cor pelo sorteio, salpico de cristal, poeira clara em cima"""
+    """um grão: cor pelo sorteio, salpico de cristal, brilho quebrado (parte polida, parte fosca) e poeira clara em cima"""
     m, n = material('grao_' + mineral); tom = _tom(n); a, b = COR[mineral]; aspero, brilho = TINTA[mineral]
     onde = n.vetor('ADD', n('ShaderNodeTexCoord', de='Object'), n('ShaderNodeCombineXYZ', n.vezes(tom, 57.), n.vezes(tom, 31.), n.vezes(tom, 83.)))
-    cor = n.mistura(tom, a, b)
-    salpico = n.ruido(onde, 7.5, 4., .68)
+    molhado = n('ShaderNodeAttribute', de='Fac', attribute_type='INSTANCER', attribute_name='umido')
+    cor = n.mistura(tom, a, b); salpico = n.ruido(onde, 8., 5., .72); fino = n.ruido(onde, 23., 2., .6)
     if mineral in ('basalto', 'cinza'):
-        cor = n.mistura(n.faixa(salpico, .56, .70, 0, .55), cor, (.36, .34, .315))      # cristalzinho claro na pedra escura
-        cor = n.mistura(n.faixa(salpico, .46, .30, 0, .6), cor, (.020, .019, .020))
+        cor = n.mistura(n.faixa(salpico, .57, .68, 0, .62), cor, (.40, .375, .345))      # cristalzinho claro na pedra escura
+        cor = n.mistura(n.faixa(salpico, .46, .32, 0, .65), cor, (.016, .015, .017))
+        cor = n.mistura(n.faixa(n.ruido(onde, 2.1, 2.), .58, .74, 0, .45), cor, (.150, .128, .082))       # crosta amarelada de sal e óxido
     elif mineral != 'vidro':
         cor = n.mistura(n.faixa(salpico, .40, .66, 0, .5), cor, tuple(v * .55 for v in a))
-    geo = n.no('ShaderNodeNewGeometry')
-    cima = n('ShaderNodeSeparateXYZ', geo.outputs['Normal'], de='Z')
-    po = n.vezes(n.faixa(cima, .15, .95, 0, .30), n.faixa(n.ruido(onde, 3.1, 2.), .35, .65, .35, 1.))
-    if mineral != 'vidro': cor = n.mistura(po, cor, (.255, .235, .210))
-    fundo = n.relevo(salpico, .00003, .8) if mineral != 'vidro' else None
-    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .3, .7, aspero * 1.15, aspero * .75, False), 'Specular IOR Level': brilho, 'Normal': fundo})
+    cima = n('ShaderNodeSeparateXYZ', n.no('ShaderNodeNewGeometry').outputs['Normal'], de='Z')
+    po = n.vezes(n.faixa(cima, .25, .95, 0, .24), n.faixa(n.ruido(onde, 3.1, 2.), .38, .66, .2, 1.))
+    if mineral != 'vidro': cor = n.mistura(po, cor, (.235, .218, .197))
+    cor = n.mistura(molhado, cor, n.mistura(1., cor, (.50, .47, .44), 'MULTIPLY'))
+    p = n.no('ShaderNodeBsdfPrincipled', entra={'Base Color': cor, 'Roughness': n.faixa(salpico, .36, .64, aspero * 1.35, aspero * .55, False), 'Specular IOR Level': brilho})
+    if mineral != 'vidro': n.liga(n.relevo(n.soma(salpico, n.vezes(fino, .5)), .000045, .9), p.inputs['Normal'])
     if mineral == 'vidro': p.inputs['Transmission Weight'].default_value = .72; p.inputs['IOR'].default_value = 1.54
     if mineral == 'oliva': p.inputs['Transmission Weight'].default_value = .30; p.inputs['IOR'].default_value = 1.65
     fecha(n, p.outputs[0]); return m
@@ -53,12 +56,12 @@ def tinta_areia():
         classe = n.soma(s.outputs[0], n.vezes(claro, troca))
         return n.vetor('SCALE', n.rampa(classe, paradas, 'CONSTANT')), v.outputs['Distance'], s, v.outputs['Color']
     meio = {k: tuple(.5 * (a + b) for a, b in zip(*c)) for k, c in COR.items()}
-    paleta = [(0, meio['basalto']), (.47, meio['cinza']), (.72, meio['ferrugem']), (.80, meio['oliva']), (.85, meio['claro']), (.95, meio['vidro'])]
-    c1, d1, s1, r1 = casas(.56, paleta, .07)
-    c2, d2, s2, _ = casas(1.5, paleta, .07)
+    paleta = [(0, meio['basalto']), (.50, meio['cinza']), (.75, meio['ferrugem']), (.805, meio['oliva']), (.85, meio['claro']), (.945, meio['vidro'])]
+    c1, d1, s1, r1 = casas(.46, paleta, .07)
+    c2, d2, s2, _ = casas(1.3, paleta, .07)
     graudo = n.vezes(n.conta('GREATER_THAN', s2.outputs[1], .93), n.conta('LESS_THAN', d2, .40))
     cor = n.mistura(graudo, c1, c2)
-    cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, .66, 1.34, False)] * 3), 'MULTIPLY')
+    cor = n.mistura(1., cor, n('ShaderNodeCombineColor', *[n.faixa(s1.outputs[1], 0, 1, .40, .84, False)] * 3), 'MULTIPLY')      # .62 em média: a sombra que um grão faz no outro
     cor = n.mistura(umido, cor, n.mistura(1., cor, (.46, .43, .40), 'MULTIPLY'))
     grao = n.soma(n.conta('SUBTRACT', 1., d1), n.vezes(graudo, n.conta('SUBTRACT', 1.3, d2)))
     nrm = n.relevo(grao, .00030, .9)
@@ -99,7 +102,7 @@ def arvore_instancias(colecao):
 
 def planta(nome, g, arvore):
     me = bpy.data.meshes.new(nome); me.vertices.add(len(g['pos'])); me.vertices.foreach_set('co', np.asarray(g['pos'], np.float32).ravel())
-    for k, tipo in (('rot', 'FLOAT_VECTOR'), ('esc', 'FLOAT_VECTOR'), ('qual', 'INT'), ('tom', 'FLOAT')): atributo(me, k, g[k], tipo)
+    for k, tipo in (('rot', 'FLOAT_VECTOR'), ('esc', 'FLOAT_VECTOR'), ('qual', 'INT'), ('tom', 'FLOAT'), ('umido', 'FLOAT')): atributo(me, k, g[k], tipo)
     o = objeto(nome, me); o.modifiers.new('instancias', 'NODES').node_group = arvore; return o
 
 
