@@ -117,6 +117,7 @@ if oque == 'fotos':   # fotos: D4@2.13 D4@coxa@1@-31 D2@pior E2@pior
         x = ped.split('@'); p = x[0]; j = krav.PATAS.index(p); a = AP[:, j]; J = [('pata_%s_%s' % (p, s), k) for s in SEG for k in range(len(pc['pata_%s_%s' % (p, s)]['eixos']))]
         if x[1] == 'pior': n, k = max(J, key=lambda t: np.where(a[:corte], fora(*t)[:corte], -1).max()); f = int(np.where(a[:corte], fora(n, k)[:corte], -1).argmax())
         elif x[1] == 'junta': n = 'pata_%s_%s' % (p, x[2]); k = int(x[3]) - 1; f = int(np.where(a[:corte], fora(n, k)[:corte], -1).argmax())
+        elif x[1].replace('.', '').isdigit() and len(x) > 2: f = int(round(float(x[1]) * q_)); n = 'pata_%s_%s' % (p, x[2]); k = int(x[3]) - 1
         elif len(x) > 2: n = 'pata_%s_%s' % (p, x[1]); k = int(x[2]) - 1; f = int((np.abs(G[n][:corte, k] - float(x[3])) + 1000 * ~a[:corte]).argmin())
         else: f = int(round(float(x[1]) * q_)); n, k = max(J, key=lambda t: fora(*t)[f])
         t = f / q_; Q = do_quadro(f); poe(Q); rot = '%s_%.2f_%s%d' % (p, t, n.split('_')[-1], k + 1); ang = ' '.join('%s %s' % (s, '/'.join('%.0f' % v for v in G['pata_%s_%s' % (p, s)][f])) for s in SEG); print('FOTO', rot, 'apoio' if a[f] else 'no ar', '| alvo %.0f faixa %s' % (G[n][f, k], FX[n][k]), '|', ang, '| cruza', batidas(Q, p)); ims = []
