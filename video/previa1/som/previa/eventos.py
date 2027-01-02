@@ -21,6 +21,7 @@ FUNDOS = [
     dict(f='cama_vento', nota='areia fina correndo rente ao chao', grave=900, pts=curva((.9, 3.16, -43, .9), (6.78, 18.38, -41, .6, .6), (29.8, 37.7, -39, .3, .3), (37.75, 43.95, -41, .3, .05))),
     dict(f='vento_seco', nota='o vento la fora, ouvido de dentro da toca', grave=160, agudo=1500, pts=curva((18.42, 22.83, -33, .6, .6))),
     dict(f='mar_longe', grave=70, nota='o mar, bem longe', pts=[(0, off), (.1, -60), (2.5, -42), (18.2, -43), (18.6, -50), (22.6, -50), (23.2, -43), (43.9, -43), (43.95, off)]),
+    dict(f='vento_alto', agudo=3000, sempre=True, abaixa=0, nota='o vento parou: so o ar do lugar, quase nada, para nao virar buraco', pts=[(43.0, off), (43.1, -66), (43.9, -56), (45.7, -54), (46.3, -66), (46.4, off)]),
     dict(f='vento_alto', nota='ar quase parado debaixo de "Essa deusa e o ChatGPT"', abaixa=0, pts=[(45.6, off), (45.64, -66), (46.1, -45), (50.2, -42), (51.6, -46), (53.0, -60), (53.1, off)]),
     # 01: altura, costa, lugares vazios
     dict(f='vento_alto', nota='vento de altura sobre o mundo vazio', pts=[(48.9, off), (49.0, -66), (50.4, -47), (51.2, -40), (52.4, -35), (54.0, -33), (57.84, -34), (57.9, off), (61.2, off), (61.26, -36), (66.0, -37), (67.0, -40), (73.0, -41), (73.5, -43), (74.3, -60), (74.4, off), (112.2, off), (112.3, -55), (113.2, -38), (117.2, -38), (118.6, -44), (119.6, -62), (119.7, off)]),
@@ -94,7 +95,7 @@ PASSOS = [
     dict(de=96.63, ate=98.3, db=(-8, -10), pan=(.6, .8), longe=(.35, .5), nota='um anda ao fundo'),
     dict(de=98.2, ate=101.0, ev='passo_perto', db=(-12, -7, -7, -12), pan=(-.9, -.2, .3, .95), longe=(.4, .03, .03, .4), nota='um passa perto da lente'),
 ]
-RECORTE_PRAIA = [(1.367, 4.667, 117.533), (6.367, 9.933, 120.833)]; GANHO_PRAIA = (-2., 1.); GANHO_CENA = (-2.5, .5); AR = .30   # parte do som dos bichos que volta do lugar (chao e pedra em volta), para nao soar colado
+RECORTE_PRAIA = [(1.367, 4.667, 117.533), (6.367, 9.933, 120.833)]; GANHO_PRAIA = (-2., 1.); GANHO_CENA = (-4., -.5); AR = .42   # parte do som dos bichos que volta do lugar (chao e pedra em volta), para nao soar colado
 def planos_praia(W):
     import math
     def p(x, y, h, gira, desce, mm): g, q = math.radians(gira), math.radians(desce); return [x, y, h], [x + math.sin(g) * math.cos(q), y + math.cos(g) * math.cos(q), h - math.sin(q)], 2 * math.degrees(math.atan(24.89 / 2 / mm))

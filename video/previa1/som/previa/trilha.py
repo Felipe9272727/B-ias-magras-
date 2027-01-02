@@ -36,7 +36,7 @@ def fundo(f, grave=None, agudo=None, arq=None, calma=0):
     return Y * lin(-30 - lufs(Y[:60 * SR])), L
 
 for d in E.FUNDOS:
-    Y, L = fundo(d['f'], d.get('grave'), d.get('agudo'), d.get('arq'), d.get('calma', 0)); p = np.array(d['pts'], float); g = np.interp(t, p[:, 0], p[:, 1]); q = p[p[:, 1] > -75]; B['fundo'] += Y * (lin(g + 30) * (g > -79) * lin(-d.get('abaixa', E.ABAIXA_FUNDO) * FALA))[:, None]
+    alvo = B['fundo'] if not d.get('sempre') else B.setdefault('ar', np.zeros((N, 2))); Y, L = fundo(d['f'], d.get('grave'), d.get('agudo'), d.get('arq'), d.get('calma', 0)); p = np.array(d['pts'], float); g = np.interp(t, p[:, 0], p[:, 1]); q = p[p[:, 1] > -75]; alvo += Y * (lin(g + 30) * (g > -79) * lin(-d.get('abaixa', E.ABAIXA_FUNDO) * FALA))[:, None]
     lig = np.flatnonzero(np.diff(np.concatenate([[0], (g > -60).astype(int), [0]]))); [LOG.append(dict(ini=round(a / SR, 2), fim=round(b / SR, 2), pista='fundo', som=d['f'], arquivo=L[0], pico_lufs=round(float(g[a:b].max()), 1), nota=d.get('nota', ''))) for a, b in zip(lig[::2], lig[1::2])]
 
 def poe(pista, x, T, pan=0., db=0., nome='', arq='', nota='', abre=True):
@@ -77,11 +77,13 @@ movimento(f'{W}/{E.ANDAR_CENA}', f'{W}/luz/cameras_a.py', f'{W}/cena_a/tempo.jso
 
 for d in E.MUSICA:
     x = le(f'{W}/musica/{d["arq"]}', 2); x = x * lin(-20 - lufs(x)); i, a, b = int(d['de'] * SR), int(d['ini'] * SR), int(d['fim'] * SR); x = x[i:i + b - a]; p = np.array(d['pts'], float); tt = a / SR + np.arange(len(x)) / SR; g = np.interp(tt, p[:, 0], p[:, 1]); x = x * lin(g + 20)[:, None] * (g > -69)[:, None]
-    u = np.interp(tt, t, FALA); ab = np.interp(tt, *np.array(d.get('abaixa', [(0, E.ABAIXA_MUSICA)]), float).T); B['musica'][a:a + len(x)] += x * lin(-ab * u)[:, None]; LOG.append(dict(ini=d['ini'], fim=d['fim'], pista='musica', som=d['titulo'], arquivo=d['arq'], nota=f"do segundo {d['de']} da faixa"))
+    u = np.interp(tt, t, FALA); ab = np.interp(tt, *np.array(d.get('abaixa', [(0, E.ABAIXA_MUSICA)]), float).T); x = x - .38 * u[:, None] * filtro(x, 900, 3500, 1); B['musica'][a:a + len(x)] += x * lin(-ab * u)[:, None]; LOG.append(dict(ini=d['ini'], fim=d['fim'], pista='musica', som=d['titulo'], arquivo=d['arq'], nota=f"do segundo {d['de']} da faixa"))
 
 porta = np.ones(N)
 for a, b in E.SILENCIO: u = np.clip(np.minimum((t - a) / E.PARA, (b - t) / .01), 0, 1); porta *= np.where(u >= 1, 0, np.cos(u * np.pi / 2) ** 1.5)
-for k in B: B[k] *= porta[:, None]
+for k in B:
+    if k != 'ar': B[k] *= porta[:, None]
+B['fundo'] += B.pop('ar')
 nr = int(.38 * SR); tr = np.arange(nr) / SR; IR = np.random.default_rng(3).normal(size=(nr, 2)) * (np.exp(-tr / .055) * np.clip((tr - .006) / .004, 0, 1))[:, None]; IR = filtro(IR, 250, 2600, 1); IR /= np.sqrt((IR ** 2).sum(0)); nf = 2 ** int(np.ceil(np.log2(N + nr)))      # resposta curta de lugar aberto: 0,2 s de volta difusa, escura
 mono = B['bichos'].mean(1); B['bichos'] = B['bichos'] * .88 + E.AR * np.fft.irfft(np.fft.rfft(mono, nf)[:, None] * np.fft.rfft(IR, nf, axis=0), nf, axis=0)[:N]
 for k in ('bichos',): B[k] *= porta[:, None]

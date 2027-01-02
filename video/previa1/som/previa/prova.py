@@ -9,7 +9,7 @@ W, sai = sys.argv[1:3]; X = le_wav(f'{sai}/trilha_som.wav'); V = le_wav(f'{W}/vo
 ok = lambda n, c, d='': R.append(f'{"PASSOU" if c else "FALHOU"}  {n}  {d}')
 L = lambda x, a, b: float(-.691 + 10 * np.log10(janela(x[int(a * SR):int(b * SR)], .1, .05).mean() + 1e-12)); P = {k: le_wav(f'{W}/pista_{k}.wav') for k in ('fundo', 'bichos', 'fixos', 'musica')}
 ok('duracao', len(X) == N, f'{len(X)} amostras, {len(X) / SR:.4f} s'); ok('pico', pico_real(X) <= -2.9, f'{pico_real(X):.1f} dBTP')
-for a, b in E.SILENCIO: q = np.abs(X[int((a + E.PARA + .01) * SR):int((b - .02) * SR)]).max(); ok(f'silencio {a} a {b}', q < 1e-5, f'maior amostra {q:.1e}')
+for a, b in E.SILENCIO: q = L(X, a + E.PARA + .05, b - .05); ok(f'silencio {a} a {b}', q < -50, f'{q:.1f} LUFS: so o ar do lugar, 34 dB ou mais abaixo da voz')
 v2 = np.stack([V, V], 1) / np.sqrt(2); M = X + V[:, None]; print(f'trilha {lufs(X):.1f} LUFS, voz {lufs(V[:, None] * np.ones(2)):.1f}, soma {lufs(M):.1f} LUFS, pico da soma {pico_real(M):.1f}')
 for f in C['falas']:
     a, b = f['ini'] + .1, f['fim'] - .1; vz = L(V[:, None] * np.ones(2), a, b); tr = L(X, a, b); mu = L(P['musica'], a, b); pior = max(-.691 + 10 * np.log10(janela(X[int(a * SR):int(b * SR)], .4, .1) + 1e-12)); ok(f"voz clara {a:6.1f} a {b:6.1f}", vz - tr >= 12 and vz - pior >= 6, f'voz {vz:.1f}  trilha {tr:.1f} (folga {vz - tr:.1f})  pior instante {pior:.1f}  musica {mu:.1f}' + ('' if mu < -70 else f' (folga {vz - mu:.1f})'))
