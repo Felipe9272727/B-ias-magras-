@@ -68,7 +68,7 @@ def cena_a():
         vem = float(FREADA.get('vem', .07))                                     # velocidade do trecho quando ele entra, m/s
         antes = [q for q in perfil if q[0] < FREADA['t'] - .3] + [(FREADA['t'], vem)]
         anda = [dict(anda[0], ate=None, perfil=antes), dict(FREADA, lugar=PARADA, rumo=(-1., -.046), solta=1.6)]
-    return dict(chao='A', dur=19., alto=ALTO_ANDA, longe=.975, vao=.0080, vao_muda=[(m['parado'] + .1, .5, .0020)], pinca=MAOS, qps=30, fator=FATOR, pes=[FILME], ajeita_E2=captura.passo_filmado(*AJEITA_E2) * FATOR, semente=2, carga='E', teto=dict(D=.058, E=.044), casco_pesa=PESA, andar=anda, camera=PARA, trilho='segue',
+    return dict(chao='A', dur=19., alto=ALTO_ANDA, longe=.975, recua2=.004, vao=.0080, vao_muda=[(m['parado'] + .1, .5, .0020)], pinca=MAOS, qps=30, fator=FATOR, pes=[FILME], ajeita_E2=captura.passo_filmado(*AJEITA_E2) * FATOR, semente=2, carga='E', teto=dict(D=.058, E=.044), casco_pesa=PESA, andar=anda, camera=PARA, trilho='segue',
                 gestos=[dict(o=o, t=t) for o, t in (('prepara', m['prepara'][0]), ('poe', m['pinca_desce'][0]), ('postura', m['muda_de_postura'][0]), ('cobre', m['puxadas'][0][1]), ('fim', m['pata_assenta'][0]))])
 
 

@@ -261,6 +261,8 @@ class Andar:
         s.pende = {p: Trilha(PENDE[int(p[1])]) for p in PATAS}
         ab = np.array(plano.get('abre', (1., 1.)))
         s.pisa = {p: np.array([LADO[p[0]] * PISA[int(p[1])][0], PISA[int(p[1])][1]]) * ab for p in PATAS}
+        for p in ('E2', 'D2'):
+            s.pisa[p] = s.pisa[p] + np.array([0., plano.get('recua2', 0.)])        # a pata 2 pisa um pouco mais atrás, longe da 1
         s.trajeto()
         s.solo = Solo(s.h, s.base.min(0) - .17, s.base.max(0) + .17)
         s.ap = {p: [[-1e3, 1e3, None]] for p in PATAS}                     # apoios: [encosta, levanta, ponto]
@@ -842,6 +844,12 @@ class Pinca:
         r = int(.14 / DT)
         sobe = np.max(np.stack([sobe[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)
         W[:, 2] += gauss(sobe, .07)
+        o = A.obj.get('provisao')
+        if o is not None and o.pinca == s.lado:                               # e a trouxa também não raspa, enquanto é carregada
+            q = np.einsum('nij,kj->nki', o.rumo(t, D), o.bolas) + W[:, None]
+            f = np.maximum(0, (A.solo(q) - q[..., 2]).max(1) + o.grosso + .0045) * (1 - suave((t - o.vira[0] + .1) / .3))
+            f = np.max(np.stack([f[np.clip(np.arange(len(t)) + d, 0, len(t) - 1)] for d in range(-r, r + 1, 3)]), 0)
+            W[:, 2] += gauss(f, .07)
         for peso, X, U, V in s.guias:
             w = peso[:, None]
             W, D, T = W + (X - W) * w, unit(D + (U - D) * w), unit(T + (V - T) * w)

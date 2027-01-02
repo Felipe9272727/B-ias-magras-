@@ -115,14 +115,14 @@ def g_prepara(A, t, **k):
     passo(A, a + .08, 'E1', casa('E1', mais=(.006, -.001)), .12, .011)
     c.vai(a + .0, .22, g + [.10 * d[0], .0016, -.0030, -1.6, .6, -1.0])
     c.vai(a + .22, .40, g + [.72 * d[0] - .0006, .72 * d[1], -.0052, 2.0, -1.4, 1.2])        # agora para o outro, e a D1 sai
-    passo(A, a + .42, 'D1', casa('D1', mais=(.008, .003)), .18, .012)                       # no vídeo: D1 e D3 quase juntas, a D2 uns 0,3 s depois
+    passo(A, a + .42, 'D1', casa('D1', mais=(.008, -.003)), .18, .012)                       # no vídeo: D1 e D3 quase juntas, a D2 uns 0,3 s depois
     passo(A, a + .48, 'D3', casa('D3'), .17, .011)
-    passo(A, a + .76, 'D2', casa('D2', mais=(0., .007)), .21, .011)
+    passo(A, a + .76, 'D2', casa('D2', mais=(0., .010)), .21, .011)
     passo(A, a + 1.02, 'E4', casa('E4', mais=(-.006, -.003)), .13, .010)
     o0, o1 = m['olhos_baixam_para_a_cova']
     A.rosto.mira['E'].vai(u + .02, .08, (6., 0.))
     A.rosto.mira['E'].vai(o0, .10, (15., 0.))                                              # os dois acham a cova, um depois do outro
-    A.rosto.mira['D'].vai(o0 + .14, .10, (14., 0.))
+    A.rosto.mira['D'].vai(o0 + .10, .10, (14., 0.))
     P, fr, (b0, b1) = A.pin['D'], m['comeca_a_frear'], m['pinca_livre_toca_a_borda']
     P.pose(fr + .05, 1.10, dict(AFASTA['D'], pos=(.071, -.092, .0240)))                    # na freada a mão D abre por cima do monte, sem entrar nele
     xy = np.array([-.0490, -.0235])                                                       # a beira do monte, do lado da mão livre: toca com a ponta e recolhe
@@ -131,7 +131,7 @@ def g_prepara(A, t, **k):
 
     def f_(t):
         w = suave(bate(t))
-        return np.array([xy[0] - .010 * w, xy[1] - .012 * w, z + .0008 + .012 * w]), unit(np.array([.22, -.94, -.26])), np.array([.04, -.24, .97])
+        return np.array([xy[0] - .010 * w, xy[1] - .012 * w, z + .0022 + .012 * w]), unit(np.array([.22, -.94, -.26])), np.array([.04, -.24, .97])
     P.guia(b0 + .05, b1 - .05, .22, .26, f_)
     P.pose(b1 - .10, .55, AFASTA['D'])
     A.ev.append(dict(o='toca_a_borda', t=b0 + .20, x=float(xy[0]), y=float(xy[1])))
@@ -225,7 +225,7 @@ def g_cobre(A, t, **k):
             p = d['ponta'].copy()
             p[1] = min(p[1], ATRAS[l])
             deita = np.array([0, -.75 * np.interp(fora, [.01, .05], [1., .4]), 0]) if d['modo'] == 'alisa' else 0.     # alisando, a palma deita: passa baixa, longe da cara
-            return p, np.array([-np.sin(fi) * sg, -np.cos(fi), -.07]), unit(np.array([0, 0, np.cos(i)]) - r * np.sin(i) + deita)
+            return p, np.array([-np.sin(fi) * sg, -np.cos(fi), np.interp(fora, [.045, .078], [-.07, .08])]), unit(np.array([0, 0, np.cos(i)]) - r * np.sin(i) + deita)
         return f_
     fila = []                                                                                 # gestos seguidos da mesma mão são um caminho só: ela não volta para casa no meio
     for x in L:
@@ -239,7 +239,7 @@ def g_cobre(A, t, **k):
         P.pa.vai(t1 - .03, .36, 0.)
         P.abre.vai(t0 - .2, .2, 0.)
         P.guia(t0 + .02, t1 - .02, .02, .34, caminho(F[0]['quem']))
-        P.guias[-1] = (suave((T - m0 + .40) / .33) * (1 - suave((T - t1 + .05) / .32)), *P.guias[-1][1:])     # vazia ela vai num golpe; cravou, é do caminho; soltou, volta noutro golpe
+        P.guias[-1] = (suave((T - m0 + .40) / .33) * (1 - suave((T - t1 + .06) / .40)), *P.guias[-1][1:])     # vazia ela vai num golpe; cravou, é do caminho; soltou, volta noutro golpe
     firma = [(-.16, 'E3', (.007, .003)), (-.20, 'D3', (.007, .003)), (-.12, 'D2', (.004, .010))]          # antes de fazer força, uma pata do outro lado abre e firma
     quanto = [1., .92, .60, .26, .24, .28]
     for n, x in enumerate(L):
@@ -283,7 +283,7 @@ def g_fim(A, t, **k):
     A.pin['D'].pose(a - .05, .55, dict(AFASTA['D'], pos=(.066, -.082, .0110)))
     A.rosto.mira['E'].vai(b + .12, .11, (-3., 0.))                                           # um olho sobe, depois o outro
     A.rosto.mira['D'].vai(b + .34, .11, (-2., 0.))
-    c.vai(b + .86, .34, g + [-.0010, .0016, -.0034, 1.4, .9, .3])                            # senta mais um milímetro
+    c.vai(b + 1.02, .34, g + [-.0010, .0016, -.0034, 1.4, .9, .3])                            # senta mais um milímetro
     A.ev.append(dict(o='pata_assenta', t=a, fim=b, pata='D4'))
 
 

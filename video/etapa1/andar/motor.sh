@@ -1,4 +1,4 @@
-# motor.sh <N>: o motor e todas as medidas da cena A, na nuvem. Sai cena_a.npz e medidas.txt; o npz vai ao release como andar_cenaA_v<N>.npz, para as partes da prova
+# motor.sh <N> [hora…]: o motor e todas as medidas da cena A, na nuvem. Sai cena_a.npz e medidas.txt; o npz vai ao release como andar_cenaA_v<N>.npz, para as partes da prova
 set -e
 A=video/etapa1/andar; export PYTHONDONTWRITEBYTECODE=1 PH=${PH:-$HOME/ph}
 . $A/insumos.sh
@@ -14,3 +14,5 @@ cd $SAIDA; R=$OLDPWD; M=$SAIDA/medidas.txt
   python3 $R/$A/vivo.py cena_a.npz $R/$A/formas.npz $R/$E $C
   python3 $R/$A/atravessa.py cena_a.npz $R/$A/formas.npz $R/$E 4 $R/$A/cam_prova.py ) > $M 2>&1 || true
 tail -5 $M
+[ $# -gt 1 ] && { N=$1; shift; cd $R; bash $A/espia.sh $N 640 "$@"; }
+true
