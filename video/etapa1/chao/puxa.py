@@ -5,6 +5,8 @@ Serve à simulação da areia e a quem anima o bicho.
       ponta    meio da beira de baixo da pá: a pinça fechada, deitada de lado, encosta uns 26 mm dela na areia
       rumo     para onde ela empurra, no plano do chão (a palma fica do lado do bicho, os dedos do lado da câmera)
       inclina  graus que o alto da pinça cai para trás do rumo (deitada na entrada, mais em pé no arrasto, abre quando solta)
+      rola     graus que a pinça tomba no comprimento: + é a ponta dos dedos mais funda e a palma alta (entra só a ponta, rastro estreito),
+               - é a palma apoiada e a ponta saindo (rastro raso no fim)
       fase     'vai' (por cima, pode vir de onde estiver), 'arrasta' (com peso) ou 'solta' (sobe e volta por cima)
     ponta(quem, t) -> só (ponta, rumo); também responde pela pata que assenta no fim
     provisao(t) -> matriz 4x4 da trouxa: pendurada até encostar, cede, os dedos abrem, ela tomba e para sozinha. Entre encostar e abrir, a
@@ -18,14 +20,18 @@ MARCOS = chao.relogio()['marcos']
 _d = chao.relogio()['dentro_de_cada_puxada']; VAI, ARRASTA = _d['vai_por_cima_ate_a_areia'], _d['entra_e_arrasta_com_peso']          # o resto do tempo é soltar e subir
 # de onde, até onde (x, y), quanto a beira da pá corre abaixo (-) do chão em volta, curva do caminho. Cada puxada busca areia em outro lugar.
 # 1: a D leva o lado dela e para antes do meio, a outra ponta da trouxa fica de fora. 2: a E vem por trás, trava um instante e cobre quase tudo. 3: a E de novo, curta, só na ponta que sobrou
-PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.03), dict(de=(.0980, .0240), ate=(-.0020, .0070), z=-.0030, curva=-.03, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.04)]
+PUXA = [dict(de=(-.1080, .0055), ate=(-.0200, .0000), z=-.0030, curva=.05), dict(de=(.0980, .0240), ate=(-.0020, .0070), z=-.0030, curva=-.05, trava=(.46, .15)), dict(de=(.0760, -.0305), ate=(.0180, -.0070), z=-.0030, curva=.06)]
 ALISA = [dict(de=(-.0380, .0180), ate=(.0080, .0100), z=-.0004, curva=.05), dict(de=(-.0360, -.0160), ate=(.0100, -.0060), z=-.0004, curva=-.05), dict(de=(.0320, .0040), ate=(-.0200, .0000), z=-.0004, curva=.05)]          # atravessam o meio: é lá que fica a crista das puxadas
+ROLA = (13., -8.)  # graus: como entra e como sai do arrasto
+GIRA_PA = 16.       # graus que a pinça vira em volta da vertical durante o arrasto
+FUNDO_NA_ENTRADA = .50          # a parte do fundo que já vale logo que ela crava
 SOBE = .0008        # quanto a pinça alivia no fim da alisada
 APERTO = dict(quem=None, onde=(-.006, -.008), fundo=.0045)          # relógio 3: nenhuma pata assenta mais a areia da cova
 MEIA = {'puxa': .0150, 'alisa': .0165}  # meia largura da pá
 CEDE = ()          # toques de ajuda na beira, que ninguém vê: nenhum. A areia só se mexe por onde a pinça passa
 
 
+SULCO = .5          # e quanto agarra a areia por onde a pinça arrasta: revirada, a beira do rastro desmancha sozinha
 SOLTO = .6          # quanto o grão do monte cavado agarra no vizinho (1 = igual à areia firme)
 
 
@@ -40,20 +46,23 @@ def puxadas():
 def gesto(quem, t):
     for q, t0, t1, c, modo in puxadas():
         if q != quem or not t0 <= t <= t1: continue
-        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); chega = float(chao.altura(*a, 0., parada=True)) + .0006; corta = lambda s: (chega - .0006) * (1 - s) - .0006 * s + c['z'] + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else SOBE * _mole((s - .55) / .45))
+        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']; f = (t - t0) / (t1 - t0); n0, n1 = (float(chao.sem_cova(*p)) for p in (a, b)); chega = (float(chao.altura(*a, 0., parada=True)) if modo == 'puxa' else n0) + .0006; corta = lambda s: n0 * (1 - s) + n1 * s + c['z'] * (FUNDO_NA_ENTRADA + (1 - FUNDO_NA_ENTRADA) * _mole(s / .50)) + (.0026 * _mole((s - .70) / .30) if modo == 'puxa' else SOBE * _mole((s - .55) / .45))
 
         def lugar(u): return a + (b - a) * u + lado * 4 * u * (1 - u)
 
         def rumo(u): d = (b - a) + lado * 4 * (1 - 2 * u); return d / np.linalg.norm(d)
+
+        def vira(d, s): k = np.radians(GIRA_PA * (.5 - _mole(s)) * np.sign(c['curva'])) * (modo == 'puxa'); return np.array([d[0] * np.cos(k) - d[1] * np.sin(k), d[0] * np.sin(k) + d[1] * np.cos(k)])
+        rola = ROLA[0] * (modo == 'puxa')
         if f < VAI:                         # por cima: avança e desce já com a pá deitada
-            u = f / VAI; w = _mole(u); p, d, z, inc, fase = a - rumo(0.) * .016 * (1 - w), rumo(0.), chega + .030 * (1 - w) ** 1.4, 48., 'vai'
+            u = f / VAI; w = _mole(u); p, d, z, inc, fase = a - rumo(0.) * .016 * (1 - w), vira(rumo(0.), 0.), chega + .030 * (1 - w) ** 1.4, 48., 'vai'
         elif f < VAI + ARRASTA:             # crava na primeira parte, arrasta devagar contra o peso
             u = (f - VAI) / ARRASTA; s = .32 * u + .68 * _mole(u)
             if 'trava' in c: a1, para = c['trava']; s = .50 * _mole(u / a1) if u < a1 + para else .50 + .50 * _mole((u - a1 - para) / (1 - a1 - para))          # a areia pesa: para um instante e vence
-            p, d = lugar(s), rumo(s); z = chega + (corta(s) - chega) * _mole(s / .22); inc, fase = 48. - 30. * _mole(s / .35), 'arrasta'
+            p, d = lugar(s), vira(rumo(s), s); rola = (ROLA[0] * (1 - _mole(s / .42)) + ROLA[1] * _mole((s - .62) / .38)) * (modo == 'puxa'); z = chega + (corta(s) - chega) * _mole(s / .22); inc, fase = 48. - 30. * _mole(s / .35), 'arrasta'
         else:                               # solta na beira: cede um pouco para a frente, sobe e recua por cima
-            u = (f - VAI - ARRASTA) / (1 - VAI - ARRASTA); z0 = corta(1.); d = rumo(1.); p = lugar(1.) + d * (.0030 * _mole(u / .35) - .018 * _mole((u - .30) / .70)); z = z0 + .0035 * _mole(u / .35) + .024 * _mole((u - .25) / .75); inc, fase = 18. + 26. * _mole(u / .6), 'solta'
-        return dict(ponta=np.array([p[0], p[1], z]), rumo=d, inclina=float(inc), fase=fase, modo=modo)
+            u = (f - VAI - ARRASTA) / (1 - VAI - ARRASTA); z0 = corta(1.); d = rumo(1.); p = lugar(1.) + d * (.0030 * _mole(u / .35) - .018 * _mole((u - .30) / .70)); z = z0 + .0035 * _mole(u / .35) + .024 * _mole((u - .25) / .75); inc, fase = 18. + 26. * _mole(u / .6), 'solta'; d = vira(d, 1.); rola = ROLA[1] * (1 - _mole(u / .5)) * (modo == 'puxa')
+        return dict(ponta=np.array([p[0], p[1], z]), rumo=d, inclina=float(inc), rola=float(rola), fase=fase, modo=modo)
     return None
 
 
@@ -63,6 +72,15 @@ def ponta(quem, t):
         if not a - .22 <= t <= b + .20: return None
         z = .0008 + .020 * (1 - _mole((t - a + .22) / .22)) - APERTO['fundo'] * _mole((t - a) / (.45 * (b - a))) + .022 * _mole((t - b) / .20); return np.array([*APERTO['onde'], z]), np.array([0., -1.])
     g = gesto(quem, t); return None if g is None else (g['ponta'], g['rumo'])
+
+
+def rastro(x, y):
+    """distância, no plano, até o caminho mais próximo de uma puxada"""
+    d = np.full(np.shape(x), 9.)
+    for c in PUXA:
+        a, b = np.array(c['de']), np.array(c['ate']); lado = np.array([a[1] - b[1], b[0] - a[0]]) * c['curva']
+        for u in np.linspace(0, 1, 24): p = a + (b - a) * u + lado * 4 * u * (1 - u); d = np.minimum(d, np.hypot(x - p[0], y - p[1]))
+    return d
 
 
 # ---------------------------------------------------------------- a trouxa
@@ -98,10 +116,15 @@ def usa_andar(npz):
 def _quadro(M, t): f = np.clip(t * _andar['qps'], 0, len(M) - 1.001); i = int(f); return M[i] + (M[i + 1] - M[i]) * (f - i)
 
 
+def eixos(g):
+    """(comprimento da pá, da ponta para a palma; para cima; rumo), já tombada pelo `rola`"""
+    d = np.array([*g['rumo'], 0.]); l = np.array([-d[1], d[0], 0]); l = l if l[1] > 0 else -l; i, k = np.radians(g['inclina']), np.radians(g.get('rola', 0.)); sobe = np.array([0, 0, np.cos(i)]) - d * np.sin(i); return l * np.cos(k) + sobe * np.sin(k), sobe * np.cos(k) - l * np.sin(k), d
+
+
 def pa(g):
     """a pinça fechada e deitada de lado, em concha: quatro camadas de três pedaços. Dedo fino na ponta, mais grossa na palma, que fica do
     lado do bicho (+Y); o meio da beira é o ponto mais fundo e mais recuado, e por isso o rastro sai em calha, sem quina"""
-    p, d, m = g['ponta'], np.array([*g['rumo'], 0.]), MEIA[g['modo']]; l = np.array([-d[1], d[0], 0]); l = l if l[1] > 0 else -l; i = np.radians(g['inclina']); sobe = np.array([0, 0, np.cos(i)]) - d * np.sin(i); K = []
+    m = MEIA[g['modo']]; l, sobe, d = eixos(g); p = g['ponta'] + np.array([0, 0, .55 * m * abs(np.sin(np.radians(g.get('rola', 0.))))]); K = []
     for h, r0, r1 in ((0., .0014, .0030), (.0050, .0021, .0042), (.0100, .0027, .0050), (.0155, .0031, .0056)):
         S = np.array([-1., -.38, .38, 1.]); r = r0 + (r1 - r0) * (S + 1) / 2; sobra = .0030 * np.abs(S) ** 2.2 * (1 - h / .025); Q = p + l * (m * S)[:, None] + sobe * (h + r + sobra)[:, None] + d * (.0028 * S ** 2)[:, None]
         K += [[*Q[k], *Q[k + 1], r[k], r[k + 1]] for k in range(3)]

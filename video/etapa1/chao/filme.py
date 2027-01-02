@@ -57,7 +57,7 @@ def poe_pinca(o, g, quadro):
     """a mesma posição das formas da simulação (puxa.pa)"""
     if g is None: M = Matrix.Translation((0, 0, -9.))
     else:
-        d = np.array([*g['rumo'], 0.]); l = np.array([-d[1], d[0], 0]); l = l if l[1] > 0 else -l; i = math.radians(g['inclina']); sobe = np.array([0, 0, math.cos(i)]) - d * math.sin(i); y = np.cross(sobe, l); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = l * puxa.MEIA[g['modo']], y, sobe, g['ponta']; M = Matrix(M.tolist())
+        l, sobe, _ = puxa.eixos(g); y = np.cross(sobe, l); M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = l * puxa.MEIA[g['modo']], y, sobe, g['ponta']; M = Matrix(M.tolist())
     o.matrix_world = M; o.rotation_mode = 'QUATERNION'
     for c in ('location', 'rotation_quaternion', 'scale'): o.keyframe_insert(c, frame=quadro)
 
@@ -86,7 +86,7 @@ if __name__ == '__main__':
             for q in range(de - 2, ate + 3): p = ponta(lista, q / QPS); aponta(o, p, (.25 * lado, .10 * (k - 1.5), 1), q)
             liso(o)
     else:
-        for quem in ('pinca_D', 'pinca_E'):
+        for quem in ('pinca_D', 'pinca_E') if A.get('pincas', '1') == '1' else ():
             o = pinca(quem, mat)
             for q in range(de - 2, ate + 3): poe_pinca(o, puxa.gesto(quem, q / QPS), q)
             liso(o)

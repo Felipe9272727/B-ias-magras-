@@ -324,7 +324,7 @@ def _montinhos(x, y):
 
 def _cordao(x, y, k):
     """(distância até o eixo do monte k, altura do eixo no ponto mais próximo)"""
-    x0, y0, x1, y1, a0, a1 = MONTES[k]; ex, ey = x1 - x0, y1 - y0; u = np.clip(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(x - x0 - u * ex, y - y0 - u * ey), a0 + (a1 - a0) * u
+    x0, y0, x1, y1, a0, a1 = MONTES[k]; ex, ey = x1 - x0, y1 - y0; u = np.clip(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey), 0, 1); return np.hypot(x - x0 - u * ex, y - y0 - u * ey), (a0 + (a1 - a0) * u) * (.55 + .45 * suave(u, 0, .40))          # a ponta de fora morre no chão
 
 
 def monte(x, y):

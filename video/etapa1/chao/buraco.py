@@ -29,7 +29,10 @@ def fundo(x, y):
 
 
 t = time.time(); P, R = rola.pilha(CAIXA, topo, fundo, meio, .25, .00034, .00100); ok = (P[:, 0] > CAIXA[0] + .0006) & (P[:, 0] < CAIXA[3] - .0006) & (P[:, 1] > CAIXA[1] + .0006) & (P[:, 1] < CAIXA[4] - .0006); P, R = P[ok], R[ok]; R = R * np.exp(.13 * graos.mancha(P[:, 0], P[:, 1])); print('GRAOS', len(P), round(time.time() - t, 1), 's', flush=True)
-solto = 1 - (1 - puxa.SOLTO) * suave(P[:, 2] - (topo(P[:, 0], P[:, 1]) - chao.monte(P[:, 0], P[:, 1])), -.0010, .0010) * (chao.monte(P[:, 0], P[:, 1]) > .0005); print('SOLTOS', int((solto < .99).sum()), flush=True)          # a areia cavada é solta: escorre até ficar mansa
+solto = 1 - (1 - puxa.SOLTO) * suave(P[:, 2] - (topo(P[:, 0], P[:, 1]) - chao.monte(P[:, 0], P[:, 1])), -.0010, .0010) * (chao.monte(P[:, 0], P[:, 1]) > .0005)
+if puxa.SULCO < 1:                           # a areia por onde a pinça passa fica revirada, menos na parede da cova, que tem de ficar em pé até ser coberta
+    x, y = P[:, 0], P[:, 1]; solto = np.minimum(solto, 1 - (1 - puxa.SULCO) * suave(.027 - puxa.rastro(x, y) * (1 + .15 * chao.ruido(x, y, .015, 61)), 0, .008) * suave(np.hypot(x, y), .034, .042) * suave(P[:, 2] - (topo(x, y) - chao.monte(x, y)), -.0080, -.0060))
+print('SOLTOS', int((solto < .99).sum()), flush=True)          # a areia cavada é solta: escorre até ficar mansa
 prog = rola.compila(); op = dict(prog=prog, solto=solto, **eval('dict(%s)' % os.environ.get('MUDA', '')))
 _, P = rola.roda(P, R, np.ones(len(P), 'u1'), fundo, CAIXA, ASSENTA, QPS, None, manso=220, **op); print('ASSENTOU', round(time.time() - t, 1), 's', flush=True)
 umido0 = np.maximum(chao.umido(P[:, 0], P[:, 1]), .55 * suave(topo(P[:, 0], P[:, 1]) - P[:, 2], .0012, .0036))
@@ -54,7 +57,7 @@ novo = np.cumsum(visto) - 1; quadro, quem, onde = [], [], []
 for q, i, p in ev:
     k = visto[i]; quadro.append(int(k.sum())); quem.append(novo[i[k]].astype(np.int32)); onde.append(p[k])
 quem, onde = np.concatenate(quem), np.concatenate(onde); base = np.array(CAIXA[:3]); passo = 2e-6                      # 2 micrômetros por unidade
-marca = hashlib.md5(repr((puxa.puxadas(), puxa.APERTO, puxa.CEDE, puxa.SOLTO, chao.MONTES, chao.FUNDO, chao.BOCA, chao.ATRAS, CAIXA, T0, meio, andar is not None)).encode()).hexdigest()[:8]
+marca = hashlib.md5(repr((puxa.puxadas(), puxa.APERTO, puxa.CEDE, puxa.SOLTO, puxa.SULCO, puxa.ROLA, puxa.GIRA_PA, puxa.FUNDO_NA_ENTRADA, puxa.SOBE, chao.MONTES, chao.FUNDO, chao.BOCA, chao.ATRAS, CAIXA, T0, meio, andar is not None)).encode()).hexdigest()[:8]
 H = np.array(H); D = (H - H[:1])[:, :ny // 2 * 2, :nx // 2 * 2]; D = D.reshape(len(D), ny // 2, 2, nx // 2, 2).mean((2, 4)); D = np.round(np.where(np.abs(D) < 6e-5, 0, D) / 2e-5).astype(np.int16); muda = np.diff(D, axis=0, prepend=0 * D[:1]).astype(np.int16)          # só o que mudou, em casas de 2 mm e degraus de 0,02 mm
 np.savez_compressed(f'{saida}/chao_reacao_{nome}.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, qps=QPS, raio=R[visto].astype(np.float32), umido=umido0[visto].astype(np.float32), inicio=P[visto].astype(np.float32), conta=np.array(quadro, np.int32), quem=quem, onde=np.round((onde - base) / passo).astype(np.int32).clip(0, 2 ** 17).astype(np.uint32), passo=passo, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
 np.savez_compressed(f'{saida}/reacao_altura.npz', marca=marca, caixa=np.array(CAIXA), t0=T0, mapa_cel=2 * CEL, mapa_qps=QPS / 4, patas=andar is not None, muda=muda)
