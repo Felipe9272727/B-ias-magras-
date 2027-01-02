@@ -1,4 +1,2 @@
 # nome script argumentos
-c2a rapido/provas.sh c2a lista_a.txt corpo=taru_pronto_v1.blend quadros=160 recorte=980,300,800,450
-c3a rapido/provas.sh c3a lista_a.txt corpo=taru_pronto_v1.blend quadros=271 recorte=200,330,800,450
-cda rapido/provas.sh cda lista_a.txt cameras=luz/cameras_demo.py corpo=nenhum quadros=896 recorte=420,180,800,450
+cdb rapido/dupla.sh cdb lista_b.txt cameras=luz/cameras_demo.py corpo=nenhum quadros=896 recorte=520,220,600,340

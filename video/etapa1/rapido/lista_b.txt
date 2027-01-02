@@ -1,18 +1,25 @@
-# uma coisa por vez. Parada antecipada com 64 no máximo e primeira conferência em 16; o resto com 32 amostras
-v02 semente=1 lim=.02 min=8
+# uma coisa por vez. Parada antecipada: 64 no máximo e primeira conferência em 16 (min=8; com min=16 o Cycles só confere em 32). O resto com 32 amostras, para comparar com a32 e b32
+a32 semente=1 am=32
+b32 semente=2 am=32
 v04 semente=1 lim=.04 min=8
 v08 semente=1 lim=.08 min=8
 v16 semente=1 lim=.16 min=8
+v02 semente=1 lim=.02 min=8
+# de onde vem a luz: hoje cada raio sorteia sol ou céu. Com ceu=NONE o raio de sombra vai sempre ao sol e o céu entra pelo rebatimento, que já é calculado
+aceu semente=1 am=32 ceu=NONE
+bceu semente=2 am=32 ceu=NONE
+asol semente=1 am=32 ceu=NONE arv=0
 arv0 semente=1 am=32 arv=0
-ceu0 semente=1 am=32 ceu=NONE
-luzlim semente=1 am=32 luzlim=.05
 dif2 semente=1 am=32 dif=2
 dif1 semente=1 am=32 dif=1
 max4 semente=1 am=32 max=4 dif=2 bri=2 tra=4 vaza=6
-tra3 semente=1 am=32 tra=3
-preR semente=1 am=32 pre=FAST
 pre0 semente=1 am=32 pre=NONE
+preR semente=1 am=32 pre=FAST
 qualB semente=1 am=32 qual=BALANCED
 sobol semente=1 am=32 padrao=TABULATED_SOBOL
 cind1 semente=1 am=32 cind=1
-fosco0 semente=1 am=32 fosco=0
+aceu24 semente=1 am=24 ceu=NONE
+aceu16 semente=1 am=16 ceu=NONE
+# tinta do grão mais simples: sem o relevo fino; e sem relevo com ruído de uma oitava
+liso semente=1 am=32 tinta=liso
+raso semente=1 am=32 tinta=raso

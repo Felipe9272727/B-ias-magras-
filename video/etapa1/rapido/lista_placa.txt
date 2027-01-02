@@ -1,0 +1,18 @@
+# para rodar NA PLACA: o tempo que interessa é o "raios" do tempos.py. A primeira linha só aquece (carrega os núcleos e monta a árvore)
+aquece am=4 semente=9
+a64 semente=1
+a32 semente=1 am=32
+a24 semente=1 am=24
+a16 semente=1 am=16
+v08 semente=1 lim=.08 min=8
+ceu0 semente=1 am=32 ceu=NONE
+sol0 semente=1 am=32 ceu=NONE arv=0
+arv0 semente=1 am=32 arv=0
+dif2 semente=1 am=32 dif=2
+max4 semente=1 am=32 max=4 dif=2 bri=2 tra=4 vaza=6
+liso semente=1 am=32 tinta=liso
+parado semente=1 am=32 borrao=0
+sujo semente=1 am=32 limpa=0
+limpaR semente=1 am=32 pre=FAST qual=BALANCED
+estados2 semente=1 am=32 estados=2
+estados4 semente=1 am=32 estados=4
