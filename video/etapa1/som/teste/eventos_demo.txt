@@ -1,0 +1,13 @@
+# Demo, 0 a 15 s (DEMO.md): TEMPOS INVENTADOS so para teste; quem manda e a imagem
+# evento        tempo   x       intensidade  [duracao]
+cama            0       cama_mar_perto=0,cama_vento=-8   -27
+onda            3.1     0.10    0.8
+sai_da_agua     6.45    0.02    1.0
+toque_molhado   6.80    0.00    1.0
+toque           7.75   -0.04    1.2
+solta           8.30    0.00    1.0
+toque           8.75   -0.08    1.0
+onda            9.00    0.06    1.0
+cama            10      cama_vento=0,cama_mar=-2         -30
+pinca_abre      11.50   0.00    1.0
+pinca_fecha     13.20   0.00    1.0

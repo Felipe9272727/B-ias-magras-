@@ -1,0 +1,5 @@
+[
+ {"nome": "praia larga", "ini": 0,  "fim": 6,  "pos": [0, -0.90, 0.30], "alvo": [0, 0, 0], "campo": 60},
+ {"nome": "a pata sai da agua", "ini": 6,  "fim": 10, "pos": [0, -0.25, 0.03], "alvo": [0, 0, 0.01], "campo": 50},
+ {"nome": "a pinca", "ini": 10, "fim": 15, "pos": [0, -0.22, 0.05], "alvo": [0, 0, 0.04], "campo": 30}
+]

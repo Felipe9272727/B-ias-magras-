@@ -28,27 +28,27 @@ ABRE = .55             # quanto o som acompanha a posicao na tela (0 = centro, 1
 
 # evento -> camadas: familia, ganho dB, atraso s, semitons (min, max)
 EVENTOS = {
-    'toque':          [('pata_areia', 0, 0, (-1, 1)), ('pata_peso', -11, 0, (-2, 2))],
+    'toque':          [('pata_areia', 0, 0, (-1, 1)), ('pata_unha', -7, 0, (-1, 1)), ('pata_peso', -11, 0, (-2, 2))],
     'toque_pedra':    [('pata_pedra', -4, 0, (-1, 1))],
     'toque_molhado':  [('pata_molhada', 0, 0, (-1, 1)), ('pata_peso', -12, 0, (-2, 0))],
     'sai_da_agua':    [('pata_agua', 0, 0, (-1, 2))],
     'solta':          [('pata_raspa', -9, 0, (0, 3))],
     'trouxa_encosta': [('alga_seca', 0, 0, (-2, 0)), ('areia_baque', -4, .012, (-1, 1))],
     'trouxa_cede':    [('alga_aperta', -4, 0, (-1, 1))],
-    'dedo_abre':      [('casca_raspa', -6, 0, (-1, 1)), ('casca_estalo', -8, .06, (-1, 1)), ('alga_estala', -5, .10, (-1, 1))],
+    'dedo_abre':      [('casca_raspa', -7, 0, (-1, 1)), ('casca_estalo', -7, .05, (-1, 1)), ('alga_estala', -5, .11, (-1, 1))],
     'trouxa_acomoda': [('alga_estala', -4, 0, (-1, 1)), ('alga_estala', -7, .19, (0, 2)), ('alga_estala', -10, .36, (0, 3))],
     'fiapo_solta':    [('alga_estala', -11, 0, (1, 4))],
     'alga_mexe':      [('alga_estala', -8, 0, (0, 3))],
     'pinca_mexe':     [('casca_raspa', -10, 0, (0, 2))],
     'pinca_abre':     [('casca_raspa', -4, 0, (-1, 1)), ('casca_estalo', -5, .06, (-1, 1))],
-    'pinca_fecha':    [('casca_raspa', -7, 0, (1, 2)), ('casca_estalo', -2, .05, (-1, 1))],
+    'pinca_fecha':    [('casca_raspa', -7, 0, (1, 2)), ('casca_estalo', -6, .05, (-1, 1)), ('casca_bate', 0, .09, (-2, 0))],
     'puxa_entra':     [('areia_entra', 0, 0, (-1, 1))],
     'puxa_arrasta':   [('areia_puxa', -2, 0, (-1, 1))],
     'puxa_solta':     [('pata_raspa', -5, 0, (-1, 1)), ('areia_cai', -4, .05, (-1, 1))],
     'alisa':          [('areia_puxa', -7, 0, (1, 3))],
     'areia_escorre':  [('areia_cai', -4, 0, (-1, 1))],
     'assenta':        [('areia_baque', 0, 0, (-2, 0)), ('pata_areia', -2, .004, (-4, -2)), ('areia_cai', -12, .05, (0, 1))],
-    'assenta_sai':    [('pata_raspa', -6, 0, (-1, 1)), ('areia_cai', -13, .03, (0, 2))],
+    'assenta_sai':    [('pata_raspa', -6, 0, (-1, 1))],                                   # depois dela, so vento e mar
     'onda':           [('onda_areia', 0, 0, (0, 0))],
     'espuma':         [('espuma', -4, 0, (0, 0))],
 }
@@ -118,6 +118,7 @@ class Biblioteca:
         for a in s.ix['sons']: s.fam.setdefault(a['familia'], []).append(a['arquivo'])
         for a, b in (troca or {}).items(): s.fam[a] = s.fam[b]
     def pega(s, f):
+        if f not in s.fam: raise SystemExit(f'a biblioteca {s.p} nao tem a familia {f}')
         L = s.fam[f]; u = s.ult.setdefault(f, []); op = [a for a in L if a not in u] or L; a = op[int(s.rng.integers(len(op)))]; u.append(a); del u[:-max(1, int(len(L) * .6))]
         return a, s.abre(a)
     def abre(s, a):
