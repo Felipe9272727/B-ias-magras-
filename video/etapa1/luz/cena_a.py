@@ -41,6 +41,18 @@ def corpo_taru(arq):
     return taru.veste() if arq == 'monta' else taru.abre(traz_insumo(arq))
 
 
+def trouxa_do_chao(mov):
+    """depois que a trouxa para no fundo, quem manda nela é o bloco CHÃO (puxa.provisao): a areia nova a assenta alguns milímetros, e a peça do ANDAR a deixaria por cima. Até lá vale a do ANDAR, que casa com os dedos"""
+    if 'provisao' not in mov['pecas']: return mov
+    try: import puxa
+    except ImportError: return mov
+    para = puxa.MARCOS.get('trouxa_se_acomoda_sozinha', (0, 99.))[1]; T = np.arange(len(mov['mundo'])) / mov['qps']; q = np.flatnonzero(T >= para); i = mov['pecas'].index('provisao')
+    if not len(q): return mov
+    N = np.stack([np.asarray(puxa.provisao(float(t)), float) for t in T[q]]); W = np.array(mov['mundo']); pulo = 1000 * float(np.linalg.norm(N[0][:3, 3] - W[q[0], i, :3, 3])); desce = 1000 * float(N[0][2, 3] - N[-1][2, 3])
+    if pulo > 1.: print('AVISO TROUXA: a areia deste commit é de outro relógio (%.1f mm de diferença aos %.2f s); fica a do ANDAR' % (pulo, para), flush=True); return mov
+    W[q, i] = N.astype(W.dtype); print('TROUXA: dos %.2f s em diante vem do bloco CHÃO (emenda de %.2f mm; assenta %.1f mm até o fim)' % (para, pulo, desce), flush=True); return dict(mov, mundo=W)
+
+
 def cova_travada(chao):
     """a areia simulada em uso (v2) é anterior ao mapa de altura que o CHÃO novo guarda no mesmo arquivo: sem mapa, a malha por baixo segue os próprios grãos (Reacao.piso)"""
     if not hasattr(chao, 'usa_mapa') or getattr(chao, 'mapa_inteiro', None): return
@@ -64,7 +76,10 @@ def monta(cena, op):
     TEM['praia'] = monta_praia(cena, op) if fundo == 'praia' else None; fundo = fundo == '1'
     if fundo: cena_prova.longe_e_mar(anel=True)
     r = dict(nevoa=['serra', 'mar', 'praia_longe'] if fundo else [])
-    if TEM['taru']: import taru; r['mexe'] = taru.mexe
+    def mexe(mov):
+        if TEM['taru']: import taru; mov = taru.mexe(mov)
+        return trouxa_do_chao(mov)
+    r['mexe'] = mexe
     return r
 
 

@@ -1,7 +1,3 @@
-# lote 1 com a praia v5: os quadros onde a v4 falhava, a exposição nova de D1 e P3, e a fila com os PNG em pacotes, do jeito da placa
-t_a luz/ensaio.sh t_a LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="a:89,129" -- demo
-t_b luz/ensaio.sh t_b LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="b:209,239" -- demo
-t_D1 luz/ensaio.sh t_D1 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="D1:60" -- demo
-t_P3 luz/ensaio.sh t_P3 LIMITE=15.5 GUARDA_PNG=1 TAMANHO='res=1280x720 amostras=32' SO="P3:223,290" -- demo
-t_fila luz/ensaio.sh t_fila LIMITE=15.5 PLANOS=3 GUARDA_PNG=1 TAMANHO='res=480x270 amostras=2' SO="a*2:86-93 b:236-240 D1:58-62" -- demo
-m_b2 luz/ensaio.sh m_b2 LIMITE=15.5 TAMANHO='res=640x360 amostras=8' SO="b:200-250" -- demo
+# a fila do lote 1 do jeito da placa, em tamanho que cabe nos 16 GB daqui: dois processos no mesmo plano, troca de plano e PNG em pacotes
+u_fila1 luz/ensaio.sh u_fila1 LIMITE=12.5 PLANOS=1 GUARDA_PNG=1 TAMANHO='res=480x270 amostras=2' SO="a*2:84-93 D1:58-63" -- demo
+u_fila2 luz/ensaio.sh u_fila2 LIMITE=12.5 PLANOS=2 GUARDA_PNG=1 TAMANHO='res=480x270 amostras=2' SO="b:236-243 D1:58-63" -- demo
