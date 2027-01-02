@@ -1,3 +1,2 @@
-ve1 rosto/tudo.sh v1 boca_barro+frente_cor+aberta_cor+aberta_quarto+recolhe_cor
-prova1 rosto/tudo.sh v1 - frente:vista=frente,am=40,az=-50 quartoE:vista=quartoE,am=40 meio:vista=meio,larg=180,lente=50,am=32
-prova2 rosto/tudo.sh v1 - boca:vista=boca,am=40,az=-50 olhoE:vista=olhoE,am=32 quartoD:vista=quartoD,am=40,az=-120
+enc1 rosto/tudo.sh v1 - frente:vista=frente,am=32,az=-50,res=1440x810 emendaT:vista=emendaT,am=32,res=1440x810 emendaB:vista=emendaB,am=32,az=-50,res=1440x810
+enc2 rosto/tudo.sh v1 - emendaE:vista=emendaE,am=32,res=1440x810 emendaD:vista=emendaD,am=32,az=-140,res=1440x810 meio:vista=meio,larg=180,lente=50,am=32,corpo=descanso,res=1440x810
