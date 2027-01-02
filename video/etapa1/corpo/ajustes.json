@@ -432,6 +432,11 @@
  "lima_mm": {
   "pata": 0.3,
   "corpo": 0.9,
-  "pinca": 0.55
+  "pinca_base": 0.55,
+  "pinca_mero": 1.1,
+  "pinca_carpo": 1.1,
+  "pata_dactilo": 0,
+  "pinca_palma": 0,
+  "pinca_dedo": 0
  }
 }

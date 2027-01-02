@@ -60,9 +60,9 @@ def parentes(n): return [f for f in pc if pc[f].get('pai') == n]
 
 
 for n in pc:   # tocos de cerda rasgada viram casca lisa (a pele poe cerda de verdade)
-    lim = AJ['lima_mm'].get(n.split('_')[0]) if n in P else None
+    lim = AJ['lima_mm'].get(n.split('_')[0] + '_' + n.split('_')[-1], AJ['lima_mm'].get(n.split('_')[0])) if n in P else None   # dente da pinca e ponta da pata sao de verdade: ficam
     if lim:
-        pt = [np.array(pc[n]['ponta'])] if 'ponta' in pc[n] else []; P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], lim / 1000, pt)
+        pt = [np.array(pc[n]['ponta'])] if 'ponta' in pc[n] else []; P[n]['V'], k = acaba.lima(P[n]['V'], P[n]['F'], lim / 1000, pt, so_fora=n == 'corpo')
         if k: diz('lima', n, k, 'pontos')
 BEIRA = {}   # centro de cada junta na malha cheia, para reconhecer o laco depois de emagrecer
 for n in pc:
