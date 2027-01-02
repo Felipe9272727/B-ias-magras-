@@ -114,6 +114,9 @@ def dobra():
     me = bpy.data.objects['chao'].data; c = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); r = np.hypot(c[:, 0], c[:, 1]); m = r > 1.2; c[m, 2] += cena_prova.longe(c[m, 0].astype(float), c[m, 1].astype(float)); me.vertices.foreach_set('co', c.ravel()); me.update()
 
 
+PEDRA_MUDA = dict(rocha_1=(-.125, .84))       # a pedra furada grande ficava colada atrás do casco em P1 e P2. Aqui ela fica sempre a 85 px ou mais do bicho, e não aparece em P3 nem P4. Muda só a pedra, nos quatro planos: o relevo da areia fica como está, senão o chão sob as patas mudaria até 1,8 mm e o movimento teria de ser refeito
+
+
 def plano(cena, nome, quadros, percurso):
     """câmera nova: a areia é sorteada de novo para o plano INTEIRO (todos os `quadros`), nunca para o pedaço desta máquina"""
     import areia
@@ -131,7 +134,11 @@ def plano(cena, nome, quadros, percurso):
     k = float(op.get('concha', 0))
     if c: c.scale = [v * (k or 1.) for v in c.scale]; c.hide_render = k == 0                              # clara e perto da lente, ela chamava mais atenção que o bicho
     longe = lambda o: min(float(np.linalg.norm(np.array(o.matrix_world.translation) - np.array(c['pos']))) for c in percurso); bpy.context.view_layer.update()      # caco branco do tamanho de um dedo na frente da lente rouba a cena igual à concha: sai só deste plano
-    gordos = [o for o in cena.objects if o.name.startswith('caco') and not o.hide_render and max(o.dimensions) * 1920 * percurso[0]['mm'] / 24.89 / max(longe(o), .01) > 40]; [setattr(o, 'hide_render', True) for o in gordos]; print('CACOS escondidos perto da lente', len(gordos), flush=True)
+    meio = [(c['pos'][0] + (c['alvo'][0] - c['pos'][0]) * k, c['pos'][1] + (c['alvo'][1] - c['pos'][1]) * k) for c in percurso for k in [c['pos'][2] / max(c['pos'][2] - c['alvo'][2], 1e-3)]]; no_meio = lambda o: min(np.hypot(o.matrix_world.translation.x - x, o.matrix_world.translation.y - y) for x, y in meio) < .30      # onde o centro do quadro toca a areia
+    gordos = [o for o in cena.objects if o.name.startswith(('caco', 'craca')) and not o.hide_render and (no_meio(o) or max(o.dimensions) * 1920 * percurso[0]['mm'] / 24.89 / max(longe(o), .01) > 40)]; [setattr(o, 'hide_render', True) for o in gordos]; print('CACOS escondidos perto da lente', len(gordos), flush=True)
+    for n, (x, y) in PEDRA_MUDA.items():
+        o = bpy.data.objects.get(n)
+        if o: z = chao.altura(np.array([o.location.x, x]), np.array([o.location.y, y])); o.location = (x, y, o.location.z + float(z[1] - z[0])); print('PEDRA', n, 'mudou para', (x, y), flush=True)
     memoria('chão do plano')
     cor_do_bicho('depois do areal')
     if op.get('alivia', '1') == '1': import alivia, graos; alivia.alivia(cena, TEM['chao'], graos, t, min(quadros[-1] / cena.render.fps, FIM) + .05, percurso, None if pronta else relevo_da_costa, (0., 0., 0.) if op.get('graos', op.get('_graos', {}).get(nome)) == 'inst' else (float(op.get('grao8', 4)), 14., 30.))
