@@ -1,5 +1,2 @@
 # nome script argumentos
-reguas1 captura2d/roda.sh leve marcar.py bodufinolhu regua:148.2:149.64:0.12:-:1
-reguas2 captura2d/roda.sh leve marcar.py bodufinolhu regua:149.76:151.2:0.12:-:1
-reguas3 captura2d/roda.sh leve marcar.py bodufinolhu regua:131.0:134.0:0.2:-:1
-reguas4 captura2d/roda.sh leve marcar.py bodufinolhu regua:134.2:137.0:0.2:-:1
+lado1 captura2d/roda.sh torch rastreio.py lado1
