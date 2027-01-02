@@ -30,6 +30,11 @@ def _plano(nome): return next((a, b) for n, a, b in PLANOS if n == nome)
 def _mistura(p, q, k): return tuple(a + (b - a) * k for a, b in zip(p, q))
 
 
+def _calmo(corpo, t, meia=.5):
+    """x do casco alisado em meio segundo para cada lado: a câmera leva o rumo e as arrancadas, não cada tranco"""
+    x = lambda v: corpo(v)[0] if v >= 0 else 2 * corpo(0.)[0] - corpo(-v)[0]; U = [(i + .5) / 24 * 2 - 1 for i in range(24)]; W = [1 + math.cos(math.pi * u) for u in U]; return sum(w * x(t + u * meia) for u, w in zip(U, W)) / sum(W)
+
+
 def _trilho(corpo):
     """P2: a câmera anda junto com o bicho e para ANTES dele, para a freada acontecer dentro do quadro. Lê a posição do corpo no arquivo do movimento"""
     if getattr(corpo, 'trilho', None) is None:
@@ -42,9 +47,9 @@ def _trilho(corpo):
 def camera(nome, t, corpo):
     """corpo(t) = (x, y, z) do centro do casco, lido do arquivo do movimento e já alisado (contas.py, sempre com a cena inteira).
     Devolve pos, alvo (ponto no meio do quadro), mm, foco (ponto nítido) e abertura. Função só de t: nunca do pedaço nem da máquina."""
-    if nome == 'P1':                                                    # parada: bicho inteiro, trouxa e buraco juntos aos 1,5 s ("para onde ele leva aquilo?")
-        x = corpo(M['bicho_inteiro_e_trouxa_no_quadro'])[0]; e, d = -.118, x + .135; meio = (e + d) / 2; l = d - e                 # do monte à pata de trás: quanto mais perto o bicho entra, mais perto a câmera fica
-        pos = (meio - .010, .030 - .520 * l, .136 * l / .55); return dict(pos=pos, alvo=_olha(pos, 12.5), mm=15, foco=(meio - .03, .050, .025), abertura=16)
+    if nome == 'P1':                                                    # acompanha: primeiro quem é e o que carrega, grande no quadro; depois a câmera passa um pouco à frente e a cova entra pela esquerda
+        x = _calmo(corpo, t - .08) - (.030 + .107 * _vai(t, .7, 2.8) - .050 * _vai(t, 2.8, 4.2)); pos = (x, -.392, .122)
+        return dict(pos=pos, alvo=_olha(pos, 10.0), mm=24, foco=(x + .06, .050, .025), abertura=16)
     if nome == 'P2':                                                    # três quartos baixo; acompanha no trilho e para um pouco antes do bicho; a beira do buraco entra pela esquerda
         a, X = _trilho(corpo); k = min(max((t - a) * 120, 0.), len(X) - 1); i = min(int(k), len(X) - 2); x = X[i] + (X[i + 1] - X[i]) * (k - i); y = corpo(M['parado'] + 1)[1]; ang, d = math.radians(240), .262; pos = (x - .030 + d * math.cos(ang), y + d * math.sin(ang), .060)
         return dict(pos=pos, alvo=_olha(pos, 8.5, 240 - 270), mm=24, foco=(x - .025, y - .035, .025), abertura=14)

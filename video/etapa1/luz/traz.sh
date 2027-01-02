@@ -15,6 +15,6 @@ import passos, planos, chao
 velho = 'tempo.json' not in open(planos.__file__).read()
 if nome == 'cenaA' and velho: sys.path.append(luz); import plano_prov; plano_prov.aplica(planos, chao); print('AVISO movimento PROVISORIO (luz/plano_prov.py): o ANDAR ainda nao publicou no relogio novo')
 p = planos.plano(nome); p['qps'] = int(qps); chao.usa(p.get('chao', 'plano'))
-m = passos.anda(p, passos.Esqueleto(esq), chao.altura, chao.afunda(p.get('peso_pata', 22.))); passos.grava(saida, m); print('MOVIMENTO', nome, m['mundo'].shape, 'qps', m['qps'], round(time.time() - t), 's')
+m = passos.anda(p, passos.Esqueleto(esq), chao.altura, chao.afunda(p.get('peso_pata', 30.))); passos.grava(saida, m); print('MOVIMENTO', nome, m['mundo'].shape, 'qps', m['qps'], round(time.time() - t), 's')
 F
 ls -la "$PH/$P.npz"
