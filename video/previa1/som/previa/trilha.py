@@ -1,0 +1,86 @@
+# trilha.py <biblioteca> <pasta de trabalho> <saida>: trilha da previa (156,13 s), sem voz, a partir de previa/eventos.py e de previa/cortes.json (linha do tempo do MONTADOR)
+# A voz entra so para duas coisas: abaixar a trilha debaixo da fala e conferir a mistura. Nunca vai para o arquivo entregue.
+import sys, os, json, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import monta_som as M
+from monta_som import SR, lin, lufs, tom, grava, pico_real, Biblioteca
+from folha import le
+import eventos as E
+bibp, W, sai = sys.argv[1:4]; C = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/cortes.json')); N = C['total_quadros'] * SR // C['fps']; rng = np.random.default_rng(E.SEMENTE); bib = Biblioteca(bibp, rng); t = np.arange(N) / SR; LOG = []
+B = {k: np.zeros((N, 2)) for k in ('fundo', 'bichos', 'fixos', 'musica')}
+
+def filtro(x, grave=None, agudo=None, ordem=2):
+    f = np.fft.rfftfreq(len(x), 1 / SR); g = np.ones(len(f)); f = np.maximum(f, 1e-3)
+    if grave: g /= np.sqrt(1 + (grave / f) ** (2 * ordem))
+    if agudo: g /= np.sqrt(1 + (f / agudo) ** (2 * ordem))
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * (g if x.ndim == 1 else g[:, None]), len(x), axis=0)
+
+def voz():
+    "a fala no lugar certo, nivelada em -16 LUFS, e a curva 0..1 de onde ha fala"
+    V = np.zeros(N); e = np.zeros(N // 480 + 1)
+    for f in C['falas']:
+        x = le(f'{W}/voz/{f["arq"]}', 1); i = int(f['ini'] * SR); x = x[:N - i]; V[i:i + len(x)] += x
+    V *= lin(-16 - lufs(np.stack([V, V], 1))); r = np.array([np.sqrt((V[k * 480:k * 480 + 480] ** 2).mean()) if k * 480 < N else 0 for k in range(len(e))]); on = r > lin(-42); u = np.zeros(len(e)); k = 0
+    for k in np.nonzero(on)[0]: u[max(0, k - 18):k + 40] = 1                       # ja esta baixa 0,18 s antes da fala e segura 0,4 s depois
+    h = np.hanning(61); h /= h.sum(); u = np.convolve(np.pad(u, 30, 'edge'), h, 'valid'); return V, np.interp(t, np.arange(len(e)) / 100, u), on
+
+V, FALA, ON = voz()
+def fundo(f, grave=None, agudo=None, arq=None):
+    a = sorted([x for x in bib.fam[f] if not arq or arq in x]); par = {}
+    for x in a: par.setdefault(x.rsplit('_', 1)[0] if x[:-4].endswith(('_E', '_D')) else x, []).append(x)
+    L = sorted(par[sorted(par)[0]], reverse=True); Y = np.zeros((N, 2)); o = int(rng.integers(0, len(bib.abre(L[0]))))
+    for c in (0, 1): x = bib.abre(L[c % len(L)]); x = filtro(np.concatenate([x[-SR:], x, x[:SR]]), grave, agudo)[SR:-SR] if grave or agudo else x; Y[:, c] = x[(o + (0 if len(L) > 1 else c * int(len(x) * .41)) + np.arange(N)) % len(x)]
+    return Y * lin(-30 - lufs(Y[:60 * SR])), L
+
+for d in E.FUNDOS:
+    Y, L = fundo(d['f'], d.get('grave'), d.get('agudo'), d.get('arq')); p = np.array(d['pts'], float); g = np.interp(t, p[:, 0], p[:, 1]); q = p[p[:, 1] > -75]; B['fundo'] += Y * (lin(g + 30) * (g > -79) * lin(-d.get('abaixa', E.ABAIXA_FUNDO) * FALA))[:, None]
+    lig = np.flatnonzero(np.diff(np.concatenate([[0], (g > -60).astype(int), [0]]))); [LOG.append(dict(ini=round(a / SR, 2), fim=round(b / SR, 2), pista='fundo', som=d['f'], arquivo=L[0], pico_lufs=round(float(g[a:b].max()), 1), nota=d.get('nota', ''))) for a, b in zip(lig[::2], lig[1::2])]
+
+def poe(pista, x, T, pan=0., db=0., nome='', arq='', nota='', abre=True):
+    i = int(round(T * SR)); x = x[:, None] * np.array([np.cos((pan * .55 + 1) * np.pi / 4), np.sin((pan * .55 + 1) * np.pi / 4)]) if x.ndim == 1 else x
+    if i < 0: x = x[-i:]; i = 0
+    j = min(N, i + len(x))
+    if j > i: B[pista][i:j] += x[:j - i] * lin(db); LOG.append(dict(ini=round(T, 3), fim=round(T + len(x) / SR, 3), pista=pista, som=nome, arquivo=arq, db=round(float(db), 1), pan=round(float(pan), 2), nota=nota))
+
+def toca(ev, T, db=0., pan=0., longe=0., semi=0., pista='bichos', nota='', dur=None):
+    "um evento de eventos.py ou de monta_som.EVENTOS; longe = 0 (colado) a 1 (fundo do quadro): perde agudo e volume"
+    for f, gl, at, (a, b) in (E.RECEITAS.get(ev) or M.EVENTOS[ev]):
+        arq, x = bib.pega(f); st = semi + float(rng.uniform(a, b)); x = tom(x, st) if abs(st) > .01 else x; x = M.estica(x, dur, rng) if dur else x; pk = bib.ficha[arq].get('pico_ms', 0) / 1000 if ev in ('onda', 'onda_fundo') else 0
+        poe(pista, M.abafa(x, 20000 / (1 + 9 * longe)) if longe else x, T + at - pk, pan, gl + db - 13 * longe + float(rng.normal(0, .8)), ev, arq, nota)
+
+for e in E.TOQUES: toca(**e)
+# passos: a cadencia vem da caminhada gravada do Taru (os toques do .npz), nunca de um metronomo
+A = np.load(f'{W}/{E.ANDAR_PRAIA}', allow_pickle=False); R, _ = M.pousos({k: A[k] for k in A.files}); CAD = np.array([(r[0], r[1]) for r in R if 2.9 < r[0] < 9.9]); CAD[:, 0] -= CAD[0, 0]; TC = CAD[-1, 0] + .09
+for p in E.PASSOS:
+    a, b = p['de'], p['ate']; f0 = float(rng.uniform(0, TC)); k = 0
+    for volta in range(-1, int((b - a) * p.get('ritmo', 1) / TC) + 2):
+        for h, pata in CAD:
+            T = a + (volta * TC + h - f0 % TC) / p.get('ritmo', 1)
+            if a <= T < b: u = (T - a) / (b - a); ip = lambda q: float(np.interp(u, np.linspace(0, 1, len(q)), q)); toca(p.get('ev', 'passo'), T, ip(p['db']), ip(p['pan']) + .06 * (pata - 3.5) / 3.5, ip(p['longe']), M.VOZ[M.PATAS[int(pata)][1]][0] + p.get('semi', 0), nota=p['nota'])
+
+# planos com movimento gravado: praia (a, b) e Cena A. O mesmo programa da Etapa 1, sem fundo
+def movimento(npz, planos, tempo, dur, ajuste, recorte, ganho):
+    G = {k: list(v) for k, v in M.EVENTOS.items()}
+    for ev, L in E.RECEITAS_PATA.items(): M.EVENTOS[ev] = L
+    open(f'{W}/sem_cama.txt', 'w').write('cama 0 nada=0 -90\n'); X, m, rel = M.monta(bibp, npz, f'{W}/sem_cama.txt', planos, dur, E.SEMENTE, True, tempo=tempo); M.EVENTOS.update(G); print(npz, {k: rel[k] for k in ('toques', 'eventos', 'volume', 'pico_real')}, flush=True)
+    for de, ate, film in recorte:
+        i, n = int(de * SR), int((ate - de) * SR); fila = int(.12 * SR); y = np.zeros((n + fila, 2)); z = (m.b['patas'] * lin(ganho[0]) + m.b['eventos'] * lin(ganho[1]))[i:i + n + fila]; y[:len(z)] = z; y[n:] *= np.cos(np.linspace(0, np.pi / 2, fila))[:, None] ** 2; y[:240] *= np.linspace(0, 1, 240)[:, None]
+        a = int(round(film * SR)); b = min(N, a + len(y)); B['bichos'][a:b] += y[:b - a]
+        for f in m.feito:
+            if de <= f['t'] < ate: LOG.append(dict(ini=round(f['t'] - de + film, 3), fim='', pista='bichos', som=f['evento'], arquivo=f['arquivo'], db=round(f['db'] + ganho[f['pista'] == 'eventos'], 1), pan=f['pan'], nota=f['quem']))
+
+if os.path.exists(f'{W}/{E.ANDAR_PRAIA}'): A = dict(A); P = A['ponta'][..., 0]; A['piso'] = np.where(P < .30, 2, 0); np.savez(f'{W}/praia_piso.npz', **A); movimento(f'{W}/praia_piso.npz', E.planos_praia(W), None, None, None, E.RECORTE_PRAIA, E.GANHO_PRAIA)
+movimento(f'{W}/{E.ANDAR_CENA}', f'{W}/luz/cameras_a.py', f'{W}/cena_a/tempo.json', 19.0, None, [(0, 19.0, 129.9)], E.GANHO_CENA)
+
+for d in E.MUSICA:
+    x = le(f'{W}/musica/{d["arq"]}', 2); x = x * lin(-20 - lufs(x)); i, a, b = int(d['de'] * SR), int(d['ini'] * SR), int(d['fim'] * SR); x = x[i:i + b - a]; p = np.array(d['pts'], float); tt = a / SR + np.arange(len(x)) / SR; g = np.interp(tt, p[:, 0], p[:, 1]); x = x * lin(g + 20)[:, None] * (g > -69)[:, None]
+    u = np.interp(tt, t, FALA); ab = np.interp(tt, *np.array(d.get('abaixa', [(0, E.ABAIXA_MUSICA)]), float).T); B['musica'][a:a + len(x)] += x * lin(-ab * u)[:, None]; LOG.append(dict(ini=d['ini'], fim=d['fim'], pista='musica', som=d['titulo'], arquivo=d['arq'], nota=f"do segundo {d['de']} da faixa"))
+
+porta = np.ones(N)
+for a, b in E.SILENCIO: porta *= 1 - np.clip(np.minimum((t - a) / .05, (b - t) / .01), 0, 1)
+for k in B: B[k] *= porta[:, None]
+B['bichos'] *= lin(-E.ABAIXA_BICHOS * FALA)[:, None]; B['fixos'] *= lin(-E.ABAIXA_BICHOS * FALA)[:, None]
+n = int(E.FIM_ESCURO * SR); r = np.cos(np.linspace(0, np.pi / 2, n)) ** 1.2; X = sum(B.values()); X[-n:] *= r[:, None]; pk = pico_real(X); X *= lin(min(0, -3 - pk)); assert len(X) == N
+grava(f'{sai}/trilha_som.wav', X); [grava(f'{W}/pista_{k}.wav', v) for k, v in B.items()]; grava(f'{W}/mistura.wav', X + V[:, None]); np.savez(f'{W}/fala.npz', fala=FALA[::480], on=ON); grava(f'{W}/voz.wav', V)
+LOG.sort(key=lambda d: d['ini']); json.dump(dict(total_s=N / SR, quadros=C['total_quadros'], qps=C['fps'], amostras=N, silencio=E.SILENCIO, eventos=LOG), open(f'{sai}/trilha_eventos.json', 'w'), ensure_ascii=False, indent=0)
+print('TRILHA', N, 'amostras', len(LOG), 'eventos; pico antes do teto %.1f dBTP' % pk, '; trilha %.1f LUFS; com voz %.1f LUFS' % (lufs(X), lufs(X + V[:, None])), {k: round(lufs(v), 1) for k, v in B.items()})

@@ -1,0 +1,626 @@
+{
+ "fps": 30,
+ "total_s": 156.13333333333333,
+ "total_quadros": 4684,
+ "sobra_quadros": 12,
+ "cortes": [
+  {
+   "n": 1,
+   "cap": "00",
+   "seq": "a comida na pedra",
+   "chave": "k3_pedra_chegam",
+   "arquivo": "k3_pedra_chegam.mp4",
+   "usa_de_s": 0,
+   "ini": 0.0,
+   "dur": 3.167,
+   "quadro_ini": 0,
+   "quadros": 95,
+   "quadros_minimos_do_clipe": 107,
+   "entra": "escuro:2.0"
+  },
+  {
+   "n": 2,
+   "cap": "00",
+   "seq": "a comida na pedra",
+   "chave": "k3_toca_doente",
+   "arquivo": "k3_toca_doente.mp4",
+   "usa_de_s": 0,
+   "ini": 3.167,
+   "dur": 3.6,
+   "quadro_ini": 95,
+   "quadros": 108,
+   "quadros_minimos_do_clipe": 120,
+   "entra": "corte"
+  },
+  {
+   "n": 3,
+   "cap": "00",
+   "seq": "a comida na pedra",
+   "chave": "k3_pedra_larga",
+   "arquivo": "k3_pedra_larga.mp4",
+   "usa_de_s": 0,
+   "ini": 6.767,
+   "dur": 2.267,
+   "quadro_ini": 203,
+   "quadros": 68,
+   "quadros_minimos_do_clipe": 80,
+   "entra": "corte"
+  },
+  {
+   "n": 4,
+   "cap": "00",
+   "seq": "a comida na pedra",
+   "chave": "k3_pedra_costas",
+   "arquivo": "k3_pedra_costas.mp4",
+   "usa_de_s": 0,
+   "ini": 9.033,
+   "dur": 3.433,
+   "quadro_ini": 271,
+   "quadros": 103,
+   "quadros_minimos_do_clipe": 115,
+   "entra": "corte"
+  },
+  {
+   "n": 5,
+   "cap": "00",
+   "seq": "a comida na pedra",
+   "chave": "k3_pedra_toca",
+   "arquivo": "k3_pedra_toca.mp4",
+   "usa_de_s": 0,
+   "ini": 12.467,
+   "dur": 5.933,
+   "quadro_ini": 374,
+   "quadros": 178,
+   "quadros_minimos_do_clipe": 190,
+   "entra": "corte"
+  },
+  {
+   "n": 6,
+   "cap": "00",
+   "seq": "a frase",
+   "chave": "k3_pedra_de_dentro",
+   "arquivo": "k3_pedra_de_dentro.mp4",
+   "usa_de_s": 0,
+   "ini": 18.4,
+   "dur": 4.433,
+   "quadro_ini": 552,
+   "quadros": 133,
+   "quadros_minimos_do_clipe": 145,
+   "entra": "corte"
+  },
+  {
+   "n": 7,
+   "cap": "00",
+   "seq": "a frase",
+   "chave": "k3_ensina_cima",
+   "arquivo": "k3_ensina_cima.mp4",
+   "usa_de_s": 0,
+   "ini": 22.833,
+   "dur": 14.9,
+   "quadro_ini": 685,
+   "quadros": 447,
+   "quadros_minimos_do_clipe": 459,
+   "entra": "corte"
+  },
+  {
+   "n": 8,
+   "cap": "00",
+   "seq": "a frase",
+   "chave": "k3_concha_perto",
+   "arquivo": "k3_concha_perto.mp4",
+   "usa_de_s": 0,
+   "ini": 37.733,
+   "dur": 7.2,
+   "quadro_ini": 1132,
+   "quadros": 216,
+   "quadros_minimos_do_clipe": 228,
+   "entra": "corte"
+  },
+  {
+   "n": 9,
+   "cap": "00",
+   "seq": "a frase",
+   "chave": "k3_pedra_toca",
+   "arquivo": "k3_pedra_toca.mp4",
+   "usa_de_s": 0,
+   "ini": 44.933,
+   "dur": 6.1,
+   "quadro_ini": 1348,
+   "quadros": 183,
+   "quadros_minimos_do_clipe": 195,
+   "entra": "corte"
+  },
+  {
+   "n": 10,
+   "cap": "01",
+   "seq": "três deusas",
+   "chave": "x1_mundo_cima",
+   "arquivo": "x1_mundo_cima.mp4",
+   "usa_de_s": 0,
+   "ini": 51.033,
+   "dur": 6.867,
+   "quadro_ini": 1531,
+   "quadros": 206,
+   "quadros_minimos_do_clipe": 218,
+   "entra": "palpebra:0.8"
+  },
+  {
+   "n": 11,
+   "cap": "01",
+   "seq": "três deusas",
+   "chave": "k0_olho",
+   "arquivo": "k0_olho.mp4",
+   "usa_de_s": 0,
+   "ini": 57.9,
+   "dur": 1.1,
+   "quadro_ini": 1737,
+   "quadros": 33,
+   "quadros_minimos_do_clipe": 45,
+   "entra": "corte"
+  },
+  {
+   "n": 12,
+   "cap": "01",
+   "seq": "três deusas",
+   "chave": "n0_olho",
+   "arquivo": "n0_olho.mp4",
+   "usa_de_s": 0,
+   "ini": 59.0,
+   "dur": 0.933,
+   "quadro_ini": 1770,
+   "quadros": 28,
+   "quadros_minimos_do_clipe": 40,
+   "entra": "corte"
+  },
+  {
+   "n": 13,
+   "cap": "01",
+   "seq": "três deusas",
+   "chave": "o0_olho",
+   "arquivo": "o0_olho.mp4",
+   "usa_de_s": 0,
+   "ini": 59.933,
+   "dur": 1.3,
+   "quadro_ini": 1798,
+   "quadros": 39,
+   "quadros_minimos_do_clipe": 51,
+   "entra": "corte"
+  },
+  {
+   "n": 14,
+   "cap": "01",
+   "seq": "três deusas",
+   "chave": "m_costa",
+   "arquivo": "m_costa.mp4",
+   "usa_de_s": 0,
+   "ini": 61.233,
+   "dur": 5.1,
+   "quadro_ini": 1837,
+   "quadros": 153,
+   "quadros_minimos_do_clipe": 165,
+   "entra": "corte"
+  },
+  {
+   "n": 15,
+   "cap": "01",
+   "seq": "o mapa",
+   "chave": "TELA mapa",
+   "arquivo": null,
+   "usa_de_s": 0,
+   "ini": 66.333,
+   "dur": 7.133,
+   "quadro_ini": 1990,
+   "quadros": 214,
+   "quadros_minimos_do_clipe": null,
+   "entra": "fusao:0.4"
+  },
+  {
+   "n": 16,
+   "cap": "01",
+   "seq": "ficar ou sumir",
+   "chave": "k0_de_cima",
+   "arquivo": "k0_de_cima.mp4",
+   "usa_de_s": 0,
+   "ini": 73.467,
+   "dur": 7.267,
+   "quadro_ini": 2204,
+   "quadros": 218,
+   "quadros_minimos_do_clipe": 230,
+   "entra": "fusao:0.4"
+  },
+  {
+   "n": 17,
+   "cap": "01",
+   "seq": "ficar ou sumir",
+   "chave": "m_junco",
+   "arquivo": "m_junco.mp4",
+   "usa_de_s": 0,
+   "ini": 80.733,
+   "dur": 5.2,
+   "quadro_ini": 2422,
+   "quadros": 156,
+   "quadros_minimos_do_clipe": 168,
+   "entra": "corte"
+  },
+  {
+   "n": 18,
+   "cap": "01",
+   "seq": "ficar ou sumir",
+   "chave": "m_floresta",
+   "arquivo": "m_floresta.mp4",
+   "usa_de_s": 0,
+   "ini": 85.933,
+   "dur": 7.933,
+   "quadro_ini": 2578,
+   "quadros": 238,
+   "quadros_minimos_do_clipe": 250,
+   "entra": "corte"
+  },
+  {
+   "n": 19,
+   "cap": "01",
+   "seq": "ficar ou sumir",
+   "chave": "k0_de_cima",
+   "arquivo": "k0_de_cima.mp4",
+   "usa_de_s": 3.5,
+   "ini": 93.867,
+   "dur": 2.767,
+   "quadro_ini": 2816,
+   "quadros": 83,
+   "quadros_minimos_do_clipe": 200,
+   "entra": "corte"
+  },
+  {
+   "n": 20,
+   "cap": "01",
+   "seq": "ficar ou sumir",
+   "chave": "k0_do_chao",
+   "arquivo": "k0_do_chao.mp4",
+   "usa_de_s": 0,
+   "ini": 96.633,
+   "dur": 4.4,
+   "quadro_ini": 2899,
+   "quadros": 132,
+   "quadros_minimos_do_clipe": 144,
+   "entra": "corte"
+  },
+  {
+   "n": 21,
+   "cap": "01",
+   "seq": "quem conta",
+   "chave": "m_sol_nasce",
+   "arquivo": "m_sol_nasce.mp4",
+   "usa_de_s": 0,
+   "ini": 101.033,
+   "dur": 6.1,
+   "quadro_ini": 3031,
+   "quadros": 183,
+   "quadros_minimos_do_clipe": 195,
+   "entra": "corte"
+  },
+  {
+   "n": 22,
+   "cap": "01",
+   "seq": "quem conta",
+   "chave": "m_recife",
+   "arquivo": "m_recife.mp4",
+   "usa_de_s": 0,
+   "ini": 107.133,
+   "dur": 5.8,
+   "quadro_ini": 3214,
+   "quadros": 174,
+   "quadros_minimos_do_clipe": 186,
+   "entra": "corte"
+  },
+  {
+   "n": 23,
+   "cap": "01",
+   "seq": "título",
+   "chave": "TELA titulo",
+   "arquivo": "x1_mundo_cima.mp4",
+   "usa_de_s": 2.2,
+   "ini": 112.933,
+   "dur": 4.6,
+   "quadro_ini": 3388,
+   "quadros": 138,
+   "quadros_minimos_do_clipe": 216,
+   "entra": "fusao:0.4"
+  },
+  {
+   "n": 24,
+   "cap": "02",
+   "seq": "Taru",
+   "chave": "3D_a_praia",
+   "arquivo": "3D_a_praia.mp4",
+   "usa_de_s": 0,
+   "ini": 117.533,
+   "dur": 3.3,
+   "quadro_ini": 3526,
+   "quadros": 99,
+   "quadros_minimos_do_clipe": 111,
+   "entra": "escuro:0.8"
+  },
+  {
+   "n": 25,
+   "cap": "02",
+   "seq": "Taru",
+   "chave": "3D_b_chao",
+   "arquivo": "3D_b_chao.mp4",
+   "usa_de_s": 0,
+   "ini": 120.833,
+   "dur": 3.567,
+   "quadro_ini": 3625,
+   "quadros": 107,
+   "quadros_minimos_do_clipe": 119,
+   "entra": "corte"
+  },
+  {
+   "n": 26,
+   "cap": "02",
+   "seq": "Taru",
+   "chave": "3D_d1_pinca",
+   "arquivo": "3D_d1_pinca.mp4",
+   "usa_de_s": 0,
+   "ini": 124.4,
+   "dur": 5.5,
+   "quadro_ini": 3732,
+   "quadros": 165,
+   "quadros_minimos_do_clipe": 177,
+   "entra": "corte"
+  },
+  {
+   "n": 27,
+   "cap": "03",
+   "seq": "o Taru guarda",
+   "chave": "3D_cena_A_P1",
+   "arquivo": "3D_cena_A_P1.mp4",
+   "usa_de_s": 0,
+   "ini": 129.9,
+   "dur": 4.0,
+   "quadro_ini": 3897,
+   "quadros": 120,
+   "quadros_minimos_do_clipe": 132,
+   "entra": "escuro:0.8"
+  },
+  {
+   "n": 28,
+   "cap": "03",
+   "seq": "o Taru guarda",
+   "chave": "3D_cena_A_P2",
+   "arquivo": "3D_cena_A_P2.mp4",
+   "usa_de_s": 0,
+   "ini": 133.9,
+   "dur": 3.4,
+   "quadro_ini": 4017,
+   "quadros": 102,
+   "quadros_minimos_do_clipe": 114,
+   "entra": "corte"
+  },
+  {
+   "n": 29,
+   "cap": "03",
+   "seq": "o Taru guarda",
+   "chave": "3D_cena_A_P3",
+   "arquivo": "3D_cena_A_P3.mp4",
+   "usa_de_s": 0,
+   "ini": 137.3,
+   "dur": 3.4,
+   "quadro_ini": 4119,
+   "quadros": 102,
+   "quadros_minimos_do_clipe": 114,
+   "entra": "corte"
+  },
+  {
+   "n": 30,
+   "cap": "03",
+   "seq": "o Taru guarda",
+   "chave": "3D_cena_A_P4",
+   "arquivo": "3D_cena_A_P4.mp4",
+   "usa_de_s": 0,
+   "ini": 140.7,
+   "dur": 8.2,
+   "quadro_ini": 4221,
+   "quadros": 246,
+   "quadros_minimos_do_clipe": 258,
+   "entra": "corte"
+  },
+  {
+   "n": 31,
+   "cap": "03",
+   "seq": "o Taru guarda",
+   "chave": "3D_d2_sobe",
+   "arquivo": "3D_d2_sobe.mp4",
+   "usa_de_s": 0,
+   "ini": 148.9,
+   "dur": 7.233,
+   "quadro_ini": 4467,
+   "quadros": 217,
+   "quadros_minimos_do_clipe": 229,
+   "entra": "corte"
+  }
+ ],
+ "falas": [
+  {
+   "ini": 3.0,
+   "fim": 11.4,
+   "quem": "N",
+   "arq": "2a89a6b9ab85a79c.mp3"
+  },
+  {
+   "ini": 18.4,
+   "fim": 22.64,
+   "quem": "N",
+   "arq": "c4b79bb44f0a092e.mp3"
+  },
+  {
+   "ini": 23.04,
+   "fim": 29.44,
+   "quem": "gpt",
+   "arq": "6d93c979b4ec8921.mp3"
+  },
+  {
+   "ini": 30.14,
+   "fim": 33.58,
+   "quem": "N",
+   "arq": "9d467183f743ac17.mp3"
+  },
+  {
+   "ini": 34.78,
+   "fim": 40.14,
+   "quem": "N",
+   "arq": "c29ab95477aa4217.mp3"
+  },
+  {
+   "ini": 40.54,
+   "fim": 43.74,
+   "quem": "gpt",
+   "arq": "9a2109718bc699f9.mp3"
+  },
+  {
+   "ini": 45.74,
+   "fim": 48.22,
+   "quem": "N",
+   "arq": "eb806ec2870b957a.mp3"
+  },
+  {
+   "ini": 53.62,
+   "fim": 65.54,
+   "quem": "N",
+   "arq": "d80024403af48ead.mp3"
+  },
+  {
+   "ini": 66.34,
+   "fim": 71.06,
+   "quem": "N",
+   "arq": "b79f61d72a1bfa4c.mp3"
+  },
+  {
+   "ini": 73.46,
+   "fim": 79.54,
+   "quem": "N",
+   "arq": "04139b11f162b911.mp3"
+  },
+  {
+   "ini": 80.74,
+   "fim": 91.14,
+   "quem": "N",
+   "arq": "c9146d56e37b553b.mp3"
+  },
+  {
+   "ini": 91.94,
+   "fim": 98.82,
+   "quem": "N",
+   "arq": "3ea16c07ca102cee.mp3"
+  },
+  {
+   "ini": 101.02,
+   "fim": 112.14,
+   "quem": "N",
+   "arq": "6b0b59ca84d81a06.mp3"
+  },
+  {
+   "ini": 122.54,
+   "fim": 128.7,
+   "quem": "N",
+   "arq": "d39b4e0ed7c51bf8.mp3"
+  },
+  {
+   "ini": 131.4,
+   "fim": 134.6,
+   "quem": "N",
+   "arq": "7d2afa3c89187964.mp3"
+  },
+  {
+   "ini": 149.6,
+   "fim": 152.64,
+   "quem": "N",
+   "arq": "889975ba122936a9.mp3"
+  }
+ ],
+ "telas": [
+  {
+   "ini": 22.94,
+   "tipo": "frase",
+   "o_que": "Durante epidemias, protejam os doentes sem compartilhar utensílios nem abandonar seus cuidados.",
+   "vira_em": null
+  },
+  {
+   "ini": 36.374,
+   "tipo": "olho",
+   "o_que": true,
+   "vira_em": null
+  },
+  {
+   "ini": 37.978,
+   "tipo": "frase",
+   "o_que": "Isolem os doentes e nunca mais os toquem.",
+   "vira_em": 40.538
+  },
+  {
+   "ini": 47.257,
+   "tipo": "dupla",
+   "o_que": "gpt",
+   "vira_em": null
+  },
+  {
+   "ini": 58.03,
+   "tipo": "dupla",
+   "o_que": "gpt",
+   "vira_em": null
+  },
+  {
+   "ini": 59.103,
+   "tipo": "dupla",
+   "o_que": "gemini",
+   "vira_em": null
+  },
+  {
+   "ini": 60.057,
+   "tipo": "dupla",
+   "o_que": "claude",
+   "vira_em": null
+  },
+  {
+   "ini": 76.604,
+   "tipo": "olho",
+   "o_que": "gpt",
+   "vira_em": null
+  },
+  {
+   "ini": 93.454,
+   "tipo": "olho",
+   "o_que": true,
+   "vira_em": null
+  },
+  {
+   "ini": 96.343,
+   "tipo": "preto",
+   "o_que": "",
+   "vira_em": null
+  },
+  {
+   "ini": 113.09,
+   "tipo": "titulo",
+   "o_que": "DEUSAS POR 1.000 ANOS",
+   "vira_em": null
+  },
+  {
+   "ini": 124.388,
+   "tipo": "nome",
+   "o_que": "Taru",
+   "vira_em": null
+  },
+  {
+   "ini": 130.35,
+   "tipo": "nome",
+   "o_que": "Taru",
+   "vira_em": null
+  }
+ ],
+ "silencios": [
+  [
+   43.84,
+   45.64
+  ]
+ ]
+}
