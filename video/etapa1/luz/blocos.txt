@@ -1,6 +1,6 @@
 # versão travada de cada bloco: a cena montada é a mesma em qualquer máquina. Para atualizar, troque o número (bloco, commit)
 andar cd3e6b0
-chao fb6652c
+chao 1e5e48d
 corpo 4042c3c
 praia 5523f2e
 # movimento e corpo: os arquivos publicados no release, nunca refeitos aqui (o .npz do ramo do ANDAR era mais velho que o motor do mesmo commit: 2 cm de diferença no casco)
