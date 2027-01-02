@@ -3,12 +3,12 @@ cd "$(dirname "$0")"; set -e; N=som_biblioteca_v1; B=$PH/$N; C=$PH/cand; . busca
 python3 -m venv --system-site-packages $PH/v; . $PH/v/bin/activate; pip install -q "numpy>=2" pillow scipy
 python3 limpa.py $C fontes.json $B; mkdir -p $SAIDA/bib; cp $B/provas/*.jpg $B/indice.json $SAIDA/bib; python3 teste/prova_bib.py $B | tee $SAIDA/prova_bib.txt
 if [ -f escolha.json ]; then python3 credita.py $B/indice.json $C/fichas.json escolha.json $B/creditos.md; cp $B/creditos.md $SAIDA; fi
-. teste/movimento.sh $PH/mov; cp $PH/mov/versoes.txt $SAIDA; M=$PH/mov
+. teste/movimento.sh $PH/mov; cp $PH/mov/versoes.txt $SAIDA; M=$PH/mov; CAM=$M/video/etapa1/luz/cameras_a.py; cp $M/andar.txt $SAIDA/andar_log.txt
 faz() { n=$1; shift; python3 monta_som.py --bib $B --sai $PH/$n.wav --pistas $PH/p_$n "$@"; ffmpeg -v error -y -i $PH/$n.wav $SAIDA/$n.flac; mkdir -p $SAIDA/p_$n; cp $PH/p_$n/relatorio.json $PH/p_$n/toques.tsv $SAIDA/p_$n; }
-faz som_cenaA_teste --anima $M/teste.npz --tempo $M/tempo.json --planos $M/cameras_a.py
-python3 prova_pista.py $PH/som_cenaA_teste.wav $PH/p_som_cenaA_teste $M/cameras_a.py $SAIDA/prova_cenaA_teste.jpg "Cena A, 20 s, pista de teste: andar inventado, gestos no relogio da cena (tempo.json)"
-if [ -f $M/cenaA.npz ]; then faz som_cenaA_andar --anima $M/cenaA.npz --tempo $M/tempo.json --planos $M/cameras_a.py
-  python3 prova_pista.py $PH/som_cenaA_andar.wav $PH/p_som_cenaA_andar $M/cameras_a.py $SAIDA/prova_cenaA_andar.jpg "Cena A com o movimento que o bloco ANDAR publicou"; fi
+faz som_cenaA_teste --anima $M/teste.npz --tempo $M/tempo.json --planos $CAM
+python3 prova_pista.py $PH/som_cenaA_teste.wav $PH/p_som_cenaA_teste $CAM $SAIDA/prova_cenaA_teste.jpg "Cena A, 20 s, pista de teste: andar inventado, gestos no relogio da cena (tempo.json)"
+if [ -f $M/cenaA.npz ]; then faz som_cenaA_andar --anima $M/cenaA.npz --tempo $M/tempo.json --planos $CAM
+  python3 prova_pista.py $PH/som_cenaA_andar.wav $PH/p_som_cenaA_andar $CAM $SAIDA/prova_cenaA_andar.jpg "Cena A com o movimento que o bloco ANDAR publicou"; fi
 if [ -d $B/pata_agua ]; then faz som_demo_rascunho --eventos teste/eventos_demo.txt --planos teste/planos_demo.json --dur 15
 python3 prova_pista.py $PH/som_demo_rascunho.wav $PH/p_som_demo_rascunho teste/planos_demo.json $SAIDA/prova_demo.jpg "Demo, 0 a 15 s, rascunho: mar perto, pata saindo da agua, pinca (tempos inventados)"; fi
 if [ "$1" = publica ]; then (cd $PH; rm -f $N.zip; zip -q -r $N.zip $N; ls -la $N.zip; cp som_cenaA_teste.wav som_cenaA_teste_v1.wav; cp som_demo_rascunho.wav som_demo_rascunho_v1.wav; gh release upload etapa1-insumos $N.zip som_cenaA_teste_v1.wav som_demo_rascunho_v1.wav --clobber); fi
