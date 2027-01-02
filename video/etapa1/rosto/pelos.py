@@ -28,10 +28,6 @@ def pelos_fixos(V, Q, rng, tapado=None):
         D = np.asarray(d, float); D = D[ok] if D.ndim == 2 else np.broadcast_to(D, (n, 3)); D = D / np.linalg.norm(D, axis=1, keepdims=True) + normal * N + espalha * rng.standard_normal((n, 3)); c = np.asarray(curva, float) * rng.uniform(.4, 1.2, (n, 1)) + .12 * rng.standard_normal((n, 3)); S.append(solta(L - N * .04, None, D, rng.uniform(*comp, n), rng.uniform(*raio, n), c, mistura(n, *cor, rng, varia) if isinstance(cor, tuple) else tinta(n, cor, rng, varia), rng, aneis))
     for sx in (-1, 1):
         esp = lambda L: [(m + sx * abs(x - m), z) for x, z in L]
-        # leque embaixo das mandíbulas
-        P, _ = faixa([(-.002, .412), (-.078, .372)] if sx < 0 else [(.036, .424), (.100, .384)], 90, .006, rng); poe(P, (sx * .9, -.35, -.55), (1.6, 3.2), (.014, .022), ('castanho', 'ouro', .4), (sx * .1, .25, -.25), .16, .1, 8)
-        # pelúcia escura entre as portinhas, embaixo
-        n = 420; P = np.stack([m + sx * rng.uniform(0, .17, n), rng.uniform(.13, .40, n)], 1); poe(P, (sx * .25, -.7, -.65), (.55, 1.05), (.016, .025), ('pardo', 'castanho', .5), (0, .1, -.35), .3, .35)
         # beira de dentro da parede lateral: pente curto virado para a portinha
         P, _ = faixa([(-.487, .30), (-.490, .44), (-.488, .58), (-.478, .70), (-.462, .80)] if sx < 0 else [(.521, .30), (.524, .44), (.522, .58), (.512, .70), (.496, .80)], 260, .004, rng); poe(P, (-sx * .8, -.45, .05), (.45, .95), (.015, .024), ('castanho', 'ouro', .6), (0, -.1, -.1), .16, .15)
         # franja embaixo da parede lateral

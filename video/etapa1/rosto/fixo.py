@@ -31,9 +31,13 @@ class Ajuste:
             g = np.stack(np.meshgrid(np.arange(c[:, 0].min(), c[:, 0].max(), passo), np.arange(c[:, 1].min(), c[:, 1].max(), passo)), -1).reshape(-1, 2); g = g[em_poligono(g, c)]; d = np.sqrt(((g[:, None] - c[None, ::3]) ** 2).sum(-1).min(1)); Q.append(g[d > margem])
         q = np.concatenate(Q); y = le2(Y, q); ok = np.isfinite(y); q, y = q[ok], y[ok]; s.c, s.e = q.mean(0), q.std(0).max() * 2; s.k = [(i, j) for i in range(grau + 1) for j in range(grau + 1 - i)]; A = s.base(q); w = np.ones(len(y))
         for _ in range(12): s.x = np.linalg.lstsq(A * w[:, None], y * w, rcond=None)[0]; r = np.abs(A @ s.x - y); w = 1 / np.maximum(r, .05) ** .5
-        s.erro = float(np.median(r)); s.extra = extra; s.n = len(y)
+        s.erro = float(np.median(r)); s.extra = extra; s.n = len(y); s.q = q[::3]
     def base(s, q): t = (np.asarray(q) - s.c) / s.e; return np.stack([t[:, 0] ** i * t[:, 1] ** j for i, j in s.k], 1)
     def __call__(s, q): return s.base(q) @ s.x + s.extra
+    def preso(s, q):
+        """igual, mas fora da área medida segue a altura da beira mais próxima, sem disparar"""
+        from scipy.spatial import cKDTree
+        q = np.asarray(q, float); d, i = cKDTree(s.q).query(q, 40); w = 1 / (d ** 2 + .05); z = (s(s.q)[i] * w).sum(1) / w.sum(1); k = suave(d[:, 0], .2, 1.2); return np.where(k < 1, s(np.where((k < 1)[:, None], q, s.q[0])), 0) * (1 - k) + z * k
 
 def distancia(c, xs, zs):
     """distância com sinal (mm) até o contorno c, na grade xs por zs: negativo dentro"""

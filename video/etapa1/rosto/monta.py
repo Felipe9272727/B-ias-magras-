@@ -48,25 +48,33 @@ def mat_cor(nome, aspero, translu=0., brilho=.5, verniz=0.):
     if translu: t = nt.nodes.new('ShaderNodeBsdfTranslucent'); g = nt.nodes.new('ShaderNodeGamma'); g.inputs[1].default_value = .72; nt.links.new(a.outputs['Color'], g.inputs[0]); nt.links.new(g.outputs[0], t.inputs[0]); x = nt.nodes.new('ShaderNodeMixShader'); x.inputs[0].default_value = translu; nt.links.new(b.outputs[0], x.inputs[1]); nt.links.new(t.outputs[0], x.inputs[2]); nt.links.new(x.outputs[0], nt.nodes['Material Output'].inputs[0])
     return m
 
+def rugoso(m):
+    """mancha e grão miúdo na antena, para não parecer conta de plástico"""
+    nt = m.node_tree; L = nt.links; b = nt.nodes['Principled BSDF']; a = next(n for n in nt.nodes if n.type == 'ATTRIBUTE'); tc = nt.nodes.new('ShaderNodeTexCoord'); n1, n2 = nt.nodes.new('ShaderNodeTexNoise'), nt.nodes.new('ShaderNodeTexNoise')
+    for n, s_, d in ((n1, 1500., 4), (n2, 9000., 2)): n.inputs['Scale'].default_value = s_; n.inputs['Detail'].default_value = d; L.new(tc.outputs['Object'], n.inputs['Vector'])
+    r = nt.nodes.new('ShaderNodeMapRange'); r.inputs['From Min'].default_value, r.inputs['From Max'].default_value, r.inputs['To Min'].default_value, r.inputs['To Max'].default_value = .36, .66, .35, 1.7; L.new(n1.outputs[0], r.inputs['Value']); v = nt.nodes.new('ShaderNodeVectorMath'); v.operation = 'SCALE'; L.new(a.outputs['Color'], v.inputs[0]); L.new(r.outputs['Result'], v.inputs['Scale']); L.new(v.outputs['Vector'], b.inputs['Base Color'])
+    s_ = nt.nodes.new('ShaderNodeMath'); s_.operation = 'ADD'; L.new(n1.outputs[0], s_.inputs[0]); L.new(n2.outputs[0], s_.inputs[1]); bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = .00009; bp.inputs['Strength'].default_value = .8; L.new(s_.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+
 def main():
     sc, kb = abre_base(); ims = imagens_base(); P, F, UV, Mi, pelo = base(); F0, UV0, M0 = F[~pelo], UV[~pelo], Mi[~pelo]; diz('base', len(P), len(F0)); s, a, sm, w, n = volume(P, F0); c = P[F0].mean(1); rasg = (le(a, LO, H, c) > .16) & ((c > LO) & (c < HI)).all(1); diz('rasgado', int(rasg.sum())); ok = ~rasg; ft = Foto(P, F0[ok], UV0[ok], M0[ok], ims); Y = frente(sm); diz('foto pronta')
     # ---------- foto da boca, relevo e peças que mexem
-    C, tem, _ = boca.mapa_frente(ft); C = preenche(C, tem); diz('mapa', C.shape, 'com foto', round(float(tem.mean()), 3)); C = boca.sem_brilho(C); h = boca.relevo_da_foto(C); rng = np.random.default_rng(11); im_boca = imagem('krav_boca', boca.foto_boca(C, rng)); med = {}; lados = {}; olhos = {}
-    for l in 'DE': porta, palpo, lobs, med[l] = boca.constroi(l, Y, h, rng); lados[l] = (porta, palpo, lobs)
+    C, tem, _ = boca.mapa_frente(ft); C = preenche(C, tem); diz('mapa', C.shape, 'com foto', round(float(tem.mean()), 3)); C = boca.sem_brilho(C); h = boca.relevo_da_foto(C); rng = np.random.default_rng(11); med = {}; lados = {}; olhos = {}
+    for l in 'DE': porta, palpo, lobs, med[l] = boca.constroi(l, Y, h, rng, C); lados[l] = (porta, palpo, lobs)
+    fb = boca.foto_boca(C, rng, [med[l]['isquio'] for l in 'DE']); im_boca = imagem('krav_boca', fb); tam = (fb.shape[1], fb.shape[0]); col = dict(D=boca.WH[0] + boca.AVESSO, E=boca.WH[0] + boca.AVESSO + med['D']['isquio'].shape[1])
     for l in 'DE': olhos[l] = olho.constroi_olho(l, ft, rng)
     diz('boca e olhos prontos')
     # ---------- parte parada
     sf, lugar = boca.abre_lugar(sm.copy(), n, med, Y); boca.tira_prateleira(sf, n); boca.fossa(sf, n)
     for l in 'DE': tira_olho(sf, n, olhos[l][2])
     diz('volume aberto'); V, Q, f, L, d = casca_fixa(sf, None, ft, w, None); im_r, uvq = atlas.assa(V, Q, ft, rng, diz); T_ = triang(Q); uvt = np.concatenate([uvq[:, [0, 1, 2]], uvq[:, [0, 2, 3]]]); diz('fixo', len(V), 'quadros', len(Q))
-    cerda = mat_cor('rosto_cerda', .36, .22, .5); mb = casca_simples('casca_boca', im_boca); mr = casca_simples('casca_rosto', imagem('krav_rosto', im_r)); ant = mat_cor('rosto_antena', .42, 0, .5, .35); import cornea; mc = cornea.material(); zero = para_mm(np.zeros((1, 3)))[0]
+    cerda = mat_cor('rosto_cerda', .36, .22, .5); mb = casca_simples('casca_boca', im_boca); mr = casca_simples('casca_rosto', imagem('krav_rosto', im_r)); ant = mat_cor('rosto_antena', .50, 0, .5, .15); rugoso(ant); import cornea; mc = cornea.material(); zero = para_mm(np.zeros((1, 3)))[0]
     peca('rosto_fixo', 'corpo', zero, [], [], [dict(V=V, F=T_, uvf=uvt, mat=0)], [mr]); peca('cerda_rosto', 'rosto_fixo', zero, [], [], [pelos.pelos_fixos(V, Q, rng)], [cerda], True)
     for l in 'DE':
         porta, palpo, lobs, m = *lados[l], med[l]; pp, lo_ = m['palpo'], m['lobulo']
         for p in porta + palpo:
-            if p['mat'] != 2: p['uv'] = boca.uv_foto(p); p['mat'] = 0
+            if p['mat'] != 2: p['uv'] = boca.uv_foto(p, tam, col[l]); p['mat'] = 0
         for p in lobs:
-            if p['mat'] != 2: p['uv'] = boca.uv_foto(dict(P2=p['P2'] + np.array([.6, 1.5]), verso=np.ones(len(p['V'])))); p['mat'] = 0
+            if p['mat'] != 2: p['uv'] = boca.uv_foto(dict(P2=p['P2'] + np.array([.6, 1.5]), verso=np.ones(len(p['V']))), tam); p['mat'] = 0
         liso = lambda L: [p for p in L if p['mat'] != 2]; fio = lambda L: [dict(p, mat=0) for p in L if p['mat'] == 2]
         peca('boca_' + l, 'corpo', m['pivo'], m['eixos'], m['limites'], liso(porta), [mb]); peca('cerda_boca_' + l, 'boca_' + l, m['pivo'], [], [], fio(porta), [cerda], True)
         peca('palpo_' + l, 'boca_' + l, pp['pivo'], pp['eixos'], pp['limites'], liso(palpo), [mb]); peca('cerda_palpo_' + l, 'palpo_' + l, pp['pivo'], [], [], fio(palpo), [cerda], True)

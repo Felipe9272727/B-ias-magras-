@@ -1,0 +1,134 @@
+{
+ "unidade": "m",
+ "referencial": "contrato, pose do escaneamento (o mesmo do corpo_base_v0)",
+ "como_usar": "a forma exata do recorte nao e uma caixa: use rosto/recorte.py, apaga(P) com P = meio de cada face (n,3) em metros; devolve True onde a face sai. Para a malha corpo_base_v0 inteira a mascara por face ja esta pronta em rosto_recorte_<versao>.npz (release etapa1-insumos, chave apaga). O rosto novo passa 0,6 mm por cima da beira do corte: nao precisa costurar.",
+ "recortes": {
+  "olho_E": {
+   "forma": "capsula",
+   "centro": [
+    0.021269,
+    -0.030645,
+    0.007939
+   ],
+   "eixo": [
+    0.586417,
+    -0.573157,
+    0.572369
+   ],
+   "de": [
+    0.017049,
+    -0.02652,
+    0.00382
+   ],
+   "ate": [
+    0.027599,
+    -0.036832,
+    0.014117
+   ],
+   "raio": 0.003757
+  },
+  "olho_D": {
+   "forma": "capsula",
+   "centro": [
+    -0.020274,
+    -0.031151,
+    0.008699
+   ],
+   "eixo": [
+    -0.519462,
+    -0.59878,
+    0.609607
+   ],
+   "de": [
+    -0.016501,
+    -0.026803,
+    0.004271
+   ],
+   "ate": [
+    -0.025933,
+    -0.037675,
+    0.01534
+   ],
+   "raio": 0.003757
+  },
+  "boca": {
+   "forma": "caixa em volta das portinhas (informativo)",
+   "centro": [
+    -1.3e-05,
+    -0.019102,
+    -0.013524
+   ],
+   "eixos": [
+    [
+     0.999747,
+     -0.016492,
+     -0.01528
+    ],
+    [
+     0.0215,
+     0.9,
+     0.43536
+    ],
+    [
+     0.006572,
+     -0.435578,
+     0.900127
+    ]
+   ],
+   "limites": [
+    [
+     -0.014957,
+     0.014957
+    ],
+    [
+     -0.007652,
+     0.007652
+    ],
+    [
+     -0.013217,
+     0.013217
+    ]
+   ]
+  },
+  "rosto": {
+   "forma": "caixa em volta de tudo que rosto_fixo substitui (informativo; a beira certa vem de apaga)",
+   "centro": [
+    0.000149,
+    -0.013446,
+    -0.004451
+   ],
+   "eixos": [
+    [
+     0.999747,
+     -0.016492,
+     -0.01528
+    ],
+    [
+     0.0215,
+     0.9,
+     0.43536
+    ],
+    [
+     0.006572,
+     -0.435578,
+     0.900127
+    ]
+   ],
+   "limites": [
+    [
+     -0.040765,
+     0.040765
+    ],
+    [
+     -0.018087,
+     0.018087
+    ],
+    [
+     -0.021983,
+     0.021983
+    ]
+   ]
+  }
+ },
+ "cobre_por_cima": 0.0006
+}
