@@ -49,8 +49,9 @@ def mede():
     v = a[den]; l = v @ np.array([.2126, .7152, .0722]); return v.mean(0), float(l.std() / l.mean()), int(den.sum())
 
 
-for fase in [float(v) for v in A.get('fase', '0,1').split(',')]:
-    areia.liga_fase(cena, quanto=fase); cena.frame_set(892)
+for fase in [float(v) for v in A.get('fase', '1').split(',')]:
+    if 'fase' in A: areia.liga_fase(cena, quanto=fase)          # sem `fase`, vale o que a areia faz sozinha
+    cena.frame_set(892)
     if G:
         R = {}
         for nome, some in (('graos', False), ('malha', True)): G.hide_render = some; R[nome] = mede()

@@ -209,7 +209,7 @@ def mare_velha(x): return .335 + .050 * np.sin(x * 3.1 + .6) + .018 * np.sin(x *
 def espalha(n, semente, perto_da_mare=0., cava=0., raio=1.1, folga=0., meio=(.05, .15)):
     """sorteia lugares: mais nas cavas da onda de areia, em grupos, e perto da linha de maré velha quando pedido"""
     k = np.arange(n * 14); s = lambda q: acaso(k, 0 * k + q, 900 + semente); r, a = raio * np.sqrt(s(1)), 2 * np.pi * s(2); x, y = meio[0] + r * np.cos(a), meio[1] + r * np.sin(a)
-    onda, mancha = chao._onda(x, y); p = np.exp(-cava * onda * mancha) * (.25 + suave(ruido(x, y, .11, 71 + semente), -.3, .6)) * np.exp(-.5 * (r / (.55 * raio)) ** 2)
+    onda, mancha = chao._onda_perto(x, y), chao._onda(x, y)[1]; p = np.exp(-cava * onda * mancha) * (.25 + suave(ruido(x, y, .11, 71 + semente), -.3, .6)) * np.exp(-.5 * (r / (.55 * raio)) ** 2)
     if perto_da_mare: p = p * ((1 - perto_da_mare) + perto_da_mare * 6 * np.exp(-((y - mare_velha(x)) / .030) ** 2))
     p = p * _livre(x, y, folga); ordem = np.argsort(-np.log(np.maximum(s(3), 1e-9)) / np.maximum(p, 1e-9), kind='stable')[:n]; return x[ordem], y[ordem], np.stack([s(4), s(5), s(6), s(7)], 1)[ordem]
 

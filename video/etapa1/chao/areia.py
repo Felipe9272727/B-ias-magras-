@@ -1,5 +1,5 @@
 """A areia no Blender: malha do relevo, material e grãos de verdade perto da câmera (instâncias)."""
-import bpy, math, time
+import bpy, math, os, time
 import numpy as np
 import chao, graos
 from nos import Nos, material, fecha, malha, atributo, objeto
@@ -50,8 +50,9 @@ def colecao_graos(nivel, graudo=None):
 
 
 # quanto a areia de grãos de verdade brilha em relação à malha pintada, pelo cosseno do ângulo entre quem olha e o sol (1 = sol atrás da câmera).
-# Os grãos fazem sombra uns nos outros; a malha não. Medido em prova_angulo.py. Vem desligado: `liga_fase(cena)` liga em toda tinta de areia da cena
+# Os grãos fazem sombra uns nos outros; a malha não. Medido em prova_angulo.py. `Areia.atualiza` liga sozinho em toda tinta de areia da cena (a do CHÃO e a da PRAIA), pelo sol mais forte; CHAO_FASE=0 desliga
 # Medido com D = 0, 53, 90 e 135 graus no chão e câmera a 20 e 30 graus de altura: a mesma curva serve às duas alturas. 1 perto de cosseno 0,4, onde a exposição foi acertada
+FASE_PADRAO = 1.
 FASE = [(-1., (3.1, 2.8, 2.1)), (-.52, (2.32, 2.17, 1.73)), (-.42, (2.12, 2.01, 1.63)), (.13, (1.145, 1.14, 1.105)), (.42, (1., 1., 1.)), (.65, (.869, .872, .887)), (1., (.895, .89, .898))]
 
 
@@ -61,8 +62,22 @@ def _fase(n, geo, perto):
     return n.mistura(n.vezes(liga, n.conta('SUBTRACT', 1., perto)), (1., 1., 1.), f)
 
 
+_fase_posta = None
+
+
+def acerta_fase(cena):
+    """põe o fator de ângulo no valor padrão; refaz se o sol mudou ou se nasceu tinta nova. Quem chamar `liga_fase` na mão manda a partir dali"""
+    global _fase_posta
+    if _fase_posta == 'na mão': return
+    sois = [o for o in cena.objects if o.type == 'LIGHT' and o.data.type == 'SUN']
+    if not sois: return
+    bpy.context.view_layer.update(); s = max(sois, key=lambda o: o.data.energy); v = tuple(round(float(q), 5) for q in s.matrix_world.to_3x3().col[2]); n = sum(1 for m in bpy.data.materials if m.node_tree and 'fase_liga' in m.node_tree.nodes)
+    if _fase_posta != (v, n): liga_fase(cena, v, float(os.environ.get('CHAO_FASE', FASE_PADRAO))); _fase_posta = (v, n)
+
+
 def liga_fase(cena=None, sol=None, quanto=1.):
     """liga (ou desliga, com quanto=0) o fator de ângulo em todas as tintas feitas com `tinta_areia`, a do CHÃO e a da PRAIA. `sol` = direção de onde vem a luz; sem ela, usa o sol mais forte da cena. Chamar depois de pôr o sol"""
+    global _fase_posta; _fase_posta = 'na mão'
     if sol is None: s = max((o for o in (cena or bpy.context.scene).objects if o.type == 'LIGHT' and o.data.type == 'SUN'), key=lambda o: o.data.energy); bpy.context.view_layer.update(); sol = s.matrix_world.to_3x3().col[2]
     v = np.array(sol, float); v /= np.linalg.norm(v); ligadas = []
     for m in bpy.data.materials:
@@ -181,7 +196,7 @@ class Olho:
 
     def chance(self, x, y, z, meio, faixa, larga=.20):
         """para câmera que viaja: a chance de haver grão de verdade, pelo tamanho dele na tela no melhor momento. Em volta de cada quadro a chance cai até 0 em até `larga` metros, com contorno torto: o que a câmera vê depois, de longe, não mostra a linha do quadro antigo"""
-        P = np.stack([x, y, z], -1); torto = larga * np.clip(.5 + .35 * chao.ruido(x, y, .11, 2101) + .25 * chao.ruido(x, y, .035, 2102), .1, 1.); tem = np.zeros(P.shape[:-1])
+        P = np.stack([x, y, z], -1); torto = larga * np.clip(.65 + .35 * chao.ruido(x, y, .11, 2101) + .25 * chao.ruido(x, y, .035, 2102), .40, 1.); tem = np.zeros(P.shape[:-1])
         for pos, R, tx, ty, px, _ in self.poses:
             q = (P - pos) @ R; d = np.maximum(-q[..., 2], .004); fora = np.maximum(np.maximum(np.abs(q[..., 0]) - tx * d, np.abs(q[..., 1]) - ty * d), 0); tem = np.maximum(tem, (q[..., 2] < -.004) * graos.suave(fora, torto, 0.) * graos.suave(meio / (d * px), *faixa))
         return tem
@@ -225,7 +240,7 @@ class Areia:
         V, F = relevo_malha(self.olho, *MALHA[detalhe]); tinta = tinta_areia()
         caixa = self.reacao.caixa if self.reacao else None
         self.na_caixa = (lambda x, y, f=.0012: (x > caixa[0] + f) & (x < caixa[3] - f) & (y > caixa[1] + f) & (y < caixa[4] - f)) if caixa is not None else (lambda x, y, f=0: np.zeros(np.shape(x), bool))
-        x, y = V[:, :2].T; viva = self.na_caixa(x, y, 0) | vivo.perto_de_pisada(V, self.passos); Fv = viva[F].all(1); _, mpp = self.olho.ve(*V.T, folga=.05); perto = graos.suave(graos.CAMADAS['grosso'][1] / mpp, *GRAO_PX)
+        x, y = V[:, :2].T; viva = self.na_caixa(x, y, 0) | vivo.perto_de_pisada(V, self.passos); Fv = viva[F].all(1); _, mpp = self.olho.ve(*V.T, folga=.05); meio = graos.CAMADAS['grosso'][1]; perto = self.olho.chance(*V.T, meio, GRAO_PX) if self.olho.viaja else graos.suave(meio / mpp, *GRAO_PX)          # o pó escuro dos vãos só onde há grão em cima: a conta tem de ser a mesma do sorteio
 
         def monta_malha(nome, F):
             usa = np.zeros(len(V), bool); usa[F] = True; n = np.cumsum(usa) - 1; P = V[usa].astype(float); me = malha(nome, P - np.array([0, 0, .00012]), n[F], [tinta]); atributo(me, 'claro', graos.claro(P[:, 0], P[:, 1])); atributo(me, 'umido', chao.umido(P[:, 0], P[:, 1], 0.)); atributo(me, 'perto', perto[usa]); return objeto(nome, me), P
@@ -248,7 +263,7 @@ class Areia:
         print('MONTADO', round(time.time() - t0, 1), 's;', int(mexe.sum()), 'grãos pisáveis', flush=True); self.atualiza(cena, t)
 
     def atualiza(self, cena, t):
-        import vivo
+        import vivo; acerta_fase(cena)
         if self.viva_malha:
             x, y = self.XY.T; z = self.Z0 + chao.mexida(x, y, t)
             if self.reacao: m = np.flatnonzero(self.dentro > 0); z[m] += (self.reacao.piso(x[m], y[m], t) - VAO - z[m]) * self.dentro[m]

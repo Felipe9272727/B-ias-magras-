@@ -3,6 +3,7 @@ Uso: prova_cor.py -- [lado=70] [alto=22, graus da câmera]"""
 import bpy, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault('CHAO_FASE', '0')          # a cor é medida sem o fator de ângulo
 import chao, palco, areia, graos
 
 os.environ['CHAO_SEM_REACAO'] = '1'; A = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:]) if '--' in sys.argv else {}
