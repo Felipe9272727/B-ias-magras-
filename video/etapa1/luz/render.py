@@ -257,7 +257,7 @@ def tom_do_plano(cams_mod, n, t):
 
 
 def principal():
-    if op.get('pronto'): import pronto; op['pronto'] = pronto.acha(op)
+    if op.get('pronto'): import pronto; P = modulo(op['cameras']).PLANOS; q = lista(op['quadros'], P, float(op['qps'])); op['pronto'] = pronto.acha(op, op['plano'] or next((n for n, a, b in P if q and a <= (q[0] + 1e-6) / float(op['qps']) < b), ''), q)
     if op.get('pronto'): bpy.ops.wm.read_factory_settings(use_empty=True); cena = pronto.abre(op['pronto']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True); diz('PLACA ' + placa if placa else 'processador'); pronto.desenha(cena, op, lista(op['quadros'], modulo(op['cameras']).PLANOS, float(op['qps'])), diz); return
     bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene; qps = float(op['qps']); cams_mod = modulo(op['cameras']); placa = ajusta(cena); os.makedirs(op['saida'], exist_ok=True)
     if op.get('congela'): import pronto; op['_blocos'] = blocos(); regras_antes = pronto.regras(cena)

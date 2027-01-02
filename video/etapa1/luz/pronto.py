@@ -21,15 +21,17 @@ def le_malha(me):
     for a in me.attributes:
         if a.name[0] == '.' or a.name == 'position' or a.data_type not in TIPO: continue
         p, k, t = TIPO[a.data_type]; v = np.empty(len(a.data) * k, t); a.data.foreach_get(p, v); d[f'{a.domain}|{a.data_type}|{a.name}'] = v.reshape(-1, k)
+    if len(me.polygons): a, b = np.empty(len(me.loops), np.int32), np.empty(len(me.polygons), np.int32); me.loops.foreach_get('vertex_index', a); me.polygons.foreach_get('loop_start', b); d['#cantos'], d['#faces'] = a[:, None], b[:, None]      # quem liga com quem: só muda na malha que nasce de novo (a poça dentro da pegada)
     return d
 
 
 def poe_malha(me, d, quais):
     """escreve os números. Se a nuvem de pontos mudou de tamanho, ela é refeita no lugar (a malha continua a mesma para o Blender, e por isso nada em volta é refeito)"""
-    if len(me.vertices) != len(d['co']):
-        assert not len(me.polygons), f'{me.name}: só nuvem de pontos muda de tamanho'
+    if len(me.vertices) != len(d['co']) or '#cantos' in quais or '#faces' in quais or len(me.loops) != len(d.get('#cantos', ())):
         me.clear_geometry(); me.vertices.add(len(d['co'])); quais = list(d)
+        if '#faces' in d: me.loops.add(len(d['#cantos'])); me.polygons.add(len(d['#faces'])); me.loops.foreach_set('vertex_index', d['#cantos'].ravel()); me.polygons.foreach_set('loop_start', d['#faces'].ravel()); me.update(calc_edges=True)
     for k in quais:
+        if k[0] == '#': continue
         if k == 'co': me.vertices.foreach_set('co', d[k].ravel()); continue
         dom, tipo, nome = k.split('|', 2); a = me.attributes.get(nome) or me.attributes.new(nome, tipo, dom); a.data.foreach_set(TIPO[tipo][0], d[k].ravel())
     if len(me.polygons): me.update()
@@ -205,6 +207,7 @@ def emenda(a, b):
 
 def grava_malha(fita, nome, a, b):
     """diferença de uma malha entre dois quadros"""
+    if ('#cantos' in a or '#cantos' in b) and (a.keys() != b.keys() or any(a[k].shape != b[k].shape for k in a)): fita.lista.append(dict(que='malha', ob=nome, v={k: fita.poe(v) for k, v in b.items()})); return len(b['co'])
     if a.keys() != b.keys() or any(a[k].shape[0] != b[k].shape[0] for k in a):
         i, j = emenda(a, b) if a.keys() == b.keys() else (0, 0); n0, n1 = len(a['co']), len(b['co']); fita.emendas.append((nome, i, j)); fita.lista.append(dict(que='emenda', ob=nome, i=i, j=j, v={k: fita.poe(b[k][i:n1 - j]) for k in b})); a = {k: np.concatenate([a[k][:i], b[k][i:n1 - j], a[k][n0 - j:]]) for k in b} if i + j else b
     n = 0
@@ -252,22 +255,24 @@ def marcas(op, conhecidas=None):
     return {n: le(n) for n in sorted(N)}
 
 
-def nao_serve(fi, op):
+def nao_serve(fi, op, n, quadros):
     """cena pronta vale para UM movimento, UM bicho, UMA areia e UM tamanho: o que nesta pasta não casa com a máquina ou com o pedido"""
     dito = {a.split('=', 1)[0] for a in sys.argv}
     T = [f'{n}: feita com {v}, aqui {a}' for (n, v), a in zip(sorted(fi.get('marcas', {}).items()), marcas(op, set(fi.get('marcas', {}))).values()) if a != v]
     for k in ('mov', 'corpo', 'cena', 'cameras', 'res', 'qps', 'desfoque'):
-        if k in dito and str(op.get(k)) != str(fi['pedido'].get(k, '')): T.append(f"{k}: feita com {fi['pedido'].get(k)}, pedido {op.get(k)}")
-    if op.get('plano') and op['plano'] != fi['plano']: T.append(f"plano: feita para {fi['plano']}, pedido {op['plano']}")
+        if k in dito and os.path.basename(str(op.get(k))) != os.path.basename(str(fi['pedido'].get(k, ''))): T.append(f"{k}: feita com {fi['pedido'].get(k)}, pedido {op.get(k)}")
+    fora = sorted(f + 1 for f in set(quadros) - {f - 1 for f in fi['quadros']})
+    if fora: T.append(f'quadros que não estão na fita: {fora[:9]}')
+    if n and n != fi['plano']: T.append(f"plano: feita para {fi['plano']}, pedido {n}")
     return T
 
 
-def acha(op):
+def acha(op, n, quadros):
     """pronto=<pasta>: usa a pasta, e para se ela não servir. pronto=auto: procura o plano em luz/prontos.txt (<plano> <marca>), baixa do release uma vez só, mesmo com vários processos, e confere; sem cena pronta que sirva, avisa e devolve vazio:
     o render monta como sempre, e nenhuma sessão de placa se perde por isso"""
     auto = op['pronto'] == 'auto'; pasta = op['pronto']
     if auto:
-        L = f'{os.path.dirname(os.path.abspath(__file__))}/prontos.txt'; T = dict(l.split()[:2] for l in open(L) if l.strip() and l[0] != '#') if os.path.exists(L) else {}; n = op.get('plano', '')
+        L = f'{os.path.dirname(os.path.abspath(__file__))}/prontos.txt'; T = dict(l.split()[:2] for l in open(L) if l.strip() and l[0] != '#') if os.path.exists(L) else {}
         if n not in T: print('AVISO sem cena pronta para', n or '(plano não dito)', ': montando como sempre', flush=True); return ''
         nome = f'pronto_{n}_{T[n]}'; PH = os.environ.get('PH', '.'); pasta = f'{PH}/{nome}'
         with open(f'{PH}/.{nome}.trava', 'w') as tr:
@@ -277,7 +282,7 @@ def acha(op):
                 r = subprocess.run(['bash', '-c', 'set -o pipefail; i=0; while f="$1.tar.$(printf %02d $i)"; curl -fsIL -o /dev/null "$2/$f"; do curl -fsSL --retry 4 "$2/$f" || exit 1; i=$((i + 1)); done | tar xf - -C "$3" --strip-components=1', '-', nome, 'https://github.com/Felipe9272727/B-ias-magras-/releases/download/etapa1-insumos', pasta])
                 if r.returncode or not os.path.exists(f'{pasta}/ficha.json'): print('AVISO não consegui baixar', nome, ': montando como sempre', flush=True); return ''
                 open(f'{pasta}/inteira', 'w').close(); print('PRONTO baixado em %.0f s:' % (time.time() - t), nome, flush=True)
-    fi = json.load(open(f'{pasta}/ficha.json')); T = nao_serve(fi, op)
+    fi = json.load(open(f'{pasta}/ficha.json')); T = nao_serve(fi, op, n, quadros)
     if T and op.get('forca') != '1':
         if auto: print('AVISO cena pronta velha, montando como sempre:', '; '.join(T), flush=True); return ''
         raise SystemExit('CENA PRONTA VELHA, não serve para este pedido:\n  ' + '\n  '.join(T))
@@ -322,7 +327,7 @@ def congela(cena, op, quadros, troca, plano, antes, qps, TEM):
     if 'graos_vivos' in M and TEM.get('percurso'): base.setdefault('graos_vivos', M['graos_vivos']); vivos.grava(cena, pasta, base['graos_vivos'], TEM)
     for o in bpy.data.objects: o.hide_viewport = True                                                          # a cópia da cena que serve à tela não precisa ser calculada: só a do render
     guarda_fotos(pasta); mudou = {k: v for k, v in regras(cena).items() if antes.get(k) != v}; cena.frame_current = quadros[0]
-    json.dump(dict(plano=plano, res=op['res'], qps=qps, quadros=[f + 1 for f in quadros], malhas=sorted(base), regras=mudou, blocos=op.get('_blocos', []), marcas=marcas(op), mov=os.path.basename(os.path.realpath(op['_mov'])) if op.get('_mov') else '', pedido={k: v for k, v in op.items() if k[0] != '_'}), open(f'{pasta}/ficha.json', 'w'), indent=1)
+    json.dump(dict(commit=os.environ.get('GITHUB_SHA', ''), plano=plano, res=op['res'], qps=qps, quadros=[f + 1 for f in quadros], malhas=sorted(base), regras=mudou, blocos=op.get('_blocos', []), marcas=marcas(op), mov=os.path.basename(os.path.realpath(op['_mov'])) if op.get('_mov') else '', pedido={k: v for k, v in op.items() if k[0] != '_'}), open(f'{pasta}/ficha.json', 'w'), indent=1)
     t = time.time(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{pasta}/cena.blend'), compress=op.get('aperta', '1') == '1', relative_remap=False); print('CONGELADO em', round(time.time() - t0), 's, memória no pico %.1f GB' % (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20), '(salvar: %.1f s); cena %d MB, movimento %d MB, fotos %d MB; ajustes que a montagem mudou: %s' % (time.time() - t, os.path.getsize(f'{pasta}/cena.blend') / 2 ** 20, sum(tam) / 2 ** 20, sum(os.path.getsize(f'{pasta}/fotos/{x}') for x in os.listdir(f'{pasta}/fotos')) / 2 ** 20, mudou), flush=True)
     for d in [d for x in (bpy.data.objects, bpy.data.materials, bpy.data.node_groups, bpy.data.meshes) for d in x if d.animation_data and d.animation_data.drivers]: print('MOTORISTA', d.name, [v.driver.expression for v in d.animation_data.drivers][:4], flush=True)
 
@@ -364,11 +369,12 @@ def poe_cena(c, d):
 class Descanso:
     """junta=K: os grãos perto das pegadas que não se mexem no plano inteiro viram uma malha só, enviada uma vez; os que só descansam por K quadros, outra, pequena, refeita a cada K quadros (a regra da malha única); soltos ficam só os que andam"""
     def __init__(s, pasta, K, n, fino='', area=False):
-        D = dict(np.load(f'{pasta}/descanso.npz')); s.fino = bool(fino); s.D, s.K, s.b, s.i, s.j = D, K, -1, int(D['i']), int(D['j']); N = s.i + s.j; s.muda, s.vel = (np.unpackbits(D[k], axis=1)[:, :N].astype(bool) for k in ('muda', 'vel')); s.nivel = D['nivel']
-        if fino: a, b, c = (float(v) for v in fino.split(',')); s.nivel = np.select([D['px'] < a, D['px'] < b, D['px'] < c], [1, 2, 5], 4).astype(np.uint8)       # fino=2,14,30: na malha, 20 faces até 2 pixels, 80 até 14, 320 até 30; solto fica igual a hoje
+        D = dict(np.load(f'{pasta}/descanso.npz')); s.D, s.K, s.b, s.i, s.j = D, K, -1, int(D['i']), int(D['j']); N = s.i + s.j; s.muda, s.vel = (np.unpackbits(D[k], axis=1)[:, :N].astype(bool) for k in ('muda', 'vel')); s.nivel = D['nivel']
+        if fino: a, b, c = (float(v) for v in fino.split(',')); s.nivel = np.select([D['px'] < a, D['px'] < b, D['px'] < c], [1, 2, 5], 4).astype(np.uint8)       # fino=4,14,30: 20 faces até 4 pixels, 80 até 14, 320 até 30. Solto ou na malha, o grão tem a mesma forma o plano inteiro: nada muda quando ele começa ou para de andar
         if area:                                                                                          # forma de poucas faces cabe dentro da inteira e tapa menos: a areia abre buracos escuros. Aqui cada forma cresce até ter a área de fora da inteira (a sombra média de um corpo cheio é a área de fora dividida por 4)
             S = lambda L, k: float(np.linalg.norm(np.cross(*(D[f'V{L}_{k}'][D[f'F{L}_{k}'][:, i]] - D[f'V{L}_{k}'][D[f'F{L}_{k}'][:, 0]] for i in (1, 2))), axis=1).sum()); R = {L: [(S(5, k) / S(L, k)) ** .5 for k in range(int(D['N']))] for L in (0, 1, 2, 3)}
             for L in R: D.update({f'V{L}_{k}': (D[f'V{L}_{k}'] * np.float32(R[L][k])) for k in range(int(D['N']))})
+            for L in R: [bpy.data.objects[f'leve_{L}{k:03d}'].data.vertices.foreach_set('co', D[f'V{L}_{k}'].ravel()) for k in range(int(D['N']))]
             print('DESCANSO área igual: cresce em média', {L: round(float(np.mean(v)), 3) for L, v in R.items()}, flush=True)
         o = bpy.data.objects['graos_vivos']; m = o.modifiers['instancias']; s.velha, s.nova = m.node_group.name, 'planta_graos_leves'; m.node_group = bpy.data.node_groups[s.nova]; d = bpy.data.objects['graos_descanso']; d.hide_render = False; s.vivos = o.data; s.nunca = ~(s.muda.any(0) | s.vel.any(0) | (s.nivel == 4)); d2 = d.copy(); d2.data = d.data.copy(); d2.name = d2.data.name = 'graos_descanso_bloco'; bpy.context.scene.collection.objects.link(d2); s.me, s.me2, s.antes = d.data, d2.data, None
         print('DESCANSO junta', K, ': parados no plano inteiro', int(s.nunca.sum()), 'de', N, flush=True)
@@ -382,7 +388,7 @@ class Descanso:
         if novo:
             a, z = b * s.K, min((b + 1) * s.K, len(s.vel)); s.b = b; s.anda = s.vel[a:z].any(0) | s.muda[a + 1:z].any(0) | (s.nivel == 4); m = ~s.anda & ~s.nunca; x = so(fixos[m])
             if s.antes is None or not np.array_equal(m, s.antes[0]) or any(not igual(x[c], s.antes[1][c]) for c in x): poe_junta(s.me2, junta(x, s.nivel[m], s.D) if m.any() else None); s.antes = m, x
-        l = np.r_[fixos[s.anda], np.arange(s.i, n - s.j)]; nv = np.r_[s.nivel[s.anda] if not s.fino else np.full(int(s.anda.sum()), 4), np.full(n - s.i - s.j, 4)]; g = {c: v[l] for c, v in g.items()}; q = g['qual'][:, 0]; g['qual'] = np.where(nv < 4, nv * N + q % N, 4 * N + q).astype(np.int32)[:, None]; g = {c: np.concatenate([v, s.reserva[c]]) for c, v in g.items()}
+        l = np.r_[fixos[s.anda], np.arange(s.i, n - s.j)]; nv = np.r_[s.nivel[s.anda], np.full(n - s.i - s.j, 4)]; g = {c: v[l] for c, v in g.items()}; q = g['qual'][:, 0]; g['qual'] = np.where(nv < 4, nv * N + q % N, 4 * N + q).astype(np.int32)[:, None]; g = {c: np.concatenate([v, s.reserva[c]]) for c, v in g.items()}
         me = s.vivos; me.clear_geometry(); me.vertices.add(len(g['co'])); me.vertices.foreach_set('co', g.pop('co').ravel()); [me.attributes.new(c, {3: 'FLOAT_VECTOR', 1: 'INT' if v.dtype == np.int32 else 'FLOAT'}[v.shape[1]], 'POINT').data.foreach_set('vector' if v.shape[1] == 3 else 'value', v.ravel()) for c, v in g.items()]; me.update_tag()
 
 
@@ -402,7 +408,7 @@ class Toca:
                 d['lista'] = [x for x in d['lista'] if x['que'] not in ('tudo', 'foto') or any(fim[nome(x, j)] == i for j in x.get('c', [0]))]
                 for x in d['lista']:
                     if x['que'] in ('tudo', 'parte', 'foto'): d.update({x[k]: z[x[k]] for k in ('i', 'v') if k in x})
-                    elif x['que'] == 'emenda': d.update({v: z[v] for v in x['v'].values()})
+                    elif x['que'] in ('emenda', 'malha'): d.update({v: z[v] for v in x['v'].values()})
                     if x['que'] == 'tudo' and 'f' in x: d[x['v']] = solta(d[x['v']], x['f'], x['t'])
                 with s.tem: s.fila[f] = d; s.tem.notify_all()
     def adianta(s, ate):
@@ -416,6 +422,7 @@ class Toca:
             for x in d['lista']:
                 q = x['que']
                 if q == 'emenda': a = s.M[x['ob']]; n = len(a['co']); s.M[x['ob']] = {c: np.concatenate([a[c][:x['i']], d[v], a[c][n - x['j']:]]) if c in a else d[v] for c, v in x['v'].items()}; mexeu.setdefault(x['ob'], set()).update(x['v'])
+                elif q == 'malha': s.M[x['ob']] = {c: d[v] for c, v in x['v'].items()}; mexeu[x['ob']] = set(x['v'])
                 elif q == 'tudo': s.M[x['ob']][x['at']][:, x['c']] = d[x['v']]; mexeu.setdefault(x['ob'], set()).add(x['at'])
                 elif q == 'parte': s.M[x['ob']][x['at']][d[x['i']]] = d[x['v']]; mexeu.setdefault(x['ob'], set()).add(x['at'])
                 elif q == 'nos': nos.update({tuple(v[:4]): v[4] for v in x['v']})
@@ -446,6 +453,9 @@ def pares(cena, mudam):
     print('PARES', n, 'malhas de um dono só ganharam um segundo dono', flush=True)
 
 
+T0 = time.time()
+
+
 def abre(pasta):
     t = time.time(); bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f'{pasta}/cena.blend'), load_ui=False, use_scripts=True); print('PRONTO aberto em %.1f s' % (time.time() - t), flush=True); return bpy.context.scene
 
@@ -460,7 +470,7 @@ def desenha(cena, op, quadros, diz):
         x, p = k.split('.'); x = getattr(cena, x)
         if getattr(x, p) != v: setattr(x, p, v)
     espia = Espia('RENDER') if op.get('espia') == '1' else None; tempos = []; ext = {'jpg': 'jpg', 'exr': 'exr'}.get(op['formato'], 'png'); fila = [f for f in quadros if op['refaz'] == '1' or not os.path.exists(f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}')]
-    diz('CENA PRONTA: aberta pronta, fita de %d quadros' % len(fita.todos)); diz('PRONTO para', len(fila), 'quadros; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); S = op.get('sinal', ''); avisa = lambda x: S and open(f'{S}_{x}', 'w').close(); avisa('pronto')
+    diz('CENA PRONTA: plano montado em %.1f s (aberto pronto; fita de %d quadros)' % (time.time() - T0, len(fita.todos))); diz('PRONTO para', len(fila), 'quadros; limpeza na placa:', cena.cycles.denoising_use_gpu, '; persistente:', cena.render.use_persistent_data); S = op.get('sinal', ''); avisa = lambda x: S and open(f'{S}_{x}', 'w').close(); avisa('pronto')
     for i, f in enumerate(fila):
         while S and not os.path.exists(f'{S}_vai{i}'): time.sleep(.05)
         arq = f'{op["saida"]}/{op["prefixo"]}{f + 1:05d}.{ext}'; t1 = time.time(); fita.vai(f); t2 = time.time(); i + 1 < len(fila) and fita.adianta(fila[i + 1]); cena.render.filepath = arq
