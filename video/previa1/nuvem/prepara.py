@@ -90,9 +90,11 @@ if faltam:
 semv = {a for p, a in faltam if p == 'videos'}
 for p in L['planos']:
     if p['fonte']['tipo'] == 'video' and p['fonte']['arq'] in semv:       # só para conferir o tempo: quadro preto com o nome da chave
-        from PIL import Image, ImageDraw
-        a = os.path.splitext(p['fonte']['arq'])[0] + '_preto.jpg'; im = Image.new('RGB', (1920, 1080), (0, 0, 0)); ImageDraw.Draw(im).text((960, 540), p.get('chave') or a, fill=(150, 150, 150), font_size=64, anchor='mm'); im.save(f'{S}/imagens/{a}')
-        p['fonte'] = {'tipo': 'imagem', 'arq': a}; p['profundidade'] = 0; p['camera'] = {'de': [.5, .5, 1], 'ate': [.5, .5, 1]}
+        v = f"{S}/videos/{p['fonte']['arq']}"                              # é vídeo de verdade, com o número do quadro: confere também o caminho dos clipes
+        if not os.path.exists(v):
+            os.makedirs(f'{S}/videos', exist_ok=True); t = f"drawtext=text='{os.path.splitext(p['fonte']['arq'])[0]}   %{{n}}':fontcolor=0x999999:fontsize=40:x=(w-tw)/2:y=(h-th)/2"
+            r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=black:s=1280x720:r=30:d=18', '-vf', t, '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', v], capture_output=True, text=True)
+            if r.returncode: sys.exit('não fiz o quadro preto: ' + r.stderr[:400])
 if L.get('trilha') and not pega(L['trilha']['arq'], 'sons'): avisos.append('a trilha do SOM ainda não chegou: usei os sons de reserva'); L['trilha'] = None
 
 # mapa em relevo
